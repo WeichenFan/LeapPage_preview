@@ -2,7 +2,7 @@
 (() => {
   const canvas = $("exhibit"), wall = $("wall"), pick = $("groups"); if (!canvas || !window.ARCHIVE) return;
   const list = ARCHIVE, cache = {}; let now = 0, data = null, group = "All", c = 0, was = 0, tour = !still, paused = still, pending = 0; const LOOP = 11;
-  const load = (id) => cache[id] ||= fetch(`static/data/laws/${id}.json?v=1227m`).then((r) => {
+  const load = (id) => cache[id] ||= fetch(`static/data/laws/${id}.json?v=1227n`).then((r) => {
     if (!r.ok) throw new Error("Unavailable recording");
     return r.json();
   }).catch((err) => { delete cache[id]; throw err; });
@@ -161,8 +161,34 @@
       } else if (wall.children[now].hidden || !data) open(first,true);
     });
   });
-  // small pictures are drawn once, a few per frame
-  const icons = () => { let i = 0; const step = () => { for (let k = 0; k < 3 && i < list.length; k++, i++) { const v = wall.children[i].firstChild, r = Math.min(2, devicePixelRatio || 1), w = v.clientWidth || 90, h = v.clientHeight || 64, it = list[i]; v.width = w * r; v.height = h * r; const p = new Pen(v.getContext("2d")); p.size(w, h, r); p.clear(); const f = ART[it.id]; if (f) f(framePen(it.id, p, w / 2, h / 2, Math.min(w / 3.5, h / 2.5), 1, false), { ...it.pose, u: it.at, v: it.v, lo: (k) => it.span[k][0], hi: (k) => it.span[k][1], f: (k) => (it.pose[k] - it.span[k][0]) / ((it.span[k][1] - it.span[k][0]) || 1) }, it.at); } if (i < list.length) requestAnimationFrame(step); }; step(); };
+  // Draw a few per frame, including after a resize or a filter reveals a tile.
+  const icons = () => {
+    const items = new Map([...wall.children].map((b,i) => [b.firstChild, list[i]]));
+    const queue = new Set();
+    function step() {
+      let painted = 0;
+      for (const v of queue) {
+        queue.delete(v);
+        const w = v.clientWidth, h = v.clientHeight, r = Math.min(2, devicePixelRatio || 1);
+        if (!w || !h) continue;
+        const it = items.get(v), f = ART[it.id];
+        v.width = Math.round(w * r); v.height = Math.round(h * r);
+        const p = new Pen(v.getContext("2d"));
+        p.size(w, h, r); p.clear();
+        if (f) f(framePen(it.id, p, w / 2, h / 2, Math.min(w / 3.5, h / 2.5), 1, false), {
+          ...it.pose, u: it.at, v: it.v, lo: k => it.span[k][0], hi: k => it.span[k][1],
+          f: k => (it.pose[k] - it.span[k][0]) / ((it.span[k][1] - it.span[k][0]) || 1)
+        }, it.at);
+        if (++painted === 3) break;
+      }
+      if (queue.size) requestAnimationFrame(step);
+    }
+    const observer = new ResizeObserver(entries => {
+      if (!queue.size) requestAnimationFrame(step);
+      for (const e of entries) queue.add(e.target);
+    });
+    for (const v of items.keys()) observer.observe(v);
+  };
   let done = false; const start = new IntersectionObserver((e, o) => { if (e.some((x) => x.isIntersecting) && !done) { done = true; o.disconnect(); icons(); if (!data && !pending) open(Math.max(0, list.findIndex((x) => x.id === "suction_cup"))); } }, { rootMargin: "80% 0px" });
   start.observe(canvas); start.observe(wall);
   window.leapArchive = { open: (id) => open(list.findIndex((x) => x.id === id), true), at: (u) => { c = u * (LOOP - 2.4); view.paint(); }, list };

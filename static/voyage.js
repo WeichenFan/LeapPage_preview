@@ -58,7 +58,7 @@
   show.canvas.addEventListener("click", () => go((beat + 1) % 4));
   beats.forEach((b, i) => b.addEventListener("click", () => { go(i); if (still) { h = LAST; held = 1e9; seen = [0, 0, 0, 0]; } show.paint(); wake(); }));
   bar.addEventListener("input", () => { h = +bar.value; held = 6; u = h / LAST; show.paint(); });
-  new IntersectionObserver((e, o) => { if (!e.some((x) => x.isIntersecting)) return; o.disconnect(); fetch("static/data/voyager.json?v=1227m").then((r) => r.json()).then((d) => {
+  new IntersectionObserver((e, o) => { if (!e.some((x) => x.isIntersecting)) return; o.disconnect(); fetch("static/data/voyager.json?v=1227n").then((r) => r.json()).then((d) => {
     V = d; let n = 0; inside = V.real.map((p, hr) => { const j = at(hr), L = get(V.L, j), m = get(V.m, j), x = (p[0] - m[0]) / L[0], y = (p[1] - m[1] - L[1] * x) / L[2]; if (hr && Math.hypot(x, y) <= 1) n++; return n; }); show.fit(); wake(); }); }, { rootMargin: "100% 0px" }).observe(canvas);
   go(0);
 })();

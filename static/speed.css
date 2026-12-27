@@ -1,0 +1,75 @@
+/* Six navigation destinations fit on one row above the compact menu. */
+@media (min-width:641px) and (max-width:960px) {
+  .mast nav{gap:clamp(10px,1.6vw,16px)}
+  .mast nav a{font-size:clamp(13px,1.7vw,15px);white-space:nowrap}
+  .mast nav a:last-child{padding-left:clamp(10px,1.6vw,16px)}
+  .wordmark{font-size:21px;gap:6px}
+  .wordmark svg{width:27px}
+}
+@media (min-width:641px) and (max-width:735px) {
+  .mast nav a:last-child{border:0;padding-left:0}
+  .mast nav a:last-child span{display:none}
+}
+#policy-speed{font-variant-numeric:tabular-nums;scroll-margin-top:12px}
+#policy-speed [hidden]{display:none!important}
+.ps-row{display:grid;align-items:center;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:clamp(3rem,6vw,6.5rem)}
+.ps-lead>p:not(.ps-kicker){max-width:46ch;font-size:clamp(16px,1.28vw,19px);line-height:1.56;margin-top:1.05em}
+.ps-kicker{font-size:15px;color:var(--quiet);margin-bottom:18px}
+.ps-lead strong{color:var(--ink);font-weight:550}
+.ps-chart{min-width:0}
+.ps-top,.ps-readout,.ps-tabs,.ps-readout span{display:flex;align-items:center}
+.ps-top{justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ps-top h3{font-size:clamp(20px,1.7vw,24px)}
+.ps-tabs{gap:14px}
+.ps-tabs button{min-height:44px;min-width:45px;border-bottom:2px solid transparent;font-size:16px;color:var(--quiet);text-align:center}
+.ps-tabs button[aria-pressed=true]{color:var(--ink);border-color:currentColor}
+.ps-readout{gap:12px 24px;flex-wrap:wrap;font-size:15px;margin:16px 0 25px;color:var(--ash)}
+.ps-readout strong{margin-left:auto;font-weight:500;color:var(--ink);font-size:18px}
+.ps-readout span{gap:8px}
+.ps-readout b{font-weight:550;color:var(--ink)}
+.ps-a{color:var(--accent)}
+.ps-b{color:var(--blue)}
+.ps-readout i{display:inline-block;width:1.05em;border-bottom:2px solid}
+.ps-readout i.ps-b{border-bottom-style:dashed}
+.ps-plot{color:var(--quiet);font-size:13px;position:relative;padding:0 8px 0 34px}
+.ps-lines{height:clamp(164px,15vw,240px);position:relative;cursor:crosshair;touch-action:pan-y}
+.ps-plot svg{display:block;overflow:visible;width:100%;height:100%}
+.ps-plot path{fill:none;stroke:currentColor;vector-effect:non-scaling-stroke}
+.ps-grid{color:var(--rule)}
+.ps-marker{color:var(--quiet);stroke-width:1}
+.ps-curve{stroke-width:2.2;stroke-linejoin:round}
+.ps-curve.ps-b{stroke-dasharray:6 3}
+.ps-y{position:absolute;inset:0 auto auto 0;height:clamp(164px,15vw,240px);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;width:24px}
+.ps-y span{line-height:0}
+.ps-x{display:flex;justify-content:space-between;margin-top:12px;height:20px;position:relative}
+.ps-x span{position:absolute;left:0}
+.ps-x span:nth-child(2){left:25%;transform:translateX(-50%)}
+.ps-x span:nth-child(3){left:50%;transform:translateX(-50%)}
+.ps-x span:nth-child(4){left:75%;transform:translateX(-50%)}
+.ps-x span:nth-child(5){left:auto;right:0}
+.ps-dot{position:absolute;top:0;left:100%;width:9px;height:9px;background:currentColor;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 2px var(--bg);pointer-events:none}
+.ps-dot.ps-b{border-radius:0}
+#ps-clock{display:block;cursor:ew-resize;margin:5px 0 0 -7px;width:calc(100% + 14px);accent-color:var(--ink);height:34px;background:linear-gradient(#929596,#929596) center/calc(100% - 14px) 1px no-repeat}
+#ps-clock:not([hidden])+.ps-x{margin-top:-2px}
+.ps-chart figcaption{color:var(--quiet);font-size:14px;line-height:1.5;margin-top:14px;max-width:74ch}
+#policy-speed details{margin-top:clamp(25px,3vw,42px);border-top:1px solid var(--rule)}
+#policy-speed summary{list-style:none;padding:20px 0 12px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:17px}
+#policy-speed summary::-webkit-details-marker{display:none}
+#policy-speed summary:after{content:"+";font-size:24px;color:var(--ash)}
+#policy-speed details[open] summary:after{content:"−"}
+.ps-notes{display:grid;gap:32px 7vw;grid-template-columns:1fr 1fr;margin:22px 0 0}
+.ps-notes h3{font-size:21px}
+.ps-notes p{max-width:68ch;margin-top:14px}
+.ps-notes a{text-decoration:underline;text-underline-offset:4px}
+@media (max-width:900px){
+ .ps-row,.ps-notes{grid-template-columns:1fr;gap:28px}
+ .ps-lead>p:not(.ps-kicker){max-width:66ch}
+}
+@media (max-width:540px){
+ .ps-readout{column-gap:13px;font-size:14px}
+ .ps-readout span{gap:6px}
+ .ps-readout strong{font-size:15px}
+ .ps-top h3{font-size:19px}
+ .ps-tabs{gap:6px}
+ .ps-chart figcaption{font-size:13px}
+}
