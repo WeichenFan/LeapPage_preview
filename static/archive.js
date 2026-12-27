@@ -72,6 +72,8 @@
     if (request !== pending) return;
     $("archive-status").classList.add("unseen");
     now = i; data = d; c = 0;
+    $("example").dataset.law = it.id;
+    document.dispatchEvent(new CustomEvent("law-change", {detail: it.id}));
     [...wall.children].forEach((b,k) => { if (!list[k].href) b.setAttribute("aria-pressed", k === i); });
     const [choice] = d.knob.table[d.knob.chosen];
     const result = d.title + ". " + d.knob.name + " " + choice + " " + d.knob.unit + ". " + d.passed + " of " + d.rows + " trials reached the goal. " + d.inside + " curves stayed in the band.";
@@ -191,5 +193,5 @@
   };
   let done = false; const start = new IntersectionObserver((e, o) => { if (e.some((x) => x.isIntersecting) && !done) { done = true; o.disconnect(); icons(); if (!data && !pending) open(Math.max(0, list.findIndex((x) => x.id === "suction_cup"))); } }, { rootMargin: "80% 0px" });
   start.observe(canvas); start.observe(wall);
-  window.leapArchive = { open: (id) => open(list.findIndex((x) => x.id === id), true), at: (u) => { c = u * (LOOP - 2.4); view.paint(); }, list };
+  window.leapArchive = { hold: () => {tour = false; paused = true; controls();}, open: (id) => open(list.findIndex((x) => x.id === id), true), at: (u) => { c = u * (LOOP - 2.4); view.paint(); }, list };
 })();

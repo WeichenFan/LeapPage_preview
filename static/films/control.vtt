@@ -1,0 +1,41 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.500
+A simulated G1 steps.
+Target speed 0.80 m/s.
+
+00:00:02.500 --> 00:00:05.000
+Update 0. G1 falls forward
+after 1.36 seconds.
+
+00:00:05.000 --> 00:00:07.750
+Update 250. G1 barely moves.
+Mean 0.00069 m/s.
+
+00:00:07.750 --> 00:00:11.750
+Update 1,000. G1 walks at a mean of
+0.836 m/s from 2.02 to 10 seconds.
+
+00:00:11.750 --> 00:00:14.750
+Dots mark soles less than 1 cm
+above the floor.
+
+00:00:14.750 --> 00:00:18.250
+Update 6,000. G1 averages 0.778 m/s
+for the same target.
+
+00:00:18.250 --> 00:00:20.750
+A simulated ring.
+Sensing lags five steps.
+
+00:00:20.750 --> 00:00:24.000
+No lag in training.
+Wall contact at model time 1.644.
+
+00:00:24.000 --> 00:00:27.750
+Training delays of 0 to 5 steps.
+The ring stays clear to time 3.
+
+00:00:27.750 --> 00:00:31.500
+4,096 starts. All hit the wall.
+With delay training, none hit.

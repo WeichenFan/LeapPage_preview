@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const section = document.getElementById("learning");
+  const section = document.getElementById("servo");
   if (!section) return;
   const elem = id => section.querySelector("#lp-" + id);
   const all = attribute => [...section.querySelectorAll("[data-lp-" + attribute + "]")];

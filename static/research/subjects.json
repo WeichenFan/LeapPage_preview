@@ -1,0 +1,2004 @@
+{
+  "mechanics": {
+    "name": "Analytical mechanics",
+    "division": "Motion",
+    "abstract": "Larger swings take longer. For an ideal pendulum the period grows slowly at first, then diverges as the release point approaches the unstable top.",
+    "equation": "T = 2π √(L/g) / AGM(1, cos(θ/2))",
+    "symbols": "θ is the release angle, L the length in m, g gravity in m/s² and T the period in s. AGM averages arithmetic and geometric means until they agree.",
+    "limit": "The bob starts at rest and loses no energy. The zero-angle result is the limit for small oscillations.",
+    "undergraduate": "Sketch the angle–velocity curve at 10° and 120°. Compare both periods with the small-angle estimate.",
+    "graduate": "Use the energy integral to express the period as an elliptic integral. Check its logarithmic growth near 180° against numerical return times.",
+    "library": "SciPy solve_ivp",
+    "library_url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html",
+    "coverage": "The mean iteration gives the period. SciPy can integrate the nonlinear equation for a separate comparison.",
+    "references": [
+      {
+        "label": "Carvalhaes and Suppes · Pendulum period",
+        "url": "https://suppescorpus.stanford.edu/sites/g/files/sbiybj32751/files/media/file/approximations_for_the_period_of_the_simple_pendulum_based_on_the_arithmetic-geometric_mean_431.pdf#page=3",
+        "scope": "Exact period from the mean iteration. Length and gravity are fixed for the example.",
+        "locator": "Eq. 16, PDF p. 3",
+        "basis": "direct"
+      }
+    ],
+    "parameter": {
+      "label": "Release angle",
+      "unit": "°",
+      "min": 0,
+      "max": 165,
+      "step": 5,
+      "value": 60
+    },
+    "result": {
+      "label": "Period",
+      "unit": "s"
+    },
+    "method": "L=1 m, g=9.81 m/s². Convert θ to radians. AGM is the arithmetic–geometric mean.",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 2.006066680710647
+      },
+      {
+        "value": 60,
+        "expected": 2.1528746668805154
+      },
+      {
+        "value": 165,
+        "expected": 4.3841456890972195
+      }
+    ],
+    "law_ids": [
+      "flyby",
+      "gear_backlash_load_friction",
+      "damped_pendulum",
+      "tyre_relaxation",
+      "pavement_rolling_drag",
+      "timing_belt_creep_stretch",
+      "threadless_rolling_nut",
+      "zipper_slider_closure",
+      "caster_wheel_shimmy_align",
+      "lead_screw_backlash",
+      "spalled_bearing_defect_drag",
+      "capstan_belt_drive",
+      "screw_cap_torque_uncap",
+      "blade_slice_push_cutting",
+      "joint_dwell_stiction_breakaway",
+      "sticky_push_button",
+      "spring_ball_detent",
+      "gear_flank_archard_wear",
+      "drawer_offcenter_wedging_jam",
+      "bistable_snap_latch",
+      "doorknob_latch_spring_slip",
+      "thermal_spring",
+      "plunger_pump_reflux",
+      "wood_screw_pullout",
+      "cardboard_crease_crush",
+      "dough_roller_springback",
+      "granular_food_scooping"
+    ]
+  },
+  "astronomy": {
+    "name": "Orbital mechanics",
+    "division": "Motion",
+    "abstract": "An orbiting body speeds up near its closest approach. A line from the focus to the body sweeps out equal areas in equal times even when its angular speed changes.",
+    "equation": "dA/dt = πa² √(1 − e²)/T",
+    "symbols": "A is area in AU², a semimajor axis in AU, T orbital period in years and e eccentricity. The result gives area per year.",
+    "limit": "An isolated Kepler ellipse omits perturbations. The annual orbit is an ideal reference.",
+    "undergraduate": "Draw two equal-time sectors on opposite sides of an ellipse. Compare their areas and angular spans.",
+    "graduate": "Relate areal rate to specific angular momentum. Solve Kepler’s equation for equal time intervals and quantify the area error from joining positions with chords.",
+    "library": "Astropy units",
+    "library_url": "https://docs.astropy.org/en/stable/units/index.html",
+    "coverage": "The scalar follows from ellipse area and period. Astropy supplies units for an independent dimensional check.",
+    "references": [
+      {
+        "label": "Harvey Mudd College · Central-force motion",
+        "url": "https://www.physics.hmc.edu/~saeta/courses/p111/uploads/Y2012/Ch07.pdf#page=24",
+        "scope": "Kepler’s equal-area law gives area divided by period. The exercise fixes a and T.",
+        "locator": "§7.6.1, Eqs. (7.60)–(7.61)",
+        "basis": "derived"
+      },
+      {
+        "label": "NASA · Orbits and Kepler’s laws",
+        "url": "https://science.nasa.gov/solar-system/orbits-and-keplers-laws/",
+        "scope": "Equal intervals sweep equal areas on an ideal Kepler orbit.",
+        "locator": "Kepler’s second law",
+        "basis": "theory"
+      }
+    ],
+    "parameter": {
+      "label": "Eccentricity",
+      "unit": "",
+      "min": 0,
+      "max": 0.9,
+      "step": 0.05,
+      "value": 0.6
+    },
+    "result": {
+      "label": "Area rate",
+      "unit": "AU²/yr"
+    },
+    "method": "Semimajor axis a=1 AU and period T=1 yr. Use Kepler’s equation for uniform time.",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 3.141592653589793
+      },
+      {
+        "value": 0.6,
+        "expected": 2.5132741228718345
+      },
+      {
+        "value": 0.9,
+        "expected": 1.3693884898767688
+      }
+    ],
+    "law_ids": [
+      "flyby"
+    ]
+  },
+  "vibrations": {
+    "name": "Vibrations",
+    "division": "Motion",
+    "abstract": "Two nearby tones reinforce each other, then cancel. Their difference frequency determines the interval between successive peaks in the amplitude envelope.",
+    "equation": "T = 1/Δf",
+    "symbols": "Δf is the absolute difference in cycles per second. T is the time in seconds between consecutive envelope maxima.",
+    "limit": "Both modes keep constant amplitude and frequency. Unequal amplitudes would leave a residual at the beat minimum.",
+    "undergraduate": "Count the envelope maxima over ten seconds. Double the tone spacing and predict the change in the count.",
+    "graduate": "Derive the two frequencies from a symmetric two-mass stiffness matrix. Compare the exchange time with the beat period and check the weak-coupling approximation.",
+    "library": "SciPy linalg.eigh",
+    "library_url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.eigh.html",
+    "coverage": "The example superposes two tones. SciPy’s generalized eigenvalue solver can find modes for a supplied mass and stiffness matrix.",
+    "references": [
+      {
+        "label": "OpenStax · University Physics 1",
+        "url": "https://openstax.org/books/university-physics-volume-1/pages/17-6-beats",
+        "scope": "Beat frequency is the absolute frequency difference. The readout gives its reciprocal.",
+        "locator": "§17.6, Beats",
+        "basis": "direct"
+      }
+    ],
+    "parameter": {
+      "label": "Tone spacing",
+      "unit": "Hz",
+      "min": 0.1,
+      "max": 2,
+      "step": 0.1,
+      "value": 0.5
+    },
+    "result": {
+      "label": "Beat period",
+      "unit": "s"
+    },
+    "method": "Superpose two equal tones at 5 Hz and 5 + Δf Hz.",
+    "fixtures": [
+      {
+        "value": 0.1,
+        "expected": 10
+      },
+      {
+        "value": 0.5,
+        "expected": 2
+      },
+      {
+        "value": 2,
+        "expected": 0.5
+      }
+    ],
+    "law_ids": [
+      "damped_pendulum",
+      "tank_slosh",
+      "piezo_stack",
+      "caster_wheel_shimmy_align",
+      "bolted_wrist_junker_loosening",
+      "spalled_bearing_defect_drag",
+      "sticky_push_button",
+      "bistable_snap_latch",
+      "thermal_spring",
+      "heave_buoy"
+    ]
+  },
+  "waves": {
+    "name": "Wave mechanics",
+    "division": "Motion",
+    "abstract": "A string fixed at both ends admits standing waves with an integer number of half wavelengths. Each additional half wavelength adds one internal node.",
+    "equation": "fₙ = n √(T/μ)/(2L)",
+    "symbols": "n is the mode number, T tension in N, μ mass per length in kg/m and L length in m. fₙ is frequency in Hz.",
+    "limit": "An ideal flexible string has no bending stiffness, damping or appreciable change in tension.",
+    "undergraduate": "Count interior nodes for the first four modes and verify that the frequency ratios are integers.",
+    "graduate": "Derive the frequencies of a finite difference string. Track the relative error as the wavelength approaches twice the grid spacing.",
+    "library": "NumPy FFT",
+    "library_url": "https://numpy.org/doc/stable/reference/routines.fft.html",
+    "coverage": "This is the continuous frequency formula. A NumPy transform can check peaks in a separate time series.",
+    "references": [
+      {
+        "label": "OpenStax · University Physics 1",
+        "url": "https://openstax.org/books/university-physics-volume-1/pages/16-6-standing-waves-and-resonance",
+        "scope": "The fixed-end spectrum uses the chosen length, tension and mass density.",
+        "locator": "§16.6, Standing waves on a string",
+        "basis": "direct"
+      }
+    ],
+    "parameter": {
+      "label": "Mode index",
+      "unit": "",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "value": 3
+    },
+    "result": {
+      "label": "Frequency",
+      "unit": "Hz"
+    },
+    "method": "Fixed ends with length L=1 m, tension T=100 N and line density μ=0.01 kg/m.",
+    "fixtures": [
+      {
+        "value": 1,
+        "expected": 50
+      },
+      {
+        "value": 3,
+        "expected": 150
+      },
+      {
+        "value": 8,
+        "expected": 400
+      }
+    ],
+    "law_ids": [
+      "tank_slosh",
+      "heave_buoy"
+    ]
+  },
+  "acoustics": {
+    "name": "Acoustics",
+    "division": "Motion",
+    "abstract": "Pressure amplitude is greatest at the rigid end of an ideal pipe and vanishes at the opening. These boundary conditions select an odd series of resonances.",
+    "equation": "fₙ = (2n − 1)c/(4L)",
+    "symbols": "n counts resonances from 1. c is sound speed in m/s, L length in m and fₙ frequency in Hz.",
+    "limit": "The opening has no end correction. The pressure pattern differs from the particle-displacement pattern.",
+    "undergraduate": "Mark the pressure nodes and antinodes. Explain why the second resonance is three times the first.",
+    "graduate": "Replace the open boundary by a finite radiation impedance. Predict the sign of the lowest resonance shift and estimate its width from the complex frequency.",
+    "library": "SciPy signal",
+    "library_url": "https://docs.scipy.org/doc/scipy/reference/signal.html",
+    "coverage": "The formula gives ideal resonance locations. SciPy signal tools can identify peaks in a separate spectrum.",
+    "references": [
+      {
+        "label": "OpenStax · University Physics 1",
+        "url": "https://openstax.org/books/university-physics-volume-1/pages/17-4-normal-modes-of-a-standing-sound-wave",
+        "scope": "The odd harmonics assume a rigid end and an ideal pressure node at the opening.",
+        "locator": "§17.4, Tube closed at one end",
+        "basis": "direct"
+      }
+    ],
+    "parameter": {
+      "label": "Resonance index",
+      "unit": "",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "value": 2
+    },
+    "result": {
+      "label": "Frequency",
+      "unit": "Hz"
+    },
+    "method": "A rigid end at x = 0 and open end at L = 0.5 m support a pressure wave at c = 343 m/s.",
+    "fixtures": [
+      {
+        "value": 1,
+        "expected": 171.5
+      },
+      {
+        "value": 2,
+        "expected": 514.5
+      },
+      {
+        "value": 6,
+        "expected": 1886.5
+      }
+    ],
+    "law_ids": []
+  },
+  "chaos": {
+    "name": "Nonlinear dynamics",
+    "division": "Motion",
+    "abstract": "A steady state of the logistic map can lose stability as its parameter grows. The local exponent changes sign when a small displacement first grows instead of shrinking.",
+    "equation": "λ* = ln|2 − r|",
+    "symbols": "r is the dimensionless map parameter. λ* is the logarithm of the absolute slope at the nonzero fixed point, per iteration.",
+    "limit": "This local exponent concerns one fixed point. It cannot establish chaos on a different orbit.",
+    "undergraduate": "Start two nearby iterates close to the fixed point. Watch the sign of their difference alternate across updates.",
+    "graduate": "Compute the two-cycle multiplier after the first period doubling. Compare the fixed-point exponent with a long-orbit Lyapunov estimate.",
+    "library": "NumPy",
+    "library_url": "https://numpy.org/doc/stable/",
+    "coverage": "A closed expression gives the local exponent. NumPy arrays can track many initial conditions independently.",
+    "references": [
+      {
+        "label": "University of New Mexico · The logistic map",
+        "url": "https://math.unm.edu/~lorenz/412/h.pdf#page=85",
+        "scope": "Evaluate the map derivative at the nonzero fixed point, then take the log of its magnitude.",
+        "locator": "§15.2, fixed-point stability",
+        "basis": "derived"
+      }
+    ],
+    "parameter": {
+      "label": "Map parameter",
+      "unit": "",
+      "min": 2.5,
+      "max": 4,
+      "step": 0.01,
+      "value": 3.6
+    },
+    "result": {
+      "label": "Fixed-point exponent",
+      "unit": ""
+    },
+    "method": "For x′ = rx(1 − x), use x* = 1 − 1/r. The slope at this fixed point is 2 − r.",
+    "fixtures": [
+      {
+        "value": 2.5,
+        "expected": -0.6931471805599453
+      },
+      {
+        "value": 3.6,
+        "expected": 0.47000362924573563
+      },
+      {
+        "value": 4,
+        "expected": 0.6931471805599453
+      }
+    ],
+    "law_ids": []
+  },
+  "molecular": {
+    "name": "Molecular dynamics",
+    "division": "Matter",
+    "abstract": "The moving sites of a 32-mass standing wave share a frequency. Changing the mode changes the displacement pattern. Some sites can stay at rest.",
+    "equation": "fₙ = √(k/m) sin(πn/32)/π",
+    "symbols": "k is neighbor spring stiffness in N/m, m site mass in kg, n the mode index and fₙ frequency converted from Hz to THz.",
+    "limit": "The solid is harmonic and one-dimensional. Only the separate recorded example contains time-integrated trajectories.",
+    "undergraduate": "Count sites per wavelength and compare the frequencies of modes 3 and 7. Explain why doubling the mode index does not exactly double frequency.",
+    "graduate": "Diagonalize the periodic stiffness matrix. Compare the eigenfrequencies with a mode projection from sampled positions and isolate the time-step shift.",
+    "library": "MDAnalysis MemoryReader",
+    "library_url": "https://docs.mdanalysis.org/stable/documentation_pages/coordinates/memory.html",
+    "coverage": "This value follows from the mode formula. MDAnalysis MemoryReader supports trajectory analysis. It does not supply the integration step.",
+    "references": [
+      {
+        "label": "Duruk, Erkip and Erbay · Lattice dispersion",
+        "url": "https://research.sabanciuniv.edu/id/eprint/8722/1/IMA_Duruk-Erbay-Erkip.pdf#page=4",
+        "scope": "Use the monatomic dispersion relation at periodic wave numbers 2πn/(32a). The constants are illustrative.",
+        "locator": "Eq. 2.5, PDF p. 4",
+        "basis": "derived"
+      },
+      {
+        "label": "BYU · Solid-state physics exercises",
+        "url": "https://physics.byu.edu/graduate/docs/solid_state.pdf#page=6",
+        "scope": "The nearest-neighbor eigenmode problem specifies the mass and spring model.",
+        "locator": "Problem 3, PDF p. 6",
+        "basis": "theory"
+      }
+    ],
+    "parameter": {
+      "label": "Mode index",
+      "unit": "",
+      "min": 1,
+      "max": 16,
+      "step": 1,
+      "value": 3
+    },
+    "result": {
+      "label": "Frequency",
+      "unit": "THz"
+    },
+    "method": "Periodic harmonic solid, 32 equal masses. k=25 N/m, m=4.64950938648e−26 kg. Multiply Hz by 1e−12.",
+    "fixtures": [
+      {
+        "value": 1,
+        "expected": 0.7234667815002231
+      },
+      {
+        "value": 3,
+        "expected": 2.142597921812461
+      },
+      {
+        "value": 16,
+        "expected": 7.381023146234717
+      }
+    ],
+    "law_ids": []
+  },
+  "materials": {
+    "name": "Continuum mechanics",
+    "division": "Matter",
+    "abstract": "Pulling a thin elastic sheet along one axis usually makes it narrower along the other. The transverse strain gives the fractional change of a small circular marker across the load.",
+    "equation": "εᵧ = −νσₓ/E",
+    "symbols": "σₓ is axial stress in MPa, E Young’s modulus and ν Poisson’s ratio. Convert stress and modulus to common units. One µε equals 10⁻⁶ strain.",
+    "limit": "Small, uniform strain and isotropic plane stress are assumed. Any magnified deformation in the figure is illustrative.",
+    "undergraduate": "Calculate the axial and transverse dimensions of a 20 mm circle at 100 MPa. Compare the two fractional changes.",
+    "graduate": "Repeat for plane strain with the same axial stress. Use the out-of-plane reaction to explain the different apparent stiffness.",
+    "library": "FEniCSx",
+    "library_url": "https://docs.fenicsproject.org/dolfinx/main/python/",
+    "coverage": "This is a uniform constitutive response. A FEniCSx model could resolve boundary effects in a finite plate.",
+    "references": [
+      {
+        "label": "Zohdi · Elastic constitutive equations",
+        "url": "https://msol.berkeley.edu/wp-content/uploads/2021/06/Zohdi2018_Book_ModelingAndSimulationOfFunctio.pdf#page=36",
+        "scope": "The transverse strain is the negative Poisson ratio times axial strain. Material parameters are illustrative.",
+        "locator": "§2.5, uniaxial tension example",
+        "basis": "direct"
+      }
+    ],
+    "parameter": {
+      "label": "Axial stress",
+      "unit": "MPa",
+      "min": 0,
+      "max": 200,
+      "step": 5,
+      "value": 100
+    },
+    "result": {
+      "label": "Transverse strain",
+      "unit": "µε"
+    },
+    "method": "Apply E = 200 GPa and ν = 0.3 under uniaxial stress. Convert the transverse strain to microstrain.",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 0
+      },
+      {
+        "value": 100,
+        "expected": -150
+      },
+      {
+        "value": 200,
+        "expected": -300
+      }
+    ],
+    "law_ids": [
+      "swollen_bushing_interference_drag",
+      "timing_belt_creep_stretch",
+      "cable_drag_bend_set",
+      "carpet_pile_wheel_drag",
+      "dusty_fingertip_grip_loss",
+      "blade_slice_push_cutting",
+      "sticky_push_button",
+      "gear_flank_archard_wear",
+      "psa_gel_adhesion",
+      "bistable_snap_latch",
+      "wet_microhex_pad_friction",
+      "archard_wear",
+      "enthalpy_bar",
+      "wet_cloth_wicking_weight",
+      "hepa_filter_clogging",
+      "foam_plateau_drainage",
+      "wood_screw_pullout",
+      "gripper_pad_glazing_ageing",
+      "cardboard_crease_crush",
+      "dough_roller_springback",
+      "granular_food_scooping"
+    ]
+  },
+  "contact": {
+    "name": "Contact mechanics",
+    "division": "Matter",
+    "abstract": "Pressing a smooth elastic sphere onto a flat surface enlarges the contact patch. The normal force rises faster than the indentation because the loaded area also grows.",
+    "equation": "F = (4/3) E* √R δ√δ",
+    "symbols": "δ is indentation in m after conversion from µm, R sphere radius in m, E* effective elastic modulus in Pa and F normal force in N.",
+    "limit": "Hertz theory assumes a small patch, elastic materials, smooth surfaces and negligible adhesion.",
+    "undergraduate": "Increase indentation by a factor of four. Compare the predicted changes in contact radius and normal force.",
+    "graduate": "Integrate the Hertz pressure profile over the circular patch. Derive incremental stiffness and test the effect of finite domain size in a numerical comparison.",
+    "library": "ContactMechanics",
+    "library_url": "https://contactengineering.github.io/ContactMechanics/",
+    "coverage": "The load comes from Hertz theory. ContactMechanics provides numerical methods for a separate half-space problem.",
+    "references": [
+      {
+        "label": "K. L. Johnson · Contact Mechanics",
+        "url": "https://www.cambridge.org/core/books/contact-mechanics/E3707F77C2EBCE727C3911AFBD2E4AC2",
+        "scope": "Hertz theory for smooth solids. The chosen sphere radius and effective modulus are inputs.",
+        "locator": "Chapter 4, normal elastic contact",
+        "basis": "theory"
+      },
+      {
+        "label": "Caltech · Elastic sphere on a half-space",
+        "url": "https://thesis.caltech.edu/5866/8/Chapter4.pdf#page=17",
+        "scope": "The indentation law uses the effective modulus for the two contacting solids.",
+        "locator": "Fig. 4.10 and following force relation",
+        "basis": "direct"
+      }
+    ],
+    "parameter": {
+      "label": "Indentation",
+      "unit": "µm",
+      "min": 0,
+      "max": 20,
+      "step": 0.5,
+      "value": 10
+    },
+    "result": {
+      "label": "Normal load",
+      "unit": "N"
+    },
+    "method": "Hertz sphere R=0.01 m, E*=1e9 Pa. Convert indentation from μm to m.",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 0
+      },
+      {
+        "value": 10,
+        "expected": 4.2163702135578385
+      },
+      {
+        "value": 20,
+        "expected": 11.925695879998877
+      }
+    ],
+    "law_ids": [
+      "gear_backlash_load_friction",
+      "tyre_relaxation",
+      "swollen_bushing_interference_drag",
+      "pavement_rolling_drag",
+      "stribeck_joint",
+      "threadless_rolling_nut",
+      "zipper_slider_closure",
+      "carpet_pile_wheel_drag",
+      "lead_screw_backlash",
+      "bolted_wrist_junker_loosening",
+      "spalled_bearing_defect_drag",
+      "dusty_fingertip_grip_loss",
+      "suction_cup",
+      "eccentric_grasp_torsional_slip",
+      "capstan_belt_drive",
+      "screw_cap_torque_uncap",
+      "joint_dwell_stiction_breakaway",
+      "spring_ball_detent",
+      "gear_flank_archard_wear",
+      "psa_gel_adhesion",
+      "drawer_offcenter_wedging_jam",
+      "wet_microhex_pad_friction",
+      "doorknob_latch_spring_slip",
+      "archard_wear",
+      "wood_screw_pullout",
+      "gripper_pad_glazing_ageing"
+    ]
+  },
+  "thermo": {
+    "name": "Heat transfer",
+    "division": "Matter",
+    "abstract": "Heat diffuses along an insulated rod. The average temperature stays fixed while a cosine-shaped temperature difference decays exponentially.",
+    "equation": "A(t) = A₀ exp(−απ²t/L²)",
+    "symbols": "A₀ is the initial deviation in K, α thermal diffusivity in m²/s, L length in m and t time in s. The result is the remaining amplitude.",
+    "limit": "One mode evolves in a uniform rod with insulated ends and no internal heating.",
+    "undergraduate": "Estimate the time for the temperature contrast to halve. Predict how that time changes if the rod doubles in length.",
+    "graduate": "Expand a localized initial profile in cosine modes. Compare the late-time first-mode approximation with the full series and verify mean conservation.",
+    "library": "SciPy FFT",
+    "library_url": "https://docs.scipy.org/doc/scipy/reference/fft.html",
+    "coverage": "The calculation uses the exact mode decay. A SciPy cosine transform could recover the initial mode coefficients.",
+    "references": [
+      {
+        "label": "Purdue MA 303 · Heat equation",
+        "url": "https://www.math.purdue.edu/~chenjk/MA303F25/Lesson%2028%20%289.5-3%29.pdf#page=1",
+        "scope": "Keep the first cosine term of the separated solution. The rod constants are examples.",
+        "locator": "§9.5, insulated endpoints",
+        "basis": "derived"
+      }
+    ],
+    "parameter": {
+      "label": "Elapsed time",
+      "unit": "s",
+      "min": 0,
+      "max": 6000,
+      "step": 100,
+      "value": 2500
+    },
+    "result": {
+      "label": "Mode amplitude",
+      "unit": "K"
+    },
+    "method": "Insulated rod L=0.5 m. First cosine mode A₀=10 K and α=1e−5 m²/s.",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 10
+      },
+      {
+        "value": 2500,
+        "expected": 3.727078388534379
+      },
+      {
+        "value": 6000,
+        "expected": 0.9360185697101708
+      }
+    ],
+    "law_ids": [
+      "pavement_rolling_drag",
+      "threadless_rolling_nut",
+      "supercap_bus",
+      "copper_winding_thermal",
+      "thermoelectric_cooler",
+      "archard_wear",
+      "enthalpy_bar",
+      "thermal_spring"
+    ]
+  },
+  "fluids": {
+    "name": "Fluid dynamics",
+    "division": "Matter",
+    "abstract": "Viscosity brings fluid to rest at the wall of a straight circular pipe. The speed rises toward the axis. Integrating the parabolic profile gives the volume delivered each second.",
+    "equation": "Q = πR⁴ Δp/(8μL)",
+    "symbols": "Δp is pressure drop in Pa, R radius and L length in m, μ dynamic viscosity in Pa·s and Q volume flow converted to mL/s.",
+    "limit": "The flow is steady, fully developed, Newtonian and laminar. Entrance losses and fittings are excluded.",
+    "undergraduate": "Compare centerline speed with mean speed. Predict how doubling the pressure drop changes flow.",
+    "graduate": "Derive the radial velocity profile from the axial momentum balance. Check the Reynolds number and estimate an entrance length before testing a finite pipe.",
+    "library": "OpenFOAM",
+    "library_url": "https://openfoam.org/",
+    "coverage": "The scalar uses the Poiseuille relation. OpenFOAM is a separate computational fluid dynamics package for spatial flow calculations.",
+    "references": [
+      {
+        "label": "University of Virginia · Poiseuille’s law",
+        "url": "https://galileo.phys.virginia.edu/classes/241L/poise/poise.htm",
+        "scope": "The volume flow follows by integrating the parabolic profile. The displayed geometry is chosen here.",
+        "locator": "Viscous flow through a cylindrical tube",
+        "basis": "direct"
+      }
+    ],
+    "parameter": {
+      "label": "Pressure drop",
+      "unit": "Pa",
+      "min": 0,
+      "max": 2000,
+      "step": 50,
+      "value": 1000
+    },
+    "result": {
+      "label": "Volume flow",
+      "unit": "mL/s"
+    },
+    "method": "R=0.001 m, μ=0.001 Pa·s, L=1 m. Multiply m³/s by 1e6.",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 0
+      },
+      {
+        "value": 1000,
+        "expected": 0.3926990816987242
+      },
+      {
+        "value": 2000,
+        "expected": 0.7853981633974484
+      }
+    ],
+    "law_ids": [
+      "tank_slosh",
+      "suction_cup",
+      "wet_microhex_pad_friction",
+      "heave_buoy",
+      "wet_cloth_wicking_weight",
+      "hepa_filter_clogging",
+      "plunger_pump_reflux",
+      "foam_plateau_drainage"
+    ]
+  },
+  "granular": {
+    "name": "Granular matter",
+    "division": "Matter",
+    "abstract": "As a lattice of equal disks shears, four neighbors stay in contact. At 60° two more touch. The cell area determines the fraction occupied by disks.",
+    "equation": "φ = π/(4 sin θ)",
+    "symbols": "θ is the angle between lattice vectors of length two radii. φ is the disk area divided by cell area, displayed as a percentage.",
+    "limit": "This family describes infinite periodic arrays of equal disks. Loose, disordered and frictional packings require other models.",
+    "undergraduate": "Draw the square and triangular cells. Account for shared disks and compare the occupied areas.",
+    "graduate": "Minimize unit-cell area under the non-overlap constraint for this one-parameter family. Explain why this result alone cannot prove an unrestricted packing theorem.",
+    "library": "LAMMPS",
+    "library_url": "https://docs.lammps.org/",
+    "coverage": "The result is geometric. LAMMPS can model moving grains in a separate particle simulation.",
+    "references": [
+      {
+        "label": "Claremont McKenna · GEMS circle packing",
+        "url": "https://www1.cmc.edu/pages/faculty/lenny/talks/GEMS_solutions.pdf#page=1",
+        "scope": "Divide one disk area by the rhombic primitive-cell area. This lattice family is the teaching construction.",
+        "locator": "PDF p. 1, packing density definition",
+        "basis": "derived"
+      }
+    ],
+    "parameter": {
+      "label": "Lattice angle",
+      "unit": "°",
+      "min": 60,
+      "max": 90,
+      "step": 1,
+      "value": 75
+    },
+    "result": {
+      "label": "Area fraction",
+      "unit": "%"
+    },
+    "method": "Equal disks touching adjacent neighbours on a rhombic lattice. Return 100φ.",
+    "fixtures": [
+      {
+        "value": 60,
+        "expected": 90.6899682117109
+      },
+      {
+        "value": 75,
+        "expected": 81.31040107032045
+      },
+      {
+        "value": 90,
+        "expected": 78.53981633974483
+      }
+    ],
+    "law_ids": [
+      "granular_food_scooping"
+    ]
+  },
+  "plasma": {
+    "name": "Fusion plasma physics",
+    "division": "Fields",
+    "abstract": "An idealized vertical displacement can grow in an elongated plasma. One dimensionless mode lets you see how proportional feedback changes the sign of the modelled growth rate.",
+    "equation": "dx/dτ = (1 − K)x",
+    "symbols": "x is normalized displacement, τ normalized time and K a dimensionless gain. The returned exponent is the fractional growth rate per unit τ.",
+    "limit": "This scalar analogy omits equilibrium geometry, delays and actuator limits. It gives no machine settings or stability guarantee.",
+    "undergraduate": "Compare the mode at gains below, at and above unity. Classify growth, neutrality and decay.",
+    "graduate": "Find two different initial displacements with the same logarithmic slope. Explain which dynamics a single observed exponential cannot identify.",
+    "library": "FreeGS",
+    "library_url": "https://freegs.readthedocs.io/en/latest/",
+    "coverage": "FreeGS computes static plasma equilibria. The teaching equation is an independent scalar model with no machine data.",
+    "references": [
+      {
+        "label": "Tokamak elongation · Part 1, theory",
+        "url": "https://www.cambridge.org/core/journals/journal-of-plasma-physics/article/abs/tokamak-elongation-how-much-is-too-much-part-1-theory/1ABC7975053E19C0A93D9952CBB53102",
+        "scope": "Context for vertical instability only. The normalized scalar law and gains are teaching choices with no device calibration.",
+        "locator": "Abstract, axisymmetric stability discussion",
+        "basis": "background"
+      },
+      {
+        "label": "MIT linear algebra · Recitation 9",
+        "url": "https://web.mit.edu/~linalg/webpage/Fall19/09.pdf#page=1",
+        "scope": "A scalar eigenmode with coefficient 1 − K evolves as exp[(1 − K)τ] from x(0) = 1. The feedback law and scaling are illustrative.",
+        "locator": "PDF p. 1, systems and matrix exponentials",
+        "basis": "derived"
+      }
+    ],
+    "parameter": {
+      "label": "Feedback gain",
+      "unit": "",
+      "min": 0,
+      "max": 3,
+      "step": 0.1,
+      "value": 1.5
+    },
+    "result": {
+      "label": "Growth rate",
+      "unit": ""
+    },
+    "method": "The dimensionless growth rate is 1 − K. Start with x(0) = 1. This is an illustrative unstable mode only.",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 1
+      },
+      {
+        "value": 1.5,
+        "expected": -0.5
+      },
+      {
+        "value": 3,
+        "expected": -2
+      }
+    ],
+    "law_ids": []
+  },
+  "electrical": {
+    "name": "Electrical circuits",
+    "division": "Fields",
+    "abstract": "An initially uncharged capacitor draws current through a resistor. As charge accumulates, the voltage across the resistor falls, so the capacitor approaches the supply voltage more slowly.",
+    "equation": "V = V₀ [1 − exp(−t/RC)]",
+    "symbols": "V is capacitor voltage in volts, V₀ the step height, t elapsed time, R resistance and C capacitance. The product RC is a time constant.",
+    "limit": "A perfect voltage step and ideal components omit source impedance, leakage and parasitic inductance.",
+    "undergraduate": "Read the voltage at one time constant and compare it with 63.2% of the supply.",
+    "graduate": "Fit an exponential to several simulated samples. Explain why voltage alone identifies RC but cannot separate R from C.",
+    "library": "PySpice",
+    "library_url": "https://pyspice.fabrice-salvaire.fr/",
+    "coverage": "The expression is the exact step response. PySpice is a separate interface to circuit simulators.",
+    "references": [
+      {
+        "label": "OpenStax · University Physics 2",
+        "url": "https://openstax.org/books/university-physics-volume-2/pages/10-5-rc-circuits",
+        "scope": "The capacitor starts uncharged. The step voltage and component values set the scale.",
+        "locator": "§10.5, Charging an RC circuit",
+        "basis": "direct"
+      }
+    ],
+    "parameter": {
+      "label": "Elapsed time",
+      "unit": "ms",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "value": 10
+    },
+    "result": {
+      "label": "Capacitor voltage",
+      "unit": "V"
+    },
+    "method": "R=1 kΩ, C=10 µF, V₀=5 V, RC=10 ms, initially uncharged.",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 0
+      },
+      {
+        "value": 10,
+        "expected": 3.1606027941427883
+      },
+      {
+        "value": 50,
+        "expected": 4.966310265004573
+      }
+    ],
+    "law_ids": [
+      "piezo_stack",
+      "buck_converter_lc",
+      "supercap_bus",
+      "copper_winding_thermal",
+      "thermoelectric_cooler",
+      "erlang_delay_line"
+    ]
+  },
+  "magnetism": {
+    "name": "Electromagnetism",
+    "division": "Fields",
+    "abstract": "A magnetic field bends the perpendicular component of velocity without changing kinetic energy. Motion parallel to the field continues, so the path forms a helix.",
+    "equation": "r = v⊥ / (|q/m| B)",
+    "symbols": "v⊥ is transverse speed in m/s, q/m charge per mass in C/kg and B the uniform field in T. r is the orbit radius in m.",
+    "limit": "The test particle has an illustrative charge-to-mass ratio. The model omits collisions and electric fields.",
+    "undergraduate": "Double the field and predict the changes in orbit radius and the distance advanced along the field per turn.",
+    "graduate": "Derive the gyrofrequency from the Lorentz force. Compare a rotation-based integrator with forward Euler by tracking speed over many periods.",
+    "library": "PlasmaPy",
+    "library_url": "https://docs.plasmapy.org/en/stable/",
+    "coverage": "The radius follows directly from force balance. PlasmaPy offers separate tools for numerical charged-particle motion.",
+    "references": [
+      {
+        "label": "OpenStax · University Physics 2",
+        "url": "https://openstax.org/books/university-physics-volume-2/pages/11-3-motion-of-a-charged-particle-in-a-magnetic-field",
+        "scope": "The radius uses the perpendicular speed. The numerical charge-to-mass ratio is hypothetical.",
+        "locator": "§11.3, Helical motion",
+        "basis": "direct"
+      }
+    ],
+    "parameter": {
+      "label": "Field strength",
+      "unit": "T",
+      "min": 0.25,
+      "max": 3,
+      "step": 0.05,
+      "value": 1
+    },
+    "result": {
+      "label": "Orbit radius",
+      "unit": "m"
+    },
+    "method": "Ideal positive test charge with q/m=1 C/kg. v⊥=1 m/s and v∥=0.25 m/s.",
+    "fixtures": [
+      {
+        "value": 0.25,
+        "expected": 4
+      },
+      {
+        "value": 1,
+        "expected": 1
+      },
+      {
+        "value": 3,
+        "expected": 0.3333333333333333
+      }
+    ],
+    "law_ids": []
+  },
+  "optics": {
+    "name": "Geometrical optics",
+    "division": "Fields",
+    "abstract": "Light approaching a glass–air boundary from inside the glass reflects more strongly at large angles. Above the critical angle the ideal interface reflects all incident power.",
+    "equation": "Rₛ = |(n cos θ − cos φ)/(n cos θ + cos φ)|²",
+    "symbols": "θ and φ are incident and refracted angles from the normal. n is the glass index relative to air. Rₛ is the reflected power fraction for perpendicular polarization.",
+    "limit": "The planar interface is lossless and both refractive indices are positive. The calculation omits scattering, absorption and nearby interfaces.",
+    "undergraduate": "Use Snell’s law to find the critical angle. Compare the result at normal incidence and near grazing incidence.",
+    "graduate": "Continue the transmitted normal wave vector into the evanescent regime. Show that unit reflected power can coexist with a changing reflection phase.",
+    "library": "RayOptics",
+    "library_url": "https://ray-optics.readthedocs.io/en/latest/",
+    "coverage": "RayOptics can trace geometrical rays. The polarization-dependent power fraction here uses a separate Fresnel formula.",
+    "references": [
+      {
+        "label": "University of Arizona · Fresnel equations",
+        "url": "https://webs.optics.arizona.edu/gsmith/Fresnel.html",
+        "scope": "Square the field reflection magnitude for a lossless interface and use unit reflectance above the critical angle.",
+        "locator": "Perpendicular polarization and Snell’s law",
+        "basis": "theory"
+      }
+    ],
+    "parameter": {
+      "label": "Incidence angle",
+      "unit": "°",
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "value": 30
+    },
+    "result": {
+      "label": "s reflectance",
+      "unit": "%"
+    },
+    "method": "Glass n=1.5 to air 1. sin φ=1.5 sin θ. Return 100Rₛ below the critical angle, 100 above it.",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 4.000000000000001
+      },
+      {
+        "value": 30,
+        "expected": 10.577279114504314
+      },
+      {
+        "value": 80,
+        "expected": 100
+      }
+    ],
+    "law_ids": []
+  },
+  "photonics": {
+    "name": "Wave optics",
+    "division": "Fields",
+    "abstract": "Light from a slit interferes in the far field. The central maximum is brightest. On either side, the waves cancel at regularly spaced scaled positions.",
+    "equation": "I/I₀ = [sin(πu)/(πu)]²",
+    "symbols": "I is intensity, I₀ its central value and u the slit width times the sine of the angle divided by wavelength. The display reports 100 I/I₀.",
+    "limit": "Uniform illumination and the far-field limit are assumed. A finite detector can smooth the zeros.",
+    "undergraduate": "Locate the first two dark fringes on each side of the center. Explain the larger width of the central lobe.",
+    "graduate": "Fourier transform a rectangular aperture. Compare sampled intensity with the analytic pattern and separate aperture resolution from zero padding.",
+    "library": "POPPY",
+    "library_url": "https://poppy-optics.readthedocs.io/en/stable/",
+    "coverage": "The calculation uses a continuous aperture. POPPY supports independent wavefront propagation experiments.",
+    "references": [
+      {
+        "label": "OpenStax · University Physics 3",
+        "url": "https://openstax.org/books/university-physics-volume-3/pages/4-2-intensity-in-single-slit-diffraction",
+        "scope": "The normalized argument is slit width times sine of the angle divided by wavelength.",
+        "locator": "§4.2, Intensity in single-slit diffraction",
+        "basis": "direct"
+      }
+    ],
+    "parameter": {
+      "label": "Scaled position",
+      "unit": "",
+      "min": -3,
+      "max": 3,
+      "step": 0.05,
+      "value": 0.5
+    },
+    "result": {
+      "label": "Relative intensity",
+      "unit": "%"
+    },
+    "method": "u=a sin θ/λ. Return 100 times relative intensity, taking u=0 by continuity.",
+    "fixtures": [
+      {
+        "value": -3,
+        "expected": 0
+      },
+      {
+        "value": 0.5,
+        "expected": 40.52847345693512
+      },
+      {
+        "value": 3,
+        "expected": 0
+      }
+    ],
+    "law_ids": []
+  },
+  "energy": {
+    "name": "Energy conversion",
+    "division": "Fields",
+    "abstract": "A reversible heat engine must reject some heat to a colder reservoir. Raising the hot temperature while keeping the cold bath fixed raises the greatest possible work fraction.",
+    "equation": "η = 1 − T₀/Tₕ",
+    "symbols": "T₀ is the cold bath and Tₕ the hot bath temperature, both in kelvin. η is net work divided by heat received, shown as a percentage.",
+    "limit": "The reversible cycle sets an upper bound. At equal temperatures the displayed zero is a limiting value with no useful work.",
+    "undergraduate": "Find the hot temperature needed for an ideal efficiency of 50%. Mark the two constant-temperature paths on a pressure–volume plot.",
+    "graduate": "Use entropy balance to recover the reversible bound. Add a finite temperature difference at the heat exchangers and identify the source of lost work.",
+    "library": "CoolProp",
+    "library_url": "https://coolprop.org/",
+    "coverage": "The bound needs only the two bath temperatures. CoolProp is a separate resource for working-fluid properties.",
+    "references": [
+      {
+        "label": "OpenStax · University Physics 2",
+        "url": "https://openstax.org/books/university-physics-volume-2/pages/4-5-the-carnot-cycle",
+        "scope": "The reversible bound uses absolute temperatures. The cold reservoir is fixed here.",
+        "locator": "§4.5, Carnot efficiency",
+        "basis": "direct"
+      }
+    ],
+    "parameter": {
+      "label": "Hot temperature",
+      "unit": "K",
+      "min": 300,
+      "max": 1000,
+      "step": 10,
+      "value": 600
+    },
+    "result": {
+      "label": "Efficiency",
+      "unit": "%"
+    },
+    "method": "Carnot upper bound with cold bath fixed at 300 K. Return 100η.",
+    "fixtures": [
+      {
+        "value": 300,
+        "expected": 0
+      },
+      {
+        "value": 600,
+        "expected": 50
+      },
+      {
+        "value": 1000,
+        "expected": 70
+      }
+    ],
+    "law_ids": [
+      "buck_converter_lc",
+      "supercap_bus",
+      "copper_winding_thermal",
+      "thermoelectric_cooler",
+      "hepa_filter_clogging"
+    ]
+  },
+  "robotics": {
+    "name": "Robotics",
+    "division": "Machines",
+    "abstract": "Folding the elbow of a planar arm moves the tip closer to the shoulder. Turning the shoulder sweeps each reachable radius around a circle. Unequal link lengths leave a hole at the center.",
+    "equation": "r² = a² + b² + 2ab cos θ",
+    "symbols": "a and b are link lengths in m, θ the relative elbow angle measured from full extension and r the shoulder-to-tip distance in m.",
+    "limit": "The ideal joints rotate freely in a plane. Collisions, loads, torque limits and tracking error are outside this construction.",
+    "undergraduate": "Calculate the inner and outer radii. Find two elbow configurations that give the same tip position away from the boundaries.",
+    "graduate": "Derive the planar Jacobian. Show where it loses rank and relate those configurations to the workspace boundary.",
+    "library": "Pinocchio",
+    "library_url": "https://stack-of-tasks.github.io/pinocchio/",
+    "coverage": "The distance uses the cosine rule. Pinocchio provides separate forward kinematics and Jacobian routines for modelled links.",
+    "references": [
+      {
+        "label": "Carnegie Mellon · Two-link kinematics",
+        "url": "https://courses.ideate.cmu.edu/16-375/f2026/text/reference/two-link-kinematics.html",
+        "scope": "Take the length of the endpoint vector. Shoulder rotation cancels from the norm.",
+        "locator": "Forward kinematics, endpoint position",
+        "basis": "derived"
+      },
+      {
+        "label": "Lynch and Park · Modern Robotics",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/5-3-singularities/",
+        "scope": "Background for the graduate exercise on lost directions at the workspace boundary.",
+        "locator": "§5.3, Singularities",
+        "basis": "theory"
+      }
+    ],
+    "parameter": {
+      "label": "Elbow angle",
+      "unit": "°",
+      "min": 0,
+      "max": 180,
+      "step": 5,
+      "value": 90
+    },
+    "result": {
+      "label": "Reach",
+      "unit": "m"
+    },
+    "method": "Planar links a=1 m and b=0.75 m. Return shoulder-to-tip distance.",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 1.75
+      },
+      {
+        "value": 90,
+        "expected": 1.25
+      },
+      {
+        "value": 180,
+        "expected": 0.25
+      }
+    ],
+    "law_ids": [
+      "gear_backlash_load_friction",
+      "timing_belt_creep_stretch",
+      "cable_drag_bend_set",
+      "stribeck_joint",
+      "piezo_stack",
+      "carpet_pile_wheel_drag",
+      "caster_wheel_shimmy_align",
+      "lead_screw_backlash",
+      "bolted_wrist_junker_loosening",
+      "dusty_fingertip_grip_loss",
+      "suction_cup",
+      "eccentric_grasp_torsional_slip",
+      "screw_cap_torque_uncap",
+      "drawer_offcenter_wedging_jam",
+      "doorknob_latch_spring_slip",
+      "gripper_pad_glazing_ageing",
+      "granular_food_scooping"
+    ]
+  },
+  "control": {
+    "name": "Feedback control",
+    "division": "Machines",
+    "abstract": "After a unit step, inertia can carry the response beyond its target. Increasing damping suppresses the first overshoot. Beyond critical damping, the ideal response is monotone.",
+    "equation": "M = exp(−πζ/√(1 − ζ²)) for ζ < 1",
+    "symbols": "ζ is damping divided by critical damping. M is peak excess above the target in units of the step, shown as a percentage.",
+    "limit": "The model has two poles and no zeros, delays or saturation. At zero damping it oscillates indefinitely.",
+    "undergraduate": "Compare the first peak at damping ratios 0.5, 1 and 1.5. Identify which responses reach the target only asymptotically.",
+    "graduate": "Derive first peak time and overshoot from the poles. Add a real zero to test when the standard overshoot relation breaks down.",
+    "library": "Python Control Systems Library",
+    "library_url": "https://python-control.readthedocs.io/en/latest/",
+    "coverage": "The scalar uses the analytic step response. The Python Control Systems Library can calculate a separate time-domain trace.",
+    "references": [
+      {
+        "label": "Control Tutorials · System analysis",
+        "url": "https://ctms.engin.umich.edu/CTMS/index.php?example=Introduction&section=SystemAnalysis",
+        "scope": "The overshoot expression applies to the underdamped case. The example extends it to the monotone regime by zero.",
+        "locator": "Second-order systems, percent overshoot",
+        "basis": "direct"
+      }
+    ],
+    "parameter": {
+      "label": "Damping ratio",
+      "unit": "",
+      "min": 0,
+      "max": 1.5,
+      "step": 0.05,
+      "value": 0.5
+    },
+    "result": {
+      "label": "Overshoot",
+      "unit": "%"
+    },
+    "method": "Unit step at natural rate 2 rad/s. Return 100M for ζ<1 and 0 otherwise.",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 100
+      },
+      {
+        "value": 0.5,
+        "expected": 16.303353482158048
+      },
+      {
+        "value": 1.5,
+        "expected": 0
+      }
+    ],
+    "law_ids": [
+      "damped_pendulum",
+      "stribeck_joint",
+      "buck_converter_lc",
+      "plunger_pump_reflux",
+      "erlang_delay_line"
+    ]
+  },
+  "dynamics": {
+    "name": "Multibody dynamics",
+    "division": "Machines",
+    "abstract": "Two identical pendulums connected by a torsional spring swing together or in opposition. In-phase motion leaves the coupling relaxed. Opposite motion makes the coupling add restoring torque.",
+    "equation": "ωₐ = √(g/L + 2k/(mL²))",
+    "symbols": "ωₐ is the antiphase angular frequency in rad/s. g is gravity in m/s², L length in m, m bob mass in kg and k torsional stiffness in N·m/rad.",
+    "limit": "The result assumes small angles, equal pendulums, a linear torsional spring and no damping.",
+    "undergraduate": "Set the coupling to zero and compare both mode frequencies. Increase it and predict which mode changes.",
+    "graduate": "Diagonalize the linearized equations in sum and difference coordinates. Estimate the amplitude at which a nonlinear period shift becomes observable.",
+    "library": "Drake",
+    "library_url": "https://drake.mit.edu/",
+    "coverage": "The value is a linearized eigenfrequency. Drake offers a separate multibody modelling environment.",
+    "references": [
+      {
+        "label": "MIT 8.03 · Coupled pendulum modes",
+        "url": "https://web.mit.edu/course/8/8.03-esg/watkins/8.03/coupp.pdf#page=1",
+        "scope": "The example replaces the linear coupling by its angular stiffness. The chosen symmetric pair has just two modes.",
+        "locator": "Supplement, PDF p. 1, normal modes",
+        "basis": "theory"
+      }
+    ],
+    "parameter": {
+      "label": "Coupling",
+      "unit": "N·m/rad",
+      "min": 0,
+      "max": 5,
+      "step": 0.1,
+      "value": 1
+    },
+    "result": {
+      "label": "Antiphase rate",
+      "unit": "rad/s"
+    },
+    "method": "Two small-angle pendulums with torsional coupling. m=L=1 in SI, g=9.81 m/s².",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 3.132091952673165
+      },
+      {
+        "value": 1,
+        "expected": 3.4365680554879168
+      },
+      {
+        "value": 5,
+        "expected": 4.450842616853578
+      }
+    ],
+    "law_ids": []
+  },
+  "geometry": {
+    "name": "Spatial geometry",
+    "division": "Machines",
+    "abstract": "Rotating a point around a tilted axis preserves its distance from the axis while changing the coordinates you see. The component parallel to the axis stays fixed.",
+    "equation": "x = (1 + 8 cos θ)/3",
+    "symbols": "θ is the right-handed rotation angle. x is the rotated horizontal coordinate in mm. The point and unit axis are fixed by the example.",
+    "limit": "The rotation is active about an axis through the origin. Changing the axis, pivot or convention changes the coordinate formula.",
+    "undergraduate": "Predict the horizontal position after a quarter turn. Check that one full turn restores the original point.",
+    "graduate": "Recover the skew-symmetric generator and exponentiate it. Verify orthogonality, determinant and preservation of the parallel component.",
+    "library": "SciPy Rotation",
+    "library_url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.transform.Rotation.html",
+    "coverage": "The scalar is a projection of Rodrigues’ rotation. SciPy Rotation can provide an independent matrix or vector comparison.",
+    "references": [
+      {
+        "label": "Lynch and Park · Modern Robotics",
+        "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/3-2-3-exponential-coordinates-of-rotation-part-2-of-2/",
+        "scope": "Rodrigues’ formula gives the displayed x coordinate for the stated axis and point.",
+        "locator": "§3.2.3, Rotation coordinates, part 2",
+        "basis": "derived"
+      }
+    ],
+    "parameter": {
+      "label": "Rotation angle",
+      "unit": "°",
+      "min": 0,
+      "max": 360,
+      "step": 5,
+      "value": 90
+    },
+    "result": {
+      "label": "Rotated x",
+      "unit": "mm"
+    },
+    "method": "Rotate (3,0,0) mm about unit axis (1,2,2)/3 through the origin by Rodrigues’ formula.",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 3
+      },
+      {
+        "value": 90,
+        "expected": 0.3333333333333335
+      },
+      {
+        "value": 360,
+        "expected": 3
+      }
+    ],
+    "law_ids": []
+  },
+  "estimation": {
+    "name": "State estimation",
+    "division": "Machines",
+    "abstract": "One range reading sharpens an uncertain position estimate. A precise reading receives more weight. A noisy one leaves the posterior spread closer to the prior spread.",
+    "equation": "σ = √(PR/(P + R))",
+    "symbols": "P is the prior variance and R the observation noise variance in m². σ is the posterior standard deviation in m.",
+    "limit": "The prior and measurement noise are independent Gaussians. Zero noise represents an exact observation in the limiting model.",
+    "undergraduate": "Compare the posterior mean and spread as the observation noise grows. Explain why the reported spread does not depend on the observed value.",
+    "graduate": "Complete the square in the Gaussian posterior. Repeat for correlated errors and identify where the independent variance formula fails.",
+    "library": "FilterPy",
+    "library_url": "https://filterpy.readthedocs.io/en/latest/",
+    "coverage": "The scalar follows from Gaussian conditioning. FilterPy supplies separate Kalman filter routines.",
+    "references": [
+      {
+        "label": "University of Kansas · Scalar Kalman filter",
+        "url": "https://www.ittc.ku.edu/~frost/EECS_861/Derivation%20of%201D%20Kalman%20Filter%20Equations.pdf#page=1",
+        "scope": "Take the square root of posterior variance for an identity observation. The example supplies the two variances.",
+        "locator": "Measurement update and posterior covariance",
+        "basis": "derived"
+      }
+    ],
+    "parameter": {
+      "label": "Noise variance",
+      "unit": "m²",
+      "min": 0,
+      "max": 16,
+      "step": 0.25,
+      "value": 1
+    },
+    "result": {
+      "label": "Posterior deviation",
+      "unit": "m"
+    },
+    "method": "Prior mean 10 m, variance P=4 m². One reading 12 m with noise variance R. Mean 10+8/(4+R).",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 0
+      },
+      {
+        "value": 1,
+        "expected": 0.8944271909999159
+      },
+      {
+        "value": 16,
+        "expected": 1.7888543819998317
+      }
+    ],
+    "law_ids": []
+  },
+  "learning": {
+    "name": "Policy learning",
+    "division": "Machines",
+    "abstract": "A controller moves a point toward a target using a gain times its current error. Raising the gain first improves tracking, then sends the point too far. Noise leaves a residual error.",
+    "equation": "J = (1 − 0.1k)² + 0.0004",
+    "symbols": "k is feedback gain in s⁻¹ and J expected squared position error in m². The step lasts 0.1 s. The constant term is the propagated noise variance.",
+    "limit": "This scalar objective has no training loop. Its optimum does not predict performance on the separate learned controllers.",
+    "undergraduate": "Find the gain that minimizes expected error. Predict what happens to that gain if the velocity noise doubles.",
+    "graduate": "Differentiate the expected cost and check it against central differences. Extend the horizon and include how each action changes later observations.",
+    "library": "NablaPO",
+    "library_url": "https://github.com/sailab-ai/NablaPO",
+    "coverage": "The quadratic uses a direct expectation. NablaPO is a separate first-order policy optimization project.",
+    "references": [
+      {
+        "label": "Stanford Encyclopedia · Mean squared error",
+        "url": "https://plato.stanford.edu/entries/bounded-rationality/bias-variance-decomp.html",
+        "scope": "The error splits into squared deterministic offset and propagated noise variance. The chosen controller is a toy example.",
+        "locator": "Bias–variance decomposition, worked prediction task",
+        "basis": "derived"
+      },
+      {
+        "label": "Lu et al. · ∇PO",
+        "url": "https://arxiv.org/abs/2611.39503",
+        "scope": "Background for policy optimization. The one-step quadratic is independent of the paper’s training experiments.",
+        "locator": "Abstract, environment gradients",
+        "basis": "background"
+      }
+    ],
+    "parameter": {
+      "label": "Feedback gain",
+      "unit": "s⁻¹",
+      "min": 0,
+      "max": 20,
+      "step": 0.5,
+      "value": 5
+    },
+    "result": {
+      "label": "Expected error²",
+      "unit": "m²"
+    },
+    "method": "One step from x = 0 toward g = 1 m. Use x′ = x + 0.1[k(g − x) + ξ] with zero-mean noise ξ of standard deviation 0.2 m/s.",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 1.0004
+      },
+      {
+        "value": 5,
+        "expected": 0.2504
+      },
+      {
+        "value": 20,
+        "expected": 1.0004
+      }
+    ],
+    "law_ids": []
+  },
+  "probability": {
+    "name": "Probability",
+    "division": "Methods",
+    "abstract": "A particle can cross a barrier and come back. Crossing it by a given time is therefore more likely than finishing beyond the barrier.",
+    "equation": "P = erfc(a/√(4Dt))",
+    "symbols": "a is the positive barrier distance in m, D diffusivity in m²/s and t time in s. erfc is the complementary error function. P is displayed as a percentage.",
+    "limit": "The path is continuous, one-dimensional and drift-free. Sampling a path at discrete times can miss a crossing.",
+    "undergraduate": "Compare the barrier-crossing probability with the chance of finishing above the barrier. Reflect a path to explain the factor of two.",
+    "graduate": "Differentiate the cumulative probability to obtain the hitting-time density. Use its tail to decide whether the mean hitting time exists.",
+    "library": "SciPy stats",
+    "library_url": "https://docs.scipy.org/doc/scipy/reference/stats.html",
+    "coverage": "The scalar uses the reflection principle. SciPy’s normal survival function offers a separate way to evaluate it.",
+    "references": [
+      {
+        "label": "Lalley · Brownian motion",
+        "url": "https://www.stat.uchicago.edu/~lalley/Courses/312/BrownianMotion312.pdf#page=7",
+        "scope": "The reflection principle doubles a Gaussian upper tail. The scale √(2D) converts the standard Wiener process.",
+        "locator": "§2.3, reflection principle, PDF p. 7",
+        "basis": "derived"
+      }
+    ],
+    "parameter": {
+      "label": "Elapsed time",
+      "unit": "s",
+      "min": 0.1,
+      "max": 5,
+      "step": 0.1,
+      "value": 1
+    },
+    "result": {
+      "label": "Hit probability",
+      "unit": "%"
+    },
+    "method": "From 0, use a = 1 m and D = 0.5 m²/s. Convert the Gaussian crossing probability to percent.",
+    "fixtures": [
+      {
+        "value": 0.1,
+        "expected": 0.15654022580025484
+      },
+      {
+        "value": 1,
+        "expected": 31.73105078629141
+      },
+      {
+        "value": 5,
+        "expected": 65.4720846018577
+      }
+    ],
+    "law_ids": []
+  },
+  "computation": {
+    "name": "Numerical analysis",
+    "division": "Methods",
+    "abstract": "Forward Euler adds energy at every step of a unit harmonic oscillator. A symplectic update uses the new momentum when moving the position, which changes the long-run energy behavior.",
+    "equation": "Eₙ/E₀ = (1 + h²)ⁿ",
+    "symbols": "n counts steps, h is the dimensionless step size and Eₙ/E₀ the ratio of energy after n forward Euler steps to initial energy.",
+    "limit": "The identity is exact for this linear oscillator in real arithmetic. Nonlinear systems can have different errors.",
+    "undergraduate": "Compute position and momentum for one step by both methods. Compare their energies with the exact circular motion.",
+    "graduate": "Find the determinant and eigenvalues of each update matrix. Derive the stability interval and a quadratic invariant for symplectic Euler.",
+    "library": "LeapCore KernelIR",
+    "library_url": "https://weichenfan.github.io/LeapPage_preview/",
+    "coverage": "A closed formula gives the forward Euler ratio. LeapCore KernelIR is the project’s separate representation for step computations.",
+    "references": [
+      {
+        "label": "University of Maryland · Symplectic methods",
+        "url": "https://math.umd.edu/~mariakc/SymplecticMethods.pdf#page=7",
+        "scope": "Square and sum the two simultaneous forward Euler updates. The scalar ratio applies to the unit oscillator alone.",
+        "locator": "PDF p. 7, forward Euler applied to Eq. 19",
+        "basis": "derived"
+      }
+    ],
+    "parameter": {
+      "label": "Steps",
+      "unit": "",
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "value": 30
+    },
+    "result": {
+      "label": "Euler energy ratio",
+      "unit": ""
+    },
+    "method": "Unit oscillator with q₀ = 1, p₀ = 0 and h = 0.2. Read the explicit energy ratio and compare with the symplectic path.",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 1
+      },
+      {
+        "value": 30,
+        "expected": 3.2433975100275414
+      },
+      {
+        "value": 80,
+        "expected": 23.04979906987329
+      }
+    ],
+    "law_ids": [
+      "enthalpy_bar",
+      "erlang_delay_line"
+    ]
+  },
+  "optimization": {
+    "name": "Optimization",
+    "division": "Methods",
+    "abstract": "On a quadratic bowl, each principal direction contracts by a different factor. The largest absolute factor determines whether steps converge from every starting point.",
+    "equation": "ρ = max(|1 − 2α|, |1 − 5α|)",
+    "symbols": "α is a dimensionless step size and ρ the spectral radius of the error update. The two principal curvatures are 2 and 5.",
+    "limit": "The result assumes a fixed step, exact gradients and the stated positive-definite quadratic.",
+    "undergraduate": "Set the step to 0.2 and find the error component that vanishes immediately. Compare it with the behavior at 0.4.",
+    "graduate": "Derive the constant step that minimizes the worst-direction factor. Express the optimum in terms of the Hessian condition number.",
+    "library": "SciPy optimize",
+    "library_url": "https://docs.scipy.org/doc/scipy/reference/optimize.html",
+    "coverage": "The two error factors are evaluated directly. SciPy optimization routines can provide independent minimization examples.",
+    "references": [
+      {
+        "label": "University of Washington · Gradient descent",
+        "url": "https://courses.cs.washington.edu/courses/cse543/23wi/schedule/lecture5_live.pdf#page=14",
+        "scope": "Diagonalize the error recurrence for curvatures 2 and 5. The plotted range includes nonconvergent steps.",
+        "locator": "Lecture 5, quadratic functions, PDF p. 14",
+        "basis": "derived"
+      }
+    ],
+    "parameter": {
+      "label": "Step size",
+      "unit": "",
+      "min": 0,
+      "max": 0.5,
+      "step": 0.01,
+      "value": 0.2
+    },
+    "result": {
+      "label": "Spectral radius",
+      "unit": ""
+    },
+    "method": "Gradient descent on ½[2(x−1)²+5(y−1)²], start (0,0), minimum (1,1).",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 1
+      },
+      {
+        "value": 0.2,
+        "expected": 0.6
+      },
+      {
+        "value": 0.5,
+        "expected": 1.5
+      }
+    ],
+    "law_ids": []
+  },
+  "differential": {
+    "name": "Differential equations",
+    "division": "Methods",
+    "abstract": "Two independent signals start at the same level and decay at different rates. After the faster mode has faded, the slower one controls the tail of the response.",
+    "equation": "x₂ = exp(−0.1t)",
+    "symbols": "t is time in s and x₂ the dimensionless slow state. The two decay rates are 1 s⁻¹ and 0.1 s⁻¹.",
+    "limit": "The system is diagonal and unforced. Coupling can produce transient behavior that the two independent exponentials miss.",
+    "undergraduate": "Find both half-lives and compare the components after ten seconds. Identify when the slower one first exceeds the faster by a factor of ten.",
+    "graduate": "Add an off-diagonal coupling while keeping the eigenvalues unchanged. Use the matrix exponential to look for transient amplification.",
+    "library": "SymPy",
+    "library_url": "https://docs.sympy.org/latest/",
+    "coverage": "The example uses the scalar exponential. SymPy can derive solutions for a symbolic linear system separately.",
+    "references": [
+      {
+        "label": "MIT linear algebra · Recitation 9",
+        "url": "https://web.mit.edu/~linalg/webpage/Fall19/09.pdf#page=1",
+        "scope": "The diagonal example uses rates −1 and −0.1 per second and keeps the slow coordinate.",
+        "locator": "PDF p. 1, systems and matrix exponentials",
+        "basis": "derived"
+      }
+    ],
+    "parameter": {
+      "label": "Elapsed time",
+      "unit": "s",
+      "min": 0,
+      "max": 30,
+      "step": 0.5,
+      "value": 5
+    },
+    "result": {
+      "label": "Slow component",
+      "unit": ""
+    },
+    "method": "Start both at 1, decay rates 1 and 0.1 per second. Return slow component.",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 1
+      },
+      {
+        "value": 5,
+        "expected": 0.6065306597126334
+      },
+      {
+        "value": 30,
+        "expected": 0.049787068367863944
+      }
+    ],
+    "law_ids": []
+  },
+  "signals": {
+    "name": "Signal processing",
+    "division": "Methods",
+    "abstract": "Sampling at equally spaced times can make different continuous tones indistinguishable. Frequencies above half the sample rate fold back into the band represented by the samples.",
+    "equation": "fₐ = minₖ |f − k fₛ|",
+    "symbols": "f is tone frequency and fₛ sample rate in Hz. The integer k runs over all frequency shifts by the sampling rate. fₐ is the nonnegative alias frequency.",
+    "limit": "This example samples an ideal cosine. Recovering the original frequency also requires information about the input band.",
+    "undergraduate": "Show that 100 Hz and 900 Hz give the same samples at 1,000 samples per second. Check the special case at 500 Hz.",
+    "graduate": "Derive the equivalence class of tones from complex exponentials. Separate aliasing from spectral leakage by changing record length.",
+    "library": "NumPy FFT",
+    "library_url": "https://numpy.org/doc/stable/reference/routines.fft.html",
+    "coverage": "The scalar uses the nearest sampling harmonic. A NumPy Fourier transform can locate a spectral peak in a finite record.",
+    "references": [
+      {
+        "label": "MIT · Sampling and aliasing",
+        "url": "https://sigproc.mit.edu/_static/spring26/q3_info/q3_story_sheet.pdf#page=5",
+        "scope": "A real cosine folds to the nearest sample-rate harmonic. The chosen sample rate is 1 kHz.",
+        "locator": "PDF p. 5, Sampling and aliasing",
+        "basis": "derived"
+      }
+    ],
+    "parameter": {
+      "label": "Signal frequency",
+      "unit": "Hz",
+      "min": 0,
+      "max": 1500,
+      "step": 10,
+      "value": 900
+    },
+    "result": {
+      "label": "Alias frequency",
+      "unit": "Hz"
+    },
+    "method": "Sample a cosine at fₛ=1000 Hz. Return abs(f−1000 floor(f/1000+0.5)).",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 0
+      },
+      {
+        "value": 900,
+        "expected": 100
+      },
+      {
+        "value": 1500,
+        "expected": 500
+      }
+    ],
+    "law_ids": []
+  },
+  "verification": {
+    "name": "Formal verification",
+    "division": "Methods",
+    "abstract": "An affine update halves the distance between any two starting values. Repeatedly applying it to both endpoints gives the entire reachable interval because the map is increasing.",
+    "equation": "wₙ = 2(½)ⁿ",
+    "symbols": "n is an integer step count and wₙ the dimensionless interval width. Values start in [0, 2] and evolve by x ↦ x/2 + 1.",
+    "limit": "The result is a closed arithmetic example. The displayed calculation does not run a proof assistant or certify a general simulator.",
+    "undergraduate": "Propagate the interval endpoints five times. Check whether each midpoint remains inside its corresponding interval.",
+    "graduate": "Prove the endpoint formulas by induction. Then replace the slope with a negative value and identify the change needed in the endpoint rule.",
+    "library": "Lean 4",
+    "library_url": "https://lean-lang.org/",
+    "coverage": "Lean 4 is a proof assistant for checking a formal derivation. This calculation uses an elementary closed expression.",
+    "references": [
+      {
+        "label": "Cornell · Interval arithmetic",
+        "url": "https://pi.math.cornell.edu/~warwick/tmp/interval.pdf#page=35",
+        "scope": "For F(x) = x/2 + 1, F(b) − F(a) = (b − a)/2. Starting from [0, 2], induction gives wₙ = 2·2⁻ⁿ.",
+        "locator": "Chapter 4, Definition 4.1.1",
+        "basis": "derived"
+      },
+      {
+        "label": "Theorem Proving in Lean 4",
+        "url": "https://lean-lang.org/theorem_proving_in_lean4/Induction-and-Recursion/",
+        "scope": "Proof technique only. The Python calculation provides no Lean theorem or proof artifact.",
+        "locator": "Induction and Recursion, natural-number induction",
+        "basis": "background"
+      }
+    ],
+    "parameter": {
+      "label": "Steps",
+      "unit": "",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "value": 5
+    },
+    "result": {
+      "label": "Reachable width",
+      "unit": ""
+    },
+    "method": "x′=x/2+1 from [0,2]. Exact interval [2−wₙ,2]. This is an arithmetic illustration.",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 2
+      },
+      {
+        "value": 5,
+        "expected": 0.0625
+      },
+      {
+        "value": 10,
+        "expected": 0.001953125
+      }
+    ],
+    "law_ids": []
+  },
+  "quantum": {
+    "name": "Quantum mechanics",
+    "division": "Beyond the lab",
+    "abstract": "A particle confined between two perfectly reflecting walls occupies discrete energy levels. Fitting another half wavelength into the well adds a node and raises the energy quadratically.",
+    "equation": "Eₙ/E₁ = n²",
+    "symbols": "n is a positive integer and Eₙ/E₁ energy relative to the ground state. L is the well width. The dimensionless position is x/L.",
+    "limit": "The potential walls are infinitely high. There is no tunneling, interaction or time-dependent driving.",
+    "undergraduate": "Count the interior zeros in the probability density. Compare the energies of states 1, 2 and 3.",
+    "graduate": "Integrate the density over the central half of the well. Compare even and odd states and find the large-n limit.",
+    "library": "QuTiP",
+    "library_url": "https://qutip.org/",
+    "coverage": "The spectrum is analytic. QuTiP offers tools for a separate finite-basis quantum model.",
+    "references": [
+      {
+        "label": "OpenStax · University Physics 3",
+        "url": "https://openstax.org/books/university-physics-volume-3/pages/7-4-the-quantum-particle-in-a-box",
+        "scope": "Dividing quantized energy by the ground-state energy removes the mass and well width.",
+        "locator": "§7.4, Quantum particle in a box",
+        "basis": "direct"
+      }
+    ],
+    "parameter": {
+      "label": "State index",
+      "unit": "",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "value": 2
+    },
+    "result": {
+      "label": "Energy ratio",
+      "unit": ""
+    },
+    "method": "Infinite square well of width L. Plot normalized density 2 sin²(nπx/L) on x/L.",
+    "fixtures": [
+      {
+        "value": 1,
+        "expected": 1
+      },
+      {
+        "value": 2,
+        "expected": 4
+      },
+      {
+        "value": 8,
+        "expected": 64
+      }
+    ],
+    "law_ids": []
+  },
+  "solidstate": {
+    "name": "Solid-state physics",
+    "division": "Beyond the lab",
+    "abstract": "In a chain of equal masses, long waves travel almost without dispersion. Near the edge of the first Brillouin zone, the frequency flattens and the group velocity approaches zero.",
+    "equation": "f = √(k/m) sin(qa/2)/π",
+    "symbols": "q is wave number in rad/m, a lattice spacing in m, k spring stiffness in N/m and m site mass in kg. The slider gives qa/π and frequency uses THz.",
+    "limit": "A single atom per cell and nearest-neighbor harmonic springs give only one acoustic branch.",
+    "undergraduate": "Compare equal wave-number increments near the origin and the zone edge. Locate the points that also occur in a 32-site periodic chain.",
+    "graduate": "Differentiate the dispersion relation to obtain group velocity. Contrast the long-wave sound speed with the phase velocity at the zone edge.",
+    "library": "Phonopy",
+    "library_url": "https://phonopy.github.io/phonopy/",
+    "coverage": "The result uses the analytic dispersion relation. Phonopy computes lattice vibrations from supplied force constants.",
+    "references": [
+      {
+        "label": "Duruk, Erkip and Erbay · Lattice dispersion",
+        "url": "https://research.sabanciuniv.edu/id/eprint/8722/1/IMA_Duruk-Erbay-Erkip.pdf#page=4",
+        "scope": "Express the monatomic branch in cycles per second and restrict it to the positive half of the first zone.",
+        "locator": "Eq. 2.5, PDF p. 4",
+        "basis": "derived"
+      }
+    ],
+    "parameter": {
+      "label": "Wave vector",
+      "unit": "π/a",
+      "min": 0,
+      "max": 1,
+      "step": 0.02,
+      "value": 0.5
+    },
+    "result": {
+      "label": "Frequency",
+      "unit": "THz"
+    },
+    "method": "Take k = 25 N/m and m = 4.64950938648 × 10⁻²⁶ kg. The slider gives qa/π. Convert Hz to THz.",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 0
+      },
+      {
+        "value": 0.5,
+        "expected": 5.219171518797434
+      },
+      {
+        "value": 1,
+        "expected": 7.381023146234717
+      }
+    ],
+    "law_ids": []
+  },
+  "statmech": {
+    "name": "Statistical mechanics",
+    "division": "Beyond the lab",
+    "abstract": "Heating an ideal gas broadens its speed distribution and moves the peak to higher speed. The most likely speed differs from both the average speed and the root mean square speed.",
+    "equation": "vₚ = √(2kᵦT/m)",
+    "symbols": "T is temperature in K, m particle mass in kg and kᵦ Boltzmann’s constant in J/K. vₚ is the speed at the distribution peak in m/s.",
+    "limit": "The gas is classical and in thermal equilibrium. Only the speed magnitude is considered.",
+    "undergraduate": "Find the temperature multiplier needed to double the most likely speed. Compare the peak with the distribution mean.",
+    "graduate": "Integrate the three-dimensional Gaussian over spherical shells. Use the resulting density to derive the mean, mode and second moment.",
+    "library": "SciPy stats",
+    "library_url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.maxwell.html",
+    "coverage": "The mode is evaluated analytically. The Maxwell distribution in SciPy uses the scale √(kᵦT/m).",
+    "references": [
+      {
+        "label": "OpenStax · University Physics 2",
+        "url": "https://openstax.org/books/university-physics-volume-2/pages/2-4-distribution-of-molecular-speeds",
+        "scope": "Maximizing the Maxwell speed density gives the mode. The particle mass is an example.",
+        "locator": "§2.4, Distribution of molecular speeds",
+        "basis": "direct"
+      }
+    ],
+    "parameter": {
+      "label": "Temperature",
+      "unit": "K",
+      "min": 100,
+      "max": 900,
+      "step": 10,
+      "value": 300
+    },
+    "result": {
+      "label": "Most likely speed",
+      "unit": "m/s"
+    },
+    "method": "Use the classical Maxwell distribution with m = 6.64 × 10⁻²⁶ kg and kᵦ = 1.380649 × 10⁻²³ J/K.",
+    "fixtures": [
+      {
+        "value": 100,
+        "expected": 203.9259994532626
+      },
+      {
+        "value": 300,
+        "expected": 353.2101920373139
+      },
+      {
+        "value": 900,
+        "expected": 611.7779983597877
+      }
+    ],
+    "law_ids": []
+  },
+  "relativity": {
+    "name": "Special relativity",
+    "division": "Beyond the lab",
+    "abstract": "A light pulse travels a longer diagonal path in a frame moving across the clock. Because the speed of light is unchanged, that frame records a longer interval between ticks.",
+    "equation": "γ = 1/√(1 − β²)",
+    "symbols": "β is relative speed divided by light speed. γ is the dimensionless ratio of coordinate time to the moving clock’s proper time.",
+    "limit": "The frames are inertial and the ticks occur at one location in the clock frame. Gravitational effects are absent.",
+    "undergraduate": "Choose a speed fraction of 0.6. Reconstruct the right triangle for one half-tick and calculate the time ratio.",
+    "graduate": "Derive the same ratio from the invariant spacetime interval. Identify which events must share a spatial coordinate in the rest frame.",
+    "library": "EinsteinPy",
+    "library_url": "https://einsteinpy.org/",
+    "coverage": "The expression is special relativistic. EinsteinPy is a separate relativity toolkit for broader spacetime calculations.",
+    "references": [
+      {
+        "label": "OpenStax · University Physics 3",
+        "url": "https://openstax.org/books/university-physics-volume-3/pages/5-3-time-dilation",
+        "scope": "The moving-to-proper interval ratio for an inertial light clock equals the Lorentz factor.",
+        "locator": "§5.3, Time dilation",
+        "basis": "direct"
+      }
+    ],
+    "parameter": {
+      "label": "Speed fraction",
+      "unit": "",
+      "min": 0,
+      "max": 0.99,
+      "step": 0.01,
+      "value": 0.6
+    },
+    "result": {
+      "label": "Lorentz factor",
+      "unit": ""
+    },
+    "method": "β=v/c. For a 1 µs proper tick γ is also the lab duration in µs.",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 1
+      },
+      {
+        "value": 0.6,
+        "expected": 1.25
+      },
+      {
+        "value": 0.99,
+        "expected": 7.088812050083354
+      }
+    ],
+    "law_ids": []
+  },
+  "earth": {
+    "name": "Geophysics",
+    "division": "Beyond the lab",
+    "abstract": "Compressional waves travel faster than shear waves in this uniform medium. The farther the receiver lies from the source, the larger the gap between the two arrivals.",
+    "equation": "Δt = r(1/vₛ − 1/vₚ)",
+    "symbols": "r is path length in km, vₚ and vₛ wave speeds in km/s and Δt the S arrival time minus the P arrival time in s.",
+    "limit": "Both phases follow one straight path at fixed speeds. The result is an illustrative calculation for a homogeneous medium.",
+    "undergraduate": "Read the two arrival times at 60 km. Recover the path length from their difference without knowing the origin time.",
+    "graduate": "Propagate uncertainty in the two assumed speeds into distance. Compare the result with a layered Earth travel-time curve.",
+    "library": "ObsPy",
+    "library_url": "https://docs.obspy.org/",
+    "coverage": "The scalar assumes constant wave speeds. ObsPy’s TauP tools support comparison with separate layered travel-time models.",
+    "references": [
+      {
+        "label": "Penn State · Earth 106",
+        "url": "https://www.e-education.psu.edu/earth106/sites/www.e-education.psu.edu.earth106/files/file/Lect_1_FA09.pdf#page=27",
+        "scope": "Subtract two travel times with a common path. The two speeds are illustrative constants.",
+        "locator": "Lecture 1, PDF p. 27, P and S time difference",
+        "basis": "derived"
+      }
+    ],
+    "parameter": {
+      "label": "Distance",
+      "unit": "km",
+      "min": 0,
+      "max": 300,
+      "step": 5,
+      "value": 60
+    },
+    "result": {
+      "label": "S minus P time",
+      "unit": "s"
+    },
+    "method": "Homogeneous elastic medium with vₚ=6 km/s and vₛ=3.5 km/s.",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 0
+      },
+      {
+        "value": 60,
+        "expected": 7.142857142857142
+      },
+      {
+        "value": 300,
+        "expected": 35.714285714285715
+      }
+    ],
+    "law_ids": []
+  },
+  "climate": {
+    "name": "Climate physics",
+    "division": "Beyond the lab",
+    "abstract": "Sunlight is intercepted over a disk and thermal radiation leaves a sphere. Raising the reflected fraction lowers absorbed energy and the effective temperature needed to balance it.",
+    "equation": "T = [(1 − α)S/(4σ)]^(1/4)",
+    "symbols": "α is albedo, S incident solar flux in W/m² and σ the Stefan–Boltzmann constant in W/(m²·K⁴). T is effective radiating temperature in K.",
+    "limit": "The sphere has unit emissivity and no atmospheric or spatial structure. This temperature is distinct from a measured surface mean.",
+    "undergraduate": "Explain the factor of four using projected and total area. Compare the equilibrium temperatures at albedos 0.2 and 0.8.",
+    "graduate": "Linearize outgoing radiation about equilibrium. Add a heat capacity per area and derive the relaxation time after a small flux change.",
+    "library": "climlab",
+    "library_url": "https://climlab.readthedocs.io/en/latest/",
+    "coverage": "The value is a one-zone energy balance. climlab supports separate time-dependent climate models.",
+    "references": [
+      {
+        "label": "Catling and Kasting · Planetary atmospheres",
+        "url": "https://sseh.uchicago.edu/doc/Catling_and_Kasting_2017_ch_2_compressed.pdf#page=8",
+        "scope": "Planetary equilibrium between absorbed sunlight and thermal emission. Solar flux and albedo range are assigned here.",
+        "locator": "§2.2, Eq. 2.15, p. 34",
+        "basis": "direct"
+      }
+    ],
+    "parameter": {
+      "label": "Albedo",
+      "unit": "",
+      "min": 0,
+      "max": 0.9,
+      "step": 0.01,
+      "value": 0.3
+    },
+    "result": {
+      "label": "Radiating temp.",
+      "unit": "K"
+    },
+    "method": "Take S = 1361 W/m² and σ = 5.670374419 × 10⁻⁸ W/(m²·K⁴), with unit emissivity and no greenhouse layer.",
+    "fixtures": [
+      {
+        "value": 0,
+        "expected": 278.32139935840047
+      },
+      {
+        "value": 0.3,
+        "expected": 254.5781401165717
+      },
+      {
+        "value": 0.9,
+        "expected": 156.51162454403527
+      }
+    ],
+    "law_ids": []
+  }
+}

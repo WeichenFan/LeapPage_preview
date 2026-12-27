@@ -1,12 +1,17 @@
 # LeapSim
 
-[Explore the interactive preview](https://weichenfan.github.io/LeapPage_preview/) · [LeapSim repository](https://github.com/WeichenFan/LeapSim)
+[Explore the experiments](https://weichenfan.github.io/LeapPage_preview/#subjects) · [Watch the films](https://weichenfan.github.io/LeapPage_preview/films.html) · [LeapSim repository](https://github.com/WeichenFan/LeapSim)
 
-Replay six decisions, explore 50 physics tasks and follow a wave through a model crystal. The page runs in a browser and reads recorded simulations. A WebGL 2 context enables interactive mission playback.
+Change a physical parameter in one of 36 interactive experiments, then inspect the equation, assumptions and numerical checks. The [law library](https://weichenfan.github.io/LeapPage_preview/#archive) connects 50 simulated tasks and a Voyager flyby to their models and sources.
+
+- [G1 walking](https://weichenfan.github.io/LeapPage_preview/#learning) lets you replay five policies in MuJoCo and follow one NablaPO training run across 16 recorded evaluations.
+- [Crystal vibrations](https://weichenfan.github.io/LeapPage_preview/#crystal) compares two modes of a periodic chain against their analytical frequencies.
+- [Plasma control](https://weichenfan.github.io/LeapPage_preview/fusion.html) separates a dimensionless control experiment from retrospective comparisons with reconstructed plasma boundaries.
+- [Theory](https://weichenfan.github.io/LeapPage_preview/theory.html) traces 129 Lean statements to their sources and assumptions. The proofs address the stated mathematical models. Numerical accuracy and agreement with measurements need separate evidence.
 
 ## Run locally
 
-Serve this directory over HTTP and open [localhost on port 8000](http://localhost:8000/).
+Serve this directory over HTTP and open [the local preview](http://localhost:8000/). Use a browser with JavaScript and WebGL 2 for the interactive replays. No training or installation of the simulator is required.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
@@ -14,4 +19,8 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 ## Credits
 
-LeapSim Team created the Gate, Worlds, Grains and Dawn stills. The flight reconstruction uses [NASA/JPL Horizons](https://ssd.jpl.nasa.gov/horizons/). The crystal example uses [MDAnalysis](https://www.mdanalysis.org/citations/). The [methods](https://weichenfan.github.io/LeapPage_preview/#limits) describe the checks and their scope. The bundled fonts retain their SIL Open Font License texts in `static/fonts`.
+LeapSim Team created the Gate, Worlds, Grains and Dawn stills. The flight reconstruction uses [NASA/JPL Horizons](https://ssd.jpl.nasa.gov/horizons/). Spacecraft imagery is courtesy of NASA/JPL-Caltech. The G1 experiments use [NablaPO](https://github.com/sailab-ai/NablaPO) and a [Unitree model](https://github.com/google-deepmind/mujoco_menagerie/tree/f3b6013629c7b94f8ee93fd977b161fa8350f9bc/unitree_g1) under the [Unitree Robotics license](static/humanoid/LICENSE-G1.txt). The crystal analysis uses [MDAnalysis](https://www.mdanalysis.org/citations/).
+
+The [plasma study](https://weichenfan.github.io/LeapPage_preview/fusion.html) credits [UKAEA FAIR-MAST](https://ukaea.github.io/fair-mast/level2-data.html), [fusion-sim](https://github.com/d-burg/fusion-sim) and [TORAX](https://github.com/google-deepmind/torax) and describes the data adaptations. See each experiment for references, terms and limits. The bundled fonts retain their SIL Open Font License texts in `static/fonts`.
+
+For research and education. All robot trials shown here are simulations.

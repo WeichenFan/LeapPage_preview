@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+A Jupiter-to-Saturn path appears.
+
+00:00:04.000 --> 00:00:09.000
+More simulated approaches spread out around the initial path.
+
+00:00:09.000 --> 00:00:14.000
+The count reaches 1,048,576 simulated approaches.
+
+00:00:14.000 --> 00:00:20.000
+Computation took a median 0.195 seconds in five warm trials on one H100.

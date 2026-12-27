@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magnetic confinement · LeapSim</title>
+<meta name="description" content="Watch a delayed controller lose a plasma boundary. Compare a simplified feedback model, reconstructed MAST contours and an independent numerical reference.">
+<meta name="theme-color" content="#111416">
+<link rel="icon" href="static/img/brand.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/style.css?v=1227p">
+<link rel="stylesheet" href="static/research/lab.css?v=1227p">
+<link rel="stylesheet" href="static/fusion/fusion.css?v=1227p">
+</head>
+<body class="fl">
+<a class="skip" href="#experiment">Skip to experiment</a>
+<header class="lab-head wrap"><a class="lab-brand" href="./"><img src="static/img/brand.svg" width="32" height="32" alt="">LeapSim</a><nav aria-label="Research"><a href="./#subjects">Subjects</a><a href="films.html#control">Film</a><a href="#boundary">Boundaries</a><a href="#diffusion">Diffusion</a><a href="theory.html#vertical_mode">Proofs ↗</a></nav></header>
+<main class="wrap">
+<section id="experiment" aria-labelledby="fusion-title">
+<div class="lab-intro"><div><p class="lab-eyebrow">Fusion research &nbsp; / &nbsp; Plasma control</p><h1 id="fusion-title">Holding the plasma<br> away from the wall</h1></div>
+<p>A small upward kick grows until the plasma touches the vessel. Change the controller or delay what it sees. The cutaway and trace follow the same simulated motion.</p></div>
+<p class="lab-error" id="fl-error" role="status" hidden></p>
+<div class="fl-bar"><div class="lab-tabs" id="fl-modes" role="group" aria-label="Controller"><button data-mode="open" aria-pressed="false">No control</button><button data-mode="pd" aria-pressed="false">Fixed feedback</button><button data-mode="fit" aria-pressed="true">Learned</button><button data-mode="lag" aria-pressed="false">Delay-trained</button></div><span class="lab-note">Illustrative model · Dimensionless units</span></div>
+<div class="fl-theatre">
+ <div id="fl-vessel"><picture id="fl-poster"><source media="(max-width:650px)" srcset="static/fusion/portrait.png"><img src="static/fusion/torus.png" width="1152" height="648" alt="Cutaway of an illustrative toroidal vessel with a luminous circular plasma layer."></picture>
+ <canvas id="fl-torus" aria-label="Three-dimensional cutaway. Orbit by dragging or using the view controls." hidden></canvas>
+ <div class="fl-views" role="group" aria-label="Vessel view" hidden><button id="fl-default" aria-pressed="true">Front</button><button id="fl-side" aria-pressed="false">Oblique</button><button id="fl-top" aria-pressed="false">Above</button></div>
+ </div>
+ <div class="fl-instrument"><div class="fl-key"><span>Vertical section</span><span id="fl-live">Tracking</span></div>
+ <canvas id="fl-ring" width="520" height="432" role="img" aria-label="Circular plasma edge inside a circular wall"></canvas>
+ <dl class="fl-values"><div><dt>Axis height</dt><dd id="fl-z">0.050</dd></div><div><dt>Wall gap</dt><dd id="fl-gap">0.350</dd></div></dl>
+ </div>
+</div>
+<div class="fl-run"><button id="fl-play" aria-label="Play simulation">Play</button><input type="range" id="fl-time" min="0" max="3" step=".0001" value="0" aria-label="Simulation time"><output for="fl-time" id="fl-when">0.000 / 3</output><button id="fl-reset">Restart</button></div>
+<div class="fl-dash">
+ <div><div class="fl-key"><span>Axis height over time</span><span>Contact at ±0.40</span></div><canvas id="fl-plot" role="img" aria-label="Vertical displacement, with first touch marked on each trajectory"></canvas>
+ <div class="fl-legend"><span>No control</span><span>Fixed</span><span>Learned</span><span>Delay-trained</span></div></div>
+ <div><label class="fl-key" for="fl-delay">Observation delay <output for="fl-delay" id="fl-lag">5 steps</output></label><input id="fl-delay" type="range" min="0" max="16" step="1" value="5">
+ <div class="fl-key"><span id="fl-metric">Starts touching the wall</span><strong id="fl-score">—</strong></div><p id="fl-explain" aria-live="polite">Each controller starts with the same displacement and velocity.</p></div>
+</div>
+<noscript><p>Enable JavaScript to change the controller and view the traces. The research notes and downloadable measurements below remain available.</p></noscript>
+<details class="lab-details"><summary>What was trained and what Lean proves</summary><div class="lab-sheet"><div><h3>One unstable mode</h3><p>We chose z″ = z + u, with z(0) = 0.05 and z′(0) = 0.30. A plasma radius of 0.60 inside a wall of radius 1 leaves a vertical travel limit of 0.40. The bright lines illustrate a winding. They do not solve the magnetic field.</p><p>For continuous feedback u = −5z − 4z′, the solution is z(t) = (z₀ + (v₀ + 2z₀)t)e⁻²ᵗ. A <a href="theory.html#vertical_mode">Lean proof</a> bounds this solution for every t ≥ 0 in the stated box.</p></div>
+ <div><h3>Two learned gains</h3><p>LeapSim differentiates the held-input transition at intervals of 0.05. L-BFGS fits u = −k₁z − k₂z′ from zero gains on 36 starts. One fit sees current observations. The other trains with delays of zero to five steps. Missing history supplies zero input.</p><p>The loss integrates z² + 0.03v² + 0.005u² by left sums and adds z² + 0.03v² at the end. Optimization uses the full unconstrained path. Playback stops at first contact.</p></div>
+ <div><h3>A finite test</h3><p>The grid uses 64 × 64 midpoints on z₀ ∈ [0.03, 0.07] and v₀ ∈ [0.2, 0.4] over 60 intervals. Each interval checks extrema as well as endpoints. An independent matrix exponential and energy identity reproduced the counts. To locate the first contact on screen, we solve the <a href="theory.html#vertical_mode/half_angle">half-angle equation</a>. This separates short event times from zero.</p><p>A finite pass can conceal a growing mode. With four steps of delay the first learner has no contacts by t = 3, yet its transition has spectral radius 1.019. <a href="static/fusion/control.json" download>Download the controller results ↓</a></p></div></div>
+</details>
+<p class="fl-credit">Inspiration came from <a href="https://deepmind.google/blog/accelerating-fusion-science-through-learned-plasma-control/">DeepMind and EPFL’s work</a> on <a href="https://doi.org/10.1038/s41586-021-04301-9">TCV</a>. Their controller ran on a tokamak. This research illustration uses a synthetic single mode. It cannot predict reactor performance or guide operation.</p>
+</section>
+<section class="lab-section" id="boundary">
+<div class="lab-intro"><div><p class="lab-eyebrow">Geometry &nbsp; / &nbsp; Experimental reconstructions</p><h2>What a circle misses</h2></div>
+<p>Compare a reconstructed plasma outline with a fitted circle, an ellipse or a short Fourier series. Switch to a second simulator to see the same comparison on synthetic contours.</p></div>
+<div class="fl-bar"><div class="lab-tabs" role="group" id="fl-source" aria-label="Boundary reference"><button data-src="mast" aria-pressed="true">FAIR-MAST</button><button data-src="sim" aria-pressed="false">Fusion Simulator</button></div>
+<label for="fl-shot"><span id="fl-source-name">Discharge</span><select id="fl-shot"></select></label></div>
+<div class="fl-geometry"><div class="fl-shape"><canvas id="fl-outline" role="img" aria-label="Reference contour and fitted curve in the radial and vertical plane"></canvas><div class="fl-legend"><span>Reference</span><span>Approximation</span></div></div>
+<div class="fl-results"><p class="fl-key" id="fl-context">Reconstruction</p><h3 id="fl-reading">Contour error</h3>
+<div id="fl-fits" role="group" aria-label="Curve model"></div>
+<p id="fl-caption">Choose a curve to compare. The distances are symmetric root mean squares, sampled along each contour.</p>
+<a id="fl-file" href="static/fusion/mast.json" download>Download contours and scores ↓</a>
+</div></div>
+<div class="fl-headline"><h3>Can the last two frames predict the next?</h3><p>Across 231 five-millisecond forecasts on four test discharges, keeping the most recent outline gave a median error of <strong>5.58 mm</strong>. Extrapolating its center gave <strong>7.30 mm</strong>. Holding won 133 comparisons, shifting won 66 and 32 were ties.</p></div>
+<details class="lab-details"><summary>See every discharge, error definition and limitation</summary><div class="fl-table"><table><caption>Median symmetric RMS distance in mm. The first discharge was used for development.</caption><thead><tr><th scope="col">MAST</th><th scope="col">Frames</th><th scope="col">Forecasts</th><th scope="col">Hold</th><th scope="col">Shift</th><th scope="col">Shift wins</th></tr></thead><tbody id="fl-rows"></tbody></table></div>
+<div class="lab-sheet"><div><h3>Shape</h3><p>We sample each contour at 256 equal arc intervals and measure distance to the closest segment on the other polygon, in both directions. The circle and ellipse use bounding dimensions. Fourier curves keep four or twelve harmonics of 512 arc samples. A fit uses the same frame it scores.</p></div>
+<div><h3>Prediction</h3><p>For discharges 30422–30425 we selected 0.10–0.40 s, keeping 239 reconstructed contours and excluding five missing frames. A forecast needs three consecutive frames. The shift uses only the preceding two bounding-box centers. Thirty-two test targets repeated the preceding outline. Excluding them leaves 101 wins for holding, 66 for shifting and 32 ties. Successive frames are correlated.</p></div>
+<div><h3>Scope</h3><p>EFIT combines measurements with an equilibrium model. A reconstructed curve has uncertainty. Prediction here is limited to the next contour in the archive. Neither comparison tests the vertical controller above. The separate simulator’s open outer traces are never closed for area calculations.</p></div></div>
+</details>
+<div class="fl-headline"><h3>Did learning beat persistence?</h3><div><p>A separate forecast learned from five earlier discharges. On 217 new pairs, the equal-weight mean across four discharges was <strong>8.117 mm</strong> for the learned model and <strong>8.023 mm</strong> for holding the last shape. Lower is better.</p><p style="margin:14px 0">Only four of six specified records were available. Discharges 30429 and 30431 were missing. On the 185 changing targets the learned model did better, but identifying those frames requires seeing the outcome.</p><p><a href="static/fusion/forecast/paired.csv" download>217 paired errors ↓</a> &nbsp; <a href="static/fusion/forecast/results.json" download>Results ↓</a> &nbsp; <a href="static/fusion/forecast/protocol.md" download>Method ↓</a></p></div></div>
+<p class="fl-credit">Reconstructed boundaries adapted from <a href="https://ukaea.github.io/fair-mast/level2-data.html">UKAEA FAIR-MAST Level 2</a>, <a href="https://doi.org/10.1016/j.softx.2024.101869">Jackson et al.</a> The selected contours, fits, scores and their chart are shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Synthetic inner contours come from the standalone <a href="https://github.com/d-burg/fusion-sim/blob/41bb6963eecb2123486180ace67ad89ad2a275d4/crates/tok-sym-core/examples/lcfs_export.rs">exporter</a> in Daniel Burgess’s <a href="https://www.fusionsimulator.io/">Fusion Simulator</a> (<a href="https://github.com/d-burg/fusion-sim/blob/41bb6963eecb2123486180ace67ad89ad2a275d4/LICENSE">GPL-3.0</a>).</p>
+</section>
+<section id="diffusion" class="lab-section">
+<div class="lab-intro"><div><p class="lab-eyebrow">Numerical methods &nbsp; / &nbsp; Radial transport</p><h2>Half a cell matters</h2></div><p>Heat diffuses across a unit disk. With the boundary at its correct distance, doubling the resolution cuts error about fourfold. Move the boundary out by half a cell and that advantage disappears.</p></div>
+<div class="fl-radial"><div><canvas id="fl-disk" role="img" aria-label="Exact and numerical annular averages for a decaying Bessel profile"></canvas><div class="fl-run"><label for="fl-radtime">Time</label><input type="range" id="fl-radtime" min="0" max="4" step="1" value="4"><output id="fl-radt" for="fl-radtime"></output></div></div>
+<div><h3>A check against TORAX</h3><p>The independent finite-volume implementation matched the <a href="https://torax.readthedocs.io/en/v0.3.3/api/torax.fvm.html">TORAX 0.3.3</a> diffusion matrix and boundary vectors exactly on seven power-of-two grids. At 512 cells the relative error against the analytic solution was 9.80 × 10⁻⁷.</p><p>Only the scalar spatial operator was compared. The time integrators were run separately. This is a manufactured test on a disk.</p><a href="static/fusion/convergence.csv" download>Download 43 convergence measurements ↓</a></div></div>
+<details class="lab-details"><summary>Inspect convergence and source equations</summary><img loading="lazy" src="static/fusion/radial.svg" alt="Error curves for the correct and displaced boundary, spatial and temporal refinements">
+<p>For uₜ = (r uᵣ)ᵣ / r with zero slope at the center and zero value at the edge, the solution is J₀(kr) exp(−k²t). Here k is the first positive zero of J₀. We compare area-weighted cell averages. See <a href="https://dlmf.nist.gov/10.2">Bessel’s equation</a>, the <a href="https://dlmf.nist.gov/10.6">derivative identities</a>, <a href="https://dlmf.nist.gov/10.21">zeros</a>, <a href="https://doi.org/10.1017/S0305004100023197">Crank and Nicolson</a> and <a href="https://arxiv.org/abs/2406.06718">Citrin et al.</a> <a href="static/fusion/results.json" download>Read numerical results ↓</a></p></details>
+</section>
+</main>
+<footer class="lab-foot wrap"><span>LeapSim · Research only</span><a href="./#subjects">All subjects ↗</a><a href="#experiment">Back to the vessel ↑</a></footer>
+<script type="module" src="static/fusion/fusion.js?v=1227p"></script>
+</body></html>

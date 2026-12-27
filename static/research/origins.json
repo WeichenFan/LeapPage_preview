@@ -1,0 +1,644 @@
+{
+  "index_sha256": "5a4068bfda0bee9b28e233d6acee03c3057c416c287ef7f1a55c453903d88ea2",
+  "records": {
+    "flyby": {
+      "dataset_sha256": "e74baa637ba0c1dfe5d0605dd29b6b56919732a0d505886bef91e43440dd63da",
+      "sources": [
+        "https://ssd.jpl.nasa.gov/horizons/manual.html",
+        "https://science.nasa.gov/learn/basics-of-space-flight/primer/"
+      ],
+      "channels": [
+        "h",
+        "p",
+        "real",
+        "vj",
+        "vs"
+      ]
+    },
+    "gear_backlash_load_friction": {
+      "dataset_sha256": "64719c36ca1dcc2dcb790414d4a75ca00ff4d4c282d8caf8e37adb2a6fda2184",
+      "sources": [
+        "https://doi.org/10.3390/act10080194"
+      ],
+      "contract_sha256": "e7f2398e0c606c628ba5f095ecb576e3652a994b42b7690117a63c1069327a2c",
+      "program_sha256": "576ae8d924dc970e99bbf4d1db9defa2ebbf025fd109405e7c809a664da9d06f",
+      "lines": {
+        "g0": 4,
+        "t_lim": 5
+      }
+    },
+    "damped_pendulum": {
+      "dataset_sha256": "367140b746baae9b11d9450f00f2be385fd394b85974520510823863e7318809",
+      "sources": [
+        "https://underactuated.mit.edu/pend.html"
+      ],
+      "contract_sha256": "3c147f3d905ff248206a6ad6044bcd39d4595a5eb1ecf3d51ceca14ceb2c38df",
+      "program_sha256": "8967cf446cb660454de3456a2126abd5b647c3d7370ad5909f625fbeee83f188",
+      "lines": {
+        "I_piv": 1,
+        "tau_net": 2
+      }
+    },
+    "tyre_relaxation": {
+      "dataset_sha256": "e2f310fb0a82373d9d21a0f3e567c82e5afba592a7268e339607475bc9cec717",
+      "sources": [
+        "https://doi.org/10.1080/00423119708969658"
+      ],
+      "contract_sha256": "024d355a64815fb976b08ebf3d88df1382afc65a67138d2be0836c4b25431ca0",
+      "program_sha256": "13f6605a2211e0ca55ac15d2cf258dc2b7a1d509c59376d341e754b3faec4a77",
+      "lines": {
+        "v_slip": 1,
+        "next.u_def": 3
+      }
+    },
+    "swollen_bushing_interference_drag": {
+      "dataset_sha256": "d7f39cd4e50aeec0f256925dc32e4bf0faf562dc9113576f22d433c00de470c5",
+      "sources": [
+        "https://www.mdpi.com/2073-4360/15/16/3387"
+      ],
+      "contract_sha256": "9216ee34e26d4e3c0484207ac9bd18795b573f27c9f6d94e4bd2dcff26735fd2",
+      "program_sha256": "e862f5798f14e8df3b8f25f9f524222ab22601fddba226b506d53bbaba4b4f56",
+      "lines": {
+        "d_int": 3,
+        "Fn_val": 4
+      }
+    },
+    "pavement_rolling_drag": {
+      "dataset_sha256": "475219367479085e97c651a8816a72983e7dd4f2d6fbe7ae7112619b13a6a367",
+      "sources": [
+        "https://doi.org/10.3390/s24237556"
+      ],
+      "contract_sha256": "5b7eefeb02bf70e94ecb3d1f78ef16c89b71c238a07b92be3a13f7624e32b71f",
+      "program_sha256": "cbc777a0c9057c599671008364a470ead095be2151bc96e172e6c2df2b0204a7",
+      "lines": {
+        "c_rr_T": 2,
+        "F_hyst": 3,
+        "k_damp": 4,
+        "F_damp_m": 9
+      }
+    },
+    "tank_slosh": {
+      "dataset_sha256": "2f3ca19b651211fbce94fb1aa2feb87b5e6c2b9b5a410de6e07defa54f553561",
+      "sources": [
+        "https://ntrs.nasa.gov/citations/19670006555"
+      ],
+      "contract_sha256": "0b63233266fd26fcb681f1839575ddbcba21514b9cf76167aeb3d71aee5ecc01",
+      "program_sha256": "aa354654ca33cfeb9525671c5d065bb85a381000795704a5939979c311c5c348",
+      "lines": {
+        "th_1": 1,
+        "w_1": 5
+      }
+    },
+    "timing_belt_creep_stretch": {
+      "dataset_sha256": "4609a300ab82ffa03a9b33cdd03f2af1ba0ecaac35137369ac7b6699dff58b74",
+      "sources": [
+        "https://doi.org/10.3390/act14080371"
+      ],
+      "contract_sha256": "38743afd51d947dd9fbdf26b1ce386bf7c07d9047ea58d2c6a3823d079c8369f",
+      "program_sha256": "ffde9c1868fe2480b69d118f8f4d014f2a570c4ead7ccf88f1f50e1124ddade0",
+      "lines": {
+        "Ts_val": 12
+      }
+    },
+    "cable_drag_bend_set": {
+      "dataset_sha256": "4d9caeaa86093337bc53f497fda57f70978a799340d933cd7e66d07b1f570466",
+      "sources": [
+        "https://doi.org/10.4271/2026-01-0676"
+      ],
+      "contract_sha256": "5cb29555ab2bc06afba7f319a8c3c9eacab13257b69ccd3ff9b6b73ae9411edd",
+      "program_sha256": "6c80b8a3098b4d03df89842044029f1d584fa2cc8adba5e6692bcca7d09f86bd",
+      "lines": {
+        "d_kap": 1,
+        "r_kap": 2,
+        "kap_next": 3
+      }
+    },
+    "stribeck_joint": {
+      "dataset_sha256": "5912c4ef8b48aab51b3f16d960219f920748189b73128f47364610c94c206923",
+      "sources": [
+        "https://doi.org/10.1109/9.376053"
+      ],
+      "contract_sha256": "6af52d6d119ed98eb35c7d4efc13793a9ad4b885b3133866cdbe7f0d9cbd8959",
+      "program_sha256": "b0b01506b4d8972571e286e42d2f6bca30bcc9bf1eaafd66f8300b65b9be9423",
+      "lines": {
+        "level": 1,
+        "friction": 2
+      }
+    },
+    "piezo_stack": {
+      "dataset_sha256": "a714d7709c25f93cff407b0d6afb0c0b238216cebb42685cb7e1e85ff0ae5af4",
+      "sources": [
+        "https://ieeexplore.ieee.org/abstract/document/26560"
+      ],
+      "contract_sha256": "343ffc7f759560210658647c85a9ef1febcaafff9a752ef15da2ba71abd5ac69",
+      "program_sha256": "026bc88bf7f9765b442807fc9de095bb5a6acfae88c26fc6400a4d9c3c632682",
+      "lines": {
+        "Vp1": 4,
+        "F_int": 5
+      }
+    },
+    "threadless_rolling_nut": {
+      "dataset_sha256": "116004a61c2a43ae5b26a0618afdf3f7c266b5cd51e8f4f802ee2cc33c60cd92",
+      "sources": [
+        "https://doi.org/10.3390/mi11070662"
+      ],
+      "contract_sha256": "012bf5e76ecb74be4c6d82a517f3c24a23bcc905499b577e98d3b2acc885392c",
+      "program_sha256": "e7e5c24d9f5de58a3dc8a01a58e709d9b4de7dc22ef160e7b2ad2b9877fa93d3",
+      "lines": {
+        "v_nut": 2,
+        "0.98*mu_static*F_preload": 41
+      }
+    },
+    "zipper_slider_closure": {
+      "dataset_sha256": "3bf01828589bcd2a8926b0c76932155ef2121e69e4f5f2527aeb2afaa9098e9a",
+      "sources": [
+        "https://doi.org/10.1109/IROS61738.2026.11777524"
+      ],
+      "contract_sha256": "bb74a9b890eff18e2bc4d972772f7fea747c24b9cf6baa8e8179a8e6d3e42bb6",
+      "program_sha256": "9e3859e8f8d861dab9fb905d34fb5c3d22fdf8a910883ca0e58cd5ddd7b8925d",
+      "lines": {
+        "F_grav": 1,
+        "F_th": 2,
+        "r_v": 3
+      }
+    },
+    "carpet_pile_wheel_drag": {
+      "dataset_sha256": "10952c71cb7f85f2f57c95eb7c187305e0e5c4276145a407efa7c1580941511e",
+      "sources": [
+        "https://interfaceinc.scene7.com/is/content/InterfaceInc/Interface/AsiaPac/WebsiteContentAssets/Documents/Technical/Reports/wc_aus-rollingresistance-report2016.pdf#page=40"
+      ],
+      "contract_sha256": "2cfceb63e4123d2847275eefcf3e713e17636fd524e8f7a1b7a42e3604636e86",
+      "program_sha256": "f22101c2af16867aa8e52c6a1869d962657aad95884e8f446ade7ce73d9c1d99",
+      "lines": {
+        "inv_R": 4,
+        "Frr_lim": 5
+      }
+    },
+    "caster_wheel_shimmy_align": {
+      "dataset_sha256": "7e7e8cfa6976e0eb48efe5b8bc0ae0ad8b61c6bb54d71e0530ccca28145a1895",
+      "sources": [
+        "https://doi.org/10.3311/pp.me.2007-2.09"
+      ],
+      "contract_sha256": "55e03cf84c787e38e8921f18e8127e7956eb05b9c7a21d6af671805e1a9e37ef",
+      "program_sha256": "cfa7917c55e90d9e027ecff9713768a171bea4459c7b2cb960034169b1b1efd1",
+      "lines": {
+        "K_sw": 1,
+        "tau_0": 2,
+        "r_om": 3
+      }
+    },
+    "lead_screw_backlash": {
+      "dataset_sha256": "e93b0c1fe450b6c4e6118c03e6ca00e6aa15f2f10a5a29118d7b4b1fc636cdcf",
+      "sources": [
+        "https://pergatory.mit.edu/resources/FUNdaMENTALs%20Book%20pdf/FUNdaMENTALs%20Topic%206.PDF#page=8"
+      ],
+      "contract_sha256": "11ab7748bb889780ba74a65e8b3c4477a505c506cf122da0628b6927e8edc802",
+      "program_sha256": "e8705eaaf94f1ee147b62925d95ab2c4581cea5275e76da87127f19272a85073",
+      "lines": {
+        "err": 1,
+        "defl": 2,
+        "Fn": 3
+      }
+    },
+    "bolted_wrist_junker_loosening": {
+      "dataset_sha256": "daafb0f12001535a0476a57feacb14b99f025a0bfb3d6d54008b9d663f78cd4c",
+      "sources": [
+        "https://doi.org/10.4271/690055"
+      ],
+      "contract_sha256": "5abb9de3c3e2c7c74f1c240028dcda32442eeb67cd597d10e58b9a239c06baa4",
+      "program_sha256": "ca3ee5f9fbc8a572389983c7ccc3320af6cbbf61f38e37eba02df7ba074194e5",
+      "lines": {
+        "Fex_val": 6,
+        "r_F": 7
+      }
+    },
+    "spalled_bearing_defect_drag": {
+      "dataset_sha256": "853eddd00c87d2aad8c2d8b69a26c02422e05ac230b123649010f08b2f7aee53",
+      "sources": [
+        "https://doi.org/10.3390/s20061631"
+      ],
+      "contract_sha256": "7ed7366bfbf69b5d980f91ae21a414a00e36312b7f7bc4345f1688f83de83a65",
+      "program_sha256": "84bbdf06a32409b2e0455bdf90d45111ed915f45b31b7e286961c3f3344c6ca3",
+      "lines": {
+        "r_phi": 9
+      }
+    },
+    "dusty_fingertip_grip_loss": {
+      "dataset_sha256": "b23d4027d063fa62740c6c043300d0739aacef8767ebccb46ee52a55440c7522",
+      "sources": [
+        "https://doi.org/10.3390/app151810204"
+      ],
+      "contract_sha256": "646cc88bb492ae47eb1b91da33f8d4983640c34386ccdc4a53abb12cc19f4208",
+      "program_sha256": "6537692cd3812760800e038c390706cf673cdd14f9460fd949b17fbfe02afba1",
+      "lines": {
+        "mu_val": 1,
+        "Fg_lim": 2
+      }
+    },
+    "suction_cup": {
+      "dataset_sha256": "60339697e50b06d8b2387410556f595e644ce94c66b138526cb49b4db70f8edf",
+      "sources": [
+        "https://doi.org/10.1039/C9SM01679A"
+      ],
+      "contract_sha256": "08bb532ed17792cfc157d8ed57fa7d949cc790b35aa8719f03af80c6c5bfb704",
+      "program_sha256": "a119b854b280d22e4699609edd18f821da9eb01d4ad81d343051a5dde4a29027",
+      "lines": {
+        "next.F_hold": 4,
+        "next.F_margin": 5
+      }
+    },
+    "eccentric_grasp_torsional_slip": {
+      "dataset_sha256": "ca28020bb98d91f668d38a9cb965f384209fe5bcaee90ed54aec1b964ced1f0d",
+      "sources": [
+        "https://doi.org/10.1016/0043-1648(91)90104-3"
+      ],
+      "contract_sha256": "a3f23a8b91941d980714ac0d7329174883d0cfc3a5a913be3f2ef19ea4aad64a",
+      "program_sha256": "3c81e3183ce417d75a41248ee05f787abc1bf68b32ac1f00a6df4af6ab543db0",
+      "lines": {
+        "Ft_max": 1,
+        "u_ls": 3,
+        "th_val": 5
+      }
+    },
+    "capstan_belt_drive": {
+      "dataset_sha256": "1625d6277697d9216ece400d586831a3e230e431410ca870bf3daa2bd78c9cb7",
+      "sources": [
+        "https://pergatory.mit.edu/resources/FUNdaMENTALs%20Book%20pdf/FUNdaMENTALs%20Topic%205.PDF#page=6"
+      ],
+      "contract_sha256": "cc8ea7d647689aed8c8a2f216e92de3d8e71e446a92ff807c5faa06b0e7c414b",
+      "program_sha256": "63a59bbedf5149fa20508653d4ffcf60d146a8b4410e0785cd80041aecea146e",
+      "lines": {
+        "T_hi": 1,
+        "T_lo": 2,
+        "T_eff": 3
+      }
+    },
+    "screw_cap_torque_uncap": {
+      "dataset_sha256": "6ee628a15bc9dfceb271172d3d932a7fdf72b7956dfe4f5f9a16da1e029d3bb2",
+      "sources": [
+        "https://pergatory.mit.edu/resources/FUNdaMENTALs%20Book%20pdf/FUNdaMENTALs%20Topic%206.PDF#page=8"
+      ],
+      "contract_sha256": "d8a3b56c8ba3e09a0c8bd138cc66c2a734ef219b11a37e908d688bbb749559d0",
+      "program_sha256": "8f1438d440bdc51e9db42bc5713eec66e92c9f0941da80fd9878ef6644a2c7a4",
+      "lines": {
+        "r_u": 8,
+        "r_th": 7
+      }
+    },
+    "blade_slice_push_cutting": {
+      "dataset_sha256": "708e38d082e50059e06f13c6adb91cadd6808ea914843f2e6d7497de4f1d4933",
+      "sources": [
+        "https://doi.org/10.1023/B:JMSC.0000021451.17182.86"
+      ],
+      "contract_sha256": "1b18f5ac01c7746e3c1790151237b75c9baf9a6764d4d48f93314d48d15ac20a",
+      "program_sha256": "615adf2c50f2ba1b126b237950f32ae1e8c77bddc73c160192395a3f65c73382",
+      "lines": {
+        "Pc_n": 5,
+        "r_W": 8
+      }
+    },
+    "joint_dwell_stiction_breakaway": {
+      "dataset_sha256": "88d3113c9149750cfea66a6c8413faa06cc21ef447cf9b63201cb1a5f41de598",
+      "sources": [
+        "https://doi.org/10.1029/JB084iB05p02161"
+      ],
+      "contract_sha256": "b3926af5d515fe253e4063bd2c05e5ff4b768fd38aac6018bea6b366df3ac515",
+      "program_sha256": "f8845aeed851d0e769088cec11d9fa4dbcc8cedca0197cb3fb8ea9ef6b4be419",
+      "lines": {
+        "v_pin": 9,
+        "r_th": 10,
+        "next.theta_age": 13
+      }
+    },
+    "sticky_push_button": {
+      "dataset_sha256": "11147bc75030e8c200e0513caba46096b740b36eb05d6f79ceb4db9ee3155852",
+      "sources": [
+        "https://www.sciencedirect.com/science/article/pii/S0022509618305131"
+      ],
+      "contract_sha256": "aadc09053b76b688ead72b47414d7c53239cee1d8627ee14be37ceaef9d209b6",
+      "program_sha256": "5566e4b031723fee08805a786949f403f0485f7968c4c1df8fca987a7c21b036",
+      "lines": {
+        "X_n": 2,
+        "F_dm": 3
+      }
+    },
+    "spring_ball_detent": {
+      "dataset_sha256": "91676d17f1108420c037234b267affd4731d35493f4dd4e29b541a942b3b0252",
+      "sources": [
+        "https://www.swmanufacturing.com/resources/design-guidelines-for-ball-plungers/"
+      ],
+      "contract_sha256": "93e7ad851ed1a1c79a21fdcfc35c427f13eb859f310432ea0a071cf6c2069793",
+      "program_sha256": "88cda88698bd94cb7953e7a34e3e705257779ec20f2f1abea8b551e9fe79c3e8",
+      "lines": {
+        "dy_dx": 4,
+        "F_sp": 5,
+        "F_wdg": 6
+      }
+    },
+    "gear_flank_archard_wear": {
+      "dataset_sha256": "68be4e2c1e000fb5ec76f00871cf57b409d880500369ba8d0bf624a1dba09253",
+      "sources": [
+        "https://doi.org/10.1063/1.1721448",
+        "https://doi.org/10.1038/s41598-026-35811-z"
+      ],
+      "contract_sha256": "ce95f8cf42d7701213fac9a80479d889c73eeae4bcc838fb0be35fda5f09b936",
+      "program_sha256": "de3e7978a554c488dc708633a4ba8851c5780e06cdc8c07beeb9ccabbdaec64d",
+      "lines": {
+        "r_wear": 4,
+        "next.b_mesh": 8
+      }
+    },
+    "psa_gel_adhesion": {
+      "dataset_sha256": "6a72bdb90f21ce863c1cb73583536f7371716994a31ef0b54e4c4f52eb0337e8",
+      "sources": [
+        "https://doi.org/10.3390/polym18040538"
+      ],
+      "contract_sha256": "6755017484523e941b3e126116b78d52a01abf887d17f7d120b0eb8506bc381c",
+      "program_sha256": "7d1465c804259f8c2139a01e4a80373ab5a0b968e68c788bb9a5568edc0e041d",
+      "lines": {
+        "td_w": 16,
+        "G_pl": 17
+      }
+    },
+    "drawer_offcenter_wedging_jam": {
+      "dataset_sha256": "7701eeb77f3f65d40c6a7d58004d1e7ead23eebf98c799dac5bc151795c5d75d",
+      "sources": [
+        "https://pergatory.mit.edu/resources/FUNdaMENTALs%20Book%20pdf/FUNdaMENTALs%20Topic%203.PDF#page=16"
+      ],
+      "contract_sha256": "9f78e6d2fce4a5667b4c1e8595aad6959d3d6e6ecff4157232e81e000cad4527",
+      "program_sha256": "624727c36262ba2c4ac35eaaa42f59d0351092e2ebc2e80724d219ec657d73d6",
+      "lines": {
+        "Fwall_val": 1
+      }
+    },
+    "bistable_snap_latch": {
+      "dataset_sha256": "a5eab43415118e818fb2d64e8188560c7aadbb950d7e8c6aecf79b4179a2426b",
+      "sources": [
+        "https://doi.org/10.1016/j.taml.2019.04.006"
+      ],
+      "contract_sha256": "f7755d887d5f1f20d858ed0144cae5ab4609a3df6062950c1e6d1487be2357f7",
+      "program_sha256": "dfabb656a6c90819308c1ccbaaedb4819155b941013495c86731aa2aca4efac5",
+      "lines": {
+        "F_sp": 3,
+        "F_hk": 4,
+        "F_tot": 5
+      }
+    },
+    "wet_microhex_pad_friction": {
+      "dataset_sha256": "46b5a53fe95fd1bbaf7cce048b16df0ca6f2ad70d7c6178de82d780f831e3f81",
+      "sources": [
+        "https://doi.org/10.3390/biomimetics9090542"
+      ],
+      "contract_sha256": "4b8850b7322aed3e469718eb63699a1303be462f681d6573060404392e397462",
+      "program_sha256": "59cdd7de4eeed3e633bd10404448840341355c6c66a0f40c7baf1e8df420c494",
+      "lines": {
+        "h_eq": 1,
+        "r_dr": 2,
+        "dh": 4
+      }
+    },
+    "doorknob_latch_spring_slip": {
+      "dataset_sha256": "4c648765edf611f7bbb8df2893f45b3a2206b78d5b7e362c24d13fb25f86f2ca",
+      "sources": [
+        "https://doi.org/10.1109/TEPRA.2009.5339630"
+      ],
+      "contract_sha256": "c66d9816effd446761bec1edd6b5c88b36a510e778a99d066ddfacd28d897bfc",
+      "program_sha256": "82a14ba3f6d4927de5bc741eaf9a69182a6d3fb0528df4bc30d7c34fdee8c553",
+      "lines": {
+        "t_max": 1,
+        "td_val": 5
+      }
+    },
+    "buck_converter_lc": {
+      "dataset_sha256": "390ba97b0b96d5073b1c04deadb07ee6a971dc1efffc71612dbff263b43c159a",
+      "sources": [
+        "https://ntrs.nasa.gov/citations/19770058100"
+      ],
+      "contract_sha256": "4019909ff7545bed63591b2ead795440f3a2fa6524df53833ff4ba5706b1a840",
+      "program_sha256": "9de6638c26fce1c304d8839a029a4c0713914e27551910507406ff488e14c85d",
+      "lines": {
+        "v_ind": 2,
+        "i_new": 3,
+        "v_new": 4
+      }
+    },
+    "supercap_bus": {
+      "dataset_sha256": "c243fda5a0ef75d26350e6bca8bf825be0c2f5d96284a6424e5a26d19e096201",
+      "sources": [
+        "https://www.sciencedirect.com/science/article/pii/S0378775315005467"
+      ],
+      "contract_sha256": "a13494aede495983f0877e86bae6f292d40c92d2d0f55c9e17079397cbc3e537",
+      "program_sha256": "79e8408a57444b25e4398f236e28113abe35060b0159cfe546ba86465b9db27c",
+      "lines": {
+        "v_cap": 1,
+        "next.v_term": 7,
+        "next.overvolt": 9
+      }
+    },
+    "copper_winding_thermal": {
+      "dataset_sha256": "cf7e25f52247a2e5dc7cb54208902fe062f0e385f34405e27491b75e0585e1f2",
+      "sources": [
+        "https://webstore.iec.ch/en/publication/98"
+      ],
+      "contract_sha256": "33a11fb4b08bedf1820436a57a226fc9de6eb9cf78d70b8d0b6685fd4050ad78",
+      "program_sha256": "61843a072d4c4eaba1a4b7bd37721f86b6f7f26d7db5d23f783d285c0bdef9f3",
+      "lines": {
+        "R_w": 1,
+        "P_j": 2,
+        "Q_c": 3,
+        "next.T": 4
+      }
+    },
+    "thermoelectric_cooler": {
+      "dataset_sha256": "29e06070832bd9a473b2208897a75775eedbb7f5d687980c2c91a377fd153a9e",
+      "sources": [
+        "https://thermal.ferrotec.com/technology/thermoelectric-reference-guide/thermalref11/"
+      ],
+      "contract_sha256": "b4e6659fcec2177ead7f76b461539178854ba003eac2b86a9124ea3d6c5ac09f",
+      "program_sha256": "ec6847cb604072915e027f010c6c61222de02e9b4d5ed5adad99139948aa9c52",
+      "lines": {
+        "Joule": 1,
+        "Back": 2,
+        "Pump": 3
+      }
+    },
+    "archard_wear": {
+      "dataset_sha256": "d63f85b1481699a93f20fb8439c6f3fd30372437f8379c37ddf359ceebef1113",
+      "sources": [
+        "https://doi.org/10.1063/1.1721448"
+      ],
+      "contract_sha256": "5716589b3edd8f68dee5f09939b91ecfb75f04fa8e81d66a2e24ab2da783b7dd",
+      "program_sha256": "78ec2e551e3e7496a89f308275107bc02fef205ddc8fddee499fad1a5e0fa078",
+      "lines": {
+        "K_eff": 2,
+        "wear_rate": 3
+      }
+    },
+    "enthalpy_bar": {
+      "dataset_sha256": "47de9417d40c66013bd66db80ef36003f1166998116ccbe8b1075fbd8d9f2963",
+      "sources": [
+        "https://doi.org/10.1002/nme.1620240119"
+      ],
+      "contract_sha256": "92948c30f3ae996cce2672a35f8a91e85da988216cc3eb78b8a28c67af4ce8a2",
+      "program_sha256": "37109fa32c2ca8b66ac8bd52a87889de15a032b175563623787de8cb0c9af6c5",
+      "lines": {
+        "next.H[0]": 19,
+        "q[16]": 18
+      }
+    },
+    "thermal_spring": {
+      "dataset_sha256": "19679ce604cdc2b1391f5d9e09226aaa0913e2fa04bb318e44f898c341a85e2c",
+      "sources": [
+        "https://ntrs.nasa.gov/citations/19660027420"
+      ],
+      "contract_sha256": "1cdc1d241f76bb684ff3ca05d68f38a687a8e5c258af13ffb83fcd7c7410c874",
+      "program_sha256": "9b72c41660b079ee0dd2be3ea681a5b7165d2df2676886d207db03271bf7c6b3",
+      "lines": {
+        "k_cur": 1,
+        "F_s": 2
+      }
+    },
+    "heave_buoy": {
+      "dataset_sha256": "adeb2fb1957f642587a240aab78d783303b8b9ba40e3057cb4be47d0cb75733b",
+      "sources": [
+        "https://ocw.mit.edu/courses/2-22-design-principles-for-ocean-vehicles-13-42-spring-2005/2a75359780c89b3ca905f3d265bb9dce_r9_hydroforces.pdf#page=9"
+      ],
+      "contract_sha256": "a7a122b857875e7bfa3d1dd77a56ea2564b3f4e4756253818285b3c68e36a689",
+      "program_sha256": "9df02b6aa3dfbe4cd2ae81e78763a1f9538a5879e2492c3aaf54e6c11677cf9d",
+      "lines": {
+        "sub_draft": 2,
+        "Fb": 3,
+        "next.awash": 9
+      }
+    },
+    "wet_cloth_wicking_weight": {
+      "dataset_sha256": "215d3410f1f41ea7aa16e06b4beba6f41a174c6372fa54482e0de9dbf103a7eb",
+      "sources": [
+        "https://doi.org/10.1016/j.jcis.2008.01.009"
+      ],
+      "contract_sha256": "777da0ed854f6e443b1d99977779353be52d1bb00827a8db7434ca9754ff9f36",
+      "program_sha256": "99e05fbf00d2f292770204e27fd493947840836972f689e7a460b6f1f5a981ba",
+      "lines": {
+        "dP_drive": 2,
+        "r_h": 3
+      }
+    },
+    "hepa_filter_clogging": {
+      "dataset_sha256": "a7f3a8918f6ce799c141986e252e1f6cb6827ed8fa2f269642c0929ac28e1873",
+      "sources": [
+        "https://doi.org/10.3390/polym15071787"
+      ],
+      "contract_sha256": "0640662c1d66071d94f700f5117198a82fba33f401120427835c946d925c6dc6",
+      "program_sha256": "89ccd96a4edb8fc02da9c14a53579a1ce495e21be92752eb57e566da30314ca4",
+      "lines": {
+        "al_eff": 2,
+        "al_32": 11,
+        "dp_f": 12,
+        "P_f": 13
+      }
+    },
+    "plunger_pump_reflux": {
+      "dataset_sha256": "9126c8a1ee3f456ff4001e6c2a261b34ecbbc3d3bee0806b3459674dfbceaea5",
+      "sources": [
+        "https://doi.org/10.3390/s26030919"
+      ],
+      "contract_sha256": "741fb5b8c445a2688ef9509da491cdede63d981b05ea762e11cd63cd30d89fdb",
+      "program_sha256": "4d0d83023606d5eb5d34e731bca864cc0d87664fee098c45d7a9aafb4b951fba",
+      "lines": {
+        "Gd_act": 2,
+        "p_mid": 8,
+        "Qd_m": 9
+      }
+    },
+    "erlang_delay_line": {
+      "dataset_sha256": "acd2578c6fe4fa4568451cced6d0a6579204077cb1ef33a0671fce802ca82e0f",
+      "sources": [
+        "https://www.mdpi.com/2227-9717/7/9/615"
+      ],
+      "contract_sha256": "7722079d20b06450dc656d34171b2539234e6503f2c2c7eee302984b0aab918c",
+      "program_sha256": "6be718e653b62c4c3baaf23189e717ebdbd1e86cadb4db0ccd624262b12c9fd6",
+      "lines": {
+        "stage_rate[0]": 1,
+        "stage_rate[i]": 3,
+        "next.y_out": 6
+      }
+    },
+    "foam_plateau_drainage": {
+      "dataset_sha256": "5c18bca77c2eed99c24b2d7839a9eed2cfb62c7a9b232de48fdff1b2eb8c2743",
+      "sources": [
+        "https://doi.org/10.3390/polym17233112"
+      ],
+      "contract_sha256": "b3576fb823dea645080e67820f25cc98df4b64ea8fad93b7bcd82bf52bb21a6c",
+      "program_sha256": "2f720a6771efb3649ae2b33cfbfb8747bd1e5cf0d9e7ed5e958808b48e4b6599",
+      "lines": {
+        "tau_dr": 2,
+        "dm": 3,
+        "mf_next": 4,
+        "md_next": 5
+      }
+    },
+    "wood_screw_pullout": {
+      "dataset_sha256": "f24f2108a90d5ee26bf2d8248a8e8f4a9bcf775cb53e7eb4cf2f12c03d1bf195",
+      "sources": [
+        "https://doi.org/10.3390/polym14153129"
+      ],
+      "contract_sha256": "474fee4577911f3a75c2fc2886fac3e6f8372958c4d86b83a3aea444dc131c28",
+      "program_sha256": "e46fef93e895f6bf1c33e5c22aa3a4df819b92122ea2a3a8cfa4bc32a7cce6ea",
+      "lines": {
+        "W_line": 6,
+        "L_rem": 7,
+        "F_res": 12
+      }
+    },
+    "gripper_pad_glazing_ageing": {
+      "dataset_sha256": "994650d7037a701eea642ff9ca4a8b500cc7d0afb95d9693189e9d39e504f26d",
+      "sources": [
+        "https://doi.org/10.3390/polym18030350"
+      ],
+      "contract_sha256": "ee2e6bfa7c171f9e59ff2956cdb061ea81247e3d8f6cdee178cbc80a512f4b94",
+      "program_sha256": "86001caa41bdde3380208f188612e27e21c47e2c1318ace38b227d1d21542ff4",
+      "lines": {
+        "lam_age": 1,
+        "r_age": 2
+      }
+    },
+    "cardboard_crease_crush": {
+      "dataset_sha256": "84bb691e8390984b6fa2fcb846dd53c594e84a5f9ed5337eb37644974b797074",
+      "sources": [
+        "https://doi.org/10.3390/ma14185181"
+      ],
+      "contract_sha256": "c55cd7257f941b57f7ec689c98488d93c70f961f39ccd9bde803cd93c0805118",
+      "program_sha256": "736c12b84f5662d7d3e8894751d534cbaa57a09b46581eb5be7a13dd3b8c0fd7",
+      "lines": {
+        "us_trial": 6,
+        "F_over": 7,
+        "dub": 8
+      }
+    },
+    "dough_roller_springback": {
+      "dataset_sha256": "eb465ad7670765f62517138d14cc3276e06eef1d2633133e433c7f8cc2d47f09",
+      "sources": [
+        "https://doi.org/10.3390/foods11152300"
+      ],
+      "contract_sha256": "805b76b33f80cb8d453d546145be1932b60c8a73eccb50f2cb50fa079f22500b",
+      "program_sha256": "01a8d57908b57694a8a3efca798fd86f1b870250da9b96ba277b5c46259612ac",
+      "lines": {
+        "sg_mid": 2,
+        "sb_rat": 5,
+        "h_targ": 6
+      }
+    },
+    "granular_food_scooping": {
+      "dataset_sha256": "a04fb502ddba02c5365d5373b3d43925b13d7cd642cb9a5e5cd0a14fdcdaf2a8",
+      "sources": [
+        "https://doi.org/10.3390/aerospace12040315"
+      ],
+      "contract_sha256": "3cf489260ae95eb72548eec5cec21c046c873f8c3da3ae5e301c541c19e59ac9",
+      "program_sha256": "b46d13b139eeb9b591703f5985cc1bbaea6a695ada71d4d64e626d41c8aa9585",
+      "lines": {
+        "r_m": 2,
+        "next.m_bowl": 9
+      }
+    }
+  }
+}

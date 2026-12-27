@@ -1,0 +1,1222 @@
+{
+  "flyby": {
+    "subjects": [
+      "astronomy",
+      "mechanics"
+    ],
+    "abstract": "Jupiter bends Voyager 1’s path. Because the planet moves around the Sun, that turn can change the spacecraft’s speed in the Sun’s frame. The display compares simulated paths with a reconstructed flight.",
+    "equation": "a = Σᵢ μᵢ (rᵢ − r) / |rᵢ − r|³",
+    "symbols": "a is acceleration in km/s². The craft and body positions r and rᵢ use km in one inertial frame. μᵢ is each body’s gravitational parameter in km³/s².",
+    "limit": "The plotted plane compresses a spatial encounter. The starting spread was chosen after inspecting flight data.",
+    "evidence": "JPL supplies the reference trajectory. The simulation envelope is a retrospective comparison.",
+    "references": [
+      {
+        "label": "Flyby data · JSON",
+        "url": "static/data/voyager.json",
+        "scope": "Hourly reference points and projected simulation samples."
+      },
+      {
+        "label": "NASA/JPL · Horizons",
+        "url": "https://ssd.jpl.nasa.gov/horizons/manual.html",
+        "scope": "Ephemeris conventions, reference frames and spacecraft state vectors."
+      },
+      {
+        "label": "NASA · Gravity assist primer",
+        "url": "https://science.nasa.gov/learn/basics-of-space-flight/primer/",
+        "scope": "Why a turn in the planet’s frame can change speed in the solar frame."
+      }
+    ]
+  },
+  "gear_backlash_load_friction": {
+    "subjects": [
+      "robotics",
+      "contact",
+      "mechanics"
+    ],
+    "abstract": "On reversal, the input gear can turn before the opposite tooth face carries load. Once the teeth engage, larger elastic deflection raises the friction torque the mesh can sustain.",
+    "equation": "g = sgn(δ) max(0, |δ| − b)   ·   τₗᵢₘ = τ₀ + α k |g|",
+    "symbols": "δ is input angle minus output angle, b half the play and g engaged deflection, all in rad. k is stiffness in N·m/rad, α a dimensionless load factor and τ torque in N·m.",
+    "limit": "The friction ceiling uses engagement at the start of a step. A tooth collision has no separate rebound model.",
+    "evidence": "The score checks final angle error within 2.5 mrad. The illustrated drive and inertia are assumed.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/gear_backlash_load_friction.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Quattrocchi et al. · Transmission friction",
+        "url": "https://doi.org/10.3390/act10080194",
+        "scope": "Load-dependent friction in electromechanical transmissions. The discrete engagement rule is specific to this example."
+      }
+    ]
+  },
+  "damped_pendulum": {
+    "subjects": [
+      "vibrations",
+      "mechanics",
+      "control"
+    ],
+    "abstract": "A hanging load trades height for speed as it swings. Pivot damping removes energy fastest near the bottom, where angular speed is greatest. The control sets that damping.",
+    "equation": "mL² θ̈ = τ − mgL sin θ − b θ̇",
+    "symbols": "m is mass in kg, L length in m and g gravity in m/s². θ is angle from downward vertical in rad, τ applied torque in N·m and b damping in N·m·s/rad.",
+    "limit": "The mass is concentrated at one point on a rigid arm. Cable flexibility and out-of-plane motion are omitted.",
+    "evidence": "Only the final angle is compared with 5°. Residual motion can remain.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/damped_pendulum.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "MIT · The simple pendulum",
+        "url": "https://underactuated.mit.edu/pend.html",
+        "scope": "The pendulum equation with applied torque and damping."
+      }
+    ]
+  },
+  "tyre_relaxation": {
+    "subjects": [
+      "contact",
+      "mechanics"
+    ],
+    "abstract": "The rim outruns the hub, stretching the tyre contact region. The model turns that deformation into a forward force that approaches a friction limit. Force takes time to build.",
+    "equation": "du/dt = Rω − v − |v|u/σ",
+    "symbols": "u is longitudinal deflection in m, R wheel radius in m, ω rotation rate in rad/s, v hub speed in m/s and σ relaxation length in m.",
+    "limit": "A single deformation state represents the contact region. Lateral slip and simultaneous cornering are excluded.",
+    "evidence": "The score compares the final force magnitude with 70% of grip. This setting produces forward traction.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/tyre_relaxation.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Pacejka and Besselink · Transient tyre forces",
+        "url": "https://doi.org/10.1080/00423119708969658",
+        "scope": "Relaxation length in transient tyre modelling. This example uses a simpler saturating force curve."
+      }
+    ]
+  },
+  "swollen_bushing_interference_drag": {
+    "subjects": [
+      "materials",
+      "contact"
+    ],
+    "abstract": "A polymer guide takes up clearance as it swells. Once it touches the rod, further expansion adds normal force and increases the friction that the guide can support.",
+    "equation": "Fₙ = Fₛ + k max(0, s − c)",
+    "symbols": "Fₙ is total normal force and Fₛ side load in N. k is radial stiffness in N/m, s the updated swelling and c dry radial clearance in m.",
+    "limit": "Swelling relaxes toward a prescribed value. Moisture transport inside the polymer is unresolved.",
+    "evidence": "The warning starts 0.05 mm beyond contact. A positive warning margin does not guarantee that the rod moves.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/swollen_bushing_interference_drag.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Moisture and dimensional change in polyamide",
+        "url": "https://www.mdpi.com/2073-4360/15/16/3387",
+        "scope": "Experiments on swelling of a particular polymer. The guide’s time constant and seizure margin are assumed."
+      }
+    ]
+  },
+  "pavement_rolling_drag": {
+    "subjects": [
+      "mechanics",
+      "thermo",
+      "contact"
+    ],
+    "abstract": "A coasting vehicle loses speed to tyre deformation and suspension motion over joints. Warming changes the rolling coefficient, while a higher joint-crossing speed increases the damper load.",
+    "equation": "Fᵣ = mg [c₀ − α(T − T₀)] + d vₘ",
+    "symbols": "m is vehicle mass in kg, g gravity in m/s², c₀ a rolling coefficient and α its reduction per K. T and T₀ are tyre and reference temperatures in K. d is effective damping in N·s/m and vₘ midpoint forward speed in m/s.",
+    "limit": "This is the drag component in N for forward motion. Grade enters separately and joint losses are averaged.",
+    "evidence": "The one-minute coast uses assumed vehicle and road properties.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/pavement_rolling_drag.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Pavement rolling resistance",
+        "url": "https://doi.org/10.3390/s24237556",
+        "scope": "A suspension-based measurement study. The coasting model uses its own road and vehicle assumptions."
+      }
+    ]
+  },
+  "tank_slosh": {
+    "subjects": [
+      "fluids",
+      "vibrations",
+      "waves"
+    ],
+    "abstract": "After a tank slows down, its free surface can keep oscillating. One lateral mode represents that motion. Increasing the assumed baffle damping drains energy from the oscillation.",
+    "equation": "ω₁² = (g ξ/R) tanh(ξh/R)",
+    "symbols": "ω₁ is mode frequency in rad/s. g is gravity in m/s², R tank radius and h liquid depth in m. ξ is the dimensionless first lateral mode root of the cylinder.",
+    "limit": "Only the first mode is retained. The splash flag leaves liquid mass unchanged.",
+    "evidence": "A zero recorded margin passes the level test even when it can trigger a separate warning.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/tank_slosh.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Abramson · NASA SP-106",
+        "url": "https://ntrs.nasa.gov/citations/19670006555",
+        "scope": "Equivalent mechanical models for liquid motion in moving containers."
+      }
+    ]
+  },
+  "timing_belt_creep_stretch": {
+    "subjects": [
+      "materials",
+      "robotics",
+      "mechanics"
+    ],
+    "abstract": "As a carriage pulls against a timing belt, one span unloads. Elastic stretch changes quickly while cord creep follows more slowly. Both consume the tension left in the slack span.",
+    "equation": "Tₛ = T₀ − k (|e| + |z|)",
+    "symbols": "Tₛ is slack-side tension and T₀ pretension in N. k is span stiffness in N/m. e and z are the updated span extension and creep displacement in m.",
+    "limit": "Two lumped displacement states replace distributed belt waves and individual tooth contacts.",
+    "evidence": "The test requires final slack-side tension above 45 N. Earlier slack risk is tracked separately.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/timing_belt_creep_stretch.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Long et al. · Belt-drive vibration",
+        "url": "https://doi.org/10.3390/act14080371",
+        "scope": "Pulley and belt dynamics. The slow creep state is an added modelling assumption."
+      }
+    ]
+  },
+  "cable_drag_bend_set": {
+    "subjects": [
+      "materials",
+      "robotics"
+    ],
+    "abstract": "A cable kept around a bend gradually takes on that curvature. After the imposed bend changes, the stored set lags behind. The illustration tracks how much bending remains.",
+    "equation": "κ₁ = κ₀ + Δt (κ* − κ₀)/(τ + Δt)",
+    "symbols": "κ₀ and κ₁ are stored curvatures before and after a step. κ* is imposed curvature. All use m⁻¹. τ is relaxation time and Δt step duration in s.",
+    "limit": "One relaxation time represents the bend history. Fatigue, strand damage and knots are outside the model.",
+    "evidence": "The bend-angle test assumes a 0.5 m cable segment.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/cable_drag_bend_set.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Cable bending under dynamic loads",
+        "url": "https://doi.org/10.4271/2026-01-0676",
+        "scope": "Measurements on electrical cables. The single relaxation time here is illustrative."
+      }
+    ]
+  },
+  "stribeck_joint": {
+    "subjects": [
+      "contact",
+      "robotics",
+      "control"
+    ],
+    "abstract": "As a joint starts moving, its dry friction level can fall before viscous drag takes over. A smooth sign change makes the applied resistance continuous through zero speed.",
+    "equation": "τ = [τ₁ + (τₛ − τ₁) exp(−(ω/ωₛ)²)] tanh(ω/ω₀) + bω",
+    "symbols": "τ, τ₁ and τₛ are friction torque, sliding level and low-speed level in N·m. ω, ωₛ and ω₀ are angular speed and two speed scales in rad/s. b is viscous damping in N·m·s/rad.",
+    "limit": "Resistance is zero exactly at rest. The smoothing cannot reproduce a finite interval of perfect sticking.",
+    "evidence": "The display plots speed magnitude. The score uses signed final velocity from 0.02 to 0.35 rad/s, inclusive.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/stribeck_joint.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Canudas de Wit et al. · Friction in control systems",
+        "url": "https://doi.org/10.1109/9.376053",
+        "scope": "Background on low-speed friction. This card uses a memoryless approximation."
+      }
+    ]
+  },
+  "piezo_stack": {
+    "subjects": [
+      "electrical",
+      "vibrations",
+      "robotics"
+    ],
+    "abstract": "A piezoelectric stack converts voltage into a force that competes with its elastic restoring force. Motion also changes charge, so the electrical and mechanical states evolve together.",
+    "equation": "q = CV + Θx   ·   F = ΘV − kx",
+    "symbols": "q is charge in coulombs, C capacitance in farads, V voltage in volts and x displacement in m. Θ is coupling in C/m, k stiffness in N/m and F force in N.",
+    "limit": "Linear coupling and one mechanical coordinate omit ferroelectric hysteresis and higher modes.",
+    "evidence": "The test checks final travel magnitude of at least 15 µm. The mirror and stack properties are assumed.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/piezo_stack.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "IEEE 176 · Piezoelectricity",
+        "url": "https://ieeexplore.ieee.org/abstract/document/26560",
+        "scope": "Linear piezoelectric constitutive relations. This example reduces them to one coordinate."
+      }
+    ]
+  },
+  "threadless_rolling_nut": {
+    "subjects": [
+      "mechanics",
+      "contact",
+      "thermo"
+    ],
+    "abstract": "Angled rolling contacts turn shaft rotation into axial motion on a smooth shaft. Preload supplies the friction needed to transmit that motion. Increasing preload also raises rolling loss.",
+    "equation": "v = ωr tan λ   ·   F ≤ 0.98 μP",
+    "symbols": "v is axial speed in m/s, ω shaft rate in rad/s, r radius in m and λ lead angle in rad. F is axial load and P preload in N. μ is the static friction coefficient.",
+    "limit": "The inequality is an admission condition. Beyond it the simulation supplies no post-slip motion.",
+    "evidence": "The 0.98 factor is a model margin. The archive tests traction under an assumed load.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/threadless_rolling_nut.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Miniature threadless transmission",
+        "url": "https://doi.org/10.3390/mi11070662",
+        "scope": "An experimental threadless drive design. The simulation uses its own traction margin."
+      }
+    ]
+  },
+  "zipper_slider_closure": {
+    "subjects": [
+      "mechanics",
+      "contact"
+    ],
+    "abstract": "A slider redirects two tensioned strands through its throat. Higher seam tension increases the normal load and the friction that opposes the pull. The tab force is capped.",
+    "equation": "m Δv/Δt = F − W − R − c v₁",
+    "symbols": "m is slider mass in kg. F is tab pull, W gravity along the track and R throat friction in N. c is linear drag in N·s/m and v₁ updated speed in m/s. Δt is the step in s.",
+    "limit": "The controller reuses a force setting in a speed calculation. Its numerical settings need a units review.",
+    "evidence": "Passing means the slider reaches 25 cm from the origin. The closure flag is independent.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/zipper_slider_closure.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Weckerly et al. · Robotic zipper",
+        "url": "https://doi.org/10.1109/IROS61738.2026.11777524",
+        "scope": "A related study of zipper motion. The local controller and its units remain separate issues."
+      }
+    ]
+  },
+  "carpet_pile_wheel_drag": {
+    "subjects": [
+      "contact",
+      "materials",
+      "robotics"
+    ],
+    "abstract": "Carpet pile compresses over time under a wheel. For a given indentation the model assigns more resistance to a smaller wheel. Even a lightly loaded caster can contribute.",
+    "equation": "Fₘₐₓ = W [c + γz (w/R + (1 − w)/r)]",
+    "symbols": "W is weight in N, z updated indentation in m, and R and r the drive-wheel and caster radii in m. w is the drive-wheel load fraction. c and γ are dimensionless coefficients.",
+    "limit": "This expression caps the rolling resistance in N. A separate velocity-dependent term also opposes travel.",
+    "evidence": "The test checks signed final forward speed. The pile response is an assumed lumped model.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/carpet_pile_wheel_drag.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Interface · Rolling resistance tests",
+        "url": "https://interfaceinc.scene7.com/is/content/InterfaceInc/Interface/AsiaPac/WebsiteContentAssets/Documents/Technical/Reports/wc_aus-rollingresistance-report2016.pdf#page=40",
+        "scope": "An industry study of caster motion on carpet. The robot’s sinkage law is assumed."
+      }
+    ]
+  },
+  "caster_wheel_shimmy_align": {
+    "subjects": [
+      "vibrations",
+      "robotics",
+      "mechanics"
+    ],
+    "abstract": "A trailing caster turns toward the towing direction. A sideways force and an offset pivot can shift the angle at which the fork settles. Pivot damping changes how much it oscillates on the way.",
+    "equation": "I γ̈ + b γ̇ + Kγ = τ₀",
+    "symbols": "γ is fork angle in rad and I swivel inertia in kg·m². b is damping in N·m·s/rad, K effective stiffness in N·m/rad and τ₀ bias torque in N·m.",
+    "limit": "The small-angle model holds lateral force constant within a run. It omits wheel flex and changing contact patches.",
+    "evidence": "Only final alignment is scored. The wheel can still be turning at that point.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/caster_wheel_shimmy_align.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Towed wheel stability and damping",
+        "url": "https://doi.org/10.3311/pp.me.2007-2.09",
+        "scope": "Analysis of wheel shimmy with elastic steering. The card uses a reduced swivel model."
+      }
+    ]
+  },
+  "lead_screw_backlash": {
+    "subjects": [
+      "mechanics",
+      "contact",
+      "robotics"
+    ],
+    "abstract": "Turning a screw advances a geometric reference along the shaft. After a reversal the carriage receives no flank force until the screw takes up the clearance. A compressed flank then drives the carriage.",
+    "equation": "e = pθ − x   ·   F = k sgn(e) max(0, |e| − b)",
+    "symbols": "p is advance in m/rad and θ screw angle in rad. x, e and backlash half-width b use m. k is flank stiffness in N/m and F axial contact force in N.",
+    "limit": "This contact law is combined with square-thread friction. Elastic bending of the entire screw is omitted.",
+    "evidence": "The clearance setting is a half-width. Final position error must be at most 0.2 mm.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/lead_screw_backlash.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "MIT · Screw transmission forces",
+        "url": "https://pergatory.mit.edu/resources/FUNdaMENTALs%20Book%20pdf/FUNdaMENTALs%20Topic%206.PDF#page=8",
+        "scope": "Screw kinematics and friction. Backlash and compliance are added here."
+      }
+    ]
+  },
+  "bolted_wrist_junker_loosening": {
+    "subjects": [
+      "contact",
+      "vibrations",
+      "robotics"
+    ],
+    "abstract": "A transverse vibration can exceed the friction available under a bolt head. In this model preload falls only when there is both excess lateral force and motion. A loss warning stays set once triggered.",
+    "equation": "dF/dt = −α max(0, k |u| − μF) |v|",
+    "symbols": "F is preload in N, k lateral stiffness in N/m, u transverse deflection in m and v speed in m/s. μ is a friction coefficient and α a loss coefficient in m⁻¹.",
+    "limit": "The excess-force rule is empirical. It does not resolve thread-by-thread rotation or fatigue.",
+    "evidence": "One simulated bolt is scored against a retained preload warning and a separate final minimum.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/bolted_wrist_junker_loosening.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Junker · Fastener self-loosening",
+        "url": "https://doi.org/10.4271/690055",
+        "scope": "Experimental basis for transverse vibration loosening. The simulated loss rate is an approximation."
+      }
+    ]
+  },
+  "spalled_bearing_defect_drag": {
+    "subjects": [
+      "contact",
+      "vibrations",
+      "mechanics"
+    ],
+    "abstract": "A ball passing an outer-race defect must climb its edge. The model adds phase-dependent resistance to the ordinary bearing drag. Cage motion sets how often that extra load reappears.",
+    "equation": "ωₖ = ½ ω (1 − d/D)",
+    "symbols": "ωₖ is the updated cage rate and ω the updated shaft rate in rad/s. d is ball diameter and D pitch diameter in m.",
+    "limit": "The cage relation assumes ideal rolling geometry. The phase-dependent drag is a reduced description of the defect.",
+    "evidence": "The recorded test concerns final race speed. It does not identify a defect from measured vibration.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/spalled_bearing_defect_drag.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Spalled bearing measurements",
+        "url": "https://doi.org/10.3390/s20061631",
+        "scope": "A vibration-based study of bearing faults. The local drag profile is assumed."
+      }
+    ]
+  },
+  "dusty_fingertip_grip_loss": {
+    "subjects": [
+      "contact",
+      "robotics",
+      "materials"
+    ],
+    "abstract": "Particles between rubber pads and a box reduce the available tangential grip. Sliding wipes particles away, so the friction limit can rise while the box is already moving.",
+    "equation": "Fₘₐₓ = N [(1 − c) μ₀ + c μ₁]",
+    "symbols": "N is clamp force and Fₘₐₓ the tangential limit in newtons. c is the covered fraction. μ₀ and μ₁ are clean and dusty friction coefficients.",
+    "limit": "One coverage fraction represents the interface. The model cannot resolve individual particles or their redistribution.",
+    "evidence": "The grip test uses slip and a stored drop flag. The coverage law is an assumed interpolation.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/dusty_fingertip_grip_loss.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Conveyor friction tests",
+        "url": "https://doi.org/10.3390/app151810204",
+        "scope": "Related rubber-contact experiments on belt drives. The gripper interpolation is an extrapolation."
+      }
+    ]
+  },
+  "suction_cup": {
+    "subjects": [
+      "fluids",
+      "robotics",
+      "contact"
+    ],
+    "abstract": "A pump lowers pressure inside a cup while rim leakage lets pressure rise. The resulting pressure difference supplies a holding force. A short pull above that force can leave the detachment flag set even if pressure later recovers.",
+    "equation": "F = A max(0, pₐ − p)",
+    "symbols": "F is holding force in N, A effective suction area in m², pₐ atmospheric pressure and p updated cup pressure in Pa.",
+    "limit": "The cavity has fixed volume and uniform temperature. One cup carries a prescribed share of the load.",
+    "evidence": "A negative force margin at any step fails the test. Coupled motion of several cups is outside the example.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/suction_cup.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Physics of suction cups",
+        "url": "https://doi.org/10.1039/C9SM01679A",
+        "scope": "Contact and leakage in suction experiments. The archive uses prescribed linear conductances."
+      }
+    ]
+  },
+  "eccentric_grasp_torsional_slip": {
+    "subjects": [
+      "contact",
+      "robotics"
+    ],
+    "abstract": "A grasp must support both sideways force and twisting moment. Once the pads devote part of their friction capacity to translation, less remains to resist rotation of the tool.",
+    "equation": "τₘₐₓ = r μN √[max(0, 1 − (F/(μN))²)]",
+    "symbols": "τₘₐₓ is available torque in N·m, r effective patch radius in m, N pinch force and F tangential load in newtons. μ is the friction coefficient.",
+    "limit": "The curve assumes an elliptical section of the friction limit surface. Real pressure distributions can change its shape.",
+    "evidence": "The example checks angular droop under assumed lateral and twisting loads.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/eccentric_grasp_torsional_slip.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Goyal et al. · Planar friction limits",
+        "url": "https://doi.org/10.1016/0043-1648(91)90104-3",
+        "scope": "Coupling between force and moment under planar sliding. The ellipse is a chosen approximation."
+      }
+    ]
+  },
+  "capstan_belt_drive": {
+    "subjects": [
+      "contact",
+      "mechanics"
+    ],
+    "abstract": "Friction around a drum allows unequal belt tensions. A larger wrap angle raises the force the loaded end can transmit before the model clips the tension and limits drum torque.",
+    "equation": "T₀ exp(−μθ) ≤ T ≤ T₀ exp(μθ)",
+    "symbols": "T₀ is the reference tension and T the transmitted tension, both in N. μ is the belt friction coefficient and θ the contact angle in rad.",
+    "limit": "The bounds assume a flexible belt with a prescribed wrap and uniform friction. They omit local stick and slip regions.",
+    "evidence": "The final pull is compared with available tension. Earlier sliding is possible.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/capstan_belt_drive.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "MIT · Pulleys and capstans",
+        "url": "https://pergatory.mit.edu/resources/FUNdaMENTALs%20Book%20pdf/FUNdaMENTALs%20Topic%205.PDF#page=6",
+        "scope": "Belt wrap and tension amplification."
+      }
+    ]
+  },
+  "screw_cap_torque_uncap": {
+    "subjects": [
+      "contact",
+      "mechanics",
+      "robotics"
+    ],
+    "abstract": "As a cap turns loose, the thread lifts it and lets its gasket expand. Falling compression reduces the clamp force that feeds friction. Wrist elasticity can delay the turn.",
+    "equation": "u₁ = u₀ − ℓ (θ₁ − θ₀)",
+    "symbols": "u is gasket compression in m, ℓ axial advance in m/rad and θ cap angle in rad. Subscripts mark successive steps.",
+    "limit": "The assumed helical relation and linear gasket apply while the threaded surfaces remain engaged.",
+    "evidence": "The endpoint is at most 0.1 mm of compression. The cap need not be fully removed.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/screw_cap_torque_uncap.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "MIT · Screw transmission forces",
+        "url": "https://pergatory.mit.edu/resources/FUNdaMENTALs%20Book%20pdf/FUNdaMENTALs%20Topic%206.PDF#page=8",
+        "scope": "Helical motion and threaded contact. The gasket and wrist are separate assumptions."
+      }
+    ]
+  },
+  "blade_slice_push_cutting": {
+    "subjects": [
+      "mechanics",
+      "materials"
+    ],
+    "abstract": "A sliding contact and a downward push contribute separately to the work of deforming and separating a soft solid. The example tracks the work accumulated along both directions.",
+    "equation": "dW/dt = F₁v₁ + F₂v₂",
+    "symbols": "W is work in J and t time in s. F₁ and F₂ are the two resisting force components in N, with corresponding imposed speeds v₁ and v₂ in m/s.",
+    "limit": "A reduced force law replaces the evolving fracture surface. The illustration does not resolve a propagating crack.",
+    "evidence": "Only horizontal travel is scored. The imposed downward motion is shorter than the sample thickness.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/blade_slice_push_cutting.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Atkins et al. · Pressing and slicing",
+        "url": "https://doi.org/10.1023/B:JMSC.0000021451.17182.86",
+        "scope": "Experimental discussion of the two motion components in soft solids."
+      }
+    ]
+  },
+  "joint_dwell_stiction_breakaway": {
+    "subjects": [
+      "contact",
+      "mechanics"
+    ],
+    "abstract": "During a pause, microscopic contacts age in the model, raising the friction available at a hinge. Motion renews those contacts. A brief speed crossing is enough to record breakaway.",
+    "equation": "a₁ = (a₀ + Δt)/(1 + Δt |ω|r/L)",
+    "symbols": "a₀ and a₁ are contact ages in s, Δt time step in s, ω initial angular rate in rad/s, r pin radius and L renewal distance in m.",
+    "limit": "One age describes the whole contact. The dependence of friction on age is a chosen saturating curve.",
+    "evidence": "Breakaway is checked at 0.05 rad/s. The plotted 0.0005 m/s corresponds to a 10 mm pin only.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/joint_dwell_stiction_breakaway.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Dieterich · Time-dependent friction",
+        "url": "https://doi.org/10.1029/JB084iB05p02161",
+        "scope": "Contact history in friction experiments. The hinge uses a simplified age variable."
+      }
+    ]
+  },
+  "sticky_push_button": {
+    "subjects": [
+      "vibrations",
+      "mechanics",
+      "materials"
+    ],
+    "abstract": "The force of a curved dome changes nonlinearly as it flattens. A return spring adds a rising force, while bezel drag slows the motion back. Both downward travel and recovery matter.",
+    "equation": "F = A X(1 − X)(2 − X) + kx   ·   X = x/h",
+    "symbols": "F is restoring load and A the dome force scale in N. x is midpoint travel and h dome height in m. k is return stiffness in N/m.",
+    "limit": "A cubic force curve and viscous drag stand in for the deforming dome and rubbing bezel.",
+    "evidence": "The test uses peak sampled travel and final position. The separate electrical contact flag is unscored.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/sticky_push_button.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Gomez et al. · Viscoelastic snap-through",
+        "url": "https://www.sciencedirect.com/science/article/pii/S0022509618305131",
+        "scope": "Dynamics of a snap-through instability. The button curve is an illustrative reduction."
+      }
+    ]
+  },
+  "spring_ball_detent": {
+    "subjects": [
+      "mechanics",
+      "contact"
+    ],
+    "abstract": "A ball loaded by a spring climbs a curved pocket as a slider moves. The slope converts the spring force into a force along the slider. Near the center that slope falls toward zero.",
+    "equation": "F = (P + ky) dy/dx",
+    "symbols": "P is spring preload in N, k stiffness in N/m, y lift and x midpoint slider travel in m. F is the signed resisting term in N.",
+    "limit": "The pocket is smooth and symmetric. The simulation omits dry friction in the ball guide.",
+    "evidence": "Reaching either pocket edge records escape even if the slider later returns.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/spring_ball_detent.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Ball plunger force geometry",
+        "url": "https://www.swmanufacturing.com/resources/design-guidelines-for-ball-plungers/",
+        "scope": "Manufacturer’s treatment of side force and spring load. The simulated pocket profile is different."
+      }
+    ]
+  },
+  "gear_flank_archard_wear": {
+    "subjects": [
+      "contact",
+      "materials",
+      "mechanics"
+    ],
+    "abstract": "Sliding teeth lose material under pressure. The model converts the depth lost on two opposing flanks into extra play. That extra clearance changes when a reversed gear starts transmitting load.",
+    "equation": "dh/dt = Kp |v|   ·   b = b₀ + 2h",
+    "symbols": "h is wear depth in m, K specific wear coefficient in Pa⁻¹, p average contact pressure in Pa and v sliding speed in m/s. b and b₀ are current and initial backlash in m.",
+    "limit": "The contact area and sliding speed are prescribed. The equal loss on two flanks is a simplifying assumption.",
+    "evidence": "The example varies pinion torque and checks sampled backlash against 0.4 mm over 60,000 s.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/gear_flank_archard_wear.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Archard · Contact and rubbing",
+        "url": "https://doi.org/10.1063/1.1721448",
+        "scope": "Load and sliding distance in the underlying wear relation."
+      },
+      {
+        "label": "Wear in involute gears",
+        "url": "https://doi.org/10.1038/s41598-026-35811-z",
+        "scope": "A study of interacting gear damage mechanisms. The archive uses a simpler wear state."
+      }
+    ]
+  },
+  "psa_gel_adhesion": {
+    "subjects": [
+      "materials",
+      "contact"
+    ],
+    "abstract": "An adhesive gel stores some shear energy and dissipates some as it relaxes. The model uses the ratio of loss to storage modulus to estimate how strongly motion raises the effective resistance to peeling.",
+    "equation": "G = W (1 + M tan δ)",
+    "symbols": "G is estimated peel energy and W work of adhesion in J/m². M is an assumed dimensionless multiplier. tan δ is the loss modulus divided by the storage modulus.",
+    "limit": "The multiplier connects shear response to peel resistance empirically. The model does not follow a moving peel front.",
+    "evidence": "Crossing a prescribed toughness threshold sets the indicator. This is a simulation with assumed pad dimensions.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/psa_gel_adhesion.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Pressure-sensitive polymer gels",
+        "url": "https://doi.org/10.3390/polym18040538",
+        "scope": "Experiments on gel adhesion. The multiplier in this example has no transferred calibration."
+      }
+    ]
+  },
+  "drawer_offcenter_wedging_jam": {
+    "subjects": [
+      "contact",
+      "robotics",
+      "mechanics"
+    ],
+    "abstract": "An off-center pull twists a drawer against its guides. Once the turning moment exceeds a clearance allowance, the two rail reactions raise the friction limit. Pulling nearer the center reduces that moment.",
+    "equation": "N = 2 max(0, |Fe| − M₀)/L",
+    "symbols": "N is total wall reaction in newtons. F is the elastic pull in N, e its offset from center and L guide overlap in m. M₀ is the moment allowance in N·m.",
+    "limit": "A two-point force balance replaces the details of yaw motion, rail compliance and individual contact patches.",
+    "evidence": "The setting is measured inward from the corner. A 20 cm setting leaves a 1 cm offset from center.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/drawer_offcenter_wedging_jam.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "MIT · Guide spacing and drawer binding",
+        "url": "https://pergatory.mit.edu/resources/FUNdaMENTALs%20Book%20pdf/FUNdaMENTALs%20Topic%203.PDF#page=16",
+        "scope": "Why a shorter bearing span makes an offset pull more likely to bind."
+      }
+    ]
+  },
+  "bistable_snap_latch": {
+    "subjects": [
+      "mechanics",
+      "materials",
+      "vibrations"
+    ],
+    "abstract": "As a latch moves past its first resistance peak, the hook can assist the motion toward the next position. A parallel guide spring continues to oppose travel throughout the push.",
+    "equation": "F = ku + A ξ(1 − ξ)(2 − ξ)   ·   ξ = u/h",
+    "symbols": "F is combined resistance and A hook force scale in N. u is midpoint travel and h characteristic stroke in m. k is guide stiffness in N/m.",
+    "limit": "A cubic hook force represents snap-through. The deformation field and local stresses are unresolved.",
+    "evidence": "The test checks the final position under a continuing push. Retention after removing the force remains untested.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/bistable_snap_latch.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Bistable buckled beams",
+        "url": "https://doi.org/10.1016/j.taml.2019.04.006",
+        "scope": "Mechanics of bistable beam designs. The latch uses a separate cubic approximation."
+      }
+    ]
+  },
+  "wet_microhex_pad_friction": {
+    "subjects": [
+      "contact",
+      "fluids",
+      "materials"
+    ],
+    "abstract": "Squeezing a patterned pad against wet glass drives liquid through channels. As the film thins, more load can pass through solid contacts. The model assigns a single thickness to the film.",
+    "equation": "dh/dt = κN (hₑ − h)",
+    "symbols": "h and hₑ are film and equilibrium thickness in m. N is normal load in newtons. κ is an assumed drainage coefficient in (N·s)⁻¹.",
+    "limit": "The drainage rate averages the channel geometry. Local pressure and meniscus motion are unresolved.",
+    "evidence": "Only final film thickness is checked against 2 µm. The result gives no measured grip force.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/wet_microhex_pad_friction.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Wet and dry textured contacts",
+        "url": "https://doi.org/10.3390/biomimetics9090542",
+        "scope": "Friction measurements on hexagonal textures. The single film state is a simplification."
+      }
+    ]
+  },
+  "doorknob_latch_spring_slip": {
+    "subjects": [
+      "robotics",
+      "contact",
+      "mechanics"
+    ],
+    "abstract": "As a knob turns, its return spring pushes back. If the requested torque exceeds the grip available at the rim, the pads can slide while the spindle turns more slowly.",
+    "equation": "|τ| ≤ μNr",
+    "symbols": "τ is transmitted torque in N·m, μ the friction coefficient, N the total pinch force in newtons and r knob radius in m.",
+    "limit": "A single radius and a uniform friction limit represent the grasp. The model omits regrasping and door-frame binding.",
+    "evidence": "The latch flag determines success. Its release angle varies between 0.45 and 0.65 rad.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/doorknob_latch_spring_slip.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Robotic grasping of door knobs",
+        "url": "https://doi.org/10.1109/TEPRA.2009.5339630",
+        "scope": "An example of a mechanism that grips and turns a knob. The card uses an assumed torque limit."
+      }
+    ]
+  },
+  "buck_converter_lc": {
+    "subjects": [
+      "electrical",
+      "energy",
+      "control"
+    ],
+    "abstract": "An inductor resists rapid current changes. When a load suddenly draws more current than the inductor supplies, the capacitor provides the difference and its voltage falls. The example varies that capacitance.",
+    "equation": "L di/dt = D Vᵢ − Ri − V   ·   C dV/dt = i − I",
+    "symbols": "L is inductance in H, C capacitance in F and R series resistance in Ω. D is duty fraction. Vᵢ and V are supply and output voltages in V. i and I are inductor and load currents in A.",
+    "limit": "The source is averaged over a switching cycle. The discrete voltage update uses the new inductor current.",
+    "evidence": "The score checks final voltage against 10.55 V. The displayed band is clipped to 0.1–30 V.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/buck_converter_lc.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Middlebrook and Ćuk · Converter modelling",
+        "url": "https://ntrs.nasa.gov/citations/19770058100",
+        "scope": "The state-space averaging method for switching converters."
+      }
+    ]
+  },
+  "supercap_bus": {
+    "subjects": [
+      "electrical",
+      "energy",
+      "thermo"
+    ],
+    "abstract": "A braking pulse adds charge to a capacitor bank. Current through the series resistance produces an immediate terminal voltage change. The voltage associated with stored charge evolves more gradually.",
+    "equation": "V = q/C   ·   U = V + RI",
+    "symbols": "V is internal voltage and U terminal voltage in V. q is stored charge in C, C capacitance in F, R series resistance in Ω and I charging current in A.",
+    "limit": "A single capacitor, leakage conductance and thermal node replace a distributed bank.",
+    "evidence": "The 48 V test checks internal voltage. Terminal voltage in the drawing includes the resistive drop.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/supercap_bus.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Supercapacitor equivalent circuits",
+        "url": "https://www.sciencedirect.com/science/article/pii/S0378775315005467",
+        "scope": "A more detailed treatment of charge redistribution than the single capacitor here."
+      }
+    ]
+  },
+  "copper_winding_thermal": {
+    "subjects": [
+      "thermo",
+      "electrical",
+      "energy"
+    ],
+    "abstract": "Current heats the winding, which conducts heat to its surroundings. Copper resistance rises as the winding warms, so the same current can produce more heat at a higher temperature.",
+    "equation": "C dT/dt = I²R(T) − G(T − Tₐ)",
+    "symbols": "C is thermal capacity in J/K, T winding temperature and Tₐ ambient temperature in K. I is current in A, R resistance in Ω and G conductance in W/K.",
+    "limit": "A single temperature describes the winding. The linear resistance law cannot resolve internal hot spots.",
+    "evidence": "The control sets thermal conductance. A 100% setting means 18 W/K. Fan electrical power is unspecified.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/copper_winding_thermal.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "IEC 60028 · Copper resistance",
+        "url": "https://webstore.iec.ch/en/publication/98",
+        "scope": "Reference data for copper resistance. The lumped thermal network is assumed."
+      }
+    ]
+  },
+  "thermoelectric_cooler": {
+    "subjects": [
+      "thermo",
+      "electrical",
+      "energy"
+    ],
+    "abstract": "Current pumps heat away from the cold side of a module. The same current heats the module resistively, and the temperature difference drives heat back. More current need not produce more cooling.",
+    "equation": "Q = αTI − ½ I²R − KΔT",
+    "symbols": "Q is net cold-side cooling in W, α the module coefficient in V/K and T cold temperature in K. I is current in A, R resistance in Ω, K conductance in W/K and ΔT hot minus cold temperature in K.",
+    "limit": "The coefficients are constant. The model divides Joule heating equally between the two sides.",
+    "evidence": "The sensor load and heat sink are assumed. The final cold side must be at most 285 K.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/thermoelectric_cooler.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Ferrotec · Module equations",
+        "url": "https://thermal.ferrotec.com/technology/thermoelectric-reference-guide/thermalref11/",
+        "scope": "Cold-side pumping, Joule heating and heat conduction in a module model."
+      }
+    ]
+  },
+  "archard_wear": {
+    "subjects": [
+      "contact",
+      "materials",
+      "thermo"
+    ],
+    "abstract": "A sliding pad wears under normal load. Friction also heats the pad, which changes its assumed wear coefficient. A thicker lining increases the available depth before the model reaches its warning level.",
+    "equation": "dh/dt = K(T) N |v|/(HA)",
+    "symbols": "h is lost depth in m, K(T) the dimensionless wear coefficient at temperature T in K, N load in newtons, v slip speed in m/s, H hardness in Pa and A area in m².",
+    "limit": "Pressure and temperature are averaged over the pad. The linear thermal correction is specific to this illustration.",
+    "evidence": "Exactly 100% sampled wear passes the stated inequality but can also set the separate warning.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/archard_wear.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Archard · Contact and rubbing",
+        "url": "https://doi.org/10.1063/1.1721448",
+        "scope": "Classical sliding wear. The temperature correction is an assumption of the example."
+      }
+    ]
+  },
+  "enthalpy_bar": {
+    "subjects": [
+      "thermo",
+      "materials",
+      "computation"
+    ],
+    "abstract": "Heat entering an ice layer can change its liquid fraction while its temperature stays at the melting point. The calculation therefore updates energy in each layer before recovering temperature and phase.",
+    "equation": "ΔH = Δt (q₁ − q₂)/Δx",
+    "symbols": "H is enthalpy per volume in J/m³, q₁ and q₂ incoming and outgoing heat fluxes in W/m², Δx layer thickness in m and Δt time step in s.",
+    "limit": "The bar has 16 layers and an insulated far end. Heat moves by conduction alone.",
+    "evidence": "The imposed boundary temperature also changes with thickness. The sweep cannot isolate thickness alone.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/enthalpy_bar.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Enthalpy methods for phase change",
+        "url": "https://doi.org/10.1002/nme.1620240119",
+        "scope": "Energy-based treatment of latent heat. This example retains one spatial dimension."
+      }
+    ]
+  },
+  "thermal_spring": {
+    "subjects": [
+      "vibrations",
+      "thermo",
+      "mechanics"
+    ],
+    "abstract": "The spring softens as its prescribed temperature rises. For a fixed displacement the restoring force then falls, changing the speed reached by the attached mass during oscillation.",
+    "equation": "F = −k₀ [1 − α(T − T₀)] x",
+    "symbols": "F is spring force in N, k₀ reference stiffness in N/m, α fractional softening per K and x displacement in m. T and T₀ are current and reference temperatures in K.",
+    "limit": "The temperature is an input. The model does not calculate self-heating or irreversible changes in stiffness.",
+    "evidence": "The test uses peak speed among recorded samples. It gives no bound on speed between samples.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/thermal_spring.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "NASA · Compression springs at elevated temperatures",
+        "url": "https://ntrs.nasa.gov/citations/19660027420",
+        "scope": "Temperature effects on spring behaviour. The linear coefficient here is an assumption."
+      }
+    ]
+  },
+  "heave_buoy": {
+    "subjects": [
+      "fluids",
+      "waves",
+      "vibrations"
+    ],
+    "abstract": "A wave changes how much of a buoy is submerged. The displaced water supplies an upward force, while the buoy and the added mass of surrounding water resist acceleration. Damping slows the vertical response.",
+    "equation": "F = ρgA min(H, max(0, η − z))",
+    "symbols": "F is buoyancy in N, ρ water density in kg/m³, g gravity in m/s² and A waterplane area in m². H is hull height, η surface elevation and z hull-bottom elevation in m.",
+    "limit": "The cylinder moves vertically only. Added mass and damping are constant and waves are prescribed.",
+    "evidence": "The deck flag checks 6,000 integration steps. Only 121 instants appear in the replay.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/heave_buoy.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "MIT · Hydrodynamic forces",
+        "url": "https://ocw.mit.edu/courses/2-22-design-principles-for-ocean-vehicles-13-42-spring-2005/2a75359780c89b3ca905f3d265bb9dce_r9_hydroforces.pdf#page=9",
+        "scope": "Added mass and damping in marine motion. The simulation holds both coefficients constant."
+      }
+    ]
+  },
+  "wet_cloth_wicking_weight": {
+    "subjects": [
+      "fluids",
+      "materials"
+    ],
+    "abstract": "Capillarity draws liquid into the cloth. Gravity and the imposed squeeze act in the opposite direction. If their combined pressure wins, the wet region recedes and the hanging load decreases.",
+    "equation": "Δp = p₀ − pₛ − ρgh sin ψ",
+    "symbols": "Δp is driving pressure, p₀ capillary pressure and pₛ applied squeeze in Pa. ρ is liquid density in kg/m³, g gravity in m/s², h wetted length in m and ψ tilt in rad.",
+    "limit": "A single wetting front and constant permeability represent the porous cloth.",
+    "evidence": "The test checks final weight below 1.5 N. It does not require low weight throughout the run.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/wet_cloth_wicking_weight.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Gravity-limited capillary rise",
+        "url": "https://doi.org/10.1016/j.jcis.2008.01.009",
+        "scope": "Analytic treatment of capillary rise opposing gravity. Squeezing is an additional forcing here."
+      }
+    ]
+  },
+  "hepa_filter_clogging": {
+    "subjects": [
+      "fluids",
+      "materials",
+      "energy"
+    ],
+    "abstract": "As a fibrous filter accumulates material, the fraction of space occupied by solids rises. The model converts that fraction into a pressure drop at a prescribed face speed. Maintaining flow then requires more work.",
+    "equation": "Δp = 64 μZu α√α (1 + 56α³)/d²",
+    "symbols": "Δp is pressure drop in Pa, μ dynamic viscosity in Pa·s, Z bed thickness in m, u face speed in m/s, α solid fraction and d effective fibre diameter in m.",
+    "limit": "The correlation uses a spatially averaged packing fraction. Flow redistribution within a loaded bed is omitted.",
+    "evidence": "The 1,300 Pa test applies at every recorded instant. The replacement flag uses a separate threshold.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/hepa_filter_clogging.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Pressure drop in nonwoven filters",
+        "url": "https://doi.org/10.3390/polym15071787",
+        "scope": "Measured changes in flow resistance during loading. The archive uses a simplified packing law."
+      }
+    ]
+  },
+  "plunger_pump_reflux": {
+    "subjects": [
+      "fluids",
+      "control",
+      "mechanics"
+    ],
+    "abstract": "Plunger motion displaces fluid into a chamber. Some compresses the fluid, some leaves through the delivery valve and some returns through the reflux path. Opening that path changes the volume delivered.",
+    "equation": "Q = G (pₘ − pₗ)",
+    "symbols": "Q is delivery flow in m³/s, G active valve conductance in m³/(Pa·s), pₘ midpoint chamber pressure and pₗ load pressure in Pa.",
+    "limit": "The check valve selects conductance from the pressure at the start of each step. Valve inertia is omitted.",
+    "evidence": "The target volume varies by trial. Delivering more than the target still passes.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/plunger_pump_reflux.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Digital plunger pump experiments",
+        "url": "https://doi.org/10.3390/s26030919",
+        "scope": "Flow regulation in a digital pump. The example reduces the chamber and valves to lumped terms."
+      }
+    ]
+  },
+  "erlang_delay_line": {
+    "subjects": [
+      "control",
+      "computation",
+      "electrical"
+    ],
+    "abstract": "A falling input passes through a chain of identical first-order stages. Each stage smooths the one before it. The final signal therefore decays over a range of times instead of switching at one instant.",
+    "equation": "dxᵢ/dt = (n/τ)(xᵢ₋₁ − xᵢ)",
+    "symbols": "xᵢ is a stage voltage in V, x₀ the input, n the number of stages and τ mean delay in s. The stage index i runs from 1 to n.",
+    "limit": "Finite cascades spread an input pulse in time. The explicit update assumes nΔt ≤ τ.",
+    "evidence": "The score checks 0.1 V at 2.4 s. A separate trigger voltage varies by trial.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/erlang_delay_line.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Residence times in cascaded stages",
+        "url": "https://www.mdpi.com/2227-9717/7/9/615",
+        "scope": "A transport interpretation of first-order stages in series."
+      }
+    ]
+  },
+  "foam_plateau_drainage": {
+    "subjects": [
+      "fluids",
+      "materials"
+    ],
+    "abstract": "Liquid drains through channels where foam films meet. The model combines viscosity and inclination into a drainage time, then transfers liquid from the foam into a pool without losing mass.",
+    "equation": "Δm = m Δt/(τ + Δt/2)",
+    "symbols": "m is liquid mass still in the foam in kg, Δm mass transferred to the pool in kg, τ effective drainage time and Δt step duration in s.",
+    "limit": "A single drainage time represents many channels. Bubble merging, rupture and evaporation are excluded.",
+    "evidence": "The two-minute test checks whether at most a quarter of the initial liquid has drained.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/foam_plateau_drainage.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Polymer viscosity and foam persistence",
+        "url": "https://doi.org/10.3390/polym17233112",
+        "scope": "Experiments on viscosity and drainage. The model uses a prescribed effective time."
+      }
+    ]
+  },
+  "wood_screw_pullout": {
+    "subjects": [
+      "materials",
+      "contact",
+      "mechanics"
+    ],
+    "abstract": "Withdrawal shortens the section of a fastener still engaged with the board. The model assigns resistance per unit length to both the shank and the threads, with grain orientation affecting each contribution.",
+    "equation": "F = w (L − u) + cv",
+    "symbols": "F is resistance in N, w combined line resistance in N/m, L initial embedment and u withdrawal in m. c is viscous drag in N·s/m and v updated withdrawal speed in m/s.",
+    "limit": "Resistance is uniform along the remaining engagement. Splitting and local thread damage are unresolved.",
+    "evidence": "The pull follows simulated resistance plus 80 N up to a cap. The result cannot establish an independent load rating.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/wood_screw_pullout.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Fastener withdrawal in laminated timber",
+        "url": "https://doi.org/10.3390/polym14153129",
+        "scope": "Withdrawal measurements in wood. The simulated load depends on the modelled resistance."
+      }
+    ]
+  },
+  "gripper_pad_glazing_ageing": {
+    "subjects": [
+      "materials",
+      "contact",
+      "robotics"
+    ],
+    "abstract": "The model uses an age fraction to track changes in rubber stiffness and permanent compression. Sliding power increases the rate at which the pad approaches its aged state.",
+    "equation": "da/dt = (1/τ + kP)(1 − a)",
+    "symbols": "a is the dimensionless age fraction, τ baseline ageing time in s, k sensitivity to sliding work in J⁻¹ and P slip power in W.",
+    "limit": "One empirical state combines several ageing processes. Its rate assumes a prescribed thermal environment.",
+    "evidence": "The warning latches at 50% model age. Two minutes of simulated heating do not establish service life.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/gripper_pad_glazing_ageing.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Thermal ageing of silicone rubber",
+        "url": "https://doi.org/10.3390/polym18030350",
+        "scope": "Related rubber ageing data from seals. The gripper warning threshold is illustrative."
+      }
+    ]
+  },
+  "cardboard_crease_crush": {
+    "subjects": [
+      "materials",
+      "mechanics"
+    ],
+    "abstract": "A crease offset changes how much of a carton wall first takes the load. As the carton shortens, another part engages. Once the applied load exceeds resistance, the excess produces lasting crush.",
+    "equation": "Δu = Δt max(0, kx − F)/(c + Δt k)",
+    "symbols": "Δu is added crush and x trial spring compression in m. k is press stiffness in N/m, F current wall resistance in N, c crush damping in N·s/m and Δt time step in s.",
+    "limit": "Two resistance levels stand in for progressive wall buckling. Individual folds and fibres are unresolved.",
+    "evidence": "The test limits peak sampled crush to 3 mm during an assumed three-second compression.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/cardboard_crease_crush.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Corrugated cartons with shifted creases",
+        "url": "https://doi.org/10.3390/ma14185181",
+        "scope": "Box compression experiments. The two-stage resistance law is a reduction."
+      }
+    ]
+  },
+  "dough_roller_springback": {
+    "subjects": [
+      "materials",
+      "mechanics"
+    ],
+    "abstract": "A soft sheet compressed between rollers partly recovers as it leaves the gap. The model converts stored stress into a target thickness. The sheet relaxes toward that target over time.",
+    "equation": "h* = g [1 + Sσ/(σ + G)]",
+    "symbols": "h* is target thickness and g roller gap in m. S is the maximum fractional recovery, σ midpoint stress and G an elastic modulus in Pa.",
+    "limit": "One stress state represents the material history. Edge spreading and a spatially varying roller pressure are omitted.",
+    "evidence": "The test uses final sheet thickness. A setting on the rollers need not equal the finished thickness.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/dough_roller_springback.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Roller sheeting experiments",
+        "url": "https://doi.org/10.3390/foods11152300",
+        "scope": "Mechanical effects of rolling. The one-state recovery law is an assumption."
+      }
+    ]
+  },
+  "granular_food_scooping": {
+    "subjects": [
+      "granular",
+      "mechanics",
+      "materials",
+      "robotics"
+    ],
+    "abstract": "A scoop moving through loose grains collects mass as it advances. A deeper pass intercepts more material but also increases resistance. Collected grains add inertia to the next part of the motion.",
+    "equation": "dm/dt = ηρwzv",
+    "symbols": "m is collected mass in kg, η collection efficiency, ρ bulk density in kg/m³, w width and z depth in m, and v forward speed in m/s.",
+    "limit": "A continuum wedge replaces individual grains. The mass equation does not enforce geometric capacity or spillage.",
+    "evidence": "The plotted percentage is relative to a 70 g target. Values above 100% mean more than 70 g.",
+    "references": [
+      {
+        "label": "Simulation data · JSON",
+        "url": "static/data/laws/granular_food_scooping.json",
+        "scope": "Stored examples, controls and trial counts for this card."
+      },
+      {
+        "label": "Granular excavation experiments",
+        "url": "https://doi.org/10.3390/aerospace12040315",
+        "scope": "A related granular wedge model from excavation. No spoon calibration is implied."
+      }
+    ]
+  }
+}
