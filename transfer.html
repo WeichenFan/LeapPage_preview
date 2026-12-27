@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monel expansion on a second rod · LeapSim</title>
+<meta name="description" content="Compare three unchanged thermal expansion laws with two heating tests on Monel specimen 1861. Shift the scanned marks to see how precisely the errors can be read.">
+<meta name="theme-color" content="#111416">
+<style>:root{
+  color-scheme:dark;
+  --bg:#111416;--ink:#f4f0e8;--ash:#c2c1bc;--quiet:#aeaeaa;
+  --rule:#383e40;--hot:#eca7a2;--paper:#f4f1e9;--red:#963d42;
+  background:var(--bg);color:var(--ink);scroll-padding-top:22px;
+  -webkit-text-size-adjust:100%;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,dl,dd{margin:0}
+body{font:400 16px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-weight:500;line-height:1.1;letter-spacing:-.028em;text-wrap:balance}
+h1{font-size:clamp(38px,4.12vw,67px);line-height:1.04;letter-spacing:-.036em}
+h2{font-size:clamp(29px,2.75vw,45px)}
+h3{font-size:clamp(19px,1.5vw,25px)}
+p{color:var(--ash);text-wrap:pretty}
+strong{color:var(--ink);font-weight:560}
+a,button,summary,input,label{color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a{text-decoration-color:#777979;text-underline-offset:.24em}
+button{font:inherit;text-align:inherit;background:none;border:0;padding:0;min-height:44px}
+button:disabled{opacity:.32;cursor:default}
+a:hover,button:enabled:hover,summary:hover{color:var(--hot)}
+:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+.skip,.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.skip:focus{width:auto;height:auto;clip-path:none;z-index:2;padding:10px;background:var(--bg)}
+.wrap{width:min(90%,1400px);margin:auto}
+header,nav,footer,.brand{display:flex;align-items:center}
+header,footer{justify-content:space-between;padding:20px 0;border-bottom:1px solid var(--rule)}
+.brand{gap:9px;font-weight:600;font-size:23px;letter-spacing:-.03em}
+header a,footer a{text-decoration:none}
+nav,footer{gap:clamp(20px,3.5vw,48px);font-size:15px}
+nav a{padding-block:8px}
+footer{border:0;border-top:1px solid var(--rule);padding:28px 0 36px;color:var(--ash);flex-wrap:wrap}
+footer a:first-child{margin-right:auto}
+.intro,.columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:clamp(26px,6vw,92px)}
+.intro{align-items:end;padding:clamp(32px,3.6vw,56px) 0 clamp(24px,2.45vw,40px)}
+.intro>p{font-size:clamp(16px,1.27vw,21px);line-height:1.48;letter-spacing:-.008em;max-width:54ch}
+.eyebrow{font-size:13px;color:var(--quiet);letter-spacing:.018em;margin-bottom:12px}
+.paper{--ink:#181c1d;--ash:#484e4f;--quiet:#5a6161;--rule:#c5c5be;--hot:var(--red);
+  color-scheme:light;background:var(--paper);color:var(--ink);padding:clamp(22px,2.45vw,40px);
+  display:grid;grid-template-columns:minmax(0,1.8fr) minmax(335px,1fr);gap:clamp(26px,4.55vw,75px)}
+.paper h2,.paper h3{font-size:clamp(17px,1.3vw,22px);font-weight:580;letter-spacing:-.018em}
+.paper h2 span,.paper h3 span,.results h3 span{color:var(--quiet);font-size:.78em;font-weight:430;letter-spacing:0;margin-left:.21em}
+table{width:100%;border-collapse:collapse;text-align:right;margin-top:14px;font-size:clamp(14px,1.1vw,17px)}
+td,th{font-weight:450;padding:12px 0 12px 10px;line-height:1.24}
+thead th{color:var(--ash);font-size:.86em;vertical-align:bottom}
+tr{border-bottom:1px solid var(--rule)}
+tbody tr:last-child{border-bottom:none}
+th:first-child{text-align:left;padding-left:0}
+figcaption{gap:10px 24px;padding:15px 0;font-size:14px;color:var(--ash);align-items:baseline}
+figcaption p{max-width:84ch}
+figcaption a{white-space:nowrap;color:var(--ink)}
+section{padding:clamp(34px,4.5vw,74px) 0;border-top:1px solid var(--rule)}
+#evidence{margin-top:clamp(24px,3vw,50px)}
+.essay p:not(.eyebrow),.references p,#method p{margin-top:16px;font-size:clamp(15px,1.12vw,18px);max-width:62ch}
+.results h3,.references h3{margin:3px 0 12px}
+details{border-top:1px solid var(--rule);margin-top:14px}
+summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;font-weight:540;padding:14px 0;min-height:52px;line-height:1.34}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:1.32rem;font-weight:380;color:var(--quiet)}
+details[open]>summary:after{content:"−"}
+.residuals{margin-top:0}
+#method{margin-top:clamp(22px,2.8vw,44px)}
+#method summary{font-size:clamp(17px,1.3vw,21px)}
+#method[open] .columns{padding-top:17px}
+.formulas{margin:15px 0}
+.formulas>div{display:flex;gap:4px 14px;justify-content:space-between;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-block:9px;font-size:14px}
+.formulas b{font:normal 1.24em Georgia,serif}
+.files{margin-top:20px}
+.files a{min-height:46px;border-block-start:1px solid var(--rule);gap:10px;font-size:15px;text-decoration:none}
+.files span{color:var(--ash);font-size:.9em}
+.paper{grid-template-columns:minmax(0,1.75fr) minmax(312px,1fr);row-gap:clamp(18px,1.7vw,26px);padding-block:clamp(16px,1.65vw,26px) clamp(24px,2vw,34px)}
+.tools,.tabs,.shift,.plot-head,.key,.aside-head,.temperature,.step,dl>div,figcaption,.files a{display:flex;align-items:center;justify-content:space-between}
+.tools{grid-column:1/-1;border-bottom:1px solid var(--rule);gap:8px 20px;flex-wrap:wrap}
+.tabs,.shift{gap:clamp(18px,1.6vw,32px)}
+.tools button{color:var(--quiet);font-weight:510;padding:3px 0 12px;position:relative}
+.tools button[aria-pressed=true]{color:var(--red);font-weight:620}
+.tools button[aria-pressed=true]:after{content:"";position:absolute;bottom:-1px;height:2px;background:currentColor;left:0;right:0}
+.shift{font-size:14px;gap:18px}.shift span{padding-bottom:9px;color:var(--ash)}
+.graphic,.readouts,.focus{min-width:0}
+.plot-head{gap:6px 20px;flex-wrap:wrap}
+.key,.aside-head,#tip,.lower span:last-child{font-size:13px;color:var(--ash)}
+.key{gap:15px;flex-wrap:wrap}
+.key span{display:flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.key .whisker{border-inline:1px solid var(--ink);border-radius:0;background:linear-gradient(to bottom,transparent 36%,var(--ink) 36% 64%,transparent 64%);width:22px}
+.profiles{margin-top:16px}
+.axis,.model{display:grid;grid-template-columns:clamp(109px,10vw,152px) minmax(0,1fr) 59px clamp(96px,8.1vw,124px);gap:10px;width:100%;align-items:center;text-align:end}
+.axis{font-size:12px;color:var(--quiet);padding-bottom:5px}
+.axis>*:first-child,.model>*:first-child{text-align:left}
+.axis div{position:relative;height:18px}
+.axis em{position:absolute;font-style:normal;transform:translateX(-50%)}
+.axis em:nth-child(1){left:0}.axis em:nth-child(2){left:25%}.axis em:nth-child(3){left:50%}.axis em:nth-child(4){left:75%}.axis em:nth-child(5){left:100%}
+.model{font-size:clamp(14px,1.04vw,17px);color:#424949;min-height:46px}
+.model>span:first-child{font-weight:540}
+.model[aria-pressed=true],.model[aria-pressed=true]>span:first-child{color:var(--red);font-weight:650}
+.model:hover{color:var(--red)}
+.model>span:last-child{font-size:.92em}
+.track{position:relative;align-self:stretch;display:block;border-right:1px solid #d1d2ca;background:linear-gradient(to right,#d1d2ca 1px,transparent 1px) left top / 25% 100% repeat-x}
+.track i{position:absolute;top:50%;height:2px;transform:translateY(-50%);background:currentColor;left:var(--lo);width:var(--size)}
+.track i:before,.track i:after{content:"";position:absolute;top:-4px;width:1px;height:10px;background:currentColor}
+.track i:before{left:0}.track i:after{right:0}
+.track b{position:absolute;top:50%;left:var(--pos);transform:translate(-50%,-50%);background:currentColor;width:10px;height:10px;border-radius:50%}
+.model[aria-pressed=true] .track b{width:12px;height:12px}
+.lower{margin-block:22px 6px;border-top:1px solid var(--rule);padding-top:18px}
+.lower #selected{font-size:14px;color:var(--red);font-weight:600}
+#chart{touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
+#errors{width:100%;height:clamp(176px,14vw,219px);display:block;font-size:12px}
+#tip{margin-top:7px;font-size:12.5px}
+.readouts{display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.temperature{margin-block:9px 12px}
+#temp{font-size:clamp(38px,3.3vw,52px);line-height:1.16;letter-spacing:-.05em;font-weight:510}
+.step button{width:44px;display:grid;place-items:center}
+.step svg{fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+dl>div{font-size:clamp(14px,1.14vw,17px);gap:10px;padding-block:10px;border-bottom:1px solid var(--rule)}
+dt{color:var(--ash)}dd{font-weight:530}
+.error dt,.error dd{color:var(--red);font-weight:610}
+#worst{width:100%;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--red);margin-block:3px;font-weight:550}
+#worst:hover{text-decoration:underline;text-underline-offset:3px}
+#peak{margin-left:auto}
+.interpretation{border-top:1px solid var(--rule);padding-top:17px}
+.interpretation p{margin-top:10px;font-size:clamp(14px,1.05vw,16px);max-width:52ch;line-height:1.42}
+.equation{color:var(--ink);font:400 23px Georgia,serif!important}
+figcaption{align-items:baseline}
+.results h3.result-title{margin-top:33px}
+table{font-size:clamp(14px,1.07vw,17px)} th,td{white-space:nowrap}
+.residuals{margin-top:12px}
+#marks[open]>.columns{margin-top:16px}
+#source details p{padding:0 0 8px;margin-top:4px}
+#source .essay>p:not(.eyebrow){font-size:clamp(15px,1.12vw,18px)}
+.files span{white-space:nowrap}
+@media(max-width:1120px){
+ .paper{column-gap:25px;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr)}
+ .columns{gap:4vw}
+ .model{font-size:13px}
+ .model,.axis{grid-template-columns:102px minmax(0,1fr) 48px 82px;gap:9px}
+ .key,.axis{font-size:12px}
+ .step button{width:42px}
+ .interpretation p{font-size:14px}
+ figcaption{flex-wrap:wrap}
+ table{font-size:14px}
+}
+@media(max-width:925px){
+ .paper{grid-template-columns:1fr;gap:18px;padding:18px clamp(18px,3.4vw,36px) 24px}
+ .graphic{border-bottom:1px solid var(--rule);padding-bottom:14px}
+ .readouts{display:grid;grid-template-columns:1fr 1fr;gap:6vw}
+ .interpretation{border:0;padding-top:0}
+ .columns{grid-template-columns:1fr;gap:25px}
+ .intro{gap:23px}
+ .model,.axis{grid-template-columns:117px minmax(0,1fr) 51px 99px;gap:10px}
+ .model{font-size:15px}
+ .plot-head{gap:8px 12px}
+ .essay p:not(.eyebrow),.references p,#method p{max-width:80ch}
+ #errors{height:182px}
+}
+@media(max-width:740px){
+ .intro{grid-template-columns:1fr;gap:14px}
+ .intro>p{max-width:70ch}
+ .readouts{display:flex;gap:13px}
+ .interpretation{border-top:1px solid var(--rule);padding-top:14px}
+ #temp{font-size:36px}
+ .temperature{margin-block:3px 6px}
+ .tabs{font-size:15px}
+ .shift{gap:13px;font-size:14px}
+ nav,footer{font-size:14px;gap:15px}
+ .model,.axis{grid-template-columns:108px minmax(0,1fr) 51px 86px;gap:8px}
+ .model{font-size:14px}
+ .axis{font-size:11px}
+ .tools{gap:0 14px}
+}
+@media(max-width:600px){
+ header{padding:13px 0;gap:10px}
+ .brand{font-size:20px;gap:6px}
+ .brand svg{width:29px;height:29px}
+ nav{gap:14px;font-size:13px}
+ nav a:last-child{display:none}
+ .intro{padding-top:26px;padding-bottom:22px}
+ .eyebrow{font-size:12px}
+ h1{font-size:clamp(33px,8.4vw,42px)}
+ .paper{gap:16px;padding:5px 0 21px;box-shadow:0 0 0 5vw var(--paper);clip-path:inset(0 -5vw)}
+ .tools{display:grid;grid-template-columns:1fr}
+ .tabs{justify-content:flex-start;gap:24px}
+ .tabs button{padding-bottom:5px}
+ .shift{border-top:1px solid var(--rule);font-size:13px;gap:20px}
+ .shift span{margin-right:auto;padding:0}
+ .shift button{padding-block:6px}
+ .key{font-size:12px}
+ .plot-head{gap:8px 18px}
+ .profiles{margin-top:10px}
+ .axis,.model{grid-template-columns:107px minmax(0,1fr) 57px;gap:8px}
+ .model{font-size:14px;min-height:48px;grid-template-rows:23px 24px}
+ .model>span:first-child{grid-area:1/1/3/2}
+ .track{grid-area:1/2/3/3}
+ .model>span:nth-child(3){grid-area:1/3;align-self:end}
+ .model>span:last-child{grid-area:2/3;align-self:start;font-size:11px;white-space:nowrap}
+ .axis span:last-child,.axis em:nth-child(even){display:none}
+ .axis span:nth-child(3){font-size:0}
+ .axis span:nth-child(3):after{content:"ppm";font-size:12px}
+ .lower{margin-top:13px;padding-top:13px}
+ .lower #selected{font-size:13px}
+ #errors{font-size:11px;height:168px}
+ .interpretation p{max-width:75ch}
+ dl>div{padding-block:8px}
+ figcaption,footer{font-size:13px}
+ table{font-size:clamp(12px,3.35vw,15px)}
+ td,th{padding-left:5px}
+ .files a{font-size:14px}
+}
+@media(max-width:390px){
+ .axis,.model{grid-template-columns:96px minmax(0,1fr) 53px;gap:6px}
+ .model{font-size:12.5px}
+ .model>span:last-child{font-size:10.5px}
+ .score span,.aside-head{font-size:12px}
+ .tabs{gap:17px}
+ .files a{font-size:13px}
+ footer{gap:9px;font-size:12px}
+ .paper h2,.paper h3{font-size:16px}
+ .results table span{display:none}
+ table{font-size:11.7px}
+}
+@media(max-width:344px){.model>span:last-child{font-size:10px}.axis,.model{grid-template-columns:94px minmax(0,1fr) 47px;gap:6px}table{font-size:11.5px}td,th{padding-left:3px}}
+#paired{margin-top:clamp(22px,2.8vw,44px)}
+#paired summary,#marks summary{font-size:clamp(17px,1.3vw,21px)}
+#paired summary span{margin-left:auto;font-size:13px;color:var(--hot);font-weight:480}
+#paired[open] .columns{padding-block:14px}
+#paired p{margin-top:14px;font-size:clamp(15px,1.12vw,18px)}
+#method{margin-top:14px}
+#compare{font-size:14px;color:var(--red);display:inline-flex;gap:6px;align-items:center;margin-top:12px}
+.files .small-guide{display:none}
+.model>span:last-child{white-space:nowrap}
+@media(max-width:740px){#paired summary{display:grid;grid-template-columns:1fr auto;gap:3px 10px}
+#paired summary span{margin-left:0}
+#paired summary:after{grid-column:2;grid-row:1/3}}
+@media(max-width:600px){.files .small-guide{display:flex}
+.axis,.model{grid-template-columns:104px minmax(0,1fr) 86px;gap:8px}
+.model>span:last-child{font-size:12px}
+}
+@media(max-width:390px){.axis,.model{grid-template-columns:95px minmax(0,1fr) 76px;gap:7px}
+.model>span:last-child{font-size:11px}
+}
+</style>
+<noscript><style>.paper,.live-caption{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#experiment">Skip to the experiment</a>
+<header class="wrap" id="top">
+<a class="brand" href="./" aria-label="LeapSim home">
+<svg viewBox="0 0 40 40" width="33" height="33" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55">
+<ellipse cx="13" cy="20" rx="9" ry="14" transform="rotate(25 13 20)"/>
+<ellipse cx="20" cy="20" rx="9" ry="14" transform="rotate(25 20 20)"/>
+<ellipse cx="27" cy="20" rx="9" ry="14" transform="rotate(25 27 20)"/></svg>LeapSim</a>
+<nav aria-label="Experiment"><a href="./monel.html">First experiment <span aria-hidden="true">↗</span></a><a href="./guide.html#materials">Materials guide <span aria-hidden="true">↗</span></a></nav>
+</header>
+<main class="wrap">
+<div class="intro">
+<div><p class="eyebrow">Thermal expansion &ensp;/&ensp; Monel 1861</p>
+<h1>Does the curve hold on a second rod?</h1></div>
+<p>The quadratic fitted to a hot-rolled rod came closest on an annealed rod. Its mean absolute error was <strong>38.7&nbsp;ppm</strong> on first heating and <strong>31.4&nbsp;ppm</strong> on reheating. How much of that advantage depends on where we read the marks?</p>
+</div>
+<figure id="experiment" tabindex="-1" aria-label="Explore both tests on Monel specimen 1861">
+<div class="paper">
+<div class="tools">
+<div role="group" aria-label="Heating sequence" class="tabs"><button type="button" data-test="1" aria-pressed="true">First heating</button><button type="button" data-test="2" aria-pressed="false">Repeat heating</button></div>
+<div role="group" aria-label="Reading shift on the scan" class="shift"><span>Reading shift</span><button type="button" data-shift="4" aria-pressed="true">±4 px</button><button type="button" data-shift="10" aria-pressed="false">±10 px</button></div>
+</div>
+<div class="graphic">
+<div class="plot-head"><h2>Mean absolute error <span>ppm</span></h2>
+<div class="key"><span><i aria-hidden="true"></i>Centre reading</span><span><i class="whisker" aria-hidden="true"></i>Shift range</span></div></div>
+<div class="profiles" role="group" aria-label="Select a model to inspect its errors">
+<div class="axis" aria-hidden="true"><span>Model</span><div><em>0</em><em>200</em><em>400</em><em>600</em><em>800</em></div><span>Mean</span><span>Range</span></div>
+<button type="button" data-model="catalog_constant" aria-pressed="false" class="model"><span>Generic card</span><span class="track" aria-hidden="true"><i></i><b></b></span><span class="point"></span><span class="range"></span></button>
+<button type="button" data-model="fitted_constant" aria-pressed="false" class="model"><span>Fitted constant</span><span class="track" aria-hidden="true"><i></i><b></b></span><span class="point"></span><span class="range"></span></button>
+<button type="button" data-model="fitted_quadratic" aria-pressed="true" class="model"><span>Quadratic</span><span class="track" aria-hidden="true"><i></i><b></b></span><span class="point"></span><span class="range"></span></button>
+
+</div>
+<div class="plot-head lower"><h3>Signed error <span>ppm</span></h3><span id="selected"></span></div>
+<div id="chart" role="slider" aria-label="Temperature reading" aria-valuemin="1" aria-valuemax="9" aria-valuenow="8" aria-describedby="tip" tabindex="0"><svg id="errors" aria-hidden="true"></svg></div>
+<p id="tip">Select a model above. Tap a mark or use ← and → to inspect it. The vertical scale adjusts to the range.</p>
+</div>
+<div class="readouts">
+<div class="focus">
+<div class="aside-head"><span id="counter"></span><span id="anchor"></span></div>
+<div class="temperature"><output id="temp"></output>
+<div class="step">
+<button type="button" id="prev" aria-label="Previous reading"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+<button type="button" id="next" aria-label="Next reading"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+</div></div>
+<dl>
+<div><dt>Observed change</dt><dd id="obs"></dd></div>
+<div><dt id="prediction-title">Prediction</dt><dd id="pred"></dd></div>
+<div class="error"><dt>Signed error</dt><dd id="err"></dd></div>
+<div><dt>Shift range</dt><dd id="point-range"></dd></div>
+</dl>
+<button type="button" id="worst">Largest miss <span id="peak"></span><span aria-hidden="true">↗</span></button>
+</div>
+<div class="interpretation">
+<h3 id="effect-title"></h3>
+<p id="effect"></p>
+<p id="history"></p>
+<a href="#paired" id="compare">Compare the same shifts <span aria-hidden="true">↓</span></a>
+</div>
+<div role="status" aria-atomic="true" class="sr" id="announce"></div>
+</div>
+</div>
+<noscript>The complete numerical comparison and data are available below. Enable JavaScript to inspect individual readings.</noscript>
+<figcaption><p>One ppm means one micrometre per metre of reference length. A negative error means too little predicted expansion. The bars show sensitivity to reading the scan, with no confidence level.</p>
+<a href="https://nvlpubs.nist.gov/nistpubs/jres/58/jresv58n2p89_A1b.pdf#page=4">Hidnert · Figure 3, p. 92 <span aria-hidden="true">↗</span></a></figcaption>
+</figure>
+
+<section id="evidence">
+<div class="columns">
+<div class="essay">
+<p class="eyebrow">Material history &ensp;/&ensp; One new specimen</p>
+<h2>What changed between rods?</h2>
+<p>Both fits used six readings from a <a href="./monel.html">hot-rolled Monel rod</a>, S641. We kept those laws and the generic 14&nbsp;ppm/K coefficient fixed for specimen 1861, an annealed rod 300&nbsp;mm long.</p>
+<p>The first heating was the primary test. At the circle centres, the quadratic predicted too little expansion at all nine temperatures. Its average miss is equivalent to about 11.6&nbsp;µm over 300&nbsp;mm.</p>
+<p>Hidnert reported irreversible expansion on the first cycle and reversible expansion on the second. The rods differ in processing, composition and size, so we cannot isolate the effect of annealing.</p>
+</div>
+<div class="results">
+<h3>Specimen histories <span>Ni and Cu by weight</span></h3>
+<table aria-label="Comparison of Monel specimens">
+<thead><tr><th>Specimen</th><th>Condition</th><th>Diameter</th><th>Ni</th><th>Cu</th></tr></thead>
+<tbody><tr><th scope="row"><a href="https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper426vol17p497_A2b.pdf#page=10">S641</a></th><td>Hot-rolled</td><td>6.35 mm</td><td>66.58%</td><td>29.57%</td></tr>
+<tr><th scope="row"><a href="https://nvlpubs.nist.gov/nistpubs/jres/58/jresv58n2p89_A1b.pdf#page=2">1861</a></th><td>Annealed</td><td>13 mm</td><td>66.4%</td><td>29.4%</td></tr></tbody>
+</table>
+<h3 class="result-title">Mean absolute errors <span>ppm</span></h3>
+<table aria-label="Mean absolute errors by test on the new specimen">
+<thead><tr><th>Model</th><th>First<span> · 9 marks</span></th><th>Repeat<span> · 11 marks</span></th></tr></thead>
+<tbody><tr><th scope="row">Generic card</th><td>369.9</td><td>317.1</td></tr><tr><th scope="row">Fitted constant</th><td>144.9</td><td>148.7</td></tr><tr><th scope="row">Quadratic</th><td>38.7</td><td>31.4</td></tr></tbody></table>
+</div>
+</div>
+<details id="paired">
+<summary>What if all models use the same shifted marks? <span>Supplemental analysis</span></summary>
+<div class="columns">
+<div><h3>Within four pixels</h3>
+<p>The original ranges allow the same reference mark to shift differently for each reading and model. Only the generic card and the quadratic have disjoint ranges at ±4&nbsp;px. The ranges alone cannot settle the comparison with the fitted constant.</p>
+<p>In a separate calculation, all models share one set of shifted coordinates and one reference per test. For every assignment within ±4&nbsp;px, the quadratic has the lowest mean absolute error. The table gives conservative lower bounds on the extra error of each constant law.</p>
+<table aria-label="Lower bounds on mean absolute error minus the quadratic error within four pixels, in parts per million">
+<thead><tr><th>Extra error, ppm</th><th>First</th><th>Repeat</th></tr></thead><tbody><tr><th scope="row">Generic card</th><td>≥ 159.280</td><td>≥ 144.143</td></tr><tr><th scope="row">Fitted constant</th><td>≥ 11.500</td><td>≥ 31.650</td></tr></tbody></table>
+</div>
+<div><h3>Within ten pixels</h3>
+<p>At ±10&nbsp;px, a single set of shifts per test can place both constant laws ahead of the quadratic. These are examples of possible readings. They give no probability of a reversal.</p>
+<table aria-label="Mean absolute errors for one shared assignment per test within ten pixels, in parts per million">
+<thead><tr><th>Example error, ppm</th><th>First</th><th>Repeat</th></tr></thead><tbody><tr><th scope="row">Generic card</th><td>189.6</td><td>217.6</td></tr><tr><th scope="row">Fitted constant</th><td>183.9</td><td>216.0</td></tr><tr><th scope="row">Quadratic</th><td>253.8</td><td>220.9</td></tr></tbody></table>
+<p>For the four-pixel bounds, the calculation divides each reference coordinate into eight intervals and each other coordinate into four. It uses exact fractions. The <a href="./monel-sensitivity.zip" download>supplement</a> also gives the ten-pixel shifts so you can replay each example.</p>
+</div>
+</div>
+</details>
+<details id="method"><summary>How the reference length changes</summary>
+<div class="columns">
+<div><h3>One reference for each test</h3>
+<p>The starting marks near room temperature fail the inclusion rule for the <strong>23.4–601.3&nbsp;°C</strong> domain. The full ten-pixel horizontal shift must stay inside it. Each test has its own vertical zero. Its first eligible open circle sets the reference, near <strong>58.1&nbsp;°C</strong> and <strong>48.1&nbsp;°C</strong>, respectively. Neither reference is scored.</p>
+<p>For plotted change <i>u</i> and reference value <i>a</i>, the change in ppm relative to that reference length is</p>
+<p class="equation">10⁶ (<i>u</i> − <i>a</i>) / (10⁶ + <i>a</i>)</p>
+<p>Apply this ratio to observations and predictions separately. Compared with simply subtracting the ordinates, the correction changes the observed values by up to 3.55&nbsp;ppm and the signed errors by up to 0.62&nbsp;ppm.</p>
+</div>
+<div><h3>Three fixed predictions</h3>
+<p>For a rise <i>x</i> in kelvin from 23.4&nbsp;°C, these laws predict axial strain in ppm. The displayed coefficients are rounded.</p>
+<div class="formulas"><div><span>Generic card</span><b>14<i>x</i></b></div><div><span>Fitted constant</span><b>14.980164<i>x</i></b></div><div><span>Quadratic</span><b>13.917150<i>x</i> + 0.003856841<i>x</i>²</b></div></div>
+<p>The fits use S641 heating measurements from 60.2 to 353.9&nbsp;°C. The comparison is retrospective. We inspected the figure and fixed the selection and scoring rules before computing errors. No new readings entered either fit.</p>
+</div>
+</div>
+</details>
+<details id="marks">
+<summary>All 20 signed errors by heating test</summary>
+<div class="columns"><div><h3>First heating · ppm</h3><table aria-label="First heating observed changes and signed errors in parts per million"><thead><tr><th>°C</th><th>Observed</th><th>Generic<br>card</th><th>Fitted<br>constant</th><th>Quadratic</th></tr></thead><tbody><tr><th scope="row">98.8</th><td>595.5</td><td>−25.8</td><td>+14.0</td><td>−11.9</td></tr><tr><th scope="row">149.2</th><td>1347.5</td><td>−73.3</td><td>+15.8</td><td>−24.5</td></tr><tr><th scope="row">197.3</th><td>2073.2</td><td>−125.2</td><td>+11.1</td><td>−24.7</td></tr><tr><th scope="row">249.8</th><td>2866.5</td><td>−184.0</td><td>+3.7</td><td>−6.9</td></tr><tr><th scope="row">299.3</th><td>3672.9</td><td>−297.5</td><td>−61.3</td><td>−28.6</td></tr><tr><th scope="row">327.6</th><td>4138.3</td><td>−367.4</td><td>−103.5</td><td>−37.6</td></tr><tr><th scope="row">412.3</th><td>5567.4</td><td>−611.7</td><td>−264.9</td><td>−62.7</td></tr><tr><th scope="row">446.7</th><td>6171.5</td><td>−734.3</td><td>−353.8</td><td>−80.5</td></tr><tr><th scope="row">501.2</th><td>7110.3</td><td>−910.0</td><td>−476.1</td><td>−71.2</td></tr></tbody></table></div><div><h3>Repeat heating · ppm</h3><table aria-label="Repeat heating observed changes and signed errors in parts per million"><thead><tr><th>°C</th><th>Observed</th><th>Generic<br>card</th><th>Fitted<br>constant</th><th>Quadratic</th></tr></thead><tbody><tr><th scope="row">71.1</th><td>328.2</td><td>−6.3</td><td>+16.3</td><td>−1.7</td></tr><tr><th scope="row">94.4</th><td>667.1</td><td>−18.9</td><td>+26.5</td><td>−5.6</td></tr><tr><th scope="row">115.6</th><td>976.2</td><td>−31.3</td><td>+34.8</td><td>−6.5</td></tr><tr><th scope="row">128.1</th><td>1145.4</td><td>−26.6</td><td>+51.8</td><td>+6.7</td></tr><tr><th scope="row">149.6</th><td>1488.0</td><td>−68.4</td><td>+31.0</td><td>−17.8</td></tr><tr><th scope="row">200.2</th><td>2259.9</td><td>−131.8</td><td>+17.2</td><td>−26.2</td></tr><tr><th scope="row">259.6</th><td>3184.7</td><td>−224.5</td><td>−17.4</td><td>−29.2</td></tr><tr><th scope="row">304.8</th><td>3937.4</td><td>−345.8</td><td>−94.4</td><td>−64.2</td></tr><tr><th scope="row">386.2</th><td>5260.8</td><td>−529.9</td><td>−198.9</td><td>−53.0</td></tr><tr><th scope="row">484.1</th><td>6945.7</td><td>−844.3</td><td>−417.2</td><td>−64.5</td></tr><tr><th scope="row">590.1</th><td>8846.4</td><td>−1260.9</td><td>−730.1</td><td>−69.9</td></tr></tbody></table></div></div>
+</details>
+</section>
+<section class="columns" id="source">
+<div class="essay">
+<p class="eyebrow">Uncertainty &ensp;/&ensp; Scope</p>
+<h2>How much can we trust?</h2>
+<p><strong>Reading the marks.</strong> We digitized open heating circles in the printed figure. Four pixels span roughly half the radius of a printed circle. Ten allow for the full radius and grid placement. One pixel is about 0.56&nbsp;°C horizontally or 9.1&nbsp;ppm vertically. A global grid in place of local grid lines changes the quadratic’s first-heating error from 38.7 to 23.0&nbsp;ppm. The physical measurement uncertainty is unknown. Extra digits in the files preserve arithmetic precision.</p>
+<p><strong>The specimen.</strong> Both tests used rod 1861. The repeat followed the first heating and cooling cycle. The two papers share an author and institution. The experiment cannot establish accuracy across alloys or processing histories.</p>
+<p><strong>Numerical replay.</strong> Two independent calculations agree on the stored readings. This checks the arithmetic. It cannot verify the plotted marks or the measurements behind them.</p>
+<details><summary>What the intervals mean</summary>
+<p>Each temperature and length coordinate can move by the selected number of pixels. We evaluate all 16 combinations of extremes for a point and its reference. The error bars cover those signed errors.</p>
+<p>We take the mean of the lower absolute error bounds and the mean of the upper bounds. These conservative limits allow different shifts of the same reference. The <a href="#paired">supplemental analysis</a> checks shared coordinates separately.</p></details>
+</div>
+<div class="references">
+<h3>Sources and data</h3>
+<p>Peter Hidnert (1957). <a href="https://doi.org/10.6028/jres.058.011"><cite>Thermal Expansion of Some Nickel Alloys</cite></a>. Journal of Research of the National Bureau of Standards 58(2), pp. 89–92. <a href="https://nvlpubs.nist.gov/nistpubs/jres/58/jresv58n2p89_A1b.pdf#page=1">Section 4</a> describes the tests, <a href="https://nvlpubs.nist.gov/nistpubs/jres/58/jresv58n2p89_A1b.pdf#page=2">Table 1</a> identifies 1861 and <a href="https://nvlpubs.nist.gov/nistpubs/jres/58/jresv58n2p89_A1b.pdf#page=4">Figure 3</a> provides the marks.</p>
+<p>W. H. Souder and Peter Hidnert. <a href="https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper426vol17p497_A2b.pdf#page=9">Scientific Paper 426, Table 8</a> gives the initial S641 observations. <a href="https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper426vol17p497_A2b.pdf#page=10">Table 9</a> lists specimen histories. The interval coefficients for S688 do not give a separate series of observed points.</p>
+<div class="files">
+<a href="data:text/csv;base64,cHVibGljYXRpb24sc291cmNlLGZpZ3VyZSxzcGVjaW1lbixjb25kaXRpb24sdGVzdCxzZXF1ZW5jZSxicmFuY2gsbWFyayxyb2xlLGVsaWdpYmlsaXR5LHhfcHgseV9weCx0ZW1wZXJhdHVyZV9DLG9yZGluYXRlX3BwbSxLX3Blcl9weCxwcG1fcGVyX3B4LGdsb2JhbF9DLGdsb2JhbF9vcmRpbmF0ZV9wcG0scmVhZF9zaGlmdF9weCxzdHJlc3Nfc2hpZnRfcHgsbWVhc3VyZW1lbnRfdW5jZXJ0YWludHlfcHBtLHRlbXBlcmF0dXJlX3VuY2VydGFpbnR5X0MscmVmZXJlbmNlX21hcmsKIlAuIEhpZG5lcnQsIFRoZXJtYWwgRXhwYW5zaW9uIG9mIFNvbWUgTmlja2VsIEFsbG95cywgSi4gUmVzLiBOQlMgNTgoMikgKDE5NTcpLCBSUDI3MzciLGh0dHBzOi8vbnZscHVicy5uaXN0Lmdvdi9uaXN0cHVicy9qcmVzLzU4L2pyZXN2NThuMnA4OV9BMWIucGRmI3BhZ2U9NCxGaWcuIDMgcC4gOTIgb3BlbiBjaXJjbGVzLDE4NjEsImFubmVhbGVkLCAxMyBtbSIsMSxwcmltYXJ5LGhlYXRpbmcsMSxyZWZlcmVuY2UsImVudGlyZSArLy0xMCBweCB3aXRoaW4gWzIzLjQsNjAxLjNdIGRlZ0MiLDU0My4yNTAwMDAsMjI1MC4yNTAwMDAsNTguMTIxOTYyLDQ5OS4yNzgzMzUsMC41NjAyOTksOS4xMjk4OTgsNTguMjc5NjAwLDUxMS4yNTQzNDYsNCwxMCx1bmtub3duLHVua25vd24sMQoiUC4gSGlkbmVydCwgVGhlcm1hbCBFeHBhbnNpb24gb2YgU29tZSBOaWNrZWwgQWxsb3lzLCBKLiBSZXMuIE5CUyA1OCgyKSAoMTk1NyksIFJQMjczNyIsaHR0cHM6Ly9udmxwdWJzLm5pc3QuZ292L25pc3RwdWJzL2pyZXMvNTgvanJlc3Y1OG4ycDg5X0ExYi5wZGYjcGFnZT00LEZpZy4gMyBwLiA5MiBvcGVuIGNpcmNsZXMsMTg2MSwiYW5uZWFsZWQsIDEzIG1tIiwxLHByaW1hcnksaGVhdGluZywyLHNjb3JlLCJlbnRpcmUgKy8tMTAgcHggd2l0aGluIFsyMy40LDYwMS4zXSBkZWdDIiw2MTUuNzUwMDAwLDIxODUuNTAwMDAwLDk4LjgzMTYxMiwxMDk1LjA3ODA4OCwwLjU2MDcyMSw5LjEzODkxNiw5OS4zMzE2MjMsMTEwMS42NzMwNzEsNCwxMCx1bmtub3duLHVua25vd24sMQoiUC4gSGlkbmVydCwgVGhlcm1hbCBFeHBhbnNpb24gb2YgU29tZSBOaWNrZWwgQWxsb3lzLCBKLiBSZXMuIE5CUyA1OCgyKSAoMTk1NyksIFJQMjczNyIsaHR0cHM6Ly9udmxwdWJzLm5pc3QuZ292L25pc3RwdWJzL2pyZXMvNTgvanJlc3Y1OG4ycDg5X0ExYi5wZGYjcGFnZT00LEZpZy4gMyBwLiA5MiBvcGVuIGNpcmNsZXMsMTg2MSwiYW5uZWFsZWQsIDEzIG1tIiwxLHByaW1hcnksaGVhdGluZywzLHNjb3JlLCJlbnRpcmUgKy8tMTAgcHggd2l0aGluIFsyMy40LDYwMS4zXSBkZWdDIiw3MDQuNzUwMDAwLDIxMDMuMjUwMDAwLDE0OS4xNzU3NjksMTg0Ny40MjUzMzksMC41NjU3OTksOS4xNDA0NjQsMTQ5LjcyNjUyMCwxODUxLjY2NDQyNSw0LDEwLHVua25vd24sdW5rbm93biwxCiJQLiBIaWRuZXJ0LCBUaGVybWFsIEV4cGFuc2lvbiBvZiBTb21lIE5pY2tlbCBBbGxveXMsIEouIFJlcy4gTkJTIDU4KDIpICgxOTU3KSwgUlAyNzM3IixodHRwczovL252bHB1YnMubmlzdC5nb3YvbmlzdHB1YnMvanJlcy81OC9qcmVzdjU4bjJwODlfQTFiLnBkZiNwYWdlPTQsRmlnLiAzIHAuIDkyIG9wZW4gY2lyY2xlcywxODYxLCJhbm5lYWxlZCwgMTMgbW0iLDEscHJpbWFyeSxoZWF0aW5nLDQsc2NvcmUsImVudGlyZSArLy0xMCBweCB3aXRoaW4gWzIzLjQsNjAxLjNdIGRlZ0MiLDc4OS41MDAwMDAsMjAyMy43NTAwMDAsMTk3LjMzMTQ2MSwyNTczLjQ4MjI4MywwLjU2NjMyMiw5LjEzOTE2MCwxOTcuNzE0OTE5LDI1NzYuNTgwMDc5LDQsMTAsdW5rbm93bix1bmtub3duLDEKIlAuIEhpZG5lcnQsIFRoZXJtYWwgRXhwYW5zaW9uIG9mIFNvbWUgTmlja2VsIEFsbG95cywgSi4gUmVzLiBOQlMgNTgoMikgKDE5NTcpLCBSUDI3MzciLGh0dHBzOi8vbnZscHVicy5uaXN0Lmdvdi9uaXN0cHVicy9qcmVzLzU4L2pyZXN2NThuMnA4OV9BMWIucGRmI3BhZ2U9NCxGaWcuIDMgcC4gOTIgb3BlbiBjaXJjbGVzLDE4NjEsImFubmVhbGVkLCAxMyBtbSIsMSxwcmltYXJ5LGhlYXRpbmcsNSxzY29yZSwiZW50aXJlICsvLTEwIHB4IHdpdGhpbiBbMjMuNCw2MDEuM10gZGVnQyIsODgyLjI1MDAwMCwxOTM3LjAwMDAwMCwyNDkuODIwNTc3LDMzNjcuMjMzMzYwLDAuNTY1NDIwLDkuMTM4ODE4LDI1MC4yMzMxOTcsMzM2Ny42MDQzOTUsNCwxMCx1bmtub3duLHVua25vd24sMQoiUC4gSGlkbmVydCwgVGhlcm1hbCBFeHBhbnNpb24gb2YgU29tZSBOaWNrZWwgQWxsb3lzLCBKLiBSZXMuIE5CUyA1OCgyKSAoMTk1NyksIFJQMjczNyIsaHR0cHM6Ly9udmxwdWJzLm5pc3QuZ292L25pc3RwdWJzL2pyZXMvNTgvanJlc3Y1OG4ycDg5X0ExYi5wZGYjcGFnZT00LEZpZy4gMyBwLiA5MiBvcGVuIGNpcmNsZXMsMTg2MSwiYW5uZWFsZWQsIDEzIG1tIiwxLHByaW1hcnksaGVhdGluZyw2LHNjb3JlLCJlbnRpcmUgKy8tMTAgcHggd2l0aGluIFsyMy40LDYwMS4zXSBkZWdDIiw5NzAuMDAwMDAwLDE4NDguNzUwMDAwLDI5OS4zMzY0NTcsNDE3NC4wMDAyODQsMC41NjUwNjEsOS4xNzczNTEsMjk5LjkyMDMwMCw0MTcyLjMwNjM2NCw0LDEwLHVua25vd24sdW5rbm93biwxCiJQLiBIaWRuZXJ0LCBUaGVybWFsIEV4cGFuc2lvbiBvZiBTb21lIE5pY2tlbCBBbGxveXMsIEouIFJlcy4gTkJTIDU4KDIpICgxOTU3KSwgUlAyNzM3IixodHRwczovL252bHB1YnMubmlzdC5nb3YvbmlzdHB1YnMvanJlcy81OC9qcmVzdjU4bjJwODlfQTFiLnBkZiNwYWdlPTQsRmlnLiAzIHAuIDkyIG9wZW4gY2lyY2xlcywxODYxLCJhbm5lYWxlZCwgMTMgbW0iLDEscHJpbWFyeSxoZWF0aW5nLDcsc2NvcmUsImVudGlyZSArLy0xMCBweCB3aXRoaW4gWzIzLjQsNjAxLjNdIGRlZ0MiLDEwMTkuNzUwMDAwLDE3OTguMDAwMDAwLDMyNy42MDc3NjAsNDYzOS42NjgyMzcsMC41Njk5NzEsOS4xODA5NzcsMzI4LjA5MDQ4Miw0NjM1LjA2Njk4Niw0LDEwLHVua25vd24sdW5rbm93biwxCiJQLiBIaWRuZXJ0LCBUaGVybWFsIEV4cGFuc2lvbiBvZiBTb21lIE5pY2tlbCBBbGxveXMsIEouIFJlcy4gTkJTIDU4KDIpICgxOTU3KSwgUlAyNzM3IixodHRwczovL252bHB1YnMubmlzdC5nb3YvbmlzdHB1YnMvanJlcy81OC9qcmVzdjU4bjJwODlfQTFiLnBkZiNwYWdlPTQsRmlnLiAzIHAuIDkyIG9wZW4gY2lyY2xlcywxODYxLCJhbm5lYWxlZCwgMTMgbW0iLDEscHJpbWFyeSxoZWF0aW5nLDgsc2NvcmUsImVudGlyZSArLy0xMCBweCB3aXRoaW4gWzIzLjQsNjAxLjNdIGRlZ0MiLDExNjguNTAwMDAwLDE2NDIuNTAwMDAwLDQxMi4yNzQwOTgsNjA2OS40NDM3NDMsMC41NjkzODEsOS4wOTIwNDcsNDEyLjMxNzkwOCw2MDUyLjk4Mzc3MCw0LDEwLHVua25vd24sdW5rbm93biwxCiJQLiBIaWRuZXJ0LCBUaGVybWFsIEV4cGFuc2lvbiBvZiBTb21lIE5pY2tlbCBBbGxveXMsIEouIFJlcy4gTkJTIDU4KDIpICgxOTU3KSwgUlAyNzM3IixodHRwczovL252bHB1YnMubmlzdC5nb3YvbmlzdHB1YnMvanJlcy81OC9qcmVzdjU4bjJwODlfQTFiLnBkZiNwYWdlPTQsRmlnLiAzIHAuIDkyIG9wZW4gY2lyY2xlcywxODYxLCJhbm5lYWxlZCwgMTMgbW0iLDEscHJpbWFyeSxoZWF0aW5nLDksc2NvcmUsImVudGlyZSArLy0xMCBweCB3aXRoaW4gWzIzLjQsNjAxLjNdIGRlZ0MiLDEyMjkuMDAwMDAwLDE1NzYuMDAwMDAwLDQ0Ni42Nzk2NTgsNjY3My44MjY2ODIsMC41Njk0MjAsOS4wOTY5MjQsNDQ2LjU3NTExMyw2NjU5LjM1OTc1OCw0LDEwLHVua25vd24sdW5rbm93biwxCiJQLiBIaWRuZXJ0LCBUaGVybWFsIEV4cGFuc2lvbiBvZiBTb21lIE5pY2tlbCBBbGxveXMsIEouIFJlcy4gTkJTIDU4KDIpICgxOTU3KSwgUlAyNzM3IixodHRwczovL252bHB1YnMubmlzdC5nb3YvbmlzdHB1YnMvanJlcy81OC9qcmVzdjU4bjJwODlfQTFiLnBkZiNwYWdlPTQsRmlnLiAzIHAuIDkyIG9wZW4gY2lyY2xlcywxODYxLCJhbm5lYWxlZCwgMTMgbW0iLDEscHJpbWFyeSxoZWF0aW5nLDEwLHNjb3JlLCJlbnRpcmUgKy8tMTAgcHggd2l0aGluIFsyMy40LDYwMS4zXSBkZWdDIiwxMzI0Ljc1MDAwMCwxNDcyLjc1MDAwMCw1MDEuMjIwODE5LDc2MTMuMTY3NzgwLDAuNTY0NTA5LDkuMDk1NDIyLDUwMC43OTIwOTUsNzYwMC44MzgyNjYsNCwxMCx1bmtub3duLHVua25vd24sMQoiUC4gSGlkbmVydCwgVGhlcm1hbCBFeHBhbnNpb24gb2YgU29tZSBOaWNrZWwgQWxsb3lzLCBKLiBSZXMuIE5CUyA1OCgyKSAoMTk1NyksIFJQMjczNyIsaHR0cHM6Ly9udmxwdWJzLm5pc3QuZ292L25pc3RwdWJzL2pyZXMvNTgvanJlc3Y1OG4ycDg5X0ExYi5wZGYjcGFnZT00LEZpZy4gMyBwLiA5MiBvcGVuIGNpcmNsZXMsMTg2MSwiYW5uZWFsZWQsIDEzIG1tIiwyLHJlcGVhdCxoZWF0aW5nLDEscmVmZXJlbmNlLCJlbnRpcmUgKy8tMTAgcHggd2l0aGluIFsyMy40LDYwMS4zXSBkZWdDIiw1MjUuMDAwMDAwLDIwNDUuNzUwMDAwLDQ4LjExNTU2MCwzNjYuMjI3OTAzLDAuNTU5NjQwLDkuMTM3NDI4LDQ3Ljk0NTgxNSwzNzUuOTc0NDg5LDQsMTAsdW5rbm93bix1bmtub3duLDEKIlAuIEhpZG5lcnQsIFRoZXJtYWwgRXhwYW5zaW9uIG9mIFNvbWUgTmlja2VsIEFsbG95cywgSi4gUmVzLiBOQlMgNTgoMikgKDE5NTcpLCBSUDI3MzciLGh0dHBzOi8vbnZscHVicy5uaXN0Lmdvdi9uaXN0cHVicy9qcmVzLzU4L2pyZXN2NThuMnA4OV9BMWIucGRmI3BhZ2U9NCxGaWcuIDMgcC4gOTIgb3BlbiBjaXJjbGVzLDE4NjEsImFubmVhbGVkLCAxMyBtbSIsMixyZXBlYXQsaGVhdGluZywyLHNjb3JlLCJlbnRpcmUgKy8tMTAgcHggd2l0aGluIFsyMy40LDYwMS4zXSBkZWdDIiw1NjYuMDAwMDAwLDIwMTAuMDAwMDAwLDcxLjEyMDE1Niw2OTQuNTU5ODkzLDAuNTU5MzYwLDkuMTMxMjIyLDcxLjE2MTQ0MSw3MDEuOTU4NTczLDQsMTAsdW5rbm93bix1bmtub3duLDEKIlAuIEhpZG5lcnQsIFRoZXJtYWwgRXhwYW5zaW9uIG9mIFNvbWUgTmlja2VsIEFsbG95cywgSi4gUmVzLiBOQlMgNTgoMikgKDE5NTcpLCBSUDI3MzciLGh0dHBzOi8vbnZscHVicy5uaXN0Lmdvdi9uaXN0cHVicy9qcmVzLzU4L2pyZXN2NThuMnA4OV9BMWIucGRmI3BhZ2U9NCxGaWcuIDMgcC4gOTIgb3BlbiBjaXJjbGVzLDE4NjEsImFubmVhbGVkLCAxMyBtbSIsMixyZXBlYXQsaGVhdGluZywzLHNjb3JlLCJlbnRpcmUgKy8tMTAgcHggd2l0aGluIFsyMy40LDYwMS4zXSBkZWdDIiw2MDcuNTAwMDAwLDE5NzMuMjUwMDAwLDk0LjQzNjc0MiwxMDMzLjYwNDc4OCwwLjU1OTczNSw5LjEzMDAxMSw5NC42NjAxODYsMTAzNy4wNjEwOTMsNCwxMCx1bmtub3duLHVua25vd24sMQoiUC4gSGlkbmVydCwgVGhlcm1hbCBFeHBhbnNpb24gb2YgU29tZSBOaWNrZWwgQWxsb3lzLCBKLiBSZXMuIE5CUyA1OCgyKSAoMTk1NyksIFJQMjczNyIsaHR0cHM6Ly9udmxwdWJzLm5pc3QuZ292L25pc3RwdWJzL2pyZXMvNTgvanJlc3Y1OG4ycDg5X0ExYi5wZGYjcGFnZT00LEZpZy4gMyBwLiA5MiBvcGVuIGNpcmNsZXMsMTg2MSwiYW5uZWFsZWQsIDEzIG1tIiwyLHJlcGVhdCxoZWF0aW5nLDQsc2NvcmUsImVudGlyZSArLy0xMCBweCB3aXRoaW4gWzIzLjQsNjAxLjNdIGRlZ0MiLDY0NS4wMDAwMDAsMTkzOS41MDAwMDAsMTE1LjYyNTc0OCwxMzQyLjc0MDA1NiwwLjU2NTc4Nyw5LjEzMTEwMiwxMTUuODkzOTkxLDEzNDQuODA4MzA1LDQsMTAsdW5rbm93bix1bmtub3duLDEKIlAuIEhpZG5lcnQsIFRoZXJtYWwgRXhwYW5zaW9uIG9mIFNvbWUgTmlja2VsIEFsbG95cywgSi4gUmVzLiBOQlMgNTgoMikgKDE5NTcpLCBSUDI3MzciLGh0dHBzOi8vbnZscHVicy5uaXN0Lmdvdi9uaXN0cHVicy9qcmVzLzU4L2pyZXN2NThuMnA4OV9BMWIucGRmI3BhZ2U9NCxGaWcuIDMgcC4gOTIgb3BlbiBjaXJjbGVzLDE4NjEsImFubmVhbGVkLCAxMyBtbSIsMixyZXBlYXQsaGVhdGluZyw1LHNjb3JlLCJlbnRpcmUgKy8tMTAgcHggd2l0aGluIFsyMy40LDYwMS4zXSBkZWdDIiw2NjcuMDAwMDAwLDE5MjEuMDAwMDAwLDEyOC4wNjM0NzIsMTUxMi4wODIwOTAsMC41NjU2NjYsOS4xMzI2MzMsMTI4LjM1MTE1NiwxNTEzLjQ5OTM2OSw0LDEwLHVua25vd24sdW5rbm93biwxCiJQLiBIaWRuZXJ0LCBUaGVybWFsIEV4cGFuc2lvbiBvZiBTb21lIE5pY2tlbCBBbGxveXMsIEouIFJlcy4gTkJTIDU4KDIpICgxOTU3KSwgUlAyNzM3IixodHRwczovL252bHB1YnMubmlzdC5nb3YvbmlzdHB1YnMvanJlcy81OC9qcmVzdjU4bjJwODlfQTFiLnBkZiNwYWdlPTQsRmlnLiAzIHAuIDkyIG9wZW4gY2lyY2xlcywxODYxLCJhbm5lYWxlZCwgMTMgbW0iLDIscmVwZWF0LGhlYXRpbmcsNixzY29yZSwiZW50aXJlICsvLTEwIHB4IHdpdGhpbiBbMjMuNCw2MDEuM10gZGVnQyIsNzA1LjAwMDAwMCwxODgzLjUwMDAwMCwxNDkuNTUwMDI4LDE4NTQuNzI2NjE1LDAuNTY1NDcwLDkuMTMzOTg1LDE0OS44NjgwNzksMTg1NS40NDA3MTYsNCwxMCx1bmtub3duLHVua25vd24sMQoiUC4gSGlkbmVydCwgVGhlcm1hbCBFeHBhbnNpb24gb2YgU29tZSBOaWNrZWwgQWxsb3lzLCBKLiBSZXMuIE5CUyA1OCgyKSAoMTk1NyksIFJQMjczNyIsaHR0cHM6Ly9udmxwdWJzLm5pc3QuZ292L25pc3RwdWJzL2pyZXMvNTgvanJlc3Y1OG4ycDg5X0ExYi5wZGYjcGFnZT00LEZpZy4gMyBwLiA5MiBvcGVuIGNpcmNsZXMsMTg2MSwiYW5uZWFsZWQsIDEzIG1tIiwyLHJlcGVhdCxoZWF0aW5nLDcsc2NvcmUsImVudGlyZSArLy0xMCBweCB3aXRoaW4gWzIzLjQsNjAxLjNdIGRlZ0MiLDc5NC41MDAwMDAsMTc5OS4yNTAwMDAsMjAwLjE4MTA1OSwyNjI2Ljk5MzAwOCwwLjU2NDU2MSw5LjE2NjcxMywyMDAuNTQ2MDkzLDI2MjMuNjY4OTQxLDQsMTAsdW5rbm93bix1bmtub3duLDEKIlAuIEhpZG5lcnQsIFRoZXJtYWwgRXhwYW5zaW9uIG9mIFNvbWUgTmlja2VsIEFsbG95cywgSi4gUmVzLiBOQlMgNTgoMikgKDE5NTcpLCBSUDI3MzciLGh0dHBzOi8vbnZscHVicy5uaXN0Lmdvdi9uaXN0cHVicy9qcmVzLzU4L2pyZXN2NThuMnA4OV9BMWIucGRmI3BhZ2U9NCxGaWcuIDMgcC4gOTIgb3BlbiBjaXJjbGVzLDE4NjEsImFubmVhbGVkLCAxMyBtbSIsMixyZXBlYXQsaGVhdGluZyw4LHNjb3JlLCJlbnRpcmUgKy8tMTAgcHggd2l0aGluIFsyMy40LDYwMS4zXSBkZWdDIiw4OTkuNzUwMDAwLDE2OTguNTAwMDAwLDI1OS42MjgzNzAsMzU1Mi4wNzE3MzgsMC41NjM2NDQsOS4xNjc2ODQsMjYwLjE0MjMwNiwzNTQyLjM1MTM1OSw0LDEwLHVua25vd24sdW5rbm93biwxCiJQLiBIaWRuZXJ0LCBUaGVybWFsIEV4cGFuc2lvbiBvZiBTb21lIE5pY2tlbCBBbGxveXMsIEouIFJlcy4gTkJTIDU4KDIpICgxOTU3KSwgUlAyNzM3IixodHRwczovL252bHB1YnMubmlzdC5nb3YvbmlzdHB1YnMvanJlcy81OC9qcmVzdjU4bjJwODlfQTFiLnBkZiNwYWdlPTQsRmlnLiAzIHAuIDkyIG9wZW4gY2lyY2xlcywxODYxLCJhbm5lYWxlZCwgMTMgbW0iLDIscmVwZWF0LGhlYXRpbmcsOSxzY29yZSwiZW50aXJlICsvLTEwIHB4IHdpdGhpbiBbMjMuNCw2MDEuM10gZGVnQyIsOTc5Ljc1MDAwMCwxNjE2LjI1MDAwMCwzMDQuNzUwMTU1LDQzMDUuMTAwNTI5LDAuNTY5NTI0LDkuMDk0NzUzLDMwNS40NDEwOTAsNDI5Mi4zNDI3MTMsNCwxMCx1bmtub3duLHVua25vd24sMQoiUC4gSGlkbmVydCwgVGhlcm1hbCBFeHBhbnNpb24gb2YgU29tZSBOaWNrZWwgQWxsb3lzLCBKLiBSZXMuIE5CUyA1OCgyKSAoMTk1NyksIFJQMjczNyIsaHR0cHM6Ly9udmxwdWJzLm5pc3QuZ292L25pc3RwdWJzL2pyZXMvNTgvanJlc3Y1OG4ycDg5X0ExYi5wZGYjcGFnZT00LEZpZy4gMyBwLiA5MiBvcGVuIGNpcmNsZXMsMTg2MSwiYW5uZWFsZWQsIDEzIG1tIiwyLHJlcGVhdCxoZWF0aW5nLDEwLHNjb3JlLCJlbnRpcmUgKy8tMTAgcHggd2l0aGluIFsyMy40LDYwMS4zXSBkZWdDIiwxMTIyLjc1MDAwMCwxNDcxLjAwMDAwMCwzODYuMTUzNjMzLDU2MjguOTk5NTcwLDAuNTY5NDk2LDkuMDkzNjU0LDM4Ni40MTI2NjYsNTYxNi43OTU1MjksNCwxMCx1bmtub3duLHVua25vd24sMQoiUC4gSGlkbmVydCwgVGhlcm1hbCBFeHBhbnNpb24gb2YgU29tZSBOaWNrZWwgQWxsb3lzLCBKLiBSZXMuIE5CUyA1OCgyKSAoMTk1NyksIFJQMjczNyIsaHR0cHM6Ly9udmxwdWJzLm5pc3QuZ292L25pc3RwdWJzL2pyZXMvNTgvanJlc3Y1OG4ycDg5X0ExYi5wZGYjcGFnZT00LEZpZy4gMyBwLiA5MiBvcGVuIGNpcmNsZXMsMTg2MSwiYW5uZWFsZWQsIDEzIG1tIiwyLHJlcGVhdCxoZWF0aW5nLDExLHNjb3JlLCJlbnRpcmUgKy8tMTAgcHggd2l0aGluIFsyMy40LDYwMS4zXSBkZWdDIiwxMjk1LjAwMDAwMCwxMjg1Ljc1MDAwMCw0ODQuMDg2NjUyLDczMTQuNTE0MTE4LDAuNTcwMDc5LDkuMDk1NzI1LDQ4My45NDY2MTAsNzMwNS45ODU3ODEsNCwxMCx1bmtub3duLHVua25vd24sMQoiUC4gSGlkbmVydCwgVGhlcm1hbCBFeHBhbnNpb24gb2YgU29tZSBOaWNrZWwgQWxsb3lzLCBKLiBSZXMuIE5CUyA1OCgyKSAoMTk1NyksIFJQMjczNyIsaHR0cHM6Ly9udmxwdWJzLm5pc3QuZ292L25pc3RwdWJzL2pyZXMvNTgvanJlc3Y1OG4ycDg5X0ExYi5wZGYjcGFnZT00LEZpZy4gMyBwLiA5MiBvcGVuIGNpcmNsZXMsMTg2MSwiYW5uZWFsZWQsIDEzIG1tIiwyLHJlcGVhdCxoZWF0aW5nLDEyLHNjb3JlLCJlbnRpcmUgKy8tMTAgcHggd2l0aGluIFsyMy40LDYwMS4zXSBkZWdDIiwxNDgyLjc1MDAwMCwxMDc2Ljc1MDAwMCw1OTAuMTE5NTA0LDkyMTUuODQ3OTM3LDAuNTY1NTgzLDkuMDg4MTA2LDU5MC4yNTcxOTQsOTIxMS43Mzg4ODcsNCwxMCx1bmtub3duLHVua25vd24sMQo=" download="monel-1861.csv">22 eligible readings <span>CSV ↓</span></a>
+<a href="data:text/csv;base64,dGVzdCxtYXJrLG1vZGVsLGFuY2hvcl9DLHRlbXBlcmF0dXJlX0Msb2JzZXJ2ZWRfcHBtLHByZWRpY3RlZF9wcG0sZXJyb3JfcHBtLG9ic2VydmVkX3JhdGlvX21pbnVzX2RpZmZlcmVuY2VfcHBtLHByZWRpY3RlZF9yYXRpb19taW51c19kaWZmZXJlbmNlX3BwbSxlcnJvcl9yYXRpb19taW51c19kaWZmZXJlbmNlX3BwbSxnbG9iYWxfZXJyb3JfcHBtLGVycm9yX21pbl80cHhfcHBtLGVycm9yX21heF80cHhfcHBtLGVycm9yX21pbl8xMHB4X3BwbSxlcnJvcl9tYXhfMTBweF9wcG0KMSwyLGNhdGFsb2dfY29uc3RhbnQsNTguMTIxOTYyLDk4LjgzMTYxMiw1OTUuNTAyNDMyLDU2OS42NTgxODUsLTI1Ljg0NDI0NywtMC4yOTczMjEsLTAuMjc2OTE1LDAuMDIwNDA2LC0xNS42NjkyMTQsLTE2MS42Njk5NTUsMTA5Ljk4MDA2NSwtMzY1LjQxMTEzOSwzMTMuNzEzOTE1CjEsMyxjYXRhbG9nX2NvbnN0YW50LDU4LjEyMTk2MiwxNDkuMTc1NzY5LDEzNDcuNDc0MjM5LDEyNzQuMTMzOTMyLC03My4zNDAzMDcsLTAuNjcyNzY1LC0wLjYxOTM2NiwwLjA1MzM5OSwtNjAuMDkzMTIxLC0yMDkuNTA1OTY3LDYyLjgyMzk3MywtNDEzLjc1NzA0NywyNjcuMDY3ODA3CjEsNCxjYXRhbG9nX2NvbnN0YW50LDU4LjEyMTk2MiwxOTcuMzMxNDYxLDIwNzMuMTY4ODYwLDE5NDcuOTg2MDU1LC0xMjUuMTgyODA0LC0xLjAzNTA4OCwtMC45NDY5MzEsMC4wODgxNTgsLTExMy4xMjg2NzAsLTI2MS40MjAxNDYsMTEuMDUzMTU5LC00NjUuNzc4NzQ1LDIxNS40MDQ1MjEKMSw1LGNhdGFsb2dfY29uc3RhbnQsNTguMTIxOTYyLDI0OS44MjA1NzcsMjg2Ni41MjM4MzIsMjY4Mi40NzY2MzgsLTE4NC4wNDcxOTQsLTEuNDMxMTkzLC0xLjMwMzk3MiwwLjEyNzIyMSwtMTY4Ljg1MTc0NywtMzIwLjI4NDY3NiwtNDcuODExMDk0LC01MjQuNjQzNDkyLDE1Ni41NDA0NjYKMSw2LGNhdGFsb2dfY29uc3RhbnQsNTguMTIxOTYyLDI5OS4zMzY0NTcsMzY3Mi44ODgxNTYsMzM3NS4zNjIxNDEsLTI5Ny41MjYwMTQsLTEuODMzNzkzLC0xLjY0MDc4OSwwLjE5MzAwNSwtMjc3Ljg2MjU5MiwtNDMzLjk0ODYyNywtMTYxLjEwNDc5NywtNjM4LjU4NTE2NSw0My41MjQ0MTQKMSw3LGNhdGFsb2dfY29uc3RhbnQsNTguMTIxOTYyLDMyNy42MDc3NjAsNDEzOC4zMjM3MjcsMzc3MC45NjgwNzYsLTM2Ny4zNTU2NTAsLTIuMDY2MTc1LC0xLjgzMzA5NiwwLjIzMzA4MCwtMzQ2LjE5NjY4NywtNTA0LjA5Njk3NCwtMjMwLjYxNTcwNiwtNzA5LjIxMTU0OSwtMjUuNTA4Mzc1CjEsOCxjYXRhbG9nX2NvbnN0YW50LDU4LjEyMTk2Miw0MTIuMjc0MDk4LDU1NjcuMzg1NzMzLDQ5NTUuNzIwODkxLC02MTEuNjY0ODQyLC0yLjc3OTY3NSwtMi40MDkwMTMsMC4zNzA2NjIsLTU4NC43ODA0OTMsLTc0OC4xMDY5MDYsLTQ3NS4yMjQxMzUsLTk1Mi43NzI1NTAsLTI3MC41NjU2MTcKMSw5LGNhdGFsb2dfY29uc3RhbnQsNTguMTIxOTYyLDQ0Ni42Nzk2NTgsNjE3MS40NjcwNjcsNTQzNy4xNjQ2OTgsLTczNC4zMDIzNzAsLTMuMDgxMjgwLC0yLjY0MzA0NiwwLjQzODIzMywtNzExLjQ3OTgzOSwtODcwLjgwMzI2NSwtNTk3LjgwMjgzNCwtMTA3NS41NTcxNTksLTM5My4wNTYwNzYKMSwxMCxjYXRhbG9nX2NvbnN0YW50LDU4LjEyMTk2Miw1MDEuMjIwODE5LDcxMTAuMzM5NDA3LDYyMDAuMzY5OTUyLC05MDkuOTY5NDU1LC0zLjU1MDAzOCwtMy4wMTQwNDYsMC41MzU5OTIsLTg5My44MDk5NzgsLTEwNDYuMjQ3Njc3LC03NzMuNjkyNjEwLC0xMjUwLjY2NzU5NCwtNTY5LjI3OTkyMgoxLDIsZml0dGVkX2NvbnN0YW50LDU4LjEyMTk2Miw5OC44MzE2MTIsNTk1LjUwMjQzMiw2MDkuNTIwMjAyLDE0LjAxNzc3MSwtMC4yOTczMjEsLTAuMzE3MDM2LC0wLjAxOTcxNSwyNC41Mjc4NjQsLTEyNi4yMDA5NTUsMTU0LjIzNTY3MCwtMzM2LjUzMDU5NiwzNjQuNTYwOTcyCjEsMyxmaXR0ZWRfY29uc3RhbnQsNTguMTIxOTYyLDE0OS4xNzU3NjksMTM0Ny40NzQyMzksMTM2My4yOTE4NjksMTUuODE3NjMwLC0wLjY3Mjc2NSwtMC43MDkxMDQsLTAuMDM2MzM5LDI5LjQ0OTMzNSwtMTI0Ljc2NDEzNSwxNTYuMzk4NTg5LC0zMzUuNjM4Mjk5LDM2Ny4yNjg1MTYKMSw0LGZpdHRlZF9jb25zdGFudCw1OC4xMjE5NjIsMTk3LjMzMTQ2MSwyMDczLjE2ODg2MCwyMDg0LjI5NzAxNSwxMS4xMjgxNTUsLTEuMDM1MDg4LC0xLjA4NDEyOCwtMC4wNDkwMzksMjMuNDAyNzg0LC0xMjkuNTMwNDAxLDE1MS43ODU5MDcsLTM0MC41MTk3NDYsMzYyLjc3MTAyNwoxLDUsZml0dGVkX2NvbnN0YW50LDU4LjEyMTk2MiwyNDkuODIwNTc3LDI4NjYuNTIzODMyLDI4NzAuMTgzODE2LDMuNjU5OTg0LC0xLjQzMTE5MywtMS40OTI4OTksLTAuMDYxNzA2LDE5LjEwNDI0NSwtMTM2Ljk5ODUxNiwxNDQuMzE3Njc1LC0zNDcuOTg3Nzg1LDM1NS4zMDI2OTkKMSw2LGZpdHRlZF9jb25zdGFudCw1OC4xMjE5NjIsMjk5LjMzNjQ1NywzNjcyLjg4ODE1NiwzNjExLjU1NDIwOCwtNjEuMzMzOTQ4LC0xLjgzMzc5MywtMS44Nzg1MTYsLTAuMDQ0NzIzLC00MS4yNTQyNzUsLTIwMi4xNzkzMjAsNzkuNTEwNjAzLC00MTMuNDQ4OTIyLDI5MC43NzU4OTEKMSw3LGZpdHRlZF9jb25zdGFudCw1OC4xMjE5NjIsMzI3LjYwNzc2MCw0MTM4LjMyMzcyNyw0MDM0Ljg0Mjc5NywtMTAzLjQ4MDkzMCwtMi4wNjYxNzUsLTIuMDk4Njg2LC0wLjAzMjUxMSwtODIuMDA0ODU4LC0yNDQuNjY2MDQwLDM3LjcwMzM3OCwtNDU2LjQ0NTIxNCwyNDkuNDc4MzM0CjEsOCxmaXR0ZWRfY29uc3RhbnQsNTguMTIxOTYyLDQxMi4yNzQwOTgsNTU2Ny4zODU3MzMsNTMwMi40OTkwNzYsLTI2NC44ODY2NTYsLTIuNzc5Njc1LC0yLjc1ODA0NiwwLjAyMTYzMCwtMjM4LjExNTM0OSwtNDA1Ljc3NTU3OCwtMTIzLjk5ODUxNSwtNjE3LjExMDQyOCw4Ny4zMzIyMzUKMSw5LGZpdHRlZF9jb25zdGFudCw1OC4xMjE5NjIsNDQ2LjY3OTY1OCw2MTcxLjQ2NzA2Nyw1ODE3LjYzMjA3MCwtMzUzLjgzNDk5NywtMy4wODEyODAsLTMuMDI1OTg3LDAuMDU1MjkzLC0zMzEuMjcwOTI2LC00OTQuNzg1MDg5LC0yMTIuODg1Njg3LC03MDYuMjExNjk3LC0xLjQ2MzE4NwoxLDEwLGZpdHRlZF9jb25zdGFudCw1OC4xMjE5NjIsNTAxLjIyMDgxOSw3MTEwLjMzOTQwNyw2NjM0LjI0Mjg2MSwtNDc2LjA5NjU0NSwtMy41NTAwMzgsLTMuNDUwNzQwLDAuMDk5Mjk5LC00NjAuNTEzMjAwLC02MTYuODA4MTk4LC0zMzUuMzg1Njk1LC04MjcuODc3MTgzLC0xMjQuMzIwOTIzCjEsMixmaXR0ZWRfcXVhZHJhdGljLDU4LjEyMTk2Miw5OC44MzE2MTIsNTk1LjUwMjQzMiw1ODMuNTcyODYzLC0xMS45Mjk1NjgsLTAuMjk3MzIxLC0wLjI4NDcxNCwwLjAxMjYwOCwtMS41MzM0ODUsLTE0OS4yODg3OTgsMTI1LjQyODQ0OSwtMzU1LjMyOTg5OSwzMzEuNDYzMTkwCjEsMyxmaXR0ZWRfcXVhZHJhdGljLDU4LjEyMTk2MiwxNDkuMTc1NzY5LDEzNDcuNDc0MjM5LDEzMjIuOTI3NjM1LC0yNC41NDY2MDQsLTAuNjcyNzY1LC0wLjY0NTQzMSwwLjAyNzMzNCwtMTAuODM5MTgxLC0xNjMuMTM1NDA3LDExNC4wNDE3MzgsLTM3MS4wMTk0NjIsMzIxLjkyMzM3MgoxLDQsZml0dGVkX3F1YWRyYXRpYyw1OC4xMjE5NjIsMTk3LjMzMTQ2MSwyMDczLjE2ODg2MCwyMDQ4LjQyNzkzMywtMjQuNzQwOTI3LC0xLjAzNTA4OCwtMC45OTkzODgsMC4wMzU3MDAsLTEyLjIzMzI5NCwtMTY0LjI0NjE4NiwxMTQuNzYzOTcxLC0zNzMuNTA0NzM3LDMyNC4wMjA2MjgKMSw1LGZpdHRlZF9xdWFkcmF0aWMsNTguMTIxOTYyLDI0OS44MjA1NzcsMjg2Ni41MjM4MzIsMjg1OS41NzkyMTQsLTYuOTQ0NjE4LC0xLjQzMTE5MywtMS4zOTUxMzMsMC4wMzYwNjAsOC45MDc4OTYsLTE0Ny4zNjM1NDAsMTMzLjQ3Mzg0MSwtMzU3Ljk5Mjc3OSwzNDQuMTAwNjQ0CjEsNixmaXR0ZWRfcXVhZHJhdGljLDU4LjEyMTk2MiwyOTkuMzM2NDU3LDM2NzIuODg4MTU2LDM2NDQuMjUzODc4LC0yOC42MzQyNzcsLTEuODMzNzkzLC0xLjc3Nzk2MSwwLjA1NTgzMywtNy44MDU3NDksLTE3MC4xMDIwMzgsMTEyLjgzMjk4MCwtMzgyLjMwNDYwNiwzMjUuMDMyOTEwCjEsNyxmaXR0ZWRfcXVhZHJhdGljLDU4LjEyMTk2MiwzMjcuNjA3NzYwLDQxMzguMzIzNzI3LDQxMDAuNzQ0ODQzLC0zNy41Nzg4ODMsLTIuMDY2MTc1LC0yLjAwMDY3NCwwLjA2NTUwMSwtMTUuMzU2OTExLC0xNzkuOTA0MjAzLDEwNC43NDY2NTQsLTM5My4zOTE3NTksMzE4LjIzNTM1MgoxLDgsZml0dGVkX3F1YWRyYXRpYyw1OC4xMjE5NjIsNDEyLjI3NDA5OCw1NTY3LjM4NTczMyw1NTA0LjY5NjEzNywtNjIuNjg5NTk2LC0yLjc3OTY3NSwtMi42ODU2MzQsMC4wOTQwNDEsLTM1LjcwODEyOSwtMjA2LjIwNDQ5NSw4MC44MjU1MDAsLTQyMS40NzY0NTksMjk2LjA5ODQ5OAoxLDksZml0dGVkX3F1YWRyYXRpYyw1OC4xMjE5NjIsNDQ2LjY3OTY1OCw2MTcxLjQ2NzA2Nyw2MDkxLjAwNzYwNiwtODAuNDU5NDYxLC0zLjA4MTI4MCwtMi45NzE2ODQsMC4xMDk1OTUsLTU4LjAwMDI2NCwtMjI0LjY0MTM1NCw2My43MjI2NDgsLTQ0MC45MTM3NzEsMjc5Ljk5NjIwMgoxLDEwLGZpdHRlZF9xdWFkcmF0aWMsNTguMTIxOTYyLDUwMS4yMjA4MTksNzExMC4zMzk0MDcsNzAzOS4xNTQ5NTcsLTcxLjE4NDQ1MCwtMy41NTAwMzgsLTMuNDM0MjY3LDAuMTE1NzcxLC01Ni41OTk0NDQsLTIxNi4wMzcyMzgsNzMuNjY3ODcwLC00MzMuMzE3MjgyLDI5MC45NDU0NTUKMiwyLGNhdGFsb2dfY29uc3RhbnQsNDguMTE1NTYwLDcxLjEyMDE1NiwzMjguMjExNzkwLDMyMS45NTI5NDMsLTYuMjU4ODQ3LC0wLjEyMDIwMCwtMC4xMTE0MDEsMC4wMDg3OTksLTAuOTU0NDU2LC0xNDEuOTcxODA0LDEyOS40NTI2OTcsLTM0NS41NDM4OTIsMzMzLjAxNzM2NgoyLDMsY2F0YWxvZ19jb25zdGFudCw0OC4xMTU1NjAsOTQuNDM2NzQyLDY2Ny4xMzI1NjIsNjQ4LjI3MjIzNCwtMTguODYwMzI4LC0wLjI0NDMyMywtMC4yMjQzMTQsMC4wMjAwMDksLTcuMDYxNjE2LC0xNTQuNjEyMDQxLDExNi44ODk5NzMsLTM1OC4yNDIyNjAsMzIwLjUxMjc4MQoyLDQsY2F0YWxvZ19jb25zdGFudCw0OC4xMTU1NjAsMTE1LjYyNTc0OCw5NzYuMTU0NjU4LDk0NC44MTU3MDksLTMxLjMzODk0OSwtMC4zNTc0OTUsLTAuMzI2OTIzLDAuMDMwNTcyLC0xNy41MjIwMTcsLTE2Ny40NTQzOTAsMTA0Ljc3NTEwMSwtMzcxLjYzMDE2MiwzMDguOTQzNTcwCjIsNSxjYXRhbG9nX2NvbnN0YW50LDQ4LjExNTU2MCwxMjguMDYzNDcyLDExNDUuNDM0Njk3LDExMTguODgzNjE0LC0yNi41NTEwODMsLTAuNDE5NDkwLC0wLjM4NzE1NCwwLjAzMjMzNiwtMTEuODA5MjgyLC0xNjIuNjc3NTEwLDEwOS41NzM5NTMsLTM2Ni44Njk3NjQsMzEzLjc1ODkwMAoyLDYsY2F0YWxvZ19jb25zdGFudCw0OC4xMTU1NjAsMTQ5LjU1MDAyOCwxNDg3Ljk1Mzc4MiwxNDE5LjU5MTM0OCwtNjguMzYyNDM0LC0wLjU0NDkzMCwtMC40OTEyMDQsMC4wNTM3MjYsLTUyLjQ4ODY3NiwtMjA0LjUwNTIzMSw2Ny43Nzg5NzEsLTQwOC43MjIwNDIsMjcxLjk4ODQ2NwoyLDcsY2F0YWxvZ19jb25zdGFudCw0OC4xMTU1NjAsMjAwLjE4MTA1OSwyMjU5LjkzNzQ1MywyMTI4LjE4MDU5OCwtMTMxLjc1Njg1NSwtMC44Mjc2NTIsLTAuNzM2Mzg4LDAuMDkxMjY0LC0xMTEuMTc5NzA2LC0yNjguMDMwMDQyLDQuNTE0OTI1LC00NzIuNDQyNDYyLDIwOC45MTk5NjAKMiw4LGNhdGFsb2dfY29uc3RhbnQsNDguMTE1NTYwLDI1OS42MjgzNzAsMzE4NC42Nzc1MTcsMjk2MC4xNTUwNzQsLTIyNC41MjI0NDQsLTEuMTY2MzE4LC0xLjAyNDI2NiwwLjE0MjA1MSwtMTk1LjQ1NjQ4OSwtMzYwLjgwODAzMywtODguMjM4MjY2LC01NjUuMjM5MDY0LDExNi4xODUzNTcKMiw5LGNhdGFsb2dfY29uc3RhbnQsNDguMTE1NTYwLDMwNC43NTAxNTUsMzkzNy40MzA2MjksMzU5MS42NDE1NTgsLTM0NS43ODkwNzEsLTEuNDQxOTk3LC0xLjI0Mjc3MiwwLjE5OTIyNSwtMzExLjIwMDg1MiwtNDgyLjE1OTQ3NSwtMjA5LjQyMDAzNywtNjg2LjcxNzY1MiwtNC44NjkwNTMKMiwxMCxjYXRhbG9nX2NvbnN0YW50LDQ4LjExNTU2MCwzODYuMTUzNjMzLDUyNjAuODQ0OTk5LDQ3MzAuODk2MDQ4LC01MjkuOTQ4OTUxLC0xLjkyNjY2OCwtMS42MzY5NzQsMC4yODk2OTQsLTUwMS45NDMyNDksLTY2Ni4zOTc0MzgsLTM5My41MDE4MzUsLTg3MS4wNzI3NDEsLTE4OC44MzM3MzAKMiwxMSxjYXRhbG9nX2NvbnN0YW50LDQ4LjExNTU2MCw0ODQuMDg2NjUyLDY5NDUuNzQyNDkwLDYxMDEuNDg0MDY2LC04NDQuMjU4NDI1LC0yLjU0MzcyNSwtMi4xMTEyMjIsMC40MzI1MDIsLTgyNS40OTI1MDQsLTk4MC44NTIzMjksLTcwNy42NjU4OTIsLTExODUuNzQ1NzU4LC01MDIuNzc5NjYyCjIsMTIsY2F0YWxvZ19jb25zdGFudCw0OC4xMTU1NjAsNTkwLjExOTUwNCw4ODQ2LjM4MDI0Myw3NTg1LjQzMDUyMiwtMTI2MC45NDk3MjEsLTMuMjM5NzkxLC0yLjYyNDY5NCwwLjYxNTA5NywtMTI0Mi42OTI0NzEsLTEzOTcuMzc3NDEyLC0xMTI0LjUyMzQxNywtMTYwMi4wMjE1NTEsLTkxOS44ODY1NjAKMiwyLGZpdHRlZF9jb25zdGFudCw0OC4xMTU1NjAsNzEuMTIwMTU2LDMyOC4yMTE3OTAsMzQ0LjQ4NTA4MCwxNi4yNzMyOTEsLTAuMTIwMjAwLC0wLjEyNzU0MywtMC4wMDczNDMsMjEuNzg0NDkwLC0xMjMuODI0OTE3LDE1Ni4zNzA2NTUsLTMzMy45NzM4MTUsMzY2LjUxNTEyMAoyLDMsZml0dGVkX2NvbnN0YW50LDQ4LjExNTU2MCw5NC40MzY3NDIsNjY3LjEzMjU2Miw2OTMuNjQyMDkzLDI2LjUwOTUzMCwtMC4yNDQzMjMsLTAuMjU2ODE2LC0wLjAxMjQ5NCwzOC42OTM1ODEsLTExMy42MzAzODQsMTY2LjY0ODYwMiwtMzIzLjg0MTgzNywzNzYuODU1NjMyCjIsNCxmaXR0ZWRfY29uc3RhbnQsNDguMTE1NTYwLDExNS42MjU3NDgsOTc2LjE1NDY1OCwxMDEwLjkzOTQwMywzNC43ODQ3NDUsLTAuMzU3NDk1LC0wLjM3NDI5MywtMC4wMTY3OTgsNDkuMDMwOTk3LC0xMDUuNzQzOTUyLDE3NS4zMTI2MjMsLTMxNi41Mzg1MzUsMzg2LjEwMjkwOAoyLDUsZml0dGVkX2NvbnN0YW50LDQ4LjExNTU2MCwxMjguMDYzNDcyLDExNDUuNDM0Njk3LDExOTcuMTg5NTkyLDUxLjc1NDg5NSwtMC40MTk0OTAsLTAuNDQzMjUxLC0wLjAyMzc2MSw2Ni45NDUxMTcsLTg4Ljc4NTEwNSwxOTIuMjk0MDc1LC0yOTkuNTk2NjQzLDQwMy4xMDEzMTEKMiw2LGZpdHRlZF9jb25zdGFudCw0OC4xMTU1NjAsMTQ5LjU1MDAyOCwxNDg3Ljk1Mzc4MiwxNTE4Ljk0MjYwMCwzMC45ODg4MTksLTAuNTQ0OTMwLC0wLjU2MjM3OCwtMC4wMTc0NDgsNDcuMzQwODQ1LC0xMDkuNTY4MTQ4LDE3MS41NDQ5NjQsLTMyMC40MDUxMzksMzgyLjM3NzY0NQoyLDcsZml0dGVkX2NvbnN0YW50LDQ4LjExNTU2MCwyMDAuMTgxMDU5LDIyNTkuOTM3NDUzLDIyNzcuMTIzMDQzLDE3LjE4NTU5MSwtMC44Mjc2NTIsLTAuODQzMDg5LC0wLjAxNTQzNywzOC4yODcyNzAsLTEyMy41MDE0MjAsMTU3Ljg3MTc2NiwtMzM0LjUzMzUwMywzNjguODk5NDY4CjIsOCxmaXR0ZWRfY29uc3RhbnQsNDguMTE1NTYwLDI1OS42MjgzNzAsMzE4NC42Nzc1MTcsMzE2Ny4zMjM5MjgsLTE3LjM1MzU4OSwtMS4xNjYzMTgsLTEuMTcyNjgwLC0wLjAwNjM2MiwxMi4zODMwMjgsLTE1OC4wNTMxODUsMTIzLjM0NTE2OCwtMzY5LjEwNDE1NCwzMzQuMzkxNzMyCjIsOSxmaXR0ZWRfY29uc3RhbnQsNDguMTE1NTYwLDMwNC43NTAxNTUsMzkzNy40MzA2MjksMzg0My4wMDU1MDYsLTk0LjQyNTEyMywtMS40NDE5OTcsLTEuNDIyODQ2LDAuMDE5MTUxLC01OC45OTI2NTksLTIzNS4yMzU0MzUsNDYuMzg0Mzk1LC00NDYuNDUyMzk1LDI1Ny41OTcxODQKMiwxMCxmaXR0ZWRfY29uc3RhbnQsNDguMTE1NTYwLDM4Ni4xNTM2MzMsNTI2MC44NDQ5OTksNTA2MS45OTE2NDYsLTE5OC44NTMzNTMsLTEuOTI2NjY4LC0xLjg3NDE2OCwwLjA1MjUwMSwtMTcwLjQyNjA0OSwtMzM5Ljc0NjgwOSwtNTcuOTYwNjkyLC01NTEuMDg4NDg2LDE1My4zNzY4MTEKMiwxMSxmaXR0ZWRfY29uc3RhbnQsNDguMTE1NTYwLDQ4NC4wODY2NTIsNjk0NS43NDI0OTAsNjUyOC41MDEzNzgsLTQxNy4yNDExMTIsLTIuNTQzNzI1LC0yLjQxNzEzMywwLjEyNjU5MiwtMzk4LjQ0Mzk5OSwtNTU4LjI4ODQ4OSwtMjc2LjE5NDUyOSwtNzY5Ljg2MTA0NywtNjQuNjI2MTQzCjIsMTIsZml0dGVkX2NvbnN0YW50LDQ4LjExNTU2MCw1OTAuMTE5NTA0LDg4NDYuMzgwMjQzLDgxMTYuMzAzMDMxLC03MzAuMDc3MjEyLC0zLjIzOTc5MSwtMy4wMDUwMDYsMC4yMzQ3ODYsLTcxMS41MTYyMjksLTg3MC45NDc0OTcsLTU4OS4yMDc3MzgsLTEwODIuMjU0NDUwLC0zNzcuOTA1MDQ4CjIsMixmaXR0ZWRfcXVhZHJhdGljLDQ4LjExNTU2MCw3MS4xMjAxNTYsMzI4LjIxMTc5MCwzMjYuNDcyMjA0LC0xLjczOTU4NiwtMC4xMjAyMDAsLTAuMTEzMDY2LDAuMDA3MTM0LDMuNTk0NzgxLC0xMzguMzMxOTU3LDEzNC44NTE0MDgsLTM0My4yMjMwODUsMzM5LjczNTI5OQoyLDMsZml0dGVkX3F1YWRyYXRpYyw0OC4xMTU1NjAsOTQuNDM2NzQyLDY2Ny4xMzI1NjIsNjYxLjUzNjE5NCwtNS41OTYzNjgsLTAuMjQ0MzIzLC0wLjIyOTEwNywwLjAxNTIxNSw2LjMyNDY0OCwtMTQyLjYzMDc5NSwxMzEuNDM2NzQ2LC0zNDguMTg0ODgzLDMzNi45ODM5NDIKMiw0LGZpdHRlZF9xdWFkcmF0aWMsNDguMTE1NTYwLDExNS42MjU3NDgsOTc2LjE1NDY1OCw5NjkuNjYyMjkwLC02LjQ5MjM2OCwtMC4zNTc0OTUsLTAuMzM1ODE5LDAuMDIxNjc2LDcuNTExNjQ0LC0xNDQuMjcxNTYxLDEzMS4yODYzODcsLTM1MC45NDExNjEsMzM3Ljk1MzY4MAoyLDUsZml0dGVkX3F1YWRyYXRpYyw0OC4xMTU1NjAsMTI4LjA2MzQ3MiwxMTQ1LjQzNDY5NywxMTUyLjE0MTYwMCw2LjcwNjkwMywtMC40MTk0OTAsLTAuMzk5MDE3LDAuMDIwNDczLDIxLjY3NTY1NCwtMTMxLjMwMDI5MiwxNDQuNzEzNjQ4LC0zMzguMzExOTE2LDM1MS43MjI5MDYKMiw2LGZpdHRlZF9xdWFkcmF0aWMsNDguMTE1NTYwLDE0OS41NTAwMjgsMTQ4Ny45NTM3ODIsMTQ3MC4xOTA2MzYsLTE3Ljc2MzE0NiwtMC41NDQ5MzAsLTAuNTA5MTY1LDAuMDM1NzY1LC0xLjU4NzYzMSwtMTU2LjE2MTUyNiwxMjAuNjM0NzY3LC0zNjMuNzU5OTYxLDMyOC4yMzA3NDQKMiw3LGZpdHRlZF9xdWFkcmF0aWMsNDguMTE1NTYwLDIwMC4xODEwNTksMjI1OS45Mzc0NTMsMjIzMy43MjA5NjcsLTI2LjIxNjQ4NiwtMC44Mjc2NTIsLTAuNzczNTk2LDAuMDU0MDU2LC01LjE1Mjk4NSwtMTY1LjYyNTYzMSwxMTMuMTkyMDc4LC0zNzQuNzQwNDI2LDMyMi4zMDM4MTcKMiw4LGZpdHRlZF9xdWFkcmF0aWMsNDguMTE1NTYwLDI1OS42MjgzNzAsMzE4NC42Nzc1MTcsMzE1NS40MzMyMDIsLTI5LjI0NDMxNSwtMS4xNjYzMTgsLTEuMDkyODA5LDAuMDczNTA5LDAuNzM0OTYwLC0xNjkuNjk3NzQ0LDExMS4yMDg0MzAsLTM4MC4zNzkxNTcsMzIxLjg4NjI0OQoyLDksZml0dGVkX3F1YWRyYXRpYyw0OC4xMTU1NjAsMzA0Ljc1MDE1NSwzOTM3LjQzMDYyOSwzODczLjIyNDE3NywtNjQuMjA2NDUyLC0xLjQ0MTk5NywtMS4zNDEzOTksMC4xMDA1OTgsLTI4LjE1NTcxNywtMjA1LjU4MDY3NCw3Ny4xNjc5NzMsLTQxNy42NDE2MDgsMjg5LjIyOTk3OAoyLDEwLGZpdHRlZF9xdWFkcmF0aWMsNDguMTE1NTYwLDM4Ni4xNTM2MzMsNTI2MC44NDQ5OTksNTIwNy44ODkzNDgsLTUyLjk1NTY1MSwtMS45MjY2NjgsLTEuODAzNjI4LDAuMTIzMDQwLC0yNC4yMjcxNjksLTE5NS44NDQwNDYsODkuOTMyOTgyLC00MTAuMTc2MTc2LDMwNC4yNjYzNjIKMiwxMSxmaXR0ZWRfcXVhZHJhdGljLDQ4LjExNTU2MCw0ODQuMDg2NjUyLDY5NDUuNzQyNDkwLDY4ODEuMjgxNjU4LC02NC40NjA4MzMsLTIuNTQzNzI1LC0yLjM4MzE2OCwwLjE2MDU1NywtNDYuMTYwNTYxLC0yMDkuMjMyODEwLDgwLjMxMTUxMCwtNDI2LjM5MDA3NywyOTcuNDcwNjkyCjIsMTIsZml0dGVkX3F1YWRyYXRpYyw0OC4xMTU1NjAsNTkwLjExOTUwNCw4ODQ2LjM4MDI0Myw4Nzc2LjQ2MDA1NywtNjkuOTIwMTg2LC0zLjIzOTc5MSwtMy4wMzk1MTcsMC4yMDAyNzQsLTUxLjA1MTM5NCwtMjE2LjMyNjkxOSw3Ni40ODYzMDcsLTQzNS45Mzc0NTQsMjk2LjA5NTU3OQo=" download="monel-1861-errors.csv">Predictions and signed errors <span>CSV ↓</span></a>
+<a href="./monel-transfer.zip" download>Data and reproduction code <span>ZIP ↓</span></a>
+<a href="./monel-sensitivity.zip" download>Shared shifts and bounds <span>ZIP ↓</span></a>
+<a class="small-guide" href="./guide.html#materials">Materials guide <span aria-hidden="true">↗</span></a>
+</div>
+</div>
+</section>
+</main>
+<footer class="wrap"><a href="./">LeapSim</a><a href="./monel.html">First experiment ↗</a><a href="#top">Back to top ↑</a></footer>
+<script type="application/json" id="record">{"tests":{"1":{"anchor":58.121962,"stats":[[369.914765,254.027908,506.231577,139.823332,710.709382],[144.917402,74.696655,285.661341,13.976012,496.777407],[38.745376,0.0,180.102584,0.0,392.138973]],"rows":[{"mark":2,"t":98.831612,"obs":595.502432,"p":[[569.658185,-25.844247,-161.669955,109.980065,-365.411139,313.713915],[609.520202,14.017771,-126.200955,154.23567,-336.530596,364.560972],[583.572863,-11.929568,-149.288798,125.428449,-355.329899,331.46319]]},{"mark":3,"t":149.175769,"obs":1347.474239,"p":[[1274.133932,-73.340307,-209.505967,62.823973,-413.757047,267.067807],[1363.291869,15.81763,-124.764135,156.398589,-335.638299,367.268516],[1322.927635,-24.546604,-163.135407,114.041738,-371.019462,321.923372]]},{"mark":4,"t":197.331461,"obs":2073.16886,"p":[[1947.986055,-125.182804,-261.420146,11.053159,-465.778745,215.404521],[2084.297015,11.128155,-129.530401,151.785907,-340.519746,362.771027],[2048.427933,-24.740927,-164.246186,114.763971,-373.504737,324.020628]]},{"mark":5,"t":249.820577,"obs":2866.523832,"p":[[2682.476638,-184.047194,-320.284676,-47.811094,-524.643492,156.540466],[2870.183816,3.659984,-136.998516,144.317675,-347.987785,355.302699],[2859.579214,-6.944618,-147.36354,133.473841,-357.992779,344.100644]]},{"mark":6,"t":299.336457,"obs":3672.888156,"p":[[3375.362141,-297.526014,-433.948627,-161.104797,-638.585165,43.524414],[3611.554208,-61.333948,-202.17932,79.510603,-413.448922,290.775891],[3644.253878,-28.634277,-170.102038,112.83298,-382.304606,325.03291]]},{"mark":7,"t":327.60776,"obs":4138.323727,"p":[[3770.968076,-367.35565,-504.096974,-230.615706,-709.211549,-25.508375],[4034.842797,-103.48093,-244.66604,37.703378,-456.445214,249.478334],[4100.744843,-37.578883,-179.904203,104.746654,-393.391759,318.235352]]},{"mark":8,"t":412.274098,"obs":5567.385733,"p":[[4955.720891,-611.664842,-748.106906,-475.224135,-952.77255,-270.565617],[5302.499076,-264.886656,-405.775578,-123.998515,-617.110428,87.332235],[5504.696137,-62.689596,-206.204495,80.8255,-421.476459,296.098498]]},{"mark":9,"t":446.679658,"obs":6171.467067,"p":[[5437.164698,-734.30237,-870.803265,-597.802834,-1075.557159,-393.056076],[5817.63207,-353.834997,-494.785089,-212.885687,-706.211697,-1.463187],[6091.007606,-80.459461,-224.641354,63.722648,-440.913771,279.996202]]},{"mark":10,"t":501.220819,"obs":7110.339407,"p":[[6200.369952,-909.969455,-1046.247677,-773.69261,-1250.667594,-569.279922],[6634.242861,-476.096545,-616.808198,-335.385695,-827.877183,-124.320923],[7039.154957,-71.18445,-216.037238,73.66787,-433.317282,290.945455]]}],"gaps":[159.28,11.5],"example":[189.62377529659022,183.9140719748269,253.75212400205308]},"2":{"anchor":48.11556,"stats":[[317.145192,229.395404,453.34961,146.942637,657.65885],[148.677023,83.942087,289.301282,40.230108,500.237511],[31.391118,0.0,171.674301,0.0,382.099718]],"rows":[{"mark":2,"t":71.120156,"obs":328.21179,"p":[[321.952943,-6.258847,-141.971804,129.452697,-345.543892,333.017366],[344.48508,16.273291,-123.824917,156.370655,-333.973815,366.51512],[326.472204,-1.739586,-138.331957,134.851408,-343.223085,339.735299]]},{"mark":3,"t":94.436742,"obs":667.132562,"p":[[648.272234,-18.860328,-154.612041,116.889973,-358.24226,320.512781],[693.642093,26.50953,-113.630384,166.648602,-323.841837,376.855632],[661.536194,-5.596368,-142.630795,131.436746,-348.184883,336.983942]]},{"mark":4,"t":115.625748,"obs":976.154658,"p":[[944.815709,-31.338949,-167.45439,104.775101,-371.630162,308.94357],[1010.939403,34.784745,-105.743952,175.312623,-316.538535,386.102908],[969.66229,-6.492368,-144.271561,131.286387,-350.941161,337.95368]]},{"mark":5,"t":128.063472,"obs":1145.434697,"p":[[1118.883614,-26.551083,-162.67751,109.573953,-366.869764,313.7589],[1197.189592,51.754895,-88.785105,192.294075,-299.596643,403.101311],[1152.1416,6.706903,-131.300292,144.713648,-338.311916,351.722906]]},{"mark":6,"t":149.550028,"obs":1487.953782,"p":[[1419.591348,-68.362434,-204.505231,67.778971,-408.722042,271.988467],[1518.9426,30.988819,-109.568148,171.544964,-320.405139,382.377645],[1470.190636,-17.763146,-156.161526,120.634767,-363.759961,328.230744]]},{"mark":7,"t":200.181059,"obs":2259.937453,"p":[[2128.180598,-131.756855,-268.030042,4.514925,-472.442462,208.91996],[2277.123043,17.185591,-123.50142,157.871766,-334.533503,368.899468],[2233.720967,-26.216486,-165.625631,113.192078,-374.740426,322.303817]]},{"mark":8,"t":259.62837,"obs":3184.677517,"p":[[2960.155074,-224.522444,-360.808033,-88.238266,-565.239064,116.185357],[3167.323928,-17.353589,-158.053185,123.345168,-369.104154,334.391732],[3155.433202,-29.244315,-169.697744,111.20843,-380.379157,321.886249]]},{"mark":9,"t":304.750155,"obs":3937.430629,"p":[[3591.641558,-345.789071,-482.159475,-209.420037,-686.717652,-4.869053],[3843.005506,-94.425123,-235.235435,46.384395,-446.452395,257.597184],[3873.224177,-64.206452,-205.580674,77.167973,-417.641608,289.229978]]},{"mark":10,"t":386.153633,"obs":5260.844999,"p":[[4730.896048,-529.948951,-666.397438,-393.501835,-871.072741,-188.83373],[5061.991646,-198.853353,-339.746809,-57.960692,-551.088486,153.376811],[5207.889348,-52.955651,-195.844046,89.932982,-410.176176,304.266362]]},{"mark":11,"t":484.086652,"obs":6945.74249,"p":[[6101.484066,-844.258425,-980.852329,-707.665892,-1185.745758,-502.779662],[6528.501378,-417.241112,-558.288489,-276.194529,-769.861047,-64.626143],[6881.281658,-64.460833,-209.23281,80.31151,-426.390077,297.470692]]},{"mark":12,"t":590.119504,"obs":8846.380243,"p":[[7585.430522,-1260.949721,-1397.377412,-1124.523417,-1602.021551,-919.88656],[8116.303031,-730.077212,-870.947497,-589.207738,-1082.25445,-377.905048],[8776.460057,-69.920186,-216.326919,76.486307,-435.937454,296.095579]]}],"gaps":[144.143,31.65],"example":[217.6076020344785,215.97611077712148,220.8970420612654]}},"names":["Generic card","Fitted constant","Quadratic"]}</script>
+<script>(() => {
+  'use strict';
+  const el = id => document.getElementById(id);
+  const D = JSON.parse(el('record').textContent);
+  const buttons = [...document.querySelectorAll('.model')];
+  const chart = el('chart');
+  const graphic = el('errors');
+  const fmt = (v, places = 1) => v.toFixed(places).replace('-', '−');
+  const signed = v => (v > 0 ? '+' : '') + fmt(v);
+  const ppm = v => fmt(v) + ' ppm';
+  const degree = v => fmt(v) + ' °C';
+  const set = (id, text) => { el(id).textContent = text; };
+  const press = (b,on) => b.setAttribute('aria-pressed', String(on));
+  let test = '1', shift = 4, model = 2, pos = 0, xs = [];
+  const run = () => D.tests[test];
+  const label = () => test === '1' ? 'First heating' : 'Repeat heating';
+  function largest() {
+    const rows=run().rows;
+    const abs=i => Math.abs(rows[i].p[model][1]);
+    return rows.reduce((best,_,i)=>abs(i)>abs(best)?i:best,0);
+  }
+  function means() {
+    const t=run(), j=shift===4?1:3;
+    buttons.forEach((button,k) => {
+      const a=t.stats[k],lo=a[j], hi=a[j+1];
+      const bar=button.querySelector('.track');
+      bar.style.setProperty('--lo',lo/8+'%');
+      bar.style.setProperty('--size',(hi-lo)/8+'%');
+      bar.style.setProperty('--pos',a[0]/8+'%');
+      button.querySelector('.point').textContent=fmt(a[0]);
+      button.querySelector('.range').textContent=fmt(lo)+'–'+fmt(hi);
+      press(button,k===model);
+      button.setAttribute('aria-label', D.names[k]+', mean absolute error '+ppm(a[0])+
+        ', shift range '+fmt(lo)+' to '+ppm(hi)+'. Show signed errors.');
+    });
+    document.querySelectorAll('[data-test]').forEach(b=>press(b,b.dataset.test===test));
+    document.querySelectorAll('[data-shift]').forEach(b=>press(b,Number(b.dataset.shift)===shift));
+    set('selected',D.names[model]);
+    set('anchor','Reference '+degree(t.anchor));
+    set('effect-title','Reading the ±'+shift+' px ranges');
+    set('effect',shift===4 ?
+      'The quadratic and fitted constant overlap. The quadratic range stays below the generic card’s.' :
+      'All three ranges overlap. The dots stay fixed because the centre readings are unchanged.');
+    set('history',shift===4 ?
+      'In a supplemental check with shared shifts, the quadratic stays at least '+fmt(t.gaps[1],2)+' ppm ahead of the fitted constant.' :
+      'In a supplemental example, one shared set of shifts gives '+fmt(t.example[0])+' ppm for the card, '+fmt(t.example[1])+' for the fitted constant and '+fmt(t.example[2])+' for the quadratic.');
+    set('peak',degree(t.rows[largest()].t));
+  }
+  function plot() {
+    const w=graphic.clientWidth, h=graphic.clientHeight;
+    if(!w||!h) return;
+    const rows=run().rows, j=shift===4?2:4;
+    const values=rows.map(r=>r.p[model]);
+    const low=Math.min(0,...values.map(a=>a[j])), high=Math.max(0,...values.map(a=>a[j+1]));
+    const delta=[50,75,100,125,150,200,250,300,350,400,500,600,750,1000].find(s=>(high-low)/s<=4.6);
+    const bottom=Math.floor(low/delta), top=Math.ceil(high/delta);
+    const xl=w<460?42:48, xr=w-14, yt=22,yb=h-40;
+    const x=t=>xl+(xr-xl)*(t-40)/580;
+    const y=v=>yt+(yb-yt)*(top-v/delta)/(top-bottom);
+    xs=rows.map(r=>x(r.t));
+    const space=Math.min(...xs.slice(1).map((x,i)=>x-xs[i]));
+    const cap=Math.min(5,space*.3),radius=Math.max(2.1,Math.min(3.6,space*.34));
+    const ink='#202829', grey='#515959', red='#963d42', light='#c8cbc4',paper='#f4f1e9';
+    const shaft=(a,b,c,d,color,width=1,cls='') =>
+      '<line class="'+cls+'" x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+color+'" stroke-width="'+width+'"/>';
+    const text=(x,y,s,align='middle',color=grey,bold=false) =>
+      '<text x="'+x+'" y="'+y+'" text-anchor="'+align+'" fill="'+color+'" font-weight="'+(bold?620:430)+'">'+s+'</text>';
+    let svg='';
+    for(let k=bottom;k<=top;k++){
+      const v=k*delta, yp=y(v);
+      svg+=shaft(xl,yp,xr,yp,v===0?'#838986':light,v===0?1.2:.8);
+      svg+=text(xl-7,yp+4,fmt(v,0),'end',v===0?ink:grey);
+    }
+    for(let tick=100;tick<=600;tick+=100){
+      const xp=x(tick);
+      svg+=shaft(xp,yb,xp,yb+4,grey,.9)+text(xp,yb+17,tick);
+    }
+    svg+=text((xl+xr)/2,h-3,'Temperature (°C)');
+    const xp=xs[pos];
+    svg+='<line x1="'+xp+'" x2="'+xp+'" y1="'+(yt-6)+'" y2="'+yb+'" stroke="'+red+'" opacity=".6" stroke-dasharray="2 3"/>';
+    svg+=text(Math.min(w-31,Math.max(xp,xl+11)),12,degree(rows[pos].t),'middle',red,true);
+    const mark=i=>{
+      const a=values[i], x=xs[i], cy=y(a[1]), lo=y(a[j]), hi=y(a[j+1]);
+      const active=i===pos,color=active?red:grey, weight=active?2:1.15;
+      let s='<g data-point="'+i+'">';
+      s+=shaft(x,lo,x,hi,color,weight,'bar');
+      for(const yh of [lo,hi]) s+=shaft(x-cap,yh,x+cap,yh,color,weight);
+      if(active) s+='<circle cx="'+x+'" cy="'+cy+'" r="'+(radius+3)+'" fill="'+paper+'" stroke="'+red+'" stroke-width="1.2"/>';
+      s+='<circle class="centre" cx="'+x+'" cy="'+cy+'" r="'+(radius+(active?.5:0))+'" fill="'+(active?red:ink)+'"/></g>';
+      return s;
+    };
+    rows.forEach((_,i)=>{if(i!==pos)svg+=mark(i);});
+    svg+=mark(pos);
+    graphic.setAttribute('viewBox','0 0 '+w+' '+h);
+    graphic.innerHTML=svg;
+  }
+  function inspect(i,announce=true) {
+    const rows=run().rows;
+    pos=Math.min(rows.length-1,Math.max(0,i));
+    const r=rows[pos],a=r.p[model],j=shift===4?2:4;
+    set('counter','Reading '+(pos+1)+' of '+rows.length);
+    set('temp',degree(r.t));
+    set('obs',ppm(r.obs));
+    set('pred',ppm(a[0]));
+    set('err',signed(a[1])+' ppm');
+    set('point-range',signed(a[j])+' to '+signed(a[j+1])+' ppm');
+    el('prev').disabled=pos===0;
+    el('next').disabled=pos===rows.length-1;
+    const spoken=[label(),D.names[model],degree(r.t),'observed '+ppm(r.obs),'prediction '+ppm(a[0]),
+      'signed error '+el('err').textContent,'range '+el('point-range').textContent].join(', ');
+    chart.setAttribute('aria-valuemax',rows.length);
+    chart.setAttribute('aria-valuenow',pos+1);
+    chart.setAttribute('aria-valuetext',spoken);
+    plot();
+    if(announce && document.activeElement!==chart) set('announce',spoken);
+  }
+  function show(i,announce=true){means();inspect(i,announce);}
+  buttons.forEach((button,k)=>button.addEventListener('click',()=>{model=k;show(pos);}));
+  document.querySelectorAll('[data-test]').forEach(b=>b.addEventListener('click',()=>{
+    if(test!==b.dataset.test){test=b.dataset.test;show(largest());}
+  }));
+  document.querySelectorAll('[data-shift]').forEach(b=>b.addEventListener('click',()=>{
+    shift=Number(b.dataset.shift);show(pos);
+  }));
+  el('prev').addEventListener('click',()=>inspect(pos-1));
+  el('next').addEventListener('click',()=>inspect(pos+1));
+  el('worst').addEventListener('click',()=>inspect(largest()));
+  chart.addEventListener('keydown',e=>{
+    const move={Home:0,End:run().rows.length-1,ArrowLeft:pos-1,ArrowRight:pos+1,
+      ArrowUp:pos+1,ArrowDown:pos-1,PageUp:pos+3,PageDown:pos-3};
+    if(Object.hasOwn(move,e.key)){e.preventDefault();inspect(move[e.key]);}
+  });
+  function pick(e){
+    if(!xs.length)return;
+    const x=e.clientX-graphic.getBoundingClientRect().left;
+    const i=xs.reduce((a,v,j)=>Math.abs(v-x)<Math.abs(xs[a]-x)?j:a,0);
+    if(i!==pos)inspect(i);
+  }
+  chart.addEventListener('pointerdown',e=>{
+    if(e.isPrimary&&e.button===0){chart.setPointerCapture(e.pointerId);pick(e);}
+  });
+  chart.addEventListener('pointermove',e=>{if(chart.hasPointerCapture(e.pointerId))pick(e);});
+  function openPaired(){if(location.hash==='#paired')el('paired').open=true;}
+  document.querySelectorAll('a[href="#paired"]').forEach(a=>a.addEventListener('click',()=>{el('paired').open=true;}));
+  window.addEventListener('hashchange',openPaired);
+  openPaired();
+  show(largest(),false);
+  if('ResizeObserver' in window)new ResizeObserver(plot).observe(graphic);
+  else window.addEventListener('resize',plot);
+})();
+</script>
+</body>
+</html>

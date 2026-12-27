@@ -41,7 +41,7 @@ function render(data){
      el('assumptions').textContent=item.assumptions;
      el('scope').textContent=item.limit;
    }
-   el('open-study').href=r.subject?'./#subject/'+r.subject:id==='heat'?(['residual','uncertainty','reference','expansion'].includes(t)?'monel.html':'guide.html#extend'):id==='paper_transfer'?'writing.html#balance':id==='vertical_mode'?'fusion.html':id==='monatomic_crystal'?'./#crystal':'./#law/'+id;
+   el('open-study').href=r.subject?'./#subject/'+r.subject:id==='mechanics'?(['heldout','decision','uncertain'].includes(t)?'realism.html':['bar','seriesbar','parallelbar','compliance','modulus','lateral','volume','energy','work'].includes(t)?'./#subject/materials':'oscillator.html'):id==='heat'?(['residual','uncertainty','reference','expansion'].includes(t)?'monel.html':'thermal.html'):id==='paper_transfer'?'writing.html#balance':id==='vertical_mode'?'fusion.html':id==='monatomic_crystal'?'./#crystal':'./#law/'+id;
    el('context').textContent=r.subject?'This source motivates the exercise. The statement on this page is our mathematical check of one part of it.':refs.length?'The following sources inform this statement. The model adds the assumptions above.':'This target is derived inside the model. These sources provide background for the model as a whole.';
    el('refs').replaceChildren();
    for(const a of (refs.length?refs.map(i=>r.references[i]):r.references)){
@@ -81,4 +81,4 @@ function render(data){
  window.addEventListener('hashchange',route);
  route();el('trace-main').hidden=false;el('load-note').hidden=true
 }
-fetch(new URL('theory.json?v=1228d',import.meta.url)).then(r=>r.json()).then(render).catch(()=>{el('load-note').textContent='The statement index could not load. Refresh the page or use the download below.'});
+fetch(new URL('theory.json?v=1228e',import.meta.url)).then(r=>r.json()).then(render).catch(()=>{el('load-note').textContent='The statement index could not load. Refresh the page or use the download below.'});

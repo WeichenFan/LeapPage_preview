@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How close is close enough? · LeapSim</title>
+<meta name="description" content="Explore where a material prediction misses. Compare models, inspect held temperatures and reproduce the exact calculation with LeapSim.">
+<meta name="theme-color" content="#111416">
+<link rel="icon" href="static/img/brand.svg" type="image/svg+xml">
+<style>:root{color-scheme:dark;--bg:#111416;--fg:#f5f1e9;--muted:#bcbdb8;--line:#373d3f;--red:#e4a19d;--paper:#f3f0e8;--ink:#181c1e;--mark:#993a3e;background:var(--bg);color:var(--fg);scroll-padding-top:25px}
+*{box-sizing:border-box}body,h1,h2,h3,p,figure{margin:0}
+body{font:400 16px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;width:min(1392px,89vw);margin:auto;padding-bottom:38px}
+a,button,input,summary,select{color:inherit;cursor:pointer;touch-action:manipulation}
+a{text-decoration-color:#767c7b;text-underline-offset:.24em}a:hover,button:enabled:hover,summary:hover{color:var(--red)}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+p{color:var(--muted);text-wrap:pretty}strong,b{color:var(--fg);font-weight:540}
+.skip{position:absolute;transform:translateY(-140%);padding:10px;background:var(--ink);z-index:5}.skip:focus{transform:translateY(4px)}
+header,footer,.brand,nav,.cap,.slider,.sectionhead,.under,.command,.set{display:flex;align-items:center;justify-content:space-between;gap:18px}
+header,footer{padding:22px 0;font-size:15px}header{border-bottom:1px solid var(--line)}footer{flex-wrap:wrap;border-top:1px solid var(--line);margin-top:60px}
+header a,footer a,.list a{text-decoration:none}nav{gap:clamp(18px,3vw,53px);color:var(--muted)}
+.brand{font-size:20px;letter-spacing:-.035em;font-weight:570;gap:10px}
+h1,h2,h3{font-weight:500;line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
+h1{font-size:clamp(45px,5.16vw,87px);line-height:1;letter-spacing:-.047em}
+h2{font-size:clamp(32px,2.75vw,48px)}h3{font-size:clamp(20px,1.5vw,26px);margin-bottom:12px}
+.lead{display:grid;grid-template-columns:1.18fr 1fr;align-items:end;column-gap:48px;padding:clamp(35px,5.2vw,87px) 0 clamp(38px,4.4vw,70px)}
+.lead>p{max-width:32em;font-size:clamp(17px,1.4vw,22px);line-height:1.5;padding-bottom:.15em}
+.kicker,.cap,.inside p,.results p{font-size:12px;line-height:1.4;text-transform:uppercase;letter-spacing:.1em}
+.kicker{color:var(--red);margin-bottom:14px}
+button,select{border:0;background:none;font:inherit;min-height:44px;text-align:left;padding:0}
+button:disabled{opacity:.32;cursor:default}
+.set{justify-content:start;border-bottom:1px solid var(--line);gap:clamp(16px,3.2vw,60px);margin-bottom:25px}
+.set button{color:var(--muted);padding:0 0 13px;margin-bottom:-1px;border-bottom:2px solid transparent}
+.set button[aria-pressed=true]{color:var(--fg);border-color:var(--red)}
+.layout{display:grid;grid-template-columns:minmax(0,1.93fr) minmax(300px,1fr);gap:clamp(26px,4vw,76px);align-items:stretch}
+.plate{color-scheme:light;color:var(--ink);background:var(--paper);padding:clamp(14px,2vw,30px);display:flex;flex-direction:column}
+.plate :focus-visible{outline-color:var(--mark)}
+.plate p,.cap{color:#575b59}
+.cap{gap:8px;letter-spacing:.055em;line-height:1.4}
+.cap span{text-align:right;font-variant:normal;text-transform:none;letter-spacing:0;font-size:14px}
+#plot{flex:1;min-height:clamp(273px,21vw,353px);position:relative;margin:12px 0 14px}
+#marks{display:block;position:absolute;inset:0;width:100%;height:100%;font:13px/1 system-ui,sans-serif;cursor:crosshair;overflow:visible}
+.inside,.results,.columns,.references{display:grid;gap:16px}
+.inside{grid-template-columns:repeat(4,1fr);border-block:1px solid #bcbeb6;padding:15px 0}
+.inside p{letter-spacing:.05em}.inside output{font-size:clamp(16px,1.4vw,23px);white-space:nowrap;letter-spacing:-.028em}
+#delta{color:var(--mark)}.point{display:grid;grid-template-columns:36px 1fr 44px auto;align-items:center;gap:11px;padding-top:8px;margin-bottom:-10px}
+.plate button:enabled:hover{color:var(--mark)}.point button{font-size:23px;text-align:center}.point button:first-child{text-align:left}
+.point button.worst{font-size:14px;border-left:1px solid #c3c2ba;padding-left:17px}
+input[type=range]{width:100%;min-width:0;accent-color:var(--red);margin:0;height:37px}.plate input{accent-color:var(--mark)}.read{display:flex;flex-direction:column;justify-content:space-between;gap:22px;padding:4px 0}
+.read h2{font-size:clamp(27px,2.05vw,36px);margin-bottom:12px}
+.read .kicker{margin-bottom:10px}
+.inputs>label{font-size:14px;color:var(--muted)}
+select{display:block;color:var(--fg);width:100%;border-bottom:1px solid #777e7e;border-radius:0;min-height:40px;margin:3px 0 20px}
+select:disabled{opacity:1;color:var(--fg);cursor:default}
+select option{background:var(--bg)}
+.slider output{font-size:18px;color:var(--fg)}
+.results{grid-template-columns:1fr 1fr;gap:12px}
+.results strong{font-size:clamp(26px,2.4vw,40px);letter-spacing:-.035em;line-height:1.4}
+#verdict{color:var(--red);margin-top:8px}
+.detail,.download{align-self:flex-start;text-underline-offset:5px}
+.under{align-items:baseline;padding-top:28px;flex-wrap:wrap}.under>p{max-width:70ch}
+.under details{min-width:200px;max-width:100%}.under details[open]{width:100%}
+.under details:not([open]) summary{text-align:right}
+summary{padding:12px 0;color:var(--fg);min-height:44px}
+.scroller{overflow-x:auto}
+table{width:100%;text-align:right;border-collapse:collapse;white-space:nowrap;font-size:15px}
+caption{text-align:left;color:var(--muted);padding:16px 0}
+th,td{padding:9px 13px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:14px;font-weight:480}
+tr[data-over=true] td:last-child{color:var(--red)}tr[aria-current=true]{background:#2a3032}
+.full{border-top:1px solid var(--line);padding:clamp(32px,3vw,51px) 0 0;margin-top:clamp(48px,5.3vw,94px)}
+.sectionhead{align-items:end;flex-wrap:wrap;margin-bottom:34px}
+.download{align-self:end;padding:6px 0}
+.columns{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,54px)}
+code,pre{font:14px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--fg)}
+.command{background:#1d2224;padding:12px 22px;margin:26px 0 12px}
+.command pre{overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.command button,.brief button{font-size:14px;color:var(--red);flex-shrink:0}.brief{max-width:82ch}.brief p{margin:8px 0}
+.list a{display:grid;grid-template-columns:1fr 2.7fr 1fr 20px;gap:24px;align-items:baseline;border-bottom:1px solid var(--line);padding:19px 0}
+.list a:first-child{border-top:1px solid var(--line)}
+.list :is(span,em){font-size:15px;color:var(--muted);font-style:normal}
+.list b{font-size:clamp(18px,1.48vw,24px);letter-spacing:-.015em}.list i{color:var(--red);font-style:normal;font-size:21px}.list a:hover b{color:var(--red)}
+.references{grid-template-columns:1fr 2fr}.references p{max-width:76ch;margin-bottom:15px}.references a{color:var(--fg)}
+@media(max-width:990px){
+ body{width:91vw}.layout{grid-template-columns:minmax(0,1.56fr) minmax(259px,1fr);gap:24px}
+ .inside{gap:11px;grid-template-columns:1fr 1fr}.inside output{font-size:20px}
+ .lead{grid-template-columns:1.1fr 1fr;gap:22px}.lead>p{font-size:16px}
+ .point{gap:6px}.list a{grid-template-columns:1fr 2fr 1fr 14px;gap:14px}
+}
+@media(max-width:780px){
+ .lead,.layout,.references{grid-template-columns:1fr}.lead>p{max-width:52ch}
+ .read{display:grid;grid-template-columns:1fr 1fr;gap:22px}.columns{grid-template-columns:1fr}
+ .read>div:first-child,.detail{grid-column:1/-1}.under{flex-direction:column;gap:8px}.under details:not([open]) summary{text-align:left}
+ .list a{grid-template-columns:1fr auto;gap:6px}.list i{grid-column:2;grid-row:1}.list b,.list em{grid-column:1/-1}
+ .inside{grid-template-columns:repeat(4,1fr)}.inside output{font-size:17px}
+}
+@media(max-width:590px){
+ .brand{font-size:18px}.brand img{width:24px;height:24px}header{flex-wrap:wrap;gap:14px;padding:18px 0}nav{font-size:14px;gap:15px}
+ .lead{padding:32px 0 28px}.lead h1{font-size:clamp(41px,10vw,55px)}.kicker{font-size:11px}
+ .set{display:grid;grid-template-columns:1fr 1fr;gap:1px 13px;font-size:14px;margin-bottom:15px}.set button{padding:7px 0}
+ .inside{grid-template-columns:1fr 1fr}.inside output{font-size:20px}.point{grid-template-columns:36px 1fr 36px;gap:4px;margin-bottom:-6px}
+ .point button.worst{grid-column:1/-1;border:0;padding:0;font-size:15px}
+ .cap{font-size:11px}.cap span{font-size:12px}#plot{min-height:241px}
+ .read{display:flex;gap:20px}.results strong{font-size:30px}
+ .command{padding:15px;align-items:flex-start;flex-wrap:wrap;gap:3px}
+ .sectionhead{margin-bottom:20px}.full{margin-top:38px}footer{margin-top:28px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}</style>
+</head>
+<body>
+<a class="skip" href="#study">Skip to the experiment</a>
+<header><a class="brand" href="./"><img src="static/img/brand.svg" width="28" height="28" alt="">LeapSim</a>
+<nav aria-label="Research"><a href="./#measurements">Experiments</a><a href="theory.html#heat/residual">Proofs</a><a href="guide.html#materials">User guide</a></nav></header>
+<main>
+<section class="lead">
+<div><p class="kicker">Materials  /  Prediction error</p><h1>How close is<br> close enough?</h1></div>
+<p>At five temperatures on the same rod, the mean absolute error was <strong>22 ppm</strong>. One prediction missed by <strong>97 ppm</strong>. Pick a tolerance, inspect that miss, then try the same law on another rod.</p>
+</section>
+<section id="study" aria-label="Compare a prediction">
+<div class="set" role="group" aria-label="Evidence">
+<button data-set="hot" aria-pressed="true">Fitted rod</button>
+<button data-set="transfer-1" aria-pressed="false">Second rod · 1</button>
+<button data-set="transfer-2" aria-pressed="false">Second rod · 2</button>
+<button data-set="thermal-6061" aria-pressed="false">Printed fit</button>
+</div>
+<div class="layout">
+<div class="plate">
+<div class="cap"><p id="legend"></p><span id="axis"></span></div>
+<div id="plot"><svg id="marks" role="img" aria-labelledby="plotTitle plotDesc"></svg></div>
+<div class="inside">
+<div><p id="at-label">Temperature</p><output id="at"></output></div>
+<div><p id="ref-label">Measured</p><output id="ref"></output></div>
+<div><p>Predicted</p><output id="estimate"></output></div>
+<div><p>Signed error</p><output id="delta"></output></div>
+</div>
+<div class="point"><button id="back" type="button" aria-label="Previous temperature">←</button>
+<input id="cursor" type="range" min="0" max="4" step="1" aria-label="Reading in temperature order">
+<button id="forward" type="button" aria-label="Next temperature">→</button>
+<button class="worst" id="jump" type="button">Worst miss ↗</button></div>
+</div>
+<div class="read">
+<div>
+<p class="kicker" id="sample"></p><h2 id="specimen"></h2><p id="provenance"></p></div>
+<div class="inputs">
+<label for="model" id="model-label">Model</label><select id="model"></select>
+<label for="tolerance" class="slider"><span>Point tolerance</span><output id="threshold" for="tolerance"></output></label>
+<input type="range" id="tolerance" min="0" max="150" step="1" value="50">
+</div>
+<div id="measure" aria-live="polite" aria-atomic="true">
+<div class="results"><div><p>Mean |error|</p><strong id="average"></strong></div><div><p>Largest |error|</p><strong id="maximum"></strong></div></div>
+<p id="verdict"></p></div>
+<a id="more" class="detail" href="monel.html"></a>
+</div>
+</div>
+<div class="under"><p id="limits"></p><details id="table"><summary>Inspect all readings</summary>
+<div class="scroller" role="region" aria-label="Held observations" tabindex="0"><table><caption id="caption"></caption>
+<thead><tr id="columns"></tr></thead><tbody id="points"></tbody>
+</table></div></details></div>
+</section>
+<section class="full" id="reproduce">
+<div class="sectionhead"><div><p class="kicker">Reproduce  /  CPU</p><h2>Run the same check</h2></div>
+<a id="packet" class="download" download="study.json" href="#">Download study.json ↓</a></div>
+<div class="columns">
+<div><h3>1 &nbsp; Save the inputs</h3>
+<p>The download follows the selected model and tolerance. It includes all reference, fitting and test rows. Keep the file beside your LeapSim checkout or in a new experiment directory.</p></div>
+<div><h3>2 &nbsp; Run LeapSim</h3>
+<p>From a Python environment with the <a href="guide.html#materials">package installed</a>, open the directory containing <code>study.json</code>. The command reads data only.</p></div>
+<div><h3>3 &nbsp; Inspect the errors</h3>
+<p>Compare <code>n_valid</code> with <code>n_expected</code>. Open <code>holdouts</code> to find the worst row and read <code>next_checks</code>. A completed command can still report a miss.</p></div>
+</div>
+<div class="command"><pre tabindex="0" id="cli">python -m leapsim.agentic realism study.json --require-complete --details &gt; report.json</pre><button id="copy" aria-label="Copy the command">Copy</button></div>
+<details id="agent"><summary>Give an agent a new material</summary>
+<div class="brief"><p id="instructions">Choose one scalar observable. Cite its source, specimen, units and valid interval. Identify reference and fitting rows before evaluating any withheld values. Freeze a comparison law and the tolerance. Give both models identical row IDs and test conditions. Keep any domain failures. Repeat the computation on a finer grid. Report each specimen separately, including the largest signed miss, any change under refinement and readings with unknown uncertainty. Say what new evidence could overturn the conclusion.</p>
+<button id="brief-copy">Copy brief</button>
+<p>Use <a href="guide.html#extend">the extension tutorial</a> to add the equation. Check the algebra in <a href="theory.html#mechanics/decision">Lean</a> and inspect a <a href="oscillator.html">time-step counterexample</a> before drawing a physical conclusion.</p></div>
+</details>
+</section>
+<section class="full" id="catalog">
+<div class="sectionhead"><div><p class="kicker">Evidence  /  Choose a question</p><h2>What can you test?</h2></div></div>
+<div class="list">
+<a href="monel.html"><span>Measurement</span><b>What changes when the rod gets hotter?</b><em>Monel S641</em><i>↗</i></a>
+<a href="transfer.html"><span>Transfer</span><b>Can a different reading of the graph change the winner?</b><em>Monel 1861</em><i>↗</i></a>
+<a href="thermal.html"><span>Published fits</span><b>How many intervals does heat flow need?</b><em>31 property curves</em><i>↗</i></a>
+<a href="graphite.html"><span>Wear</span><b>How much pencil lead comes off?</b><em>Paper and graphite</em><i>↗</i></a>
+<a href="oscillator.html"><span>Numerical error</span><b>Why does a spring gain energy with no drive?</b><em>Three solutions</em><i>↗</i></a>
+<a href="theory.html#heat/residual"><span>Formal proof</span><b>When can a small length error flip a decision?</b><em>Inspect the claim</em><i>↗</i></a>
+</div>
+</section>
+<section class="full references" id="sources"><h2>Sources</h2>
+<div><p><a href="https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper426vol17p497_A2b.pdf#page=9">S641 · Table 8, p. 505</a>. The heating rows for one hot-rolled rod supply a reference, six fitting temperatures and five later observations.</p>
+<p><a href="https://nvlpubs.nist.gov/nistpubs/jres/58/jresv58n2p89_A1b.pdf#page=4">P. Hidnert · Figure 3, p. 92</a>. Heating marks digitized from two tests on annealed specimen 1861. Both tests share the specimen. The graph-reading analysis treats the reference shift consistently across the predictions.</p>
+<p><a href="https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=913059#page=8">P. E. Bradley and R. Radebaugh · 6061-T6, PDF p. 8</a>. The heat-capacity table provides a calculation check with half a final digit as a rounding bound. The source fit and controls are related.</p></div>
+</section>
+</main>
+<footer><a href="./">LeapSim</a><a href="guide.html#materials">Material accuracy ↗</a><a href="#study">Back to plot ↑</a></footer>
+<noscript>Enable JavaScript to compare the study rows or use the linked numerical references.</noscript>
+<script type="application/json" id="data">{"transfer-2":{"observations":{"observable":"axial engineering strain","unit":"ppm","condition":"temperature","condition_unit":"°C","evidence":"measurement","design":"retrospective","source":"P. Hidnert, Thermal Expansion of Some Nickel Alloys, J. Res. NBS 58(2) (1957), RP2737, Fig. 3 p. 92 open circles, https://nvlpubs.nist.gov/nistpubs/jres/58/jresv58n2p89_A1b.pdf#page=4. Fit data at https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper426vol17p497_A2b.pdf#page=9 · Table 8, printed page 505, observations 1–12","context":"Heating 2, annealed rod 1861. S641 fit retained. Each group uses its own reference length. Temperatures and strains read from plotted symbols.","uncertainty_basis":"Instrument uncertainty unavailable. Pixel sensitivity is a separate calculation.","interval":[71.120156,590.119504],"rows":[{"id":1,"group":"S641","role":"reference","at":23.4,"value":0,"uncertainty":null},{"id":2,"group":"S641","role":"fit","at":60.2,"value":517,"uncertainty":null},{"id":3,"group":"S641","role":"fit","at":102.6,"value":1125,"uncertainty":null},{"id":4,"group":"S641","role":"fit","at":165.6,"value":2054,"uncertainty":null},{"id":5,"group":"S641","role":"fit","at":218.8,"value":2873,"uncertainty":null},{"id":6,"group":"S641","role":"fit","at":314.6,"value":4375,"uncertainty":null},{"id":7,"group":"S641","role":"fit","at":353.9,"value":5023,"uncertainty":null},{"id":"1861-2-1","group":"1861","role":"reference","at":48.11556,"value":0.0,"uncertainty":null},{"id":"1861-2-2","group":"1861","role":"holdout","at":71.120156,"value":328.211789684524,"uncertainty":null},{"id":"1861-2-3","group":"1861","role":"holdout","at":94.436742,"value":667.1325624406344,"uncertainty":null},{"id":"1861-2-4","group":"1861","role":"holdout","at":115.625748,"value":976.1546579266238,"uncertainty":null},{"id":"1861-2-5","group":"1861","role":"holdout","at":128.063472,"value":1145.434696852948,"uncertainty":null},{"id":"1861-2-6","group":"1861","role":"holdout","at":149.550028,"value":1487.953781806728,"uncertainty":null},{"id":"1861-2-7","group":"1861","role":"holdout","at":200.181059,"value":2259.9374528457333,"uncertainty":null},{"id":"1861-2-8","group":"1861","role":"holdout","at":259.62837,"value":3184.677517231133,"uncertainty":null},{"id":"1861-2-9","group":"1861","role":"holdout","at":304.750155,"value":3937.43062903752,"uncertainty":null},{"id":"1861-2-10","group":"1861","role":"holdout","at":386.153633,"value":5260.844998768093,"uncertainty":null},{"id":"1861-2-11","group":"1861","role":"holdout","at":484.086652,"value":6945.742490293002,"uncertainty":null},{"id":"1861-2-12","group":"1861","role":"holdout","at":590.119504,"value":8846.38024271457,"uncertainty":null}]},"predictions":{"observable":"axial engineering strain","unit":"ppm","condition":"temperature","condition_unit":"°C","name":"fitted_quadratic","rows":[{"id":1,"at":23.4,"value":0.0},{"id":2,"at":60.2,"value":517.3741965194773},{"id":3,"at":102.6,"value":1126.4308305352868},{"id":4,"at":165.6,"value":2057.0072529521804},{"id":5,"at":218.8,"value":2866.6697185786134},{"id":6,"at":314.6,"value":4379.724249015729},{"id":7,"at":353.9,"value":5020.901700745075},{"id":"1861-2-1","at":48.11556,"value":0.0},{"id":"1861-2-2","at":71.120156,"value":326.4722040837847},{"id":"1861-2-3","at":94.436742,"value":661.536194171709},{"id":"1861-2-4","at":115.625748,"value":969.6622903792764},{"id":"1861-2-5","at":128.063472,"value":1152.1415997628},{"id":"1861-2-6","at":149.550028,"value":1470.1906359474383},{"id":"1861-2-7","at":200.181059,"value":2233.720967098498},{"id":"1861-2-8","at":259.62837,"value":3155.4332022558424},{"id":"1861-2-9","at":304.750155,"value":3873.224176596629},{"id":"1861-2-10","at":386.153633,"value":5207.889347923287},{"id":"1861-2-11","at":484.086652,"value":6881.281657693996},{"id":"1861-2-12","at":590.119504,"value":8776.460056650818}]},"comparator":{"observable":"axial engineering strain","unit":"ppm","condition":"temperature","condition_unit":"°C","name":"catalog_constant","rows":[{"id":1,"at":23.4,"value":0.0},{"id":2,"at":60.2,"value":515.2},{"id":3,"at":102.6,"value":1108.8},{"id":4,"at":165.6,"value":1990.8},{"id":5,"at":218.8,"value":2735.6},{"id":6,"at":314.6,"value":4076.8},{"id":7,"at":353.9,"value":4627.0},{"id":"1861-2-1","at":48.11556,"value":0.0},{"id":"1861-2-2","at":71.120156,"value":321.95294253824125},{"id":"1861-2-3","at":94.436742,"value":648.2722342417757},{"id":"1861-2-4","at":115.625748,"value":944.8157089092051},{"id":"1861-2-5","at":128.063472,"value":1118.8836143085655},{"id":"1861-2-6","at":149.550028,"value":1419.5913480680588},{"id":"1861-2-7","at":200.181059,"value":2128.180597546507},{"id":"1861-2-8","at":259.62837,"value":2960.1550735353903},{"id":"1861-2-9","at":304.750155,"value":3591.6415579460654},{"id":"1861-2-10","at":386.153633,"value":4730.896047568356},{"id":"1861-2-11","at":484.086652,"value":6101.484065662805},{"id":"1861-2-12","at":590.119504,"value":7585.430521715406}]},"tolerance":null},"hot":{"observations":{"observable":"axial engineering strain","unit":"ppm","condition":"temperature","condition_unit":"°C","evidence":"measurement","design":"retrospective","source":"https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper426vol17p497_A2b.pdf#page=9 · Table 8, printed page 505, observations 1–12","context":"One hot-rolled Monel rod S641, heating from 23.4 °C. Cooling excluded.","uncertainty_basis":"The source gives no uncertainty for an individual S641 reading.","interval":[407.6,601.3],"rows":[{"id":1,"group":"S641","role":"reference","at":23.4,"value":0,"uncertainty":null},{"id":2,"group":"S641","role":"fit","at":60.2,"value":517,"uncertainty":null},{"id":3,"group":"S641","role":"fit","at":102.6,"value":1125,"uncertainty":null},{"id":4,"group":"S641","role":"fit","at":165.6,"value":2054,"uncertainty":null},{"id":5,"group":"S641","role":"fit","at":218.8,"value":2873,"uncertainty":null},{"id":6,"group":"S641","role":"fit","at":314.6,"value":4375,"uncertainty":null},{"id":7,"group":"S641","role":"fit","at":353.9,"value":5023,"uncertainty":null},{"id":8,"group":"S641","role":"holdout","at":407.6,"value":5919,"uncertainty":null},{"id":9,"group":"S641","role":"holdout","at":457.9,"value":6678,"uncertainty":null},{"id":10,"group":"S641","role":"holdout","at":501.2,"value":7536,"uncertainty":null},{"id":11,"group":"S641","role":"holdout","at":548.5,"value":8370,"uncertainty":null},{"id":12,"group":"S641","role":"holdout","at":601.3,"value":9334,"uncertainty":null}]},"predictions":{"observable":"axial engineering strain","unit":"ppm","condition":"temperature","condition_unit":"°C","name":"fitted_quadratic","rows":[{"id":1,"at":23.4,"value":0.0},{"id":2,"at":60.2,"value":517.3741965194773},{"id":3,"at":102.6,"value":1126.4308305352868},{"id":4,"at":165.6,"value":2057.0072529521804},{"id":5,"at":218.8,"value":2866.6697185786134},{"id":6,"at":314.6,"value":4379.724249015729},{"id":7,"at":353.9,"value":5020.901700745075},{"id":8,"at":407.6,"value":5916.275852908314},{"id":9,"at":457.9,"value":6775.135557077102},{"id":10,"at":501.2,"value":7530.103356790765},{"id":11,"at":548.5,"value":8371.342170717948},{"id":12,"at":601.3,"value":9330.783937364722}]},"comparator":{"observable":"axial engineering strain","unit":"ppm","condition":"temperature","condition_unit":"°C","name":"catalog_constant","rows":[{"id":1,"at":23.4,"value":0.0},{"id":2,"at":60.2,"value":515.2},{"id":3,"at":102.6,"value":1108.8},{"id":4,"at":165.6,"value":1990.8},{"id":5,"at":218.8,"value":2735.6},{"id":6,"at":314.6,"value":4076.8},{"id":7,"at":353.9,"value":4627.0},{"id":8,"at":407.6,"value":5378.8},{"id":9,"at":457.9,"value":6083.0},{"id":10,"at":501.2,"value":6689.2},{"id":11,"at":548.5,"value":7351.4},{"id":12,"at":601.3,"value":8090.6}]},"tolerance":{"absolute":50.0,"unit":"ppm","timing":"retrospective","basis":"User-selected point limit after inspecting this published series."}},"thermal-6061":{"observations":{"observable":"specific_heat","unit":"J/(kg K)","condition":"temperature","condition_unit":"K","source":"P. E. Bradley and R. Radebaugh, Properties of Selected Materials at Cryogenic Temperatures, https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=913059, PDF p. 8, 6061-T6 Aluminum.","context":"al6061.cp at tabulated points. The printed values and website use related fits.","evidence":"published_calculation","design":"retrospective","interval":[4.0,300.0],"rows":[{"id":"al6061.cp@4","at":4.0,"value":0.292,"uncertainty":5e-05,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@6","at":6.0,"value":0.6047,"uncertainty":5e-05,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@8","at":8.0,"value":1.048,"uncertainty":0.0005,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@10","at":10.0,"value":1.573,"uncertainty":0.0005,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@12","at":12.0,"value":2.268,"uncertainty":0.0005,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@14","at":14.0,"value":3.235,"uncertainty":0.0005,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@16","at":16.0,"value":4.581,"uncertainty":0.0005,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@18","at":18.0,"value":6.416,"uncertainty":0.0005,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@20","at":20.0,"value":8.854,"uncertainty":0.0005,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@30","at":30.0,"value":33.45,"uncertainty":0.005,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@40","at":40.0,"value":81.96,"uncertainty":0.005,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@50","at":50.0,"value":148.8,"uncertainty":0.05,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@60","at":60.0,"value":223.6,"uncertainty":0.05,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@70","at":70.0,"value":298.3,"uncertainty":0.05,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@80","at":80.0,"value":368.7,"uncertainty":0.05,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@90","at":90.0,"value":433.3,"uncertainty":0.05,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@100","at":100.0,"value":492.2,"uncertainty":0.05,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@120","at":120.0,"value":594.1,"uncertainty":0.05,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@140","at":140.0,"value":677.6,"uncertainty":0.05,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@160","at":160.0,"value":744.5,"uncertainty":0.05,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@180","at":180.0,"value":796.4,"uncertainty":0.05,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@200","at":200.0,"value":835.2,"uncertainty":0.05,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@220","at":220.0,"value":863.7,"uncertainty":0.05,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@240","at":240.0,"value":885.4,"uncertainty":0.05,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@260","at":260.0,"value":904.6,"uncertainty":0.05,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@280","at":280.0,"value":925.8,"uncertainty":0.05,"role":"holdout","group":"al6061.cp"},{"id":"al6061.cp@300","at":300.0,"value":953.9,"uncertainty":0.05,"role":"holdout","group":"al6061.cp"}],"uncertainty_basis":"Half of one last printed digit. This models rounding only."},"predictions":{"condition":"temperature","condition_unit":"K","observable":"specific_heat","unit":"J/(kg K)","name":"al6061.cp","rows":[{"id":"al6061.cp@4","at":4.0,"value":0.29197648794449615},{"id":"al6061.cp@6","at":6.0,"value":0.604705025118363},{"id":"al6061.cp@8","at":8.0,"value":1.0479163970565455},{"id":"al6061.cp@10","at":10.0,"value":1.5730408468093204},{"id":"al6061.cp@12","at":12.0,"value":2.2677127957901946},{"id":"al6061.cp@14","at":14.0,"value":3.2348538008908045},{"id":"al6061.cp@16","at":16.0,"value":4.580688275356381},{"id":"al6061.cp@18","at":18.0,"value":6.41612035363136},{"id":"al6061.cp@20","at":20.0,"value":8.854270288583747},{"id":"al6061.cp@30","at":30.0,"value":33.44547564697695},{"id":"al6061.cp@40","at":40.0,"value":81.95717957304214},{"id":"al6061.cp@50","at":50.0,"value":148.83821552132014},{"id":"al6061.cp@60","at":60.0,"value":223.6378247927259},{"id":"al6061.cp@70","at":70.0,"value":298.29544036318987},{"id":"al6061.cp@80","at":80.0,"value":368.66917360598933},{"id":"al6061.cp@90","at":90.0,"value":433.3335739997864},{"id":"al6061.cp@100","at":100.0,"value":492.198176055888},{"id":"al6061.cp@120","at":120.0,"value":594.1292376344808},{"id":"al6061.cp@140","at":140.0,"value":677.58401544752},{"id":"al6061.cp@160","at":160.0,"value":744.531960894153},{"id":"al6061.cp@180","at":180.0,"value":796.4426225303015},{"id":"al6061.cp@200","at":200.0,"value":835.2390197336242},{"id":"al6061.cp@220","at":220.0,"value":863.6997827818097},{"id":"al6061.cp@240","at":240.0,"value":885.4186296156946},{"id":"al6061.cp@260","at":260.0,"value":904.5789838677495},{"id":"al6061.cp@280","at":280.0,"value":925.7543968694704},{"id":"al6061.cp@300","at":300.0,"value":953.8643600583921}]}},"transfer-1":{"observations":{"observable":"axial engineering strain","unit":"ppm","condition":"temperature","condition_unit":"°C","evidence":"measurement","design":"retrospective","source":"P. Hidnert, Thermal Expansion of Some Nickel Alloys, J. Res. NBS 58(2) (1957), RP2737, Fig. 3 p. 92 open circles, https://nvlpubs.nist.gov/nistpubs/jres/58/jresv58n2p89_A1b.pdf#page=4. Fit data at https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper426vol17p497_A2b.pdf#page=9 · Table 8, printed page 505, observations 1–12","context":"Heating 1, annealed rod 1861. S641 fit retained. Each group uses its own reference length. Temperatures and strains read from plotted symbols.","uncertainty_basis":"Instrument uncertainty unavailable. Pixel sensitivity is a separate calculation.","interval":[98.831612,501.220819],"rows":[{"id":1,"group":"S641","role":"reference","at":23.4,"value":0,"uncertainty":null},{"id":2,"group":"S641","role":"fit","at":60.2,"value":517,"uncertainty":null},{"id":3,"group":"S641","role":"fit","at":102.6,"value":1125,"uncertainty":null},{"id":4,"group":"S641","role":"fit","at":165.6,"value":2054,"uncertainty":null},{"id":5,"group":"S641","role":"fit","at":218.8,"value":2873,"uncertainty":null},{"id":6,"group":"S641","role":"fit","at":314.6,"value":4375,"uncertainty":null},{"id":7,"group":"S641","role":"fit","at":353.9,"value":5023,"uncertainty":null},{"id":"1861-1-1","group":"1861","role":"reference","at":58.121962,"value":0.0,"uncertainty":null},{"id":"1861-1-2","group":"1861","role":"holdout","at":98.831612,"value":595.5024315374935,"uncertainty":null},{"id":"1861-1-3","group":"1861","role":"holdout","at":149.175769,"value":1347.4742393053443,"uncertainty":null},{"id":"1861-1-4","group":"1861","role":"holdout","at":197.331461,"value":2073.168859703553,"uncertainty":null},{"id":"1861-1-5","group":"1861","role":"holdout","at":249.820577,"value":2866.523831754044,"uncertainty":null},{"id":"1861-1-6","group":"1861","role":"holdout","at":299.336457,"value":3672.8881555170724,"uncertainty":null},{"id":"1861-1-7","group":"1861","role":"holdout","at":327.60776,"value":4138.323726620082,"uncertainty":null},{"id":"1861-1-8","group":"1861","role":"holdout","at":412.274098,"value":5567.385732920964,"uncertainty":null},{"id":"1861-1-9","group":"1861","role":"holdout","at":446.679658,"value":6171.467067198182,"uncertainty":null},{"id":"1861-1-10","group":"1861","role":"holdout","at":501.220819,"value":7110.339406579798,"uncertainty":null}]},"predictions":{"observable":"axial engineering strain","unit":"ppm","condition":"temperature","condition_unit":"°C","name":"fitted_quadratic","rows":[{"id":1,"at":23.4,"value":0.0},{"id":2,"at":60.2,"value":517.3741965194773},{"id":3,"at":102.6,"value":1126.4308305352868},{"id":4,"at":165.6,"value":2057.0072529521804},{"id":5,"at":218.8,"value":2866.6697185786134},{"id":6,"at":314.6,"value":4379.724249015729},{"id":7,"at":353.9,"value":5020.901700745075},{"id":"1861-1-1","at":58.121962,"value":0.0},{"id":"1861-1-2","at":98.831612,"value":583.572863249797},{"id":"1861-1-3","at":149.175769,"value":1322.9276351823207},{"id":"1861-1-4","at":197.331461,"value":2048.427932752171},{"id":"1861-1-5","at":249.820577,"value":2859.579213820223},{"id":"1861-1-6","at":299.336457,"value":3644.2538780626014},{"id":"1861-1-7","at":327.60776,"value":4100.744843478971},{"id":"1861-1-8","at":412.274098,"value":5504.696136744188},{"id":"1861-1-9","at":446.679658,"value":6091.0076057866645},{"id":"1861-1-10","at":501.220819,"value":7039.154956613224}]},"comparator":{"observable":"axial engineering strain","unit":"ppm","condition":"temperature","condition_unit":"°C","name":"catalog_constant","rows":[{"id":1,"at":23.4,"value":0.0},{"id":2,"at":60.2,"value":515.2},{"id":3,"at":102.6,"value":1108.8},{"id":4,"at":165.6,"value":1990.8},{"id":5,"at":218.8,"value":2735.6},{"id":6,"at":314.6,"value":4076.8},{"id":7,"at":353.9,"value":4627.0},{"id":"1861-1-1","at":58.121962,"value":0.0},{"id":"1861-1-2","at":98.831612,"value":569.6581849021118},{"id":"1861-1-3","at":149.175769,"value":1274.1339319804322},{"id":"1861-1-4","at":197.331461,"value":1947.9860554308952},{"id":"1861-1-5","at":249.820577,"value":2682.476638073497},{"id":"1861-1-6","at":299.336457,"value":3375.362141255931},{"id":"1861-1-7","at":327.60776,"value":3770.968076256542},{"id":"1861-1-8","at":412.274098,"value":4955.720891065529},{"id":"1861-1-9","at":446.679658,"value":5437.164697635733},{"id":"1861-1-10","at":501.220819,"value":6200.369951862037}]},"tolerance":null}}</script>
+<script>'use strict';
+const $ = id=>document.getElementById(id);
+const entries = JSON.parse($('data').textContent);
+const studies={
+  hot:['Same specimen','S641 · Heating','Six temperatures fit the law. Five hotter readings from this rod test it. The rod’s initial length supplies the reference.','monel.html','See the 300 mm rod'],
+  'transfer-1':['Reference only','1861 · First heating','The coefficients come from S641. One point on the annealed rod sets a new length reference. Nine other points test the prediction.','transfer.html','Move the digitized marks'],
+  'transfer-2':['Reference only','1861 · Second heating','The second cycle has its own length reference and eleven test points. It uses the same annealed rod as the first cycle.','transfer.html','Compare the two heating cycles'],
+  'thermal-6061':['Published calculation','6061-T6 · Specific heat','Reproduce the 27 printed values using the NIST curve. The table and curve share a fit, so this adds zero independent measurements.','thermal.html','Explore 31 thermal curves']
+};
+const names={fitted_quadratic:'Quadratic fit',catalog_constant:'Catalog constant','al6061.cp':'NIST · 6061-T6'};
+const svgNS = 'http://www.w3.org/2000/svg';
+const dot=(tag,attrs,content)=>{
+  const el=document.createElementNS(svgNS,tag);
+  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+  if(content!==undefined)el.textContent=content;
+  $('marks').append(el);
+};
+let key,heat,rows,sel,worst,limit,downloadURL,coords;
+const places = ()=>heat?5:2;
+const dec=(n,d=places())=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).replace(/^-/,'−');
+const signed=n=>(n>0?'+':'')+dec(n);
+const temp=x=>dec(x,heat?0:key==='hot'?1:2);
+const unit=()=>heat?'J/(kg K)':'ppm';
+const axisUnit=()=>heat?'K':'°C';
+function load(k) {
+  key=k;heat=k==='thermal-6061';
+  const [study,title,context,link,label]=studies[key];
+  document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.set===key)));
+  $('sample').textContent=study;$('specimen').textContent=title;$('provenance').textContent=context;
+  $('more').href=link;$('more').textContent=label+' ↗';
+  $('model').replaceChildren();
+  const packet=entries[key];
+  for(const role of ['predictions','comparator']){
+    if(!packet[role])continue;
+    $('model').add(new Option(names[packet[role].name],role));
+  }
+  $('model').disabled=heat;
+  $('ref-label').textContent=heat?'Printed':'Observed';
+  $('axis').textContent='Temperature ('+axisUnit()+')';
+  $('legend').textContent='Error  /  '+unit();
+  $('limits').textContent=heat?
+    'The band marks a point tolerance you choose. Each printed number also has its own rounding interval. That interval says nothing about instrument accuracy.':
+    'Error is prediction minus observation. The shaded band is your retrospective tolerance. A red point falls outside it. Individual reading uncertainties are unknown, so these are point comparisons.';
+  $('tolerance').min=0;$('tolerance').step=heat?.001:1;
+  $('tolerance').max=heat?.12:150;$('tolerance').value=heat?.05:50;
+  setModel();
+}
+function setModel(){
+  const packet=entries[key],field=$('model').value;
+  const values=new Map(packet[field].rows.map(r=>[r.id,r]));
+  rows=packet.observations.rows.filter(r=>r.role==='holdout').map(r=>{
+    const match=values.get(r.id);
+    if(!match||match.at!==r.at||!Number.isFinite(match.value))throw Error('Mismatched observations');
+    return {id:r.id,at:r.at,y:r.value,x:match.value,e:match.value-r.value,u:r.uncertainty};
+  }).sort((a,b)=>a.at-b.at);
+  worst=rows.reduce((best,r,i)=>Math.abs(r.e)>Math.abs(rows[best].e)?i:best,0);
+  sel=worst;
+  $('cursor').max=rows.length-1;
+  if(!heat) {
+    const max=field==='comparator'?1500:150;
+    if(+$('tolerance').value>max)$('tolerance').value=50;
+    $('tolerance').max=max;
+  }
+  update();
+}
+function update(){
+  limit=+$('tolerance').value;
+  $('threshold').textContent=dec(limit,heat?3:0)+' '+unit();
+  $('tolerance').setAttribute('aria-valuetext',$('threshold').textContent);
+  const outside=rows.filter(row=>Math.abs(row.e)>limit).length;
+  $('average').textContent=dec(rows.reduce((s,r)=>s+Math.abs(r.e),0)/rows.length);
+  $('maximum').textContent=dec(Math.abs(rows[worst].e));
+  $('verdict').textContent=outside===0 ? 'All '+rows.length+' points within the limit.' :
+      outside+' of '+rows.length+' outside the limit.';
+  $('caption').textContent=studies[key][1]+' · '+$('model').selectedOptions[0].text+' · '+unit();
+  $('columns').replaceChildren();
+  for(const header of ['Reading',axisUnit(),heat?'Printed':'Observed','Prediction','Error','At limit']){
+    const th=document.createElement('th');th.scope='col';th.textContent=header;$('columns').append(th);
+  }
+  $('points').replaceChildren();
+  rows.forEach(r=>{
+    const tr=$('points').insertRow();
+    const out=Math.abs(r.e)>limit;tr.dataset.over=String(out);
+    for(const cell of [r.id,temp(r.at),dec(r.y),dec(r.x),signed(r.e),out?'Outside':'Within'])tr.insertCell().textContent=String(cell);
+  });
+  const pkt=entries[key];
+  const swap=$('model').value==='comparator';
+  const output={observations:pkt.observations,predictions:swap?pkt.comparator:pkt.predictions};
+  if(pkt.comparator)output.comparator=swap?pkt.predictions:pkt.comparator;
+  output.tolerance={absolute:limit,unit:output.observations.unit,timing:'retrospective',basis:'Reader-selected demonstration limit. This choice follows inspection of published points.'};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(output,null,2)+'\n'],{type:'application/json'}));
+  $('packet').href=url;
+  if(downloadURL)URL.revokeObjectURL(downloadURL);
+  downloadURL=url;
+  select(sel);
+}
+function select(i) {
+  sel=Math.min(rows.length-1,Math.max(0,i));
+  $('cursor').value=sel;$('back').disabled=sel===0;$('forward').disabled=sel===rows.length-1;
+  const r=rows[sel];
+  $('at').textContent=temp(r.at)+' '+axisUnit();
+  $('ref').textContent=dec(r.y);$('estimate').textContent=dec(r.x);
+  $('delta').textContent=signed(r.e);
+  $('cursor').setAttribute('aria-valuetext',temp(r.at)+' '+axisUnit()+', signed error '+signed(r.e)+' '+unit());
+  Array.from($('points').rows).forEach((tr,index)=>tr.setAttribute('aria-current',String(sel===index)));
+  draw();
+}
+function draw(){
+  const svg=$('marks');
+  const w=svg.clientWidth,h=svg.clientHeight;if(!w||!rows)return;
+  svg.replaceChildren();svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  const c='#993a3e',ink='#161a1b',soft='#636964',rule='#cbc9c2';
+  const n=w<440, left=heat?50:n?43:57,right=w-(n?13:23),top=19,bottom=h-31;
+  const dataMax=Math.max(...rows.map(r=>Math.abs(r.e))),max=Math.max(dataMax,limit);
+  const m=10**Math.floor(Math.log10(max));
+  const scale=m*([1,1.25,1.5,2,2.5,3,4,5,6,7,8,9,10].find(k=>k>=max/m)||10);
+  const lo=rows[0].at,hi=rows[rows.length-1].at;
+  const y=e=>(bottom+top)/2 - e*(bottom-top)/(scale*2),x=t=>left+(right-left)*(t-lo)/(hi-lo);
+  const line=(x1,y1,x2,y2,stroke,width=1,dash='')=>dot('line',{x1,y1,x2,y2,stroke,'stroke-width':width,'stroke-dasharray':dash});
+  const txt=(a,b,text,align='middle',fill=soft)=>dot('text',{x:a,y:b,fill,'text-anchor':align,'font-size':n?11:12},text);
+  dot('title',{id:'plotTitle'},'Signed residuals across held temperatures');
+  dot('desc',{id:'plotDesc'},rows.map(r=>temp(r.at)+' '+axisUnit()+', '+signed(r.e)+' '+unit()).join('. '));
+  dot('rect',{x:left,y:y(limit),width:right-left,height:y(-limit)-y(limit),fill:'#e0e0d9'});
+  for(const fraction of [-1,-.5,0,.5,1]){
+    const value=scale*fraction,yy=y(value);
+    line(left,yy,right,yy,fraction?rule:ink,fraction?.85:1.1);
+    txt(left-8,yy+4,Number(value.toPrecision(4)).toString().replace('-','−'),'end');
+  }
+  for(const sign of [-1,1])if(limit>0)line(left,y(sign*limit),right,y(sign*limit),'#73746c',1,'4 4');
+  const ticks=n?2:4;
+  for(let j=0;j<=ticks;j++){
+    const t=key==='hot'?rows[j*4/ticks].at:lo+(hi-lo)*j/ticks;
+    line(x(t),bottom,x(t),bottom+5,ink);
+    txt(x(t),h-7,dec(t,heat?0:1),j===ticks?'end':!j?'start':'middle');
+  }
+  coords=rows.map(r=>[x(r.at),y(r.e)]);
+  line(coords[sel][0],top,coords[sel][0],bottom,soft,1,'2 4');
+  rows.forEach((r,i)=>{
+    const [a,b]=coords[i],over=Math.abs(r.e)>limit;
+    line(a,y(0),a,b,over?c:soft,heat?1.15:2);
+    const size=heat?3.6:5;
+    if(over)dot('path',{d:'M'+a+' '+(b-size-1)+' l'+(size+1)+' '+(size+1)+' l-'+(size+1)+' '+(size+1)+' l-'+(size+1)+' -'+(size+1)+'Z',fill:c,stroke:'#f3f0e8','stroke-width':.8});
+    else dot('circle',{cx:a,cy:b,r:size,fill:ink,stroke:'#f3f0e8','stroke-width':1});
+  });
+  const [a,b]=coords[sel];
+  dot('circle',{cx:a,cy:b,r:9,fill:'none',stroke:Math.abs(rows[sel].e)>limit?c:ink,'stroke-width':1.45});
+}
+document.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>load(b.dataset.set)));
+$('tolerance').addEventListener('input',update);
+$('model').addEventListener('change',setModel);
+$('cursor').addEventListener('input',e=>select(+e.target.value));
+$('back').addEventListener('click',()=>select(sel-1));
+$('forward').addEventListener('click',()=>select(sel+1));
+$('jump').addEventListener('click',()=>select(worst));
+$('marks').addEventListener('click',e=>{
+  const r=$('marks').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  const dist=([a,b])=>Math.hypot(a-x,b-y);
+  select(coords.reduce((best,c,i)=>dist(c)<dist(coords[best])?i:best,0));
+});
+for(const [btn,id] of [['copy','cli'],['brief-copy','instructions']]){
+  const b=$(btn),v=$(id);
+  b.addEventListener('click',async()=>{
+    const before=b.textContent;
+    try{await navigator.clipboard.writeText(v.textContent);b.textContent='Copied'}
+    catch{const r=document.createRange();r.selectNodeContents(v);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Text selected'}
+    setTimeout(()=>b.textContent=before,1600);
+  });
+}
+new ResizeObserver(draw).observe($('plot'));
+load('hot');</script>
+</body></html>

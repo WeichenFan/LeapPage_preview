@@ -1,7 +1,7 @@
-import {projectPage,wireProject,projectJump} from './projects.js?v=1228d';
+import {projectPage,wireProject,projectJump} from './projects.js?v=1228e';
 import {$,copy,esc,load,uri,sample,table,apiLink,linked,linkButton,details,fresh,unavailable} from './shared.js';
 const doc=$('article'),nav=$('guide-nav'),pick=$('choose-topic');
-const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=1228d'))).catch(err=>{unavailable(err);return []});
+const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=1228e'))).catch(err=>{unavailable(err);return []});
 const basic='python -m pip install -e .';
 const clone='git clone https://github.com/WeichenFan/LeapSim.git\ncd LeapSim';
 const venv='python -m venv .venv\n. .venv/bin/activate\n'+basic;
@@ -163,7 +163,7 @@ function agents(slug){
  ['<a href="static/docs/recipes.json">recipes.json</a>','14 tutorials with output, dependencies and API identifiers.'],
  ['<a href="static/docs/robotics.json">robotics.json</a>','Robot commands and data requirements with verification status.'],
  ['<a href="static/docs/subjects.json">subjects.json</a>','36 examples with units, input ranges and limits.'],
- ['<a href="static/docs/api.json">api.json</a>','1,153 entries with call signatures, source locations and aliases.'],
+ ['<a href="static/docs/api.json">api.json</a>','1,168 entries in the web index. The example archive includes the earlier reference at 24557da.'],
  ['<a href="static/docs/reach.json">reach.json</a>','The quickstart probability bounds and numerical checks.']
  ]))+details('Read API metadata',`<p><code>contract</code> marks an interface. A <code>declared</code> entry appears in source. Look for examples before assuming a call has been tested. A JSON null denotes a missing default. The string <code>None</code> records an explicit Python default.</p>`+
  sample('Python','import json\nfrom pathlib import Path\n\napi = json.loads(Path("static/docs/api.json").read_text())\nentries = {x["id"]: x for x in api["items"]}\nprint(entries["leapsim.research.subjects.observe"]["signature"])','py'));
@@ -229,6 +229,11 @@ function robotics(){
  details('Python and reference output',sample('Python',row.code,'py',row.id)+sample('Expected output',row.expected.trimEnd(),'out')+`<p>${esc(row.caveat)}</p>`)+
  `<h3>Choose a robot experiment</h3><p>For the two CPU commands, start with the <a href="#setup">base installation</a>. Both run without a separate asset download.</p>`+
  runs.slice(0,2).map(lab).join('')+
+ `<h3>Check the robot settings first</h3>
+ <p>For native DualX5 tasks, compare the default pitch drives with the same contacts and no pitch drives. These two commands read configuration on a CPU before loading any task assets.</p>`+
+ sample('Terminal','python -m leapsim.hub.physics_report table/push_t_block_onto_target\npython -m leapsim.hub.physics_report table/push_t_block_onto_target --profile physical')+
+ table(['Requested profile','Pitch drives','Contact and solver'],[['Default','realistic-v13','physical · float64 PGS'],['physical','Off','physical · float64 PGS'],['physical-v0','Off','physical-v0 · float32 TGS']])+
+ `<p>The first two configurations use four substeps and 16 sweeps on this task. The third changes both contact settings and solver. Check <a href="api.html#leapsim.hub.physics_report.describe_physics">describe_physics</a> before attributing a result to the drive. A profile cannot establish object friction, compliance or observed hardware motion.</p>`+
  `<h3>From demonstrations to a policy</h3><p>Run a push on the GPU, record expert actions and reload a learned policy. The drawer project compares two reward signals on matching starts.</p>${projectDoors()}<h3>Other CUDA examples</h3><p>These commands follow the source interfaces. They have no measured results in this guide. Check the device and data requirements before running them.</p>`+
  runs.slice(2).map((r,i)=>details(r.title,lab(r,i+2))).join('')+
  `<h3>From geometry to policy learning</h3>`+

@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heat across a temperature range · LeapSim</title>
+<meta name="description" content="Move along a NIST material curve and compare midpoint estimates of heat or steady power across a temperature interval. Explore 31 fits for 20 cryogenic materials.">
+<meta name="theme-color" content="#111416">
+<style>:root{
+  color-scheme:dark;
+  --bg:#111416;--ink:#f4f0e8;--ash:#c2c1bc;--quiet:#aeaeaa;
+  --rule:#383e40;--hot:#eca7a2;--paper:#f4f1e9;--red:#963d42;
+  background:var(--bg);color:var(--ink);scroll-padding-top:22px;
+  -webkit-text-size-adjust:100%;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,dl,dd{margin:0}
+body{font:400 16px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-weight:500;line-height:1.1;letter-spacing:-.028em;text-wrap:balance}
+h1{font-size:clamp(38px,4.12vw,67px);line-height:1.04;letter-spacing:-.036em}
+h2{font-size:clamp(29px,2.75vw,45px)}
+h3{font-size:clamp(19px,1.5vw,25px)}
+p{color:var(--ash);text-wrap:pretty}
+strong{color:var(--ink);font-weight:560}
+a,button,summary,input,label{color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a{text-decoration-color:#777979;text-underline-offset:.24em}
+button{font:inherit;text-align:inherit;background:none;border:0;padding:0;min-height:44px}
+button:disabled{opacity:.32;cursor:default}
+a:hover,button:enabled:hover,summary:hover{color:var(--hot)}
+:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+.skip,.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.skip:focus{width:auto;height:auto;clip-path:none;z-index:2;padding:10px;background:var(--bg)}
+.wrap{width:min(90%,1400px);margin:auto}
+header,nav,footer,.brand{display:flex;align-items:center}
+header,footer{justify-content:space-between;padding:20px 0;border-bottom:1px solid var(--rule)}
+.brand{gap:9px;font-weight:600;font-size:23px;letter-spacing:-.03em}
+header a,footer a{text-decoration:none}
+nav,footer{gap:clamp(20px,3.5vw,48px);font-size:15px}
+nav a{padding-block:8px}
+footer{border:0;border-top:1px solid var(--rule);padding:28px 0 36px;color:var(--ash);flex-wrap:wrap}
+footer a:first-child{margin-right:auto}
+.intro,.columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:clamp(26px,6vw,92px)}
+.intro{align-items:end;padding:clamp(32px,3.6vw,56px) 0 clamp(24px,2.45vw,40px)}
+.intro>p{font-size:clamp(16px,1.27vw,21px);line-height:1.48;letter-spacing:-.008em;max-width:54ch}
+.eyebrow{font-size:13px;color:var(--quiet);letter-spacing:.018em;margin-bottom:12px}
+.paper{--ink:#181c1d;--ash:#484e4f;--quiet:#5a6161;--rule:#c5c5be;--hot:var(--red);
+  color-scheme:light;background:var(--paper);color:var(--ink);padding:clamp(22px,2.45vw,40px);
+  display:grid;grid-template-columns:minmax(0,1.8fr) minmax(335px,1fr);gap:clamp(26px,4.55vw,75px)}
+.paper h2,.paper h3{font-size:clamp(17px,1.3vw,22px);font-weight:580;letter-spacing:-.018em}
+.paper h2 span,.paper h3 span,.results h3 span{color:var(--quiet);font-size:.78em;font-weight:430;letter-spacing:0;margin-left:.21em}
+table{width:100%;border-collapse:collapse;text-align:right;margin-top:14px;font-size:clamp(14px,1.1vw,17px)}
+td,th{font-weight:450;padding:12px 0 12px 10px;line-height:1.24}
+thead th{color:var(--ash);font-size:.86em;vertical-align:bottom}
+tr{border-bottom:1px solid var(--rule)}
+tbody tr:last-child{border-bottom:none}
+th:first-child{text-align:left;padding-left:0}
+.paper{grid-template-columns:minmax(0,1.67fr) minmax(344px,1fr);gap:24px clamp(32px,4.6vw,76px);padding-block:clamp(19px,2vw,30px) clamp(24px,2.2vw,34px)}
+.options,.quick,.quick div,.unitline,.reading,.result,.legend,.bounds,.boundary,.under,.files a,figcaption,.example-links,dl>div{display:flex;align-items:center;justify-content:space-between}
+.options{grid-column:1/-1;align-items:end;gap:18px 4%;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.options label,.quick>span,.boundary>span:first-child{font-size:13px;color:var(--ash);font-weight:480}
+.options label{display:block;min-width:0;flex:1 1 auto}
+.options label:first-child{flex-basis:38%}
+.options label:nth-child(2){flex-basis:32%}
+select,input{font:inherit;font-variant-numeric:tabular-nums;border:0;background:transparent;color:var(--ink);border-radius:0}
+select{display:block;cursor:pointer;width:100%;min-height:38px;appearance:none;letter-spacing:-.015em;font-size:clamp(16px,1.32vw,21px);font-weight:570;
+ background:linear-gradient(45deg,transparent 48%,var(--ink) 48% 63%,transparent 63%) right 10px center / 7px 7px no-repeat,linear-gradient(-45deg,transparent 48%,var(--ink) 48% 63%,transparent 63%) right 4px center / 7px 7px no-repeat;
+ padding:2px 26px 2px 0;text-overflow:ellipsis}
+select:disabled{color:var(--ink);opacity:1;background:none}
+.quick{flex-direction:column;align-items:flex-start;flex:0 0 auto}
+.quick div{gap:21px}
+.quick button,.under,.example-links{font-size:14px;color:var(--red);font-weight:540;white-space:nowrap}
+.quick button{min-height:38px}
+button:enabled:hover:not(.cell),select:enabled:hover{color:var(--hot);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.graphic,.readouts{min-width:0}
+.unitline{gap:6px 12px;flex-wrap:wrap}
+.unitline span{color:var(--ash);font-size:13px;white-space:nowrap}
+.reading,.result{gap:8px;justify-content:flex-start;margin-top:8px;align-items:baseline;flex-wrap:wrap;line-height:1.17}
+#value,#total{font-size:clamp(34px,3.15vw,50px);font-weight:520;letter-spacing:-.045em;overflow-wrap:anywhere}
+#total,#delta,#result-unit{color:var(--red)}
+#unit,#result-unit{font-size:clamp(15px,1.2vw,20px)}
+.at{color:var(--ash);font-size:15px;margin-left:5px}
+.point{font-size:17px;font-weight:520;white-space:nowrap}
+input[type=number]{appearance:textfield;-moz-appearance:textfield}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.point input,.boundary input{border-bottom:1px solid #929690;text-align:center;min-height:34px;padding:1px 0;width:66px;font-size:18px;color:var(--red);font-weight:570}
+input[aria-invalid=true]{background:#eddad5}
+#chart{cursor:crosshair;user-select:none;-webkit-user-select:none;touch-action:pan-y;margin-top:12px}
+#curve{display:block;width:100%;height:clamp(220px,18.8vw,307px);font-size:12px}
+.legend{font-size:13px;color:var(--ash);gap:5px 18px;justify-content:flex-start;flex-wrap:wrap;margin-top:6px}
+.legend>span{display:inline-flex;align-items:center;gap:7px}
+.legend i{display:inline-block;width:23px;border-top:2.5px solid var(--ink)}
+.legend .step{border-color:var(--red);border-style:dashed;border-width:2px 0 0}
+#plot-help{margin-left:auto}
+.bounds{margin-top:18px;gap:14px;border-top:1px solid var(--rule);padding-top:14px}
+.boundary{display:grid;flex:1 1 0;gap:3px 7px;grid-template-columns:auto 64px min-content;justify-content:flex-start;align-items:baseline}
+.boundary output{grid-column:1/-1;font-size:14px;line-height:1.4;color:var(--ash)}
+.boundary:last-child{justify-content:flex-end;text-align:right}
+.boundary input{width:64px}
+#swap{color:var(--red);width:44px;flex-shrink:0;display:grid;place-items:center}
+#swap:hover{background:#e9dfd6}
+.alert{font-size:14px;color:var(--red);font-weight:550;margin-top:12px}
+.readouts{display:flex;flex-direction:column}
+#delta{margin-top:6px;font-weight:530;font-size:clamp(14px,1.04vw,17px)}
+.compare{margin:20px 0 12px}
+.compare>div,.cell{display:grid;grid-template-columns:.8fr 1fr 1fr;width:100%;gap:8px;align-items:center;text-align:right}
+.compare>div>span:first-child,.cell>span:first-child{text-align:left}
+.head{color:var(--ash);font-size:13px;border-bottom:1px solid var(--rule);padding:0 0 8px}
+.cell{font-size:clamp(14px,1.16vw,18px);border-bottom:1px solid var(--rule);font-weight:460;min-height:clamp(43px,3.45vw,56px)}
+.cell span:first-child{display:flex;align-items:center;gap:9px}
+.cell span:first-child:before{content:"";width:9px;height:9px;display:inline-block;border-radius:50%;box-shadow:inset 0 0 0 1px #666d6d}
+.cell[aria-pressed=true]{color:var(--red);font-weight:610}
+.cell[aria-pressed=true] span:first-child:before{background:currentColor;box-shadow:none}
+.cell span:last-child{font-size:.92em}
+.ref{font-size:clamp(14px,1.1vw,17px);font-weight:540;padding-top:13px}
+.ref a{font-size:13px;color:var(--red);font-weight:470}
+#explain{margin:8px 0 12px;font-size:clamp(14px,1.05vw,17px);max-width:52ch}
+.under{margin-top:auto;gap:20px}
+.under a,.example-links button,.quick button{display:inline-flex;align-items:center;gap:5px;line-height:1.2}
+.under a{min-height:44px}
+figcaption{align-items:baseline;color:var(--ash);gap:12px 25px;flex-wrap:wrap;font-size:14px;margin-top:15px}
+figcaption a{white-space:nowrap;color:var(--ink)}
+figcaption p{max-width:85ch}
+details{border-top:1px solid var(--rule)}
+#fit{margin-top:clamp(24px,2.8vw,45px)}
+summary{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:clamp(16px,1.3vw,21px);font-weight:535;padding:18px 0;line-height:1.3;list-style:none}
+summary:after{content:"+";font-size:1.28em;color:var(--quiet)}
+summary::-webkit-details-marker{display:none}
+details[open]>summary:after{content:"−"}
+details[open]{padding-bottom:32px}
+details[open] .columns,.held{margin-top:16px}
+section{border-top:1px solid var(--rule);padding:clamp(33px,4vw,64px) 0}
+section p:not(.eyebrow),details p{font-size:clamp(15px,1.12vw,18px);margin-top:15px;max-width:64ch}
+.references,.results,.columns>div{min-width:0}
+.references h3,.results h3{margin-top:3px}
+.results table{margin-top:17px}
+thead span{font-weight:410;color:var(--quiet)}
+.example-links{justify-content:flex-end;gap:10px 24px;flex-wrap:wrap;color:var(--hot)}
+.example-links button{font-size:15px}
+.files{margin-top:22px}
+.files a{min-height:46px;text-decoration:none;border-top:1px solid var(--rule);gap:8px;font-size:15px}
+.files span{white-space:nowrap;color:var(--ash);font-size:.92em}
+#excluded>p{max-width:85ch}
+.held{display:grid;grid-template-columns:repeat(2,1fr);gap:0 clamp(26px,6vw,92px)}
+.held>div{border-top:1px solid var(--rule);padding:14px 0}
+.held p{margin-top:5px;font-size:15px}
+.held a{font-weight:520}
+dl{margin-top:16px}
+dl>div{gap:6px 16px;border-top:1px solid var(--rule);font-size:15px;padding:9px 0}
+dt{color:var(--ash)}
+dd{text-align:end}
+#coefficients{display:grid;grid-template-columns:repeat(2,1fr);gap:0 25px}
+#coefficients dt{font:italic 20px Georgia,serif}
+#calculation h3:not(:first-child){margin-top:28px}
+.equation{font:400 clamp(20px,1.52vw,26px) Georgia,serif!important;color:var(--ink)}
+@media(max-width:1160px){
+ .paper{grid-template-columns:minmax(0,1.5fr) minmax(305px,1fr);gap:21px 30px}
+ .options{gap:16px 3%}
+ .options label:first-child{flex-basis:39%}
+ .quick div{gap:14px}
+ .quick button{font-size:13px}
+ .legend{font-size:12px;gap:7px 14px}
+ .compare>div,.cell{grid-template-columns:.7fr 1fr 1fr;gap:6px}
+ .ref,.cell{font-size:14px}
+ .head{font-size:12px}
+ #plot-help{margin-left:0}
+ .unitline span{font-size:12px}
+ .columns{gap:4.5vw}
+ .example-links button{font-size:14px}
+ #value,#total{font-size:34px}
+ .boundary output{font-size:13px}
+}
+@media(max-width:942px){
+ .paper{display:block;padding:20px clamp(16px,3vw,28px)}
+ .options{margin-bottom:20px}
+ .options label:first-child{flex-basis:44%}
+ .options label:nth-child(2){flex-basis:36%}
+ .readouts{margin-top:17px;padding-top:19px;border-top:1px solid var(--rule)}
+ #explain{max-width:75ch}
+ #curve{height:248px}
+ .legend{font-size:13px}
+ #plot-help{margin-left:auto}
+ .compare>div,.cell{grid-template-columns:.72fr 1.12fr 1fr}
+ .ref,.cell{font-size:16px}
+ .columns,.held{grid-template-columns:1fr;gap:24px}
+ .held{gap:0}
+ .intro{gap:20px}
+ .intro>p{font-size:16px}
+ details p,section p:not(.eyebrow){max-width:80ch}
+}
+@media(max-width:785px){
+ .intro{grid-template-columns:1fr;gap:14px}
+ .intro>p{max-width:66ch}
+ .options{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;padding-bottom:0}
+ .quick{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:25px}
+ nav{font-size:14px;gap:18px}
+ .quick div{gap:22px}
+ .quick button{font-size:14px;min-height:44px}
+}
+@media(max-width:600px){
+ header{padding:13px 0;gap:10px}
+ .brand{font-size:20px;gap:6px}
+ .brand svg{width:29px;height:29px}
+ nav{gap:14px;font-size:13px}
+ nav a:last-child{display:none}
+ .intro{padding:25px 0 22px}
+ .eyebrow{font-size:12px;margin-bottom:9px}
+ h1{font-size:clamp(34px,8.5vw,42px)}
+ .paper{padding:16px 0 7px;box-shadow:0 0 0 5vw var(--paper);clip-path:inset(0 -5vw)}
+ .options{grid-template-columns:minmax(0,1fr);gap:3px;margin-bottom:15px}
+ .options label{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;gap:8px}
+ select{font-size:16px;min-height:38px}
+ .quick{gap:0;justify-content:space-between}
+ .quick div{gap:19px}
+ .unitline{gap:6px 10px}
+ .paper h2{font-size:16px}
+ .reading,.result{gap:6px}
+ #value,#total{font-size:clamp(27px,7.5vw,36px)}
+ #unit,.point,.at{font-size:14px}
+ .at{margin-left:1px}
+ .point input,.boundary input{width:57px;min-height:34px;font-size:16px}
+ #curve{height:216px;font-size:11.5px}
+ #chart{margin-top:6px}
+ .legend{gap:4px 16px;font-size:12px}
+ #plot-help{margin-left:0}
+ .bounds{margin-top:12px;padding-top:10px;gap:5px}
+ .boundary{grid-template-columns:auto 57px min-content;gap:6px 4px}
+ .boundary>span:first-child{font-size:13px}
+ .boundary output{font-size:12px;overflow-wrap:anywhere}
+ #swap{width:34px}
+ .readouts{margin-top:15px;padding-top:17px}
+ .ref,.cell{font-size:15px}
+ .ref a{font-size:13px}
+ .head{font-size:12px}
+ .compare{margin-top:16px}
+ .under{font-size:14px}
+ figcaption,footer{font-size:13px}
+ #coefficients{gap:0 14px}
+ dl>div{font-size:14px}
+ .example-links{justify-content:space-between;gap:8px}
+ table{font-size:14px}
+ td,th{padding-left:6px}
+ .files a{font-size:14px}
+ .columns{gap:26px}
+ footer{gap:10px}
+}
+@media(max-width:370px){
+ #value{font-size:25px}
+ .unitline span{font-size:11.5px}
+ .unitline{gap:4px}
+ .paper h2{font-size:15px}
+ .boundary output{font-size:11px}
+ .point input,.boundary input{width:53px}
+ .boundary{grid-template-columns:auto 53px min-content}
+ .ref,.cell{font-size:14px}
+ .ref a{font-size:12px}
+ .compare>div,.cell{grid-template-columns:.65fr 1fr 1fr}
+ .example-links button{font-size:13px}
+ .files a{font-size:13px}
+ table{font-size:13px}
+ footer{font-size:12px}
+}
+</style>
+<noscript><style>.paper,.live-only{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#experiment">Skip to the experiment</a>
+<header class="wrap" id="top">
+<a class="brand" href="./" aria-label="LeapSim home">
+<svg viewBox="0 0 40 40" width="33" height="33" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55">
+<ellipse cx="13" cy="20" rx="9" ry="14" transform="rotate(25 13 20)"/>
+<ellipse cx="20" cy="20" rx="9" ry="14" transform="rotate(25 20 20)"/>
+<ellipse cx="27" cy="20" rx="9" ry="14" transform="rotate(25 27 20)"/>
+</svg>LeapSim</a>
+<nav aria-label="Experiment"><a href="#examples">Examples</a><a href="#sources">Sources</a><a href="./guide.html#materials">Materials guide <span aria-hidden="true">↗</span></a></nav>
+</header>
+<main class="wrap">
+<div class="intro">
+<div><p class="eyebrow">Thermal properties &ensp;/&ensp; 20 materials</p><h1>How much does the midpoint miss?</h1></div>
+<p>For 1&nbsp;kg of 6061-T6 aluminum heated from 8 to 299&nbsp;K, a single midpoint gives <strong>19.39% more heat</strong> than integrating the fitted curve. Try a different interval or divide it into smaller cells.</p>
+</div>
+
+<figure id="experiment" aria-label="Explore a thermal property across temperature" tabindex="-1">
+<div class="paper">
+<div class="options">
+<label>Material<select id="material"><option value="al1100">1100 Aluminum</option><option value="al3003">3003F Aluminum</option><option value="ss304">304 Stainless</option><option value="ss304l">304L Stainless</option><option value="ss310">310 Stainless</option><option value="ss316">316 Stainless</option><option value="al5083">5083 Aluminum</option><option value="al6061" selected>6061-T6 Aluminum</option><option value="al6063">6063-T5 Aluminum</option><option value="brass260">Brass C26000</option><option value="g10">G-10 CR (Fiberglass Epoxy)</option><option value="inconel718">Inconel 718</option><option value="indium">Indium</option><option value="invar">Invar (Fe-36Ni)</option><option value="molybdenum">Molybdenum</option><option value="ptfe">PTFE (Teflon)</option><option value="platinum">Platinum</option><option value="pet">Polyethylene Terephthalate</option><option value="polyimide">Polyimide (Kapton)</option><option value="ti64">Ti–6Al–4V</option></select></label>
+<label>Property<select id="property"></select></label>
+<div class="quick" role="group" aria-label="Load a worked example">
+<span>Examples</span><div><button type="button" data-load="al6061.cp">6061-T6</button><button type="button" data-load="ti64.k">Ti–6Al–4V</button></div></div>
+</div>
+<div class="graphic">
+<div class="unitline"><h2 id="name">Specific heat</h2><span id="domain"></span></div>
+<div class="reading"><output id="value"></output><span id="unit"></span><span class="at">at</span><label class="point"><input id="probe" type="number" aria-label="Inspect a temperature in kelvin" aria-describedby="domain probe-alert" inputmode="decimal" step="0.1" required> K</label></div>
+<p id="probe-alert" class="alert" role="alert" hidden></p>
+<div id="chart" tabindex="0" role="slider" aria-label="Move along the material curve" aria-describedby="plot-help">
+<svg id="curve" aria-hidden="true"></svg>
+</div>
+<div class="legend"><span><i class="fit" aria-hidden="true"></i>NIST fit</span><span><i class="step" aria-hidden="true"></i><span id="key"></span></span>
+<span id="plot-help">Drag the point or use ← and →</span></div>
+<div class="bounds">
+<label class="boundary"><span id="label-a"></span><input type="number" id="a" step="0.1" inputmode="decimal" required aria-describedby="domain warning"><span class="k">K</span><output id="fa"></output></label>
+<button type="button" id="swap" aria-label="Swap the two temperatures" title="Swap temperatures"><svg width="27" height="24" viewBox="0 0 27 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h20l-5-5m6 13H4l5 5"/></svg></button>
+<label class="boundary"><span id="label-b"></span><input type="number" id="b" step="0.1" inputmode="decimal" required aria-describedby="domain warning"><span class="k">K</span><output id="fb"></output></label>
+</div>
+<p id="warning" class="alert" role="alert" hidden></p>
+</div>
+<div class="readouts">
+<div class="unitline"><h2 id="result-name"></h2><span id="count"></span></div>
+<div class="result"><output id="total"></output><span id="result-unit"></span></div>
+<p id="delta"></p>
+<div class="compare" role="group" aria-label="Choose the number of equal temperature cells">
+<div class="head"><span>Cells</span><span id="quantity"></span><span>Relative error</span></div>
+<button type="button" class="cell" data-n="1" aria-pressed="true"><span>1</span><span></span><span></span></button><button type="button" class="cell" data-n="2" aria-pressed="false"><span>2</span><span></span><span></span></button><button type="button" class="cell" data-n="128" aria-pressed="false"><span>128</span><span></span><span></span></button><button type="button" class="cell" data-n="256" aria-pressed="false"><span>256</span><span></span><span></span></button>
+<div class="ref"><span>Reference</span><output id="ref"></output><a href="#calculation" id="ref-method">Method ↓</a></div>
+</div>
+<p id="explain"></p>
+<div class="under"><a href="#fit" id="show-fit">Fit details <span aria-hidden="true">↓</span></a><button type="button" id="reset">Reset interval <span aria-hidden="true">↺</span></button></div>
+<div class="sr" role="status" id="announce" aria-atomic="true"></div>
+</div>
+</div>
+<noscript>Enable JavaScript to inspect the curves. The examples, calculations and sources below remain available.</noscript>
+<figcaption><p>Each rectangle uses the property at the midpoint of one temperature cell. The difference from the reference measures integration error for the same fit. It cannot tell us how closely a specimen follows the fit.</p>
+<a class="live-only" id="nist" href="https://trc.nist.gov/cryogenics/materials/6061%20Aluminum/6061_T6Aluminum_rev.htm">NIST material data <span aria-hidden="true">↗</span></a></figcaption>
+</figure>
+
+<details class="live-only" id="fit">
+<summary><span id="fit-label">Selected fit and source</span></summary>
+<div class="columns">
+<div><h3 id="fit-head"></h3><p id="notes"></p>
+<dl id="ranges"></dl>
+<p class="source-links"><a id="source-fit" href="https://trc.nist.gov/cryogenics/materials/6061%20Aluminum/6061_T6Aluminum_rev.htm">NIST coefficients</a> · <a id="source-printed" href="https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=913059">Printed calculations</a></p></div>
+<div><h3>How to evaluate the fit</h3><p>Enter temperature in kelvin. For <i>x</i> = log₁₀(<i>T</i> / K), the numerical value in the stated unit is 10 raised to <i>a</i> + <i>bx</i> + … + <i>ix</i>⁸. The browser evaluates the same polynomial around a nearby power of ten to limit cancellation.</p>
+<dl id="coefficients"></dl>
+</div>
+</div>
+</details>
+
+<section id="examples" class="columns">
+<div class="essay"><p class="eyebrow">Two temperature intervals</p>
+<h2>Can two cells do worse?</h2>
+<p>For Ti–6Al–4V between 40 and 250&nbsp;K, the one-cell estimate falls <strong>1.75% below</strong> the reference power. Two cells overshoot it by <strong>2.44%</strong>.</p>
+<p>Split the area at 145&nbsp;K. With one rectangle, the errors on the lower and upper halves partly cancel (<span id="one-halves">+0.10145 and −0.11835&nbsp;W</span>). With two rectangles, both halves run high (<span id="two-halves">+0.01766 and +0.00590&nbsp;W</span>).</p>
+<p>The aluminum example behaves differently. Two cells reduce the error to 2.56%. Each reference integrates the corresponding fit by a different numerical method.</p>
+</div>
+<div class="results"><h3>Midpoint estimates</h3>
+<table aria-label="Heat in joules for aluminum and power in watts for titanium">
+<thead><tr><th>Cells</th><th>6061-T6<br><span>Heat, J</span></th><th>Ti–6Al–4V<br><span>Power, W</span></th></tr></thead><tbody><tr><th scope="row">1</th><td>210,828.569</td><td>0.9480336</td></tr><tr><th scope="row">2</th><td>181,110.735</td><td>0.9884970</td></tr><tr><th scope="row">128</th><td>176,583.635</td><td>0.9649368</td></tr><tr><th scope="row">256</th><td>176,583.861</td><td>0.9649344</td></tr><tr><th scope="row">Reference</th><td>176,583.936</td><td>0.9649336</td></tr></tbody></table>
+<div class="example-links live-only"><button type="button" data-load="al6061.cp">Inspect aluminum ↑</button><button type="button" data-load="ti64.k">Inspect titanium ↑</button></div>
+</div>
+</section>
+
+<details id="calculation"><summary>Heat, power and numerical references</summary>
+<div class="columns">
+<div><h3>Heat for a fixed mass</h3>
+<p>Multiply the area under the specific heat curve by 1&nbsp;kg. Heating is positive, cooling negative. This is a sensible enthalpy change at constant pressure within one phase. It omits latent heat and material history.</p>
+<p class="equation">ΔH = m ∫ cₚ(T) dT</p>
+<p>Integrate from the starting temperature to the ending temperature. Specific heat is in joules per kilogram per kelvin, so the result is in joules.</p>
+<h3>Power through a slab</h3>
+<p>Use steady, one-dimensional conduction through 10&nbsp;mm² of area and 10&nbsp;mm of thickness. With no internal sources or side losses, integrate from the right temperature to the left and multiply by <i>A/L</i> = 0.001&nbsp;m.</p>
+<p class="equation">P = (A/L) ∫ k(T) dT</p>
+<p>Conductivity is in watts per metre per kelvin. Positive power flows left to right. Swapping the temperatures reverses its sign.</p></div>
+<div><h3>How the reference is computed</h3>
+<p>Each of the 31 example intervals has a stored numerical reference. A separate calculation used 112-point Gauss–Legendre quadrature in log₁₀ temperature with 45-digit decimal arithmetic and binary64 nodes and weights. An 80-point rule gave matching values within 4&nbsp;×&nbsp;10⁻¹³ relative tolerance.</p>
+<p>For custom endpoints, the browser computes a fresh reference with 32-point Gauss–Legendre integration in kelvin. It splits the interval into pieces with a temperature ratio no greater than two. The same 32-point rule gives the two half-interval contributions in the titanium example. Both methods use the same fitted coefficients as the midpoint sum.</p>
+<p>Relative error is the signed difference from the reference divided by its absolute value. Equal temperatures give zero heat or power and no relative error. The change from 128 to 256 cells is a resolution check with no guaranteed error bound.</p>
+<p>Temperatures in this explorer move in 0.1&nbsp;K steps. Inputs must remain within one series. A new series loads its own example interval.</p>
+<p>See the constant-property equations in Ling, Sanny and Moebs, <a href="https://phys.libretexts.org/Bookshelves/University_Physics/University_Physics_%28OpenStax%29/University_Physics_II_-_Thermodynamics_Electricity_and_Magnetism_%28OpenStax%29/01%253A_Temperature_and_Heat/1.08%253A_Temperature_and_Heat_%28Summary%29"><cite>University Physics</cite>, vol. 2, §1.8</a>. Here the properties vary with temperature.</p>
+<p><a href="./theory.html#heat/segment">Explore the midpoint sum identity ↗</a></p>
+</div></div>
+</details>
+<details id="excluded"><summary>Seven entries with metadata only</summary>
+<p>These entries have no evaluable coefficients here. Each link opens the corresponding NIST source. Counts refer to printed calculations inside the equation range.</p>
+<div class="held"><div><a href="https://trc.nist.gov/cryogenics/materials/Balsa/Balsa_rev.htm">Balsa · conductivity at 6 lb/ft³ ↗</a><p>No comparison column is available in the printed tables.</p></div><div><a href="https://trc.nist.gov/cryogenics/materials/Balsa/Balsa_rev.htm">Balsa · conductivity at 11 lb/ft³ ↗</a><p>No comparison column is available in the printed tables.</p></div><div><a href="https://trc.nist.gov/cryogenics/materials/OFHC%20Copper/OFHC_Copper_rev1.htm">OFHC Copper · specific heat ↗</a><p>0 of 27 printed values agree. Coefficient d differs between the sources.</p></div><div><a href="https://trc.nist.gov/cryogenics/materials/G-10%20CR%20Fiberglass%20Epoxy/G10CRFiberglassEpoxy_rev.htm">G-10 CR (Fiberglass Epoxy) · normal conductivity ↗</a><p>7 of 24 printed values agree.</p></div><div><a href="https://trc.nist.gov/cryogenics/materials/Platinum/Platinum_rev.htm">Platinum · conductivity ↗</a><p>12 of 26 printed values agree.</p></div><div><a href="https://trc.nist.gov/cryogenics/materials/304Stainless/304Stainless_rev.htm">304 Stainless · specific heat ↗</a><p>0 of 27 printed values agree.</p></div><div><a href="https://trc.nist.gov/cryogenics/materials/310%20Stainless/310Stainless_rev.htm">310 Stainless · specific heat below 47 K ↗</a><p>1 of 11 printed values agree.</p></div></div></details>
+
+<section class="columns" id="sources">
+<div class="essay"><p class="eyebrow">Evidence &ensp;/&ensp; Limits</p>
+<h2>What did we verify?</h2>
+<p>All <strong>725 eligible printed values</strong> agree with the equations to within half a unit in the last printed decimal place. The tables contain calculations from the same models. A measured specimen is a different test.</p>
+<p>The 31 enabled series cover 20 materials and use 27 distinct coefficient lists. Aluminum grades 3003F, 5083 and 6061-T6 share a specific heat curve. Stainless grades 304, 304L and 316 share a conductivity curve. Repeated equations supply no independent comparison between grades.</p>
+<p>Use only the overlap of the data and equation ranges. For specific heat, 310 stainless excludes 47&nbsp;K and 316 excludes 50&nbsp;K because the source columns disagree. No curve bridges a join. A reported fit error gives neither a specimen uncertainty interval nor an application tolerance.</p>
+<p><a href="./monel.html">Compare with measurements of a Monel rod ↗</a></p>
+</div>
+<div class="references"><h3>Sources and calculations</h3>
+<p>The NIST Cryogenic Material Properties Database provides the coefficients, temperature ranges and stated fit errors. See the <a href="https://trc.nist.gov/cryogenics/materials/6061%20Aluminum/6061_T6Aluminum_rev.htm">6061-T6 aluminum page</a> or select a material above for its own page and table.</p>
+<p>P. E. Bradley, R. Radebaugh and M. A. Lewis, <a href="https://trc.nist.gov/cryogenics/Papers/Material_Properties/2006-Cryogenic_Material_Properties_Database-Update_2006-ICEC21_Prague.pdf"><cite>Cryogenic Material Properties Database, Update 2006</cite></a>, equations 1–2, give the base-10 model.</p>
+<p>P. E. Bradley and R. Radebaugh, <a href="https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=913059"><cite>Properties of Selected Materials at Cryogenic Temperatures</cite></a>, p. 1 and tables on PDF pp. 5–9, describe the calculated checks.</p>
+<div class="files">
+<a download="thermal-resolution.csv" href="data:text/csv;base64,c2VyaWVzX2lkLGxvd19LLGhpZ2hfSyx1bml0LG9uZSx0d28sbjEyOCxuMjU2LHJlZmVyZW5jZSxpbnRlcl9ydWxlX2RpZmZlcmVuY2UsZXN0aW1hdGVkX2NoYW5nZSxyZWxhdGl2ZV9lcnJvcl8xLHJlbGF0aXZlX2Vycm9yXzIscmVsYXRpdmVfZXJyb3JfMjU2CmFsMTEwMC5rLDIwLDE1MCxXLDM1LjUwMDA3NTM0NTY4MDkzLDM4LjY2NjQ2MTY1Mjg2MzU0NiwzNy41NDc0NTY2MjMwNzM2NCwzNy41NDcwNDEzNzg3NjM0NywzNy41NDY5MDI5ODkwOTcwNSw3LjEwNTQyNzM1NzYwMTAwMmUtMTUsMC4wMDA0MTUyNDQzMTAxNzU5MjE4LDAuMDU0NTEzODg3NDQzOTM4NDgsMC4wMjk4MTc2MDM0NDA5OTczNzYsMy42ODU3ODExMjcxOTM5NzY3ZS0wNgphbDMwMDMuY3AsMTAsMTAwLEosMTY3MjYuMzg1MDQ0NjQ0OTE0LDE3NzcyLjg1NjA3NTMzNzc5MywxODM5NC42MzQ3OTg4NTE1ODQsMTgzOTQuNzE2ODYxNDMxMjU0LDE4Mzk0Ljc0NDIxNDcwNzU1MywxLjUyNzk1MTA5ODk3ODUxOTRlLTEwLDAuMDgyMDYyNTc5NjY5NTgyMTksMC4wOTA2OTc2MDA5MzM2Nzg2MiwwLjAzMzgwNzkyNTM1Njg4MTM3NCwxLjQ4NzAxNTg1NTExNzIzNTJlLTA2CmFsMzAwMy5rLDEwLDEwMCxXLDExLjE2NTcxMjU3OTY1ODg1NywxMC4zNTg2OTk5NDU2NjQxNTgsMTAuMDc3NDcyNzQzMTg5Njc5LDEwLjA3NzQyOTA5NTg4ODA3LDEwLjA3NzQxNDU0NzMyNzEyMSwyLjY2NDUzNTI1OTEwMDM3NTdlLTE0LDQuMzY0NzMwMTYwOTQzOTY0ZS0wNSwwLjEwNzk5Mzc3NDMxNzg3NjkzLDAuMDI3OTEyNDU2ODEyODA4NjI4LDEuNDQzNjc5OTEyMDYwOTU3OGUtMDYKYWw1MDgzLmNwLDEyLDI2MCxKLDE2NDI0MC45NTU4NjEzNTUyNywxNDM3MTEuMDQ5MjE4MDgyLDE0MDQ1NC4xODI5Mjg4NTk5NSwxNDA0NTQuMjQ5MDczNjY3MjgsMTQwNDU0LjI3MTA2ODk4MjQ2LDguNDQwMTEwODMyNDUyNzc0ZS0xMCwwLjA2NjE0NDgwNzMyMjQxNjQ1LDAuMTY5MzU1MzY4MjAxNTg1MzcsMC4wMjMxODc0NjI1NDA3NDM5OTcsMS41NjYwMTI1NTQwNzcyODk2ZS0wNwphbDUwODMuayw4LDI0MCxXLDE3LjY0Mjg0NjY4Njc1MjYwNSwxNi42OTM4MTU2MzE4MDk3MTYsMTYuMjkyNzg4MTM4MDExODMzLDE2LjI5MjcyMDc0MzI2MzA3NSwxNi4yOTI2OTgyODM4ODA1OTMsMS4xMDEzNDEyNDA0MjgxNTUzZS0xMyw2LjczOTQ3NDg3NTc3MjA4OWUtMDUsMC4wODI4NjgzMTE4ODcxNTk4MiwwLjAyNDYxOTQ1NDczNjExMTYsMS4zNzg0OTM3MzMxNjE3ODk3ZS0wNgphbDYwNjEuY3AsOC4wLDI5OS4wLEosMjEwODI4LjU2ODU4MTIyMTUsMTgxMTEwLjczNDY4MjUxMTI4LDE3NjU4My42MzQ2NTk4NzczLDE3NjU4My44NjA5ODcxNjY4NSwxNzY1ODMuOTM2MzUxMjU3NTIsMS4zMDk2NzIzNzA1NTMwMTY3ZS0wOSwwLjIyNjMyNzI4OTUzNjEyOTY4LDAuMTkzOTI4MzU0NjI1ODk5ODYsMC4wMjU2MzUzOTE0NDQ5NDQ5NzcsNC4yNjc4OTA1MTMyMjA5NjJlLTA3CmFsNjA2MS5rLDguMCwyOTkuMCxXLDM1LjM5OTA0NDQ1OTQ1ODgxNCwzMy4yMzYyMjIxMDMwMzI2OTUsMzIuMTM3MTI0NjQzNDUxOTU1LDMyLjEzNjkwNjQzMjcxMTczLDMyLjEzNjgzMzcyOTQyNjkxLDIuMDYwNTczOTMzNzA0MjkwNWUtMTMsMC4wMDAyMTgyMTA3NDAyMjE5OTEyNywwLjEwMTUxMDAyMjk2OTIxMjk3LDAuMDM0MjA5NjA0NTU3MjQ5NzUsMi4yNjIzMDM5MTY4NjY3NzAyZS0wNgphbDYwNjMuaywyMCwyMDAsVywzNy4yMTM5NTI5MzAzMjkzMyw0MC44MDUyNjgxMDk1MDA5NjUsMzkuNjc5MjUwMDIyNzY1OTIsMzkuNjc4NzEzODA4OTYwMTMsMzkuNjc4NTM1MTM0NzQyNjEsMy41NTI3MTM2Nzg4MDA1MDFlLTE0LDAuMDAwNTM2MjEzODA1Nzg3NjEwOSwwLjA2MjExMzczOTczNDY5MzI1LDAuMDI4Mzk2NTM2NTg5MTY5MTg2LDQuNTAzMDQ0NzA0NDUxMzk4ZS0wNgpicmFzczI2MC5rLDE1LDkwLFcsMi4yNjExNjE0MDE1ODI0MjMsMi4xOTE3OTk2MzIxNDIzOTk0LDIuMTcwMzg1Mzc3NjAxNDAzLDIuMTcwMzgxNzUxMzU3OTU1LDIuMTcwMzgwNTQyNjQ2MTkxNyw2LjIxNzI0ODkzNzkwMDg3N2UtMTUsMy42MjYyNDM0NDgxODQ4NTE2ZS0wNiwwLjA0MTgyNzE2MjE3Mzg1MDE4NSwwLjAwOTg2ODgxNzUwNzA0MDkzOSw1LjU2OTEyMzY2MDAwOTcyM2UtMDcKZzEwLmNwLDgsMjUwLEosMTAwNzM0LjkyODIzMDAwMTQ2LDEwMTQ3My42MzU0OTE4NTE3NiwxMDE0NDEuMjYwMTM2OTMyNzMsMTAxNDQxLjM1NjI5OTc5ODI3LDEwMTQ0MS4zODg0OTI1MDkzNCwxLjAxODYzNDA2NTk4NTY3OTZlLTA5LDAuMDk2MTYyODY1NTM1MDA2ODYsMC4wMDY5NjQyMjExNDI5MzE3MTUsMC4wMDAzMTc4ODc5OTI0ODE0NDcwNiwzLjE3MzUyODIzNjg2NjExOWUtMDcKZzEwLmtfd2FycCwyMCwyNTAsVywwLjEyMjcwMTI2NTMzMzg1OTA3LDAuMTIwMjkyMTA0NzExNjc4MjcsMC4xMTkzNTU5MTQxMDI4NTUxNSwwLjExOTM1NTYyNzQzMTQwMjkzLDAuMTE5MzU1NTMxODAwMzc1ODYsNC45OTYwMDM2MTA4MTMyMDRlLTE2LDIuODY2NzE0NTIyMTUzOTIzNmUtMDcsMC4wMjgwMzE2NTg3MTc1Nzg0LDAuMDA3ODQ2OTE2NjYyOTczMzI0LDguMDEyMjgyNzY4MzY1OTY0ZS0wNwppbmNvbmVsNzE4LmssOCwyNzAsVywyLjA4MTc1OTM2MjA0MjAwOTYsMS45NzQ3NDM2MzE5NzY3NTkzLDEuOTA5OTkzMjE0NDQwOTQwMiwxLjkwOTk3MzUwMzY1MTI3NjgsMS45MDk5NjY5MjQ0MjQ3NjIzLDkuOTkyMDA3MjIxNjI2NDA5ZS0xNSwxLjk3MTA3ODk2NjMzNDA4MzNlLTA1LDAuMDg5OTQ1MjQyMjAzMDc0ODcsMC4wMzM5MTUwOTM4ODEyNzU1NiwzLjQ0NDY4MDg2MzQ0MDI5N2UtMDYKaW5kaXVtLmNwLDIwLDIwMCxKLDM2ODQwLjE3ODc1NDgzODMxLDM1ODI3LjE4MjM1OTE1NTExNSwzNDMzMi45MTIzOTk2NzExMywzNDMzMi42NDA1MzI2MTU5NSwzNDMzMi41NDk5MjMyOTI5Nyw3LjI3NTk1NzYxNDE4MzQyNmUtMTEsMC4yNzE4NjcwNTUxNzY2OTkwNywwLjA3MzAzOTM5OTU1MzcxNzA4LDAuMDQzNTMzOTc2OTE2OTkyOSwyLjYzOTE2NjcxNDUwMjAzOTJlLTA2CmludmFyLmNwLDYsMTUsSiwzMC42NjAyNzgxNzIxOTczOTgsMzIuMTIyMzkyNjA2NjMwMTIsMzIuNjM2OTk2MzkwNzY3ODIsMzIuNjM3MDkwMjY5NDQ5NTYsMzIuNjM3MTIxNTYyMjkyODA1LDcuMTA1NDI3MzU3NjAxMDAyZS0xNCw5LjM4Nzg2ODE3Mzg2MDE3ZS0wNSwwLjA2MDU3MDM5NjM5MTE4NjIyLDAuMDE1NzcxMjczMDQ4MDkxNzgzLDkuNTg4MTEzNzAyOTk2MjgyZS0wNwppbnZhci5rLDgsMjAwLFcsMS41MDUyNjIxNjY4NzQxMTc1LDEuNDMwODAxODMzNzAxMzY2OCwxLjQwMzEzMzI0MTYwNjExMTUsMS40MDMxMjk0NjcwNzM3NzEzLDEuNDAzMTI4MjA5MDQ5NTg1Niw5LjU0NzkxODAxMTc3NjM0NmUtMTUsMy43NzQ1MzIzNDAyMzkzODkzZS0wNiwwLjA3Mjc5MDE4MjA4NDQzODc3LDAuMDE5NzIyODA1NDIzODM2NTMsOC45NjU4NTM0MjQxMzY1ODNlLTA3Cm1vbHliZGVudW0uaywyMCwyMDAsVywyOS41NjIxMzExMTQ4OTEwOSwzNS40NTU5NTczOTg0NDYzNiwzNi4zNzYyNDcyNDc0OTIzMywzNi4zNzU1MzUzNzgwNTI5NDUsMzYuMzc1Mjk4MTY2NjYwODMsNy4xMDU0MjczNTc2MDEwMDJlLTE1LDAuMDAwNzExODY5NDM5Mzg1MjgyLDAuMTg3MzAyMDI2MjQxOTI0NywwLjAyNTI3Mzc2NTgzOTcyODA3LDYuNTIxMjIxOTMwMDExNDc4ZS0wNgpwZXQuayw1LjAsNjAuMCxXLDAuMDA1NTgyNTg5MTg1NDY1OTExNSwwLjAwNTQwODYzNTg0MzY1NTQ5OCwwLjAwNTM2MTg4MDgzNjY3NjY3NSwwLjAwNTM2MTg4MDk0MDQyNjEyMiwwLjAwNTM2MTg4MDk3MjM0NjkyLDIuMjU1MTQwNTE4NzY5ODQ5MmUtMTcsMS4wMzc0OTQ0NjUzMzkwNzI3ZS0xMCwwLjA0MTE2MjQ2MDM4NjA1ODUzLDAuMDA4NzE5ODYzNzEwMDg3ODE2LDUuOTUzMjgzNjQzODMzNjI5ZS0wOQpwbGF0aW51bS5jcCwyLDI5NCxKLDMzMDUxLjEyNTEyMjA3MjAxNSwzMDQzOS40MTMxNTQ3OTgwOTQsMjgxNjcuNzI2Mjc1ODg1MDIzLDI4MTY3LjcwNjY2NTgwNzE5LDI4MTY3LjcwMDA4NTA3MjY1LDIuNTgyOTY0OTUzMDM1MTE2ZS0xMCwwLjAxOTYxMDA3NzgzMzkzMTQyNywwLjE3MzM2OTY3NTk4NTI3MjEsMC4wODA2NDk1NzYwMzQ0MDcyNiwyLjMzNjI2OTczOTg4ODc2MzNlLTA3CnBvbHlpbWlkZS5jcCwxMiwyMjAsSiw5NTI5NS43OTMxMzEwMzgwOCw4OTQxMS41NDEzNTEwNTc3NSw4Njk0MC4wMDcyMzYyNDE1NSw4NjkzOS44MDQ1MzA1NzI0Nyw4NjkzOS43MzcwMzY4NDcxNyw0LjgwMjEzMjAyNTM2MTA2MWUtMTAsMC4yMDI3MDU2NjkwODU4NDQ0MiwwLjA5NjExMzE5NzI0NDMwOTY3LDAuMDI4NDMxMjM3NTI2NzgyMTE2LDcuNzYzMjc2OTA3OTkwNTAyZS0wNwpwb2x5aW1pZGUuayw4LDE2MCxXLDAuMDE5OTM1Mzg1MTc0ODcyNTg1LDAuMDE4NjA2Mjc3NjgyMzI1MDQ4LDAuMDE4MDg2NDk2NzczMDU1MDM0LDAuMDE4MDg2MzkwOTY1MzQ1OTYsMC4wMTgwODYzNTU3NTY3NTQ0MTQsOC4zMjY2NzI2ODQ2ODg2NzRlLTE3LDEuMDU4MDc3MDkwNzM0Nzk5MmUtMDcsMC4xMDIyMzMzODc1ODcwODQ0NSwwLjAyODc0NjYzODIxNTE4OTc0NiwxLjk0NjY5MzUxOTcxNjU0N2UtMDYKcHRmZS5jcCw4LDE1MCxKLDQzNzkyLjU0MTQ4NTQ4MTQ3LDQzNjM5LjI0MDMwMjY2MDY3LDQzMjA4LjQzOTEyNTIyNzEsNDMyMDguNDM1NTMxMTA4NzUsNDMyMDguNDM0MzgyMDY0OTYsMy4yMDE0MjEzNTAyNDA3MDc0ZS0xMCwwLjAwMzU5NDExODM1MjMzOTEzNzMsMC4wMTM1MTgzNTg0MzU1Njg5MjIsMC4wMDk5NzA0MTI2NDY0Mzc3MiwyLjY1OTMwNDM3NjcwNjQ3MjhlLTA4CnB0ZmUuayw4LDE1MCxXLDAuMDMzMTYwOTI1OTU3NjA1MTYsMC4wMzE5Mjc3MzM4NDg5NDE5OCwwLjAzMDkyNzU4MzM1MTQ5MjE0LDAuMDMwOTI3MzE3MDUzMjE4NDc0LDAuMDMwOTI3MjI4MTg1ODYyOTMsMS4wNDA4MzQwODU1ODYwODQzZS0xNiwyLjY2Mjk4MjczNjY0OTQ5OTZlLTA3LDAuMDcyMjI0MzExODA0NDIwOCwwLjAzMjM1MDMxNzg4Mzg1MDQ1NSwyLjg3MzQzNDIxMTY4MDk1ODZlLTA2CnNzMzA0LmssOCwyNDAsVywyLjM3OTY5MjQ3MzYyMjA2MiwyLjIzNDM5MDMxOTE4NTA4OTMsMi4xNTgyMTkwOTMyNTcwMiwyLjE1ODIxMDU0ODY4NTEzOCwyLjE1ODIwNzcwMTc5MjIxNCwxLjMzMjI2NzYyOTU1MDE4NzhlLTE0LDguNTQ0NTcxODgyMDQwOTQxZS0wNiwwLjEwMjYyNDQwMDYyOTI0NTYsMC4wMzUyOTkwMjAyNjA5Mzc3ODYsMS4zMTkxMDA1MzAzNjE0MzllLTA2CnNzMzA0bC5jcCw1LjAsMTguMCxKLDcwLjY5MjE1MTgzMDY0MTYsNzIuNTE2ODU1NDcxODMyNjgsNzMuMjUwNjE0MTg1NTU3ODEsNzMuMjUwNzYxNDMwMTg3NjIsNzMuMjUwODEwNTEwNzk4MTYsMS44NDc0MTExMTI5NzYyNjA1ZS0xMywwLjAwMDE0NzI0NDYyOTgxNTE5MDgyLDAuMDM0OTMwMTA3NDI1NjI4NzQsMC4wMTAwMTk3NTMxNDQ2NzM4NDksNi43MDAzNTA1MDc3NjAwNzhlLTA3CnNzMzA0bC5rLDguMCwyNTAuMCxXLDIuNTI3NzE3NjMwNTcxMjQ2MywyLjM3OTQxMzQ2MTA4OTQxNywyLjI5NjY5OTMxMTA4ODc2OSwyLjI5NjY5MDAwNTQ5NDE2MywyLjI5NjY4NjkwNTE2NDg4NzMsMS40NjU0OTQzOTI1MDUyMDY2ZS0xNCw5LjMwNTU5NDYwNTk5MDU2NGUtMDYsMC4xMDA1OTMwNDMzNDcyNzAxNSwwLjAzNjAxOTk1MzY3MjYxMDI0LDEuMzQ5OTEzNzY4NTQ0NjUyN2UtMDYKc3MzMTAuY3BfaGlnaCw4MCwyMDAsSiwzODQyNC43NTE2NTQ2OTU0OCwzNzgwMC43MTkxMzQ4NzUsMzc1MzQuNDEyNjA0MDcwNjQsMzc1MzQuMzYyMTk4MzQzMjYsMzc1MzQuMzQ1Mzk2Mzg5NzM0LDIuMTgyNzg3Mjg0MjU1MDI3OGUtMTEsMC4wNTA0MDU3MjczNzkyNTY4NiwwLjAyMzcyMjQ0MDA0NTMwODIxMywwLjAwNzA5Njc5OTg5NTQ2MDA4Miw0LjQ3NjQyMTA4OTM2MTA4MjNlLTA3CnNzMzEwLmssMjAsMTUwLFcsMC44MjU1NTkyNzM0NzY3NDc4LDAuNzg1MDMzNTI1MDA2MzEwNSwwLjc2OTYwMTI5ODE0MzI5MDYsMC43Njk1OTg3Nzk2ODUyNzg5LDAuNzY5NTk3OTQwMjUxMTQyLDEuOTk4NDAxNDQ0MzI1MjgxOGUtMTUsMi41MTg0NTgwMTE2OTEwMzgyZS0wNiwwLjA3MjcxNTAyNDY4ODUzMjg2LDAuMDIwMDU2Njg2Njc3MzcyNTkzLDEuMDkwNzQzNzQxNTQ5NzE1N2UtMDYKc3MzMTYuY3BfaGlnaCw4MCwyMjAsSiw1MTMzNy40MjA3MTMwMjQyNyw1MDIwNS41NTQ2ODE5Mjk1Miw0OTY4My43MDY1NjMwNDkzMiw0OTY4My42MTEyMDIwMzIwNjUsNDk2ODMuNTc5NDE1MjM4NzUsMi45MTAzODMwNDU2NzMzNzA0ZS0xMSwwLjA5NTM2MTAxNzI1ODI1NTc0LDAuMDMzMjg3NDgyODUxNDkyNDEsMC4wMTA1MDU5OTE1NzM3NjA2NDIsNi4zOTc4NDY4NzIyODU4NGUtMDcKc3MzMTYuY3BfbG93LDgsMzIsSiwzMjYuNTc0MjIzNjE5NjcxMzMsMzU2LjkxNDI3MDUyMTgxMTksMzY3LjgzMzg5ODQxMzk4OTM1LDM2Ny44MzU4OTQzMjc1NTE5LDM2Ny44MzY1NTk2MzAzMTgzMywxLjUzNDc3MjMwOTI0MTgxNjRlLTEyLDAuMDAxOTk1OTEzNTYyNTUyNjg3LDAuMTEyMTc1NzMzODQyNTQyMiwwLjAyOTY5MzMyMTE4NDUwNTE4NCwxLjgwODY5MTI0ODg4MzQ5ODNlLTA2CnNzMzE2LmssMjAsMTUwLFcsMS4wOTQ1NDQyNTYwNzk1ODk3LDEuMDM4MjU5NDA3MjkzNzY4OCwxLjAxODQ2MDk1NzE3MjY0MSwxLjAxODQ1Nzc1MzgyMjkxMDUsMS4wMTg0NTY2ODYxMDM5MTI0LDIuNjY0NTM1MjU5MTAwMzc1N2UtMTUsMy4yMDMzNDk3MzA1ODUwMDM0ZS0wNiwwLjA3NDcwODY5NTA0MjA1MzI0LDAuMDE5NDQzODUyMTE0NzIzOTkyLDEuMDQ4MzY5NTcwMDQ0NzI3ZS0wNgp0aTY0LmssNDAsMjUwLFcsMC45NDgwMzM1ODQwNTYzMTM4LDAuOTg4NDk3MDQ0MzkwMTkyOCwwLjk2NDkzNjc2OTQ5OTQxNzYsMC45NjQ5MzQ0Mjg4Mzk0MjA0LDAuOTY0OTMzNjQ5MzQxOTc0MywyLjMzMTQ2ODM1MTcxMjgyODdlLTE1LDIuMzQwNjU5OTk3MjY4NjIzN2UtMDYsMC4wMTc1MTQyMjUyNDk3NzI3NTIsMC4wMjQ0MTk3MDQ5ODYyMzExNCw4LjA3ODI0OTE3ODQ3ODEwM2UtMDcK">31 reference intervals <span>CSV ↓</span></a>
+<a download="thermal-catalog.json" href="data:application/json;base64,ewogICJhbDExMDAuayI6IHsKICAgICJzZXJpZXNfaWQiOiAiYWwxMTAwLmsiLAogICAgIm1hdGVyaWFsX2tleSI6ICJhbDExMDAiLAogICAgIm5hbWUiOiAiMTEwMCBBbHVtaW51bSIsCiAgICAicHJvcGVydHkiOiAidGhlcm1hbF9jb25kdWN0aXZpdHkiLAogICAgInVuaXQiOiAiVy8obSBLKSIsCiAgICAicmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgImNsb3NlZCI6IFsKICAgICAgdHJ1ZSwKICAgICAgdHJ1ZQogICAgXSwKICAgICJkYXRhX3JhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDMwMAogICAgXSwKICAgICJlcXVhdGlvbl9yYW5nZV9LIjogWwogICAgICA0LAogICAgICAzMDAKICAgIF0sCiAgICAic3RhdHVzIjogImNvbnRyb2xzX2FncmVlIiwKICAgICJlbmFibGVkIjogdHJ1ZSwKICAgICJub3RlIjogIiIsCiAgICAiY29lZmZpY2llbnRzIjogWwogICAgICAiMjMuMzkxNzIiLAogICAgICAiLTE0OC41NzMzIiwKICAgICAgIjQyMi4xOTE3IiwKICAgICAgIi02NTMuNjY2NCIsCiAgICAgICI2MDcuMDQwMiIsCiAgICAgICItMzQ2LjE1MiIsCiAgICAgICIxMTguNDI3NiIsCiAgICAgICItMjIuMjc4MSIsCiAgICAgICIxLjc3MDE4NyIKICAgIF0sCiAgICAic291cmNlX3VybCI6ICJodHRwczovL3RyYy5uaXN0Lmdvdi9jcnlvZ2VuaWNzL21hdGVyaWFscy8xMTAwJTIwQWx1bWludW0vMTEwMCUyMEFsdW1pbnVtX3Jldi5odG0iLAogICAgInNvdXJjZV90YWJsZSI6IDEsCiAgICAic291cmNlX2NvbHVtbiI6IDEsCiAgICAiZml0X2Vycm9yX3BlcmNlbnQiOiAiMiIsCiAgICAiY29udHJvbHMiOiB7CiAgICAgICJwZGZfcGFnZSI6IDUsCiAgICAgICJwb2ludHMiOiAyNywKICAgICAgIm1hdGNoaW5nIjogMjcsCiAgICAgICJhZG1pdHRlZCI6IDI3CiAgICB9CiAgfSwKICAiYWwzMDAzLmsiOiB7CiAgICAic2VyaWVzX2lkIjogImFsMzAwMy5rIiwKICAgICJtYXRlcmlhbF9rZXkiOiAiYWwzMDAzIiwKICAgICJuYW1lIjogIjMwMDNGIEFsdW1pbnVtIiwKICAgICJwcm9wZXJ0eSI6ICJ0aGVybWFsX2NvbmR1Y3Rpdml0eSIsCiAgICAidW5pdCI6ICJXLyhtIEspIiwKICAgICJyYW5nZV9LIjogWwogICAgICA0LAogICAgICAzMDAKICAgIF0sCiAgICAiY2xvc2VkIjogWwogICAgICB0cnVlLAogICAgICB0cnVlCiAgICBdLAogICAgImRhdGFfcmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgImVxdWF0aW9uX3JhbmdlX0siOiBbCiAgICAgIDEsCiAgICAgIDMwMAogICAgXSwKICAgICJzdGF0dXMiOiAiY29udHJvbHNfYWdyZWUiLAogICAgImVuYWJsZWQiOiB0cnVlLAogICAgIm5vdGUiOiAiIiwKICAgICJjb2VmZmljaWVudHMiOiBbCiAgICAgICIwLjYzNzM2IiwKICAgICAgIi0xLjE0MzciLAogICAgICAiNy40NjI0IiwKICAgICAgIi0xMi42OTA1IiwKICAgICAgIjExLjkxNjUiLAogICAgICAiLTYuMTg3MjEiLAogICAgICAiMS42MzkzOSIsCiAgICAgICItMC4xNzI2NjciLAogICAgICAiMCIKICAgIF0sCiAgICAic291cmNlX3VybCI6ICJodHRwczovL3RyYy5uaXN0Lmdvdi9jcnlvZ2VuaWNzL21hdGVyaWFscy8zMDAzRiUyMEFsdW1pbnVtLzMwMDNGQWx1bWludW1fcmV2Lmh0bSIsCiAgICAic291cmNlX3RhYmxlIjogMSwKICAgICJzb3VyY2VfY29sdW1uIjogMSwKICAgICJmaXRfZXJyb3JfcGVyY2VudCI6ICIyIiwKICAgICJjb250cm9scyI6IHsKICAgICAgInBkZl9wYWdlIjogNSwKICAgICAgInBvaW50cyI6IDI3LAogICAgICAibWF0Y2hpbmciOiAyNywKICAgICAgImFkbWl0dGVkIjogMjcKICAgIH0KICB9LAogICJhbDMwMDMuY3AiOiB7CiAgICAic2VyaWVzX2lkIjogImFsMzAwMy5jcCIsCiAgICAibWF0ZXJpYWxfa2V5IjogImFsMzAwMyIsCiAgICAibmFtZSI6ICIzMDAzRiBBbHVtaW51bSIsCiAgICAicHJvcGVydHkiOiAic3BlY2lmaWNfaGVhdCIsCiAgICAidW5pdCI6ICJKLyhrZyBLKSIsCiAgICAicmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgImNsb3NlZCI6IFsKICAgICAgdHJ1ZSwKICAgICAgdHJ1ZQogICAgXSwKICAgICJkYXRhX3JhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDMwMAogICAgXSwKICAgICJlcXVhdGlvbl9yYW5nZV9LIjogWwogICAgICA0LAogICAgICAzMDAKICAgIF0sCiAgICAic3RhdHVzIjogImNvbnRyb2xzX2FncmVlIiwKICAgICJlbmFibGVkIjogdHJ1ZSwKICAgICJub3RlIjogIlNoYXJlZCBzcGVjaWZpYyBoZWF0IGNvZWZmaWNpZW50cyBmb3IgMzAwM0YsIDUwODMgYW5kIDYwNjEtVDYuIiwKICAgICJjb2VmZmljaWVudHMiOiBbCiAgICAgICI0Ni42NDY3IiwKICAgICAgIi0zMTQuMjkyIiwKICAgICAgIjg2Ni42NjIiLAogICAgICAiLTEyOTguMyIsCiAgICAgICIxMTYyLjI3IiwKICAgICAgIi02MzcuNzk1IiwKICAgICAgIjIxMC4zNTEiLAogICAgICAiLTM4LjMwOTQiLAogICAgICAiMi45NjM0NCIKICAgIF0sCiAgICAic291cmNlX3VybCI6ICJodHRwczovL3RyYy5uaXN0Lmdvdi9jcnlvZ2VuaWNzL21hdGVyaWFscy8zMDAzRiUyMEFsdW1pbnVtLzMwMDNGQWx1bWludW1fcmV2Lmh0bSIsCiAgICAic291cmNlX3RhYmxlIjogMSwKICAgICJzb3VyY2VfY29sdW1uIjogMiwKICAgICJmaXRfZXJyb3JfcGVyY2VudCI6ICI1IiwKICAgICJjb250cm9scyI6IHsKICAgICAgInBkZl9wYWdlIjogOCwKICAgICAgInBvaW50cyI6IDI3LAogICAgICAibWF0Y2hpbmciOiAyNywKICAgICAgImFkbWl0dGVkIjogMjcKICAgIH0KICB9LAogICJhbDUwODMuayI6IHsKICAgICJzZXJpZXNfaWQiOiAiYWw1MDgzLmsiLAogICAgIm1hdGVyaWFsX2tleSI6ICJhbDUwODMiLAogICAgIm5hbWUiOiAiNTA4MyBBbHVtaW51bSIsCiAgICAicHJvcGVydHkiOiAidGhlcm1hbF9jb25kdWN0aXZpdHkiLAogICAgInVuaXQiOiAiVy8obSBLKSIsCiAgICAicmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgImNsb3NlZCI6IFsKICAgICAgdHJ1ZSwKICAgICAgdHJ1ZQogICAgXSwKICAgICJkYXRhX3JhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDMwMAogICAgXSwKICAgICJlcXVhdGlvbl9yYW5nZV9LIjogWwogICAgICAxLAogICAgICAzMDAKICAgIF0sCiAgICAic3RhdHVzIjogImNvbnRyb2xzX2FncmVlIiwKICAgICJlbmFibGVkIjogdHJ1ZSwKICAgICJub3RlIjogIiIsCiAgICAiY29lZmZpY2llbnRzIjogWwogICAgICAiLTAuOTA5MzMiLAogICAgICAiNS43NTEiLAogICAgICAiLTExLjExMiIsCiAgICAgICIxMy42MTIiLAogICAgICAiLTkuMzk3NyIsCiAgICAgICIzLjY4NzMiLAogICAgICAiLTAuNzcyOTUiLAogICAgICAiMC4wNjczMzYiLAogICAgICAiMCIKICAgIF0sCiAgICAic291cmNlX3VybCI6ICJodHRwczovL3RyYy5uaXN0Lmdvdi9jcnlvZ2VuaWNzL21hdGVyaWFscy81MDgzJTIwQWx1bWludW0vNTA4M0FsdW1pbnVtX3Jldi5odG0iLAogICAgInNvdXJjZV90YWJsZSI6IDEsCiAgICAic291cmNlX2NvbHVtbiI6IDEsCiAgICAiZml0X2Vycm9yX3BlcmNlbnQiOiAiMSIsCiAgICAiY29udHJvbHMiOiB7CiAgICAgICJwZGZfcGFnZSI6IDUsCiAgICAgICJwb2ludHMiOiAyNywKICAgICAgIm1hdGNoaW5nIjogMjcsCiAgICAgICJhZG1pdHRlZCI6IDI3CiAgICB9CiAgfSwKICAiYWw1MDgzLmNwIjogewogICAgInNlcmllc19pZCI6ICJhbDUwODMuY3AiLAogICAgIm1hdGVyaWFsX2tleSI6ICJhbDUwODMiLAogICAgIm5hbWUiOiAiNTA4MyBBbHVtaW51bSIsCiAgICAicHJvcGVydHkiOiAic3BlY2lmaWNfaGVhdCIsCiAgICAidW5pdCI6ICJKLyhrZyBLKSIsCiAgICAicmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgImNsb3NlZCI6IFsKICAgICAgdHJ1ZSwKICAgICAgdHJ1ZQogICAgXSwKICAgICJkYXRhX3JhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDMwMAogICAgXSwKICAgICJlcXVhdGlvbl9yYW5nZV9LIjogWwogICAgICA0LAogICAgICAzMDAKICAgIF0sCiAgICAic3RhdHVzIjogImNvbnRyb2xzX2FncmVlIiwKICAgICJlbmFibGVkIjogdHJ1ZSwKICAgICJub3RlIjogIlNoYXJlZCBzcGVjaWZpYyBoZWF0IGNvZWZmaWNpZW50cyBmb3IgMzAwM0YsIDUwODMgYW5kIDYwNjEtVDYuIiwKICAgICJjb2VmZmljaWVudHMiOiBbCiAgICAgICI0Ni42NDY3IiwKICAgICAgIi0zMTQuMjkyIiwKICAgICAgIjg2Ni42NjIiLAogICAgICAiLTEyOTguMyIsCiAgICAgICIxMTYyLjI3IiwKICAgICAgIi02MzcuNzk1IiwKICAgICAgIjIxMC4zNTEiLAogICAgICAiLTM4LjMwOTQiLAogICAgICAiMi45NjM0NCIKICAgIF0sCiAgICAic291cmNlX3VybCI6ICJodHRwczovL3RyYy5uaXN0Lmdvdi9jcnlvZ2VuaWNzL21hdGVyaWFscy81MDgzJTIwQWx1bWludW0vNTA4M0FsdW1pbnVtX3Jldi5odG0iLAogICAgInNvdXJjZV90YWJsZSI6IDEsCiAgICAic291cmNlX2NvbHVtbiI6IDIsCiAgICAiZml0X2Vycm9yX3BlcmNlbnQiOiAiNSIsCiAgICAiY29udHJvbHMiOiB7CiAgICAgICJwZGZfcGFnZSI6IDgsCiAgICAgICJwb2ludHMiOiAyNywKICAgICAgIm1hdGNoaW5nIjogMjcsCiAgICAgICJhZG1pdHRlZCI6IDI3CiAgICB9CiAgfSwKICAiYWw2MDYxLmsiOiB7CiAgICAic2VyaWVzX2lkIjogImFsNjA2MS5rIiwKICAgICJtYXRlcmlhbF9rZXkiOiAiYWw2MDYxIiwKICAgICJuYW1lIjogIjYwNjEtVDYgQWx1bWludW0iLAogICAgInByb3BlcnR5IjogInRoZXJtYWxfY29uZHVjdGl2aXR5IiwKICAgICJ1bml0IjogIlcvKG0gSykiLAogICAgInJhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDMwMAogICAgXSwKICAgICJjbG9zZWQiOiBbCiAgICAgIHRydWUsCiAgICAgIHRydWUKICAgIF0sCiAgICAiZGF0YV9yYW5nZV9LIjogWwogICAgICA0LAogICAgICAzMDAKICAgIF0sCiAgICAiZXF1YXRpb25fcmFuZ2VfSyI6IFsKICAgICAgMSwKICAgICAgMzAwCiAgICBdLAogICAgInN0YXR1cyI6ICJjb250cm9sc19hZ3JlZSIsCiAgICAiZW5hYmxlZCI6IHRydWUsCiAgICAibm90ZSI6ICIiLAogICAgImNvZWZmaWNpZW50cyI6IFsKICAgICAgIjAuMDc5MTgiLAogICAgICAiMS4wOTU3IiwKICAgICAgIi0wLjA3Mjc3IiwKICAgICAgIjAuMDgwODQiLAogICAgICAiMC4wMjgwMyIsCiAgICAgICItMC4wOTQ2NCIsCiAgICAgICIwLjA0MTc5IiwKICAgICAgIi0wLjAwNTcxIiwKICAgICAgIjAiCiAgICBdLAogICAgInNvdXJjZV91cmwiOiAiaHR0cHM6Ly90cmMubmlzdC5nb3YvY3J5b2dlbmljcy9tYXRlcmlhbHMvNjA2MSUyMEFsdW1pbnVtLzYwNjFfVDZBbHVtaW51bV9yZXYuaHRtIiwKICAgICJzb3VyY2VfdGFibGUiOiAxLAogICAgInNvdXJjZV9jb2x1bW4iOiAxLAogICAgImZpdF9lcnJvcl9wZXJjZW50IjogIjAuNSIsCiAgICAiY29udHJvbHMiOiB7CiAgICAgICJwZGZfcGFnZSI6IDUsCiAgICAgICJwb2ludHMiOiAyNywKICAgICAgIm1hdGNoaW5nIjogMjcsCiAgICAgICJhZG1pdHRlZCI6IDI3CiAgICB9CiAgfSwKICAiYWw2MDYxLmNwIjogewogICAgInNlcmllc19pZCI6ICJhbDYwNjEuY3AiLAogICAgIm1hdGVyaWFsX2tleSI6ICJhbDYwNjEiLAogICAgIm5hbWUiOiAiNjA2MS1UNiBBbHVtaW51bSIsCiAgICAicHJvcGVydHkiOiAic3BlY2lmaWNfaGVhdCIsCiAgICAidW5pdCI6ICJKLyhrZyBLKSIsCiAgICAicmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgImNsb3NlZCI6IFsKICAgICAgdHJ1ZSwKICAgICAgdHJ1ZQogICAgXSwKICAgICJkYXRhX3JhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDMwMAogICAgXSwKICAgICJlcXVhdGlvbl9yYW5nZV9LIjogWwogICAgICA0LAogICAgICAzMDAKICAgIF0sCiAgICAic3RhdHVzIjogImNvbnRyb2xzX2FncmVlIiwKICAgICJlbmFibGVkIjogdHJ1ZSwKICAgICJub3RlIjogIlNoYXJlZCBzcGVjaWZpYyBoZWF0IGNvZWZmaWNpZW50cyBmb3IgMzAwM0YsIDUwODMgYW5kIDYwNjEtVDYuIiwKICAgICJjb2VmZmljaWVudHMiOiBbCiAgICAgICI0Ni42NDY3IiwKICAgICAgIi0zMTQuMjkyIiwKICAgICAgIjg2Ni42NjIiLAogICAgICAiLTEyOTguMyIsCiAgICAgICIxMTYyLjI3IiwKICAgICAgIi02MzcuNzk1IiwKICAgICAgIjIxMC4zNTEiLAogICAgICAiLTM4LjMwOTQiLAogICAgICAiMi45NjM0NCIKICAgIF0sCiAgICAic291cmNlX3VybCI6ICJodHRwczovL3RyYy5uaXN0Lmdvdi9jcnlvZ2VuaWNzL21hdGVyaWFscy82MDYxJTIwQWx1bWludW0vNjA2MV9UNkFsdW1pbnVtX3Jldi5odG0iLAogICAgInNvdXJjZV90YWJsZSI6IDEsCiAgICAic291cmNlX2NvbHVtbiI6IDIsCiAgICAiZml0X2Vycm9yX3BlcmNlbnQiOiAiNSIsCiAgICAiY29udHJvbHMiOiB7CiAgICAgICJwZGZfcGFnZSI6IDgsCiAgICAgICJwb2ludHMiOiAyNywKICAgICAgIm1hdGNoaW5nIjogMjcsCiAgICAgICJhZG1pdHRlZCI6IDI3CiAgICB9CiAgfSwKICAiYWw2MDYzLmsiOiB7CiAgICAic2VyaWVzX2lkIjogImFsNjA2My5rIiwKICAgICJtYXRlcmlhbF9rZXkiOiAiYWw2MDYzIiwKICAgICJuYW1lIjogIjYwNjMtVDUgQWx1bWludW0iLAogICAgInByb3BlcnR5IjogInRoZXJtYWxfY29uZHVjdGl2aXR5IiwKICAgICJ1bml0IjogIlcvKG0gSykiLAogICAgInJhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDI5NQogICAgXSwKICAgICJjbG9zZWQiOiBbCiAgICAgIHRydWUsCiAgICAgIHRydWUKICAgIF0sCiAgICAiZGF0YV9yYW5nZV9LIjogWwogICAgICA0LAogICAgICAyOTYKICAgIF0sCiAgICAiZXF1YXRpb25fcmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMjk1CiAgICBdLAogICAgInN0YXR1cyI6ICJjb250cm9sc19hZ3JlZSIsCiAgICAiZW5hYmxlZCI6IHRydWUsCiAgICAibm90ZSI6ICIiLAogICAgImNvZWZmaWNpZW50cyI6IFsKICAgICAgIjIyLjQwMTQzMyIsCiAgICAgICItMTQxLjEzNDMzIiwKICAgICAgIjM5NC45NTQ2MSIsCiAgICAgICItNjAxLjE1Mzc3IiwKICAgICAgIjU0Ny44MzIwMiIsCiAgICAgICItMzA1Ljk5NjkxIiwKICAgICAgIjEwMi4zODY1NiIsCiAgICAgICItMTguODEwMjM3IiwKICAgICAgIjEuNDU3Njg4MiIKICAgIF0sCiAgICAic291cmNlX3VybCI6ICJodHRwczovL3RyYy5uaXN0Lmdvdi9jcnlvZ2VuaWNzL21hdGVyaWFscy82MDYzX1Q1JTIwQWx1bG1pbnVtLzYwNjMtVDVBbHVtaW51bV9yZXYuaHRtIiwKICAgICJzb3VyY2VfdGFibGUiOiAxLAogICAgInNvdXJjZV9jb2x1bW4iOiAxLAogICAgImZpdF9lcnJvcl9wZXJjZW50IjogIjIiLAogICAgImNvbnRyb2xzIjogewogICAgICAicGRmX3BhZ2UiOiA1LAogICAgICAicG9pbnRzIjogMjYsCiAgICAgICJtYXRjaGluZyI6IDI2LAogICAgICAiYWRtaXR0ZWQiOiAyNgogICAgfQogIH0sCiAgImJhbHNhLmtfNiI6IHsKICAgICJzZXJpZXNfaWQiOiAiYmFsc2Eua182IiwKICAgICJtYXRlcmlhbF9rZXkiOiAiYmFsc2EiLAogICAgIm5hbWUiOiAiQmFsc2EiLAogICAgInByb3BlcnR5IjogInRoZXJtYWxfY29uZHVjdGl2aXR5IiwKICAgICJ1bml0IjogIlcvKG0gSykiLAogICAgInJhbmdlX0siOiBbCiAgICAgIDg4LAogICAgICAzMDAKICAgIF0sCiAgICAiY2xvc2VkIjogWwogICAgICB0cnVlLAogICAgICB0cnVlCiAgICBdLAogICAgImRhdGFfcmFuZ2VfSyI6IFsKICAgICAgODgsCiAgICAgIDMwMAogICAgXSwKICAgICJlcXVhdGlvbl9yYW5nZV9LIjogWwogICAgICA3MCwKICAgICAgMzAwCiAgICBdLAogICAgInN0YXR1cyI6ICJ1bnRhYnVsYXRlZCIsCiAgICAiZW5hYmxlZCI6IGZhbHNlLAogICAgIm5vdGUiOiAiTm9taW5hbCA2IGxiL2Z0wrMuIE5vIGNvbXBhcmlzb24gY29sdW1uIGluIHRoZSBwcmludGVkIHRhYmxlcy4iLAogICAgImNvZWZmaWNpZW50cyI6IG51bGwsCiAgICAic291cmNlX3VybCI6ICJodHRwczovL3RyYy5uaXN0Lmdvdi9jcnlvZ2VuaWNzL21hdGVyaWFscy9CYWxzYS9CYWxzYV9yZXYuaHRtIiwKICAgICJzb3VyY2VfdGFibGUiOiAxLAogICAgInNvdXJjZV9jb2x1bW4iOiAxLAogICAgImZpdF9lcnJvcl9wZXJjZW50IjogIjEuNSIsCiAgICAiY29udHJvbHMiOiB7CiAgICAgICJwZGZfcGFnZSI6IG51bGwsCiAgICAgICJwb2ludHMiOiAwLAogICAgICAibWF0Y2hpbmciOiAwLAogICAgICAiYWRtaXR0ZWQiOiAwCiAgICB9CiAgfSwKICAiYmFsc2Eua18xMSI6IHsKICAgICJzZXJpZXNfaWQiOiAiYmFsc2Eua18xMSIsCiAgICAibWF0ZXJpYWxfa2V5IjogImJhbHNhIiwKICAgICJuYW1lIjogIkJhbHNhIiwKICAgICJwcm9wZXJ0eSI6ICJ0aGVybWFsX2NvbmR1Y3Rpdml0eSIsCiAgICAidW5pdCI6ICJXLyhtIEspIiwKICAgICJyYW5nZV9LIjogWwogICAgICA4OCwKICAgICAgMzAwCiAgICBdLAogICAgImNsb3NlZCI6IFsKICAgICAgdHJ1ZSwKICAgICAgdHJ1ZQogICAgXSwKICAgICJkYXRhX3JhbmdlX0siOiBbCiAgICAgIDg4LAogICAgICAzMDAKICAgIF0sCiAgICAiZXF1YXRpb25fcmFuZ2VfSyI6IFsKICAgICAgNzUsCiAgICAgIDMwMAogICAgXSwKICAgICJzdGF0dXMiOiAidW50YWJ1bGF0ZWQiLAogICAgImVuYWJsZWQiOiBmYWxzZSwKICAgICJub3RlIjogIk5vbWluYWwgMTEgbGIvZnTCsy4gTm8gY29tcGFyaXNvbiBjb2x1bW4gaW4gdGhlIHByaW50ZWQgdGFibGVzLiIsCiAgICAiY29lZmZpY2llbnRzIjogbnVsbCwKICAgICJzb3VyY2VfdXJsIjogImh0dHBzOi8vdHJjLm5pc3QuZ292L2NyeW9nZW5pY3MvbWF0ZXJpYWxzL0JhbHNhL0JhbHNhX3Jldi5odG0iLAogICAgInNvdXJjZV90YWJsZSI6IDEsCiAgICAic291cmNlX2NvbHVtbiI6IDIsCiAgICAiZml0X2Vycm9yX3BlcmNlbnQiOiAiMyIsCiAgICAiY29udHJvbHMiOiB7CiAgICAgICJwZGZfcGFnZSI6IG51bGwsCiAgICAgICJwb2ludHMiOiAwLAogICAgICAibWF0Y2hpbmciOiAwLAogICAgICAiYWRtaXR0ZWQiOiAwCiAgICB9CiAgfSwKICAiYnJhc3MyNjAuayI6IHsKICAgICJzZXJpZXNfaWQiOiAiYnJhc3MyNjAuayIsCiAgICAibWF0ZXJpYWxfa2V5IjogImJyYXNzMjYwIiwKICAgICJuYW1lIjogIkJyYXNzIEMyNjAwMCIsCiAgICAicHJvcGVydHkiOiAidGhlcm1hbF9jb25kdWN0aXZpdHkiLAogICAgInVuaXQiOiAiVy8obSBLKSIsCiAgICAicmFuZ2VfSyI6IFsKICAgICAgNSwKICAgICAgMTEwCiAgICBdLAogICAgImNsb3NlZCI6IFsKICAgICAgdHJ1ZSwKICAgICAgdHJ1ZQogICAgXSwKICAgICJkYXRhX3JhbmdlX0siOiBbCiAgICAgIDUsCiAgICAgIDExNgogICAgXSwKICAgICJlcXVhdGlvbl9yYW5nZV9LIjogWwogICAgICA1LAogICAgICAxMTAKICAgIF0sCiAgICAic3RhdHVzIjogImNvbnRyb2xzX2FncmVlIiwKICAgICJlbmFibGVkIjogdHJ1ZSwKICAgICJub3RlIjogIiIsCiAgICAiY29lZmZpY2llbnRzIjogWwogICAgICAiMC4wMjEwMzUiLAogICAgICAiLTEuMDE4MzUiLAogICAgICAiNC41NDA4MyIsCiAgICAgICItNS4wMzM3NCIsCiAgICAgICIzLjIwNTM2IiwKICAgICAgIi0xLjEyOTMzIiwKICAgICAgIjAuMTc0MDU3IiwKICAgICAgIi0wLjAwMzgxNTEiLAogICAgICAiMCIKICAgIF0sCiAgICAic291cmNlX3VybCI6ICJodHRwczovL3RyYy5uaXN0Lmdvdi9jcnlvZ2VuaWNzL21hdGVyaWFscy9CcmFzcy9CcmFzc19yZXYuaHRtIiwKICAgICJzb3VyY2VfdGFibGUiOiAxLAogICAgInNvdXJjZV9jb2x1bW4iOiAxLAogICAgImZpdF9lcnJvcl9wZXJjZW50IjogIjEuNSIsCiAgICAiY29udHJvbHMiOiB7CiAgICAgICJwZGZfcGFnZSI6IDUsCiAgICAgICJwb2ludHMiOiAxNiwKICAgICAgIm1hdGNoaW5nIjogMTYsCiAgICAgICJhZG1pdHRlZCI6IDE2CiAgICB9CiAgfSwKICAib2ZoYy5jcCI6IHsKICAgICJzZXJpZXNfaWQiOiAib2ZoYy5jcCIsCiAgICAibWF0ZXJpYWxfa2V5IjogIm9maGMiLAogICAgIm5hbWUiOiAiT0ZIQyBDb3BwZXIiLAogICAgInByb3BlcnR5IjogInNwZWNpZmljX2hlYXQiLAogICAgInVuaXQiOiAiSi8oa2cgSykiLAogICAgInJhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDMwMAogICAgXSwKICAgICJjbG9zZWQiOiBbCiAgICAgIHRydWUsCiAgICAgIHRydWUKICAgIF0sCiAgICAiZGF0YV9yYW5nZV9LIjogWwogICAgICA0LAogICAgICAzMDAKICAgIF0sCiAgICAiZXF1YXRpb25fcmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgInN0YXR1cyI6ICJ3ZWJfZml0X29ubHkiLAogICAgImVuYWJsZWQiOiBmYWxzZSwKICAgICJub3RlIjogIlByaW50ZWQgY2FsY3VsYXRpb25zIGRpc2FncmVlLiBUaGUgd2ViIHZhbHVlIG9mIGQgZGlmZmVycyBmcm9tIHRoZSBlYXJsaWVyIHBhcGVyLiIsCiAgICAiY29lZmZpY2llbnRzIjogbnVsbCwKICAgICJzb3VyY2VfdXJsIjogImh0dHBzOi8vdHJjLm5pc3QuZ292L2NyeW9nZW5pY3MvbWF0ZXJpYWxzL09GSEMlMjBDb3BwZXIvT0ZIQ19Db3BwZXJfcmV2MS5odG0iLAogICAgInNvdXJjZV90YWJsZSI6IDIsCiAgICAic291cmNlX2NvbHVtbiI6IDEsCiAgICAiZml0X2Vycm9yX3BlcmNlbnQiOiAiMTAgKFQgPCAxNUspOyA1IChUIOKJpSAxNUspIiwKICAgICJjb250cm9scyI6IHsKICAgICAgInBkZl9wYWdlIjogOCwKICAgICAgInBvaW50cyI6IDI3LAogICAgICAibWF0Y2hpbmciOiAwLAogICAgICAiYWRtaXR0ZWQiOiAwCiAgICB9CiAgfSwKICAiZzEwLmtfbm9ybWFsIjogewogICAgInNlcmllc19pZCI6ICJnMTAua19ub3JtYWwiLAogICAgIm1hdGVyaWFsX2tleSI6ICJnMTAiLAogICAgIm5hbWUiOiAiRy0xMCBDUiAoRmliZXJnbGFzcyBFcG94eSkiLAogICAgInByb3BlcnR5IjogInRoZXJtYWxfY29uZHVjdGl2aXR5IiwKICAgICJ1bml0IjogIlcvKG0gSykiLAogICAgInJhbmdlX0siOiBbCiAgICAgIDEwLAogICAgICAzMDAKICAgIF0sCiAgICAiY2xvc2VkIjogWwogICAgICB0cnVlLAogICAgICB0cnVlCiAgICBdLAogICAgImRhdGFfcmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgImVxdWF0aW9uX3JhbmdlX0siOiBbCiAgICAgIDEwLAogICAgICAzMDAKICAgIF0sCiAgICAic3RhdHVzIjogIndlYl9maXRfb25seSIsCiAgICAiZW5hYmxlZCI6IGZhbHNlLAogICAgIm5vdGUiOiAiTm9ybWFsIGRpcmVjdGlvbi4gUHJpbnRlZCBjYWxjdWxhdGlvbnMgZGlzYWdyZWUgd2l0aCB0aGlzIGNvbHVtbi4iLAogICAgImNvZWZmaWNpZW50cyI6IG51bGwsCiAgICAic291cmNlX3VybCI6ICJodHRwczovL3RyYy5uaXN0Lmdvdi9jcnlvZ2VuaWNzL21hdGVyaWFscy9HLTEwJTIwQ1IlMjBGaWJlcmdsYXNzJTIwRXBveHkvRzEwQ1JGaWJlcmdsYXNzRXBveHlfcmV2Lmh0bSIsCiAgICAic291cmNlX3RhYmxlIjogMSwKICAgICJzb3VyY2VfY29sdW1uIjogMSwKICAgICJmaXRfZXJyb3JfcGVyY2VudCI6ICI1IiwKICAgICJjb250cm9scyI6IHsKICAgICAgInBkZl9wYWdlIjogNSwKICAgICAgInBvaW50cyI6IDI0LAogICAgICAibWF0Y2hpbmciOiA3LAogICAgICAiYWRtaXR0ZWQiOiAwCiAgICB9CiAgfSwKICAiZzEwLmtfd2FycCI6IHsKICAgICJzZXJpZXNfaWQiOiAiZzEwLmtfd2FycCIsCiAgICAibWF0ZXJpYWxfa2V5IjogImcxMCIsCiAgICAibmFtZSI6ICJHLTEwIENSIChGaWJlcmdsYXNzIEVwb3h5KSIsCiAgICAicHJvcGVydHkiOiAidGhlcm1hbF9jb25kdWN0aXZpdHkiLAogICAgInVuaXQiOiAiVy8obSBLKSIsCiAgICAicmFuZ2VfSyI6IFsKICAgICAgMTIsCiAgICAgIDMwMAogICAgXSwKICAgICJjbG9zZWQiOiBbCiAgICAgIHRydWUsCiAgICAgIHRydWUKICAgIF0sCiAgICAiZGF0YV9yYW5nZV9LIjogWwogICAgICA0LAogICAgICAzMDAKICAgIF0sCiAgICAiZXF1YXRpb25fcmFuZ2VfSyI6IFsKICAgICAgMTIsCiAgICAgIDMwMAogICAgXSwKICAgICJzdGF0dXMiOiAiY29udHJvbHNfYWdyZWUiLAogICAgImVuYWJsZWQiOiB0cnVlLAogICAgIm5vdGUiOiAiV2FycCBkaXJlY3Rpb24gb25seS4gTm8gdGhyb3VnaC10aGlja25lc3Mgc3Vic3RpdHV0aW9uLiIsCiAgICAiY29lZmZpY2llbnRzIjogWwogICAgICAiLTIuNjQ4MjciLAogICAgICAiOC44MDIyOCIsCiAgICAgICItMjQuODk5OCIsCiAgICAgICI0MS4xNjI1IiwKICAgICAgIi0zOS44NzU0IiwKICAgICAgIjIzLjE3NzgiLAogICAgICAiLTcuOTU2MzUiLAogICAgICAiMS40ODgwNiIsCiAgICAgICItMC4xMTcwMSIKICAgIF0sCiAgICAic291cmNlX3VybCI6ICJodHRwczovL3RyYy5uaXN0Lmdvdi9jcnlvZ2VuaWNzL21hdGVyaWFscy9HLTEwJTIwQ1IlMjBGaWJlcmdsYXNzJTIwRXBveHkvRzEwQ1JGaWJlcmdsYXNzRXBveHlfcmV2Lmh0bSIsCiAgICAic291cmNlX3RhYmxlIjogMSwKICAgICJzb3VyY2VfY29sdW1uIjogMiwKICAgICJmaXRfZXJyb3JfcGVyY2VudCI6ICI1IiwKICAgICJjb250cm9scyI6IHsKICAgICAgInBkZl9wYWdlIjogNSwKICAgICAgInBvaW50cyI6IDIzLAogICAgICAibWF0Y2hpbmciOiAyMywKICAgICAgImFkbWl0dGVkIjogMjMKICAgIH0KICB9LAogICJnMTAuY3AiOiB7CiAgICAic2VyaWVzX2lkIjogImcxMC5jcCIsCiAgICAibWF0ZXJpYWxfa2V5IjogImcxMCIsCiAgICAibmFtZSI6ICJHLTEwIENSIChGaWJlcmdsYXNzIEVwb3h5KSIsCiAgICAicHJvcGVydHkiOiAic3BlY2lmaWNfaGVhdCIsCiAgICAidW5pdCI6ICJKLyhrZyBLKSIsCiAgICAicmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgImNsb3NlZCI6IFsKICAgICAgdHJ1ZSwKICAgICAgdHJ1ZQogICAgXSwKICAgICJkYXRhX3JhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDMwMAogICAgXSwKICAgICJlcXVhdGlvbl9yYW5nZV9LIjogWwogICAgICA0LAogICAgICAzMDAKICAgIF0sCiAgICAic3RhdHVzIjogImNvbnRyb2xzX2FncmVlIiwKICAgICJlbmFibGVkIjogdHJ1ZSwKICAgICJub3RlIjogIiIsCiAgICAiY29lZmZpY2llbnRzIjogWwogICAgICAiLTIuNDA4MyIsCiAgICAgICI3LjYwMDYiLAogICAgICAiLTguMjk4MiIsCiAgICAgICI3LjMzMDEiLAogICAgICAiLTQuMjM4NiIsCiAgICAgICIxLjQyOTQiLAogICAgICAiLTAuMjQzOTYiLAogICAgICAiMC4wMTUyMzYiLAogICAgICAiMCIKICAgIF0sCiAgICAic291cmNlX3VybCI6ICJodHRwczovL3RyYy5uaXN0Lmdvdi9jcnlvZ2VuaWNzL21hdGVyaWFscy9HLTEwJTIwQ1IlMjBGaWJlcmdsYXNzJTIwRXBveHkvRzEwQ1JGaWJlcmdsYXNzRXBveHlfcmV2Lmh0bSIsCiAgICAic291cmNlX3RhYmxlIjogMSwKICAgICJzb3VyY2VfY29sdW1uIjogMywKICAgICJmaXRfZXJyb3JfcGVyY2VudCI6ICIyIiwKICAgICJjb250cm9scyI6IHsKICAgICAgInBkZl9wYWdlIjogOCwKICAgICAgInBvaW50cyI6IDI3LAogICAgICAibWF0Y2hpbmciOiAyNywKICAgICAgImFkbWl0dGVkIjogMjcKICAgIH0KICB9LAogICJpbmNvbmVsNzE4LmsiOiB7CiAgICAic2VyaWVzX2lkIjogImluY29uZWw3MTguayIsCiAgICAibWF0ZXJpYWxfa2V5IjogImluY29uZWw3MTgiLAogICAgIm5hbWUiOiAiSW5jb25lbCA3MTgiLAogICAgInByb3BlcnR5IjogInRoZXJtYWxfY29uZHVjdGl2aXR5IiwKICAgICJ1bml0IjogIlcvKG0gSykiLAogICAgInJhbmdlX0siOiBbCiAgICAgIDYsCiAgICAgIDI3NQogICAgXSwKICAgICJjbG9zZWQiOiBbCiAgICAgIHRydWUsCiAgICAgIHRydWUKICAgIF0sCiAgICAiZGF0YV9yYW5nZV9LIjogWwogICAgICA2LAogICAgICAyNzUKICAgIF0sCiAgICAiZXF1YXRpb25fcmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgInN0YXR1cyI6ICJjb250cm9sc19hZ3JlZSIsCiAgICAiZW5hYmxlZCI6IHRydWUsCiAgICAibm90ZSI6ICJJZGVudGlmaWVkIGJ5IGFsbG95IG5hbWUgb25seS4gVGhlIHdlYiBoZWFkaW5nIGhhcyBhIGRpc3B1dGVkIFVOUyBjb2RlLiIsCiAgICAiY29lZmZpY2llbnRzIjogWwogICAgICAiLTguMjg5MjEiLAogICAgICAiMzkuNDQ3MCIsCiAgICAgICItODMuNDM1MyIsCiAgICAgICI5OC4xNjkwIiwKICAgICAgIi02Ny4yMDg4IiwKICAgICAgIjI2LjcwODIiLAogICAgICAiLTUuNzIwNSIsCiAgICAgICIwLjUxMTE1IiwKICAgICAgIjAiCiAgICBdLAogICAgInNvdXJjZV91cmwiOiAiaHR0cHM6Ly90cmMubmlzdC5nb3YvY3J5b2dlbmljcy9tYXRlcmlhbHMvSWNvbmVsJTIwNzE4L0luY29uZWw3MThfcmV2Lmh0bSIsCiAgICAic291cmNlX3RhYmxlIjogMSwKICAgICJzb3VyY2VfY29sdW1uIjogMSwKICAgICJmaXRfZXJyb3JfcGVyY2VudCI6ICIyIiwKICAgICJjb250cm9scyI6IHsKICAgICAgInBkZl9wYWdlIjogNSwKICAgICAgInBvaW50cyI6IDI3LAogICAgICAibWF0Y2hpbmciOiAyNywKICAgICAgImFkbWl0dGVkIjogMjQKICAgIH0KICB9LAogICJpbmRpdW0uY3AiOiB7CiAgICAic2VyaWVzX2lkIjogImluZGl1bS5jcCIsCiAgICAibWF0ZXJpYWxfa2V5IjogImluZGl1bSIsCiAgICAibmFtZSI6ICJJbmRpdW0iLAogICAgInByb3BlcnR5IjogInNwZWNpZmljX2hlYXQiLAogICAgInVuaXQiOiAiSi8oa2cgSykiLAogICAgInJhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDI5NQogICAgXSwKICAgICJjbG9zZWQiOiBbCiAgICAgIHRydWUsCiAgICAgIHRydWUKICAgIF0sCiAgICAiZGF0YV9yYW5nZV9LIjogWwogICAgICAxLAogICAgICAzMDAKICAgIF0sCiAgICAiZXF1YXRpb25fcmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMjk1CiAgICBdLAogICAgInN0YXR1cyI6ICJjb250cm9sc19hZ3JlZSIsCiAgICAiZW5hYmxlZCI6IHRydWUsCiAgICAibm90ZSI6ICIiLAogICAgImNvZWZmaWNpZW50cyI6IFsKICAgICAgIi0yLjQyNTkzNTEiLAogICAgICAiMTIuNjEzNjExIiwKICAgICAgIi00Ni40NzI4OTMiLAogICAgICAiMTA0LjY0NzE3IiwKICAgICAgIi0xMjcuMTg2MzAiLAogICAgICAiODguODA1NjEyIiwKICAgICAgIi0zNS45MTU2MjUiLAogICAgICAiNy44MzA3OTg5IiwKICAgICAgIi0uNzEyMTg5MzEiCiAgICBdLAogICAgInNvdXJjZV91cmwiOiAiaHR0cHM6Ly90cmMubmlzdC5nb3YvY3J5b2dlbmljcy9tYXRlcmlhbHMvSW5kaXVtL0luZGl1bV9yZXYuaHRtIiwKICAgICJzb3VyY2VfdGFibGUiOiAxLAogICAgInNvdXJjZV9jb2x1bW4iOiAxLAogICAgImZpdF9lcnJvcl9wZXJjZW50IjogIjMiLAogICAgImNvbnRyb2xzIjogewogICAgICAicGRmX3BhZ2UiOiA4LAogICAgICAicG9pbnRzIjogMjYsCiAgICAgICJtYXRjaGluZyI6IDI2LAogICAgICAiYWRtaXR0ZWQiOiAyNgogICAgfQogIH0sCiAgImludmFyLmsiOiB7CiAgICAic2VyaWVzX2lkIjogImludmFyLmsiLAogICAgIm1hdGVyaWFsX2tleSI6ICJpbnZhciIsCiAgICAibmFtZSI6ICJJbnZhciAoRmUtMzZOaSkiLAogICAgInByb3BlcnR5IjogInRoZXJtYWxfY29uZHVjdGl2aXR5IiwKICAgICJ1bml0IjogIlcvKG0gSykiLAogICAgInJhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDMwMAogICAgXSwKICAgICJjbG9zZWQiOiBbCiAgICAgIHRydWUsCiAgICAgIHRydWUKICAgIF0sCiAgICAiZGF0YV9yYW5nZV9LIjogWwogICAgICA0LAogICAgICAzMDAKICAgIF0sCiAgICAiZXF1YXRpb25fcmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgInN0YXR1cyI6ICJjb250cm9sc19hZ3JlZSIsCiAgICAiZW5hYmxlZCI6IHRydWUsCiAgICAibm90ZSI6ICIiLAogICAgImNvZWZmaWNpZW50cyI6IFsKICAgICAgIi0yLjcwNjQiLAogICAgICAiOC41MTkxIiwKICAgICAgIi0xNS45MjMiLAogICAgICAiMTguMjc2IiwKICAgICAgIi0xMS45MTE2IiwKICAgICAgIjQuNDAzMTgiLAogICAgICAiLTAuODYwMTgiLAogICAgICAiMC4wNjg1MDgiLAogICAgICAiMCIKICAgIF0sCiAgICAic291cmNlX3VybCI6ICJodHRwczovL3RyYy5uaXN0Lmdvdi9jcnlvZ2VuaWNzL21hdGVyaWFscy9JbnZhciUyOEZlLTM2TmklMjkvSW52YXJfcmV2Lmh0bSIsCiAgICAic291cmNlX3RhYmxlIjogMSwKICAgICJzb3VyY2VfY29sdW1uIjogMSwKICAgICJmaXRfZXJyb3JfcGVyY2VudCI6ICIyIiwKICAgICJjb250cm9scyI6IHsKICAgICAgInBkZl9wYWdlIjogNSwKICAgICAgInBvaW50cyI6IDI3LAogICAgICAibWF0Y2hpbmciOiAyNywKICAgICAgImFkbWl0dGVkIjogMjcKICAgIH0KICB9LAogICJpbnZhci5jcCI6IHsKICAgICJzZXJpZXNfaWQiOiAiaW52YXIuY3AiLAogICAgIm1hdGVyaWFsX2tleSI6ICJpbnZhciIsCiAgICAibmFtZSI6ICJJbnZhciAoRmUtMzZOaSkiLAogICAgInByb3BlcnR5IjogInNwZWNpZmljX2hlYXQiLAogICAgInVuaXQiOiAiSi8oa2cgSykiLAogICAgInJhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDIwCiAgICBdLAogICAgImNsb3NlZCI6IFsKICAgICAgdHJ1ZSwKICAgICAgdHJ1ZQogICAgXSwKICAgICJkYXRhX3JhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDIwCiAgICBdLAogICAgImVxdWF0aW9uX3JhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDI3CiAgICBdLAogICAgInN0YXR1cyI6ICJjb250cm9sc19hZ3JlZSIsCiAgICAiZW5hYmxlZCI6IHRydWUsCiAgICAibm90ZSI6ICIiLAogICAgImNvZWZmaWNpZW50cyI6IFsKICAgICAgIjI4LjA4IiwKICAgICAgIi0yMjguMjMiLAogICAgICAiNzc3LjU4NyIsCiAgICAgICItMTQ0OC40MjMiLAogICAgICAiMTU5Ni41NjciLAogICAgICAiLTEwNDAuMjk0IiwKICAgICAgIjM3MS4yMTI1IiwKICAgICAgIi01Ni4wMDQiLAogICAgICAiMCIKICAgIF0sCiAgICAic291cmNlX3VybCI6ICJodHRwczovL3RyYy5uaXN0Lmdvdi9jcnlvZ2VuaWNzL21hdGVyaWFscy9JbnZhciUyOEZlLTM2TmklMjkvSW52YXJfcmV2Lmh0bSIsCiAgICAic291cmNlX3RhYmxlIjogMSwKICAgICJzb3VyY2VfY29sdW1uIjogMiwKICAgICJmaXRfZXJyb3JfcGVyY2VudCI6ICIyIiwKICAgICJjb250cm9scyI6IHsKICAgICAgInBkZl9wYWdlIjogOCwKICAgICAgInBvaW50cyI6IDksCiAgICAgICJtYXRjaGluZyI6IDksCiAgICAgICJhZG1pdHRlZCI6IDkKICAgIH0KICB9LAogICJtb2x5YmRlbnVtLmsiOiB7CiAgICAic2VyaWVzX2lkIjogIm1vbHliZGVudW0uayIsCiAgICAibWF0ZXJpYWxfa2V5IjogIm1vbHliZGVudW0iLAogICAgIm5hbWUiOiAiTW9seWJkZW51bSIsCiAgICAicHJvcGVydHkiOiAidGhlcm1hbF9jb25kdWN0aXZpdHkiLAogICAgInVuaXQiOiAiVy8obSBLKSIsCiAgICAicmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgImNsb3NlZCI6IFsKICAgICAgdHJ1ZSwKICAgICAgdHJ1ZQogICAgXSwKICAgICJkYXRhX3JhbmdlX0siOiBbCiAgICAgIDIsCiAgICAgIDM3MwogICAgXSwKICAgICJlcXVhdGlvbl9yYW5nZV9LIjogWwogICAgICA0LAogICAgICAzMDAKICAgIF0sCiAgICAic3RhdHVzIjogImNvbnRyb2xzX2FncmVlIiwKICAgICJlbmFibGVkIjogdHJ1ZSwKICAgICJub3RlIjogIlRoZSBsZXR0ZXIgeCBvbiB0aGUgcGFnZSBkZW5vdGVzIHRoZSBwcm9wZXJ0eS4gVGVtcGVyYXR1cmUgaXMgdGhlIGlucHV0LiIsCiAgICAiY29lZmZpY2llbnRzIjogWwogICAgICAiMTAuNzgyNTkiLAogICAgICAiLTcyLjEzMDY1IiwKICAgICAgIjIyOC41NzM1MSIsCiAgICAgICItMzg0LjUwNDQ3IiwKICAgICAgIjM4MS40MzgyNSIsCiAgICAgICItMjI4LjgzNzgzIiwKICAgICAgIjgxLjI2NjU4IiwKICAgICAgIi0xNS42OTA5NyIsCiAgICAgICIxLjI2ODE0IgogICAgXSwKICAgICJzb3VyY2VfdXJsIjogImh0dHBzOi8vdHJjLm5pc3QuZ292L2NyeW9nZW5pY3MvbWF0ZXJpYWxzL01vbHliZGVudW0vTW9seWJkZW51bV9yZXYuaHRtIiwKICAgICJzb3VyY2VfdGFibGUiOiAxLAogICAgInNvdXJjZV9jb2x1bW4iOiAxLAogICAgImZpdF9lcnJvcl9wZXJjZW50IjogIjMiLAogICAgImNvbnRyb2xzIjogewogICAgICAicGRmX3BhZ2UiOiA2LAogICAgICAicG9pbnRzIjogMjcsCiAgICAgICJtYXRjaGluZyI6IDI3LAogICAgICAiYWRtaXR0ZWQiOiAyNwogICAgfQogIH0sCiAgInBsYXRpbnVtLmsiOiB7CiAgICAic2VyaWVzX2lkIjogInBsYXRpbnVtLmsiLAogICAgIm1hdGVyaWFsX2tleSI6ICJwbGF0aW51bSIsCiAgICAibmFtZSI6ICJQbGF0aW51bSIsCiAgICAicHJvcGVydHkiOiAidGhlcm1hbF9jb25kdWN0aXZpdHkiLAogICAgInVuaXQiOiAiVy8obSBLKSIsCiAgICAicmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMjk1CiAgICBdLAogICAgImNsb3NlZCI6IFsKICAgICAgdHJ1ZSwKICAgICAgdHJ1ZQogICAgXSwKICAgICJkYXRhX3JhbmdlX0siOiBbCiAgICAgIDMsCiAgICAgIDI5OAogICAgXSwKICAgICJlcXVhdGlvbl9yYW5nZV9LIjogWwogICAgICA0LAogICAgICAyOTUKICAgIF0sCiAgICAic3RhdHVzIjogIndlYl9maXRfb25seSIsCiAgICAiZW5hYmxlZCI6IGZhbHNlLAogICAgIm5vdGUiOiAiVGhlIHByaW50ZWQgY29uZHVjdGl2aXR5IGNhbGN1bGF0aW9ucyBkaXNhZ3JlZSBhdCBtdWx0aXBsZSB0ZW1wZXJhdHVyZXMuIiwKICAgICJjb2VmZmljaWVudHMiOiBudWxsLAogICAgInNvdXJjZV91cmwiOiAiaHR0cHM6Ly90cmMubmlzdC5nb3YvY3J5b2dlbmljcy9tYXRlcmlhbHMvUGxhdGludW0vUGxhdGludW1fcmV2Lmh0bSIsCiAgICAic291cmNlX3RhYmxlIjogMSwKICAgICJzb3VyY2VfY29sdW1uIjogMSwKICAgICJmaXRfZXJyb3JfcGVyY2VudCI6ICIzIiwKICAgICJjb250cm9scyI6IHsKICAgICAgInBkZl9wYWdlIjogNiwKICAgICAgInBvaW50cyI6IDI2LAogICAgICAibWF0Y2hpbmciOiAxMiwKICAgICAgImFkbWl0dGVkIjogMAogICAgfQogIH0sCiAgInBsYXRpbnVtLmNwIjogewogICAgInNlcmllc19pZCI6ICJwbGF0aW51bS5jcCIsCiAgICAibWF0ZXJpYWxfa2V5IjogInBsYXRpbnVtIiwKICAgICJuYW1lIjogIlBsYXRpbnVtIiwKICAgICJwcm9wZXJ0eSI6ICJzcGVjaWZpY19oZWF0IiwKICAgICJ1bml0IjogIkovKGtnIEspIiwKICAgICJyYW5nZV9LIjogWwogICAgICAxLAogICAgICAyOTUKICAgIF0sCiAgICAiY2xvc2VkIjogWwogICAgICB0cnVlLAogICAgICB0cnVlCiAgICBdLAogICAgImRhdGFfcmFuZ2VfSyI6IFsKICAgICAgMSwKICAgICAgMjk2CiAgICBdLAogICAgImVxdWF0aW9uX3JhbmdlX0siOiBbCiAgICAgIDEsCiAgICAgIDI5NQogICAgXSwKICAgICJzdGF0dXMiOiAiY29udHJvbHNfYWdyZWUiLAogICAgImVuYWJsZWQiOiB0cnVlLAogICAgIm5vdGUiOiAiIiwKICAgICJjb2VmZmljaWVudHMiOiBbCiAgICAgICItMS42MTM1NTM4IiwKICAgICAgIjAuOTU4MjM1ODQiLAogICAgICAiMS40MzE3NzcwIiwKICAgICAgIi0zLjU5NjM5ODkiLAogICAgICAiNS4xMjk5NzM1IiwKICAgICAgIi0yLjQxODY0NTIiLAogICAgICAiLTAuMTI1NjA4NDEiLAogICAgICAiMC4zNDM0MjM5NCIsCiAgICAgICItMC4wNjE5ODE3OSIKICAgIF0sCiAgICAic291cmNlX3VybCI6ICJodHRwczovL3RyYy5uaXN0Lmdvdi9jcnlvZ2VuaWNzL21hdGVyaWFscy9QbGF0aW51bS9QbGF0aW51bV9yZXYuaHRtIiwKICAgICJzb3VyY2VfdGFibGUiOiAxLAogICAgInNvdXJjZV9jb2x1bW4iOiAyLAogICAgImZpdF9lcnJvcl9wZXJjZW50IjogIjMiLAogICAgImNvbnRyb2xzIjogewogICAgICAicGRmX3BhZ2UiOiA4LAogICAgICAicG9pbnRzIjogMjksCiAgICAgICJtYXRjaGluZyI6IDI5LAogICAgICAiYWRtaXR0ZWQiOiAyOQogICAgfQogIH0sCiAgInBldC5rIjogewogICAgInNlcmllc19pZCI6ICJwZXQuayIsCiAgICAibWF0ZXJpYWxfa2V5IjogInBldCIsCiAgICAibmFtZSI6ICJQb2x5ZXRoeWxlbmUgVGVyZXBodGhhbGF0ZSIsCiAgICAicHJvcGVydHkiOiAidGhlcm1hbF9jb25kdWN0aXZpdHkiLAogICAgInVuaXQiOiAiVy8obSBLKSIsCiAgICAicmFuZ2VfSyI6IFsKICAgICAgMiwKICAgICAgODAKICAgIF0sCiAgICAiY2xvc2VkIjogWwogICAgICB0cnVlLAogICAgICB0cnVlCiAgICBdLAogICAgImRhdGFfcmFuZ2VfSyI6IFsKICAgICAgMSwKICAgICAgODMKICAgIF0sCiAgICAiZXF1YXRpb25fcmFuZ2VfSyI6IFsKICAgICAgMiwKICAgICAgODAKICAgIF0sCiAgICAic3RhdHVzIjogImNvbnRyb2xzX2FncmVlIiwKICAgICJlbmFibGVkIjogdHJ1ZSwKICAgICJub3RlIjogIkNyeXN0YWxsaW5pdHkgYW5kIHNhbXBsZSBvcmllbnRhdGlvbiBhcmUgdW5zcGVjaWZpZWQuIiwKICAgICJjb2VmZmljaWVudHMiOiBbCiAgICAgICItMS4zNzczNyIsCiAgICAgICItMy40MDY2OCIsCiAgICAgICIyMC41ODQyIiwKICAgICAgIi01My4xMjQ0IiwKICAgICAgIjczLjI0NzYiLAogICAgICAiLTU3LjY1NDYiLAogICAgICAiMjYuMTE5MiIsCiAgICAgICItNi4zNDc5MCIsCiAgICAgICIwLjY0MDMzMSIKICAgIF0sCiAgICAic291cmNlX3VybCI6ICJodHRwczovL3RyYy5uaXN0Lmdvdi9jcnlvZ2VuaWNzL21hdGVyaWFscy9QRVQvUEVUX3Jldi5odG0iLAogICAgInNvdXJjZV90YWJsZSI6IDEsCiAgICAic291cmNlX2NvbHVtbiI6IDEsCiAgICAiZml0X2Vycm9yX3BlcmNlbnQiOiAiMSIsCiAgICAiY29udHJvbHMiOiB7CiAgICAgICJwZGZfcGFnZSI6IDYsCiAgICAgICJwb2ludHMiOiAxNywKICAgICAgIm1hdGNoaW5nIjogMTcsCiAgICAgICJhZG1pdHRlZCI6IDE3CiAgICB9CiAgfSwKICAicG9seWltaWRlLmsiOiB7CiAgICAic2VyaWVzX2lkIjogInBvbHlpbWlkZS5rIiwKICAgICJtYXRlcmlhbF9rZXkiOiAicG9seWltaWRlIiwKICAgICJuYW1lIjogIlBvbHlpbWlkZSAoS2FwdG9uKSIsCiAgICAicHJvcGVydHkiOiAidGhlcm1hbF9jb25kdWN0aXZpdHkiLAogICAgInVuaXQiOiAiVy8obSBLKSIsCiAgICAicmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgImNsb3NlZCI6IFsKICAgICAgdHJ1ZSwKICAgICAgdHJ1ZQogICAgXSwKICAgICJkYXRhX3JhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDMwMAogICAgXSwKICAgICJlcXVhdGlvbl9yYW5nZV9LIjogWwogICAgICA0LAogICAgICAzMDAKICAgIF0sCiAgICAic3RhdHVzIjogImNvbnRyb2xzX2FncmVlIiwKICAgICJlbmFibGVkIjogdHJ1ZSwKICAgICJub3RlIjogIk5JU1QgbGFiZWxzIHRoZSBtYXRlcmlhbCBLYXB0b24uIEdyYWRlIGFuZCBmaWxsZXJzIGFyZSB1bnNwZWNpZmllZC4iLAogICAgImNvZWZmaWNpZW50cyI6IFsKICAgICAgIjUuNzMxMDEiLAogICAgICAiLTM5LjUxOTkiLAogICAgICAiNzkuOTMxMyIsCiAgICAgICItODMuODU3MiIsCiAgICAgICI1MC45MTU3IiwKICAgICAgIi0xNy45ODM1IiwKICAgICAgIjMuNDI0MTMiLAogICAgICAiLTAuMjcxMzMiLAogICAgICAiMCIKICAgIF0sCiAgICAic291cmNlX3VybCI6ICJodHRwczovL3RyYy5uaXN0Lmdvdi9jcnlvZ2VuaWNzL21hdGVyaWFscy9Qb2x5aW1pZGUlMjBLYXB0b24vUG9seWltaWRlS2FwdG9uX3Jldi5odG0iLAogICAgInNvdXJjZV90YWJsZSI6IDEsCiAgICAic291cmNlX2NvbHVtbiI6IDEsCiAgICAiZml0X2Vycm9yX3BlcmNlbnQiOiAiMiIsCiAgICAiY29udHJvbHMiOiB7CiAgICAgICJwZGZfcGFnZSI6IDYsCiAgICAgICJwb2ludHMiOiAyNywKICAgICAgIm1hdGNoaW5nIjogMjcsCiAgICAgICJhZG1pdHRlZCI6IDI3CiAgICB9CiAgfSwKICAicG9seWltaWRlLmNwIjogewogICAgInNlcmllc19pZCI6ICJwb2x5aW1pZGUuY3AiLAogICAgIm1hdGVyaWFsX2tleSI6ICJwb2x5aW1pZGUiLAogICAgIm5hbWUiOiAiUG9seWltaWRlIChLYXB0b24pIiwKICAgICJwcm9wZXJ0eSI6ICJzcGVjaWZpY19oZWF0IiwKICAgICJ1bml0IjogIkovKGtnIEspIiwKICAgICJyYW5nZV9LIjogWwogICAgICA0LAogICAgICAzMDAKICAgIF0sCiAgICAiY2xvc2VkIjogWwogICAgICB0cnVlLAogICAgICB0cnVlCiAgICBdLAogICAgImRhdGFfcmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgImVxdWF0aW9uX3JhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDMwMAogICAgXSwKICAgICJzdGF0dXMiOiAiY29udHJvbHNfYWdyZWUiLAogICAgImVuYWJsZWQiOiB0cnVlLAogICAgIm5vdGUiOiAiTklTVCBsYWJlbHMgdGhlIG1hdGVyaWFsIEthcHRvbi4gR3JhZGUgYW5kIGZpbGxlcnMgYXJlIHVuc3BlY2lmaWVkLiIsCiAgICAiY29lZmZpY2llbnRzIjogWwogICAgICAiLTEuMzY4NCIsCiAgICAgICIwLjY1ODkyIiwKICAgICAgIjIuODcxOSIsCiAgICAgICIwLjQyNjUxIiwKICAgICAgIi0zLjAwODgiLAogICAgICAiMS45NTU4IiwKICAgICAgIi0wLjUxOTk4IiwKICAgICAgIjAuMDUxNTc0IiwKICAgICAgIjAiCiAgICBdLAogICAgInNvdXJjZV91cmwiOiAiaHR0cHM6Ly90cmMubmlzdC5nb3YvY3J5b2dlbmljcy9tYXRlcmlhbHMvUG9seWltaWRlJTIwS2FwdG9uL1BvbHlpbWlkZUthcHRvbl9yZXYuaHRtIiwKICAgICJzb3VyY2VfdGFibGUiOiAxLAogICAgInNvdXJjZV9jb2x1bW4iOiAyLAogICAgImZpdF9lcnJvcl9wZXJjZW50IjogIjMiLAogICAgImNvbnRyb2xzIjogewogICAgICAicGRmX3BhZ2UiOiA5LAogICAgICAicG9pbnRzIjogMjcsCiAgICAgICJtYXRjaGluZyI6IDI3LAogICAgICAiYWRtaXR0ZWQiOiAyNwogICAgfQogIH0sCiAgInNzMzA0LmsiOiB7CiAgICAic2VyaWVzX2lkIjogInNzMzA0LmsiLAogICAgIm1hdGVyaWFsX2tleSI6ICJzczMwNCIsCiAgICAibmFtZSI6ICIzMDQgU3RhaW5sZXNzIiwKICAgICJwcm9wZXJ0eSI6ICJ0aGVybWFsX2NvbmR1Y3Rpdml0eSIsCiAgICAidW5pdCI6ICJXLyhtIEspIiwKICAgICJyYW5nZV9LIjogWwogICAgICA0LAogICAgICAzMDAKICAgIF0sCiAgICAiY2xvc2VkIjogWwogICAgICB0cnVlLAogICAgICB0cnVlCiAgICBdLAogICAgImRhdGFfcmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgImVxdWF0aW9uX3JhbmdlX0siOiBbCiAgICAgIDEsCiAgICAgIDMwMAogICAgXSwKICAgICJzdGF0dXMiOiAiY29udHJvbHNfYWdyZWUiLAogICAgImVuYWJsZWQiOiB0cnVlLAogICAgIm5vdGUiOiAiU2hhcmVkIGNvbmR1Y3Rpdml0eSBjb2VmZmljaWVudHMgZm9yIDMwNCwgMzA0TCBhbmQgMzE2LiIsCiAgICAiY29lZmZpY2llbnRzIjogWwogICAgICAiLTEuNDA4NyIsCiAgICAgICIxLjM5ODIiLAogICAgICAiMC4yNTQzIiwKICAgICAgIi0wLjYyNjAiLAogICAgICAiMC4yMzM0IiwKICAgICAgIjAuNDI1NiIsCiAgICAgICItMC40NjU4IiwKICAgICAgIjAuMTY1MCIsCiAgICAgICItMC4wMTk5IgogICAgXSwKICAgICJzb3VyY2VfdXJsIjogImh0dHBzOi8vdHJjLm5pc3QuZ292L2NyeW9nZW5pY3MvbWF0ZXJpYWxzLzMwNFN0YWlubGVzcy8zMDRTdGFpbmxlc3NfcmV2Lmh0bSIsCiAgICAic291cmNlX3RhYmxlIjogMSwKICAgICJzb3VyY2VfY29sdW1uIjogMSwKICAgICJmaXRfZXJyb3JfcGVyY2VudCI6ICIyIiwKICAgICJjb250cm9scyI6IHsKICAgICAgInBkZl9wYWdlIjogNywKICAgICAgInBvaW50cyI6IDI3LAogICAgICAibWF0Y2hpbmciOiAyNywKICAgICAgImFkbWl0dGVkIjogMjcKICAgIH0KICB9LAogICJzczMwNC5jcCI6IHsKICAgICJzZXJpZXNfaWQiOiAic3MzMDQuY3AiLAogICAgIm1hdGVyaWFsX2tleSI6ICJzczMwNCIsCiAgICAibmFtZSI6ICIzMDQgU3RhaW5sZXNzIiwKICAgICJwcm9wZXJ0eSI6ICJzcGVjaWZpY19oZWF0IiwKICAgICJ1bml0IjogIkovKGtnIEspIiwKICAgICJyYW5nZV9LIjogWwogICAgICA0LAogICAgICAzMDAKICAgIF0sCiAgICAiY2xvc2VkIjogWwogICAgICB0cnVlLAogICAgICB0cnVlCiAgICBdLAogICAgImRhdGFfcmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgImVxdWF0aW9uX3JhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDMwMAogICAgXSwKICAgICJzdGF0dXMiOiAiaG9sZF9jb25mbGljdCIsCiAgICAiZW5hYmxlZCI6IGZhbHNlLAogICAgIm5vdGUiOiAiQWxsIDI3IHByaW50ZWQgc3BlY2lmaWMgaGVhdCBjb250cm9scyBkaXNhZ3JlZSB3aXRoIHRoaXMgZm9ybXVsYS4iLAogICAgImNvZWZmaWNpZW50cyI6IG51bGwsCiAgICAic291cmNlX3VybCI6ICJodHRwczovL3RyYy5uaXN0Lmdvdi9jcnlvZ2VuaWNzL21hdGVyaWFscy8zMDRTdGFpbmxlc3MvMzA0U3RhaW5sZXNzX3Jldi5odG0iLAogICAgInNvdXJjZV90YWJsZSI6IDEsCiAgICAic291cmNlX2NvbHVtbiI6IDIsCiAgICAiZml0X2Vycm9yX3BlcmNlbnQiOiAiNSIsCiAgICAiY29udHJvbHMiOiB7CiAgICAgICJwZGZfcGFnZSI6IDksCiAgICAgICJwb2ludHMiOiAyNywKICAgICAgIm1hdGNoaW5nIjogMCwKICAgICAgImFkbWl0dGVkIjogMAogICAgfQogIH0sCiAgInNzMzA0bC5rIjogewogICAgInNlcmllc19pZCI6ICJzczMwNGwuayIsCiAgICAibWF0ZXJpYWxfa2V5IjogInNzMzA0bCIsCiAgICAibmFtZSI6ICIzMDRMIFN0YWlubGVzcyIsCiAgICAicHJvcGVydHkiOiAidGhlcm1hbF9jb25kdWN0aXZpdHkiLAogICAgInVuaXQiOiAiVy8obSBLKSIsCiAgICAicmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgImNsb3NlZCI6IFsKICAgICAgdHJ1ZSwKICAgICAgdHJ1ZQogICAgXSwKICAgICJkYXRhX3JhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDMwMAogICAgXSwKICAgICJlcXVhdGlvbl9yYW5nZV9LIjogWwogICAgICAxLAogICAgICAzMDAKICAgIF0sCiAgICAic3RhdHVzIjogImNvbnRyb2xzX2FncmVlIiwKICAgICJlbmFibGVkIjogdHJ1ZSwKICAgICJub3RlIjogIlNoYXJlZCBjb25kdWN0aXZpdHkgY29lZmZpY2llbnRzIGZvciAzMDQsIDMwNEwgYW5kIDMxNi4iLAogICAgImNvZWZmaWNpZW50cyI6IFsKICAgICAgIi0xLjQwODciLAogICAgICAiMS4zOTgyIiwKICAgICAgIjAuMjU0MyIsCiAgICAgICItMC42MjYwIiwKICAgICAgIjAuMjMzNCIsCiAgICAgICIwLjQyNTYiLAogICAgICAiLTAuNDY1OCIsCiAgICAgICIwLjE2NTAiLAogICAgICAiLTAuMDE5OSIKICAgIF0sCiAgICAic291cmNlX3VybCI6ICJodHRwczovL3RyYy5uaXN0Lmdvdi9jcnlvZ2VuaWNzL21hdGVyaWFscy8zMDRMU3RhaW5sZXNzLzMwNExTdGFpbmxlc3NfcmV2Lmh0bSIsCiAgICAic291cmNlX3RhYmxlIjogMSwKICAgICJzb3VyY2VfY29sdW1uIjogMSwKICAgICJmaXRfZXJyb3JfcGVyY2VudCI6ICIyIiwKICAgICJjb250cm9scyI6IHsKICAgICAgInBkZl9wYWdlIjogNywKICAgICAgInBvaW50cyI6IDI3LAogICAgICAibWF0Y2hpbmciOiAyNywKICAgICAgImFkbWl0dGVkIjogMjcKICAgIH0KICB9LAogICJzczMwNGwuY3AiOiB7CiAgICAic2VyaWVzX2lkIjogInNzMzA0bC5jcCIsCiAgICAibWF0ZXJpYWxfa2V5IjogInNzMzA0bCIsCiAgICAibmFtZSI6ICIzMDRMIFN0YWlubGVzcyIsCiAgICAicHJvcGVydHkiOiAic3BlY2lmaWNfaGVhdCIsCiAgICAidW5pdCI6ICJKLyhrZyBLKSIsCiAgICAicmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMjAKICAgIF0sCiAgICAiY2xvc2VkIjogWwogICAgICB0cnVlLAogICAgICB0cnVlCiAgICBdLAogICAgImRhdGFfcmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMjAKICAgIF0sCiAgICAiZXF1YXRpb25fcmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMjMKICAgIF0sCiAgICAic3RhdHVzIjogImNvbnRyb2xzX2FncmVlIiwKICAgICJlbmFibGVkIjogdHJ1ZSwKICAgICJub3RlIjogIiIsCiAgICAiY29lZmZpY2llbnRzIjogWwogICAgICAiLTM1MS41MSIsCiAgICAgICIzMTIzLjY5NSIsCiAgICAgICItMTIwMTcuMjgiLAogICAgICAiMjYxNDMuOTkiLAogICAgICAiLTM1MTc2LjMzIiwKICAgICAgIjI5OTgxLjc1IiwKICAgICAgIi0xNTgxMi43OCIsCiAgICAgICI0NzE5LjY0IiwKICAgICAgIi02MTAuNTE1IgogICAgXSwKICAgICJzb3VyY2VfdXJsIjogImh0dHBzOi8vdHJjLm5pc3QuZ292L2NyeW9nZW5pY3MvbWF0ZXJpYWxzLzMwNExTdGFpbmxlc3MvMzA0TFN0YWlubGVzc19yZXYuaHRtIiwKICAgICJzb3VyY2VfdGFibGUiOiAxLAogICAgInNvdXJjZV9jb2x1bW4iOiAyLAogICAgImZpdF9lcnJvcl9wZXJjZW50IjogIjEiLAogICAgImNvbnRyb2xzIjogewogICAgICAicGRmX3BhZ2UiOiA5LAogICAgICAicG9pbnRzIjogOSwKICAgICAgIm1hdGNoaW5nIjogOSwKICAgICAgImFkbWl0dGVkIjogOQogICAgfQogIH0sCiAgInNzMzEwLmsiOiB7CiAgICAic2VyaWVzX2lkIjogInNzMzEwLmsiLAogICAgIm1hdGVyaWFsX2tleSI6ICJzczMxMCIsCiAgICAibmFtZSI6ICIzMTAgU3RhaW5sZXNzIiwKICAgICJwcm9wZXJ0eSI6ICJ0aGVybWFsX2NvbmR1Y3Rpdml0eSIsCiAgICAidW5pdCI6ICJXLyhtIEspIiwKICAgICJyYW5nZV9LIjogWwogICAgICA0LAogICAgICAzMDAKICAgIF0sCiAgICAiY2xvc2VkIjogWwogICAgICB0cnVlLAogICAgICB0cnVlCiAgICBdLAogICAgImRhdGFfcmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgImVxdWF0aW9uX3JhbmdlX0siOiBbCiAgICAgIDEsCiAgICAgIDMwMAogICAgXSwKICAgICJzdGF0dXMiOiAiY29udHJvbHNfYWdyZWUiLAogICAgImVuYWJsZWQiOiB0cnVlLAogICAgIm5vdGUiOiAiIiwKICAgICJjb2VmZmljaWVudHMiOiBbCiAgICAgICItMC44MTkwNyIsCiAgICAgICItMi4xOTY3IiwKICAgICAgIjkuMTA1OSIsCiAgICAgICItMTMuMDc4IiwKICAgICAgIjEwLjg1MyIsCiAgICAgICItNS4xMjY5IiwKICAgICAgIjEuMjU4MyIsCiAgICAgICItMC4xMjM5NSIsCiAgICAgICIwIgogICAgXSwKICAgICJzb3VyY2VfdXJsIjogImh0dHBzOi8vdHJjLm5pc3QuZ292L2NyeW9nZW5pY3MvbWF0ZXJpYWxzLzMxMCUyMFN0YWlubGVzcy8zMTBTdGFpbmxlc3NfcmV2Lmh0bSIsCiAgICAic291cmNlX3RhYmxlIjogMSwKICAgICJzb3VyY2VfY29sdW1uIjogMSwKICAgICJmaXRfZXJyb3JfcGVyY2VudCI6ICIyIiwKICAgICJjb250cm9scyI6IHsKICAgICAgInBkZl9wYWdlIjogNywKICAgICAgInBvaW50cyI6IDI3LAogICAgICAibWF0Y2hpbmciOiAyNywKICAgICAgImFkbWl0dGVkIjogMjcKICAgIH0KICB9LAogICJzczMxMC5jcF9sb3ciOiB7CiAgICAic2VyaWVzX2lkIjogInNzMzEwLmNwX2xvdyIsCiAgICAibWF0ZXJpYWxfa2V5IjogInNzMzEwIiwKICAgICJuYW1lIjogIjMxMCBTdGFpbmxlc3MiLAogICAgInByb3BlcnR5IjogInNwZWNpZmljX2hlYXQiLAogICAgInVuaXQiOiAiSi8oa2cgSykiLAogICAgInJhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDQ3CiAgICBdLAogICAgImNsb3NlZCI6IFsKICAgICAgdHJ1ZSwKICAgICAgZmFsc2UKICAgIF0sCiAgICAiZGF0YV9yYW5nZV9LIjogWwogICAgICA0LAogICAgICAzMDAKICAgIF0sCiAgICAiZXF1YXRpb25fcmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgNDcKICAgIF0sCiAgICAic3RhdHVzIjogImhvbGRfY29uZmxpY3QiLAogICAgImVuYWJsZWQiOiBmYWxzZSwKICAgICJub3RlIjogIlRlbiBvZiBlbGV2ZW4gcHJpbnRlZCBjb250cm9scyBkaXNhZ3JlZS4gVGhlIGJyYW5jaCBhbHNvIGRpZmZlcnMgYXQgNDcgSy4iLAogICAgImNvZWZmaWNpZW50cyI6IG51bGwsCiAgICAic291cmNlX3VybCI6ICJodHRwczovL3RyYy5uaXN0Lmdvdi9jcnlvZ2VuaWNzL21hdGVyaWFscy8zMTAlMjBTdGFpbmxlc3MvMzEwU3RhaW5sZXNzX3Jldi5odG0iLAogICAgInNvdXJjZV90YWJsZSI6IDEsCiAgICAic291cmNlX2NvbHVtbiI6IDIsCiAgICAiZml0X2Vycm9yX3BlcmNlbnQiOiAiMi41IiwKICAgICJjb250cm9scyI6IHsKICAgICAgInBkZl9wYWdlIjogOSwKICAgICAgInBvaW50cyI6IDExLAogICAgICAibWF0Y2hpbmciOiAxLAogICAgICAiYWRtaXR0ZWQiOiAwCiAgICB9CiAgfSwKICAic3MzMTAuY3BfaGlnaCI6IHsKICAgICJzZXJpZXNfaWQiOiAic3MzMTAuY3BfaGlnaCIsCiAgICAibWF0ZXJpYWxfa2V5IjogInNzMzEwIiwKICAgICJuYW1lIjogIjMxMCBTdGFpbmxlc3MiLAogICAgInByb3BlcnR5IjogInNwZWNpZmljX2hlYXQiLAogICAgInVuaXQiOiAiSi8oa2cgSykiLAogICAgInJhbmdlX0siOiBbCiAgICAgIDQ3LAogICAgICAzMDAKICAgIF0sCiAgICAiY2xvc2VkIjogWwogICAgICBmYWxzZSwKICAgICAgdHJ1ZQogICAgXSwKICAgICJkYXRhX3JhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDMwMAogICAgXSwKICAgICJlcXVhdGlvbl9yYW5nZV9LIjogWwogICAgICA0NywKICAgICAgMzAwCiAgICBdLAogICAgInN0YXR1cyI6ICJicmFuY2hfb25seSIsCiAgICAiZW5hYmxlZCI6IHRydWUsCiAgICAibm90ZSI6ICJVc2Ugb25seSBhYm92ZSA0NyBLLiBUaGUgdHdvIHNvdXJjZSBjb2x1bW5zIGRpc2FncmVlIGF0IHRoYXQgdGVtcGVyYXR1cmUuIiwKICAgICJjb2VmZmljaWVudHMiOiBbCiAgICAgICItMjc1NS42MyIsCiAgICAgICI5NzA0LjgzMSIsCiAgICAgICItMTQ2MTguMzYiLAogICAgICAiMTIyMDIuNzQiLAogICAgICAiLTYwOTIuMzM5IiwKICAgICAgIjE4MTguNTU1IiwKICAgICAgIi0zMDAuNDU4IiwKICAgICAgIjIxLjE5NDIiLAogICAgICAiMCIKICAgIF0sCiAgICAic291cmNlX3VybCI6ICJodHRwczovL3RyYy5uaXN0Lmdvdi9jcnlvZ2VuaWNzL21hdGVyaWFscy8zMTAlMjBTdGFpbmxlc3MvMzEwU3RhaW5sZXNzX3Jldi5odG0iLAogICAgInNvdXJjZV90YWJsZSI6IDEsCiAgICAic291cmNlX2NvbHVtbiI6IDMsCiAgICAiZml0X2Vycm9yX3BlcmNlbnQiOiAiMi41IiwKICAgICJjb250cm9scyI6IHsKICAgICAgInBkZl9wYWdlIjogOSwKICAgICAgInBvaW50cyI6IDE2LAogICAgICAibWF0Y2hpbmciOiAxNiwKICAgICAgImFkbWl0dGVkIjogMTYKICAgIH0KICB9LAogICJzczMxNi5rIjogewogICAgInNlcmllc19pZCI6ICJzczMxNi5rIiwKICAgICJtYXRlcmlhbF9rZXkiOiAic3MzMTYiLAogICAgIm5hbWUiOiAiMzE2IFN0YWlubGVzcyIsCiAgICAicHJvcGVydHkiOiAidGhlcm1hbF9jb25kdWN0aXZpdHkiLAogICAgInVuaXQiOiAiVy8obSBLKSIsCiAgICAicmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgImNsb3NlZCI6IFsKICAgICAgdHJ1ZSwKICAgICAgdHJ1ZQogICAgXSwKICAgICJkYXRhX3JhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDMwMAogICAgXSwKICAgICJlcXVhdGlvbl9yYW5nZV9LIjogWwogICAgICAxLAogICAgICAzMDAKICAgIF0sCiAgICAic3RhdHVzIjogImNvbnRyb2xzX2FncmVlIiwKICAgICJlbmFibGVkIjogdHJ1ZSwKICAgICJub3RlIjogIlNoYXJlZCBjb25kdWN0aXZpdHkgY29lZmZpY2llbnRzIGZvciAzMDQsIDMwNEwgYW5kIDMxNi4iLAogICAgImNvZWZmaWNpZW50cyI6IFsKICAgICAgIi0xLjQwODciLAogICAgICAiMS4zOTgyIiwKICAgICAgIjAuMjU0MyIsCiAgICAgICItMC42MjYwIiwKICAgICAgIjAuMjMzNCIsCiAgICAgICIwLjQyNTYiLAogICAgICAiLTAuNDY1OCIsCiAgICAgICIwLjE2NTAiLAogICAgICAiLTAuMDE5OSIKICAgIF0sCiAgICAic291cmNlX3VybCI6ICJodHRwczovL3RyYy5uaXN0Lmdvdi9jcnlvZ2VuaWNzL21hdGVyaWFscy8zMTZTdGFpbmxlc3MvMzE2U3RhaW5sZXNzX3Jldi5odG0iLAogICAgInNvdXJjZV90YWJsZSI6IDEsCiAgICAic291cmNlX2NvbHVtbiI6IDEsCiAgICAiZml0X2Vycm9yX3BlcmNlbnQiOiAiMiIsCiAgICAiY29udHJvbHMiOiB7CiAgICAgICJwZGZfcGFnZSI6IDcsCiAgICAgICJwb2ludHMiOiAyNywKICAgICAgIm1hdGNoaW5nIjogMjcsCiAgICAgICJhZG1pdHRlZCI6IDI3CiAgICB9CiAgfSwKICAic3MzMTYuY3BfbG93IjogewogICAgInNlcmllc19pZCI6ICJzczMxNi5jcF9sb3ciLAogICAgIm1hdGVyaWFsX2tleSI6ICJzczMxNiIsCiAgICAibmFtZSI6ICIzMTYgU3RhaW5sZXNzIiwKICAgICJwcm9wZXJ0eSI6ICJzcGVjaWZpY19oZWF0IiwKICAgICJ1bml0IjogIkovKGtnIEspIiwKICAgICJyYW5nZV9LIjogWwogICAgICA0LAogICAgICA1MAogICAgXSwKICAgICJjbG9zZWQiOiBbCiAgICAgIHRydWUsCiAgICAgIGZhbHNlCiAgICBdLAogICAgImRhdGFfcmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgImVxdWF0aW9uX3JhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDUwCiAgICBdLAogICAgInN0YXR1cyI6ICJleGNsdWRlX2pvaW4iLAogICAgImVuYWJsZWQiOiB0cnVlLAogICAgIm5vdGUiOiAiVXNlIG9ubHkgYmVsb3cgNTAgSy4gVGhlIGxvdyBicmFuY2ggbWlzc2VzIHRoZSBwcmludGVkIHZhbHVlIGF0IDUwIEsuIiwKICAgICJjb2VmZmljaWVudHMiOiBbCiAgICAgICIxMi4yNDg2IiwKICAgICAgIi04MC42NDIyIiwKICAgICAgIjIxOC43NDMiLAogICAgICAiLTMwOC44NTQiLAogICAgICAiMjM5LjUyOTYiLAogICAgICAiLTg5Ljk5ODIiLAogICAgICAiMy4xNTMxNSIsCiAgICAgICI4LjQ0OTk2IiwKICAgICAgIi0xLjkxMzY4IgogICAgXSwKICAgICJzb3VyY2VfdXJsIjogImh0dHBzOi8vdHJjLm5pc3QuZ292L2NyeW9nZW5pY3MvbWF0ZXJpYWxzLzMxNlN0YWlubGVzcy8zMTZTdGFpbmxlc3NfcmV2Lmh0bSIsCiAgICAic291cmNlX3RhYmxlIjogMSwKICAgICJzb3VyY2VfY29sdW1uIjogMiwKICAgICJmaXRfZXJyb3JfcGVyY2VudCI6ICIyIiwKICAgICJjb250cm9scyI6IHsKICAgICAgInBkZl9wYWdlIjogOSwKICAgICAgInBvaW50cyI6IDEyLAogICAgICAibWF0Y2hpbmciOiAxMSwKICAgICAgImFkbWl0dGVkIjogMTEKICAgIH0KICB9LAogICJzczMxNi5jcF9oaWdoIjogewogICAgInNlcmllc19pZCI6ICJzczMxNi5jcF9oaWdoIiwKICAgICJtYXRlcmlhbF9rZXkiOiAic3MzMTYiLAogICAgIm5hbWUiOiAiMzE2IFN0YWlubGVzcyIsCiAgICAicHJvcGVydHkiOiAic3BlY2lmaWNfaGVhdCIsCiAgICAidW5pdCI6ICJKLyhrZyBLKSIsCiAgICAicmFuZ2VfSyI6IFsKICAgICAgNTAsCiAgICAgIDMwMAogICAgXSwKICAgICJjbG9zZWQiOiBbCiAgICAgIGZhbHNlLAogICAgICB0cnVlCiAgICBdLAogICAgImRhdGFfcmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgImVxdWF0aW9uX3JhbmdlX0siOiBbCiAgICAgIDUwLAogICAgICAzMDAKICAgIF0sCiAgICAic3RhdHVzIjogImJyYW5jaF9vbmx5IiwKICAgICJlbmFibGVkIjogdHJ1ZSwKICAgICJub3RlIjogIlVzZSBvbmx5IGFib3ZlIDUwIEsuIEJvdGggY29sdW1ucyBjb3ZlciA1MCBLIHdpdGhvdXQgYSBwcmVjZWRlbmNlIHJ1bGUuIiwKICAgICJjb2VmZmljaWVudHMiOiBbCiAgICAgICItMTg3OS40NjQiLAogICAgICAiMzY0My4xOTgiLAogICAgICAiNzYuNzAxMjUiLAogICAgICAiLTYxNzYuMDI4IiwKICAgICAgIjc0MzcuNjI0NyIsCiAgICAgICItNDMwNS43MjE3IiwKICAgICAgIjEzODIuNDYyNyIsCiAgICAgICItMjM3LjIyNzA0IiwKICAgICAgIjE3LjA1MjYyIgogICAgXSwKICAgICJzb3VyY2VfdXJsIjogImh0dHBzOi8vdHJjLm5pc3QuZ292L2NyeW9nZW5pY3MvbWF0ZXJpYWxzLzMxNlN0YWlubGVzcy8zMTZTdGFpbmxlc3NfcmV2Lmh0bSIsCiAgICAic291cmNlX3RhYmxlIjogMSwKICAgICJzb3VyY2VfY29sdW1uIjogMywKICAgICJmaXRfZXJyb3JfcGVyY2VudCI6ICIyIiwKICAgICJjb250cm9scyI6IHsKICAgICAgInBkZl9wYWdlIjogOSwKICAgICAgInBvaW50cyI6IDE2LAogICAgICAibWF0Y2hpbmciOiAxNiwKICAgICAgImFkbWl0dGVkIjogMTUKICAgIH0KICB9LAogICJwdGZlLmsiOiB7CiAgICAic2VyaWVzX2lkIjogInB0ZmUuayIsCiAgICAibWF0ZXJpYWxfa2V5IjogInB0ZmUiLAogICAgIm5hbWUiOiAiUFRGRSAoVGVmbG9uKSIsCiAgICAicHJvcGVydHkiOiAidGhlcm1hbF9jb25kdWN0aXZpdHkiLAogICAgInVuaXQiOiAiVy8obSBLKSIsCiAgICAicmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgImNsb3NlZCI6IFsKICAgICAgdHJ1ZSwKICAgICAgdHJ1ZQogICAgXSwKICAgICJkYXRhX3JhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDMwMAogICAgXSwKICAgICJlcXVhdGlvbl9yYW5nZV9LIjogWwogICAgICA0LAogICAgICAzMDAKICAgIF0sCiAgICAic3RhdHVzIjogImNvbnRyb2xzX2FncmVlIiwKICAgICJlbmFibGVkIjogdHJ1ZSwKICAgICJub3RlIjogIk5JU1QgbGFiZWxzIHRoZSBtYXRlcmlhbCBUZWZsb24uIEdyYWRlIGFuZCBmaWxsZXJzIGFyZSB1bnNwZWNpZmllZC4iLAogICAgImNvZWZmaWNpZW50cyI6IFsKICAgICAgIjIuNzM4MCIsCiAgICAgICItMzAuNjc3IiwKICAgICAgIjg5LjQzMCIsCiAgICAgICItMTM2Ljk5IiwKICAgICAgIjEyNC42OSIsCiAgICAgICItNjkuNTU2IiwKICAgICAgIjIzLjMyMCIsCiAgICAgICItNC4zMTM1IiwKICAgICAgIjAuMzM4MjkiCiAgICBdLAogICAgInNvdXJjZV91cmwiOiAiaHR0cHM6Ly90cmMubmlzdC5nb3YvY3J5b2dlbmljcy9tYXRlcmlhbHMvVGVmbG9uL1RlZmxvbl9yZXYuaHRtIiwKICAgICJzb3VyY2VfdGFibGUiOiAxLAogICAgInNvdXJjZV9jb2x1bW4iOiAxLAogICAgImZpdF9lcnJvcl9wZXJjZW50IjogIjUiLAogICAgImNvbnRyb2xzIjogewogICAgICAicGRmX3BhZ2UiOiA3LAogICAgICAicG9pbnRzIjogMjcsCiAgICAgICJtYXRjaGluZyI6IDI3LAogICAgICAiYWRtaXR0ZWQiOiAyNwogICAgfQogIH0sCiAgInB0ZmUuY3AiOiB7CiAgICAic2VyaWVzX2lkIjogInB0ZmUuY3AiLAogICAgIm1hdGVyaWFsX2tleSI6ICJwdGZlIiwKICAgICJuYW1lIjogIlBURkUgKFRlZmxvbikiLAogICAgInByb3BlcnR5IjogInNwZWNpZmljX2hlYXQiLAogICAgInVuaXQiOiAiSi8oa2cgSykiLAogICAgInJhbmdlX0siOiBbCiAgICAgIDQsCiAgICAgIDMwMAogICAgXSwKICAgICJjbG9zZWQiOiBbCiAgICAgIHRydWUsCiAgICAgIHRydWUKICAgIF0sCiAgICAiZGF0YV9yYW5nZV9LIjogWwogICAgICA0LAogICAgICAzMDAKICAgIF0sCiAgICAiZXF1YXRpb25fcmFuZ2VfSyI6IFsKICAgICAgNCwKICAgICAgMzAwCiAgICBdLAogICAgInN0YXR1cyI6ICJjb250cm9sc19hZ3JlZSIsCiAgICAiZW5hYmxlZCI6IHRydWUsCiAgICAibm90ZSI6ICJOSVNUIGxhYmVscyB0aGUgbWF0ZXJpYWwgVGVmbG9uLiBHcmFkZSBhbmQgZmlsbGVycyBhcmUgdW5zcGVjaWZpZWQuIiwKICAgICJjb2VmZmljaWVudHMiOiBbCiAgICAgICIzMS44ODI1NiIsCiAgICAgICItMTY2LjUxOTQ5IiwKICAgICAgIjM1Mi4wMTg3OSIsCiAgICAgICItMzkzLjQ0MjMyIiwKICAgICAgIjI1OS45ODA3MiIsCiAgICAgICItMTA0LjYxNDI5IiwKICAgICAgIjI0Ljk5Mjc2IiwKICAgICAgIi0zLjIwNzkyIiwKICAgICAgIjAuMTY1MDMiCiAgICBdLAogICAgInNvdXJjZV91cmwiOiAiaHR0cHM6Ly90cmMubmlzdC5nb3YvY3J5b2dlbmljcy9tYXRlcmlhbHMvVGVmbG9uL1RlZmxvbl9yZXYuaHRtIiwKICAgICJzb3VyY2VfdGFibGUiOiAxLAogICAgInNvdXJjZV9jb2x1bW4iOiAyLAogICAgImZpdF9lcnJvcl9wZXJjZW50IjogIjEuNSIsCiAgICAiY29udHJvbHMiOiB7CiAgICAgICJwZGZfcGFnZSI6IDksCiAgICAgICJwb2ludHMiOiAyNywKICAgICAgIm1hdGNoaW5nIjogMjcsCiAgICAgICJhZG1pdHRlZCI6IDI3CiAgICB9CiAgfSwKICAidGk2NC5rIjogewogICAgInNlcmllc19pZCI6ICJ0aTY0LmsiLAogICAgIm1hdGVyaWFsX2tleSI6ICJ0aTY0IiwKICAgICJuYW1lIjogIlRp4oCTNkFs4oCTNFYiLAogICAgInByb3BlcnR5IjogInRoZXJtYWxfY29uZHVjdGl2aXR5IiwKICAgICJ1bml0IjogIlcvKG0gSykiLAogICAgInJhbmdlX0siOiBbCiAgICAgIDIzLAogICAgICAzMDAKICAgIF0sCiAgICAiY2xvc2VkIjogWwogICAgICB0cnVlLAogICAgICB0cnVlCiAgICBdLAogICAgImRhdGFfcmFuZ2VfSyI6IFsKICAgICAgMjMsCiAgICAgIDMwMAogICAgXSwKICAgICJlcXVhdGlvbl9yYW5nZV9LIjogWwogICAgICAyMCwKICAgICAgMzAwCiAgICBdLAogICAgInN0YXR1cyI6ICJjb250cm9sc19hZ3JlZSIsCiAgICAiZW5hYmxlZCI6IHRydWUsCiAgICAibm90ZSI6ICIiLAogICAgImNvZWZmaWNpZW50cyI6IFsKICAgICAgIi01MTA3Ljg3NzQiLAogICAgICAiMTkyNDAuNDIyIiwKICAgICAgIi0zMDc4OS4wNjQiLAogICAgICAiMjcxMzQuNzU2IiwKICAgICAgIi0xNDIyNi4zNzkiLAogICAgICAiNDQzOC4yMTU0IiwKICAgICAgIi03NjMuMDc3NjciLAogICAgICAiNTUuNzk2NTkyIiwKICAgICAgIjAiCiAgICBdLAogICAgInNvdXJjZV91cmwiOiAiaHR0cHM6Ly90cmMubmlzdC5nb3YvY3J5b2dlbmljcy9tYXRlcmlhbHMvVGk2QWw0Vi9UaTZBbDRWX3Jldi5odG0iLAogICAgInNvdXJjZV90YWJsZSI6IDEsCiAgICAic291cmNlX2NvbHVtbiI6IDEsCiAgICAiZml0X2Vycm9yX3BlcmNlbnQiOiAiMiIsCiAgICAiY29udHJvbHMiOiB7CiAgICAgICJwZGZfcGFnZSI6IDcsCiAgICAgICJwb2ludHMiOiAxOSwKICAgICAgIm1hdGNoaW5nIjogMTksCiAgICAgICJhZG1pdHRlZCI6IDE4CiAgICB9CiAgfQp9Cg==">All 38 series records <span>JSON ↓</span></a>
+<a href="./guide.html#materials">Materials guide <span>↗</span></a>
+<a href="./realism.html">Model validation <span>↗</span></a>
+</div>
+</div>
+</section>
+</main>
+<footer class="wrap"><a href="./">LeapSim</a><a href="./realism.html">Model validation ↗</a><a href="#top">Back to top ↑</a></footer>
+<script type="application/json" id="records">{"active":{"al1100.k":{"series_id":"al1100.k","material_key":"al1100","name":"1100 Aluminum","property":"thermal_conductivity","unit":"W/(m K)","range_K":[4,300],"closed":[true,true],"data_range_K":[4,300],"equation_range_K":[4,300],"status":"controls_agree","enabled":true,"note":"","coefficients":["23.39172","-148.5733","422.1917","-653.6664","607.0402","-346.152","118.4276","-22.2781","1.770187"],"source_url":"https://trc.nist.gov/cryogenics/materials/1100%20Aluminum/1100%20Aluminum_rev.htm","source_table":1,"source_column":1,"fit_error_percent":"2","controls":{"pdf_page":5,"points":27,"matching":27,"admitted":27},"example":[150.0,20.0,37.54690298909705],"shifts":[[1.770187,-22.2781,118.4276,-346.152,607.0402,-653.6664,422.1917,-148.5733,23.39172],[1.770187,-8.116604,12.046136,-4.296028,-3.12621,0.923372,0.052836,0.992096,2.151607],[1.770187,6.044892,4.795144,-3.337424,-4.08236,1.430304,0.914004,-0.495012,2.397392]]},"al3003.k":{"series_id":"al3003.k","material_key":"al3003","name":"3003F Aluminum","property":"thermal_conductivity","unit":"W/(m K)","range_K":[4,300],"closed":[true,true],"data_range_K":[4,300],"equation_range_K":[1,300],"status":"controls_agree","enabled":true,"note":"","coefficients":["0.63736","-1.1437","7.4624","-12.6905","11.9165","-6.18721","1.63939","-0.172667","0"],"source_url":"https://trc.nist.gov/cryogenics/materials/3003F%20Aluminum/3003FAluminum_rev.htm","source_table":1,"source_column":1,"fit_error_percent":"2","controls":{"pdf_page":5,"points":27,"matching":27,"admitted":27},"example":[100.0,10.0,10.077414547327121],"shifts":[[0.0,-0.172667,1.63939,-6.18721,11.9165,-12.6905,7.4624,-1.1437,0.63736],[0.0,-0.172667,0.430721,0.023123,-0.472045,-0.152145,-0.017357,1.067221,1.461573],[0.0,-0.172667,-0.777948,-1.018558,0.06104,0.76198,-0.240024,0.179164,2.168424]]},"al3003.cp":{"series_id":"al3003.cp","material_key":"al3003","name":"3003F Aluminum","property":"specific_heat","unit":"J/(kg K)","range_K":[4,300],"closed":[true,true],"data_range_K":[4,300],"equation_range_K":[4,300],"status":"controls_agree","enabled":true,"note":"Shared specific heat coefficients for 3003F, 5083 and 6061-T6.","coefficients":["46.6467","-314.292","866.662","-1298.3","1162.27","-637.795","210.351","-38.3094","2.96344"],"source_url":"https://trc.nist.gov/cryogenics/materials/3003F%20Aluminum/3003FAluminum_rev.htm","source_table":1,"source_column":2,"fit_error_percent":"5","controls":{"pdf_page":8,"points":27,"matching":27,"admitted":27},"example":[10.0,100.0,18394.744214707553],"shifts":[[2.96344,-38.3094,210.351,-637.795,1162.27,-1298.3,866.662,-314.292,46.6467],[2.96344,-14.60188,25.16152,-14.23376,-4.8282,4.97364,1.17592,1.88472,0.19674],[2.96344,9.10564,5.92468,-3.95148,-2.1992,1.44048,-1.45032,1.13936,2.69214]]},"al5083.k":{"series_id":"al5083.k","material_key":"al5083","name":"5083 Aluminum","property":"thermal_conductivity","unit":"W/(m K)","range_K":[4,300],"closed":[true,true],"data_range_K":[4,300],"equation_range_K":[1,300],"status":"controls_agree","enabled":true,"note":"","coefficients":["-0.90933","5.751","-11.112","13.612","-9.3977","3.6873","-0.77295","0.067336","0"],"source_url":"https://trc.nist.gov/cryogenics/materials/5083%20Aluminum/5083Aluminum_rev.htm","source_table":1,"source_column":1,"fit_error_percent":"1","controls":{"pdf_page":5,"points":27,"matching":27,"admitted":27},"example":[240.0,8.0,16.292698283880593],"shifts":[[0.0,0.067336,-0.77295,3.6873,-9.3977,13.612,-11.112,5.751,-0.90933],[0.0,0.067336,-0.301598,0.463656,-0.19869,-0.20804,0.030606,1.042352,0.925656],[0.0,0.067336,0.169754,0.068124,-0.04762,-0.04144,-0.259008,0.664728,1.821278]]},"al5083.cp":{"series_id":"al5083.cp","material_key":"al5083","name":"5083 Aluminum","property":"specific_heat","unit":"J/(kg K)","range_K":[4,300],"closed":[true,true],"data_range_K":[4,300],"equation_range_K":[4,300],"status":"controls_agree","enabled":true,"note":"Shared specific heat coefficients for 3003F, 5083 and 6061-T6.","coefficients":["46.6467","-314.292","866.662","-1298.3","1162.27","-637.795","210.351","-38.3094","2.96344"],"source_url":"https://trc.nist.gov/cryogenics/materials/5083%20Aluminum/5083Aluminum_rev.htm","source_table":1,"source_column":2,"fit_error_percent":"5","controls":{"pdf_page":8,"points":27,"matching":27,"admitted":27},"example":[12.0,260.0,140454.27106898246],"shifts":[[2.96344,-38.3094,210.351,-637.795,1162.27,-1298.3,866.662,-314.292,46.6467],[2.96344,-14.60188,25.16152,-14.23376,-4.8282,4.97364,1.17592,1.88472,0.19674],[2.96344,9.10564,5.92468,-3.95148,-2.1992,1.44048,-1.45032,1.13936,2.69214]]},"al6061.k":{"series_id":"al6061.k","material_key":"al6061","name":"6061-T6 Aluminum","property":"thermal_conductivity","unit":"W/(m K)","range_K":[4,300],"closed":[true,true],"data_range_K":[4,300],"equation_range_K":[1,300],"status":"controls_agree","enabled":true,"note":"","coefficients":["0.07918","1.0957","-0.07277","0.08084","0.02803","-0.09464","0.04179","-0.00571","0"],"source_url":"https://trc.nist.gov/cryogenics/materials/6061%20Aluminum/6061_T6Aluminum_rev.htm","source_table":1,"source_column":1,"fit_error_percent":"0.5","controls":{"pdf_page":5,"points":27,"matching":27,"admitted":27},"example":[299.0,8.0,32.13683372942691],"shifts":[[0.0,-0.00571,0.04179,-0.09464,0.02803,0.08084,-0.07277,1.0957,0.07918],[0.0,-0.00571,0.00182,0.03619,-0.01817,-0.11749,-0.10153,1.04237,1.15242],[0.0,-0.00571,-0.03815,-0.0728,-0.00977,0.00828,-0.29373,0.56606,1.9899]]},"al6061.cp":{"series_id":"al6061.cp","material_key":"al6061","name":"6061-T6 Aluminum","property":"specific_heat","unit":"J/(kg K)","range_K":[4,300],"closed":[true,true],"data_range_K":[4,300],"equation_range_K":[4,300],"status":"controls_agree","enabled":true,"note":"Shared specific heat coefficients for 3003F, 5083 and 6061-T6.","coefficients":["46.6467","-314.292","866.662","-1298.3","1162.27","-637.795","210.351","-38.3094","2.96344"],"source_url":"https://trc.nist.gov/cryogenics/materials/6061%20Aluminum/6061_T6Aluminum_rev.htm","source_table":1,"source_column":2,"fit_error_percent":"5","controls":{"pdf_page":8,"points":27,"matching":27,"admitted":27},"example":[8.0,299.0,176583.93635125752],"shifts":[[2.96344,-38.3094,210.351,-637.795,1162.27,-1298.3,866.662,-314.292,46.6467],[2.96344,-14.60188,25.16152,-14.23376,-4.8282,4.97364,1.17592,1.88472,0.19674],[2.96344,9.10564,5.92468,-3.95148,-2.1992,1.44048,-1.45032,1.13936,2.69214]]},"al6063.k":{"series_id":"al6063.k","material_key":"al6063","name":"6063-T5 Aluminum","property":"thermal_conductivity","unit":"W/(m K)","range_K":[4,295],"closed":[true,true],"data_range_K":[4,296],"equation_range_K":[4,295],"status":"controls_agree","enabled":true,"note":"","coefficients":["22.401433","-141.13433","394.95461","-601.15377","547.83202","-305.99691","102.38656","-18.810237","1.4576882"],"source_url":"https://trc.nist.gov/cryogenics/materials/6063_T5%20Alulminum/6063-T5Aluminum_rev.htm","source_table":1,"source_column":1,"fit_error_percent":"2","controls":{"pdf_page":5,"points":26,"matching":26,"admitted":26},"example":[200.0,20.0,39.67853513474261],"shifts":[[1.4576882,-18.810237,102.38656,-305.99691,547.83202,-601.15377,394.95461,-141.13433,22.401433],[1.4576882,-7.1487314,11.5301706,-5.0619878,-2.674251,1.2086542,0.1150126,0.9663166,1.9370642],[1.4576882,4.5127742,2.3043204,-4.3737844,-3.199056,1.9201244,0.7200604,-0.3832292,2.3299362]]},"brass260.k":{"series_id":"brass260.k","material_key":"brass260","name":"Brass C26000","property":"thermal_conductivity","unit":"W/(m K)","range_K":[5,110],"closed":[true,true],"data_range_K":[5,116],"equation_range_K":[5,110],"status":"controls_agree","enabled":true,"note":"","coefficients":["0.021035","-1.01835","4.54083","-5.03374","3.20536","-1.12933","0.174057","-0.0038151","0"],"source_url":"https://trc.nist.gov/cryogenics/materials/Brass/Brass_rev.htm","source_table":1,"source_column":1,"fit_error_percent":"1.5","controls":{"pdf_page":5,"points":16,"matching":16,"admitted":16},"example":[90.0,15.0,2.1703805426461917],"shifts":[[0.0,-0.0038151,0.174057,-1.12933,3.20536,-5.03374,4.54083,-1.01835,0.021035],[0.0,-0.0038151,0.1473513,-0.1651051,0.0360365,-0.1579885,-0.0907921,1.1545163,0.7560469],[0.0,-0.0038151,0.1206456,0.6388856,1.287252,1.148604,0.1305628,0.6749892,1.6762502]]},"g10.k_warp":{"series_id":"g10.k_warp","material_key":"g10","name":"G-10 CR (Fiberglass Epoxy)","property":"thermal_conductivity","unit":"W/(m K)","range_K":[12,300],"closed":[true,true],"data_range_K":[4,300],"equation_range_K":[12,300],"status":"controls_agree","enabled":true,"note":"Warp direction only. No through-thickness substitution.","coefficients":["-2.64827","8.80228","-24.8998","41.1625","-39.8754","23.1778","-7.95635","1.48806","-0.11701"],"source_url":"https://trc.nist.gov/cryogenics/materials/G-10%20CR%20Fiberglass%20Epoxy/G10CRFiberglassEpoxy_rev.htm","source_table":1,"source_column":2,"fit_error_percent":"5","controls":{"pdf_page":5,"points":23,"matching":23,"admitted":23},"example":[250.0,20.0,0.11935553180037586],"shifts":[[-0.11701,1.48806,-7.95635,23.1778,-39.8754,41.1625,-24.8998,8.80228,-2.64827],[-0.11701,0.55198,-0.81621,0.1364,0.55975,-0.15856,-0.25897,0.61982,-0.86619],[-0.11701,-0.3841,-0.22863,0.27816,0.1272,-0.11302,0.06,0.57772,-0.34899]]},"g10.cp":{"series_id":"g10.cp","material_key":"g10","name":"G-10 CR (Fiberglass Epoxy)","property":"specific_heat","unit":"J/(kg K)","range_K":[4,300],"closed":[true,true],"data_range_K":[4,300],"equation_range_K":[4,300],"status":"controls_agree","enabled":true,"note":"","coefficients":["-2.4083","7.6006","-8.2982","7.3301","-4.2386","1.4294","-0.24396","0.015236","0"],"source_url":"https://trc.nist.gov/cryogenics/materials/G-10%20CR%20Fiberglass%20Epoxy/G10CRFiberglassEpoxy_rev.htm","source_table":1,"source_column":3,"fit_error_percent":"2","controls":{"pdf_page":8,"points":27,"matching":27,"admitted":27},"example":[8.0,250.0,101441.38849250934],"shifts":[[0.0,0.015236,-0.24396,1.4294,-4.2386,7.3301,-8.2982,7.6006,-2.4083],[0.0,0.015236,-0.137308,0.285596,-0.21774,0.32376,-0.784944,1.829992,1.186276],[0.0,0.015236,-0.030656,-0.218296,-0.31612,0.09586,-0.003808,1.071208,2.500868]]},"inconel718.k":{"series_id":"inconel718.k","material_key":"inconel718","name":"Inconel 718","property":"thermal_conductivity","unit":"W/(m K)","range_K":[6,275],"closed":[true,true],"data_range_K":[6,275],"equation_range_K":[4,300],"status":"controls_agree","enabled":true,"note":"Identified by alloy name only. The web heading has a disputed UNS code.","coefficients":["-8.28921","39.4470","-83.4353","98.1690","-67.2088","26.7082","-5.7205","0.51115","0"],"source_url":"https://trc.nist.gov/cryogenics/materials/Iconel%20718/Inconel718_rev.htm","source_table":1,"source_column":1,"fit_error_percent":"2","controls":{"pdf_page":5,"points":27,"matching":27,"admitted":24},"example":[270.0,8.0,1.9099669244247623],"shifts":[[0.0,0.51115,-5.7205,26.7082,-67.2088,98.169,-83.4353,39.447,-8.28921],[0.0,0.51115,-2.14245,3.11935,-1.58505,-0.10395,-0.17245,1.04425,0.18154],[0.0,0.51115,1.4356,0.9988,-0.2348,-0.2094,-0.2037,0.3674,0.85239]]},"indium.cp":{"series_id":"indium.cp","material_key":"indium","name":"Indium","property":"specific_heat","unit":"J/(kg K)","range_K":[4,295],"closed":[true,true],"data_range_K":[1,300],"equation_range_K":[4,295],"status":"controls_agree","enabled":true,"note":"","coefficients":["-2.4259351","12.613611","-46.472893","104.64717","-127.18630","88.805612","-35.915625","7.8307989","-.71218931"],"source_url":"https://trc.nist.gov/cryogenics/materials/Indium/Indium_rev.htm","source_table":1,"source_column":1,"fit_error_percent":"3","controls":{"pdf_page":8,"points":26,"matching":26,"admitted":26},"example":[20.0,200.0,34332.54992329297],"shifts":[[-0.71218931,7.8307989,-35.915625,88.805612,-127.1863,104.64717,-46.472893,12.613611,-2.4259351],[-0.71218931,2.13328442,-1.04133338,-2.12396246,2.3320948,-0.15904986,-1.82196178,2.51652282,1.18424949],[-0.71218931,-3.56423006,-6.04964312,-3.45559128,0.9039848,1.88539048,-0.30849572,0.09149276,2.30765474]]},"invar.k":{"series_id":"invar.k","material_key":"invar","name":"Invar (Fe-36Ni)","property":"thermal_conductivity","unit":"W/(m K)","range_K":[4,300],"closed":[true,true],"data_range_K":[4,300],"equation_range_K":[4,300],"status":"controls_agree","enabled":true,"note":"","coefficients":["-2.7064","8.5191","-15.923","18.276","-11.9116","4.40318","-0.86018","0.068508","0"],"source_url":"https://trc.nist.gov/cryogenics/materials/Invar%28Fe-36Ni%29/Invar_rev.htm","source_table":1,"source_column":1,"fit_error_percent":"2","controls":{"pdf_page":5,"points":27,"matching":27,"admitted":27},"example":[200.0,8.0,1.4031282090495856],"shifts":[[0.0,0.068508,-0.86018,4.40318,-11.9116,18.276,-15.923,8.5191,-2.7064],[0.0,0.068508,-0.380624,0.680768,-0.40062,-0.14442,0.003168,1.189076,-0.134392],[0.0,0.068508,0.098932,-0.164308,-0.30836,-0.15392,-0.296824,0.759324,0.881464]]},"invar.cp":{"series_id":"invar.cp","material_key":"invar","name":"Invar (Fe-36Ni)","property":"specific_heat","unit":"J/(kg K)","range_K":[4,20],"closed":[true,true],"data_range_K":[4,20],"equation_range_K":[4,27],"status":"controls_agree","enabled":true,"note":"","coefficients":["28.08","-228.23","777.587","-1448.423","1596.567","-1040.294","371.2125","-56.004","0"],"source_url":"https://trc.nist.gov/cryogenics/materials/Invar%28Fe-36Ni%29/Invar_rev.htm","source_table":1,"source_column":2,"fit_error_percent":"2","controls":{"pdf_page":8,"points":9,"matching":9,"admitted":9},"example":[6.0,15.0,32.637121562292805],"shifts":[[0.0,-56.004,371.2125,-1040.294,1596.567,-1448.423,777.587,-228.23,28.08],[0.0,-56.004,-20.8155,10.897,3.1445,-0.985,0.8835,1.72,0.4955],[0.0,-56.004,-412.8435,-1290.08,-2214.743,-2255.887,-1362.551,-449.326,-60.664]]},"molybdenum.k":{"series_id":"molybdenum.k","material_key":"molybdenum","name":"Molybdenum","property":"thermal_conductivity","unit":"W/(m K)","range_K":[4,300],"closed":[true,true],"data_range_K":[2,373],"equation_range_K":[4,300],"status":"controls_agree","enabled":true,"note":"The letter x on the page denotes the property. Temperature is the input.","coefficients":["10.78259","-72.13065","228.57351","-384.50447","381.43825","-228.83783","81.26658","-15.69097","1.26814"],"source_url":"https://trc.nist.gov/cryogenics/materials/Molybdenum/Molybdenum_rev.htm","source_table":1,"source_column":1,"fit_error_percent":"3","controls":{"pdf_page":6,"points":27,"matching":27,"admitted":27},"example":[200.0,20.0,36.37529816666083],"shifts":[[1.26814,-15.69097,81.26658,-228.83783,381.43825,-384.50447,228.57351,-72.13065,10.78259],[1.26814,-5.54585,6.93771,0.26712,-4.16635,0.03372,0.30755,0.97462,2.16515],[1.26814,4.59927,3.62468,-3.55363,-4.10005,1.70481,1.19253,-0.68849,2.24181]]},"platinum.cp":{"series_id":"platinum.cp","material_key":"platinum","name":"Platinum","property":"specific_heat","unit":"J/(kg K)","range_K":[1,295],"closed":[true,true],"data_range_K":[1,296],"equation_range_K":[1,295],"status":"controls_agree","enabled":true,"note":"","coefficients":["-1.6135538","0.95823584","1.4317770","-3.5963989","5.1299735","-2.4186452","-0.12560841","0.34342394","-0.06198179"],"source_url":"https://trc.nist.gov/cryogenics/materials/Platinum/Platinum_rev.htm","source_table":1,"source_column":2,"fit_error_percent":"3","controls":{"pdf_page":8,"points":29,"matching":29,"admitted":29},"example":[2.0,294.0,28167.70008507265],"shifts":[[-0.06198179,0.34342394,-0.12560841,-2.4186452,5.1299735,-3.5963989,1.431777,0.95823584,-1.6135538],[-0.06198179,-0.15243038,0.54286905,0.56862684,-1.16626605,-1.22626744,0.82825577,2.61372394,0.04722218],[-0.06198179,-0.6482847,-2.25963373,-2.84617708,0.1461153,1.84627422,-0.9553668,0.46385048,1.99375212]]},"pet.k":{"series_id":"pet.k","material_key":"pet","name":"Polyethylene Terephthalate","property":"thermal_conductivity","unit":"W/(m K)","range_K":[2,80],"closed":[true,true],"data_range_K":[1,83],"equation_range_K":[2,80],"status":"controls_agree","enabled":true,"note":"Crystallinity and sample orientation are unspecified.","coefficients":["-1.37737","-3.40668","20.5842","-53.1244","73.2476","-57.6546","26.1192","-6.34790","0.640331"],"source_url":"https://trc.nist.gov/cryogenics/materials/PET/PET_rev.htm","source_table":1,"source_column":1,"fit_error_percent":"1","controls":{"pdf_page":6,"points":17,"matching":17,"admitted":17},"example":[60.0,5.0,0.00536188097234692],"shifts":[[0.640331,-6.3479,26.1192,-57.6546,73.2476,-53.1244,20.5842,-3.40668,-1.37737],[0.640331,-1.225252,-0.386832,1.613236,-0.59073,-0.613964,0.561968,0.508468,-1.319619],[0.640331,3.897396,8.965672,9.420488,3.61232,-1.606448,-2.295448,-0.281336,-0.812394]]},"polyimide.k":{"series_id":"polyimide.k","material_key":"polyimide","name":"Polyimide (Kapton)","property":"thermal_conductivity","unit":"W/(m K)","range_K":[4,300],"closed":[true,true],"data_range_K":[4,300],"equation_range_K":[4,300],"status":"controls_agree","enabled":true,"note":"NIST labels the material Kapton. Grade and fillers are unspecified.","coefficients":["5.73101","-39.5199","79.9313","-83.8572","50.9157","-17.9835","3.42413","-0.27133","0"],"source_url":"https://trc.nist.gov/cryogenics/materials/Polyimide%20Kapton/PolyimideKapton_rev.htm","source_table":1,"source_column":1,"fit_error_percent":"2","controls":{"pdf_page":6,"points":27,"matching":27,"admitted":27},"example":[160.0,8.0,0.018086355756754414],"shifts":[[0.0,-0.27133,3.42413,-17.9835,50.9157,-83.8572,79.9313,-39.5199,5.73101],[0.0,-0.27133,1.52482,-3.13665,2.8636,-1.04335,-0.31708,1.16187,-1.62979],[0.0,-0.27133,-0.37449,0.31434,0.5561,0.0444,-0.45766,0.41842,-0.84791]]},"polyimide.cp":{"series_id":"polyimide.cp","material_key":"polyimide","name":"Polyimide (Kapton)","property":"specific_heat","unit":"J/(kg K)","range_K":[4,300],"closed":[true,true],"data_range_K":[4,300],"equation_range_K":[4,300],"status":"controls_agree","enabled":true,"note":"NIST labels the material Kapton. Grade and fillers are unspecified.","coefficients":["-1.3684","0.65892","2.8719","0.42651","-3.0088","1.9558","-0.51998","0.051574","0"],"source_url":"https://trc.nist.gov/cryogenics/materials/Polyimide%20Kapton/PolyimideKapton_rev.htm","source_table":1,"source_column":2,"fit_error_percent":"3","controls":{"pdf_page":9,"points":27,"matching":27,"admitted":27},"example":[12.0,220.0,86939.73703684717],"shifts":[[0.0,0.051574,-0.51998,1.9558,-3.0088,0.42651,2.8719,0.65892,-1.3684],[0.0,0.051574,-0.158962,-0.081026,0.77559,-0.6452,-1.060016,2.667188,1.067524],[0.0,0.051574,0.202056,0.048256,-0.20888,0.27275,-0.453712,0.716032,2.616672]]},"ss304.k":{"series_id":"ss304.k","material_key":"ss304","name":"304 Stainless","property":"thermal_conductivity","unit":"W/(m K)","range_K":[4,300],"closed":[true,true],"data_range_K":[4,300],"equation_range_K":[1,300],"status":"controls_agree","enabled":true,"note":"Shared conductivity coefficients for 304, 304L and 316.","coefficients":["-1.4087","1.3982","0.2543","-0.6260","0.2334","0.4256","-0.4658","0.1650","-0.0199"],"source_url":"https://trc.nist.gov/cryogenics/materials/304Stainless/304Stainless_rev.htm","source_table":1,"source_column":1,"fit_error_percent":"2","controls":{"pdf_page":7,"points":27,"matching":27,"admitted":27},"example":[240.0,8.0,2.158207701792214],"shifts":[[-0.0199,0.165,-0.4658,0.4256,0.2334,-0.626,0.2543,1.3982,-1.4087],[-0.0199,0.0058,0.132,-0.0186,-0.2436,-0.0918,-0.0465,1.2914,-0.0439],[-0.0199,-0.1534,-0.3846,-0.2192,0.4534,0.4764,-0.4249,0.529,0.9649]]},"ss304l.k":{"series_id":"ss304l.k","material_key":"ss304l","name":"304L Stainless","property":"thermal_conductivity","unit":"W/(m K)","range_K":[4,300],"closed":[true,true],"data_range_K":[4,300],"equation_range_K":[1,300],"status":"controls_agree","enabled":true,"note":"Shared conductivity coefficients for 304, 304L and 316.","coefficients":["-1.4087","1.3982","0.2543","-0.6260","0.2334","0.4256","-0.4658","0.1650","-0.0199"],"source_url":"https://trc.nist.gov/cryogenics/materials/304LStainless/304LStainless_rev.htm","source_table":1,"source_column":1,"fit_error_percent":"2","controls":{"pdf_page":7,"points":27,"matching":27,"admitted":27},"example":[250.0,8.0,2.2966869051648873],"shifts":[[-0.0199,0.165,-0.4658,0.4256,0.2334,-0.626,0.2543,1.3982,-1.4087],[-0.0199,0.0058,0.132,-0.0186,-0.2436,-0.0918,-0.0465,1.2914,-0.0439],[-0.0199,-0.1534,-0.3846,-0.2192,0.4534,0.4764,-0.4249,0.529,0.9649]]},"ss304l.cp":{"series_id":"ss304l.cp","material_key":"ss304l","name":"304L Stainless","property":"specific_heat","unit":"J/(kg K)","range_K":[4,20],"closed":[true,true],"data_range_K":[4,20],"equation_range_K":[4,23],"status":"controls_agree","enabled":true,"note":"","coefficients":["-351.51","3123.695","-12017.28","26143.99","-35176.33","29981.75","-15812.78","4719.64","-610.515"],"source_url":"https://trc.nist.gov/cryogenics/materials/304LStainless/304LStainless_rev.htm","source_table":1,"source_column":2,"fit_error_percent":"1","controls":{"pdf_page":9,"points":9,"matching":9,"admitted":9},"example":[5.0,18.0,73.25081051079816],"shifts":[[-610.515,4719.64,-15812.78,29981.75,-35176.33,26143.99,-12017.28,3123.695,-351.51],[-610.515,-164.48,130.28,28.67,-7.93,-0.87,0.53,1.215,0.66],[-610.515,-5048.6,-18115.5,-36832.57,-46403.23,-37085.93,-18357.26,-5142.505,-622.44]]},"ss310.k":{"series_id":"ss310.k","material_key":"ss310","name":"310 Stainless","property":"thermal_conductivity","unit":"W/(m K)","range_K":[4,300],"closed":[true,true],"data_range_K":[4,300],"equation_range_K":[1,300],"status":"controls_agree","enabled":true,"note":"","coefficients":["-0.81907","-2.1967","9.1059","-13.078","10.853","-5.1269","1.2583","-0.12395","0"],"source_url":"https://trc.nist.gov/cryogenics/materials/310%20Stainless/310Stainless_rev.htm","source_table":1,"source_column":1,"fit_error_percent":"2","controls":{"pdf_page":7,"points":27,"matching":27,"admitted":27},"example":[150.0,20.0,0.769597940251142],"shifts":[[0.0,-0.12395,1.2583,-5.1269,10.853,-13.078,9.1059,-2.1967,-0.81907],[0.0,-0.12395,0.39065,-0.18005,-0.24525,-0.10725,-0.00755,1.24075,-0.12742],[0.0,-0.12395,-0.477,-0.4391,0.376,0.586,-0.3445,0.4989,0.83993]]},"ss310.cp_high":{"series_id":"ss310.cp_high","material_key":"ss310","name":"310 Stainless","property":"specific_heat","unit":"J/(kg K)","range_K":[47,300],"closed":[false,true],"data_range_K":[4,300],"equation_range_K":[47,300],"status":"branch_only","enabled":true,"note":"Use only above 47 K. The two source columns disagree at that temperature.","coefficients":["-2755.63","9704.831","-14618.36","12202.74","-6092.339","1818.555","-300.458","21.1942","0"],"source_url":"https://trc.nist.gov/cryogenics/materials/310%20Stainless/310Stainless_rev.htm","source_table":1,"source_column":3,"fit_error_percent":"2.5","controls":{"pdf_page":9,"points":16,"matching":16,"admitted":16},"example":[80.0,200.0,37534.345396389734],"shifts":[[0.0,21.1942,-300.458,1818.555,-6092.339,12202.74,-14618.36,9704.831,-2755.63],[0.0,21.1942,-152.0986,460.8852,-764.637,751.571,-440.4158,145.3614,-19.4668],[0.0,21.1942,-3.7392,-6.6282,0.107,1.7,-1.0736,0.8886,2.3936]]},"ss316.k":{"series_id":"ss316.k","material_key":"ss316","name":"316 Stainless","property":"thermal_conductivity","unit":"W/(m K)","range_K":[4,300],"closed":[true,true],"data_range_K":[4,300],"equation_range_K":[1,300],"status":"controls_agree","enabled":true,"note":"Shared conductivity coefficients for 304, 304L and 316.","coefficients":["-1.4087","1.3982","0.2543","-0.6260","0.2334","0.4256","-0.4658","0.1650","-0.0199"],"source_url":"https://trc.nist.gov/cryogenics/materials/316Stainless/316Stainless_rev.htm","source_table":1,"source_column":1,"fit_error_percent":"2","controls":{"pdf_page":7,"points":27,"matching":27,"admitted":27},"example":[150.0,20.0,1.0184566861039124],"shifts":[[-0.0199,0.165,-0.4658,0.4256,0.2334,-0.626,0.2543,1.3982,-1.4087],[-0.0199,0.0058,0.132,-0.0186,-0.2436,-0.0918,-0.0465,1.2914,-0.0439],[-0.0199,-0.1534,-0.3846,-0.2192,0.4534,0.4764,-0.4249,0.529,0.9649]]},"ss316.cp_low":{"series_id":"ss316.cp_low","material_key":"ss316","name":"316 Stainless","property":"specific_heat","unit":"J/(kg K)","range_K":[4,50],"closed":[true,false],"data_range_K":[4,300],"equation_range_K":[4,50],"status":"exclude_join","enabled":true,"note":"Use only below 50 K. The low branch misses the printed value at 50 K.","coefficients":["12.2486","-80.6422","218.743","-308.854","239.5296","-89.9982","3.15315","8.44996","-1.91368"],"source_url":"https://trc.nist.gov/cryogenics/materials/316Stainless/316Stainless_rev.htm","source_table":1,"source_column":2,"fit_error_percent":"2","controls":{"pdf_page":9,"points":12,"matching":11,"admitted":11},"example":[8.0,32.0,367.83655963031833],"shifts":[[-1.91368,8.44996,3.15315,-89.9982,239.5296,-308.854,218.743,-80.6422,12.2486],[-1.91368,-6.85948,8.71983,-0.79622,-1.37315,0.92792,0.53997,1.16838,0.71623],[-1.91368,-22.16892,-92.87957,-199.6924,-248.5962,-185.37816,-79.71204,-15.44844,1.1298]]},"ss316.cp_high":{"series_id":"ss316.cp_high","material_key":"ss316","name":"316 Stainless","property":"specific_heat","unit":"J/(kg K)","range_K":[50,300],"closed":[false,true],"data_range_K":[4,300],"equation_range_K":[50,300],"status":"branch_only","enabled":true,"note":"Use only above 50 K. Both columns cover 50 K without a precedence rule.","coefficients":["-1879.464","3643.198","76.70125","-6176.028","7437.6247","-4305.7217","1382.4627","-237.22704","17.05262"],"source_url":"https://trc.nist.gov/cryogenics/materials/316Stainless/316Stainless_rev.htm","source_table":1,"source_column":3,"fit_error_percent":"2","controls":{"pdf_page":9,"points":16,"matching":16,"admitted":15},"example":[80.0,220.0,49683.57941523875],"shifts":[[17.05262,-237.22704,1382.4627,-4305.7217,7437.6247,-6176.028,76.70125,3643.198,-1879.464],[17.05262,-100.80608,199.34678,-37.76662,-463.3063,818.50812,-650.20553,261.01468,-41.40147],[17.05262,35.61488,-28.82242,-3.6669,3.5329,1.28624,-1.43779,0.92876,2.4362]]},"ptfe.k":{"series_id":"ptfe.k","material_key":"ptfe","name":"PTFE (Teflon)","property":"thermal_conductivity","unit":"W/(m K)","range_K":[4,300],"closed":[true,true],"data_range_K":[4,300],"equation_range_K":[4,300],"status":"controls_agree","enabled":true,"note":"NIST labels the material Teflon. Grade and fillers are unspecified.","coefficients":["2.7380","-30.677","89.430","-136.99","124.69","-69.556","23.320","-4.3135","0.33829"],"source_url":"https://trc.nist.gov/cryogenics/materials/Teflon/Teflon_rev.htm","source_table":1,"source_column":1,"fit_error_percent":"5","controls":{"pdf_page":7,"points":27,"matching":27,"admitted":27},"example":[150.0,8.0,0.03092722818586293],"shifts":[[0.33829,-4.3135,23.32,-69.556,124.69,-136.99,89.43,-30.677,2.738],[0.33829,-1.60718,2.59762,-1.27526,-0.5822,0.58174,-0.27138,0.62482,-1.02021],[0.33829,1.09914,0.81948,-0.49608,-0.5652,0.14568,-0.08632,0.16396,-0.61376]]},"ptfe.cp":{"series_id":"ptfe.cp","material_key":"ptfe","name":"PTFE (Teflon)","property":"specific_heat","unit":"J/(kg K)","range_K":[4,300],"closed":[true,true],"data_range_K":[4,300],"equation_range_K":[4,300],"status":"controls_agree","enabled":true,"note":"NIST labels the material Teflon. Grade and fillers are unspecified.","coefficients":["31.88256","-166.51949","352.01879","-393.44232","259.98072","-104.61429","24.99276","-3.20792","0.16503"],"source_url":"https://trc.nist.gov/cryogenics/materials/Teflon/Teflon_rev.htm","source_table":1,"source_column":2,"fit_error_percent":"1.5","controls":{"pdf_page":9,"points":27,"matching":27,"admitted":27},"example":[8.0,150.0,43208.43438206496],"shifts":[[0.16503,-3.20792,24.99276,-104.61429,259.98072,-393.44232,352.01879,-166.51949,31.88256],[0.16503,-1.88768,7.15816,-12.78237,11.07557,-2.84266,-2.42083,2.86392,1.25584],[0.16503,-0.56744,-1.43476,-0.23301,0.01942,-0.028,0.03287,0.94015,2.58498]]},"ti64.k":{"series_id":"ti64.k","material_key":"ti64","name":"Ti–6Al–4V","property":"thermal_conductivity","unit":"W/(m K)","range_K":[23,300],"closed":[true,true],"data_range_K":[23,300],"equation_range_K":[20,300],"status":"controls_agree","enabled":true,"note":"","coefficients":["-5107.8774","19240.422","-30789.064","27134.756","-14226.379","4438.2154","-763.07767","55.796592","0"],"source_url":"https://trc.nist.gov/cryogenics/materials/Ti6Al4V/Ti6Al4V_rev.htm","source_table":1,"source_column":1,"fit_error_percent":"2","controls":{"pdf_page":7,"points":19,"matching":19,"admitted":18},"example":[250.0,40.0,0.9649336493419743],"shifts":[[0.0,55.796592,-763.07767,4438.2154,-14226.379,27134.756,-30789.064,19240.422,-5107.8774],[0.0,55.796592,-372.501526,1031.477812,-1528.58633,1302.72132,-635.352618,164.233124,-17.208078],[0.0,55.796592,18.074618,-31.802912,-5.83944,6.00432,0.277024,0.302576,0.580296]]}},"gauss":[[0.9972638618494816,0.007018610009470136],[0.9856115115452684,0.01627439473090571],[0.9647622555875064,0.02539206530926214],[0.9349060759377397,0.03427386291302141],[0.8963211557660521,0.042835898022226704],[0.84936761373257,0.050998059262376154],[0.7944837959679424,0.05868409347853558],[0.7321821187402897,0.06582222277636195],[0.6630442669302152,0.07234579410884862],[0.5877157572407623,0.07819389578707044],[0.5068999089322294,0.08331192422694672],[0.42135127613063533,0.08765209300440374],[0.33186860228212767,0.0911738786957639],[0.23928736225213706,0.09384439908080454],[0.1444719615827965,0.09563872007927485],[0.048307665687738324,0.09654008851472785],[-0.048307665687738324,0.09654008851472785],[-0.1444719615827965,0.09563872007927485],[-0.23928736225213706,0.09384439908080454],[-0.33186860228212767,0.0911738786957639],[-0.42135127613063533,0.08765209300440374],[-0.5068999089322294,0.08331192422694672],[-0.5877157572407623,0.07819389578707044],[-0.6630442669302152,0.07234579410884862],[-0.7321821187402897,0.06582222277636195],[-0.7944837959679424,0.05868409347853558],[-0.84936761373257,0.050998059262376154],[-0.8963211557660521,0.042835898022226704],[-0.9349060759377397,0.03427386291302141],[-0.9647622555875064,0.02539206530926214],[-0.9856115115452684,0.01627439473090571],[-0.9972638618494816,0.007018610009470136]],"paper":"https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=913059"}</script>
+<script>(() => {
+  'use strict';
+  const el = id => document.getElementById(id);
+  const set = (id,text) => {el(id).textContent=text;};
+  const {active,gauss,paper}=JSON.parse(el('records').textContent);
+  const chart=el('chart'),svg=el('curve'),fields=[el('a'),el('b')];
+  const cells=[...document.querySelectorAll('.cell')];
+  let row,capacity,unit,qty,n=1,bounds,probe,range,points,cursor,info;
+  const short=v=>String(+v.toFixed(1));
+  const display=(v,count=6)=>{
+    if(!v)return '0';
+    const x=Math.abs(v), sign=v<0?'−':'';
+    if(x<.0001) return sign+x.toExponential(3).replace('e-','e−');
+    return sign+x.toLocaleString('en-US',{maximumSignificantDigits:count});
+  };
+  const percent=d=>{
+    if(d===null) return '—';
+    if(Math.abs(d)<1e-13) return '0%';
+    const abs=Math.abs(d)*100,sign=d<0?'−':'+';
+    if(abs<.00001)return sign+abs.toExponential(1).replace('e-','e−')+'%';
+    return sign+abs.toFixed(Math.max(2,2-Math.floor(Math.log10(abs))))+'%';
+  };
+  const domain=s=>{
+    const [lo,hi]=s.range_K;
+    return lo+(s.closed[0]?' ≤ T':' < T')+(s.closed[1]?' ≤ ':' < ')+hi+' K';
+  };
+  const prop=s=>{
+    if(s.series_id==='g10.k_warp')return 'Conductivity · warp';
+    if(s.property==='thermal_conductivity')return 'Conductivity';
+    if(!s.closed[0])return 'Specific heat > '+s.range_K[0]+' K';
+    if(!s.closed[1])return 'Specific heat < '+s.range_K[1]+' K';
+    return 'Specific heat';
+  };
+  function allowed(t){
+    const [lo,hi]=row.range_K;
+    return Number.isFinite(t)&&(t>lo||(row.closed[0]&&t===lo))&&(t<hi||(row.closed[1]&&t===hi));
+  }
+  function fit(t){
+    if(!allowed(t))throw new RangeError('Temperature outside '+row.series_id);
+    const decade=Math.round(Math.log10(t)),x=Math.log10(t/(10**decade));
+    let v=0;
+    for(const a of row.shifts[decade])v=v*x+a;
+    return 10**v;
+  }
+  function measuredInput(input) {
+    const t=input.valueAsNumber;
+    const valid=allowed(t)&&input.validity.valid;
+    input.setAttribute('aria-invalid',String(!valid));
+    return valid?t:null;
+  }
+  function sum(values){
+    let total=0,c=0;
+    for(const term of values){
+      const v=term-c, next=total+v;
+      c=(next-total)-v;
+      total=next;
+    }
+    return total;
+  }
+  function integrate(a,b){
+    const lo=Math.min(a,b), hi=Math.max(a,b);
+    const factor=capacity?1:.001,diff=capacity?b-a:a-b;
+    const sign=Math.sign(diff);
+    const samples={},total={},errors={};
+    for(const button of cells) {
+      const k=Number(button.dataset.n), dx=(hi-lo)/k;
+      samples[k]=Array.from({length:k},(_,i)=>fit(lo+(i+.5)*dx));
+      total[k]=factor*diff*(sum(samples[k])/k);
+    }
+    const frozen=lo===Math.min(row.example[0],row.example[1])&&hi===Math.max(row.example[0],row.example[1]);
+    let ref=0;
+    if(frozen)ref=sign*row.example[2];
+    else if(diff!==0){
+      const terms=[];
+      for(let l=lo,r;l<hi;l=r){
+        r=Math.min(hi,2*l);
+        const mid=(l+r)/2,half=(r-l)/2;
+        for(const [x,w] of gauss)terms.push(half*w*fit(mid+x*half));
+      }
+      ref=factor*sign*sum(terms);
+    }
+    for(const k of Object.keys(total))errors[k]=ref===0?null:(total[k]-ref)/Math.abs(ref);
+    return {lo,hi,samples,total,errors,frozen,ref};
+  }
+  function setValue(id,value,text) {
+    const item=el(id);
+    item.textContent=value===null?'—':text;
+    if(value===null) delete item.dataset.value;
+    else item.dataset.value=value;
+  }
+  function source(){
+    const c=row.controls,span=r=>r[0]+'–'+r[1]+' K';
+    set('fit-label',row.name+' · '+prop(row)+' · Fit and source');
+    set('fit-head',row.name+' · '+unit);
+    set('notes',row.note||'Use this fit only within the stated temperature range. Confirm the grade and condition before comparing it with a particular sample.');
+    const populate=(target,items)=>{
+      const dl=el(target);
+      dl.replaceChildren();
+      for(const [label,value] of items){
+        const group=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
+        dt.textContent=label;
+        dd.textContent=value;
+        group.append(dt,dd);
+        dl.append(group);
+      }
+    };
+    populate('ranges',[
+      ['Series',row.series_id],['Data range',span(row.data_range_K)],['Equation range',span(row.equation_range_K)],
+      ['Usable range',domain(row)],['Stated fit error',row.fit_error_percent+'%'],['Eligible printed checks',c.admitted]
+    ]);
+    populate('coefficients',row.coefficients.map((v,i)=>['abcdefghi'[i],v]));
+    el('nist').href=el('source-fit').href=row.source_url;
+    set('source-fit','NIST table '+row.source_table+', column '+row.source_column);
+    el('source-printed').href=paper+'#page='+c.pdf_page;
+    set('source-printed','Printed table, PDF p. '+c.pdf_page);
+  }
+  function showPoint(){
+    probe=measuredInput(el('probe'));
+    const ok=probe!==null;
+    const alert=el('probe-alert');
+    alert.hidden=ok;
+    if(!ok)set('probe-alert','Enter a temperature in steps of 0.1 K within '+domain(row)+'.');
+    const scalar=ok?fit(probe):null;
+    setValue('value',scalar,ok?display(scalar,5):'');
+    chart.setAttribute('aria-valuenow',ok?probe:range[0]);
+    chart.setAttribute('aria-valuetext',ok?short(probe)+' kelvin, '+display(scalar,6)+' '+unit:'Choose a valid temperature');
+    if(cursor)drawPoint();
+  }
+  function refresh(speak=true){
+    const [a,b]=fields.map(measuredInput);
+    bounds=a!==null&&b!==null?[a,b]:null;
+    info=bounds?integrate(a,b):null;
+    const warn=el('warning');
+    warn.hidden=!!bounds;
+    if(!bounds) set('warning','Use 0.1 K steps within '+domain(row)+'. '+(row.closed.every(Boolean)?'Both endpoints must lie in range.':'This branch excludes its disputed join.'));
+    [a,b].forEach((temp,i)=>{
+      const scalar=temp===null?null:fit(temp);
+      setValue(i?'fb':'fa',scalar,scalar===null?'':display(scalar,5)+' '+unit);
+    });
+    el('swap').disabled=!bounds;
+    showTotals();
+    if(speak)set('announce',row.name+', '+prop(row)+'. '+(info?el('total').textContent+' '+qty+', '+el('delta').textContent:warn.textContent));
+  }
+  function showTotals(){
+    const where=capacity?'Heat for 1 kg':'Slab power';
+    set('result-name',where);
+    set('count',n===1?'1 cell':n+' cells');
+    set('result-unit',qty);
+    set('quantity',(capacity?'Heat':'Power')+', '+qty);
+    const active=info?info.total[n]:null;
+    setValue('total',active,active===null?'':display(active,7));
+    set('key',!info?'No interval':info.lo===info.hi?'Zero interval':n===1?'1 midpoint':n+' midpoints');
+    for(const b of cells) {
+      const k=Number(b.dataset.n);
+      b.setAttribute('aria-pressed',String(n===k));
+      const r=info&&info.total[k],d=info&&info.errors[k];
+      b.children[1].textContent=r===null?'—':display(r,8);
+      b.children[2].textContent=d===null?'—':percent(d);
+      b.setAttribute('aria-label',k+(k===1?' cell':' cells')+(info?', '+b.children[1].textContent+' '+qty+', relative error '+b.children[2].textContent:''));
+      if(info)b.dataset.value=r;else delete b.dataset.value;
+    }
+    setValue('ref',info?info.ref:null,info?display(info.ref,8):'');
+    set('ref-method',!info?'Method ↓':info.frozen?'Stored ↓':'Live ↓');
+    if(!info){
+      set('delta','Waiting for two valid temperatures.');
+      set('explain','Each calculation uses a single fit over the entire selected interval.');
+    }else{
+      const change=Math.abs(info.total[256]-info.total[128]);
+      const d=info.errors[n];
+      set('delta',d===null?'Equal temperatures give zero.':Math.abs(d)<1e-13?'Matches the reference to display precision.':
+        percent(Math.abs(d)).slice(1)+(d>0?' above':' below')+' the reference');
+      const model=capacity?'Constant pressure, one phase. ':'Steady slab with A/L = 0.001 m. ';
+      const direction=active===0?'':capacity?(active>0?'Heating. ':'Cooling. '):(active>0?'Left to right. ':'Right to left. ');
+      set('explain',direction+model+'Going from 128 to 256 cells changes the estimate by '+display(change,4)+' '+qty+'.');
+    }
+    draw();
+  }
+  function setup(id){
+    row=active[id];
+    if(!row||!row.enabled)throw new RangeError('Choose an enabled thermal fit.');
+    capacity=row.property==='specific_heat';
+    unit=capacity?'J/(kg·K)':'W/(m·K)';
+    qty=capacity?'J':'W';
+    el('material').value=row.material_key;
+    const options=Object.values(active).filter(x=>x.material_key===row.material_key);
+    el('property').replaceChildren(...options.map(x=>new Option(prop(x),x.series_id)));
+    el('property').value=id;
+    el('property').disabled=options.length===1;
+    set('name',capacity?'Specific heat':id==='g10.k_warp'?'Warp conductivity':'Conductivity');
+    set('domain',domain(row));
+    set('unit',unit);
+    set('label-a',capacity?'Start':'Left');
+    set('label-b',capacity?'End':'Right');
+    range=row.range_K.map((v,i)=>row.closed[i]?v:v+(i?-.1:.1));
+    for(const field of [...fields,el('probe')]){
+      field.min=range[0];field.max=range[1];
+    }
+    chart.setAttribute('aria-valuemin',range[0]);
+    chart.setAttribute('aria-valuemax',range[1]);
+    const [lo,hi]=row.range_K;
+    points=Array.from({length:601},(_,i)=>{
+      const t=i===0&&!row.closed[0]?lo+1e-7:i===600&&!row.closed[1]?hi-1e-7:lo+(hi-lo)*i/600;
+      return [t,fit(t)];
+    });
+    el('probe').value=range[0]<=77&&range[1]>=77?77:short((row.example[0]+row.example[1])/2);
+    source();
+    cursor=null;
+    showPoint();
+    reset();
+  }
+  function reset(){
+    n=1;
+    fields.forEach((f,i)=>{f.value=row.example[i];});
+    refresh();
+  }
+  const ink='#1c2324',ash='#505759',red='#963d42',ivory='#f4f1e9';
+  const line=(x0,y0,x1,y1,color,width=1,dash='none')=>
+    '<line x1="'+x0+'" x2="'+x1+'" y1="'+y0+'" y2="'+y1+'" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>';
+  const text=(x,y,s,anchor='middle',color=ash,weight=430)=>
+    '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+color+'" font-weight="'+weight+'">'+s+'</text>';
+  const dot=(x,y,r,fill,stroke,width=1)=>
+    '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'"/>';
+  function spacing(minimum){
+    const p=10**Math.floor(Math.log10(minimum));
+    return [1,1.5,2,2.5,3,4,5,6,8,10].find(m=>p*m>=minimum)*p;
+  }
+  function draw(){
+    if(!points)return;
+    const w=svg.clientWidth,h=svg.clientHeight;
+    if(!w||!h)return;
+    const [lo,hi]=row.range_K;
+    const ymax=Math.max(...points.map(p=>p[1]),...(info?info.samples[n]:[0]));
+    const left=w<430?44:53,right=w-16,top=24,bottom=h-43;
+    const dy=spacing(ymax/5.2),nt=Math.ceil(ymax/dy);
+    const x=t=>left+(right-left)*(t-lo)/(hi-lo), y=v=>bottom-(bottom-top)*v/(dy*nt);
+    cursor={x,y,top,bottom,w,left,right,lo,hi};
+    let content='';
+    for(let i=0;i<=nt;i++){
+      const v=i*dy,r=y(v);
+      content+=line(left,r,right,r,i===0?'#8c928e':'#cccec6',i===0?1.1:.85);
+      content+=text(left-8,r+4,display(v,4),'end');
+    }
+    const step=spacing((hi-lo)*Math.max(.12,50/(right-left)));
+    const ticks=[lo,hi];
+    for(let i=Math.ceil(lo/step);i*step<hi;i++){
+      const t=i*step;
+      if(x(t)-left>34&&right-x(t)>34)ticks.push(t);
+    }
+    for(const t of ticks)content+=line(x(t),bottom,x(t),bottom+4,ash)+text(x(t),bottom+18,short(t));
+    content+=text((left+right)/2,h-3,'Temperature (K)');
+    if(info && info.lo!==info.hi){
+      const a=x(info.lo),b=x(info.hi),width=(b-a)/n;
+      let stair='M'+a+' '+y(info.samples[n][0]);
+      let cuts='';
+      for(let i=0;i<n;i++){
+        const v=y(info.samples[n][i]),r=a+(i+1)*width;
+        stair+='V'+v+'H'+r;
+        if(n<=16&&i<n-1)cuts+=line(r,v,r,bottom,red,.85);
+      }
+      content+='<path data-fill="midpoint" d="'+stair+'V'+bottom+'H'+a+'Z" fill="'+red+'" fill-opacity=".105"/>';
+      content+=line(a,y(info.samples[n][0]),a,bottom,red,1.15)+line(b,y(info.samples[n][n-1]),b,bottom,red,1.15);
+      content+=cuts+'<path data-path="midpoint" d="'+stair+'" fill="none" stroke="'+red+'" stroke-width="'+(n>16?2.6:2.15)+'" stroke-dasharray="6 4"/>';
+      if(n<=16){
+        for(let i=0;i<n;i++)content+=dot(a+width*(i+.5),y(info.samples[n][i]),3.8,ivory,red,1.8);
+      }
+    }
+    const path=points.map(([t,v],i)=>(i?'L':'M')+x(t)+' '+y(v)).join(' ');
+    content+='<path data-path="fit" d="'+path+'" stroke="'+ink+'" fill="none" stroke-width="'+(n>16?1.75:2.6)+'" stroke-linejoin="round" stroke-linecap="round"/>';
+    for(const i of [0,1]){
+      if(!row.closed[i]){
+        const p=points[i?600:0];
+        content+=dot(x(p[0]),y(p[1]),4,ivory,ink,1.75);
+      }
+    }
+    svg.setAttribute('viewBox','0 0 '+w+' '+h);
+    svg.innerHTML=content+'<g id="cursor"></g>';
+    drawPoint();
+  }
+  function drawPoint(){
+    if(!cursor)return;
+    if(probe===null){el('cursor').replaceChildren();return;}
+    const {x,y,bottom,top,w,left}=cursor;
+    const xp=x(probe),yp=y(fit(probe));
+    const note=text(Math.max(left+7,Math.min(w-25,xp)),13,short(probe)+' K','middle',red,610);
+    el('cursor').innerHTML=note+line(xp,top-6,xp,bottom,red,1.25,'3 3')+
+      dot(xp,yp,6.6,ivory,red,1.65)+dot(xp,yp,3.8,red,red,0);
+  }
+  function move(value){
+    el('probe').value=short(Math.min(range[1],Math.max(range[0],value)));
+    showPoint();
+  }
+  function pointAt(event){
+    if(!cursor)return;
+    const {left,right,lo,hi}=cursor,xp=event.clientX-svg.getBoundingClientRect().left;
+    move(lo+(xp-left)*(hi-lo)/(right-left));
+  }
+  fields.forEach(input=>input.addEventListener('input',()=>refresh()));
+  el('probe').addEventListener('input',()=>showPoint());
+  el('material').addEventListener('change',event=>{
+    const choices=Object.values(active).filter(x=>x.material_key===event.target.value);
+    const choice=choices.find(x=>x.property===row.property)||choices[0];
+    setup(choice.series_id);
+  });
+  el('property').addEventListener('change',e=>setup(e.target.value));
+  document.querySelectorAll('[data-load]').forEach(b=>b.addEventListener('click',()=>{
+    setup(b.dataset.load);
+    if(b.closest('#examples'))el('experiment').focus({preventScroll:true});
+    el('experiment').scrollIntoView({block:'start'});
+  }));
+  cells.forEach(b=>b.addEventListener('click',()=>{
+    n=Number(b.dataset.n);
+    showTotals();
+    if(info)set('announce',el('count').textContent+', '+el('total').textContent+' '+qty+', '+el('delta').textContent);
+  }));
+  el('swap').addEventListener('click',()=>{
+    const [a,b]=fields;
+    [a.value,b.value]=[b.value,a.value];
+    refresh();
+  });
+  el('reset').addEventListener('click',reset);
+  chart.addEventListener('keydown',e=>{
+    const t=probe===null?range[0]:probe;
+    const increment=e.shiftKey?1:.1;
+    const choices={Home:range[0],End:range[1],ArrowLeft:t-increment,ArrowDown:t-increment,ArrowRight:t+increment,ArrowUp:t+increment,PageUp:t+10,PageDown:t-10};
+    if(Object.hasOwn(choices,e.key)){
+      e.preventDefault();move(choices[e.key]);
+    }
+  });
+  chart.addEventListener('pointerdown',e=>{
+    if(e.isPrimary&&e.button===0){chart.setPointerCapture(e.pointerId);pointAt(e);}
+  });
+  chart.addEventListener('pointermove',e=>{if(chart.hasPointerCapture(e.pointerId))pointAt(e);});
+  for(const name of ['fit','calculation']){
+    document.querySelectorAll('a[href="#'+name+'"]').forEach(a=>a.addEventListener('click',()=>{el(name).open=true;}));
+    if(location.hash==='#'+name)el(name).open=true;
+  }
+  setup('al6061.cp');
+  if('ResizeObserver' in window)new ResizeObserver(draw).observe(svg);
+  else window.addEventListener('resize',draw);
+})();
+</script>
+</body>
+</html>

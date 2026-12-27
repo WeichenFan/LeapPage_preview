@@ -8,9 +8,11 @@ Change a physical parameter in one of 36 interactive experiments, then inspect t
 - [Ink and graphite](https://weichenfan.github.io/LeapPage_preview/writing.html) compares a rolling ballpoint and a sliding pencil at three loads. Inspect the volume balance and download the frame data.
 - [Crystal vibrations](https://weichenfan.github.io/LeapPage_preview/#crystal) compares two modes of a periodic chain against their analytical frequencies.
 - [Plasma control](https://weichenfan.github.io/LeapPage_preview/fusion.html) separates a dimensionless control experiment from retrospective comparisons with reconstructed plasma boundaries.
-- [Theory](https://weichenfan.github.io/LeapPage_preview/theory.html) traces 153 Lean statements to their sources and assumptions. The proofs address the stated mathematical models. Numerical accuracy and agreement with measurements need separate evidence.
+- [Theory](https://weichenfan.github.io/LeapPage_preview/theory.html) traces 175 Lean statements to their sources and assumptions. The proofs address the stated mathematical models. Numerical accuracy and agreement with measurements need separate evidence.
 - [Thermal expansion](https://weichenfan.github.io/LeapPage_preview/monel.html) compares three predictions with five held measurements of one rod.
-- [Learning experiments](https://weichenfan.github.io/LeapPage_preview/g1.html) compare G1 learning across 192 runs. A [separate study](https://weichenfan.github.io/LeapPage_preview/reward.html) tests when to switch a reachability reward.
+- [Learning experiments](https://weichenfan.github.io/LeapPage_preview/g1.html) compare G1 learning across 288 runs. A [separate study](https://weichenfan.github.io/LeapPage_preview/reward.html) tests when to switch a reachability reward.
+- [Material evidence](https://weichenfan.github.io/LeapPage_preview/realism.html) compares a fitted rod with an independent specimen and distinguishes printed calculations from measurements. Download one study and reproduce the errors with LeapSim.
+- [Thermal properties](https://weichenfan.github.io/LeapPage_preview/thermal.html), [pencil wear](https://weichenfan.github.io/LeapPage_preview/graphite.html) and [spring dynamics](https://weichenfan.github.io/LeapPage_preview/oscillator.html) show how material selection, wear assumptions and numerical resolution affect predictions.
 
 ## Documentation
 

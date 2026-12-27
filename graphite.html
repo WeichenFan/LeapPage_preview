@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111416">
+<title>What breaks off a pencil? · LeapSim</title>
+<meta name="description" content="Inspect grade-specific measurements of graphite pencil wear on paper. Compare lead volume lost with optical coverage, and see the limits of scaling to a short stroke.">
+<style>:root{color-scheme:dark;--bg:#111416;--ink:#f4f0e8;--ash:#c4c4be;--muted:#aeb1ae;--rule:#383e40;--red:#e69991;--paper:#f4f1e9;--num:ui-monospace,"SFMono-Regular",Consolas,monospace;background:var(--bg);color:var(--ink);scroll-padding-top:20px;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,dl,dd{margin:0}
+body{font:400 16px/1.51 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-weight:500;line-height:1.09;letter-spacing:-.023em;text-wrap:balance}
+h1{font-size:clamp(40px,4.05vw,66px);letter-spacing:-.036em;line-height:1.04}
+h2{font-size:clamp(29px,2.6vw,43px)}
+h3,.paper h2{font-size:clamp(18px,1.43vw,23px);letter-spacing:-.022em}
+p,figcaption{color:var(--ash);text-wrap:pretty}
+strong{color:var(--ink);font-weight:570}
+a,button,summary,input,label,select{color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a,button,summary,select,label,[type=checkbox],[type=range]{cursor:pointer}
+a,button{text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 43%,transparent);text-underline-offset:.24em}
+button,select,input{font:inherit;font-variant-numeric:tabular-nums}
+button{background:none;border:0;padding:0;text-align:inherit}
+a:hover,button:hover,summary:hover{color:var(--red)}
+button:disabled{cursor:default;opacity:.55;color:var(--muted);text-decoration:none}
+:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+[hidden]{display:none!important}
+.skip,.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.skip:focus{clip-path:none;width:auto;height:auto;top:8px;left:5vw;z-index:2;color:var(--ink);background:var(--bg);padding:12px}
+.wrap{width:min(90%,1440px);margin:auto}
+header,footer,.brand,nav,.between,.legend,.files,.field,.num,.result,.switch{display:flex;align-items:center}
+header,footer,.between,.field{justify-content:space-between;gap:12px}
+header{border-bottom:1px solid var(--rule);padding:17px 0}
+.brand,nav a,footer a{text-decoration:none}
+.brand{font-size:22px;font-weight:500;letter-spacing:-.04em;gap:9px}
+nav,footer{gap:clamp(18px,3.3vw,53px);font-size:15px}
+nav a{padding-block:8px}
+footer{color:var(--ash);border-top:1px solid var(--rule);padding:24px 0 32px;flex-wrap:wrap}
+footer a:first-child{margin-right:auto;color:var(--ink)}
+.intro{display:grid;align-items:center;grid-template-columns:minmax(0,1.36fr) minmax(0,1fr);gap:clamp(18px,4vw,72px);padding:clamp(27px,3.1vw,48px) 0 clamp(23px,2.7vw,43px)}
+.kicker{color:var(--muted);font-size:13px;letter-spacing:.015em;margin-bottom:12px}
+.copy>p:last-child{margin-top:15px;font-size:clamp(16px,1.23vw,20px);max-width:60ch;line-height:1.45}
+.drawing svg{width:100%;height:auto;display:block}
+.drawing figcaption{font-size:12px;text-align:right;margin-right:8%;color:var(--muted)}
+.paper{--ink:#181c1d;--ash:#43494b;--muted:#575d5f;--rule:#c7c7bf;--red:#98393f;--rail:#bbbeb5;color-scheme:light;color:var(--ink);background:var(--paper);padding:clamp(22px,2.5vw,40px);display:grid;grid-template-columns:minmax(0,1.52fr) minmax(326px,1fr);column-gap:clamp(24px,3.7vw,60px);grid-template-areas:"choose calc" "chart calc";grid-template-rows:auto 1fr}
+.chooser{grid-area:choose}
+.selectors{display:grid;grid-template-columns:minmax(0,.80fr) minmax(0,1.25fr);gap:clamp(12px,1.6vw,26px)}
+.selectors label,.hint,#lead,.small,.legend,.unit,.action,.caption,.coverage figcaption,#status,.calculator button{font-size:clamp(13px,1vw,15px);color:var(--muted)}
+select{display:block;width:100%;min-width:0;color:var(--ink);background-color:transparent;border:0;border-bottom:1px solid currentColor;border-radius:0;padding:6px 24px 8px 0;font-size:clamp(17px,1.5vw,24px);letter-spacing:-.018em;line-height:1.45;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath fill='none' stroke='%23181c1d' stroke-width='1.6' d='M1 1l7 7 7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 3px center}
+#lead{margin-top:8px;min-height:1.5em}
+.plotblock{grid-area:chart;min-width:0;align-self:end;margin-top:23px}
+.unit{white-space:nowrap}
+#wear,#cover{width:100%;overflow:visible;display:block;user-select:none;-webkit-user-select:none}
+#wear{margin-block:9px 4px}
+#wear [data-select],#wear [data-group]{cursor:pointer}
+#wear [data-select]:hover .node{stroke-width:3}
+.legend{gap:7px 19px;flex-wrap:wrap}
+.legend>span{display:inline-flex;align-items:center;gap:6px}
+.legend b{position:relative;flex:none;width:11px;height:11px;display:inline-block;border-radius:50%}
+.dot{border:1.5px solid var(--ink)}
+.picked{background:var(--red)}
+.cross:before,.cross:after{content:"";position:absolute;left:0;top:5px;width:12px;height:1.6px;background:currentColor;transform:rotate(45deg)}
+.cross:after{transform:rotate(-45deg)}
+.legend .line{height:0;width:18px;border-radius:0;border-top:1.7px dashed var(--red)}
+.small{margin-top:10px;max-width:75ch}
+.calculator{grid-area:calc;display:flex;flex-direction:column;align-self:stretch;border-left:1px solid var(--rule);padding-left:clamp(21px,3.6vw,57px)}
+.result{gap:10px;align-items:baseline;margin:13px 0 9px;line-height:1.07;letter-spacing:-.042em;font-size:clamp(49px,4.25vw,68px)}
+.result span{font-size:.45em;letter-spacing:-.02em}
+.result.blocked{color:var(--red);font-size:clamp(37px,3.8vw,55px)}
+.message,#oldRow{font-size:clamp(14px,1.06vw,17px)}
+.message.alerted,#ratio,.alert,#status.bad{color:var(--red)}
+#oldRow{margin-top:5px}
+#ratio{white-space:nowrap}
+.controls{margin-top:auto;padding-top:18px}
+.field{font-size:clamp(16px,1.2vw,19px)}
+.num{border-bottom:1px solid var(--ink);gap:7px;line-height:1.25}
+.num span{font-size:14px;color:var(--ash)}
+input[type=number]{min-width:0;text-align:right;width:9ch;padding:7px 0;border:0;border-radius:0;appearance:textfield;-moz-appearance:textfield;background:none;font-size:18px}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=range]{width:100%;margin:0;display:block;height:32px;background:none;accent-color:var(--red)}
+input[type=range]:disabled{cursor:default}
+.hint{font-size:13px}
+.hint+.field{margin-top:12px}
+.switch{margin-top:14px;gap:9px;min-height:38px;font-size:15px}
+.switch input{width:18px;height:18px;flex-shrink:0;margin:0;accent-color:var(--red)}
+.switch span{color:var(--red);font-size:12px;margin-left:auto}
+.alert{font-size:14px;margin-top:7px}
+.action{border-top:1px solid var(--rule);margin-top:12px;padding-top:15px;color:var(--ink)}
+.action button{color:inherit}
+.caption{display:flex;justify-content:space-between;gap:12px;margin-top:15px;margin-bottom:clamp(34px,4.5vw,67px);flex-wrap:wrap;color:var(--ash)}
+.split{border-top:1px solid var(--rule);padding:clamp(36px,4.8vw,75px) 0;display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.1fr);gap:clamp(27px,7vw,105px)}
+.split>div>p:not(.kicker){margin-top:15px;max-width:61ch}
+.split>div:first-child{font-size:clamp(16px,1.22vw,19px)}
+.selection,.coverage,.formula,.resources{align-self:start}
+.selection{margin-top:5px}
+.selection .between{align-items:baseline}
+dl{margin-top:20px}
+dl>div{padding:9px 0;display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--rule);align-items:baseline}
+dt{color:var(--ash)}
+dd{text-align:right}
+#reason,.coverage figcaption,details p{font-size:15px;color:var(--muted)}
+details{border-top:1px solid var(--rule);margin-top:21px}
+details+details{margin-top:0}
+summary{padding:15px 0;line-height:1.38}
+details p{padding:0 0 12px}
+details p:last-child{padding-bottom:20px}
+table{border-collapse:collapse;text-align:right;width:100%;font-size:clamp(13px,1vw,15px)}
+th,td{font-weight:420;padding:9px 2px 9px 6px;line-height:1.35}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{font-size:.9em;color:var(--muted);vertical-align:bottom}
+tbody tr{border-top:1px solid var(--rule)}
+tbody tr.active{color:var(--red)}
+tbody button{padding:3px}
+#coverage .between{margin-bottom:8px}
+.covChooser select{color-scheme:dark;min-width:92px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath fill='none' stroke='%23f4f0e8' stroke-width='1.6' d='M1 1l7 7 7-7'/%3E%3C/svg%3E");font-size:18px}
+.coverage h3 span{color:var(--muted);font-size:16px}
+#cover{margin-block:10px}
+.coverage figcaption{margin-top:15px}
+.formula h3{font-size:clamp(27px,2.4vw,38px);font-weight:400}
+.equation{color:var(--red);font:400 15px/1.6 var(--num);overflow-wrap:anywhere}
+.resources a,.resources button{display:inline-block;padding:3px 0}
+.files{gap:27px;margin-top:22px;padding-top:17px;border-top:1px solid var(--rule);flex-wrap:wrap}
+@media(max-width:1040px){
+ .paper{column-gap:23px;grid-template-columns:minmax(0,1.2fr) minmax(302px,1fr)}
+ .calculator{padding-left:22px}
+ .split{gap:5vw}
+ .legend{gap:6px 13px}
+ .intro{grid-template-columns:1.35fr 1fr}
+ .switch{font-size:14px;flex-wrap:wrap}
+}
+@media(max-width:860px){
+ .intro{gap:2vw;grid-template-columns:1.2fr 1fr}
+ .paper{grid-template-columns:1fr;grid-template-areas:"choose" "calc" "chart";gap:22px}
+ .calculator{padding:20px 0 21px;border:solid var(--rule);border-width:1px 0;display:grid;grid-template-columns:1fr 1.2fr;grid-template-rows:auto auto auto 1fr;column-gap:24px}
+ .controls{grid-column:2;grid-row:1/5;margin-top:0;padding-top:0}
+ .calculator>.between{grid-column:1}
+ .plotblock{margin-top:0;align-self:stretch}
+ .split{grid-template-columns:1fr 1.1fr}
+ .split h2{font-size:28px}
+ .selection,.coverage,.formula,.resources{min-width:0}
+ .switch span{margin-left:0}
+ .switch{gap:5px 8px}
+}
+@media(max-width:720px){
+ header{padding:11px 0}
+ nav,footer{gap:16px;font-size:14px}
+ .brand{font-size:19px;gap:5px}
+ .brand svg{width:28px;height:28px}
+ .split{grid-template-columns:minmax(0,1fr);gap:26px}
+ .intro{display:block;padding:25px 0 21px}
+ h1{font-size:clamp(32px,7vw,44px);max-width:17ch}
+ .copy>p:last-child{font-size:16px;margin-top:11px}
+ .drawing{max-width:365px;margin:18px auto 0}
+ .drawing figcaption{font-size:11px;text-align:center;margin:0}
+ .kicker{margin-bottom:9px}
+ .switch span{display:none}
+ .paper{margin-inline:-2vw;padding:18px}
+ .caption{gap:6px}
+ .files{gap:21px}
+}
+@media(max-width:610px){
+ .paper{grid-template-columns:minmax(0,1fr);gap:18px}
+ .calculator{display:flex;padding-block:16px 20px}
+ .result{margin-block:7px 5px;font-size:49px}
+ .controls{padding-top:12px}
+ .switch{margin-top:9px}
+ .switch span{display:inline;margin-left:auto}
+ .action{margin-top:10px}
+ .hint+.field{margin-top:8px}
+ .legend{gap:7px 18px}
+ .selectors{gap:14px;grid-template-columns:minmax(0,.66fr) minmax(0,1.34fr)}
+ .selectors select{font-size:16px}
+ .plotblock .between{align-items:baseline;gap:6px}
+ .plotblock h2{font-size:17px}
+ .paper .small,.legend,#lead,.unit{font-size:13px}
+ #lead{min-height:0}
+}
+@media(max-width:415px){
+ nav,footer{gap:12px;font-size:13px}
+ .brand{font-size:17px}
+ .brand svg{width:25px;height:25px}
+ .paper{padding:16px}
+ .switch span{display:none}
+ .legend{gap:7px 11px}
+ #ratio{white-space:normal}
+ .small{margin-top:11px}
+ .files{gap:17px}
+ .num input{font-size:16px}
+ .calculator h2{font-size:18px}
+ dt,dd{font-size:15px}
+ footer a:first-child{display:none}
+}
+@media(max-width:355px){
+ nav,footer{gap:10px;font-size:12px}
+ .wrap{width:92%}
+ .paper{padding:13px}
+ .legend{font-size:12px}
+ .copy>p:last-child{font-size:15px}
+ .selectors{gap:11px}
+ .brand svg{display:none}
+ #wearTitle{max-width:16ch}
+}
+@media(forced-colors:active){.picked,.dot{border:2px solid CanvasText}.line{border-color:CanvasText}select{appearance:auto}}
+
+.drawing text{font-size:15px}
+.num input:invalid{color:var(--red)}
+#wear line:not([data-select] line), #wear text{pointer-events:none}
+@media(max-width:1120px){.drawing text{font-size:17px}}
+@media(max-width:720px){.drawing text{font-size:19px}.drawing figcaption{font-size:12px}.selectors label{font-size:12px}}
+@media(max-width:355px){.drawing text{font-size:20px}.caption{font-size:13px}}
+</style>
+<noscript><style>.interactive{display:none!important}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#experiment">Skip to the experiment</a>
+<header class="wrap" id="top">
+<a class="brand" href="./" aria-label="LeapSim home">
+<svg viewBox="0 0 40 40" width="33" height="33" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55">
+<ellipse cx="13" cy="20" rx="9" ry="14" transform="rotate(25 13 20)"/>
+<ellipse cx="20" cy="20" rx="9" ry="14" transform="rotate(25 20 20)"/>
+<ellipse cx="27" cy="20" rx="9" ry="14" transform="rotate(25 20 20)"/></svg>LeapSim</a>
+<nav aria-label="Pencil study"><a href="#experiment">Wear</a><a href="#coverage">Coverage</a><a href="#sources">Sources</a></nav>
+</header>
+<main class="wrap">
+<div class="intro">
+<div class="copy"><p class="kicker">Materials &ensp;/&ensp; Graphite on paper</p>
+<h1>What breaks off a pencil?</h1>
+<p>Paper rubs graphite-rich fragments off the pencil’s core. Tip images show the volume lost. A microscope reveals how much of the sheet the debris covers.</p></div>
+<figure class="drawing">
+<svg viewBox="0 0 496 160" role="img" aria-label="Schematic side view of a pencil core touching paper, with small irregular deposits left behind. The shapes and scale are illustrative.">
+<defs>
+<linearGradient id="core" x1=".18" y1=".1" x2=".86" y2=".79">
+<stop stop-color="#1d2123"/><stop offset=".33" stop-color="#4f5353"/><stop offset=".58" stop-color="#696a66"/><stop offset=".86" stop-color="#363a3a"/><stop offset="1" stop-color="#202426"/>
+</linearGradient>
+<linearGradient id="wood" x2=".94" y2=".38"><stop stop-color="#6c695f"/><stop offset=".33" stop-color="#cdc4af"/><stop offset=".54" stop-color="#eee9d7"/><stop offset=".93" stop-color="#9a9485"/></linearGradient>
+<linearGradient id="fade"><stop stop-color="#111416"/><stop offset=".18" stop-color="#111416" stop-opacity="0"/><stop offset=".86" stop-color="#111416" stop-opacity="0"/><stop offset="1" stop-color="#111416"/></linearGradient>
+<pattern id="grain" width="21" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+<path d="M1 0v20M9 1v6m0 3v9M16 7v11M18 0v8" fill="none" stroke="#131718" stroke-width=".8" opacity=".46"/>
+<path d="M5 3v9M13 0v20M19 10v7" fill="none" stroke="#f8f5e9" stroke-width=".65" opacity=".45"/>
+</pattern>
+<pattern id="fibres" width="41" height="14" patternUnits="userSpaceOnUse">
+<path d="M0 7l15 -4 9 3 16 -5M8 11l17 -2 18 4M0 12l4 2m11 0l11 -5 9 2" stroke="#9fa29e" stroke-opacity=".5" fill="none" stroke-width=".8"/>
+</pattern>
+<path id="tip" d="M245 106L300 -8 409 -8 294 111 286 114 265 112 257 114 249 112 243 110Z"/>
+<path id="cone" d="M281 31L298 -14 427 -14 368 34 352 26 335 36 317 32 304 26 291 34Z"/>
+</defs>
+<path d="M7 122L50 120 73 123 94 118 121 121 144 119 179 123 195 119 227 121 248 116 263 118 275 115 288 119 304 117 322 122 352 119 388 121 418 118 437 121 483 118V149H7Z" fill="url(#fibres)"/>
+<path d="M7 122L50 120 73 123 94 118 121 121 144 119 179 123 195 119 227 121 248 116 263 118 275 115 288 119 304 117 322 122 352 119 388 121 418 118 437 121 483 118" fill="none" stroke="#d9d5ca" stroke-width="1.4"/>
+<use href="#tip" fill="url(#core)" stroke="#a7a79e"/><use href="#tip" fill="url(#grain)"/>
+<path d="M257 111L313 16 327 24 269 111ZM286 111L355 29 369 25 293 109Z" fill="#e4e2d7" opacity=".14"/>
+<path d="M242 109L259 106 270 109 287 106 294 111 286 114 267 113 254 114Z" fill="#a6a79f"/>
+<use href="#cone" fill="url(#wood)"/><use href="#cone" fill="url(#grain)"/>
+<g fill="#b6b8b3">
+<path d="M41 118l4 -2 11 1 4 3 -14 0Z M60 120l8 -5 8 3 -1 3Z M85 116l2 -3 12 -1 5 5 -15 0Z M108 118l7 -6 14 1 15 5 -11 2Z M149 119l4 -3 8 1 6 3Z M175 120l5 -6 9 1 4 4Z M199 117l9 -2 9 3 -8 2Z M220 120l8 -5 7 1 3 2Z M236 116l6 -5 10 3Z"/>
+</g>
+<path d="M63 117l4 -4 5 3ZM95 116l6 -3 6 4ZM112 118l9 -5 10 2 2 3ZM147 116l3 -4 7 3ZM163 117l6 -2 5 4ZM192 118l5 -3 9 4ZM216 116l7 -2 2 3ZM247 116l6 -5 11 3 4 3Z" fill="#f4f0e8"/>
+<rect width="496" height="160" fill="url(#fade)"/>
+<g font-size="13" fill="#e4e1d7">
+<text x="45" y="73">Trace</text><text x="148" y="32">Core</text><text x="379" y="78">Paper</text>
+</g>
+<g fill="none" stroke="#e29a91" stroke-width="1.1"><path d="M102 70h12l13 34M202 29h35l31 36M374 74h-10l-17 36"/></g>
+<g fill="#e29a91"><circle cx="127" cy="104" r="2.4"/><circle cx="268" cy="65" r="2.4"/><circle cx="347" cy="110" r="2.4"/></g>
+</svg><figcaption>Illustration · enlarged contact</figcaption>
+</figure></div>
+
+<section class="paper interactive" id="experiment" tabindex="-1" aria-labelledby="wearTitle">
+<div class="chooser">
+<div class="selectors">
+<label>Grade<select id="grade" aria-describedby="lead"></select></label>
+<label>Wear reading · Figure 2e<select id="rate" aria-describedby="lead"></select></label>
+</div>
+<div id="lead"></div>
+</div>
+<div class="plotblock">
+<div class="between"><h2 id="wearTitle">Wear per force and distance</h2><span class="unit">10⁻⁶ MPa⁻¹</span></div>
+<svg id="wear" role="img" aria-label="Wear rate by pencil grade on a logarithmic scale. Use the grade and reading menus or select a plotted mark."></svg>
+<div class="legend"><span><b class="dot"></b>Available</span><span><b class="picked"></b>Selected</span><span><b class="cross"></b>Held</span><span><b class="line"></b>Old illustration</span></div>
+<p class="small">Select a mark or use the menus. The log scale shows the paper readings from <a href="#evidence">Figure 2e</a>.</p>
+</div>
+<div class="calculator">
+<div class="between"><h2>Lead lost</h2><button id="reset" type="button">Reset ↺</button></div>
+<div class="result" id="valueRow"><output id="loss" for="grade rate load length">—</output><span id="lossUnit">nL</span></div>
+<p id="message" class="message"></p>
+<p id="oldRow">Old illustration <strong id="old"></strong><span id="ratio"></span></p>
+<div class="controls">
+<div class="field"><label for="load">Normal load</label>
+<div class="num"><input id="load" type="number" min="0.4903325" max="2.4516625" step="any" value="0.5" required inputmode="decimal" aria-describedby="loadHint alert"><span>N</span></div></div>
+<input type="range" id="loadSlide" min="0.5" max="2.45" step="0.01" value="0.5" aria-label="Normal load in newtons" aria-describedby="loadHint">
+<div id="loadHint" class="hint">50–250 g under standard gravity</div>
+<div class="field"><label for="length" id="travelLabel">Total travel</label>
+<div class="num"><input id="length" type="number" min="4" max="100" step="any" value="4" required inputmode="decimal" aria-describedby="lengthHint alert"><span id="lengthUnit">m</span></div></div>
+<input type="range" id="travelSlide" min="4" max="100" step="1" value="4" aria-label="Total travel in metres" aria-describedby="lengthHint">
+<div id="lengthHint" class="hint">4–100 m across fresh lines</div>
+<label class="switch"><input type="checkbox" id="short">Explore a short stroke <span>Extrapolation</span></label>
+<p class="alert" role="alert" id="alert" hidden></p>
+<div class="between action"><a href="#calculation">See the calculation ↓</a><button id="save" type="button">Save JSON ↓</button></div>
+</div></div>
+<div class="sr" role="status" aria-live="polite" id="announce"></div>
+</section>
+<noscript><p>Enable JavaScript to inspect the marks. For HB pencil, scaling the visible Figure 2e reading 229 to 0.5 N across 4 m gives 16.2 nL of loss. The short 6 mm comparison is an extrapolation.</p></noscript>
+<div class="caption"><p>Volume lost from the tip, in nanolitres. The volume left on the sheet is unknown.</p><a href="./writing.html#flakes">See the pencil illustration ↗</a></div>
+
+<section class="split" id="evidence">
+<div><p class="kicker">01 &ensp;/&ensp; What the marks mean</p>
+<h2>How much came off?</h2>
+<p>A plotter moved graphite and clay pencil leads over fresh areas of 70 g/m² Inacopia printer paper at 20 mm/s. The researchers compared images of the pencil tip before and after drawing. The resulting <strong>wear rate</strong> divides that volume change by force and distance.</p>
+<p>Eleven paper readings have visible centres inside the shaded band. Four more centres are covered by other symbols, and the 4H centre falls outside the paper shading. You can inspect all five held readings.</p>
+<p><a href="#sources">Figure and data credits ↓</a></p></div>
+<div class="selection interactive">
+<div class="between"><h3 id="recordTitle"></h3><span id="status"></span></div>
+<dl id="markDetails"></dl>
+<p id="reason"></p>
+<details><summary>All 16 paper candidates</summary><div id="wearTable"></div></details>
+</div>
+</section>
+
+<section class="split" id="coverage">
+<div><p class="kicker">02 &ensp;/&ensp; A separate observation</p>
+<h2>What stayed visible?</h2>
+<p>Under a microscope the trace separates into dark regions. An image tells us <strong>how much paper they cover</strong>. A single region can contain overlapping fragments of different thicknesses.</p>
+<p>Figure 4c compares this coverage with an estimated share of the tip in contact. Its dashed guide multiplies that share by 6.6. The points scatter above and below the line. The guide cannot convert volume lost to material retained.</p>
+<p>We cannot recover individual grain shapes, fracture paths, loose debris or the fraction captured by the sheet from these images.</p></div>
+<figure class="coverage interactive">
+<div class="between"><h3>Surface coverage <span>%</span></h3><label class="covChooser"><span class="sr">Coverage grade</span><select id="coverGrade"></select></label></div>
+<svg id="cover" role="img" aria-label="Covered paper in percent against estimated real contact fraction. Both axes have logarithmic scales."></svg>
+<div class="legend"><span><b class="dot"></b><span id="covKey"></span></span><span><b class="line"></b>6.6 × contact fraction</span></div>
+<figcaption id="covText"></figcaption>
+<details><summary>Four plotted centres and bar ends</summary><div id="covData"></div></details>
+</figure></section>
+
+<section id="calculation" class="split">
+<div><p class="kicker">03 &ensp;/&ensp; Method and limits</p><h2>From a rate to a volume</h2>
+<p>Archard’s wear law holds the selected rate constant. <strong>R = K / H</strong> uses the dimensionless wear coefficient K and the grade’s indentation hardness H in MPa. Here K comes from this same plotted rate and hardness.</p>
+<p>The old illustration assumes K = 0.012 and H = 40 MPa. Its rate of 300 × 10⁻⁶ MPa⁻¹ exceeds every paper reading. Its pencil grade was never measured.</p>
+<p><a href="./theory.html#paper_transfer/conservation">Volume accounting ↗</a> &ensp; <a href="./realism.html">Model comparisons ↗</a></p></div>
+<div class="formula">
+<h3>V = 1000 R F L</h3>
+<p>With R in MPa⁻¹ (mm²/N), force F in N and distance L in mm, R F L gives mm³. One mm³ equals 1000 nL.</p>
+<p class="interactive equation" id="math"></p>
+<details><summary>Load, distance and motion</summary>
+<p>The authors report 50–250 g applied weights, converted here with 9.80665 m/s². They give 4–100 m of typical total travel on separated lines. The calculator uses these ranges as input limits. No individual point identifies an exact load or path length.</p>
+<p>A short stroke extends the same rate below 4 m. At 20 mm/s a 6 mm stroke takes 0.30 s. That timing excludes pauses. The reported experiment gives no short-stroke validation.</p></details>
+<details><summary>Reading uncertainty and holds</summary>
+<p>Table I supplies hardness for BIC leads. The legend and horizontal hardness identify each Figure 2e grade. Figure numbers refer to the preprint. Reading numbers identify vector shapes in the PDF, never individual trials.</p>
+<p>Moving a wear centre vertically by one marker radius changes its inferred rate by a factor of 1.222 up or down. This describes graphical sensitivity only. Multiple digits in the downloads preserve the coordinate conversion.</p>
+<p>Panels 2a–d show frosted glass. Its seven control readings in 2e match the separate glass scale in 2c after unit conversion. Glass readings stay outside this paper calculation.</p></details>
+<details><summary>What coverage measures</summary>
+<p>The estimated real contact fraction is F / (H A₀), with nominal area A₀ estimated from lead diameter. The coverage axis uses percent, so the dashed guide reads 660 × contact fraction. Neither nominal area nor force can be read separately from a point.</p>
+<p>Figure 4c can be inspected by grade, but its points cannot be paired with specific wear marks. The authors do not specify the statistical meaning of the drawn bars.</p></details>
+</div></section>
+<section class="split" id="sources"><div><p class="kicker">04 &ensp;/&ensp; Source and reuse</p>
+<h2>Follow the evidence</h2><p>A. Archambault, L. Domino and V. Bertin, <a href="https://doi.org/10.21203/rs.3.rs-10448967/v1">The physics of pencil drawing</a>. Research Square preprint, version 1, 29 July 2026.</p>
+<p>The authors’ <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> terms cover the source. These adaptations transcribe Table I, digitize figure centres and bar ends, convert units, flag ambiguous marks and scale selected rates. The contact drawing is schematic.</p></div>
+<div class="resources"><h3>Original preprint</h3>
+<p><a href="https://www.researchsquare.com/article/rs-10448967/v1.pdf#page=5">Figure 2 · Wear on glass and paper ↗</a></p>
+<p><a href="https://www.researchsquare.com/article/rs-10448967/v1.pdf#page=7">Figure 3 · Debris and contact ↗</a></p>
+<p><a href="https://www.researchsquare.com/article/rs-10448967/v1.pdf#page=9">Figure 4 · Covered area ↗</a></p>
+<p><a href="https://www.researchsquare.com/article/rs-10448967/v1.pdf#page=13">Methods and Table I · Pencil grades ↗</a></p>
+<div class="interactive files"><button type="button" id="getWear">Wear CSV ↓</button><button type="button" id="getCover">Coverage CSV ↓</button></div>
+</div></section>
+</main>
+<footer class="wrap"><a href="./">LeapSim</a><a href="./writing.html#flakes">Pencil illustration</a><a href="./guide.html#materials">Materials guide</a><a href="#top">Top ↑</a></footer>
+<script type="application/json" id="graphiteData">{"source":"https://doi.org/10.21203/rs.3.rs-10448967/v1","citation":"Archambault, Domino & Bertin (2026), The physics of pencil drawing, preprint v1","license":"https://creativecommons.org/licenses/by/4.0/","method":"Table I transcription and digitized figures 2(e) and 4(c)","conditions":{"paper":"Inacopia 70 g/m² on smooth Plexiglas, separated straight lines on fresh paper","grade_family":"BIC","speed_mm_s":20.0,"applied_mass_g":[50,250],"assumed_g_m_s2":9.80665,"force_N":[0.4903325,2.4516625],"typical_total_mm":[4000.0,100000.0],"limits":"Force bounds use standard gravity. Total travel is a typical study range. Individual path IDs do not identify a load or distance."},"grades":{"6B":{"hardness_MPa":50,"reduced_modulus_GPa":3.5,"wear":[{"path":218,"R_per_MPa":9.045711901e-05,"K":0.0045228559505,"eligible":true,"hold":null},{"path":219,"R_per_MPa":0.0001936194505,"K":0.009680972525,"eligible":true,"hold":null}],"coverage":[{"path":151,"contact_fraction":0.0105843659,"coverage_pct":8.69855355,"lower_pct":6.057695702,"upper_pct":11.33884638,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"},{"path":152,"contact_fraction":0.02116888972,"coverage_pct":18.68482413,"lower_pct":13.60636708,"upper_pct":23.76378963,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"},{"path":153,"contact_fraction":0.03175354903,"coverage_pct":18.45815445,"lower_pct":15.15802865,"upper_pct":21.75917973,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"},{"path":154,"contact_fraction":0.04233718515,"coverage_pct":28.47793898,"lower_pct":22.84188488,"upper_pct":34.11265288,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"}]},"4B":{"hardness_MPa":117,"reduced_modulus_GPa":3.9,"wear":[{"path":220,"R_per_MPa":2.08441536e-05,"K":0.0024387659712,"eligible":true,"hold":null},{"path":221,"R_per_MPa":4.825169918e-05,"K":0.00564544880406,"eligible":true,"hold":null}],"coverage":[{"path":147,"contact_fraction":0.006037633669,"coverage_pct":3.925486664,"lower_pct":2.229157477,"upper_pct":5.622043225,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"},{"path":148,"contact_fraction":0.01207535742,"coverage_pct":8.487842468,"lower_pct":5.419873189,"upper_pct":11.55580682,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"},{"path":149,"contact_fraction":0.01811317062,"coverage_pct":10.46382422,"lower_pct":6.434474948,"upper_pct":14.49295717,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"},{"path":150,"contact_fraction":0.02415091121,"coverage_pct":18.1737355,"lower_pct":15.41916726,"upper_pct":20.92851157,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"}]},"2B":{"hardness_MPa":332,"reduced_modulus_GPa":9.35,"wear":[{"path":222,"R_per_MPa":1.811241071e-05,"K":0.00601332035572,"eligible":false,"hold":"covered by path 223"},{"path":223,"R_per_MPa":1.769152944e-05,"K":0.00587358777408,"eligible":true,"hold":null}],"coverage":[{"path":143,"contact_fraction":0.00179951448,"coverage_pct":6.800730245,"lower_pct":5.56395015,"upper_pct":8.037179105,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"},{"path":144,"contact_fraction":0.003599055808,"coverage_pct":12.27520182,"lower_pct":9.441093706,"upper_pct":15.10941475,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"},{"path":145,"contact_fraction":0.005398504121,"coverage_pct":10.56967402,"lower_pct":8.464686018,"upper_pct":12.67455191,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"},{"path":146,"contact_fraction":0.007198010576,"coverage_pct":11.30248113,"lower_pct":8.900174512,"upper_pct":13.70436012,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"}]},"B":{"hardness_MPa":262,"reduced_modulus_GPa":8.34,"wear":[{"path":224,"R_per_MPa":1.032931527e-05,"K":0.00270628060074,"eligible":true,"hold":null},{"path":225,"R_per_MPa":1.66024484e-05,"K":0.0043498414808,"eligible":false,"hold":"covered by path 226"},{"path":226,"R_per_MPa":1.677611704e-05,"K":0.00439534266448,"eligible":true,"hold":null}],"coverage":[{"path":139,"contact_fraction":0.002407554738,"coverage_pct":6.848959281,"lower_pct":5.023635303,"upper_pct":8.673886807,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"},{"path":140,"contact_fraction":0.004815041887,"coverage_pct":7.591690265,"lower_pct":4.64017337,"upper_pct":10.54366288,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"},{"path":141,"contact_fraction":0.007222611609,"coverage_pct":9.340531001,"lower_pct":6.596312435,"upper_pct":12.08479128,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"},{"path":142,"contact_fraction":0.00963016208,"coverage_pct":10.98273016,"lower_pct":9.837396866,"upper_pct":12.12755679,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"}]},"HB":{"hardness_MPa":600,"reduced_modulus_GPa":13,"wear":[{"path":227,"R_per_MPa":6.941182015e-06,"K":0.004164709209,"eligible":false,"hold":"covered by path 229"},{"path":228,"R_per_MPa":1.142430494e-05,"K":0.006854582964,"eligible":false,"hold":"covered by path 230"},{"path":229,"R_per_MPa":8.106446715e-06,"K":0.004863868029,"eligible":true,"hold":null},{"path":230,"R_per_MPa":1.060156067e-05,"K":0.0063609364019999995,"eligible":true,"hold":null}],"coverage":[{"path":135,"contact_fraction":0.00575183146,"coverage_pct":2.859177071,"lower_pct":2.358317127,"upper_pct":3.360230327,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"},{"path":136,"contact_fraction":0.01150374873,"coverage_pct":3.566363308,"lower_pct":3.059690784,"upper_pct":4.073004935,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"},{"path":137,"contact_fraction":0.01725538029,"coverage_pct":6.894589494,"lower_pct":6.267190345,"upper_pct":7.522125488,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"},{"path":138,"contact_fraction":0.02300717451,"coverage_pct":7.102533066,"lower_pct":6.403880228,"upper_pct":7.801438135,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"}]},"2H":{"hardness_MPa":884,"reduced_modulus_GPa":19.6,"wear":[{"path":231,"R_per_MPa":4.586631948e-06,"K":0.004054582642032,"eligible":true,"hold":null},{"path":232,"R_per_MPa":2.678213114e-06,"K":0.002367540392776,"eligible":true,"hold":null}],"coverage":[{"path":131,"contact_fraction":0.002037791246,"coverage_pct":1.507667746,"lower_pct":0.6258978047,"upper_pct":2.389455257,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"},{"path":132,"contact_fraction":0.004075522546,"coverage_pct":1.103313615,"lower_pct":0.6268711185,"upper_pct":1.579726332,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"},{"path":133,"contact_fraction":0.006113325107,"coverage_pct":1.667683883,"lower_pct":1.149134716,"upper_pct":2.18625097,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"},{"path":134,"contact_fraction":0.008151111372,"coverage_pct":1.471228197,"lower_pct":0.8888991323,"upper_pct":2.053499128,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"}]},"4H":{"hardness_MPa":1100,"reduced_modulus_GPa":18.1,"wear":[{"path":233,"R_per_MPa":1.303372934e-06,"K":0.0014337102274,"eligible":false,"hold":"outside paper band, substrate inferred"}],"coverage":[{"path":127,"contact_fraction":0.001549923289,"coverage_pct":0.7941994315,"lower_pct":0.3774318437,"upper_pct":1.210974585,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"},{"path":128,"contact_fraction":0.003099801504,"coverage_pct":0.7206925363,"lower_pct":0.4469844814,"upper_pct":0.9944096956,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"},{"path":129,"contact_fraction":0.004649736782,"coverage_pct":0.7022185446,"lower_pct":0.4019609119,"upper_pct":1.002483373,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"},{"path":130,"contact_fraction":0.00619965342,"coverage_pct":0.7757096903,"lower_pct":0.1318541088,"upper_pct":1.41961619,"hold":"Unknown bar statistic, per-marker force, nominal area and wear correspondence"}]}},"coverage_limits":"Separate contact fraction and coverage readings. Bar meaning unspecified. No alignment to wear observations or conversion to loss or retention.","reference_csv":"path,substrate,grade,hardness_MPa,reduced_modulus_GPa,x_pt,y_pt,read_H_MPa,R_per_MPa,R_mm3_per_N_m,implied_K,paper_margin_pt,glass_margin_pt,nearest_centre_pt,overpainted_by,panel_c_per_GPa,panel_c_rel_diff\n218,paper,6B,50,3.5,378.9550171,121.4060059,50.00079431,9.045711901e-05,0.09045711901,0.004522855951,2.166310662,-24.19020998,7.606018066,,,\n219,paper,6B,50,3.5,378.9550171,113.7999878,50.00079431,0.0001936194505,0.1936194505,0.009680972523,2.772066271,-17.30084897,7.606018066,,,\n220,paper,4B,117,3.9,396.5780029,136.0759888,117.0005051,2.08441536e-05,0.0208441536,0.002438765972,0.2644895955,-32.57394438,8.388977051,,,\n221,paper,4B,117,3.9,396.5780029,127.6870117,117.0005051,4.825169918e-05,0.04825169918,0.005645448804,7.312235307,-24.43468225,8.388977051,,,\n222,paper,2B,332,9.35,418.197998,137.4799805,331.9999503,1.811241071e-05,0.01811241071,0.006013320357,6.316287759,-30.41463706,0.2349853516,223,,\n223,paper,2B,332,9.35,418.197998,137.7149658,331.9999503,1.769152944e-05,0.01769152944,0.005873587775,6.517028466,-30.64859133,0.2349853516,,,\n224,paper,B,262,8.34,413.289032,143.0930176,261.9947536,1.032931527e-05,0.01032931527,0.0027062806,2.79417643,-36.51334975,4.743041992,,,\n225,paper,B,262,8.34,413.289032,138.3499756,261.9947536,1.66024484e-05,0.0166024484,0.004349841481,6.924785829,-31.80636435,0.1040039062,226,,\n226,paper,B,262,8.34,413.289032,138.2459717,261.9947536,1.677611704e-05,0.01677611704,0.004395342664,7.015155921,-31.70316891,0.1040039062,,,\n227,paper,HB,600,13,430.4649963,147.065979,599.9818217,6.941182015e-06,0.006941182015,0.004164709209,7.239448385,-39.47744265,1.551025391,229,,\n228,paper,HB,600,13,430.4649963,142.0859985,599.9818217,1.142430494e-05,0.01142430494,0.006854582962,3.61169498,-34.49761103,0.7470092773,230,,\n229,paper,HB,600,13,430.4649963,145.5149536,599.9818217,8.106446715e-06,0.008106446715,0.004863868029,6.454974742,-37.92646362,1.551025391,,,\n230,paper,HB,600,13,430.4649963,142.8330078,599.9818217,1.060156067e-05,0.01060156067,0.006360936405,4.232855806,-35.24459798,0.7470092773,,,\n231,paper,2H,884,19.6,438.4980164,151.2069702,883.9630091,4.586631948e-06,0.004586631948,0.004054582642,6.426669531,-43.95808618,5.37701416,,,\n232,paper,2H,884,19.6,438.4980164,156.5839844,883.9630091,2.678213114e-06,0.002678213114,0.002367540393,1.873026387,-49.31884257,5.37701416,,,\n233,paper_inferred,4H,1100,18.1,443.0299988,163.7819824,1099.971695,1.303372934e-06,0.001303372934,0.001433710227,-3.222314847,-56.90369086,8.505882703,,,\n234,glass,6B,50,3.5,378.9550171,89.92700195,50.00079431,0.002110123575,2.110123575,0.1055061787,-20.03292684,2.303303834,18.41542569,,2.110091137,1.537274741e-05\n235,glass,4B,117,3.9,396.5780029,95.27099609,117.0005051,0.001236214853,1.236214853,0.1446371378,-20.99829823,6.620689856,16.71541736,,1.236153247,4.983644747e-05\n236,glass,2B,332,9.35,418.197998,92.7210083,331.9999503,0.001595508872,1.595508872,0.5297089454,-32.68287353,9.827592304,5.718421062,,1.595413529,5.976036977e-05\n237,glass,B,262,8.34,413.289032,95.6539917,261.9947536,0.0011897386,1.1897386,0.3117115132,-27.82624494,10.42904826,5.718421062,,1.18970671,2.680472698e-05\n238,glass,HB,600,13,430.4649963,93.36999512,599.9818217,0.00149519775,1.49519775,0.8971186497,-37.95984559,6.998332123,10.24341742,,1.495211289,9.055253135e-06\n239,glass,2H,884,19.6,438.4980164,99.72595215,883.9630091,0.000791610639,0.791610639,0.6997838048,-36.49731029,7.184943994,4.779456557,,0.7915715363,4.939883877e-05\n240,glass,4H,1100,18.1,443.0299988,101.2439575,1099.971695,0.0006800633181,0.6800633181,0.7480696499,-37.55385118,4.586859723,4.779456557,,0.6800477012,2.29643964e-05\n","coverage_csv":"path,grade,x_pt,y_pt,estimated_contact_fraction,coverage_pct,lower_cap_pct,upper_cap_pct,guide_pct,fraction_div_contact\n127,4H,256.0030136,319.1109924,0.001549923289,0.7941994315,0.3774318437,1.210974585,1.022949371,5.124120897\n128,4H,287.4909973,320.9249878,0.003099801504,0.7206925363,0.4469844814,0.9944096956,2.045868993,2.324963503\n129,4H,305.9110107,321.4100037,0.004649736782,0.7022185446,0.4019609119,1.002483373,3.068826276,1.510232896\n130,4H,318.980011,319.5509644,0.00619965342,0.7757096903,0.1318541088,1.41961619,4.091771257,1.251214605\n131,2H,268.4350281,307.1390076,0.002037791246,1.507667746,0.6258978047,2.389455257,1.344942223,7.398538731\n132,2H,299.9230042,312.9709778,0.004075522546,1.103313615,0.6268711185,1.579726332,2.689844881,2.707170926\n133,2H,318.3429871,305.2549744,0.006113325107,1.667683883,1.149134716,2.18625097,4.034794571,2.727948954\n134,2H,331.4120178,307.5959778,0.008151111372,1.471228197,0.8888991323,2.053499128,5.379733506,1.804941841\n135,HB,315.5740051,295.1859741,0.00575183146,2.859177071,2.358317127,3.360230327,3.796208763,4.970898558\n136,HB,347.0629883,291.0580139,0.01150374873,3.566363308,3.059690784,4.073004935,7.592474164,3.1001749\n137,HB,365.4820251,278.7459869,0.01725538029,6.894589494,6.267190345,7.522125488,11.38855099,3.995617237\n138,HB,378.5509949,278.1909943,0.02300717451,7.102533066,6.403880228,7.801438135,15.18473518,3.087094881\n139,B,276.0100098,278.8700104,0.002407554738,6.848959281,5.023635303,8.673886807,1.588986127,28.44778219\n140,B,307.4980164,276.9470215,0.004815041887,7.591690265,4.64017337,10.54366288,3.177927645,15.76661313\n141,B,325.9179993,273.0750122,0.007222611609,9.340531001,6.596312435,12.08479128,4.766923662,12.93234567\n142,B,338.98703,270.0499878,0.00963016208,10.98273016,9.837396866,12.12755679,6.355906973,11.40451227\n143,2B,262.7860107,279.0019989,0.00179951448,6.800730245,5.56395015,8.037179105,1.187679557,37.79202847\n144,2B,294.2749939,267.9719849,0.003599055808,12.27520182,9.441093706,15.10941475,2.375376833,34.10672821\n145,2B,312.6940002,270.7659912,0.005398504121,10.56967402,8.464686018,12.67455191,3.56301272,19.57889406\n146,2B,325.7630005,269.5139771,0.007198010576,11.30248113,8.900174512,13.70436012,4.75068698,15.70222913\n147,4B,317.7770081,289.2660217,0.006037633669,3.925486664,2.229157477,5.622043225,3.984838222,6.501697318\n148,4B,349.2659912,274.8629761,0.01207535742,8.487842468,5.419873189,11.55580682,7.969735895,7.029061067\n149,4B,367.6860046,270.9539795,0.01811317062,10.46382422,6.434474948,14.49295717,11.95469261,5.776914732\n150,4B,380.7550049,260.6430054,0.02415091121,18.1737355,15.41916726,20.92851157,15.9396014,7.525072382\n151,6B,343.2790222,274.4049683,0.0105843659,8.69855355,6.057695702,11.33884638,6.985681497,8.218303891\n152,6B,374.7680054,260.125,0.02116888972,18.68482413,13.60636708,23.76378963,13.97146721,8.826548949\n153,6B,393.1879883,260.3529663,0.03175354903,18.45815445,15.15802865,21.75917973,20.95734236,5.812942178\n154,6B,406.256012,252.2539673,0.04233718515,28.47793898,22.84188488,34.11265288,27.9425422,6.726460176\n","legacy_R":0.00030000000000000003}</script>
+<script>(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('graphiteData').textContent), leads = data.grades;
+const grades = Object.keys(leads), [fLo,fHi] = data.conditions.force_N;
+const [dLo,dHi] = data.conditions.typical_total_mm;
+const marks = Object.entries(leads).flatMap(([grade,l]) => l.wear.map(r => ({...r,grade})));
+const byID = id => marks.find(r => r.path === Number(id));
+const selected = () => byID($('rate').value);
+const fmt = (n, digits=4) => n!==0 && Math.abs(n)<.0001 ? n.toExponential(digits-1).replace('e-','e−') : Number(n.toPrecision(digits)).toLocaleString('en-US',
+  {maximumSignificantDigits:digits, useGrouping:true});
+const shortRate = r => fmt(r.R_per_MPa * 1e6);
+const reason = r => r.eligible ? 'Visible' : r.path === 233 ? 'Outside band' : 'Covered';
+const message = r => r.path === 233
+  ? 'The 4H centre falls 3.22 PDF points outside the paper band. Its substrate is uncertain.'
+  : r.eligible ? 'The centre is visible inside the paper band. The grade key and the plotted hardness agree.'
+  : 'Reading ' + r.hold.slice(-3) + ' covers this centre. Both vector marks remain in the PDF.';
+const text = (id,value) => { $(id).textContent = value; };
+const options = (node, rows) => node.replaceChildren(...rows.map(([v,t]) => new Option(t,v)));
+const svgText = (x,y,value,anchor='start',fill='var(--muted)',size=12) =>
+  '<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="'+anchor+'" fill="'+fill+'">'+value+'</text>';
+const line = (x,y,xx,yy,stroke='var(--rule)',extra='') =>
+  '<line x1="'+x+'" y1="'+y+'" x2="'+xx+'" y2="'+yy+'" stroke="'+stroke+'" '+extra+'/>';
+const circle = (x,y,r,fill,stroke,width=1.5) =>
+  '<circle class="node" cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'"/>';
+const logMap = (a,b,xa,xb) => n => xa + Math.log(n/a) / Math.log(b/a) * (xb-xa);
+const table = (heads,rows) => '<table><thead><tr>' +
+  heads.map(t => '<th scope="col">'+t+'</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table>';
+function wearPlot() {
+  const el = $('wear'), w = Math.max(239, Math.round(el.getBoundingClientRect().width));
+  const left=38, right=w-7, x=logMap(1,440,left,right), m=selected();
+  const labels=[1,3,10,30,100,300];
+  const row=w<510?38:35, h=grades.length*row+31, top=4, bottom=h-27;
+  let s='';
+  grades.forEach((g,i) => {
+    const cy=top+(i+.5)*row;
+    if(g===m.grade) s+='<rect x="-4" y="'+(cy-row/2)+'" width="'+(w+4)+'" height="'+row+'" fill="#98393f" opacity=".075"/>';
+    s+=line(left,cy,right,cy)+svgText(0,cy+4,g,'start',g===m.grade?'var(--red)':'var(--ink)',w<380?13:14);
+    s+='<rect data-group="'+g+'" x="-4" width="'+(w+4)+'" y="'+(cy-row/2)+'" height="'+row+'" fill="transparent"/>';
+  });
+  for(const v of labels){
+    s+=line(x(v),top,x(v),bottom,v===300?'var(--red)':'var(--rule)',v===300?'stroke-dasharray="4 3" stroke-width="1.5"':'opacity=".74"');
+    s+=svgText(x(v),h-9,v,'middle',v===300?'var(--red)':'var(--muted)',w<390?11:12);
+  }
+  // Separate nearby marks vertically within their own grade. Their x values stay exact.
+  for(const [i,g] of grades.entries()){
+    const ordered = [...leads[g].wear].sort((a,b)=>a.R_per_MPa-b.R_per_MPa);
+    for(const r of [...ordered].sort((a,b)=>Number(a.path===m.path)-Number(b.path===m.path))){
+      const cx=x(r.R_per_MPa*1e6), base=top+(i+.5)*row;
+      const crowded=ordered.some(q=>q!==r && Math.abs(x(q.R_per_MPa*1e6)-cx)<17);
+      const delta=crowded?(ordered.indexOf(r)%2===0?8:-8):0;
+      const cy=base+delta, active=r.path===m.path, ink=active?'var(--red)':'var(--ink)';
+      s+='<g data-select="'+r.path+'"><title>'+g+' · '+r.path+' · '+shortRate(r)+' × 10⁻⁶ MPa⁻¹ · '+reason(r)+'</title>';
+      s+=circle(cx,cy,7.2,'var(--paper)','none',0);
+      if(active) s+=circle(cx,cy,8.2,'none','var(--red)',1.15);
+      if(r.eligible) s+=circle(cx,cy,4.6,active?'var(--red)':'var(--paper)',ink,1.8);
+      else {
+        for(const sign of [1,-1]) s+=line(cx-4,cy-sign*4,cx+4,cy+sign*4,active?ink:'var(--muted)','stroke-width="1.7"');
+      }
+      s+='</g>';
+    }
+  }
+  el.setAttribute('viewBox','0 0 '+w+' '+h);
+  el.innerHTML=s;
+  el.setAttribute('aria-label','Wear rate in millionths of a reciprocal megapascal, logarithmic. Selected '+m.grade+
+    ' reading '+m.path+', '+shortRate(m)+'. '+reason(m)+'. Exact values in the table below.');
+}
+function showMark() {
+  const r=selected(), lead=leads[r.grade];
+  text('lead','H = '+fmt(lead.hardness_MPa)+' MPa  ·  R = '+shortRate(r)+' × 10⁻⁶ MPa⁻¹');
+  text('recordTitle',r.grade+' · Reading '+r.path);
+  text('status',r.eligible?'Available':'Held');
+  $('status').classList.toggle('bad',!r.eligible);
+  const fields=[['Hardness H',fmt(lead.hardness_MPa)+' MPa'],['Reduced modulus E*',fmt(lead.reduced_modulus_GPa)+' GPa'],
+    ['Wear rate R',shortRate(r)+' × 10⁻⁶ MPa⁻¹'],['Derived K',fmt(r.K)]];
+  $('markDetails').innerHTML=fields.map(([key,v])=>'<div><dt>'+key+'</dt><dd>'+v+'</dd></div>').join('');
+  text('reason',message(r));
+  for(const row of document.querySelectorAll('[data-row]'))row.classList.toggle('active',Number(row.dataset.row)===r.path);
+  wearPlot();
+  calculate();
+}
+function choose(grade, path) {
+  const entries=leads[grade].wear;
+  $('grade').value=grade;
+  options($('rate'),entries.map(r=>[r.path,r.path+' · '+(r.eligible?shortRate(r):'Held')]));
+  $('rate').value=String(path || (entries.find(r=>r.eligible)||entries[0]).path);
+  $('coverGrade').value=grade;
+  coverPlot();
+  showMark();
+}
+function coverPlot() {
+  const g=$('coverGrade').value, rows=leads[g].coverage, el=$('cover');
+  const w=Math.max(235,Math.round(el.getBoundingClientRect().width)), h=w<450?251:272;
+  const l=36, r=w-12, top=12, b=h-52;
+  const X=logMap(.00085,.062,l,r), Y=logMap(.1,56,b,top);
+  let s='';
+  for(const t of [.1,.3,1,3,10,30])s+=line(l,Y(t),r,Y(t))+svgText(l-7,Y(t)+4,t,'end');
+  for(const t of [.001,.003,.01,.03]){
+    s+=line(X(t),top,X(t),b)+svgText(X(t),b+19,t,'middle');
+  }
+  s+=svgText((l+r)/2,h-6,'Estimated contact fraction','middle','var(--ash)',12);
+  s+=line(X(.0009),Y(.0009*660),X(.058),Y(.058*660),'var(--red)','stroke-width="1.7" stroke-dasharray="5 4"');
+  for(const row of rows) {
+    const cx=X(row.contact_fraction), lo=Y(row.lower_pct), hi=Y(row.upper_pct), y=Y(row.coverage_pct);
+    s+='<g><title>'+g+' · '+row.path+' · '+fmt(row.coverage_pct)+'%</title>';
+    s+=line(cx,hi,cx,lo,'var(--ash)')+line(cx-5,hi,cx+5,hi,'var(--ash)')+line(cx-5,lo,cx+5,lo,'var(--ash)');
+    s+=circle(cx,y,5.1,'var(--bg)','var(--ink)',1.8)+'</g>';
+  }
+  el.setAttribute('viewBox','0 0 '+w+' '+h);
+  el.innerHTML=s;
+  const c=rows.map(v=>v.coverage_pct);
+  text('covKey',g+' observations');
+  text('covText',g+' covers '+fmt(Math.min(...c),3)+'–'+fmt(Math.max(...c),3)+'% across the four observations. Both axes are logarithmic. Bar ends are shown as drawn. Their statistical meaning is unspecified.');
+  el.setAttribute('aria-label',$('covText').textContent+' Tabulated below.');
+  $('covData').innerHTML=table(['Reading','Contact<br>fraction','Covered<br>%','Bar ends<br>%'],rows.map(v=>
+    '<tr><th scope="row">'+v.path+'</th><td>'+fmt(v.contact_fraction,3)+'</td><td>'+fmt(v.coverage_pct,3)+
+    '</td><td>'+fmt(v.lower_pct,3)+'–'+fmt(v.upper_pct,3)+'</td></tr>').join(''));
+}
+
+const num=$('length'), slide=$('travelSlide'), load=$('load'), pressure=$('loadSlide'), opt=$('short');
+let current=null, fullLength='4', shortLength='6';
+function evaluate(r, force, mm) {
+  const loss=1000*r.R_per_MPa*force*mm;
+  const old=1000*data.legacy_R*force*mm;
+  return {grade:r.grade,path:r.path,force_N:force,length_mm:mm,hardness_MPa:leads[r.grade].hardness_MPa,
+    R_per_MPa:r.R_per_MPa,K:r.K,loss_nL:loss,retained_fraction:null,retained_nL:null,loose_nL:null,
+    legacy_loss_nL:old,legacy_over_rate:data.legacy_R/r.R_per_MPa,short_extrapolation:mm<dLo,
+    moving_time_s:mm/data.conditions.speed_mm_s,source:data.source,conditions:data.conditions,
+    retention_assumed:false,citation:data.citation,license:data.license,
+    interpretation:'Conditional lead loss from a constant digitized Fig. 2(e) paper wear rate. Retention and coverage for this stroke are unknown.'};
+}
+function calculate(){
+  const r=selected(), f=load.valueAsNumber, n=num.valueAsNumber, short=opt.checked, mm=short?n:n*1000;
+  const loadOK=Number.isFinite(f) && f>=fLo && f<=fHi;
+  const travelOK=Number.isFinite(mm) && mm>=0 && (short?mm<dLo:mm>=dLo && mm<=dHi);
+  const marksOK=r.eligible;
+  let invalid=!loadOK?'Use a load from '+fLo+' to '+fHi+' N.':!travelOK?
+    (short?'Enter at least 0 mm and less than 4,000 mm.':'Use 4–100 m. Select the short-stroke option to explore less than 4 m.'):'';
+  if(short && n>0 && (1000*r.R_per_MPa*f*mm===0 || mm/data.conditions.speed_mm_s===0))invalid='Use a longer distance.';
+  load.setAttribute('aria-invalid',String(!loadOK));
+  num.setAttribute('aria-invalid',String(!travelOK));
+  if(loadOK){pressure.value=f;pressure.setAttribute('aria-valuetext',fmt(f,8)+' newtons');}
+  if(travelOK){slide.value=short?Math.cbrt(n/4000):n;slide.setAttribute('aria-valuetext',fmt(n,8)+(short?' millimetres':' metres'));}
+  $('alert').hidden=!invalid;
+  text('alert',invalid);
+  current=!invalid && marksOK?evaluate(r,f,mm):null;
+  const blocked=!current;
+  $('oldRow').hidden=blocked;
+  $('lossUnit').hidden=blocked;
+  $('save').disabled=blocked;
+  $('valueRow').classList.toggle('blocked',blocked);
+  $('message').classList.toggle('alerted',short || blocked);
+  if(blocked){
+    text('loss',!marksOK?'Held':'—');
+    text('message',!marksOK?message(r):'A valid load and travel distance are needed.');
+    text('old',''); text('ratio','');
+    text('math',!marksOK?'No prediction for held reading '+r.path+'.':'Enter a valid load and distance to see the substitution.');
+  }else{
+    const a=current;
+    text('loss',fmt(a.loss_nL,4));
+    text('message',short?'Extrapolated below 4 m · '+fmt(a.moving_time_s,3)+' s of motion':'Conditional estimate · '+fmt(a.moving_time_s,4)+' s of motion');
+    text('old',fmt(a.legacy_loss_nL)+' nL');
+    text('ratio',n>0?' · '+fmt(a.legacy_over_rate,3)+'× this estimate':' · Zero travel');
+    text('math','1000 × ('+shortRate(r)+' × 10⁻⁶) × '+fmt(f,8)+' × '+fmt(mm,8)+' ≈ '+fmt(a.loss_nL)+' nL');
+  }
+  text('announce',r.grade+' reading '+r.path+'. '+$('loss').textContent+(blocked?'':' nanolitres')+'. '+$('message').textContent);
+}
+function mode(preserve=true){
+  const active=opt.checked;
+  if(preserve && num.validity.valid){
+    if(active)fullLength=num.value;else shortLength=num.value;
+  }
+  for(const el of [num,slide]){
+    el.min=active?'0':'4';el.max=active?(el===slide?'1':'3999.9999999999995'):'100';el.step='any';
+    el.value=active?shortLength:fullLength;
+  }
+  text('travelLabel',active?'Stroke length':'Total travel');
+  text('lengthUnit',active?'mm':'m');
+  text('lengthHint',active?'Below 4,000 mm · illustrative only':'4–100 m across fresh lines');
+  slide.setAttribute('aria-label',active?'Short stroke length in millimetres':'Total travel in metres');
+  calculate();
+}
+function slider(el, input, step) {
+  function set(v){
+    const curved=el===slide && opt.checked;
+    const maximum=curved?3999.9:+el.max;
+    input.value=Math.min(maximum,Math.max(+el.min,v));
+    calculate();
+  }
+  el.addEventListener('input',()=>{
+    const raw=el.valueAsNumber, curved=el===slide && opt.checked;
+    const n=curved?4000*raw**3:raw, st=step();
+    set(!curved && (n===+el.min || n===+el.max)?n:Number((Math.round(n/st)*st).toFixed(8)));
+  });
+  el.addEventListener('keydown',ev=>{
+    const offsets={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:10,PageDown:-10};
+    if(!(ev.key in offsets))return;
+    ev.preventDefault();
+    const base=Number.isFinite(input.valueAsNumber)?input.valueAsNumber:0;
+    set(Number((base+step()*offsets[ev.key]).toFixed(8)));
+  });
+}
+function download(file, type, content){
+  const url=URL.createObjectURL(new Blob([content],{type}));
+  const a=document.createElement('a');
+  a.href=url;a.download=file;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+function reset(){
+  load.value='0.5'; opt.checked=false; fullLength='4';shortLength='6';choose('HB',229);mode(false);
+}
+for(const id of ['grade','coverGrade'])options($(id),grades.map(g=>[g,g]));
+$('wearTable').innerHTML=table(['Grade','Reading','R × 10⁶<br>MPa⁻¹','Status'],marks.map(r=>
+  '<tr data-row="'+r.path+'"><th scope="row">'+r.grade+'</th><td><button type="button" data-jump="'+r.path+
+  '" aria-label="Inspect '+r.grade+' reading '+r.path+'">'+r.path+'</button></td><td>'+shortRate(r)+'</td><td>'+reason(r)+'</td></tr>').join(''));
+$('wearTable').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-jump]'); if(!btn)return;
+  const r=byID(btn.dataset.jump);choose(r.grade,r.path);
+  $('grade').focus({preventScroll:true});$('experiment').scrollIntoView();
+});
+$('grade').addEventListener('change',()=>choose($('grade').value));
+$('rate').addEventListener('change',showMark);
+$('coverGrade').addEventListener('change',coverPlot);
+$('wear').addEventListener('click',e=>{
+  const node=e.target.closest('[data-select]');
+  if(node){const m=byID(node.dataset.select);choose(m.grade,m.path);return;}
+  const row=e.target.closest('[data-group]');
+  if(row)choose(row.dataset.group);
+});
+$('reset').addEventListener('click',reset);
+for(const el of [num,load])el.addEventListener('input',calculate);
+opt.addEventListener('change',mode);
+pressure.min=fLo;pressure.max=fHi;pressure.step='any';
+slider(pressure,load,()=>.01);slider(slide,num,()=>opt.checked ? .1 : 1);
+$('save').addEventListener('click',()=>{
+  if(current)download('graphite-'+current.grade+'-'+current.path+'.json','application/json',JSON.stringify(current,null,2)+'\n');
+});
+$('getWear').addEventListener('click',()=>download('reference.csv','text/csv;charset=utf-8',data.reference_csv));
+$('getCover').addEventListener('click',()=>download('coverage.csv','text/csv;charset=utf-8',data.coverage_csv));
+reset();
+let last=0;
+window.addEventListener('resize',()=>{
+  if(last)cancelAnimationFrame(last);last=requestAnimationFrame(()=>{last=0;wearPlot();coverPlot()});
+});
+})();
+</script>
+</body></html>

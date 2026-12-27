@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can an unpowered spring gain energy? · LeapSim</title>
+<meta name="description" content="Compare simultaneous forward Euler and implicit midpoint with a closed-form damped oscillator. Change damping, inspect energy and halve the time step.">
+<meta name="theme-color" content="#111416">
+<style>:root{
+  color-scheme:dark;
+  --bg:#111416;--ink:#f4f0e8;--ash:#c2c1bc;--quiet:#aeaeaa;
+  --rule:#383e40;--hot:#eca7a2;--paper:#f4f1e9;--red:#963d42;
+  background:var(--bg);color:var(--ink);scroll-padding-top:22px;
+  -webkit-text-size-adjust:100%;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,dl,dd{margin:0}
+body{font:400 16px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-weight:500;line-height:1.1;letter-spacing:-.028em;text-wrap:balance}
+h1{font-size:clamp(38px,4.12vw,67px);line-height:1.04;letter-spacing:-.036em}
+h2{font-size:clamp(29px,2.75vw,45px)}
+h3{font-size:clamp(19px,1.5vw,25px)}
+p{color:var(--ash);text-wrap:pretty}
+strong{color:var(--ink);font-weight:560}
+a,button,summary,input,label{color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a{text-decoration-color:#777979;text-underline-offset:.24em}
+button{font:inherit;text-align:inherit;background:none;border:0;padding:0;min-height:44px}
+button:disabled{opacity:.32;cursor:default}
+a:hover,button:enabled:hover,summary:hover{color:var(--hot)}
+:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+.skip,.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.skip:focus{width:auto;height:auto;clip-path:none;z-index:2;padding:10px;background:var(--bg)}
+.wrap{width:min(90%,1400px);margin:auto}
+header,nav,footer,.brand{display:flex;align-items:center}
+header,footer{justify-content:space-between;padding:20px 0;border-bottom:1px solid var(--rule)}
+.brand{gap:9px;font-weight:600;font-size:23px;letter-spacing:-.03em}
+header a,footer a{text-decoration:none}
+nav,footer{gap:clamp(20px,3.5vw,48px);font-size:15px}
+nav a{padding-block:8px}
+footer{border:0;border-top:1px solid var(--rule);padding:28px 0 36px;color:var(--ash);flex-wrap:wrap}
+footer a:first-child{margin-right:auto}
+.intro,.columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:clamp(26px,6vw,92px)}
+.intro{align-items:end;padding:clamp(32px,3.6vw,56px) 0 clamp(24px,2.45vw,40px)}
+.intro>p{font-size:clamp(16px,1.27vw,21px);line-height:1.48;letter-spacing:-.008em;max-width:54ch}
+.eyebrow{font-size:13px;color:var(--quiet);letter-spacing:.018em;margin-bottom:12px}
+.paper{--ink:#181c1d;--ash:#484e4f;--quiet:#5a6161;--rule:#c5c5be;--hot:var(--red);
+  color-scheme:light;background:var(--paper);color:var(--ink);padding:clamp(22px,2.45vw,40px);
+  display:grid;grid-template-columns:minmax(0,1.8fr) minmax(335px,1fr);gap:clamp(26px,4.55vw,75px)}
+.paper h2,.paper h3{font-size:clamp(17px,1.3vw,22px);font-weight:580;letter-spacing:-.018em}
+.paper h2 span,.paper h3 span,.results h3 span{color:var(--quiet);font-size:.78em;font-weight:430;letter-spacing:0;margin-left:.21em}
+table{width:100%;border-collapse:collapse;text-align:right;margin-top:14px;font-size:clamp(14px,1.1vw,17px)}
+td,th{font-weight:450;padding:12px 0 12px 10px;line-height:1.24}
+thead th{color:var(--ash);font-size:.86em;vertical-align:bottom}
+tr{border-bottom:1px solid var(--rule)}
+tbody tr:last-child{border-bottom:none}
+th:first-child{text-align:left;padding-left:0}
+.paper{grid-template-columns:minmax(0,1.63fr) minmax(357px,1fr);gap:23px clamp(30px,4.25vw,68px);padding-block:clamp(18px,1.65vw,28px) clamp(19px,1.9vw,32px)}
+.controls,.actions,.control label,.hints,.plot-head,.legend,.legend span,.inspect,.timeline,.links,figcaption,.files a{display:flex;justify-content:space-between;align-items:center}
+.controls{grid-column:1/-1;gap:5%;border-bottom:1px solid var(--rule);padding-bottom:15px}
+.control,.readout,.plots{min-width:0}
+.control{flex:1}
+.control label{font-size:15px;font-weight:570}
+.control label span{font-size:16px;color:var(--red);font-weight:600}
+input[type=range]{display:block;appearance:none;background:transparent;min-width:0;margin:0;height:32px;width:100%;accent-color:var(--red);--fill:0%;--track:linear-gradient(90deg,var(--red) var(--fill),#b3b6af var(--fill))}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;background:var(--red);margin-top:-6.5px;border:2px solid var(--paper);outline:1.5px solid var(--red);border-radius:100%}
+input[type=range]::-moz-range-track{height:3px;background:var(--track)}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--red);border:2px solid var(--paper);outline:1px solid var(--red);border-radius:100%}
+.hints{font-size:12px;color:var(--ash);line-height:1.2;gap:6px}
+.hints span:nth-child(2){font-weight:520}
+.actions{gap:24px;flex:0 auto}
+.actions button,.links{font-size:14px;color:var(--red);font-weight:540}
+.actions button:enabled:hover,.live-only:hover{text-decoration:underline;text-underline-offset:4px}
+.plot-head{font-size:14px;color:var(--ash)}
+.plot-head div{display:flex;align-items:center;gap:24px}
+.plot-head button{min-height:36px;font-size:clamp(17px,1.32vw,22px);font-weight:520;letter-spacing:-.02em;border-bottom:2px solid transparent;padding-bottom:6px}
+.plot-head button[aria-pressed=true]{font-weight:610;color:var(--ink);border-color:var(--red)}
+.legend{justify-content:flex-start;flex-wrap:wrap;font-size:13px;gap:6px 24px;color:var(--ash);margin-block:15px 3px}
+.legend span{gap:8px}
+.legend i{position:relative;width:31px;display:block;border-top:2.5px solid var(--ink)}
+.legend i:after{display:block;position:absolute;content:"";top:-5px;left:11px;width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.legend .explicit{border-color:var(--red)}
+.legend .explicit:after{background:var(--red);border-radius:0}
+.legend .implicit{border-color:#4d6164;border-style:dashed;border-width:2px 0 0}
+.legend .implicit:after{background:var(--paper);border:1.8px solid #4d6164;border-radius:0;transform:rotate(45deg);top:-6px;width:7px;height:7px}
+.trace{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.trace.phase{cursor:default}
+.trace svg{display:block;width:100%;height:clamp(207px,15vw,246px);font-size:12px;overflow:visible}
+#energy{height:clamp(138px,10.7vw,181px)}
+.plots h2{margin-top:13px}
+.timeline{gap:8px;margin-top:3px}
+.timeline button{display:grid;place-items:center;width:42px;flex:0 0 42px}
+.timeline svg{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke:currentColor;stroke-width:1.6}
+#time-text{white-space:nowrap;color:var(--red);font-weight:580;min-width:80px;text-align:right}
+.hint,.caption{color:var(--ash);font-size:13px;line-height:1.43}
+.readout{display:flex;flex-direction:column}
+.inspect{gap:12px;line-height:1.1;margin-top:5px}
+#current{font-size:14px;color:var(--ash)}
+.headline{color:var(--red);display:flex;align-items:baseline;gap:9px;margin:7px 0 3px}
+#euler-energy{font-size:clamp(39px,3.42vw,55px);font-weight:510;line-height:1.2;letter-spacing:-.04em}
+#status{font-size:clamp(14px,1.06vw,17px);min-height:3em;line-height:1.42}
+.readout table{font-size:clamp(14px,1.04vw,16px);margin:12px 0}
+.readout th,.readout td{padding:10px 0 10px 8px;white-space:nowrap}
+.readout th:first-child{padding-left:0}
+.readout th span{font-size:.85em;color:var(--quiet)}
+.ledger th:nth-child(3),.ledger td:nth-child(3){color:var(--red);font-weight:585}
+.ledger [data-field=G] td{font-weight:605}
+.caption{padding-bottom:18px;border-bottom:1px solid var(--rule)}
+.refine h3{margin-top:18px}
+.refine table{margin-block:5px 8px}
+.refine th,.refine td{padding-block:8px}
+.links{margin-top:auto;gap:10px}
+.links a{min-height:40px;display:inline-flex;align-items:center}
+figcaption{font-size:14px;align-items:baseline;color:var(--ash);gap:9px 20px;flex-wrap:wrap;padding:15px 0}
+figcaption p{max-width:85ch}
+figcaption a{white-space:nowrap;color:var(--ink)}
+section{border-top:1px solid var(--rule);padding:clamp(36px,4.2vw,70px) 0}
+#balance{margin-top:clamp(22px,2.5vw,42px)}
+.columns.second{margin-top:clamp(28px,3.6vw,55px)}
+section p:not(.eyebrow),details p{font-size:clamp(15px,1.12vw,18px);max-width:66ch;margin-top:15px}
+.essay .eyebrow{margin-top:0}
+.columns>div{min-width:0}
+.essay h3,.references h3{margin-top:3px}
+.essay #example{color:var(--hot);font-size:15px;font-weight:530;margin-top:7px}
+section p.eq,details p.eq{font:400 clamp(18px,1.65vw,26px)/1.28 Georgia,serif;color:var(--ink);letter-spacing:-.008em}
+details{border-top:1px solid var(--rule)}
+summary{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:clamp(16px,1.3vw,21px);font-weight:540;padding:18px 0;line-height:1.3;list-style:none}
+summary:after{content:"+";font-size:1.28em;color:var(--quiet)}
+summary::-webkit-details-marker{display:none}
+details[open]>summary:after{content:"−"}
+details[open]{padding-bottom:34px}
+details[open] .columns{margin-top:16px}
+.files{margin-top:22px}
+.files a{min-height:46px;border-top:1px solid var(--rule);font-size:15px;text-decoration:none;gap:8px}
+.files span{color:var(--ash);font-size:.9em}
+@media(max-width:1180px){
+ .paper{gap:20px 27px;grid-template-columns:minmax(0,1.42fr) minmax(332px,1fr)}
+ .columns{gap:4.5vw}
+ .readout table{font-size:13px}
+ .legend{gap:8px 17px}
+ .legend span{gap:6px}
+ .actions{gap:20px}
+ .controls{gap:4%}
+ .readout th,.readout td{padding-left:6px}
+ .trace svg{height:199px}
+ #energy{height:156px}
+ .links,.caption,.hint{font-size:13px}
+}
+@media(max-width:937px){
+ .paper{grid-template-columns:1fr;padding:19px clamp(16px,3vw,29px)}
+ .controls{gap:22px}
+ .actions{display:grid;gap:0;justify-items:end}
+ .actions button{min-height:36px}
+ .trace svg{height:216px}
+ #energy{height:163px}
+ .readout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 23px;border-top:1px solid var(--rule);padding-top:18px;align-content:start}
+ .inspect,.headline,#status,.refine,.links{grid-column:1}
+ .ledger,.caption{grid-column:2}
+ .caption{grid-row:4;border:0;padding-bottom:0}
+ .ledger{grid-row:1/4}
+ .refine{grid-row:4}
+ .links{grid-column:1/-1}
+ .refine h3{margin-top:10px}
+ .readout table{font-size:13px;margin-top:0}
+ .readout th,.readout td{padding-block:7px}
+ .columns{grid-template-columns:1fr;gap:28px}
+ .columns.second{margin-top:28px}
+ .intro{gap:22px}
+ .intro>p{font-size:16px}
+ section p:not(.eyebrow),details p{max-width:78ch}
+}
+@media(max-width:797px){
+ .intro{grid-template-columns:1fr;gap:14px}
+ .intro>p{max-width:70ch}
+ .readout{display:flex}
+ .readout table{font-size:15px;margin-top:12px}
+ .readout td,.readout th{padding-block:10px}
+ .controls{flex-wrap:wrap;gap:0 25px;padding-bottom:0}
+ .actions{display:flex;width:100%}
+ .actions button{min-height:44px}
+ .refine h3{margin-top:20px}
+ .caption{border-bottom:1px solid var(--rule);padding-bottom:18px}
+ #status{min-height:auto}
+ nav{font-size:14px;gap:18px}
+}
+@media(max-width:600px){
+ header{padding:13px 0;gap:10px}
+ .brand{font-size:20px;gap:6px}
+ .brand svg{width:29px;height:29px}
+ nav{gap:14px;font-size:13px}
+ nav a:last-child{display:none}
+ .intro{padding:25px 0 22px}
+ .eyebrow{font-size:12px;margin-bottom:9px}
+ h1{font-size:clamp(32px,8.35vw,42px)}
+ .paper{padding:15px 0 7px;box-shadow:0 0 0 5vw var(--paper);clip-path:inset(0 -5vw);gap:15px}
+ .controls{gap:4px 26px}
+ .control label{font-size:13px;align-items:flex-start;flex-wrap:wrap;gap:0 6px}
+ .control label span{font-size:14px}
+ .hints{font-size:11px;gap:3px}
+ .control:nth-child(2) .hints span:first-child,.control:nth-child(2) .hints span:last-child{display:none}
+ .control:nth-child(2) .hints{justify-content:center}
+ .actions button{font-size:13.5px}
+ .plot-head div{gap:15px}
+ .plot-head button{font-size:16px;min-height:41px}
+ #vertical{font-size:12px}
+ .legend{gap:5px 15px;margin-top:12px;font-size:12px}
+ .legend span{gap:6px}
+ .legend i{width:21px}.legend i:after{left:7px}
+ .legend .implicit:after{width:6px;height:6px}
+ .trace svg{height:185px;font-size:11.5px}
+ #energy{height:136px}
+ .plots h2{margin-top:9px;font-size:16px}
+ .timeline{gap:6px}
+ .timeline button{width:32px;flex-basis:32px}
+ #time-text{font-size:14px;min-width:67px}
+ .hint,.caption{font-size:12px}
+ .readout{padding-top:13px}
+ .readout table{font-size:14px}
+ .readout td,.readout th{padding-left:4px}
+ .links{font-size:13px}
+ .readout h2,.readout h3{font-size:17px}
+ figcaption,footer{font-size:13px}
+ footer{gap:12px}
+ .files a{font-size:14px}
+ details table{font-size:14px}
+}
+@media(max-width:380px){
+ .controls{gap:2px 24px}
+ .control label{flex-direction:column;gap:2px}
+ .hints{font-size:10.5px}
+ .plot-head div{gap:14px}
+ .plot-head button{font-size:15px}
+ .legend{gap:4px 9px;font-size:11px}
+ .legend span{gap:5px}
+ .legend i{width:16px}
+ .legend i:after{left:4px}
+ .readout table{font-size:12.5px}
+ .ledger th span{display:block;font-size:11px}
+ .readout td,.readout th{padding-block:7px}
+ .refine table{font-size:14px}
+ footer{font-size:12px}
+}
+
+@media(min-width:938px){
+ .trace svg{height:clamp(225px,17vw,260px)}
+ #energy{height:clamp(160px,12.6vw,189px)}
+}
+@media(max-width:380px){
+ #vertical{max-width:54px;text-align:right;line-height:1.18}
+ .plot-head div{gap:12px}
+ .plot-head{gap:8px}
+}
+</style>
+<noscript><style>.paper,.live-only{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#experiment">Skip to the experiment</a>
+<header class="wrap" id="top">
+<a class="brand" href="./" aria-label="LeapSim home">
+<svg viewBox="0 0 40 40" width="33" height="33" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55">
+<ellipse cx="13" cy="20" rx="9" ry="14" transform="rotate(25 13 20)"/>
+<ellipse cx="20" cy="20" rx="9" ry="14" transform="rotate(25 20 20)"/>
+<ellipse cx="27" cy="20" rx="9" ry="14" transform="rotate(25 27 20)"/></svg>LeapSim</a>
+<nav aria-label="Experiment"><a href="#balance">Energy</a><a href="#sources">Sources</a><a href="./guide.html">Field guide <span aria-hidden="true">↗</span></a></nav>
+</header>
+<main class="wrap">
+<div class="intro">
+<div><p class="eyebrow">Mechanics &ensp;/&ensp; Free oscillation</p><h1>Can an unpowered spring gain energy?</h1></div>
+<p>Without an external force, the spring and mass can only keep or lose mechanical energy. Yet with zero damping and 100&nbsp;ms steps, forward Euler gives <strong>4.80 times the starting energy</strong> after four seconds.</p>
+</div>
+<figure id="experiment" aria-label="Explore an unforced linear oscillator" tabindex="-1">
+<div class="paper">
+<div class="controls">
+<div class="control">
+<label for="b">Damping <span id="damping" aria-hidden="true">0 kg/s</span></label>
+<input type="range" id="b" min="0" max="12" value="0" step="0.5" aria-describedby="regime">
+<div class="hints"><span>0</span><span id="regime">Undamped</span><span>12</span></div>
+</div>
+<div class="control">
+<label for="step">Time step <span id="size" aria-hidden="true">100 ms</span></label>
+<input type="range" id="step" min="0" max="4" value="3" step="1" aria-describedby="steps">
+<div class="hints"><span>12.5 ms</span><span id="steps">40 steps</span><span>200 ms</span></div>
+</div>
+<div class="actions"><button type="button" id="halve">Halve the step</button><button type="button" id="reset">Reset <span aria-hidden="true">↺</span></button></div>
+</div>
+<div class="plots">
+<div class="plot-head">
+<div role="group" aria-label="Motion plot"><button type="button" data-view="x" aria-pressed="true">Displacement</button><button type="button" data-view="phase" aria-pressed="false">Phase portrait</button></div>
+<span id="vertical">mm</span>
+</div>
+<div class="legend" role="group" aria-label="Method key">
+<span><i class="real"></i>Analytic</span><span><i class="explicit"></i>Forward Euler</span><span><i class="implicit"></i>Midpoint</span>
+</div>
+<div class="trace" id="motion-control" role="group" aria-label="Motion plot">
+<svg id="motion" role="img" aria-label="Displacement in millimetres over four seconds"></svg>
+</div>
+<h2>Mechanical energy <span>mJ</span></h2>
+<div class="trace" id="energy-control" role="group" aria-label="Energy plot">
+<svg id="energy" role="img" aria-label="Mechanical energy in millijoules over four seconds"></svg>
+</div>
+<div class="timeline">
+<button type="button" id="previous" aria-label="Previous time step"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+<input id="time" type="range" min="0" max="40" step="1" value="40" aria-label="Inspect time" aria-describedby="hint">
+<button type="button" id="next" aria-label="Next time step"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+<span id="time-text">4.000 s</span>
+</div>
+<p class="hint" id="hint">Drag the time slider or select a time on either plot.</p>
+</div>
+<div class="readout">
+<div class="inspect"><h2>Euler energy</h2><span id="current"></span></div>
+<div class="headline"><span id="euler-energy"></span><span>mJ</span></div>
+<p id="status"></p>
+<table class="ledger" aria-label="State and cumulative energy accounting at the selected time">
+<thead><tr><th>Quantity</th><th>Analytic</th><th>Euler</th><th>Midpoint</th></tr></thead>
+<tbody>
+<tr data-field="x"><th scope="row">Position <span>mm</span></th><td></td><td></td><td></td></tr>
+<tr data-field="v"><th scope="row">Velocity <span>mm/s</span></th><td></td><td></td><td></td></tr>
+<tr data-field="E"><th scope="row">Stored <span>mJ</span></th><td></td><td></td><td></td></tr>
+<tr data-field="D"><th scope="row">Dissipated <span>mJ</span></th><td></td><td></td><td></td></tr>
+<tr data-field="G"><th scope="row">Added <span>mJ</span></th><td></td><td></td><td></td></tr>
+</tbody>
+</table>
+<p class="caption">Added = stored − initial + dissipated. Each method accounts for damping along its own path.</p>
+<div class="refine">
+<h3>Absolute position error <span>mm</span></h3>
+<table aria-label="Position error relative to the analytic state at the same time">
+<thead><tr><th>Step</th><th id="coarse"></th><th id="fine"></th></tr></thead>
+<tbody><tr id="euler-diff"><th scope="row">Euler</th><td></td><td></td></tr><tr id="mid-diff"><th scope="row">Midpoint</th><td></td><td></td></tr></tbody>
+</table>
+</div>
+<div class="links"><a href="#balance">Energy accounting ↓</a><a id="download" download="spring-states.csv">All states · CSV ↓</a></div>
+<div class="sr" role="status" aria-atomic="true" id="announce"></div>
+</div>
+</div>
+<noscript>Enable JavaScript to change the step and damping. The derivations and worked examples below do not require it.</noscript>
+<figcaption><p>Constructed initial state with a 2&nbsp;kg mass, 8&nbsp;N/m spring, 10&nbsp;mm displacement and 20&nbsp;mm/s velocity. Initial energy is 0.800&nbsp;mJ. No drive or measured data enter this model.</p>
+<a href="#solution">Closed-form solution ↓</a></figcaption>
+</figure>
+
+<section id="balance">
+<div class="columns">
+<div class="essay"><p class="eyebrow">Stored energy &ensp;/&ensp; Damping</p>
+<h2>Where did the extra energy come from?</h2>
+<p>Let <i>x</i> be displacement from equilibrium and <i>v</i> velocity. The spring exchanges energy with the mass. A viscous damper removes it.</p>
+<p class="eq">m x″ + b x′ + k x = 0</p>
+<p class="eq">E = (kx² + mv²) / 2</p>
+<p>Differentiating gives dE/dt = <i>v</i>(<i>kx</i> + <i>ma</i>) = −<i>bv</i>². The exact system dissipates the initial energy minus the current energy. Its dissipation vanishes when <i>b</i> = 0.</p>
+</div>
+<div class="essay"><h3>Forward Euler adds a positive term</h3>
+<p>Both updates use the old state. Set <i>a</i> = −(<i>kx</i> + <i>bv</i>) / <i>m</i>. Advance position by <i>hv</i> and velocity by <i>ha</i>. Expanding the two squares gives</p>
+<p class="eq">ΔE = −hbv² + h²(kv² + ma²) / 2.</p>
+<p>Euler charges <i>hbv</i>² to damping. Its positive second term can offset that loss, even when the computed energy still decreases. Without damping, each step multiplies energy by 1 + <i>h</i>²<i>k</i>/<i>m</i>.</p>
+<p><a href="./theory.html#mechanics/forward">Check the undamped Euler identity ↗</a></p>
+</div>
+</div>
+<div class="columns second">
+<div class="essay">
+<h3>Midpoint balances the step</h3>
+<p>Use the average of the two endpoint velocities, <i>u</i> = (<i>v</i> + <i>w</i>) / 2. The final position <i>y</i> and velocity <i>w</i> follow directly.</p>
+<p class="eq">u = (mv − hkx/2) / (m + hb/2 + h²k/4)</p>
+<p class="eq">y = x + hu &emsp; w = 2u − v</p>
+<p>The denominator is positive. Factoring the energy difference gives ΔE = −<i>hbu</i>². This is the discrete damping work. An exact energy balance can still leave a phase error.</p>
+<p><a href="./theory.html#mechanics/midpoint">Check the midpoint identity ↗</a></p>
+</div>
+<div class="essay">
+<h3>Try one step</h3>
+<p>The undamped Euler example starts at 10&nbsp;mm and 20&nbsp;mm/s. A 100&nbsp;ms step adds <strong>0.032&nbsp;mJ</strong>. A single 50&nbsp;ms step from the same start adds 0.008&nbsp;mJ.</p>
+<p>A separate midpoint example starts at 5&nbsp;mm and 11.6&nbsp;mm/s with <i>b</i> = 2&nbsp;kg/s. After 100&nbsp;ms the position is 6&nbsp;mm, velocity is 8.4&nbsp;mm/s and energy falls by <strong>0.020&nbsp;mJ</strong>.</p>
+<p>Both examples use the same mass and stiffness. The refinement table above compares positions at the <em>same elapsed time</em>, using twice as many steps at half the step size.</p>
+<button type="button" class="live-only" id="example">Show the first Euler step ↑</button>
+</div></div>
+</section>
+
+<details id="solution"><summary>Closed-form solution for every damping setting</summary>
+<div class="columns">
+<div><h3>Choose the damping regime</h3>
+<p>With α = <i>b</i>/(2<i>m</i>) and <i>s</i> = <i>k</i>/<i>m</i> − α², write displacement as <i>e</i><sup>−αt</sup> times a new function. This function solves <i>z</i>″ + <i>sz</i> = 0. Define two basis functions <i>C</i> and <i>S</i>.</p>
+<table aria-label="Basis functions for the analytic solution">
+<thead><tr><th>Regime</th><th>C</th><th>S</th></tr></thead>
+<tbody><tr><th scope="row">s &gt; 0</th><td>cos(rt)</td><td>sin(rt)/r</td></tr><tr><th scope="row">s = 0</th><td>1</td><td>t</td></tr><tr><th scope="row">s &lt; 0</th><td>cosh(rt)</td><td>sinh(rt)/r</td></tr></tbody>
+</table>
+<p>Here <i>r</i> = √|<i>s</i>|. The critical value <i>b</i> = 2√(<i>mk</i>) is 8&nbsp;kg/s. Zero damping gives free sinusoidal motion.</p>
+</div>
+<div><h3>Evaluate position and velocity</h3>
+<p class="eq">x = e<sup>−αt</sup>[x₀C + (v₀ + αx₀)S]</p>
+<p class="eq">v = e<sup>−αt</sup>[v₀C − (kx₀/m + αv₀)S]</p>
+<p>Differentiation uses <i>C</i>′ = −<i>sS</i> and <i>S</i>′ = <i>C</i>. The formulas start at <i>x</i>₀ and <i>v</i>₀ and satisfy the unforced equation. The analytic curves use these expressions at finely spaced times. Straight segments connect the numerical states.</p>
+<p>The time slider chooses a whole step. Changing the step size moves the cursor to the nearest available time. In the phase portrait, horizontal position and vertical velocity trace the same motion without a time axis.</p>
+</div></div></details>
+
+<section class="columns" id="sources">
+<div class="essay"><p class="eyebrow">Evidence &ensp;/&ensp; Limits</p>
+<h2>What the algebra checks</h2>
+<p>The two formal results establish one-step energy balances under stated rational equations. The Euler result assumes zero damping. The damped Euler extension, continuous solution and numerical trajectories follow separate calculations here.</p>
+<p>These identities give no bound on trajectory error and do not establish physical accuracy for a particular spring. The model omits external forcing, dry friction and nonlinear stiffness.</p>
+<p>In the CSV, each nominal time has five rows for the analytic state, both updates and their half-step refinements. Values use SI units. A small balance residual can arise from floating-point rounding. The display rounds values below 10⁻¹⁰&nbsp;mJ to zero.</p>
+</div>
+<div class="references"><h3>Sources and related lessons</h3>
+<p>S. J. Ling, J. Sanny and W. Moebs, <cite>OpenStax University Physics</cite>, vol. 1, <a href="https://phys.libretexts.org/Bookshelves/University_Physics/University_Physics_%28OpenStax%29/Book%3A_University_Physics_I_-_Mechanics_Sound_Oscillations_and_Waves_%28OpenStax%29/07%3A_Work_and_Kinetic_Energy/7.S%3A_Work_and_Kinetic_Energy_%28Summary%29">§7.S on power</a> and <a href="https://phys.libretexts.org/Bookshelves/University_Physics/University_Physics_%28OpenStax%29/Book%3A_University_Physics_I_-_Mechanics_Sound_Oscillations_and_Waves_%28OpenStax%29/15%3A_Oscillations/15.S%3A_Oscillations_%28Summary%29">§15.S on spring energy and damped motion</a>. The summaries are available under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+<p>The examples, energy comparison and numerical methods are derived here. The driven-response lesson treats a separate sinusoidal forcing problem.</p>
+<div class="files">
+<a href="./theory.html#mechanics/forward">Simultaneous forward Euler <span>↗</span></a>
+<a href="./theory.html#mechanics/midpoint">Implicit midpoint <span>↗</span></a>
+<a href="./theory.html#mechanics/response">Driven response <span>↗</span></a>
+<a href="./realism.html">Model validation <span>↗</span></a>
+<a href="./guide.html">Field guide <span>↗</span></a>
+</div>
+</div>
+</section>
+</main>
+<footer class="wrap"><a href="./">LeapSim</a><a href="./guide.html">Field guide ↗</a><a href="#top">Back to top ↑</a></footer>
+<script>// SI units throughout. Refinement takes two fresh half steps per nominal step.
+const springLab = (() => {
+  'use strict';
+  const m=2,k=8,x0=.010,v0=.020,T=4;
+  const steps=Object.freeze([.0125,.025,.05,.1,.2]);
+  const energy=(x,v)=>(k*x*x+m*v*v)/2;
+  const e0=energy(x0,v0);
+  function state(x,v,d,g){
+    const E=energy(x,v),G=E-e0+d;
+    return {x,v,E,D:d,G,residual:G-g};
+  }
+  function exact(b,t){
+    const a=b/(2*m),s=k/m-a*a;
+    let C,S;
+    if(s>0){
+      const w=Math.sqrt(s);
+      C=Math.cos(w*t);S=Math.sin(w*t)/w;
+    }else if(s<0){
+      const q=Math.sqrt(-s);
+      C=Math.cosh(q*t);S=Math.sinh(q*t)/q;
+    }else{
+      C=1;S=t;
+    }
+    const decay=Math.exp(-a*t);
+    const x=decay*(x0*C+(v0+a*x0)*S);
+    const v=decay*(v0*C-(k*x0/m+a*v0)*S);
+    return state(x,v,b===0?0:e0-energy(x,v),0);
+  }
+  function euler(x,v,b,h){
+    const acc=-(k*x+b*v)/m;
+    return [x+h*v,v+h*acc,h*b*v*v,h*h*(k*v*v+m*acc*acc)/2];
+  }
+  function midpoint(x,v,b,h){
+    const u=(m*v-h*k*x/2)/(m+h*b/2+h*h*k/4);
+    return [x+h*u,2*u-v,h*b*u*u,0];
+  }
+  function sequence(b,h,n,advance,substeps){
+    let x=x0,v=v0,loss=0,gain=0;
+    const values=[state(x,v,0,0)];
+    for(let j=1;j<=n;j++){
+      for(let s=0;s<substeps;s++){
+        const [y,w,d,g]=advance(x,v,b,h/substeps);
+        x=y;v=w;loss+=d;gain+=g;
+      }
+      values.push(state(x,v,loss,gain));
+    }
+    return values;
+  }
+  function solve(b,h){
+    if(!Number.isInteger(2*b)||b<0||b>12||!steps.includes(h))throw new RangeError('Use a displayed damping and step.');
+    const n=Math.round(T/h);
+    const series={
+      analytic:Array.from({length:n+1},(_,j)=>exact(b,j*h)),
+      euler:sequence(b,h,n,euler,1),
+      midpoint:sequence(b,h,n,midpoint,1),
+      euler_half:sequence(b,h,n,euler,2),
+      midpoint_half:sequence(b,h,n,midpoint,2)
+    };
+    return {b,h,n,series};
+  }
+  function csv({b,h,n,series}){
+    const rows=['t_s,step_index,b_kg_s,h_s,method,solver_step_s,x_m,v_m_s,energy_J,damping_loss_J,numerical_gain_J,abs_x_error_m,energy_gap_J,balance_residual_J'];
+    for(let j=0;j<=n;j++){
+      for(const [name,states] of Object.entries(series)){
+        const p=states[j],ref=series.analytic[j];
+        const step=name==='analytic'?'':name.endsWith('_half')?h/2:h;
+        rows.push([j*h,j,b,h,name,step,p.x,p.v,p.E,p.D,p.G,Math.abs(p.x-ref.x),p.E-ref.E,p.residual].join(','));
+      }
+    }
+    return rows.join('\n')+'\n';
+  }
+  return Object.freeze({m,k,x0,v0,T,steps,energy,e0,exact,euler,midpoint,solve,csv});
+})();
+if(typeof module==='object'&&module.exports)module.exports=springLab;
+</script>
+<script>(() => {
+  'use strict';
+  const model=springLab;
+  const $=id=>document.getElementById(id);
+  const set=(id,s)=>{$(id).textContent=s;};
+  const modes=[...document.querySelectorAll('[data-view]')];
+  const methods=['analytic','euler','midpoint'];
+  const ink='#172123',gray='#4d6164',red='#963d42',paper='#f4f1e9',rule='#cbcec7';
+  let run,series,smooth,index=40,view='x',download,drawInfo={};
+  const trim=(v,d=4)=>Number(v.toFixed(d)).toString().replace('-','−');
+  function number(v,prec=4){
+    if(Math.abs(v)<1e-10)return '0';
+    if(Math.abs(v)<.001)return v.toExponential(2).replaceAll('-','−');
+    return (+v.toPrecision(prec)).toString().replace('-','−');
+  }
+  const stamp=v=>v.toFixed(4).replace(/0$/,'')+' s';
+  const msec=h=>trim(h*1000)+' ms';
+  function fill(input,description){
+    input.style.setProperty('--fill',100*(input.valueAsNumber-Number(input.min))/(Number(input.max)-Number(input.min))+'%');
+    input.setAttribute('aria-valuetext',description);
+  }
+  const line=(x0,y0,x1,y1,color,width=1,dash='none')=>
+    '<line x1="'+x0+'" x2="'+x1+'" y1="'+y0+'" y2="'+y1+'" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>';
+  const label=(x,y,s,anchor='middle',color='#465052')=>
+    '<text x="'+x+'" y="'+y+'" fill="'+color+'" text-anchor="'+anchor+'">'+s+'</text>';
+  function axis(values,count){
+    const lo=Math.min(0,...values),hi=Math.max(0,...values);
+    const d=Math.max(hi-lo,.001)/count;
+    const p=10**Math.floor(Math.log10(d));
+    const step=p*[1,1.25,1.5,2,2.5,3,4,5,6,8,10].find(n=>n*p>=d);
+    const a=Math.floor(lo/step),b=Math.ceil(hi/step);
+    return {min:a*step,max:b*step,ticks:Array.from({length:b-a+1},(_,j)=>(a+j)*step)};
+  }
+  function trace(id){
+    const svg=$(id),w=svg.clientWidth,h=svg.clientHeight;
+    if(!w||!h)return;
+    const phase=id==='motion'&&view==='phase';
+    const key=id==='energy'?'E':phase?'v':'x';
+    const data=[smooth,series.euler,series.midpoint];
+    const all=data.flat();
+    const xAxis=phase?axis(all.map(r=>r.x*1000),w<430?3.5:5):{min:0,max:4,ticks:[0,1,2,3,4]};
+    const yAxis=axis(all.map(r=>r[key]*1000),id==='energy'?3.6:4.3);
+    const left=w<440?40:48,right=w-16,top=14,bottom=h-(phase?44:id==='energy'?39:24);
+    const x=v=>left+(right-left)*(v-xAxis.min)/(xAxis.max-xAxis.min);
+    const y=v=>bottom-(bottom-top)*(v-yAxis.min)/(yAxis.max-yAxis.min);
+    const point=(r,t)=>[x(phase?r.x*1000:t),y(r[key]*1000)];
+    drawInfo[id]={phase,left,right,top,bottom,x,point};
+    let s='';
+    for(const v of yAxis.ticks){
+      const yp=y(v);
+      s+=line(left,yp,right,yp,v===0?'#888f8c':rule,v===0?1.15:.85);
+      s+=label(left-7,yp+4,trim(v),'end');
+    }
+    for(const v of xAxis.ticks){
+      const xp=x(v);
+      if(phase&&v===0)s+=line(xp,top,xp,bottom,'#888f8c',1);
+      s+=line(xp,bottom,xp,bottom+4,'#828784',1);
+      s+=label(xp,bottom+(phase?21:17),trim(v));
+    }
+    if(phase||id==='energy')s+=label((left+right)/2,h-3,phase?'Displacement (mm)':'Time (s)');
+    for(const [i,records] of data.entries()){
+      const path=records.map((r,j)=>{
+        const p=point(r,model.T*j/(records.length-1));
+        return (j?'L':'M')+p[0].toFixed(3)+' '+p[1].toFixed(3);
+      }).join('');
+      const attrs=' d="'+path+'" stroke-linejoin="round" stroke-linecap="round" fill="none"';
+      if(i===2)s+='<path'+attrs+' stroke="'+paper+'" stroke-width="4.15" stroke-dasharray="5 6"/>';
+      s+='<path data-series="'+methods[i]+'"'+attrs+' stroke="'+[ink,red,gray][i]+'" stroke-width="'+[2.65,2.25,2.15][i]+'" stroke-dasharray="'+(i===2?'5 6':'none')+'"/>';
+    }
+    svg.setAttribute('viewBox','0 0 '+w+' '+h);
+    svg.innerHTML=s+'<g class="inspect-points"></g>';
+    markers(id);
+  }
+  function markers(id){
+    const a=drawInfo[id];
+    if(!a)return;
+    const time=index*run.h,x=a.x(time);
+    let s=a.phase?'':line(x,a.top-4,x,a.bottom,'#727472',1.15,'3 3');
+    const [whereEuler,whereMid,whereReal]=['euler','midpoint','analytic'].map(k=>a.point(series[k][index],time));
+    const [ex,ey]=whereEuler,[mx,my]=whereMid,[rx,ry]=whereReal;
+    s+='<rect data-marker="euler" x="'+(ex-4.8)+'" y="'+(ey-4.8)+'" width="9.6" height="9.6" fill="'+red+'" stroke="'+paper+'" stroke-width="1.35"/>';
+    s+='<path data-marker="midpoint" d="M'+mx+' '+(my-7.1)+'l7.1 7.1 -7.1 7.1 -7.1 -7.1Z" fill="'+paper+'" stroke="'+gray+'" stroke-width="2"/>';
+    s+='<circle data-marker="analytic" cx="'+rx+'" cy="'+ry+'" r="3.8" fill="'+ink+'" stroke="'+paper+'" stroke-width="1"/>';
+    $(id).querySelector('.inspect-points').innerHTML=s;
+  }
+  function draw(){
+    trace('motion');
+    trace('energy');
+  }
+  function updateView(mode){
+    view=mode;
+    modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+    $('motion-control').classList.toggle('phase',view==='phase');
+    set('vertical',view==='phase'?'Velocity (mm/s)':'mm');
+    set('hint',view==='phase'?'Use the time slider or the energy plot to follow the phase portrait.':'Drag the time slider or select a time on either plot.');
+    $('motion').setAttribute('aria-label',view==='phase'?'Phase portrait of velocity versus displacement':'Displacement in millimetres over four seconds');
+    trace('motion');
+  }
+  function value(cell,x){
+    cell.dataset.value=x;
+    cell.textContent=number(x);
+  }
+  function inspect(j,speak=true){
+    index=Math.min(run.n,Math.max(0,Math.round(j)));
+    $('time').value=index;
+    const t=index*run.h;
+    const ref=series.analytic[index],eu=series.euler[index],mi=series.midpoint[index];
+    $('previous').disabled=index===0;
+    $('next').disabled=index===run.n;
+    set('time-text',stamp(t));
+    set('current','Step '+index+' of '+run.n);
+    const stored=eu.E*1000;
+    $('euler-energy').dataset.value=stored;
+    set('euler-energy',number(stored,5));
+    let status;
+    if(!index)status='All three paths start from the same position, velocity and energy.';
+    else if(!run.b)status='Euler has added '+number(eu.G*1000)+' mJ. The analytic and midpoint energies stay at 0.800 mJ.';
+    else if(eu.E>model.e0+1e-13)status='The numerical gain exceeds Euler’s damping loss by '+number((eu.E-model.e0)*1000)+' mJ.';
+    else if(eu.E<model.e0-1e-13)status='Energy has fallen, but Euler has added '+number(eu.G*1000)+' mJ along its path.';
+    else status='Euler’s numerical gain offsets its accumulated damping loss at this time.';
+    set('status',status);
+    for(const line of document.querySelectorAll('[data-field]')){
+      const field=line.dataset.field;
+      [ref,eu,mi].forEach((r,i)=>value(line.cells[i+1],1000*r[field]));
+    }
+    for(const [key,id] of [['euler','euler-diff'],['midpoint','mid-diff']]){
+      for(const [i,name] of [key,key+'_half'].entries()){
+        value($(id).cells[i+1],1000*Math.abs(series[name][index].x-ref.x));
+      }
+    }
+    const spoken=stamp(t)+', Euler energy '+number(stored,5)+' millijoules. '+status;
+    fill($('time'),spoken);
+    if(speak&&document.activeElement!==$('time'))set('announce',spoken);
+    markers('motion'); markers('energy');
+  }
+  function refresh(jump){
+    const b=$('b').valueAsNumber,h=model.steps[$('step').valueAsNumber];
+    const prior=run?index*run.h:model.T;
+    run=model.solve(b,h);series=run.series;
+    smooth=Array.from({length:641},(_,i)=>model.exact(b,i*model.T/640));
+    const regime=b===0?'Undamped':b<8?'Underdamped':b===8?'Critical':'Overdamped';
+    set('regime',regime);
+    set('damping',b+' kg/s');
+    set('size',msec(h));
+    set('steps',run.n+' steps');
+    set('coarse',msec(h));set('fine',msec(h/2));
+    fill($('b'),b+' kilograms per second, '+regime);
+    fill($('step'),msec(h)+', '+run.n+' steps');
+    $('halve').disabled=h===model.steps[0];
+    $('time').max=run.n;
+    index=Math.min(run.n,Math.round((jump??prior)/h));
+    drawInfo={};
+    inspect(index);
+    draw();
+    if(download)URL.revokeObjectURL(download);
+    download=URL.createObjectURL(new Blob([model.csv(run)],{type:'text/csv;charset=utf-8'}));
+    $('download').href=download;
+  }
+  function point(event,id){
+    const shape=drawInfo[id];
+    if(!shape||shape.phase)return;
+    const left=$(id).getBoundingClientRect().left;
+    inspect((event.clientX-left-shape.left)*run.n/(shape.right-shape.left));
+  }
+  for(const id of ['motion','energy']){
+    const target=$(id+'-control');
+    target.addEventListener('pointerdown',event=>{
+      if(!event.isPrimary||event.button!==0||drawInfo[id].phase)return;
+      target.setPointerCapture(event.pointerId);
+      point(event,id);
+    });
+    target.addEventListener('pointermove',event=>{if(target.hasPointerCapture(event.pointerId))point(event,id);});
+  }
+  function load(t){
+    $('b').value=0;
+    $('step').value=3;
+    refresh(t);
+    updateView('x');
+  }
+  $('b').addEventListener('input',()=>refresh());
+  $('step').addEventListener('input',()=>refresh());
+  $('halve').addEventListener('click',()=>{$('step').stepDown();refresh();});
+  $('reset').addEventListener('click',()=>load(model.T));
+  $('time').addEventListener('input',()=>inspect($('time').valueAsNumber));
+  $('previous').addEventListener('click',()=>inspect(index-1));
+  $('next').addEventListener('click',()=>inspect(index+1));
+  modes.forEach(b=>b.addEventListener('click',()=>updateView(b.dataset.view)));
+  $('example').addEventListener('click',()=>{
+    load(.1);
+    $('experiment').focus({preventScroll:true});
+    $('experiment').scrollIntoView({block:'start'});
+  });
+  document.querySelector('a[href="#solution"]').addEventListener('click',()=>{$('solution').open=true;});
+  if(location.hash==='#solution')$('solution').open=true;
+  load(model.T);
+  if('ResizeObserver' in window)new ResizeObserver(draw).observe($('motion'));
+  else window.addEventListener('resize',draw);
+})();
+</script>
+</body>
+</html>

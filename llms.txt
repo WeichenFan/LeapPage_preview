@@ -1,17 +1,17 @@
 # LeapSim
 
-> Python examples and API metadata for simulation and model analysis. The reference uses LeapSim 0.1.6 at source revision 24557da806455b2070854ae5be6df8c66eb6572f.
+> Python examples and API metadata for simulation and model analysis. The reference uses LeapSim 0.1.6 at source revision e84991f12b99fa408335ba0dec166b52e2dfb98f.
 
 ## Start here
 
 - [Guide](https://weichenfan.github.io/LeapPage_preview/guide.html) gives installation steps, short walkthroughs and their assumptions.
-- [API reference](https://weichenfan.github.io/LeapPage_preview/api.html) lists 1,153 entries with signatures, aliases and source locations.
+- [API reference](https://weichenfan.github.io/LeapPage_preview/api.html) lists 1,168 entries with signatures, aliases and source locations.
 - [Agent instructions](https://weichenfan.github.io/LeapPage_preview/guide.html#agents) cover 57 cases. The [robotics guide](https://weichenfan.github.io/LeapPage_preview/guide.html#robotics) separates tested CPU commands from source-reviewed CUDA examples.
 - [Example kit](https://weichenfan.github.io/LeapPage_preview/leapsim-examples.zip) contains 50 Python scripts, expected output, a checker, an agent runner and six JSON references. Install the package separately from a checkout you can access.
 
 ## Worked projects
 
-Reproduce against source 541c8f98cbee8f1863a431cc5c58f5e1bf5b2045. Access to the source repository is required. The CPU kit and API index retain their own versions. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
+Reproduce against source e84991f12b99fa408335ba0dec166b52e2dfb98f. Access to the source repository is required. The archived CPU example kit retains its embedded reference from 24557da806455b2070854ae5be6df8c66eb6572f. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
 
 - [GPU batches](https://weichenfan.github.io/LeapPage_preview/guide.html#gpu)
 - [Behavior cloning](https://weichenfan.github.io/LeapPage_preview/guide.html#cloning)
@@ -22,6 +22,14 @@ Reproduce against source 541c8f98cbee8f1863a431cc5c58f5e1bf5b2045. Access to the
 - [Drawer evaluation](https://weichenfan.github.io/LeapPage_preview/static/docs/drawer.csv) pairs dense and sparse PPO by training seed. Treat each pair as one observation when estimating uncertainty.
 - [G1 training](https://weichenfan.github.io/LeapPage_preview/g1.html) compares settings in NablaPO at two batch sizes per study.
 - [Monel expansion](https://weichenfan.github.io/LeapPage_preview/monel.html) shows the five withheld readings for one specimen.
+
+## Compare a prediction with evidence
+
+1. Open [Prediction error](https://weichenfan.github.io/LeapPage_preview/realism.html) and select the specimen, model and tolerance. Download study.json.
+2. In the installed environment, run python -m leapsim.agentic realism study.json --require-complete --details > report.json.
+3. Read evidence, n_expected, n_valid, measurement_rows, holdouts, the worst residual per split and next_checks. Treat the exit code as a completeness check. Keep decision limits and individual reading uncertainty separate.
+4. Check [cross-specimen transfer](https://weichenfan.github.io/LeapPage_preview/transfer.html) without fitting the second rod. Both heating cycles use the same reference specimen. Inspect the [calculation controls](https://weichenfan.github.io/LeapPage_preview/thermal.html), [wear observations](https://weichenfan.github.io/LeapPage_preview/graphite.html) and [step-size example](https://weichenfan.github.io/LeapPage_preview/oscillator.html) as separate evidence.
+5. For DualX5 task defaults run python -m leapsim.hub.physics_report table/push_t_block_onto_target. Inspect the effective drive and contact settings before loading an asset. This reports requested settings only.
 
 ## Give an agent a task
 
