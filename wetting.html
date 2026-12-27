@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Explore 15 published fits for water spreading on filter paper. Compare uphill and downhill growth, and see when a square-root law applies.">
+<title>Water on tilted paper · LeapSim</title>
+<style>:root{color-scheme:dark;--bg:#111416;--hi:#f4f0e8;--ink:#cdd0ce;--muted:#aab1b1;--line:#383f41;--soft:#191d1f;--hot:#ffa193;--blue:#9bc3d6;--sand:#e1be83;--menthe:#97c9af;--lilac:#c5acd7;background:var(--bg);color:var(--hi);-webkit-text-size-adjust:100%;scroll-padding:12px}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,button,input,select,ul,ol,table,fieldset{margin:0;padding:0}
+body,button,input,select{font:400 16px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body{background:var(--bg)}
+.wrap{width:min(90%,1170px);margin:auto}
+h1,h2,h3,strong,b{font-weight:500}
+h1,h2,h3{line-height:1.11;letter-spacing:-.024em;text-wrap:balance}
+h1{font-size:clamp(46px,4.95vw,72px);letter-spacing:-.042em;margin:10px 0 12px}
+h2{font-size:clamp(25px,2.25vw,34px)}
+h3{font-size:21px;letter-spacing:-.02em}
+p{color:var(--ink);text-wrap:pretty}
+p+p{margin-top:13px}
+a{color:var(--hi);text-decoration-color:#788082;text-underline-offset:4px}
+a,button,label,select,summary,input{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,select,input{background:transparent;color:inherit;border:0;min-height:42px}
+button:not(:disabled):hover,a:hover,summary:hover,select:hover,.hot,.hero strong{color:var(--hot)}
+button:disabled{cursor:default;color:#697172}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+.sr,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip:focus{display:block;text-align:center;padding:12px}
+[hidden]{display:none!important}
+header,.brand,nav,.tabs,.between,footer,.download{display:flex;align-items:center}
+header,.tabs,.between,footer{justify-content:space-between;gap:16px}
+header{height:74px;border-bottom:1px solid var(--line)}
+header a,footer a,.download{text-decoration:none}
+.brand{gap:12px;font-weight:500;font-size:21px;letter-spacing:-.038em}
+nav,footer{gap:26px;font-size:15px}
+nav a,footer a{color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1.61fr) minmax(0,1fr);gap:5%;align-items:center;padding:34px 0 37px}
+.eyebrow{font-size:11px;line-height:1.4;color:var(--muted);font-weight:500;letter-spacing:.104em;text-transform:uppercase}
+.eyebrow{display:flex;align-items:center;gap:11px}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--hot)}
+.hero p:last-child{font-size:clamp(17px,1.36vw,20px);line-height:1.49;max-width:64ch}
+
+strong{color:var(--hi)}
+.small,.credits,#legend,figcaption,.scrub-meta p{font-size:14px;line-height:1.5;color:var(--muted)}
+details{border-top:1px solid var(--line)}
+summary{position:relative;list-style:none;font-size:17px;padding:18px 34px 18px 0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;top:11px;right:6px;font-weight:300;font-size:26px;color:var(--hot)}
+details[open] summary::after{content:"−"}
+details[open]{padding-bottom:24px}
+details p{max-width:84ch}
+.section{padding:40px 0 34px;border-top:1px solid var(--line)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:15px}
+.copy{max-width:84ch}
+.flat{width:100%;border-collapse:collapse;margin:19px 0;font-size:16px}
+.flat th,.flat td{text-align:right;border-bottom:1px solid var(--line);padding:11px 0 11px 9px;font-weight:400}
+.flat th:first-child{text-align:left;padding-left:0}
+.flat th[scope=row]:not(.blue,.hot){color:var(--hi)}
+.flat thead th{font-size:13px;color:var(--muted);line-height:1.3}
+
+.download{color:var(--hot);font-size:16px;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#845149}
+.download:hover{color:var(--hi)}
+.text{display:inline;cursor:pointer;min-height:0;color:var(--hi);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#788082}
+.credits{max-width:112ch;margin-top:22px}
+footer{padding:25px 0 45px;border-top:1px solid var(--line)}
+
+
+.blue{color:var(--blue)}
+#map svg{display:block;width:100%;margin:auto;overflow:visible}
+#map figcaption{text-align:center;font-size:13px;margin-top:5px}
+.hero{padding-block:30px 28px}
+.controls,.switch,.tabs,.legend,.legend span,.meter,.pair,.scrub{display:flex;align-items:center}
+.controls{justify-content:space-between;gap:14px;border-block:1px solid var(--line);padding:12px 0}
+.switch{gap:3px;padding:3px;border:1px solid #4b5356;border-radius:7px}
+.switch button,.tabs button{color:var(--ink);font-size:15px;padding:0 16px;min-height:36px}
+.switch button{border-radius:4px}
+.switch button[aria-pressed=true]{background:#363d3d;color:var(--hi)}
+.tabs{gap:9px}
+.tabs button{position:relative;font-size:17px;min-width:55px}
+.tabs button[aria-pressed=true]{color:var(--hot)}
+.tabs button[aria-pressed=true]:after{content:"";position:absolute;bottom:-17px;height:2px;left:0;right:0;background:var(--hot)}
+.comparison-main,.two,.sketches{display:grid;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr));gap:6%}
+.comparison-main{grid-template-columns:minmax(0,1.85fr) minmax(300px,1fr);gap:5%;padding:27px 0 14px}
+.comparison-main figure,.two figure{min-width:0}
+.legend{gap:18px;justify-content:space-between;padding:0 8px;font-size:14px}
+.legend span{gap:9px;white-space:nowrap}
+.legend span:before{content:"";width:21px;border-top:2px solid var(--hot)}
+.legend .rootline:before{border-top:2px dashed var(--ink)}
+.legend .fitline{color:var(--hot)}
+.chart{width:100%;display:block}
+#plot{height:clamp(243px,23vw,315px);touch-action:pan-y;cursor:crosshair}
+#clockplot{height:258px}
+.chart text,.sketches svg text{fill:var(--muted);font-size:13px}
+.chart .grid{stroke:var(--line)}
+.chart .detail{stroke:#8a969b}
+.chart .ink{fill:var(--hi)}
+.chart .hot{fill:var(--hot)}
+.chart .blue{fill:var(--blue)}
+.scrub{gap:16px;font-size:14px;color:var(--hi);margin:2px 0 8px}
+input[type=range]{appearance:none;-webkit-appearance:none;min-width:0;flex:1}
+input[type=range]::-webkit-slider-runnable-track{background:#556061;height:3px;border-radius:3px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;height:16px;width:16px;border-radius:50%;background:var(--hot);margin-top:-6px}
+input[type=range]::-moz-range-track{background:#556061;height:3px}
+input[type=range]::-moz-range-thumb{height:16px;width:16px;border:0;border-radius:50%;background:var(--hot)}
+#qval{min-width:3.3ch;text-align:right;color:var(--hot);font-size:16px}
+.reading{padding-left:8% ;border-left:1px solid var(--line)}
+.reading .between{flex-wrap:wrap;gap:6px}
+.reading h2{font-size:clamp(22px,2.1vw,30px)}
+#marker{font-size:14px;color:var(--muted)}
+.meter{justify-content:space-between;align-items:baseline;gap:9px;margin:16px 0 0}
+.meter strong{font-size:clamp(36px,3.6vw,49px);line-height:1.12;letter-spacing:-.04em;color:var(--hot)}
+.meter span,.pair span{color:var(--ink);font-size:14px}
+.pair{margin:20px 0 15px;padding:14px 0;gap:24px;border-block:1px solid var(--line)}
+.pair div{flex:1}
+.pair strong{display:block;font-size:clamp(24px,2.35vw,36px);line-height:1.3;letter-spacing:-.025em}
+#factor{color:var(--hot)}
+.guide{max-width:99ch;margin:14px 0 32px}
+.two{gap:5%}
+.notes{margin-top:22px}
+#exponents{margin:19px 0 12px}
+#exponents td{padding:0}
+#exponents button{width:100%;text-align:right;padding-inline:5px;min-height:44px;font:inherit}
+#exponents th{white-space:nowrap}
+#exponents th:not(:first-child){padding-right:5px}
+#exponents .best{text-decoration:underline;text-decoration-color:#c0d2dc;text-underline-offset:4px}
+#exponents button[aria-pressed=true]{color:var(--hot);background:#292324}
+#clock .switch{max-width:435px;margin:20px 0 0}
+#clock .switch button{flex:1;padding:0}
+#window{margin:8px 0 12px;font-size:15px}
+#window td{padding-left:1em}
+.sketches{margin:16px 0 32px;grid-template-columns:repeat(3,minmax(0,1fr));gap:4%}
+.sketches h3{margin:10px 0}
+.sketches svg{display:block;height:auto;width:100%;max-height:136px}
+.sketches p{font-size:15px}
+#geometry{padding-bottom:10px}
+@media (max-width:930px){
+  .hero{grid-template-columns:1.25fr 1fr;gap:3%}
+  h1{font-size:clamp(37px,5vw,48px)}
+  .comparison-main{gap:3%;grid-template-columns:minmax(0,1.6fr) minmax(265px,1fr)}
+  .reading{padding-left:7%}
+  .two{gap:4%}
+  .tabs{gap:5px}
+  .tabs button,.switch button{padding:0 10px}
+  #map figcaption{font-size:12px}
+}
+@media (max-width:750px){
+  .hero,.comparison-main,.two{grid-template-columns:minmax(0,1fr);gap:20px}
+  .hero{padding-block:24px 20px}
+  #map{max-width:380px;width:100%;margin:auto}
+  #map svg{max-width:352px}
+  .hero p:last-child{font-size:17px}
+  .controls{padding-bottom:0;gap:6px;flex-wrap:wrap}
+  .controls .switch,.tabs{width:100%;justify-content:space-between}
+  .controls button,.switch button{min-height:40px;flex:1}
+  .tabs button{min-width:0}
+  .tabs button[aria-pressed=true]:after{bottom:-1px}
+  .tabs{padding:4px 0}
+  .reading{border-left:0;padding-left:0}
+  .meter{margin-top:8px}
+  .comparison-main{padding:16px 0 0}
+  .notes{margin-top:0}
+  .legend{padding:0;font-size:13px;gap:6px}
+  .legend span{gap:5px}
+  .legend span:before{width:14px}
+  .guide{margin-bottom:23px}
+  .section{padding:27px 0 24px}
+  .section-head{gap:10px}
+  .sketches{grid-template-columns:minmax(0,1fr);gap:22px}
+  .sketches svg{max-height:115px}
+  .pair{margin:12px 0;padding:10px 0}
+  #clockplot{height:218px}
+  header{height:62px}
+  .brand{gap:8px;font-size:19px}
+  .brand svg{width:28px}
+  nav,footer{gap:16px;font-size:14px}
+  .flat{font-size:15px}
+  .wide{display:none}
+  .eyebrow{font-size:10px}
+  footer{flex-wrap:wrap}
+  .scrub{gap:10px}
+}
+@media (max-width:390px){
+  .wrap{width:91%}
+  .hero{gap:14px}
+  .hero p:last-child{font-size:16px}
+  h1{font-size:clamp(29px,8.7vw,34px)}
+  .flat,#window{font-size:14px}
+  .flat thead th{font-size:12px}
+  .flat td,.flat th,#window td{padding-left:4px}
+  .switch button{padding-inline:7px}
+  .legend{font-size:12px}
+  .legend span:before{width:12px}
+  .section-head .text,.download{font-size:15px}
+  .brand{font-size:18px}
+  .eyebrow{letter-spacing:.06em}
+  header,nav,footer{gap:10px;font-size:13px}
+}
+
+.legend .pressure{color:var(--blue)}
+.legend .pressure:before{border-top:2px dashed var(--blue)}
+#clock .legend{padding-bottom:5px}
+#clockplot{margin-top:3px}
+@media(max-width:750px){#map text{font-size:17px}#map g[font-size="13"] text{font-size:15px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#comparison">Skip to the curves</a>
+<header class="wrap">
+<a class="brand" href="./#measurements"><svg viewBox="0 0 37 34" width="34" height="32" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<nav aria-label="Chapter"><a class="wide" href="./writing.html">Writing</a><a href="#fits">All fits</a><a href="#source">Data ↓</a></nav>
+</header>
+<main class="wrap">
+<div class="hero">
+<div>
+<p class="eyebrow"><i></i>Materials &nbsp; / &nbsp; Capillary flow</p>
+<h1>Water on tilted paper</h1>
+<p>Water fed through a tube spread across filter paper. On all three tilted sheets, the growth exponent was larger downhill than uphill. On the <strong>11 µm</strong> sheet, it was largest sideways.</p>
+</div>
+<figure id="map">
+<svg viewBox="0 0 412 180" role="img" aria-label="Directional exponents on the 11 micrometre paper inclined at 80 degrees. Sideways x minus 0.394 is the highest. Downhill y minus 0.358, uphill y plus 0.330, sideways x plus 0.319.">
+<defs>
+<pattern id="mesh" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 14 V0 H14" stroke="#455256" fill="none" stroke-width=".7"/></pattern>
+<marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L5 3 L0 6" stroke="#cad1d2" fill="none"/></marker>
+<marker id="accent" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L5 3 L0 6" stroke="#ffa193" fill="none"/></marker>
+</defs>
+<g transform="translate(175 91)"><rect x="-88" y="-79" width="176" height="158" fill="#1b2225" stroke="#495456"/>
+<rect x="-88" y="-79" width="176" height="158" fill="url(#mesh)"/>
+<g stroke="#cad1d2" stroke-width="1.5" marker-end="url(#tip)" fill="none"><path d="M0 -12V-58"/><path d="M0 12V58"/><path d="M12 0H58"/></g>
+<path d="M-12 0H-58" stroke="#ffa193" stroke-width="1.9" marker-end="url(#accent)"/>
+<circle r="7" stroke="#9bc3d6" stroke-width="1.1" fill="#243942"/><circle r="2.6" fill="#b6e0f0"/></g>
+<g fill="#e6e5e1" font-size="16"><text x="182" y="30">y+ 0.330</text><text x="157" y="160" text-anchor="end">y− 0.358</text>
+<text fill="#ffa193" x="0" y="100" font-weight="500">x− 0.394</text><text x="269" y="90">x+ 0.319</text></g>
+<g fill="#aab1b1" font-size="13"><text x="368" y="49" text-anchor="middle">Downhill</text>
+<text x="0" y="24">11 µm</text><text x="0" y="43">80° tilt</text></g><path d="M368 60V132" stroke="#cad1d2" marker-end="url(#tip)"/>
+</svg>
+<figcaption>Face-on view · Arrows show direction only.</figcaption>
+</figure>
+</div>
+<noscript>Enable JavaScript to use the charts or <a href="./wetting-example.zip">download the offline example</a>.</noscript>
+<section id="comparison" tabindex="-1" aria-label="Normalized growth curves from published exponents">
+<div class="controls">
+<div class="switch" role="group" aria-label="Nominal pore diameter">
+<button data-pore="2.5" aria-pressed="false">2.5 µm</button><button data-pore="11" aria-pressed="true">11 µm</button><button data-pore="20" aria-pressed="false">20 µm</button>
+</div>
+<div class="tabs" role="group" aria-label="Sheet and direction">
+<button data-axis="radial" aria-pressed="false">Flat</button><button data-axis="x+" aria-pressed="false" aria-label="80 degrees, transverse x plus">x+</button><button data-axis="y+" aria-pressed="false" aria-label="80 degrees, uphill y plus">y+</button><button data-axis="x-" aria-pressed="false" aria-label="80 degrees, transverse x minus">x−</button><button data-axis="y-" aria-pressed="true" aria-label="80 degrees, downhill y minus">y−</button>
+</div>
+</div>
+<div class="comparison-main">
+<figure>
+<div class="legend"><span class="fitline" id="fit-name"></span><span class="rootline">Square root</span></div>
+<svg class="chart" id="plot" role="img" aria-label="Relative distance versus relative time" aria-describedby="curve-caption"></svg>
+<label class="scrub" for="q"><span>Time ratio</span><input type="range" id="q" min="1" step=".1" max="8" value="4"><output id="qval" for="q">4.0×</output></label>
+<figcaption id="curve-caption">Both curves start at one at a chosen time. The lines illustrate the exponents. They do not reconstruct the original time series.</figcaption>
+</figure>
+<div class="reading" aria-live="polite" aria-atomic="true">
+<div class="between"><h2 id="title"></h2><a id="marker" href="#fits"></a></div>
+<div class="meter"><span>Fitted exponent <i>n</i></span><strong id="n"></strong></div>
+<p id="delta" class="small"></p>
+<div class="pair"><div><span>Distance ratio</span><strong id="factor"></strong></div><div><span>Square root</span><strong id="base"></strong></div></div>
+<p id="direction"></p>
+</div>
+</div>
+<p class="guide">If distance from the feed grows as <b>L = A tⁿ</b>, multiplying elapsed time by <b>q</b> multiplies distance by <b>qⁿ</b>. A square root predicts a doubling over four times the duration. For this sheet geometry that comparison assumes a constant supply and negligible initial radius. On a slope this idealization is limited to early times when gravity has little effect.</p>
+</section>
+
+<section class="section" id="fits">
+<div class="section-head"><h2>How the exponents compare</h2><button type="button" class="text" id="save">Download 15 fits · CSV ↓</button></div>
+<p class="copy">Each number is the slope of log distance against log time. The flat fit uses an average of four front positions. On the incline, y− points downhill, y+ uphill and x± across the slope. Select any value to draw its curve.</p>
+<div class="two">
+<div>
+<table class="flat" id="exponents"><caption class="sr">Time exponents by nominal pore diameter, tilt angle and direction</caption>
+<thead><tr><th scope="col">Sheet / axis</th><th scope="col">2.5 µm</th><th scope="col">11 µm</th><th scope="col">20 µm</th></tr></thead>
+<tbody><tr><th scope="row">0° · Flat</th><td><button data-cell="2.5/radial" aria-label="Plot 0° · Flat at 2.5 µm, exponent 0.3861">0.3861</button></td><td><button data-cell="11/radial" aria-label="Plot 0° · Flat at 11 µm, exponent 0.4035">0.4035</button></td><td><button data-cell="20/radial" aria-label="Plot 0° · Flat at 20 µm, exponent 0.4606">0.4606</button></td></tr>
+<tr><th scope="row">80° · x+</th><td><button data-cell="2.5/x+" aria-label="Plot 80° · x+ at 2.5 µm, exponent 0.264">0.264</button></td><td><button data-cell="11/x+" aria-label="Plot 80° · x+ at 11 µm, exponent 0.319">0.319</button></td><td><button data-cell="20/x+" aria-label="Plot 80° · x+ at 20 µm, exponent 0.417">0.417</button></td></tr>
+<tr><th scope="row">80° · y+</th><td><button data-cell="2.5/y+" aria-label="Plot 80° · y+ at 2.5 µm, exponent 0.257">0.257</button></td><td><button data-cell="11/y+" aria-label="Plot 80° · y+ at 11 µm, exponent 0.330">0.330</button></td><td><button data-cell="20/y+" aria-label="Plot 80° · y+ at 20 µm, exponent 0.398">0.398</button></td></tr>
+<tr><th scope="row">80° · x−</th><td><button data-cell="2.5/x-" aria-label="Plot 80° · x− at 2.5 µm, exponent 0.267">0.267</button></td><td><button data-cell="11/x-" aria-label="Plot 80° · x− at 11 µm, exponent 0.394, highest tilted value" class="best">0.394</button></td><td><button data-cell="20/x-" aria-label="Plot 80° · x− at 20 µm, exponent 0.443">0.443</button></td></tr>
+<tr><th scope="row">80° · y−</th><td><button data-cell="2.5/y-" aria-label="Plot 80° · y− at 2.5 µm, exponent 0.299, highest tilted value" class="best">0.299</button></td><td><button data-cell="11/y-" aria-label="Plot 80° · y− at 11 µm, exponent 0.358">0.358</button></td><td><button data-cell="20/y-" aria-label="Plot 80° · y− at 20 µm, exponent 0.464, highest tilted value" class="best">0.464</button></td></tr></tbody>
+</table>
+<p class="small">Red marks the selected fit. Underlines mark the largest tilted exponent for each sheet. All 15 exponents lie below 0.5.</p>
+</div>
+<div class="notes">
+<p><strong>Downhill versus uphill.</strong> In order of increasing pore label, the differences are <b>+0.042, +0.028, +0.066</b>. At 11 µm, however, x− reaches <b>0.394</b> while y− gives <b>0.358</b>. The downhill ordering in <a href="https://www.mdpi.com/2311-5521/11/5/127#sec4dot2-fluids-11-00127">§4.2</a> holds for the y pair. It cannot be extended to all four directions.</p>
+<p><strong>Downhill versus flat.</strong> The differences are <b>−0.0871, −0.0455, +0.0034</b>. Only 20 µm agrees with the broader statement in <a href="https://www.mdpi.com/2311-5521/11/5/127#sec5-fluids-11-00127">§5</a>.</p>
+<p>These are differences of printed slopes. A larger slope does not guarantee a larger distance or speed. Those also depend on the prefactor and the time window.</p>
+</div>
+</div>
+</section>
+
+<section class="section" id="clock">
+<div class="section-head"><h2>Can a faster clock change the slope?</h2></div>
+<div class="two">
+<div>
+<p>Replace <b>t</b> with <b>c t</b>. For a pure power, the start and end distances both pick up a factor of <b>cⁿ</b>. Their ratio stays fixed. A pressure-driven front from a finite inlet behaves differently. Its wet region forms a ring, or annulus.</p>
+<div class="switch" role="group" aria-label="Clock multiplier"><button data-clock=".25" aria-pressed="false">¼×</button><button data-clock=".5" aria-pressed="false">½×</button><button data-clock="1" aria-pressed="true">1×</button><button data-clock="2" aria-pressed="false">2×</button><button data-clock="4" aria-pressed="false">4×</button></div>
+<div class="clock-detail" aria-live="polite" aria-atomic="true">
+<table class="flat" id="window"><caption class="sr">Fourfold time window with the selected clock multiplier</caption>
+<thead><tr><th scope="col">Curve</th><th scope="col">Start</th><th scope="col">End</th><th scope="col">End / start</th></tr></thead>
+<tbody><tr><th scope="row" class="hot" id="pname">Pure power</th><td id="ps"></td><td id="pe"></td><td id="pr"></td></tr>
+<tr><th scope="row" class="blue">Annulus</th><td id="as"></td><td id="ae"></td><td id="ar"></td></tr></tbody>
+</table></div>
+<p class="small">Each window here spans a factor of four in time. The selected power uses the original starting distance as its unit. The ideal annulus uses its inlet radius. Compare ratios only.</p>
+</div>
+<figure>
+<div class="legend"><span class="fitline">Pure power</span><span class="pressure">Annulus</span></div>
+<svg class="chart" id="clockplot" role="img" aria-label="Growth factor over a fourfold change in time, by clock multiplier"></svg>
+<figcaption>In the annulus model, changing the clock shifts the window along a curved relation. Its time scale is illustrative and independent of the paper fits.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="section" id="geometry">
+<div class="section-head"><h2>Where the square root comes from</h2><a href="./theory.html#capillary">Capillary theory ↗</a></div>
+<p class="copy">The same exponent can describe different geometries. The sketches show idealized storage and boundary conditions. Each assumes a sharp front and negligible loss.</p>
+<div class="sketches">
+<figure>
+<svg viewBox="0 0 282 130" role="img" aria-label="A uniform strip with a wet region extending from one edge to a straight front.">
+<path fill="#17232a" stroke="#4d5759" d="M23 35H259V95H23Z"/>
+<path fill="#284352" d="M23 35H156V95H23Z"/><path stroke="#aad7e7" fill="none" stroke-width="2" d="M156 35V95"/>
+<path stroke="#91bfce" fill="none" d="M23 39V91 M32 65H140l-6-5m6 5-6 5"/>
+<path stroke="#a7afb1" d="M23 105v8m0-4h133m0 4v-8"/><text x="88" y="125" text-anchor="middle">L</text><text x="25" y="22">Fixed suction</text>
+</svg>
+<h3>One straight strip</h3>
+<p>As the wet length grows, the pressure drop acts over a longer path. Darcy flow then gives <b>L dL/dt = constant</b>. From zero advance, L grows as √t. Feeding a strip at a fixed rate would instead give L ∝ t.</p>
+</figure>
+<figure>
+<svg viewBox="0 0 282 130" role="img" aria-label="A circular wetted disc spreads from a small source at constant volume per time.">
+<circle cx="141" cy="65" r="54" fill="#233945" stroke="#9bc3d6" stroke-width="1.7"/>
+<circle cx="141" cy="65" r="27" fill="#2f5266" stroke="#9bc3d6" stroke-dasharray="3 3"/>
+<circle cx="141" cy="65" r="3.5" fill="#f4f0e8"/>
+<path stroke="#e2e7e7" d="M145 65h49m-4-4 4 4-4 4" fill="none"/>
+<text x="168" y="59">R</text><text x="206" y="70">4t</text><text x="129" y="56">t</text>
+</svg>
+<h3>One expanding disc</h3>
+<p>With steady flow Q into a thin sheet, the wetted area grows in proportion to time. For a small source and constant storage, <b>π D s R² = Q t</b>. Quadrupling time doubles the radius. D is thickness and s the filled volume fraction.</p>
+</figure>
+<figure>
+<svg viewBox="0 0 282 130" role="img" aria-label="A finite circular inlet supplies a surrounding wet annulus under fixed suction.">
+<circle cx="141" cy="65" r="54" fill="#233945" stroke="#9bc3d6" stroke-width="1.7"/>
+<circle cx="141" cy="65" r="18" fill="#111416" stroke="#e1be83"/>
+<g stroke="#9bc3d6" fill="none"><path id="ray" d="M164 65H186l-4-4m4 4-4 4"/>
+<use href="#ray" transform="rotate(45 141 65)"/><use href="#ray" transform="rotate(90 141 65)"/><use href="#ray" transform="rotate(135 141 65)"/>
+<use href="#ray" transform="rotate(180 141 65)"/><use href="#ray" transform="rotate(225 141 65)"/><use href="#ray" transform="rotate(270 141 65)"/><use href="#ray" transform="rotate(315 141 65)"/></g>
+<text x="141" y="70" text-anchor="middle">R₀</text><text x="205" y="70">R</text>
+</svg>
+<h3>A finite inlet</h3>
+<p>For a circular feed at fixed suction, the radial resistance depends on <b>ln(R/R₀)</b>. Early on, the added distance R − R₀ grows approximately as √t. The total radius starts at R₀ and has no single growth exponent.</p>
+</figure>
+</div>
+
+<details><summary>What can we infer about water uptake?</summary>
+<p>For an ideal circular front R = A tⁿ, differentiating π D s R² gives a net volume rate proportional to t<sup>2n−1</sup>. The three flat fits would imply exponents of <b>−0.2278, −0.1930 and −0.0788</b> under these assumptions. These are conditional calculations. The source discusses changing flow in <a href="https://www.mdpi.com/2311-5521/11/5/127#sec4dot3-fluids-11-00127">§§4.3–4.4</a>.</p>
+<p>One ray cannot determine the area of a tilted patch. In an ideal long-time solution with continued supply, uphill reach can level off as the front advances nearly linearly downhill with bounded width. A fit over a finite observation window need not represent either limit. See <a href="https://somim.org.mx/memorias/memorias2024/articulos/T/A4_166.pdf#page=3">Medina et al. (2024), §§3.1–3.2</a> and <a href="https://www.mdpi.com/2311-5521/11/5/127#FD2-fluids-11-00127">Miranda-Blancas et al. (2026), Eq. 2</a>.</p>
+</details>
+<details><summary>How the annulus calculation works</summary>
+<p>Write ξ = R/R₀ for radius divided by its initial value and τ for dimensionless time. At constant temperature, integrating ξ ln(ξ) dξ/dτ = 1 gives <b>ξ² [ln(ξ²) − 1] + 1 = 4τ</b>. At large τ the leading radius scale is √(4τ / ln(4τ)). See <a href="https://doi.org/10.3390/fluids4020086">López-Villa et al. (2019), Eqs. 11 and 13–15</a>.</p>
+<p>At c = 1 the example starts at ξ = 2, so τ₀ = ln 4 − ¾. We solve for the radius by bisection at cτ₀ and 4cτ₀. The changing ratio shows why an exponent below one half cannot by itself identify a physical cause. There is no calibration to the three papers.</p>
+</details>
+<details><summary>Recording windows and conflicting source values</summary>
+<p>The <a href="https://www.mdpi.com/2311-5521/11/5/127">abstract</a> quotes a flat range of 0.386–0.403. Table 1 and <a href="https://www.mdpi.com/2311-5521/11/5/127#sec3dot1-fluids-11-00127">§3.1</a> include 0.4606. The abstract also gives a 20 µm center shift of 3545 cm, while §5 gives 3.545 cm. For 11 µm, §§3.2 and 5 give 0.500 and 0.497 cm. No center shifts enter the comparison.</p>
+<p><a href="https://www.mdpi.com/2311-5521/11/5/127#sec2-fluids-11-00127">Section 2</a> describes recording 50 minutes after onset. Section 2.2 describes filming from onset. At 11 µm, §3.2 says 45 minutes while Fig. 10a shows 40. We cannot infer a common fit window.</p>
+<p>Sections 4.1 and 5 give a critical time near 9 and 8 seconds respectively. As printed, <a href="https://www.mdpi.com/2311-5521/11/5/127#FD8-fluids-11-00127">Eq. 8</a> multiplies a volumetric rate by 4π times sheet thickness and divides by a squared speed. This has units of length² × time. We use no cutoff from that equation.</p>
+</details>
+</section>
+
+<section class="section" id="source">
+<div class="section-head"><h2>Water, paper and the source</h2><a class="download" href="./wetting-example.zip" download>Python example and data · ZIP ↓</a></div>
+<div class="two">
+<div><p>Purified water entered the paper from a reservoir through a cotton-filled tube. The authors report 18 runs across three papers and two angles, with ambient conditions of 25 ± 3 °C and 45 ± 5% relative humidity. The sheets differed in thickness and stock. The pore labels alone cannot isolate the effect of permeability.</p>
+<p>The study used water. Our <a href="./writing.html">writing demonstration</a> is a separate illustration. These fits do not validate ink transport.</p></div>
+<div><p><a href="https://doi.org/10.3390/fluids11050127">Miranda-Blancas et al., <i>Effects of Permeability and Gravity on Capillary Imbibition in Filter Paper</i></a>. <i>Fluids</i> 11(5), 127 (2026). Read <a href="https://www.mdpi.com/2311-5521/11/5/127#fluids-11-00127-t001">Table 1</a> and <a href="https://www.mdpi.com/2311-5521/11/5/127#fluids-11-00127-t003">Table 3</a>.</p>
+<p>The published fits summarize shared runs. The authors restrict access to the underlying data. Reported instrumental uncertainty does not establish the uncertainty of these differences. We make no claim of statistical significance or predictive accuracy.</p></div>
+</div>
+<p class="credits">© 2026 the article’s authors · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. On 27 December 2026 we transcribed the exponents, standardized direction labels and added comparisons, equations and original graphics. The offline archive includes full credit, reading notes, tests and reference values.</p>
+</section>
+</main>
+<footer class="wrap"><a href="./#measurements">← Measurements</a><a href="./guide.html#materials/materials">Materials guide ↗</a></footer>
+<script type="application/json" id="payload">{"source":"https://doi.org/10.3390/fluids11050127","license":"https://creativecommons.org/licenses/by/4.0/","credit":"Miranda-Blancas et al. (2026), Tables 1 and 3. Exponents transcribed and compared.","scope":"Fitted exponents only. Dimensionless examples use hypothetical time ratios.","records":[{"table":1,"pore_um":"2.5","tilt_deg":0,"direction":"radial","n":"0.3861","minus_half":"-0.1139","minus_flat":"0.0000","factor_4":1.707872173728597,"implied_rate_exponent":"-0.2278"},{"table":1,"pore_um":"11","tilt_deg":0,"direction":"radial","n":"0.4035","minus_half":"-0.0965","minus_flat":"0.0000","factor_4":1.7495695298116436,"implied_rate_exponent":"-0.1930"},{"table":1,"pore_um":"20","tilt_deg":0,"direction":"radial","n":"0.4606","minus_half":"-0.0394","minus_flat":"0.0000","factor_4":1.8936897654220413,"implied_rate_exponent":"-0.0788"},{"table":3,"pore_um":"2.5","tilt_deg":80,"direction":"x+","n":"0.264","minus_half":"-0.236","minus_flat":"-0.1221","factor_4":1.4419288714602247,"implied_rate_exponent":null},{"table":3,"pore_um":"11","tilt_deg":80,"direction":"x+","n":"0.319","minus_half":"-0.181","minus_flat":"-0.0845","factor_4":1.5561703531108373,"implied_rate_exponent":null},{"table":3,"pore_um":"20","tilt_deg":80,"direction":"x+","n":"0.417","minus_half":"-0.083","minus_flat":"-0.0436","factor_4":1.7826209917939424,"implied_rate_exponent":null},{"table":3,"pore_um":"2.5","tilt_deg":80,"direction":"y+","n":"0.257","minus_half":"-0.243","minus_flat":"-0.1291","factor_4":1.428003979685064,"implied_rate_exponent":null},{"table":3,"pore_um":"11","tilt_deg":80,"direction":"y+","n":"0.330","minus_half":"-0.170","minus_flat":"-0.0735","factor_4":1.5800826237267545,"implied_rate_exponent":null},{"table":3,"pore_um":"20","tilt_deg":80,"direction":"y+","n":"0.398","minus_half":"-0.102","minus_flat":"-0.0626","factor_4":1.7362804552020858,"implied_rate_exponent":null},{"table":3,"pore_um":"2.5","tilt_deg":80,"direction":"x-","n":"0.267","minus_half":"-0.233","minus_flat":"-0.1191","factor_4":1.447938172379559,"implied_rate_exponent":null},{"table":3,"pore_um":"11","tilt_deg":80,"direction":"x-","n":"0.394","minus_half":"-0.106","minus_flat":"-0.0095","factor_4":1.7266791171488236,"implied_rate_exponent":null},{"table":3,"pore_um":"20","tilt_deg":80,"direction":"x-","n":"0.443","minus_half":"-0.057","minus_flat":"-0.0176","factor_4":1.8480451448936468,"implied_rate_exponent":null},{"table":3,"pore_um":"2.5","tilt_deg":80,"direction":"y-","n":"0.299","minus_half":"-0.201","minus_flat":"-0.0871","factor_4":1.5136167929695792,"implied_rate_exponent":null},{"table":3,"pore_um":"11","tilt_deg":80,"direction":"y-","n":"0.358","minus_half":"-0.142","minus_flat":"-0.0455","factor_4":1.6426214015041316,"implied_rate_exponent":null},{"table":3,"pore_um":"20","tilt_deg":80,"direction":"y-","n":"0.464","minus_half":"-0.036","minus_flat":"0.0034","factor_4":1.9026365526635984,"implied_rate_exponent":null}],"contrasts":[{"pore_um":"2.5","down_minus_up":"0.042","left_minus_right":"0.003","down_minus_flat":"-0.0871","largest_tilted":["y-"]},{"pore_um":"11","down_minus_up":"0.028","left_minus_right":"0.075","down_minus_flat":"-0.0455","largest_tilted":["x-"]},{"pore_um":"20","down_minus_up":"0.066","left_minus_right":"0.026","down_minus_flat":"0.0034","largest_tilted":["y-"]}],"annulus_4":[{"clock":0.25,"tau":0.15907359027997264,"initial":1.5246571810348217,"final":2.0,"ratio":1.3117702949082308},{"clock":0.5,"tau":0.3181471805599453,"initial":1.7259113795975027,"final":2.37167615063228,"ratio":1.3741587074913284},{"clock":1.0,"tau":0.6362943611198906,"initial":2.0,"final":2.874049808122634,"ratio":1.437024904061317},{"clock":2.0,"tau":1.2725887222397811,"initial":2.37167615063228,"final":3.5516948901013237,"ratio":1.4975463193633984},{"clock":4.0,"tau":2.5451774444795623,"initial":2.874049808122634,"final":4.464967993245198,"ratio":1.5535457947271178}]}</script>
+<script>(() => {
+'use strict';
+const $=q=>document.querySelector(q), all=q=>Array.from(document.querySelectorAll(q));
+const data=JSON.parse($('#payload').textContent);
+const put=(q,x)=>{$(q).textContent=x};
+const fmt=(x,d=3)=>Number(x).toFixed(d), mult=x=>fmt(x)+'×';
+const axis={radial:'Flat', 'y-':'Downhill', 'y+':'Uphill', 'x-':'Across x−', 'x+':'Across x+'};
+const symbol=d=>d.replace('-','−');
+const state={pore:'11',axis:'y-',q:4,clock:1};
+const row=(d=state.axis)=>data.records.find(r=>r.pore_um===state.pore&&r.direction===d);
+const label=r=>r.direction==='radial'?'Flat · 0°':axis[r.direction]+' · 80°';
+const path=pts=>pts.map(([x,y],i)=>(i?'L':'M')+fmt(x,2)+' '+fmt(y,2)).join('');
+const text=(x,y,s,anchor='middle',cls='')=>'<text x="'+x+'" y="'+y+'" class="'+cls+'" text-anchor="'+anchor+'">'+s+'</text>';
+const line=(x,y,X,Y,cls='grid')=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" class="'+cls+'"/>';
+const dot=(x,y,color,r=4)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'" stroke="#111416" stroke-width="1.4"/>';
+const hot='#ffa193', blue='#9bc3d6', white='#e0e3de';
+const series=(pts,color,dash='',w=2.2)=>'<path fill="none" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'" d="'+path(pts)+'"/>';
+const samples=(fn,count=120)=>Array.from({length:count+1},(_,i)=>fn(i/count));
+const plot=$('#plot'), clockplot=$('#clockplot');
+let xToQ=()=>1;
+
+function draw(){
+  const {width:w,height:h}=plot.getBoundingClientRect();
+  if (!w||!h) return;
+  const r=row(),n=Number(r.n),q=state.q;
+  const left=40,right=w-18,top=39,bottom=h-32;
+  const X=t=>left+(t-1)*(right-left)/7,Y=g=>bottom-(g-1)*(bottom-top)/2;
+  xToQ=x=>Math.max(1,Math.min(8,1+7*(x-left)/(right-left)));
+  let g=text(4,20,'Relative distance', 'start');
+  for (const v of [1,1.5,2,2.5,3]){
+    g+=line(left,Y(v),right,Y(v))+text(left-8,Y(v)+4,v+'×','end');
+  }
+  for (let j=1;j<=8;j++){
+    g+=text(X(j),h-10,j+'×');
+  }
+  const points=k=>samples(u=>[X(1+7*u),Y((1+7*u)**k)]);
+  const project=points(n),ideal=points(.5);
+  g+='<path d="'+path(ideal)+' '+path(project.slice().reverse()).replace('M','L')+' Z" fill="'+hot+'" fill-opacity=".055"/>';
+  g+=line(X(q),top,X(q),bottom,'detail')+series(ideal,white,'5 5',1.7)+series(project,hot);
+  g+=dot(X(q),Y(Math.sqrt(q)),white,4.5)+dot(X(q),Y(q**n),hot,5.1);
+  g+=text(right,20,'q = '+fmt(q,1),'end','ink');
+  plot.setAttribute('viewBox','0 0 '+w+' '+h);
+  plot.setAttribute('aria-label',label(r)+' on the '+r.pore_um+' µm sheet. Relative distance at '+fmt(q,1)+' times the initial time is '+fmt(q**n)+', versus '+fmt(Math.sqrt(q))+' for the square root.');
+  plot.innerHTML=g;
+}
+
+function drawClock(){
+  const {width:w,height:h}=clockplot.getBoundingClientRect();
+  if (!w||!h) return;
+  const r=row(),a=data.annulus_4.find(d=>d.clock===state.clock);
+  const X=c=>40+(Math.log2(c)+2)*(w-61)/4,Y=f=>h-37-(f-1.2)*(h-86)/.8;
+  let g=text(0,17,'End / start','start')+text(w-4,17,'Clock multiplier c','end');
+  for(const y of [1.2,1.4,1.6,1.8,2])g+=line(40,Y(y),w-21,Y(y))+text(32,Y(y)+4,fmt(y,1),'end');
+  const marks=['¼×','½×','1×','2×','4×'];
+  for(const [i,p] of data.annulus_4.entries()){
+    g+=text(X(p.clock),h-12,marks[i],'middle',p.clock===a.clock?'ink':'');
+  }
+  const powerY=Y(r.factor_4);
+  g+=line(X(a.clock),Y(2),X(a.clock),Y(1.2),'detail');
+  g+=series([[X(.25),powerY],[X(4),powerY]],hot);
+  g+=series(data.annulus_4.map(p=>[X(p.clock),Y(p.ratio)]),blue,'4 4');
+  for(const p of data.annulus_4){
+    g+=dot(X(p.clock),powerY,hot,p.clock===a.clock?5.6:3.5);
+    g+=dot(X(p.clock),Y(p.ratio),blue,p.clock===a.clock?5.6:3.5);
+  }
+  clockplot.setAttribute('viewBox','0 0 '+w+' '+h);
+  clockplot.setAttribute('aria-label','For clock multipliers from one quarter to four, growth is '+fmt(r.factor_4)+' for the selected power and varies from '+fmt(data.annulus_4[0].ratio)+' to '+fmt(data.annulus_4[4].ratio)+' for the ideal annulus.');
+  clockplot.innerHTML=g;
+}
+function clock(){
+  const c=state.clock,r=row(),n=Number(r.n),a=data.annulus_4.find(d=>d.clock===c);
+  put('#pname','n = '+r.n);put('#ps',fmt(c**n));put('#pe',fmt((4*c)**n));put('#pr',mult(r.factor_4));
+  put('#as',fmt(a.initial));put('#ae',fmt(a.final));put('#ar',mult(a.ratio));
+  all('[data-clock]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.clock)===c));
+  drawClock();
+}
+function ratio(){
+  const q=state.q;
+  $('#q').value=q;
+  $('#q').setAttribute('aria-valuetext',fmt(q,1)+' times the initial time');
+  put('#qval',fmt(q,1)+'×');put('#factor',mult(q**Number(row().n)));put('#base',mult(Math.sqrt(q)));
+  draw();
+}
+function refresh(){
+  const r=row(),d=r.direction;
+  all('[data-pore]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pore===r.pore_um));
+  all('[data-axis]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.axis===d));
+  all('[data-cell]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cell===r.pore_um+'/'+d));
+  put('#fit-name',r.pore_um+' µm · '+axis[d]);
+  put('#title',label(r));put('#marker','Table '+r.table+' ↓');put('#n',r.n);
+  put('#delta',r.minus_half.slice(1)+' below the 0.5 reference');
+  const opposite={'x+':'x-','x-':'x+','y-':'y+','y+':'y-'}[d];
+  if (d==='radial') put('#direction','The horizontal fit uses front positions averaged across four directions. For the same paper, the 80° downhill exponent is '+row('y-').n+'.');
+  else {
+    const diff=Number(r.n)-Number(row(opposite).n);
+    const flat=Number(r.minus_flat);
+    put('#direction','This exponent is '+fmt(Math.abs(diff))+(diff>0?' above ':' below ')+symbol(opposite)+' ('+row(opposite).n+') and '+fmt(Math.abs(flat),4)+(flat>0?' above':' below')+' the flat value ('+row('radial').n+').');
+  }
+  ratio();clock();
+}
+all('[data-pore]').forEach(b=>b.addEventListener('click',()=>{state.pore=b.dataset.pore;refresh()}));
+all('[data-axis]').forEach(b=>b.addEventListener('click',()=>{state.axis=b.dataset.axis;refresh()}));
+all('[data-cell]').forEach(b=>b.addEventListener('click',()=>{
+  [state.pore,state.axis]=b.dataset.cell.split('/');refresh();
+  const target=all('[data-axis]').find(el=>el.dataset.axis===state.axis);
+  target.focus({preventScroll:true});
+  $('#comparison').scrollIntoView({block:'start'});
+}));
+all('[data-clock]').forEach(b=>b.addEventListener('click',()=>{state.clock=Number(b.dataset.clock);clock()}));
+$('#q').addEventListener('input',e=>{state.q=Number(e.target.value);ratio()});
+function scrub(e){state.q=Math.round(xToQ(e.clientX-plot.getBoundingClientRect().left)*10)/10;ratio()}
+plot.addEventListener('pointerdown',e=>{if(e.button===0){plot.setPointerCapture(e.pointerId);scrub(e)}});
+plot.addEventListener('pointermove',e=>{if(plot.hasPointerCapture(e.pointerId))scrub(e)});
+$('#save').addEventListener('click',()=>{
+  const columns=['table','pore_um','tilt_deg','direction','n','minus_half','minus_flat','factor_4','implied_rate_exponent'];
+  const out=[columns.concat(['credit','doi','license'])];
+  for(const r of data.records)out.push(columns.map(k=>r[k]??'').concat([data.credit,data.source,data.license]));
+  const csv=out.map(fields=>fields.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n';
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='wetting-fits.csv';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+});
+refresh();
+if('ResizeObserver' in window){
+  const obs=new ResizeObserver(()=>{draw();drawClock()});
+  obs.observe(plot);obs.observe(clockplot);
+}else window.addEventListener('resize',()=>{draw();drawClock()});
+})();
+</script>
+</body>
+</html>

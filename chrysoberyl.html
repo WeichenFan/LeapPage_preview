@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Compare 92 measured heat capacities of chrysoberyl with a Debye lattice model, its cubic limit and an empirical power law. Inspect how the forecasts change as the crystal warms.">
+<title>Heat in chrysoberyl · LeapSim</title>
+<style>:root{color-scheme:dark;--bg:#111416;--hi:#f4f0e8;--ink:#cdd0ce;--muted:#aab1b1;--line:#383f41;--soft:#191d1f;--hot:#ffa193;--blue:#9bc3d6;--sand:#e1be83;--menthe:#97c9af;--lilac:#c5acd7;background:var(--bg);color:var(--hi);-webkit-text-size-adjust:100%;scroll-padding:12px}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,button,input,select,ul,ol,table,fieldset{margin:0;padding:0}
+body,button,input,select{font:400 16px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body{background:var(--bg)}
+.wrap{width:min(90%,1170px);margin:auto}
+h1,h2,h3,strong,b{font-weight:500}
+h1,h2,h3{line-height:1.11;letter-spacing:-.024em;text-wrap:balance}
+h1{font-size:clamp(46px,4.95vw,72px);letter-spacing:-.042em;margin:10px 0 12px}
+h2{font-size:clamp(25px,2.25vw,34px)}
+h3{font-size:21px;letter-spacing:-.02em}
+p{color:var(--ink);text-wrap:pretty}
+p+p{margin-top:13px}
+a{color:var(--hi);text-decoration-color:#788082;text-underline-offset:4px}
+a,button,label,select,summary,input{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,select,input{background:transparent;color:inherit;border:0;min-height:42px}
+button:not(:disabled):hover,a:hover,summary:hover,select:hover,.hot,.hero strong{color:var(--hot)}
+button:disabled{cursor:default;color:#697172}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+.sr,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip:focus{display:block;text-align:center;padding:12px}
+[hidden]{display:none!important}
+header,.brand,nav,.tabs,.between,footer,.download{display:flex;align-items:center}
+header,.tabs,.between,footer{justify-content:space-between;gap:16px}
+header{height:74px;border-bottom:1px solid var(--line)}
+header a,footer a,.download{text-decoration:none}
+.brand{gap:12px;font-weight:500;font-size:21px;letter-spacing:-.038em}
+nav,footer{gap:26px;font-size:15px}
+nav a,footer a{color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:5%;align-items:center;padding:34px 0 37px}
+.eyebrow{font-size:11px;line-height:1.4;color:var(--muted);font-weight:500;letter-spacing:.104em;text-transform:uppercase}
+.eyebrow{display:flex;align-items:center;gap:11px}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--hot)}
+.hero p:last-child{font-size:clamp(17px,1.36vw,20px);line-height:1.49;max-width:64ch}
+
+strong{color:var(--hi)}
+.small,.credits,#legend,figcaption,.scrub-meta p{font-size:14px;line-height:1.5;color:var(--muted)}
+.tabs{border-block:1px solid var(--line)}
+
+.tabs button{color:var(--muted);padding:14px 0 15px;position:relative;font-size:18px;letter-spacing:-.022em}
+.tabs button span{font-size:12px;letter-spacing:0;margin-right:7px}
+.tabs button[aria-pressed=true]{color:var(--hi)}
+.tabs button[aria-pressed=true] span{color:var(--hot)}
+.tabs button[aria-pressed=true]:after{content:"";position:absolute;left:0;right:0;bottom:-1px;background:var(--hot);height:2px}
+.switch{display:flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:7px}
+.switch button{padding:0 13px;border-radius:4px;min-height:32px;font-size:14px;color:var(--muted)}
+.switch button[aria-pressed=true]{background:#353a3a;color:var(--hi)}
+.switch button:hover{color:var(--hot)}
+details{border-top:1px solid var(--line)}
+summary{position:relative;list-style:none;font-size:17px;padding:18px 34px 18px 0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;top:11px;right:6px;font-weight:300;font-size:26px;color:var(--hot)}
+details[open] summary::after{content:"−"}
+details[open]{padding-bottom:24px}
+details p{max-width:84ch}
+.section{padding:40px 0 34px;border-top:1px solid var(--line)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:15px}
+.copy{max-width:84ch}
+.flat{width:100%;border-collapse:collapse;margin:19px 0;font-size:16px}
+.flat th,.flat td{text-align:right;border-bottom:1px solid var(--line);padding:11px 0 11px 9px;font-weight:400}
+.flat th:first-child{text-align:left;padding-left:0}
+.flat th[scope=row]{color:var(--hi)}
+.flat thead th{font-size:13px;color:var(--muted);line-height:1.3}
+select{padding:5px 34px 5px 11px;min-width:120px;color:var(--hi);background:var(--soft);border:1px solid #586160;border-radius:5px}
+
+.formula{display:flex;justify-content:space-between;align-items:baseline;max-width:490px;gap:14px;border-bottom:1px solid var(--line);padding:12px 0}
+.formula+p{margin-top:18px}
+.formula span:last-child{font:20px Georgia,serif;color:var(--hi)}
+.download{color:var(--hot);font-size:16px;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#845149}
+.download:hover{color:var(--hi)}
+.text{display:inline;cursor:pointer;min-height:0;color:var(--hi);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#788082}
+.credits{max-width:112ch;margin-top:0}
+footer{padding:25px 0 45px;border-top:1px solid var(--line)}
+
+.debye{color:var(--blue)}
+.cubic{color:var(--sand)}
+.power{color:var(--hot)}
+#rank{width:100%;justify-self:end;max-width:432px;font-size:14px}
+#rank .between{border-bottom:1px solid var(--line);padding-bottom:7px}
+#slopes{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding-block:5px}
+#slopes ol{list-style:none}
+#slopes li{display:flex;align-items:center;justify-content:space-between;gap:14px;height:32px}
+#slopes b{font-weight:400}
+#slopes svg{display:block;width:100%;height:96px}
+#slopes path.power{stroke-dasharray:6 3}
+#slopes path.cubic{stroke-dasharray:2 3}
+#rank figcaption{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:9px;gap:8px;font-size:12px}
+#rank figcaption span{white-space:nowrap}
+.tabs{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.tabs button span{margin-right:4px;color:var(--muted)}
+.experiment{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);margin:27px 0 20px}
+#chart-area{padding-right:clamp(20px,3.25vw,49px)}
+#reading{display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--line);padding-left:clamp(20px,3.25vw,49px)}
+#temperature{font-size:clamp(35px,3vw,47px);letter-spacing:-.034em;margin:8px 0 17px}
+#legend{display:flex;justify-content:space-between;gap:4px;align-items:center;flex-wrap:wrap;font-size:14px;margin:15px 0 10px;color:var(--ink)}
+#legend span{display:inline-flex;gap:8px;align-items:center}
+.line,.point,.baseline{display:inline-block;vertical-align:middle;width:20px;height:0;border-top:2px solid}
+.line.cubic{border-top-style:dotted;border-top-width:3px}
+.line.power{border-top-style:dashed}
+.point{background:var(--bg);width:9px;height:9px;border:1.5px solid var(--hi);border-radius:50%}
+.baseline{border-color:var(--hi);border-width:1px}
+#plot{width:100%;display:block;cursor:crosshair;touch-action:pan-y}
+#plot text{fill:var(--muted);font-size:12px}
+.axis,.gridline{stroke:var(--line);stroke-width:1}
+.limit{stroke:#777e7e;stroke-dasharray:4 4}
+.marker,.zero{stroke:#cdd0ce;stroke-width:1.1}
+.marker{stroke-dasharray:2.5 3}
+.series{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round}
+.series.debye{stroke-width:3}
+.series.cubic{stroke-dasharray:1 6;stroke-linecap:round}
+.series.power{stroke-dasharray:6 3}
+.reading{stroke:var(--hi);stroke-width:1.6;fill:var(--bg)}
+.target{fill:none;stroke:#fff;stroke-width:1.25}
+.mark{fill:currentColor;stroke:var(--bg);stroke-width:.8}
+.scrub{display:grid;align-items:center;grid-template-columns:44px minmax(0,1fr) 44px;gap:16px;margin-top:10px}
+.scrub button{background:var(--soft);font-size:21px;line-height:1;border:1px solid var(--line);border-radius:100%;width:42px;min-height:42px}
+#next{justify-self:end}
+#cursor{width:100%;accent-color:var(--hot);min-height:43px}
+.scrub-meta{margin-top:6px}
+.scrub-meta p{font-size:13px;margin:0}
+.observed{border-block:1px solid var(--line);padding:13px 0 14px}
+.observed b{font-size:clamp(25px,2.1vw,32px);line-height:1.3;letter-spacing:-.02em;color:var(--hi)}
+.observed .small{margin-top:5px}
+#forecast{margin:5px 0 12px}
+#forecast .line{margin-right:10px}
+#forecast tbody td:last-child{color:var(--ink)}
+#units{font-size:13px}
+#insight{font-size:15px}
+.footnote{font-size:14px;margin-bottom:21px;gap:26px}
+.footnote p{max-width:77ch}
+.footnote a{flex:none;text-underline-offset:4px}
+#values button{display:block;min-height:34px;border-bottom:1px dotted var(--muted);line-height:1}
+#table td,#table th{padding-top:6px;padding-bottom:6px}
+.pick td,.pick th button{color:var(--hot)}
+#score .lowest{color:var(--hot);font-weight:500}
+.measure-header{display:flex;justify-content:flex-start;gap:18px;margin-top:25px}
+.measure-header select{font-size:15px;padding-right:12px;max-width:100%}
+#results .small+details,#results .small+*+details{margin-top:21px}
+#results,#method{padding-bottom:10px}
+.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7%;margin:25px 0}
+.columns h3,.caution h3{margin-bottom:11px}
+.caution{border-left:2px solid var(--blue);padding-left:19px;margin:25px 0}
+.caution p{max-width:92ch;color:var(--ink)}
+.formula{max-width:610px}
+#source .text{text-align:left}
+@media(max-width:1080px){
+ .hero{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+ #rank{font-size:13px}
+ #slopes{gap:9px}
+ #slopes li{gap:10px}
+ .experiment{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+ #reading{padding-left:24px}
+ #chart-area{padding-right:24px}
+ #forecast,#forecast td{font-size:15px}
+ #forecast .line{margin-right:5px;width:16px}
+ #legend span{gap:5px}
+ #legend{font-size:13px}
+ .columns{gap:4%}
+ .footnote{gap:12px}
+}
+@media(max-width:900px){
+ .hero{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:3%}
+ .hero h1{font-size:clamp(37px,4.75vw,46px)}
+ .hero p:last-child{font-size:16px}
+ .experiment{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+ #reading{padding-left:17px}
+ #chart-area{padding-right:17px}
+ .tabs button{font-size:16px}
+ #forecast,#forecast td{font-size:14px}
+ #forecast .line{width:12px}
+ #legend{font-size:12px}
+ #legend .line{width:14px}
+ #units,#insight,.observed .small{font-size:13px}
+ .footnote{display:block}
+ .footnote a{display:inline-block;margin-top:8px}
+ .columns p,.copy{font-size:15px}
+ .chart-head{gap:7px}
+ #scale{font-size:13px}
+}
+@media(max-width:730px){
+ header{height:63px}
+ nav{gap:15px}
+ .brand{gap:6px;font-size:19px}
+ .brand svg{width:29px}
+ .wide{display:none}
+ .hero{display:block;padding:22px 0 21px}
+ .hero h1{font-size:clamp(33px,8.25vw,50px)}
+ #rank{margin:20px 0 0;max-width:100%;font-size:14px}
+ #slopes li{height:27px}
+ #slopes svg{height:81px}
+ .tabs button{font-size:15px;padding:12px 0}
+ .tabs button span{display:none}
+ .experiment{grid-template-columns:100%;margin:20px 0 14px}
+ #chart-area{padding:0}
+ #reading{margin-top:20px;border-left:0;border-top:1px solid var(--line);padding:19px 0 0;justify-content:start}
+ #temperature{margin:9px 0 12px;font-size:32px}
+ .observed{padding:10px 0;border-top:0}
+ #forecast,#forecast td{font-size:16px}
+ #forecast .line{width:18px;margin-right:8px}
+ #insight{font-size:15px}
+ .small{font-size:13px}
+ .columns{grid-template-columns:1fr;gap:20px;margin-top:20px}
+ .section{padding-top:28px}
+ .section-head{gap:9px}
+ .flat{font-size:14px}
+ footer{gap:8px;font-size:14px}
+ #table{font-size:13px}
+ #table button{font-size:14px;min-width:36px}
+ #table td,#table th:not(:first-child){padding-left:5px}
+ .measure-header{gap:11px;flex-wrap:wrap}
+ #rank figcaption{padding-top:6px}
+ #plot text{font-size:11px}
+}
+@media(max-width:545px){
+ #table,#table tbody{display:block}
+ #table thead{position:absolute;clip-path:inset(50%);height:1px;overflow:hidden;width:1px}
+ #table tr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-bottom:1px solid var(--line);padding:9px 0}
+ #table th[scope=row],#table td{display:flex;justify-content:center;flex-direction:column;padding:0;text-align:left;border:0;font-size:14px;gap:3px}
+ #table th button{align-self:start;min-width:40px;text-align:left;color:var(--blue)}
+ #table td:before,#table th:before{content:attr(data-label);font-size:12px;color:var(--muted)}
+ #table th:before{content:"Run · row"}
+ #table .pick th button{color:var(--hot)}
+ #table td:nth-child(3n){text-align:right}
+ #table td:nth-child(3n-1){text-align:center}
+ .formula{display:grid;gap:5px}
+ .formula span:last-child{font-size:18px}
+ .tabs button{font-size:14px}
+ .flat:not(#table) td,.flat:not(#table) th:not(:first-child){padding-left:5px}
+ #score{font-size:13px}
+ #score thead th{font-size:12px}
+ #rank figcaption{font-size:11px}
+ .scrub{gap:10px}
+ .scrub-meta p{font-size:12px}
+ #scale{font-size:12px}
+ .switch button{padding:0 11px;min-height:36px}
+ .line,.baseline{width:13px}
+ #legend{column-gap:10px}
+ #legend span{gap:4px}
+ #forecast,#forecast td{font-size:15px}
+ #forecast .line{margin-right:6px;width:15px}
+ .measure-header label{font-size:14px}
+ .measure-header select{font-size:14px}
+ summary{font-size:16px}
+}
+@media(max-width:450px){
+ .tabs button{font-size:13px}
+ .tabs{gap:2px}
+ .measure-header{display:grid;gap:6px}
+ #score{font-size:12px}
+ #score td,#score th{font-size:12px}
+ #legend{display:grid;grid-template-columns:auto auto auto auto;gap:2px;font-size:11px}
+ .brand{font-size:18px}
+ #rank{font-size:13px}
+ .switch button{font-size:13px;padding:0 8px}
+}
+@media(max-width:370px){
+ .wrap{width:92%}
+ nav,footer{font-size:13px}
+ .tabs button{font-size:12px}
+ .eyebrow{font-size:10px}
+ .hero h1{font-size:32px}
+ #slopes li{gap:7px}
+ #scale{font-size:11px}
+ #legend{grid-template-columns:repeat(2,auto);column-gap:12px;row-gap:5px;font-size:12px}
+ #forecast,#forecast td{font-size:14px}
+ #score{display:block}
+ #score thead{position:absolute;clip-path:inset(50%);height:1px;overflow:hidden;width:1px}
+ #score tbody{display:block}
+ #score tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;border-bottom:1px solid var(--line);padding:10px 0}
+ #score tr th,#score tr td{display:block;font-size:14px;padding:0;border:0;text-align:left}
+ #score tr td:nth-child(2){grid-column:2/-1;text-align:right;color:var(--muted);font-size:13px}
+ #score tr td:nth-child(2):after{content:" rows"}
+ #score tr:nth-child(2) td:nth-child(2):after{content:" row"}
+ #score tr td:nth-child(2):before{display:none}
+ #score tr th:after{content:" K"}
+ #score tr td:before{display:block;content:attr(data-label);font-size:12px;color:var(--muted)}
+ #score tr td:nth-child(4){text-align:center}
+ #score tr td:last-child{text-align:right}
+ .formula span:last-child{font-size:16px}
+ .scrub-meta p:last-child{white-space:nowrap}
+}</style>
+</head>
+<body>
+<a class="skip" href="#comparison">Skip to the observations</a>
+<header class="wrap">
+<a class="brand" href="./#measurements"><svg viewBox="0 0 37 34" width="34" height="32" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<nav aria-label="Chapter"><a href="./sapphire.html">Sapphire</a><a class="wide" href="#results">Results</a><a href="#source">Data ↓</a></nav>
+</header>
+<main class="wrap">
+<div class="hero">
+<div>
+<p class="eyebrow"><i></i>Materials &nbsp; / &nbsp; Crystal heat capacity</p>
+<h1>Heat in chrysoberyl</h1>
+<p>The 16 coldest readings set all three curves. A power law came closest from <strong>45 to 80 K</strong>. Above 150 K, the full Debye model did better. Explore 92 heat capacities measured on one sample.</p>
+</div>
+<figure id="rank">
+<div class="between"><b>45–80 K</b><b>Above 150 K</b></div>
+<div id="slopes"></div>
+<figcaption>Mean absolute error · J/(mol K) <span>Lower is better</span></figcaption>
+</figure>
+</div>
+<noscript>Enable JavaScript to examine the observations or <a href="./chrysoberyl-example.zip">download the example</a>.</noscript>
+<section id="comparison" tabindex="-1" aria-label="Observed and predicted heat capacities">
+<div class="tabs" role="group" aria-label="Temperature range">
+<button data-band="fit" aria-pressed="false"><span>Fit</span> ≤40 K</button>
+<button data-band="primary" aria-pressed="true"><span>Test</span> 45–80 K</button>
+<button data-band="middle" aria-label="Test above 80 K through 150 K" aria-pressed="false"><span>Test</span> 80–150 K</button>
+<button data-band="warm" aria-pressed="false"><span>Test</span> &gt;150 K</button>
+<button data-band="all" aria-pressed="false">All 92</button>
+</div>
+<div class="experiment">
+<div id="chart-area">
+<div class="between chart-head">
+<div class="switch" role="group" aria-label="Vertical scale">
+<button data-mode="capacity" aria-pressed="true">Capacity</button>
+<button data-mode="error" aria-pressed="false">Error</button>
+</div>
+<span class="small" id="scale"></span>
+</div>
+<div id="legend">
+<span><i class="point"></i>Observed Cₚ</span><span><i class="line debye"></i>Debye</span><span><i class="line cubic"></i>Cubic</span><span><i class="line power"></i>Power</span>
+</div>
+<svg id="plot" role="img" aria-labelledby="plot-title plot-desc"></svg>
+<div class="scrub">
+<button id="prev" aria-label="Previous reading">←</button>
+<label for="cursor" class="sr">Reading in order of increasing temperature</label>
+<input id="cursor" type="range" min="0" max="8" step="1" value="4" aria-describedby="help">
+<button id="next" aria-label="Next reading">→</button>
+</div>
+<div class="between scrub-meta"><p id="help">Select a point or move the slider.</p><p id="index"></p></div>
+</div>
+<div id="reading" role="group" aria-labelledby="temperature">
+<p class="eyebrow"><i></i><span id="phase"></span></p>
+<h2 id="temperature"></h2>
+<div class="observed"><div class="between"><span>Observed Cₚ</span><b id="cp"></b></div>
+<div class="between small"><span id="source-row"></span><span>J/(mol K)</span></div></div>
+<table class="flat" id="forecast"><caption class="sr">Forecasts and differences from the observed molar heat capacity in joules per mole kelvin</caption>
+<thead><tr><th>Model</th><th>Forecast</th><th id="delta-label">Error</th></tr></thead>
+<tbody></tbody>
+</table>
+<p class="small" id="units"></p>
+<p id="insight"></p><p class="sr" id="live" role="status"></p>
+</div>
+</div>
+<div class="between footnote"><p class="small" id="caption"></p><a href="#method">Why the curves separate ↘</a></div>
+<details id="values">
+<summary>Read the observations and predictions together</summary>
+<p id="selection"></p>
+<table id="table" class="flat"><caption class="sr">Selected range ordered by observed temperature. Run and row refer to Table 3.</caption>
+<thead><tr><th>Run · row</th><th>T (K)</th><th>Cₚ</th><th>Debye</th><th>Cubic</th><th>Power</th></tr></thead>
+<tbody></tbody>
+</table>
+</details>
+</section>
+<section class="section" id="results">
+<div class="section-head"><h2>Where the ranking changes</h2><span class="small">Retrospective comparison</span></div>
+<p class="copy">Our primary test covered <strong>45–80 K</strong>. All three forecasts fell below every one of the nine readings. At warmer temperatures the two unbounded power laws grew too fast. The full Debye model stayed below every one of the 75 observations at 45 K and above.</p>
+<div class="between measure-header"><label for="metric">Compare errors</label>
+<select id="metric">
+<option value="mae">Mean absolute error</option>
+<option value="bias">Mean signed error</option>
+<option value="rmse">Root mean square error</option>
+<option value="max_abs">Largest absolute error</option>
+<option value="mape_pct">Mean absolute % error</option>
+</select></div>
+<table class="flat" id="score"><caption class="sr">Forecast errors by temperature band with equal weight per observation</caption><thead><tr><th>Band (K)</th><th>Rows</th><th>Debye</th><th>Cubic</th><th>Power</th></tr></thead><tbody></tbody></table>
+<p class="small" id="metric-note" role="status"></p>
+<p class="small">One reading between 40 and 45 K separates the fit from the primary test. <a href="#comparison" id="boundary">Inspect 41.4620 K ↑</a> The next test band starts strictly above 80 K. The last row combines all three test bands.</p>
+<details id="dependence"><summary>How much do the primary errors depend on one run?</summary>
+<p>The 16 fitting readings came from runs 5, 6 and 7. Run 5 also supplied the boundary reading and three of the nine primary observations. Runs 3 and 4 supplied the other six. Consecutive increments share a sample and an interpolated correction.</p>
+<p>Remove only the calibration rows from one run, refit, and keep all nine primary observations. The power law remains closest but its error increases substantially without run 7.</p>
+<table class="flat" id="omit"><caption class="sr">Primary mean absolute errors in joules per mole kelvin</caption><thead><tr><th>Omitted</th><th>Debye</th><th>Cubic</th><th>Power</th></tr></thead><tbody></tbody></table>
+<p id="shift"></p><p class="small">These are sensitivity checks. Neither procedure estimates experimental uncertainty or variation across specimens.</p>
+</details>
+</section>
+<section class="section" id="method">
+<div class="section-head"><h2>Why the curves separate</h2><a class="small" href="./theory.html#debye">Debye theory ↗</a></div>
+<div class="columns">
+<div><h3>A finite set of vibrations</h3>
+<p>In a cold crystal, few vibrational modes take up much heat. The Debye model predicts a cubic rise at sufficiently low temperature. As the crystal warms, more modes contribute. In the model each tends toward a fixed heat capacity, so their sum levels off.</p>
+<p>Chrysoberyl, BeAl₂O₄, has seven atoms per mole of formula units. With three modes per atom, one mole of formula units has a high-temperature lattice limit of <strong>21R ≈ 174.604 J/(mol K)</strong>.</p></div>
+<div><h3>Two curves without a ceiling</h3>
+<p>Extending the cold cubic approximation too far removes that leveling off. The empirical power law has no upper limit either. At 376.1640 K the measured Cₚ was 126.394 J/(mol K). The cubic prediction was 707.972 and the fitted power law reached 1306.655.</p>
+<p>The full Debye forecast was 125.071. Its smaller error here does not establish that one idealized spectrum describes this material.</p></div>
+</div>
+<div class="caution"><h3>Measured Cₚ and modeled Cᵥ</h3>
+<p>The authors report constant-pressure heat capacity. Debye predicts constant-volume lattice heat capacity. For a simple solid under hydrostatic conditions, <a href="https://chemistry.csueastbay.edu/~pfleming/chem/351/chap06/cp-cv.htm">Cₚ − Cᵥ = T Vₘ α² / κ<sub>T</sub></a>. We lack matched molar volume, volumetric expansion and isothermal compressibility across this series. We made no conversion. This difference alone cannot be inferred from the residuals.</p></div>
+<details><summary>Integrals, normalization and fitted coefficients</summary>
+<p>Let u = T/Θ, with T and Θ in kelvin. Treat the insulating crystal as a three-dimensional harmonic continuum with one effective vibrational scale. This ignores distinct optical branches and directional effects. A <a href="https://doi.org/10.1016/j.mtcomm.2020.101801">calculated electronic gap</a> motivates the lattice approximation. It gives no electrical measurement of this sample.</p>
+<div class="formula"><span>Debye</span><span>Cᵥ = 63R u³ ∫<sub>0</sub><sup>1/u</sup> x⁴ e<sup>−x</sup> / (1 − e<sup>−x</sup>)² dx</span></div>
+<div class="formula"><span>Cubic</span><span>Cᵥ ≈ 7R (12π⁴/5) u³</span></div>
+<div class="formula"><span>Power</span><span>C ≈ 0.37209672 (T / 30 K)<sup>3.22830494</sup></span></div>
+<p>The gas constant R is <a href="https://physics.nist.gov/cuu/pdf/all.pdf#page=6">8.31446261815324 J/(mol K)</a>. The full model matches the geometric mean of the 16 calibration values at Θ = 1007.59555 K. The cubic approximation uses that same scale. The empirical control fits a straight line to log capacity versus log temperature with the same data. Its coefficient is in J/(mol K).</p>
+<p>See <a href="https://phys.libretexts.org/Bookshelves/Thermodynamics_and_Statistical_Mechanics/Heat_and_Thermodynamics_%28Tatum%29/08%3A_Heat_Capacity_and_the_Expansion_of_Gases/8.10%3A_Heat_Capacities_of_Solids">Tatum §8.10</a> for the integral and <a href="https://www.jlab.org/sites/default/files/magnet-group/materials/low_temperature_materials_properties.pdf#page=5">Van Sciver, Eqs. 2.9–2.10</a> for both limits. The coefficient 12π⁴/5 is 233.7818. The 324 printed alongside that expression in <a href="https://eng.libretexts.org/Bookshelves/Materials_Science/Supplemental_Modules_%28Materials_Science%29/Electronic_Properties/Debye_Model_For_Specific_Heat">Engineering LibreTexts Eq. 17</a> is a decimal error.</p>
+</details>
+</section>
+<section class="section" id="source">
+<div class="section-head"><h2>Evidence and reproduction</h2><a class="download" href="./chrysoberyl-example.zip" download>Python example ↓</a></div>
+<div class="columns">
+<div><h3>One sample, twelve runs</h3>
+<p><a href="https://doi.org/10.6028/jres.069A.003">G. T. Furukawa and W. G. Saba (1965)</a>, Journal of Research of the National Bureau of Standards 69A, 13–18. <a href="https://nvlpubs.nist.gov/nistpubs/jres/69A/jresv69An1p13_A1b.pdf#page=4">Table 3, p. 16</a> gives the corrected observations at the midpoints of heating intervals. The authors used an interpolated empty-vessel correction. We kept every row, including overlapping temperature ranges.</p>
+<p>Temperatures follow NBS-1955 up to 90 K and the 1948 International Practical Temperature Scale above 90 K. The paper’s uncertainty estimates apply to its smoothed Table 4. Individual Table 3 uncertainties remain unresolved.</p></div>
+<div><h3>Reproduce the comparison</h3>
+<p>The temperature bands, fits and metrics were fixed before transcribing Table 3. This tests temperature extrapolation within one published experiment. It cannot show performance on new samples.</p>
+<p>The archive includes all 92 observations, a Python example, tests, an independent numerical check, the reference forecasts and source notes. The main script uses the Python standard library.</p>
+<p><button type="button" id="save" class="text">Download observations and forecasts · CSV ↓</button></p></div>
+</div>
+<p class="credits">Republished courtesy of the National Institute of Standards and Technology. Changes on 27 December 2026 include transcription, grouping, calculations and graphics. The original numerical readings are unchanged. See the <a href="https://www.nist.gov/nist-research-library/journal-research-nist/about-journal">journal’s reuse statement</a> and <a href="https://www.nist.gov/open/license">NIST Technical Series terms</a>. No endorsement is implied.</p>
+</section>
+</main>
+<footer class="wrap"><a href="./#measurements">← Measurements</a><a href="./guide.html#materials/materials">Materials guide ↗</a></footer>
+<script type="application/json" id="payload">{"source":"https://doi.org/10.6028/jres.069A.003","locator":"Table 3, p. 16","data_credit":"Furukawa and Saba (1965), NBS","courtesy":"Republished courtesy of the National Institute of Standards and Technology.","changes":"2026-12-27. Transcribed, grouped and modeled with original values unchanged.","scope":"Retrospective temperature extrapolation on a single sample. Measured Cp vs lattice Cv proxies.","unit":"J/(mol K) per BeAl2O4 formula unit","gas_constant":8.31446261815324,"atoms":7,"low_coefficient":233.7818184816058,"high_limit":174.60371498121802,"fit":{"theta_K":1007.5955466971252,"log_power_at_30K":-0.988601456911161,"power_exponent":3.2283049414108556},"bands":{"fit":"T \u003c= 40 K","boundary":"40 \u003c T \u003c 45 K","primary":"45 \u003c= T \u003c= 80 K","middle":"80 \u003c T \u003c= 150 K","warm":"T > 150 K","all_test":"T >= 45 K"},"scores":{"fit":{"n":16,"runs":{"5":3,"6":4,"7":9},"span_K":[16.4504,39.3311],"metrics":{"debye":{"mae":0.014650892030399118,"rmse":0.02444695741168671,"bias":-0.011728443690028904,"max_abs":0.0677318386726562,"mape_pct":4.785195252087061},"cubic":{"mae":0.014650882148296747,"rmse":0.024446932156264017,"bias":-0.011728433807912792,"max_abs":0.06773172058206889,"mape_pct":4.7851940548174055},"power":{"mae":0.005618024251929686,"rmse":0.0067762287495138395,"bias":0.0017173364817694198,"max_abs":0.014974431334866645,"mape_pct":3.2462145621572622}}},"boundary":{"n":1,"runs":{"5":1},"span_K":[41.462,41.462],"metrics":{"debye":{"mae":0.09494226002396,"rmse":0.09494226002396,"bias":-0.09494226002396,"max_abs":0.09494226002396,"mape_pct":9.102805371424736},"cubic":{"mae":0.09494183827087144,"rmse":0.09494183827087144,"bias":-0.09494183827087144,"max_abs":0.09494183827087144,"mape_pct":9.102764934887004},"power":{"mae":0.014611790102469824,"rmse":0.014611790102469824,"bias":0.014611790102469824,"max_abs":0.014611790102469824,"mape_pct":1.400938648367193}}},"primary":{"n":9,"runs":{"3":4,"4":2,"5":3},"span_K":[46.6291,77.5194],"metrics":{"debye":{"mae":0.9740717183009795,"rmse":1.1227104109769468,"bias":-0.9740717183009795,"max_abs":1.8583852933319482,"mape_pct":20.076660818208193},"cubic":{"mae":0.9687313489377407,"rmse":1.1148440794089216,"bias":-0.9687313489377407,"max_abs":1.8369423869577837,"mape_pct":20.000051817147586},"power":{"mae":0.0966069368330211,"rmse":0.10988734077678075,"bias":-0.0966069368330211,"max_abs":0.1722839627756052,"mape_pct":2.1912059326674607}}},"middle":{"n":24,"runs":{"1":7,"2":12,"3":2,"4":3},"span_K":[80.5473,145.0459],"metrics":{"debye":{"mae":3.3227042627316976,"rmse":3.4204103372755363,"bias":-3.3227042627316976,"max_abs":4.528047751134736,"mape_pct":19.983796327380222},"cubic":{"mae":2.4681296571033973,"rmse":2.5582309831993557,"bias":-2.243834873028629,"max_abs":3.1463297252724143,"mape_pct":16.721129907387365},"power":{"mae":4.101259682717957,"rmse":7.131778834237167,"bias":4.101259682717957,"max_abs":21.85583217448888,"mape_pct":15.177891528780622}}},"warm":{"n":42,"runs":{"10":2,"11":11,"12":4,"2":7,"8":4,"9":14},"span_K":[151.3929,376.164],"metrics":{"debye":{"mae":1.7257688233923152,"rmse":2.1092305343449453,"bias":-1.7257688233923152,"max_abs":4.410351602663958,"mape_pct":2.5899442281157916},"cubic":{"mae":184.41008976845055,"rmse":243.82356709151,"bias":184.41008976845055,"max_abs":581.5777513095039,"mape_pct":175.5449312324656},"power":{"mae":388.5737312410202,"rmse":500.95637294245427,"bias":388.5737312410202,"max_abs":1180.2612995516922,"mape_pct":376.189988780814}}},"all_test":{"n":75,"runs":{"1":7,"10":2,"11":11,"12":4,"2":19,"3":6,"4":5,"5":3,"8":4,"9":14},"span_K":[46.6291,376.164],"metrics":{"debye":{"mae":2.1465845113699573,"rmse":2.527125159240529,"bias":-2.1465845113699573,"max_abs":4.528047751134736,"mape_pct":10.254382890691499},"cubic":{"mae":104.17569952247793,"rmse":182.4669976918856,"bias":102.43537534909062,"max_abs":581.5777513095039,"mape_pct":106.05592927860239},"power":{"mae":218.92528542586098,"rmse":374.90313205752966,"bias":218.90209976102108,"max_abs":1180.2612995516922,"mape_pct":215.78626371838578}}}},"sensitivity":{"capacity_print_shift":[{"fit_shift":-0.0005,"test_shift":-0.0005,"n_fit":16,"fit":{"theta_K":1008.6476770662603,"log_power_at_30K":-0.9903089161032422,"power_exponent":3.2374653797956756},"primary_mae":{"debye":0.9846573710904806,"cubic":0.9793884256842367,"power":0.07088564141838677}},{"fit_shift":-0.0005,"test_shift":0.0005,"n_fit":16,"fit":{"theta_K":1008.6476770662603,"log_power_at_30K":-0.9903089161032422,"power_exponent":3.2374653797956756},"primary_mae":{"debye":0.9856573710904806,"cubic":0.9803884256842367,"power":0.07188564141838685}},{"fit_shift":0.0005,"test_shift":-0.0005,"n_fit":16,"fit":{"theta_K":1006.5501920922982,"log_power_at_30K":-0.9868985084401104,"power_exponent":3.2192243843434394},"primary_mae":{"debye":0.962512170893128,"cubic":0.957099876578828,"power":0.12091454635347477}},{"fit_shift":0.0005,"test_shift":0.0005,"n_fit":16,"fit":{"theta_K":1006.5501920922982,"log_power_at_30K":-0.9868985084401104,"power_exponent":3.2192243843434394},"primary_mae":{"debye":0.9635121708931281,"cubic":0.958099876578828,"power":0.12191454635347486}}],"omit_fit_run":{"5":{"n_fit":13,"fit":{"theta_K":1011.3373398719514,"log_power_at_30K":-0.9840761057828161,"power_exponent":3.240373691809052},"primary_mae":{"debye":1.013290414484354,"cubic":1.0081997356444516,"power":0.05246361303561442}},"6":{"n_fit":12,"fit":{"theta_K":1006.6936775579863,"log_power_at_30K":-0.9949221463645841,"power_exponent":3.2572936399535877},"primary_mae":{"debye":0.9645328864651288,"cubic":0.9591305217674715,"power":0.055833269615696283}},"7":{"n_fit":7,"fit":{"theta_K":1002.2205149029894,"log_power_at_30K":-0.9881090261950045,"power_exponent":3.14330152014149},"primary_mae":{"debye":0.9167198046636528,"cubic":0.9109991240963728,"power":0.387818690797353}}}},"rows":[{"run":1,"row":1,"T_K":80.5473,"Cp_J_mol_K":9.004,"band":"middle","prediction":{"debye":6.916736089155334,"cubic":6.950838547516422,"power":9.023433398959739},"residual":{"debye":-2.0872639108446656,"cubic":-2.053161452483578,"power":0.01943339895973928},"cubic_minus_debye":0.034102458361087606},{"run":1,"row":2,"T_K":85.1541,"Cp_J_mol_K":10.601,"band":"middle","prediction":{"debye":8.148176213046204,"cubic":8.212983098915508,"power":10.798169850518448},"residual":{"debye":-2.4528237869537968,"cubic":-2.3880169010844927,"power":0.19716985051844738},"cubic_minus_debye":0.06480688586930405},{"run":1,"row":3,"T_K":89.5817,"Cp_J_mol_K":12.213,"band":"middle","prediction":{"debye":9.449038455261507,"cubic":9.561854678186133,"power":12.71795280866611},"residual":{"debye":-2.7639615447384926,"cubic":-2.651145321813866,"power":0.5049528086661113},"cubic_minus_debye":0.11281622292462679},{"run":1,"row":4,"T_K":94.1573,"Cp_J_mol_K":13.972,"band":"middle","prediction":{"debye":10.913813825676955,"cubic":11.10315055608391,"power":14.936904596138595},"residual":{"debye":-3.058186174323044,"cubic":-2.8688494439160888,"power":0.9649045961385951},"cubic_minus_debye":0.1893367304069553},{"run":1,"row":5,"T_K":99.0805,"Cp_J_mol_K":15.979,"band":"middle","prediction":{"debye":12.624203080576121,"cubic":12.93745368608644,"power":17.608263640582507},"residual":{"debye":-3.354796919423878,"cubic":-3.0415463139135586,"power":1.6292636405825078},"cubic_minus_debye":0.31325060551031925},{"run":1,"row":6,"T_K":104.3141,"Cp_J_mol_K":18.235,"band":"middle","prediction":{"debye":14.590016918001615,"cubic":15.097786710054459,"power":20.79144754510212},"residual":{"debye":-3.644983081998385,"cubic":-3.1372132899455405,"power":2.5564475451021202},"cubic_minus_debye":0.5077697920528443},{"run":1,"row":7,"T_K":109.8372,"Cp_J_mol_K":20.731,"band":"middle","prediction":{"debye":16.820884510354905,"cubic":17.62514096402058,"power":24.55950112573008},"residual":{"debye":-3.910115489645097,"cubic":-3.105859035979421,"power":3.828501125730078},"cubic_minus_debye":0.8042564536656762},{"run":2,"row":1,"T_K":81.6181,"Cp_J_mol_K":9.368,"band":"middle","prediction":{"debye":7.191904275001332,"cubic":7.231754610100243,"power":9.41646158176397},"residual":{"debye":-2.1760957249986683,"cubic":-2.1362453898997575,"power":0.048461581763969974},"cubic_minus_debye":0.03985033509891078},{"run":2,"row":2,"T_K":87.7681,"Cp_J_mol_K":11.557,"band":"middle","prediction":{"debye":8.902273510815904,"cubic":8.992787478196147,"power":11.905330552174386},"residual":{"debye":-2.654726489184096,"cubic":-2.564212521803853,"power":0.34833055217438513},"cubic_minus_debye":0.09051396738024309},{"run":2,"row":3,"T_K":93.6407,"Cp_J_mol_K":13.773,"band":"middle","prediction":{"debye":10.742355745925678,"cubic":10.921396996217528,"power":14.673951293704864},"residual":{"debye":-3.0306442540743213,"cubic":-2.851603003782472,"power":0.900951293704864},"cubic_minus_debye":0.17904125029184925},{"run":2,"row":4,"T_K":99.6463,"Cp_J_mol_K":16.223,"band":"middle","prediction":{"debye":12.829508260728293,"cubic":13.160360065681772,"power":17.934946727214374},"residual":{"debye":-3.393491739271706,"cubic":-3.062639934318227,"power":1.7119467272143751},"cubic_minus_debye":0.330851804953479},{"run":2,"row":5,"T_K":105.4574,"Cp_J_mol_K":18.746,"band":"middle","prediction":{"debye":15.038979511913476,"cubic":15.599670274727584,"power":21.536130085308812},"residual":{"debye":-3.7070204880865223,"cubic":-3.1463297252724143,"power":2.790130085308814},"cubic_minus_debye":0.560690762814108},{"run":2,"row":6,"T_K":110.7585,"Cp_J_mol_K":21.16,"band":"middle","prediction":{"debye":17.207854028121062,"cubic":18.07238358543122,"power":25.23077434057017},"residual":{"debye":-3.952145971878938,"cubic":-3.0876164145687817,"power":4.070774340570171},"cubic_minus_debye":0.8645295573101563},{"run":2,"row":7,"T_K":116.0659,"Cp_J_mol_K":23.675,"band":"middle","prediction":{"debye":19.514716209592518,"cubic":20.79687921745219,"power":29.34635720677168},"residual":{"debye":-4.160283790407483,"cubic":-2.8781207825478106,"power":5.6713572067716775},"cubic_minus_debye":1.2821630078596726},{"run":2,"row":8,"T_K":121.6485,"Cp_J_mol_K":26.4,"band":"middle","prediction":{"debye":22.07369513089978,"cubic":23.94443060401789,"power":34.15218132438751},"residual":{"debye":-4.32630486910022,"cubic":-2.45556939598211,"power":7.752181324387514},"cubic_minus_debye":1.8707354731181098},{"run":2,"row":9,"T_K":127.4847,"Cp_J_mol_K":29.315,"band":"middle","prediction":{"debye":24.877181588797573,"cubic":27.558681675267895,"power":39.730010165248196},"residual":{"debye":-4.437818411202429,"cubic":-1.7563183247321064,"power":10.415010165248194},"cubic_minus_debye":2.6815000864703222},{"run":2,"row":10,"T_K":133.3266,"Cp_J_mol_K":32.309,"band":"middle","prediction":{"debye":27.795852956760218,"cubic":31.52351608181091,"power":45.9131844690187},"residual":{"debye":-4.51314704323978,"cubic":-0.7854839181890867,"power":13.604184469018705},"cubic_minus_debye":3.727663125050693},{"run":2,"row":11,"T_K":139.1501,"Cp_J_mol_K":35.326,"band":"middle","prediction":{"debye":30.797952248865265,"cubic":35.837260848035,"power":52.70798882599215},"residual":{"debye":-4.528047751134736,"cubic":0.5112608480350005,"power":17.381988825992153},"cubic_minus_debye":5.039308599169736},{"run":2,"row":12,"T_K":145.0459,"Cp_J_mol_K":38.408,"band":"middle","prediction":{"debye":33.912016577314056,"cubic":40.58827656086222,"power":60.26383217448888},"residual":{"debye":-4.495983422685946,"cubic":2.180276560862218,"power":21.85583217448888},"cubic_minus_debye":6.676259983548164},{"run":2,"row":13,"T_K":151.3929,"Cp_J_mol_K":41.737,"band":"warm","prediction":{"debye":37.326648397336044,"cubic":46.15308799673074,"power":69.19956773855263},"residual":{"debye":-4.410351602663958,"cubic":4.416087996730738,"power":27.46256773855263},"cubic_minus_debye":8.826439599394696},{"run":2,"row":14,"T_K":158.0993,"Cp_J_mol_K":45.261,"band":"warm","prediction":{"debye":40.980580104468416,"cubic":52.56226611023999,"power":79.59291502716404},"residual":{"debye":-4.280419895531587,"cubic":7.301266110239986,"power":34.33191502716404},"cubic_minus_debye":11.581686005771573},{"run":2,"row":15,"T_K":165.1286,"Cp_J_mol_K":48.935,"band":"warm","prediction":{"debye":44.83514345903868,"cubic":59.889561883941234,"power":91.59350604054515},"residual":{"debye":-4.099856540961319,"cubic":10.954561883941231,"power":42.65850604054515},"cubic_minus_debye":15.05441842490255},{"run":2,"row":16,"T_K":172.4762,"Cp_J_mol_K":52.734,"band":"warm","prediction":{"debye":48.864553373266254,"cubic":68.24514567587022,"power":105.41486229384753},"residual":{"debye":-3.8694466267337475,"cubic":15.511145675870218,"power":52.68086229384753},"cubic_minus_debye":19.380592302603965},{"run":2,"row":17,"T_K":179.4524,"Cp_J_mol_K":56.295,"band":"warm","prediction":{"debye":52.66815884556868,"cubic":76.8656054555311,"power":119.81013732584513},"residual":{"debye":-3.626841154431318,"cubic":20.570605455531094,"power":63.51513732584513},"cubic_minus_debye":24.197446609962412},{"run":2,"row":18,"T_K":186.1141,"Cp_J_mol_K":59.649,"band":"warm","prediction":{"debye":56.26296364403093,"cubic":85.74761888705879,"power":134.7713724603585},"residual":{"debye":-3.3860363559690683,"cubic":26.09861888705879,"power":75.12237246035849},"cubic_minus_debye":29.48465524302786},{"run":2,"row":19,"T_K":193.0372,"Cp_J_mol_K":63.06,"band":"warm","prediction":{"debye":59.94546961107333,"cubic":95.67693802376888,"power":151.6366432940234},"residual":{"debye":-3.114530388926674,"cubic":32.61693802376888,"power":88.5766432940234},"cubic_minus_debye":35.731468412695556},{"run":3,"row":1,"T_K":54.5979,"Cp_J_mol_K":2.637,"band":"primary","prediction":{"debye":2.1646541318955674,"cubic":2.164771470455321,"power":2.5715304067666405},"residual":{"debye":-0.4723458681044326,"cubic":-0.4722285295446791,"power":-0.06546959323335955},"cubic_minus_debye":0.00011733855975348817},{"run":3,"row":2,"T_K":61.0699,"Cp_J_mol_K":3.832,"band":"primary","prediction":{"debye":3.028701511220364,"cubic":3.029464488396104,"power":3.6919244024816695},"residual":{"debye":-0.8032984887796357,"cubic":-0.8025355116038959,"power":-0.14007559751833032},"cubic_minus_debye":0.0007629771757398096},{"run":3,"row":3,"T_K":68.1901,"Cp_J_mol_K":5.443,"band":"primary","prediction":{"debye":4.213484043991725,"cubic":4.2174332869386815,"power":5.270716037224394},"residual":{"debye":-1.2295159560082745,"cubic":-1.2255667130613181,"power":-0.1722839627756052},"cubic_minus_debye":0.003949242946956311},{"run":3,"row":4,"T_K":75.1174,"Cp_J_mol_K":7.308,"band":"primary","prediction":{"debye":5.62330476506001,"cubic":5.637750887307573,"power":7.203117100198794},"residual":{"debye":-1.6846952349399897,"cubic":-1.670249112692427,"power":-0.10488289980120591},"cubic_minus_debye":0.014446122247562698},{"run":3,"row":5,"T_K":81.406,"Cp_J_mol_K":9.297,"band":"middle","prediction":{"debye":7.136869448317533,"cubic":7.175521767353644,"power":9.337691994942809},"residual":{"debye":-2.1601305516824674,"cubic":-2.121478232646356,"power":0.04069199494280795},"cubic_minus_debye":0.038652319036111216},{"run":3,"row":6,"T_K":87.3603,"Cp_J_mol_K":11.408,"band":"middle","prediction":{"debye":8.781987294756021,"cubic":8.868018485444562,"power":11.727675824668436},"residual":{"debye":-2.626012705243978,"cubic":-2.5399815145554374,"power":0.3196758246684368},"cubic_minus_debye":0.0860311906885407},{"run":4,"row":1,"T_K":70.8972,"Cp_J_mol_K":6.134,"band":"primary","prediction":{"debye":4.733166196283376,"cubic":4.739925222032587,"power":5.976583782623647},"residual":{"debye":-1.4008338037166244,"cubic":-1.394074777967413,"power":-0.15741621737635292},"cubic_minus_debye":0.006759025749211389},{"run":4,"row":2,"T_K":77.5194,"Cp_J_mol_K":8.033,"band":"primary","prediction":{"debye":6.174614706668051,"cubic":6.196057613042216,"power":7.973535569101973},"residual":{"debye":-1.8583852933319482,"cubic":-1.8369423869577837,"power":-0.05946443089802678},"cubic_minus_debye":0.021442906374164572},{"run":4,"row":3,"T_K":83.6752,"Cp_J_mol_K":10.081,"band":"middle","prediction":{"debye":7.739311211638746,"cubic":7.792458834808414,"power":10.204379801954227},"residual":{"debye":-2.341688788361253,"cubic":-2.2885411651915852,"power":0.12337980195422737},"cubic_minus_debye":0.053147623169667924},{"run":4,"row":4,"T_K":89.7941,"Cp_J_mol_K":12.305,"band":"middle","prediction":{"debye":9.514333703360457,"cubic":9.630030113588184,"power":12.815558206722294},"residual":{"debye":-2.790666296639543,"cubic":-2.674969886411816,"power":0.510558206722294},"cubic_minus_debye":0.11569641022772714},{"run":4,"row":5,"T_K":95.9958,"Cp_J_mol_K":14.715,"band":"middle","prediction":{"debye":11.536436899558696,"cubic":11.766327607454048,"power":15.89910484460189},"residual":{"debye":-3.1785631004413037,"cubic":-2.9486723925459515,"power":1.1841048446018902},"cubic_minus_debye":0.22989070789535226},{"run":5,"row":1,"T_K":28.7003,"Cp_J_mol_K":0.323,"band":"fit","prediction":{"debye":0.31444417111523915,"cubic":0.31444417112694606,"power":0.322522474616437},"residual":{"debye":-0.008555828884760863,"cubic":-0.00855582887305395,"power":-0.00047752538356299334},"cubic_minus_debye":1.1706913216613657e-11},{"run":5,"row":2,"T_K":33.3094,"Cp_J_mol_K":0.515,"band":"fit","prediction":{"debye":0.4915692046792588,"cubic":0.49156920600342585,"power":0.5216364764011124},"residual":{"debye":-0.023430795320741216,"cubic":-0.023430793996574162,"power":0.006636476401112423},"cubic_minus_debye":1.324167053784464e-09},{"run":5,"row":3,"T_K":37.3141,"Cp_J_mol_K":0.742,"band":"fit","prediction":{"debye":0.6910399150474056,"cubic":0.6910399459463682,"power":0.7525637179789249},"residual":{"debye":-0.05096008495259441,"cubic":-0.0509600540536318,"power":0.010563717978924858},"cubic_minus_debye":3.08989626107703e-08},{"run":5,"row":4,"T_K":41.462,"Cp_J_mol_K":1.043,"band":"boundary","prediction":{"debye":0.9480577399760399,"cubic":0.9480581617291285,"power":1.0576117901024698},"residual":{"debye":-0.09494226002396,"cubic":-0.09494183827087144,"power":0.014611790102469824},"cubic_minus_debye":4.217530885641807e-07},{"run":5,"row":5,"T_K":46.6291,"Cp_J_mol_K":1.55,"band":"primary","prediction":{"debye":1.3485079597242031,"cubic":1.3485136249886123,"power":1.5452250582290785},"residual":{"debye":-0.20149204027579692,"cubic":-0.20148637501138777,"power":-0.004774941770921526},"cubic_minus_debye":5.665264409149273e-06},{"run":5,"row":6,"T_K":52.9692,"Cp_J_mol_K":2.382,"band":"primary","prediction":{"debye":1.976694353809587,"cubic":1.9767624412807934,"power":2.3320148015915643},"residual":{"debye":-0.4053056461904132,"cubic":-0.40523755871920675,"power":-0.04998519840843585},"cubic_minus_debye":6.80874712064572e-05},{"run":5,"row":7,"T_K":59.5633,"Cp_J_mol_K":3.521,"band":"primary","prediction":{"debye":2.8102268666382986,"cubic":2.8107388251184453,"power":3.405890410285048},"residual":{"debye":-0.7107731333617013,"cubic":-0.7102611748815546,"power":-0.11510958971495189},"cubic_minus_debye":0.0005119584801467347},{"run":6,"row":1,"T_K":19.2684,"Cp_J_mol_K":0.092,"band":"fit","prediction":{"debye":0.09515271832376304,"cubic":0.09515271832376306,"power":0.08911105157160824},"residual":{"debye":0.003152718323763043,"cubic":0.003152718323763057,"power":-0.002888948428391755},"cubic_minus_debye":1.3877787807814457e-17},{"run":6,"row":2,"T_K":20.863,"Cp_J_mol_K":0.12,"band":"fit","prediction":{"debye":0.12078541995968821,"cubic":0.12078541995968817,"power":0.11518833596416946},"residual":{"debye":0.0007854199596882133,"cubic":0.0007854199596881717,"power":-0.00481166403583054},"cubic_minus_debye":-4.163336342344337e-17},{"run":6,"row":3,"T_K":22.8544,"Cp_J_mol_K":0.158,"band":"fit","prediction":{"debye":0.15877923749455494,"cubic":0.15877923749455677,"power":0.15460623184242006},"residual":{"debye":0.0007792374945549407,"cubic":0.0007792374945567726,"power":-0.0033937681575799405},"cubic_minus_debye":1.8318679906315083e-15},{"run":6,"row":4,"T_K":25.2148,"Cp_J_mol_K":0.216,"band":"fit","prediction":{"debye":0.21323123521690962,"cubic":0.213231235217012,"power":0.21233885109295939},"residual":{"debye":-0.002768764783090377,"cubic":-0.002768764782987987,"power":-0.0036611489070406122},"cubic_minus_debye":1.0239031844605506e-13},{"run":7,"row":1,"T_K":16.4504,"Cp_J_mol_K":0.045,"band":"fit","prediction":{"debye":0.059212531258339744,"cubic":0.05921253125833972,"power":0.053486783320251315},"residual":{"debye":0.014212531258339746,"cubic":0.014212531258339725,"power":0.008486783320251316},"cubic_minus_debye":-2.0816681711721685e-17},{"run":7,"row":2,"T_K":18.3613,"Cp_J_mol_K":0.079,"band":"fit","prediction":{"debye":0.08233690136460119,"cubic":0.08233690136460117,"power":0.07626471891520337},"residual":{"debye":0.003336901364601186,"cubic":0.003336901364601172,"power":-0.002735281084796634},"cubic_minus_debye":-1.3877787807814457e-17},{"run":7,"row":3,"T_K":20.2893,"Cp_J_mol_K":0.112,"band":"fit","prediction":{"debye":0.11109267662900352,"cubic":0.1110926766290035,"power":0.10527244708666945},"residual":{"debye":-0.0009073233709964851,"cubic":-0.000907323370996499,"power":-0.006727552913330548},"cubic_minus_debye":-1.3877787807814457e-17},{"run":7,"row":4,"T_K":22.4282,"Cp_J_mol_K":0.152,"band":"fit","prediction":{"debye":0.15006088384048666,"cubic":0.15006088384048746,"power":0.14549038674925088},"residual":{"debye":-0.0019391161595133377,"cubic":-0.0019391161595125328,"power":-0.006509613250749113},"cubic_minus_debye":8.049116928532385e-16},{"run":7,"row":5,"T_K":25.2495,"Cp_J_mol_K":0.213,"band":"fit","prediction":{"debye":0.21411277832201459,"cubic":0.21411277832212275,"power":0.21328365942893826},"residual":{"debye":0.0011127783220145904,"cubic":0.0011127783221227538,"power":0.00028365942893826546},"cubic_minus_debye":1.0816347817410588e-13},{"run":7,"row":6,"T_K":28.2888,"Cp_J_mol_K":0.306,"band":"fit","prediction":{"debye":0.301111827849478,"cubic":0.30111182785659296,"power":0.30783099184899154},"residual":{"debye":-0.004888172150522008,"cubic":-0.004888172143407032,"power":0.0018309918489915478},"cubic_minus_debye":7.114975275612778e-12},{"run":7,"row":7,"T_K":31.7145,"Cp_J_mol_K":0.438,"band":"fit","prediction":{"debye":0.42428516368000757,"cubic":0.42428516398177313,"power":0.44522156625237447},"residual":{"debye":-0.01371483631999243,"cubic":-0.013714836018226872,"power":0.007221566252374467},"cubic_minus_debye":3.0176555698702145e-10},{"run":7,"row":8,"T_K":35.3961,"Cp_J_mol_K":0.626,"band":"fit","prediction":{"debye":0.5898620748514432,"cubic":0.5898620823307834,"power":0.6346852593041333},"residual":{"debye":-0.03613792514855685,"cubic":-0.03613791766921659,"power":0.00868525930413333},"cubic_minus_debye":7.479340258242928e-09},{"run":7,"row":9,"T_K":39.3311,"Cp_J_mol_K":0.877,"band":"fit","prediction":{"debye":0.8092681613273438,"cubic":0.8092682794179311,"power":0.8919744313348666},"residual":{"debye":-0.0677318386726562,"cubic":-0.06773172058206889,"power":0.014974431334866645},"cubic_minus_debye":1.1809058730882782e-07},{"run":8,"row":1,"T_K":201.7985,"Cp_J_mol_K":67.283,"band":"warm","prediction":{"debye":64.50865970607158,"cubic":109.30449967632538,"power":174.99915505927456},"residual":{"debye":-2.774340293928418,"cubic":42.02149967632538,"power":107.71615505927456},"cubic_minus_debye":44.795839970253795},{"run":8,"row":2,"T_K":207.5974,"Cp_J_mol_K":70.018,"band":"warm","prediction":{"debye":67.46017397619426,"cubic":119.000824240547,"power":191.75952232317456},"residual":{"debye":-2.5578260238057453,"cubic":48.982824240547004,"power":121.74152232317456},"cubic_minus_debye":51.54065026435275},{"run":8,"row":3,"T_K":215.3999,"Cp_J_mol_K":73.6,"band":"warm","prediction":{"debye":71.33581503116667,"cubic":132.92930419601768,"power":216.01602260780075},"residual":{"debye":-2.2641849688333195,"cubic":59.32930419601769,"power":142.41602260780076},"cubic_minus_debye":61.59348916485101},{"run":8,"row":4,"T_K":224.0728,"Cp_J_mol_K":77.459,"band":"warm","prediction":{"debye":75.50590630315976,"cubic":149.64136558721742,"power":245.3753179023684},"residual":{"debye":-1.9530936968402415,"cubic":72.18236558721742,"power":167.9163179023684},"cubic_minus_debye":74.13545928405766},{"run":9,"row":1,"T_K":209.693,"Cp_J_mol_K":70.985,"band":"warm","prediction":{"debye":68.51218843925479,"cubic":122.64110039481163,"power":198.07920290507607},"residual":{"debye":-2.472811560745214,"cubic":51.65610039481163,"power":127.09420290507607},"cubic_minus_debye":54.128911955556845},{"run":9,"row":2,"T_K":218.4723,"Cp_J_mol_K":74.97,"band":"warm","prediction":{"debye":72.83012737602549,"cubic":138.69901660714652,"power":226.12203895131452},"residual":{"debye":-2.1398726239745116,"cubic":63.72901660714652,"power":151.15203895131452},"cubic_minus_debye":65.86888923112103},{"run":9,"row":3,"T_K":227.3537,"Cp_J_mol_K":78.883,"band":"warm","prediction":{"debye":77.04394049698126,"cubic":156.31127971545067,"power":257.1643681656872},"residual":{"debye":-1.8390595030187313,"cubic":77.42827971545067,"power":178.28136816568724},"cubic_minus_debye":79.2673392184694},{"run":9,"row":4,"T_K":236.6705,"Cp_J_mol_K":82.834,"band":"warm","prediction":{"debye":81.28989844044094,"cubic":176.32610913294766,"power":292.7650418623873},"residual":{"debye":-1.544101559559067,"cubic":93.49210913294766,"power":209.9310418623873},"cubic_minus_debye":95.03621069250673},{"run":9,"row":5,"T_K":246.3094,"Cp_J_mol_K":86.771,"band":"warm","prediction":{"debye":85.4903464644941,"cubic":198.75918092615143,"power":333.0334697574683},"residual":{"debye":-1.2806535355059054,"cubic":111.98818092615143,"power":246.2624697574683},"cubic_minus_debye":113.26883446165733},{"run":9,"row":6,"T_K":255.8343,"Cp_J_mol_K":90.521,"band":"warm","prediction":{"debye":89.44800010027406,"cubic":222.7206834864682,"power":376.4291040329372},"residual":{"debye":-1.072999899725943,"cubic":132.1996834864682,"power":285.90810403293716},"cubic_minus_debye":133.27268338619416},{"run":9,"row":7,"T_K":259.9653,"Cp_J_mol_K":92.108,"band":"warm","prediction":{"debye":91.10512216787744,"cubic":233.6847581762167,"power":396.4069491199899},"residual":{"debye":-1.0028778321225644,"cubic":141.57675817621669,"power":304.2989491199899},"cubic_minus_debye":142.57963600833926},{"run":9,"row":8,"T_K":269.0604,"Cp_J_mol_K":95.546,"band":"warm","prediction":{"debye":94.6287431451802,"cubic":259.07982199112143,"power":442.94934086270587},"residual":{"debye":-0.9172568548198115,"cubic":163.53382199112144,"power":347.4033408627059},"cubic_minus_debye":164.45107884594125},{"run":9,"row":9,"T_K":277.9055,"Cp_J_mol_K":98.641,"band":"warm","prediction":{"debye":97.89398383570511,"cubic":285.479985019031,"power":491.7034057549398},"residual":{"debye":-0.7470161642948909,"cubic":186.83898501903099,"power":393.0624057549398},"cubic_minus_debye":187.5860011833259},{"run":9,"row":10,"T_K":286.5293,"Cp_J_mol_K":101.591,"band":"warm","prediction":{"debye":100.92854334610519,"cubic":312.88976410642397,"power":542.6864106528616},"residual":{"debye":-0.6624566538948073,"cubic":211.29876410642396,"power":441.0954106528616},"cubic_minus_debye":211.96122076031878},{"run":9,"row":11,"T_K":294.8939,"Cp_J_mol_K":104.322,"band":"warm","prediction":{"debye":103.73597433586794,"cubic":341.09991150383826,"power":595.5143997361491},"residual":{"debye":-0.586025664132066,"cubic":236.77791150383825,"power":491.1923997361491},"cubic_minus_debye":237.36393716797033},{"run":9,"row":12,"T_K":303.1446,"Cp_J_mol_K":106.945,"band":"warm","prediction":{"debye":106.37878392203854,"cubic":370.5388495332112,"power":650.9991575994794},"residual":{"debye":-0.5662160779614567,"cubic":263.5938495332112,"power":544.0541575994794},"cubic_minus_debye":264.1600656111726},{"run":9,"row":13,"T_K":311.5147,"Cp_J_mol_K":109.488,"band":"warm","prediction":{"debye":108.93656993110133,"cubic":402.0868549891458,"power":710.8322216268139},"residual":{"debye":-0.551430068898668,"cubic":292.5988549891458,"power":601.3442216268138},"cubic_minus_debye":293.15028505804446},{"run":9,"row":14,"T_K":320.0179,"Cp_J_mol_K":111.998,"band":"warm","prediction":{"debye":111.41321285452362,"cubic":435.920258503362,"power":775.3976401051661},"residual":{"debye":-0.5847871454763833,"cubic":323.922258503362,"power":663.3996401051661},"cubic_minus_debye":324.50704564883836},{"run":10,"row":1,"T_K":309.7608,"Cp_J_mol_K":108.934,"band":"warm","prediction":{"debye":108.4106314853548,"cubic":395.3334943890287,"power":697.9929207928813},"residual":{"debye":-0.523368514645199,"cubic":286.39949438902875,"power":589.0589207928813},"cubic_minus_debye":286.92286290367394},{"run":10,"row":2,"T_K":317.7316,"Cp_J_mol_K":111.301,"band":"warm","prediction":{"debye":110.75906453173103,"cubic":426.6438293246114,"power":757.6558507056752},"residual":{"debye":-0.5419354682689743,"cubic":315.3428293246114,"power":646.3548507056752},"cubic_minus_debye":315.88476479288033},{"run":11,"row":1,"T_K":290.0458,"Cp_J_mol_K":102.762,"band":"warm","prediction":{"debye":102.12482561724366,"cubic":324.55177050597666,"power":564.4832096021852},"residual":{"debye":-0.6371743827563421,"cubic":221.78977050597666,"power":461.7212096021852},"cubic_minus_debye":222.426944888733},{"run":11,"row":2,"T_K":298.785,"Cp_J_mol_K":105.567,"band":"warm","prediction":{"debye":104.99769124143808,"cubic":354.7812107308064,"power":621.2565955714374},"residual":{"debye":-0.5693087585619168,"cubic":249.21421073080637,"power":515.6895955714374},"cubic_minus_debye":249.7835194893683},{"run":11,"row":3,"T_K":307.3395,"Cp_J_mol_K":108.215,"band":"warm","prediction":{"debye":107.67588672872765,"cubic":386.13518848414475,"power":680.5322431043207},"residual":{"debye":-0.5391132712723561,"cubic":277.9201884841448,"power":572.3172431043207},"cubic_minus_debye":278.4593017554171},{"run":11,"row":4,"T_K":315.9789,"Cp_J_mol_K":110.797,"band":"warm","prediction":{"debye":110.25177815675787,"cubic":419.62223065613085,"power":744.2460486414128},"residual":{"debye":-0.5452218432421319,"cubic":308.8252306561309,"power":633.4490486414128},"cubic_minus_debye":309.37045249937296},{"run":11,"row":5,"T_K":324.7663,"Cp_J_mol_K":113.34,"band":"warm","prediction":{"debye":112.74483118236583,"cubic":455.6140540008962,"power":813.1579823551278},"residual":{"debye":-0.5951688176341747,"cubic":342.2740540008962,"power":699.8179823551278},"cubic_minus_debye":342.8692228185304},{"run":11,"row":6,"T_K":333.5567,"Cp_J_mol_K":115.764,"band":"warm","prediction":{"debye":115.11664110905389,"cubic":493.6205653808391,"power":886.3782806391421},"residual":{"debye":-0.6473588909461085,"cubic":377.8565653808391,"power":770.6142806391421},"cubic_minus_debye":378.5039242717852},{"run":11,"row":7,"T_K":342.3312,"Cp_J_mol_K":118.096,"band":"warm","prediction":{"debye":117.36833916540702,"cubic":533.6096646432346,"power":963.8825098579102},"residual":{"debye":-0.7276608345929816,"cubic":415.5136646432346,"power":845.7865098579102},"cubic_minus_debye":416.2413254778276},{"run":11,"row":8,"T_K":350.9917,"Cp_J_mol_K":120.335,"band":"warm","prediction":{"debye":119.48300249618114,"cubic":575.1415977749593,"power":1044.8462403849273},"residual":{"debye":-0.8519975038188505,"cubic":454.80659777495936,"power":924.5112403849273},"cubic_minus_debye":455.6585952787782},{"run":11,"row":9,"T_K":359.5197,"Cp_J_mol_K":122.458,"band":"warm","prediction":{"debye":121.46599741576304,"cubic":618.0908542892712,"power":1129.0422511331094},"residual":{"debye":-0.9920025842369569,"cubic":495.6328542892712,"power":1006.5842511331094},"cubic_minus_debye":496.6248568735082},{"run":11,"row":10,"T_K":367.8734,"Cp_J_mol_K":124.451,"band":"warm","prediction":{"debye":123.3177749894531,"cubic":662.1850905376452,"power":1215.9473629608956},"residual":{"debye":-1.1332250105468944,"cubic":537.7340905376452,"power":1091.4963629608956},"cubic_minus_debye":538.8673155481921},{"run":11,"row":11,"T_K":376.164,"Cp_J_mol_K":126.394,"band":"warm","prediction":{"debye":125.07133855859097,"cubic":707.9717513095039,"power":1306.6552995516922},"residual":{"debye":-1.3226614414090392,"cubic":581.5777513095039,"power":1180.2612995516922},"cubic_minus_debye":582.900412750913},{"run":12,"row":1,"T_K":191.3362,"Cp_J_mol_K":62.23,"band":"warm","prediction":{"debye":59.04642745542103,"cubic":93.16990934410838,"power":147.3652189214008},"residual":{"debye":-3.183572544578965,"cubic":30.93990934410838,"power":85.13521892140082},"cubic_minus_debye":34.123481888687344},{"run":12,"row":2,"T_K":201.1287,"Cp_J_mol_K":66.96,"band":"warm","prediction":{"debye":64.16406308112313,"cubic":108.21971331123379,"power":173.13092271680588},"residual":{"debye":-2.795936918876862,"cubic":41.259713311233796,"power":106.17092271680589},"cubic_minus_debye":44.05565023011066},{"run":12,"row":3,"T_K":210.4197,"Cp_J_mol_K":71.327,"band":"warm","prediction":{"debye":68.87512846765067,"cubic":123.92057808342784,"power":200.30384767187655},"residual":{"debye":-2.4518715323493296,"cubic":52.59357808342784,"power":128.97684767187656},"cubic_minus_debye":55.04544961577717},{"run":12,"row":4,"T_K":219.2943,"Cp_J_mol_K":75.347,"band":"warm","prediction":{"debye":73.22678042801526,"cubic":140.27047569052985,"power":228.88015430611577},"residual":{"debye":-2.120219571984734,"cubic":64.92347569052986,"power":153.53315430611576},"cubic_minus_debye":67.04369526251459}]}</script>
+<script>(() => {
+'use strict';
+const $=q=>document.querySelector(q), all=q=>Array.from(document.querySelectorAll(q));
+const R=JSON.parse($('#payload').textContent), plot=$('#plot'), cursor=$('#cursor');
+const names={debye:'Debye', cubic:'Cubic', power:'Power'};
+const models=Object.keys(names);
+const txt=(q,val)=>{$(q).textContent=val};
+const fmt=(x,n=3)=>x.toFixed(n), sign=(x,n=3)=>(x<0?'−':x>0?'+':'')+fmt(Math.abs(x),n);
+const key=r=>r.run+' · '+r.row;
+const byT=(a,b)=>a.T_K-b.T_K||a.run-b.run||a.row-b.row;
+const labels={fit:'Fit',boundary:'Boundary',primary:'Primary test',middle:'Further test',warm:'Warm test',all:'All readings'};
+const range={fit:'≤40',boundary:'40–45',primary:'45–80',middle:'80–150',warm:'>150',all_test:'≥45'};
+const ranges={
+  fit:    {x:[15,20,25,30,35,40],xN:[15,25,35,40],cap:[0,.2,.4,.6,.8,1],err:[-10,0,10,20,30,40]},
+  primary:{x:[45,50,55,60,65,70,75,80],xN:[45,55,65,75,80],cap:[0,2,4,6,8],err:[-25,-20,-15,-10,-5,0]},
+  middle: {x:[80,90,100,110,120,130,140,150],xN:[80,100,120,140],cap:[0,15,30,45,60],err:[-20,0,20,40,60]},
+  warm:   {x:[150,200,250,300,350],xN:[150,200,250,300,350],cap:[40,80,160,320,640,1280],err:[0,200,400,600,800,1000]},
+  all:    {x:[20,60,100,140,180,220,260,300,340,380],xN:[20,100,200,300,380],cap:[.05,.2,1,5,25,125,625],err:[0,200,400,600,800,1000]}
+};
+const state={band:'primary',mode:'capacity',index:0,rows:[],positions:[]};
+const remembered={fit:8,primary:5,middle:12,warm:41,all:16};
+function rank(){
+  const scores=key=>models.map(m=>({m,v:R.scores[key].metrics[m].mae})).sort((a,b)=>a.v-b.v);
+  const left=scores('primary'),right=scores('warm');
+  function list(rows,reverse){
+    return '<ol>'+rows.map(({m,v})=>'<li class="'+m+'">'+(reverse?
+      '<b>'+fmt(v)+'</b><span>'+names[m]+'</span>':'<span>'+names[m]+'</span><b>'+fmt(v)+'</b>')+'</li>').join('')+'</ol>';
+  }
+  let svg='<svg viewBox="0 0 100 96" preserveAspectRatio="none" aria-hidden="true">';
+  for(const [i,{m}] of left.entries()){
+    const a=16+32*i,b=16+32*right.findIndex(v=>v.m===m);
+    svg+='<path class="'+m+'" d="M1 '+a+' C32 '+a+' 68 '+b+' 99 '+b+'" fill="none" stroke="currentColor" stroke-width="1.7" vector-effect="non-scaling-stroke"/>';
+  }
+  $('#slopes').innerHTML=list(left,false)+svg+'</svg>'+list(right,true);
+}
+function series(m,r){
+  const c=r.Cp_J_mol_K;
+  return state.mode==='error'?(m==='observed'?0:100*r.residual[m]/c):(m==='observed'?c:r.prediction[m]);
+}
+function draw(){
+  if(!state.rows.length)return;
+  const {rows,band,mode,index}=state;
+  const W=Math.max(230,Math.floor(plot.clientWidth)),narrow=W<425,H=narrow?236:306;
+  const left=narrow?36:47, right=W-14, top=13, bottom=H-46;
+  const scale=ranges[band], error=mode==='error', log=!error&&['all','warm'].includes(band);
+  const ticks=error?scale.err:scale.cap, xTicks=narrow?scale.xN:scale.x;
+  const tx=v=>Math.log(v), transform=log?tx:v=>v;
+  const values=rows.flatMap(r=>['observed',...models].map(m=>transform(series(m,r))));
+  const lo=Math.min(transform(ticks[0]),...values),hi=Math.max(transform(ticks.at(-1)),...values);
+  const a=Math.min(rows[0].T_K,xTicks[0]),b=Math.max(rows.at(-1).T_K,xTicks.at(-1));
+  const X=t=>left+3+(right-left-6)*(t-a)/(b-a);
+  const Y=v=>bottom-4-(bottom-top-11)*(transform(v)-lo)/(hi-lo);
+  state.positions=rows.map(r=>X(r.T_K));
+  const row=rows[index],cursorX=state.positions[index];
+  const line=(x1,y1,x2,y2,cls)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" class="'+cls+'"/>';
+  const text=(x,y,word,align='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+align+'">'+word+'</text>';
+  let svg='<title id="plot-title">'+labels[band]+' · '+(error?'Percentage error':'Heat capacity')+'</title>'+
+    '<desc id="plot-desc">'+rows.length+' observations in order of temperature. '+(log?'Logarithmic vertical scale. ':'Linear vertical scale. ')+
+    'Use the slider or the observation table for each exact value.</desc>';
+  for(const t of ticks){
+    svg+=line(left,Y(t),right,Y(t),error&&t===0?'zero':'gridline');
+    svg+=text(left-7,Y(t)+4,String(t).replace('-','−'),'end');
+  }
+  for(const t of xTicks){
+    svg+=line(X(t),bottom+3,X(t),bottom+8,'axis');
+    svg+=text(X(t),bottom+22,t);
+  }
+  svg+=text((left+right)/2,H-1,'Temperature (K)');
+  if(log){
+    const y=Y(R.high_limit);
+    svg+=line(left,y,right,y,'limit');
+    const labelX=band==='all'?left+6:right-7;
+    svg+=text(labelX,y-5,'21R',band==='all'?'start':'end');
+  }
+  svg+=line(cursorX,top-5,cursorX,bottom+5,'marker');
+  for(const m of ['debye','power','cubic']){
+    const points=rows.map((r,i)=>state.positions[i]+','+Y(series(m,r))).join(' ');
+    svg+='<polyline points="'+points+'" class="series '+m+'"/>';
+  }
+  if(!error){
+    for(const [i,r] of rows.entries()){
+      svg+='<circle class="reading" cx="'+state.positions[i]+'" cy="'+Y(r.Cp_J_mol_K)+'" r="'+(i===index?5:rows.length>32?2.5:3.4)+'"/>';
+    }
+  }
+  for(const m of ['debye','cubic','power']){
+    const y=Y(series(m,row));
+    svg+='<circle class="mark '+m+'" cx="'+cursorX+'" cy="'+y+'" r="'+(m==='debye'?5.3:3.2)+'"/>';
+  }
+  const obsY=Y(series('observed',row));
+  if(!error)svg+='<circle class="target" cx="'+cursorX+'" cy="'+obsY+'" r="7.5"/>';
+  plot.setAttribute('viewBox','0 0 '+W+' '+H);
+  plot.setAttribute('height',H);
+  plot.innerHTML=svg;
+  txt('#scale',error?'Signed error (%)':(log?'Log scale · ':'')+'J/(mol K)');
+  $('#legend span').innerHTML=error?'<i class="baseline"></i>Zero error':'<i class="point"></i>Observed Cₚ';
+}
+function table(sel, seq) {
+  const heads=all(sel+' thead th').map(node=>node.textContent);
+  $(sel+' tbody').innerHTML=seq.map(cells=>'<tr><th scope="row">'+cells[0]+'</th>'+
+    cells.slice(1).map((v,i)=>'<td data-label="'+heads[i+1]+'">'+v+'</td>').join('')+'</tr>').join('');
+}
+function inspect(index){
+  state.index=Math.min(state.rows.length-1,Math.max(0,index));
+  remembered[state.band]=state.index;
+  const row=state.rows[state.index], t=fmt(row.T_K,4), c=fmt(row.Cp_J_mol_K);
+  cursor.value=state.index;
+  cursor.setAttribute('aria-valuetext',t+' kelvin, measured '+c+' joules per mole kelvin, run '+row.run+', row '+row.row);
+  $('#prev').disabled=state.index===0;
+  $('#next').disabled=state.index===state.rows.length-1;
+  txt('#index',state.index+1+' of '+state.rows.length);
+  txt('#temperature',t+' K');txt('#cp',c);
+  txt('#source-row','Run '+row.run+' · row '+row.row);
+  txt('#phase',labels[row.band]+' · Table 3');
+  const error=state.mode==='error';
+  txt('#delta-label',error?'Error (%)':'Error');
+  table('#forecast',models.map(m=>['<i class="line '+m+'"></i>'+names[m],fmt(row.prediction[m],4),
+        error?sign(100*row.residual[m]/row.Cp_J_mol_K,2):sign(row.residual[m],4)]));
+  txt('#units',error?'Forecast in J/(mol K). Error is 100 × (forecast − observed) / observed.':
+    'Forecast and error in J/(mol K) per mole of BeAl₂O₄. Error is forecast minus observed.');
+  const best=models.reduce((a,b)=>Math.abs(row.residual[a])<Math.abs(row.residual[b])?a:b);
+  let msg=names[best]+' is closest here. ';
+  if(row.band==='boundary')msg='The one boundary reading enters neither fit nor test.';
+  else if(row.band==='fit')msg='This reading contributed to the fit. The full and cubic curves nearly coincide here.';
+  else if(row.band==='primary')msg+='The two Debye predictions differ by '+fmt(row.cubic_minus_debye,6)+' J/(mol K).';
+  else if(row.band==='warm')msg+='The full model approaches a lattice limit of '+fmt(R.high_limit)+' J/(mol K).';
+  else msg+='Check the other temperatures to see how the errors change.';
+  txt('#insight',msg);
+  txt('#live',t+' K. Measured '+c+'. '+names[best]+' has the smallest absolute error here.');
+  const tr=$('#table tbody').children;
+  for(let j=0;j<tr.length;j++)tr[j].classList.toggle('pick',j===state.index);
+  draw();
+}
+function choose(band) {
+  state.band=band;
+  const rows=R.rows.filter(r=>band==='all'||r.band===band).sort(byT);
+  state.rows=rows;
+  for(const b of all('[data-band]'))b.setAttribute('aria-pressed',String(b.dataset.band===band));
+  cursor.max=rows.length-1;
+  txt('#selection',rows.length+' observations in temperature order. All capacities are in J/(mol K) per mole of formula units. Choose a run and row to inspect it.');
+  table('#table',rows.map((r,j)=>['<button data-index="'+j+'" aria-label="Inspect run '+r.run+', row '+r.row+'">'+key(r)+'</button>',
+    fmt(r.T_K,4),fmt(r.Cp_J_mol_K),...models.map(m=>fmt(r.prediction[m],4))]));
+  inspect(remembered[band]);caption();
+}
+function caption(){
+  const msg=state.mode==='error'?'Zero marks an exact prediction. Negative errors fall below the observation.':
+    ['all','warm'].includes(state.band)?'The vertical scale is logarithmic. The dashed line shows the 21R lattice limit.':
+    'Circles show measured Cₚ. The full and cubic Debye curves can overlap.';
+  txt('#caption',msg+' Lines connect predictions at the observed temperatures.');
+}
+function mode(key) {
+  state.mode=key;
+  for(const b of all('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===key));
+  inspect(state.index);caption();
+}
+function score(){
+  const k=$('#metric').value, isPct=k==='mape_pct',signed=k==='bias';
+  const groups=['fit','boundary','primary','middle','warm','all_test'];
+  table('#score',groups.map(group=>{
+    const s=R.scores[group];
+    return [range[group],s.n,...models.map(m=>signed?sign(s.metrics[m][k],4):fmt(s.metrics[m][k],isPct?2:4))];
+  }));
+  const tr=$('#score tbody').children;
+  tr[2].className='primary-score';tr[4].className='warm-score';
+  for(const row of [tr[2],tr[4]]){
+    const cells=Array.from(row.cells).slice(2);
+    if(!signed)cells.reduce((a,b)=>Number(a.textContent)<Number(b.textContent)?a:b).className='lowest';
+  }
+  txt('#metric-note',(isPct?'Absolute error divided by the observation, averaged as a percentage. ':
+    'Values in J/(mol K). ')+(signed?'Positive errors are overpredictions. Opposite signs can cancel.':
+    'Smaller values mean closer forecasts.')+' Each observation has equal weight within its band.');
+}
+function sensitivity(){
+  const s=R.sensitivity;
+  table('#omit',[['None',...models.map(m=>fmt(R.scores.primary.metrics[m].mae,5))],
+    ...Object.entries(s.omit_fit_run).map(([run,o])=>['Run '+run,...models.map(m=>fmt(o.primary_mae[m],5))])]);
+  const ranges=models.map(m=>{
+    const a=s.capacity_print_shift.map(entry=>entry.primary_mae[m]);
+    return names[m]+' '+fmt(Math.min(...a),5)+'–'+fmt(Math.max(...a),5);
+  });
+  txt('#shift','To check printed precision, we shifted all 16 fit readings together by ±0.0005 J/(mol K), half the last printed digit. We separately shifted all nine primary observations by the same amounts. Across the four combinations the primary mean absolute errors in J/(mol K) were '+ranges.join(', ')+'.');
+}
+function save(){
+  const rows=[['run','row_in_run','T_K','Cp_J_mol_K','band','debye_Cv_J_mol_K','cubic_Cv_J_mol_K','power_J_mol_K',
+    'debye_minus_Cp','cubic_minus_Cp','power_minus_Cp','formula_unit','source','table','citation','credit','changes_utc']];
+  for(const r of R.rows)rows.push([r.run,r.row,fmt(r.T_K,4),fmt(r.Cp_J_mol_K),r.band,...models.map(m=>r.prediction[m]),
+    ...models.map(m=>r.residual[m]),'BeAl2O4',R.source,3,'Furukawa and Saba. J Res NBS 69A (1965) 13-18.',R.courtesy,
+    '2026-12-27 transcription and model comparison']);
+  const csv=rows.map(r=>r.join(',')).join('\r\n')+'\r\n';
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='chrysoberyl-observations.csv';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+for(const b of all('[data-band]'))b.addEventListener('click',()=>choose(b.dataset.band));
+for(const b of all('[data-mode]'))b.addEventListener('click',()=>mode(b.dataset.mode));
+cursor.addEventListener('input',()=>inspect(Number(cursor.value)));
+$('#prev').addEventListener('click',()=>inspect(state.index-1));
+$('#next').addEventListener('click',()=>inspect(state.index+1));
+$('#table').addEventListener('click',e=>{
+  const b=e.target.closest('[data-index]');
+  if(b){inspect(Number(b.dataset.index));cursor.focus({preventScroll:true});$('#comparison').scrollIntoView();}
+});
+plot.addEventListener('click',e=>{
+  const box=plot.getBoundingClientRect();
+  const x=(e.clientX-box.left)*plot.viewBox.baseVal.width/box.width;
+  const distances=state.positions.map(v=>Math.abs(v-x));
+  inspect(distances.indexOf(Math.min(...distances)));
+});
+$('#metric').addEventListener('change',score);
+$('#boundary').addEventListener('click',()=>{
+  remembered.all=R.rows.slice().sort(byT).findIndex(r=>r.band==='boundary');
+  choose('all');cursor.focus({preventScroll:true});
+});
+$('#save').addEventListener('click',save);
+rank();choose('primary');score();sensitivity();
+new ResizeObserver(draw).observe($('#chart-area'));
+})();</script>
+</body>
+</html>

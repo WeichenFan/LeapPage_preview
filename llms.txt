@@ -1,17 +1,17 @@
 # LeapSim
 
-> Python examples and API metadata for simulation and model analysis. The reference uses LeapSim 0.1.6 at source revision 9e1edf14018de3be30cef5e148380de73da422e5.
+> Python examples and API metadata for simulation and model analysis. The reference uses LeapSim 0.1.6 at source revision 72ee33282de1029a710f53ef8a873b4a80d308e2.
 
 ## Start here
 
 - [Guide](https://weichenfan.github.io/LeapPage_preview/guide.html) gives installation steps, short walkthroughs and their assumptions.
-- [API reference](https://weichenfan.github.io/LeapPage_preview/api.html) lists 1,189 entries with signatures, aliases and source locations.
+- [API reference](https://weichenfan.github.io/LeapPage_preview/api.html) lists 1,199 entries with signatures, aliases and source locations.
 - [Agent instructions](https://weichenfan.github.io/LeapPage_preview/guide.html#agents) cover 57 cases. The [robotics guide](https://weichenfan.github.io/LeapPage_preview/guide.html#robotics) separates tested CPU commands from source-reviewed CUDA examples.
 - [Example kit](https://weichenfan.github.io/LeapPage_preview/leapsim-examples.zip) contains 50 Python scripts, expected output, a checker, an agent runner and six JSON references. Install the package separately from a checkout you can access.
 
 ## Worked projects
 
-Reproduce against source 9e1edf14018de3be30cef5e148380de73da422e5. Access to the source repository is required. The archived CPU example kit retains its embedded reference from 24557da806455b2070854ae5be6df8c66eb6572f. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
+Reproduce against source 72ee33282de1029a710f53ef8a873b4a80d308e2. Access to the source repository is required. The archived CPU example kit retains its embedded reference from 24557da806455b2070854ae5be6df8c66eb6572f. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
 
 - [GPU batches](https://weichenfan.github.io/LeapPage_preview/guide.html#gpu)
 - [Behavior cloning](https://weichenfan.github.io/LeapPage_preview/guide.html#cloning)
@@ -30,6 +30,15 @@ Reproduce against source 9e1edf14018de3be30cef5e148380de73da422e5. Access to the
 3. Read evidence, n_expected, n_valid, measurement_rows, holdouts, the worst residual per split and next_checks. Treat the exit code as a completeness check. Keep decision limits and individual reading uncertainty separate.
 4. Check [cross-specimen transfer](https://weichenfan.github.io/LeapPage_preview/transfer.html) without fitting the second rod. Both heating cycles use the same reference specimen. Inspect the [calculation controls](https://weichenfan.github.io/LeapPage_preview/thermal.html), [wear observations](https://weichenfan.github.io/LeapPage_preview/graphite.html) and [step-size example](https://weichenfan.github.io/LeapPage_preview/oscillator.html) as separate evidence.
 5. For DualX5 task defaults run python -m leapsim.hub.physics_report table/push_t_block_onto_target. Inspect the effective drive and contact settings before loading an asset. This reports requested and effective settings and warnings. An offline report cannot validate a trajectory.
+
+## How far does a physical model transfer?
+
+- [Check an impact forecast](https://weichenfan.github.io/LeapPage_preview/guide.html#materials/impact) against two baselines. The [audit kit](https://weichenfan.github.io/LeapPage_preview/audit-example.zip) also runs with the Python standard library after extraction.
+- [Separate repeat variation](https://weichenfan.github.io/LeapPage_preview/guide.html#materials/repeats) at new loads. Keep five separate readings outside this four-pair comparison.
+- [Reproduce the motion](https://weichenfan.github.io/LeapPage_preview/guide.html#materials/lead) for a prescribed pencil release. Report the imposed event and calculated recoil separately.
+- [Compare materials](https://weichenfan.github.io/LeapPage_preview/guide.html#materials/materials) across heat capacity, wetting fits and polymer spectra. Check the evidence type with each result.
+- [Check a GPU split](https://weichenfan.github.io/LeapPage_preview/guide.html#gpu/compare) on assigned devices, with a single-device reference.
+- [Read the G1 study](https://weichenfan.github.io/LeapPage_preview/guide.html#rl/humanoid) using the [matched 48-step results](https://weichenfan.github.io/LeapPage_preview/short.html). Separate confirmation cost from throughput.
 
 ## Can the evidence support a tolerance?
 

@@ -86,10 +86,12 @@ export function projectPage(p,header){
     <p class="small"><a href="static/docs/projects.json">Project instructions and figure data ↗</a></p></section></div>
     <div class="action-links">${p.links.map(([url,label])=>`<a href="${esc(url)}">${esc(label)} ↗</a>`).join('')}</div>`;
 }
-export function projectJump(){
+export function projectJump(p){
   const jump=$('jump-project');
   jump.onchange=()=>{
     if(!jump.value)return;
+    const slug=jump.value==='agent'?'agent':p.sections[Number(jump.value)+1].slug;
+    history.replaceState(null,'','#'+p.id+'/'+slug);
     const node=$('part-'+jump.value);
     node.focus({preventScroll:true});node.scrollIntoView({block:'start'});
     jump.value='';

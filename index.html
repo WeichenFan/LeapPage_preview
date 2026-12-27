@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="static/docs/links.css"><link rel="stylesheet" href="static/writing/player.css">
 <link rel="stylesheet" href="static/writing/essay.css">
 <script type="module" src="static/writing/player.js?v=1228d"></script>
-<link rel="stylesheet" href="static/research/evidence.css?v=1228f">
+<link rel="stylesheet" href="static/research/evidence.css?v=1228h">
 </head>
 <body>
 <a class="skip" href="#subjects">Skip to subjects</a>
@@ -90,14 +90,28 @@
         <span>Molecular dynamics <i aria-hidden="true">↘</i></span><p>What sets the frequency of a crystal?</p></a>
       <a href="impact.html"><img loading="lazy" width="1600" height="900" src="static/research/impact.webp" alt="An illustrated sliotar just above a steel impact plate.">
         <span>Impact mechanics <i aria-hidden="true">↗</i></span><p>Can slow impacts predict fast ones?</p></a>
-      <a href="fragments.html"><img loading="lazy" width="1600" height="900" src="static/films/hb-open.jpg" alt="A close view of a graphite flake separating in the split version of the film.">
-        <span>Graphite on paper <i aria-hidden="true">↗</i></span><p>Did the flake break?</p></a>
+      <a href="lead.html#motion"><img loading="lazy" width="1920" height="1080" src="static/films/lead-break.jpg" alt="A thin 2H lead presses against a plate in the simulated break test.">
+        <span>Pencil fracture <i aria-hidden="true">↗</i></span><p>What happens after the lead snaps?</p></a>
       <a href="elastomer.html"><img loading="lazy" width="1600" height="900" src="static/research/hold.webp" alt="A rubber cylinder bulges between the platens of an illustrated compression test.">
         <span>Soft materials <i aria-hidden="true">↗</i></span><p>What happens when the plates stop?</p></a>
     </div>
     <section class="measures" id="measurements" aria-labelledby="measure-title">
-      <div class="measure-head"><h3 id="measure-title">Put a prediction to the test</h3><a href="realism.html">Inspect prediction errors ↗</a></div>
-      <div class="measure-filter" role="group" aria-label="Filter experiments" hidden><button type="button" aria-pressed="true" data-scope="All">All <span>22</span></button><button type="button" aria-pressed="false" data-scope="Materials">Materials <span>10</span></button><button type="button" aria-pressed="false" data-scope="Control">Control <span>7</span></button><button type="button" aria-pressed="false" data-scope="Physics">Physics <span>5</span></button></div>
+      <div class="measure-head"><h3 id="measure-title">Put a prediction to the test</h3><a href="evidence.html">Audit a prediction ↗</a></div>
+      <div class="catalog-tools">
+      <div class="measure-filter" role="group" aria-label="Filter experiments" hidden><button type="button" aria-pressed="true" data-scope="All">All <span>32</span></button><button type="button" aria-pressed="false" data-scope="Materials">Materials <span>15</span></button><button type="button" aria-pressed="false" data-scope="Control">Control <span>11</span></button><button type="button" aria-pressed="false" data-scope="Physics">Physics <span>6</span></button></div>
+        <label class="catalog-search" hidden><svg aria-hidden="true" viewBox="0 0 20 20" width="19" height="19"><circle cx="8.25" cy="8.25" r="6.25"/><path d="m13 13 5 5"/></svg><input id="find-experiment" type="search" placeholder="Find an experiment" aria-label="Search experiments" autocomplete="off"></label>
+      </div>
+      <div id="catalog-list">
+      <a class="measure-card" data-scope="Materials" data-keywords="recoil graphite rupture 2H writing beam" href="lead.html"><span>Pencil fracture</span><b>How much force snaps a pencil lead?</b><em>11 break loads</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Control" data-keywords="humanoid reachability reward nabla nablaPO reinforcement learning RL training" href="factorial.html"><span>G1 learning</span><b>Which change doubled the success count?</b><em>24 matched seeds</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Physics" data-keywords="uncertainty realism agentic steel impact repeats evidence validation" href="evidence.html"><span>Measurement</span><b>When can the same readings reverse a result?</b><em>2 tests + 1 illustration</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Materials" data-keywords="steel rail plastic indentation mechanics" href="steel.html"><span>Steel contact</span><b>How deep is the mark after the load lifts?</b><em>18 scans</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Control" data-keywords="walking tracking reachability g1 humanoid joint smooth 48 NablaPO" href="short.html"><span>G1 rewards</span><b>Can a smooth reward match a probability?</b><em>96 training runs</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Materials" data-keywords="viscoelastic loss modulus storage relaxation rubber" href="spectra.html"><span>Polymer spectra</span><b>How much energy returns on each cycle?</b><em>12 curves</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Materials" data-keywords="capillary paper transport liquid flow" href="wetting.html"><span>Wetting</span><b>How far does water spread uphill?</b><em>15 published fits</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Control" data-keywords="NablaPO joystick walking stress" href="switches.html"><span>G1 commands</span><b>Can the gait adapt when the command changes?</b><em>12 sequences</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Materials" data-keywords="heat capacity cryogenic Debye" href="chrysoberyl.html"><span>Crystal heat</span><b>Can one model cover the coldest readings?</b><em>92 readings</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Control" data-keywords="batch window horizon training command speed NablaPO" href="compact.html"><span>G1 tuning</span><b>What do three seconds buy in tracking accuracy?</b><em>24 matched seeds</em><i aria-hidden="true">↗</i></a>
       <a class="measure-card" data-scope="Materials" href="memory.html"><span>Rubber</span><b>How much stress remains hours later?</b><em>2 datasets</em><i aria-hidden="true">↗</i></a>
       <a class="measure-card" data-scope="Control" href="tracking.html"><span>G1 tracking</span><b>How much time does a correction need?</b><em>96 training runs</em><i aria-hidden="true">↗</i></a>
       <a class="measure-card" data-scope="Physics" href="impact.html"><span>Impact mechanics</span><b>Can a slow bounce predict a faster one?</b><em>41 held impacts</em><i aria-hidden="true">↗</i></a>
@@ -120,6 +134,8 @@
       <a class="measure-card" data-scope="Physics" href="thermal.html"><span>Heat flow</span><b>When does a finer grid get worse?</b><em>31 material curves</em><i aria-hidden="true">↗</i></a>
       <a class="measure-card" data-scope="Materials" href="graphite.html"><span>Tribology</span><b>How much lead comes off the pencil?</b><em>11 paper wear rates</em><i aria-hidden="true">↗</i></a>
       <a class="measure-card" data-scope="Physics" href="oscillator.html"><span>Mechanics</span><b>Can a spring gain energy without a drive?</b><em>3 solutions</em><i aria-hidden="true">↗</i></a>
+      </div>
+      <div class="catalog-end" hidden><span id="catalog-count" role="status"></span><button type="button" id="catalog-more" aria-controls="catalog-list" aria-expanded="false">Show all experiments ↓</button></div>
     </section>
     <div id="explore" tabindex="-1" aria-labelledby="explore-title">
       <div class="study-heading"><h3 id="explore-title">Explore 36 subjects</h3><a href="theory.html">Theory and proofs ↗</a></div>
@@ -214,7 +230,7 @@
     </div>
   </details>
 </figure>
-<div class="iw-under"><span>Simulated close-up &nbsp; / &nbsp; Illustrative material properties</span><a href="fragments.html">Split or intact? Compare the films ↗</a><a href="writing.html#balance">Where did the material go? ↗</a><a href="theory.html#paper_transfer/conservation">Eight checked statements ↗</a></div>
+<div class="iw-under" style="flex-wrap:wrap;gap:12px"><span>Simulated close-up &nbsp; / &nbsp; Illustrative material properties</span><a href="lead.html#motion">Watch the 2H lead break ↗</a><a href="fragments.html">Compare HB flakes ↗</a><a href="writing.html#balance">Where did the material go? ↗</a><a href="theory.html#paper_transfer/conservation">Eight checked statements ↗</a></div>
 </section>
 
   <section id="missions" class="gate wrap section" aria-labelledby="missions-title">
@@ -452,7 +468,7 @@
     <div role="group" class="g1-runs" aria-label="Select a policy update"></div>
     <p class="g1-result" role="status"></p>
   </div>
-<div class="measure-links"><a class="measure-next" href="g1.html">Compare 288 G1 training runs ↗</a><a class="measure-next" href="g1-reward.html">Test a tracking reward ↗</a><a class="measure-next" href="matched.html">Test the reward shape ↗</a><a class="measure-next" href="horizon.html">Shorten the training window ↗</a><a class="measure-next" href="guide.html#rl">Train a policy with PPO ↗</a></div>
+<div class="measure-links"><a class="measure-next" href="g1.html">Compare 288 G1 training runs ↗</a><a class="measure-next" href="g1-reward.html">Test a tracking reward ↗</a><a class="measure-next" href="factorial.html">Separate reward and timing ↗</a><a class="measure-next" href="short.html">Test the reward at 48 steps ↗</a><a class="measure-next" href="horizon.html">Shorten the training window ↗</a><a class="measure-next" href="guide.html#rl">Train a policy with PPO ↗</a></div>
 <section class="gt-history" aria-labelledby="gt-title">
   <div class="gt-head">
     <h3 id="gt-title">Training with NablaPO</h3>
@@ -835,7 +851,7 @@ python -m leapsim.examples.kernelir_reach_tube</code></pre>
 <script src="static/vision.js?v=1227p" defer></script>
 <script src="static/missions.js?v=1227p" defer></script>
 <script src="static/terminal.js?v=1227p" defer></script>
-<script defer src="static/research/measures.js?v=1228f"></script>
+<script defer src="static/research/measures.js?v=1228h"></script>
 <script type="module" src="static/research/subjects.js?v=1227p"></script>
 <script type="module" src="static/player.js?v=1227p"></script>
 <script type="module" src="static/research/training.js?v=1227p"></script>

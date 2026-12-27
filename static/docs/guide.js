@@ -1,7 +1,7 @@
-import {projectPage,wireProject,projectJump} from './projects.js?v=1228g';
+import {projectPage,wireProject,projectJump} from './projects.js?v=1228h';
 import {$,copy,esc,load,uri,sample,table,apiLink,linked,linkButton,details,fresh,unavailable} from './shared.js';
 const doc=$('article'),nav=$('guide-nav'),pick=$('choose-topic');
-const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=1228g'))).catch(err=>{unavailable(err);return []});
+const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=1228h'))).catch(err=>{unavailable(err);return []});
 const basic='python -m pip install -e .';
 const clone='git clone https://github.com/WeichenFan/LeapSim.git\ncd LeapSim';
 const venv='python -m venv .venv\n. .venv/bin/activate\n'+basic;
@@ -152,6 +152,11 @@ ${sample('Find a numerical failure', 'Run both four-grid examples under Material
 ${sample('Verify stress relaxation', 'Follow Materials → Transfer the method to silicone. Save the frozen forecasts before opening the late data. Compare smooth, power and last-reading predictions within each time window. Report the normalization time, worst residual and six missing bounds for column E.')}
 ${sample('Test transfer across labs', 'Extract ceramics-example.zip from Ceramic strength. Supply the linked NIST file. Run strength.py and test_strength.py in ceramics/. Check that each lab is held out once. Compare the Brier scores with empirical frequencies, report the tie rule and state what changes if a lab is dropped from the evaluation summary.')}
 ${sample('Compare policy rewards', 'Open the matched G1 study and download the table archive. Report the confirmation rule, misses, capped mean cost and full training time for each method separately. For Joint versus Smooth report the adjusted p-value and the paired unit. Do not describe a mean cost difference as simulator throughput.')}
+${sample('Challenge a baseline', 'Open guide.html#materials/impact. Score every one of the 41 held impacts against both baselines and give each of the nine balls equal weight. Record all omitted groups and both winner directions. Do not infer transfer to a different ball.')}
+${sample('Separate repeat variation', 'Open guide.html#materials/repeats. Preserve the 13 held scans. Report the four two-reading sets, the five excluded from that calculation, and mean error above the attainable minimum in micrometres. Return the saved JSON and all assumptions.')}
+${sample('Replay a broken lead', 'Follow guide.html#materials/lead on CPU. Compare the last two endpoint locations at two integration steps and the sampled energy drift. State which quantity triggers the release, which inputs were measured and which motion came from the solver.')}
+${sample('Check a GPU split', 'Open guide.html#gpu/compare. Confirm allocation, run the CPU plan, then compare saved one- and two-device summaries if assigned both. Preserve command order, digest, world flags and lengths. If only CPU is available, stop at the plan and record execution as untested.')}
+<p><a href="#materials/impact">Impact steps ↗</a> · <a href="#materials/repeats">Repeat scans ↗</a> · <a href="#materials/lead">Lead motion ↗</a> · <a href="#gpu/compare">GPU summaries ↗</a></p>
 <p><a href="guide.html#materials">Material steps ↗</a> · <a href="ceramics.html">Ceramic strength ↗</a> · <a href="matched.html">G1 comparison ↗</a></p></details>
  <div class="case-search">
  <label>Search cases<input type="search" id="case-search" autocomplete="off" value="${esc(filterText)}" placeholder="Arm motion, crystal, gradients…" aria-controls="case-list"></label>
@@ -171,7 +176,7 @@ ${sample('Compare policy rewards', 'Open the matched G1 study and download the t
  ['<a href="static/docs/recipes.json">recipes.json</a>','14 tutorials with output, dependencies and API identifiers.'],
  ['<a href="static/docs/robotics.json">robotics.json</a>','Robot commands and data requirements with verification status.'],
  ['<a href="static/docs/subjects.json">subjects.json</a>','36 examples with units, input ranges and limits.'],
- ['<a href="static/docs/api.json">api.json</a>','1,189 entries in the web index. The example archive includes the earlier reference at 24557da.'],
+ ['<a href="static/docs/api.json">api.json</a>','1,199 entries in the web index. The example archive includes the earlier reference at 24557da.'],
  ['<a href="static/docs/reach.json">reach.json</a>','The quickstart probability bounds and numerical checks.']
  ]))+details('Read API metadata',`<p><code>contract</code> marks an interface. A <code>declared</code> entry appears in source. Look for examples before assuming a call has been tested. A JSON null denotes a missing default. The string <code>None</code> records an explicit Python default.</p>`+
  sample('Python','import json\nfrom pathlib import Path\n\napi = json.loads(Path("static/docs/api.json").read_text())\nentries = {x["id"]: x for x in api["items"]}\nprint(entries["leapsim.research.subjects.observe"]["signature"])','py'));
@@ -281,7 +286,7 @@ function show(move=false){
  if(id==='start'){
   $('tick').oninput=draw;plot=new ResizeObserver(draw);plot.observe($('figure'));draw();
  }
- if(p){wireProject(p);projectJump()}
+ if(p){wireProject(p);projectJump(p)}
  if(id==='agents')wireTasks(sub);
  if(id==='subjects'){
    $('division').onchange=()=>location.hash='subjects/'+subjects.find(s=>s.division===$('division').value).id;
@@ -294,6 +299,15 @@ function show(move=false){
     }
     else if(['subject','division'].includes(previousFocus)&&$(previousFocus))$(previousFocus).focus({preventScroll:true});
     else{window.scrollTo({top:0,behavior:'instant'});if(previousFocus!=='choose-topic')doc.focus({preventScroll:true})}
+ }
+ if(p && sub){
+   const i=p.sections.slice(1).findIndex(s=>s.slug===sub);
+   const h=sub==='agent'?$('part-agent'):i>=0?$('part-'+i):null;
+   if(h)requestAnimationFrame(()=>{
+      if(!h.isConnected)return;
+      h.focus({preventScroll:true});
+      h.scrollIntoView({block:'start',behavior:'instant'});
+   });
  }
 }
 if(recipes) {

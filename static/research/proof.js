@@ -1,3 +1,15 @@
+const related={
+  "calorimetry": "sapphire.html",
+  "ceramic": "ceramics.html",
+  "debye": "chrysoberyl.html",
+  "capillary": "wetting.html",
+  "diffusion": "./#subject/thermo",
+  "resonance": "./#subject/vibrations",
+  "spectroscopy": "spectra.html",
+  "flexure": "lead.html",
+  "indentation": "steel.html",
+  "beams": "lead.html"
+};
 const el=id=>document.getElementById(id);
 const tag=(name,text,cls='')=>{const node=document.createElement(name);node.textContent=text;node.className=cls;return node};
 function render(data){
@@ -33,7 +45,7 @@ function render(data){
  }
  function draw(){
    const id=key.value,r=data[id],t=target.value,item=r.statements[t],refs=item.references;
-   el('trace-count').textContent=r.title+'  /  '+Object.keys(r.statements).length+(r.subject?' checked statement':' checked statements');
+   el('trace-count').textContent=r.title+'  /  '+Object.keys(r.statements).length+(r.subject?' checked statement':' checked statements')+(related[id]?' · Rational numbers':'');
    for(const k of ['question','assumptions','scope'])el(k).textContent=r[k];
    el('relation').textContent=item.equation||r.equation;
    if(item.claim){
@@ -41,7 +53,8 @@ function render(data){
      el('assumptions').textContent=item.assumptions;
      el('scope').textContent=item.limit;
    }
-   el('open-study').href=r.subject?'./#subject/'+r.subject:id==='rebound'?'impact.html':
+   el('open-study').textContent=related[id]?'Related experiment ↗':'Open experiment ↗';
+   el('open-study').href=related[id]||(r.subject?'./#subject/'+r.subject:id==='rebound'?'impact.html':
        id==='friction'?'friction.html':
        id==='lattice'?'./#crystal':
        id==='relaxation'?'memory.html':
@@ -50,8 +63,21 @@ function render(data){
        id==='electricity'?(['series','parallel','parallelheat','feedback','voltage','powerbalance'].includes(t)?'./#subject/electrical':'wires.html'):
        id==='glass'?(['power','analyzer','threefilters','brewster'].includes(t)?'./#subject/optics':'glass.html'):
        id==='viscosity'?(['dilution','brackets','compound','kinematic','shear','slip','viscometer'].includes(t)?'viscosity.html':'./#subject/fluids'):
-       id==='mechanics'?(['heldout','decision','uncertain'].includes(t)?'realism.html':['bar','seriesbar','parallelbar','compliance','modulus','lateral','volume','energy','work'].includes(t)?'./#subject/materials':'oscillator.html'):id==='heat'?(['residual','uncertainty','reference','expansion'].includes(t)?'monel.html':'thermal.html'):id==='paper_transfer'?'writing.html#balance':id==='vertical_mode'?'fusion.html':id==='monatomic_crystal'?'./#crystal':'./#law/'+id;
+       id==='mechanics'?(['heldout','decision','uncertain'].includes(t)?'realism.html':['bar','seriesbar','parallelbar','compliance','modulus','lateral','volume','energy','work'].includes(t)?'./#subject/materials':'oscillator.html'):id==='heat'?(['residual','uncertainty','reference','expansion'].includes(t)?'monel.html':'thermal.html'):id==='paper_transfer'?'writing.html#balance':id==='vertical_mode'?'fusion.html':id==='monatomic_crystal'?'./#crystal':'./#law/'+id);
    el('context').textContent=r.subject?'This source motivates the exercise. The statement on this page is our mathematical check of one part of it.':refs.length?'The following sources inform this statement. The model adds the assumptions above.':'This target is derived inside the model. These sources provide background for the model as a whole.';
+   if(id==='indentation'){
+     el('context').textContent='The steel scans record residual depth after unloading. They cannot calibrate a Hertz relation between load and approach during contact.';
+   }
+   if(id==='beams'){
+     el('context').textContent='The 2H study reports breaking loads. Those measurements alone cannot establish the shear response or the dynamics of a beam cell. ';
+     const link=tag('a','Read the bending law used for 2H leads ↗');
+     link.href='#flexure/moment';
+     link.addEventListener('click',event=>{
+       if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
+       window.addEventListener('hashchange',()=>el('target').focus(),{once:true});
+     });
+     el('context').append(link);
+   }
    el('refs').replaceChildren();
    for(const a of (refs.length?refs.map(i=>r.references[i]):r.references)){
      let li=tag('li',''),link=tag('a',a.title+' ↗');
@@ -90,4 +116,4 @@ function render(data){
  window.addEventListener('hashchange',route);
  route();el('trace-main').hidden=false;el('load-note').hidden=true
 }
-fetch(new URL('theory.json?v=1228g',import.meta.url)).then(r=>r.json()).then(render).catch(()=>{el('load-note').textContent='The statement index could not load. Refresh the page or use the download below.'});
+fetch(new URL('theory.json?v=1228h',import.meta.url)).then(r=>r.json()).then(render).catch(()=>{el('load-note').textContent='The statement index could not load. Refresh the page or use the download below.'});

@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#111416">
+<meta name="description" content="Explore eleven measured 2H pencil lead geometries, compare a bending model with rupture forces and see where the prediction breaks down.">
+<title>When does a lead break? · 2H graphite · LeapSim</title>
+<style>:root{
+ --bg:#111416;--ink:#f5f1e9;--ash:#c6c8c5;--gray:#afb4b1;--rule:#383e40;--accent:#ef988d;--tone:#923b3f;--paper:#f3f0e8;
+ color-scheme:dark;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;scroll-padding-top:14px
+}
+*{box-sizing:border-box}
+body,figure,h1,h2,h3,p,button,input,fieldset,legend,ul{margin:0;padding:0}
+body{font:400 16px/1.54 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.wrap{width:min(89vw,1136px);margin:auto}
+p{color:var(--ash);text-wrap:pretty}
+p+p{margin-top:.91em}
+strong,b{font-weight:560;color:var(--ink)}
+h1,h2,h3{font-weight:500;letter-spacing:-.036em;line-height:1.09;text-wrap:balance}
+h1{font-size:clamp(64px,6.55vw,94px);letter-spacing:-.061em;line-height:.985;margin:20px 0 25px}
+h2{font-size:clamp(31px,3.1vw,45px)}
+h3{font-size:clamp(19px,1.5vw,23px);letter-spacing:-.026em;line-height:1.2}
+a,button,input,summary,select,label{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit;accent-color:var(--accent)}
+button,select{border:0;min-height:42px;border-radius:0;background:none}
+option{background:var(--bg);color:var(--ink)}
+a{color:inherit;text-underline-offset:.21em;text-decoration-color:var(--gray)}
+a:hover,button:enabled:hover,summary:hover,.hint,.text{color:var(--accent)}
+button:disabled{opacity:.34;cursor:default}
+.hint,.text{font-size:15px;font-weight:510;text-decoration:underline;text-decoration-color:currentColor;text-underline-offset:.24em}
+.hint{display:inline-block;margin-top:23px;padding-block:6px}
+:focus-visible,.switch input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+.sr,.skip:not(:focus),.switch input{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.skip:focus{position:absolute;top:10px;left:8vw;padding:8px;background:var(--bg);z-index:5}
+[hidden]{display:none!important}
+header,footer,nav,.brand,.row,.eyeline,.switch,.key,.download,.kicker{display:flex;align-items:center}
+header,footer,.row,.eyeline{justify-content:space-between}
+header,footer{padding:16px 0;font-size:15px}
+header{border-bottom:1px solid var(--rule)}
+footer{border-top:1px solid var(--rule);padding:24px 0 36px}
+header a,footer a{text-decoration:none;padding:7px 0}
+.brand{gap:8px;letter-spacing:-.034em;font-weight:610;font-size:22px;line-height:1}
+nav{gap:clamp(22px,3.2vw,45px)}
+.kicker,.eyeline{font-size:12px;font-weight:540;line-height:1.38;color:var(--gray);letter-spacing:.108em;text-transform:uppercase}
+.kicker span{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:11px;flex-shrink:0}
+.eyeline{gap:1rem;margin-bottom:20px}
+.eyeline span+span{letter-spacing:.05em}
+.eyeline a{color:var(--accent);padding:8px 0;font-weight:580}
+.lead{font-size:clamp(20px,1.6vw,25px);line-height:1.32;letter-spacing:-.015em;color:var(--ink)}
+.lead+p{font-size:clamp(16px,1.21vw,18px)}
+.sub,.eyeline a{font-size:14px;color:var(--gray);font-weight:400;line-height:1.48}
+.eyeline a{letter-spacing:0;text-transform:none;color:var(--accent);font-weight:550}
+.surface{min-width:0}
+.surface .eyeline{padding:0 0 8px;border-bottom:1px solid var(--rule);margin-bottom:0}
+.surface .eyeline span+span{color:var(--ink)}
+svg:not(.brand svg){width:100%;display:block;overflow:visible}
+svg text{font-family:inherit;font-variant-numeric:tabular-nums}
+.switch{display:inline-flex;border:0;gap:0;min-width:0}
+.switch span{min-height:41px;display:grid;place-items:center;line-height:1;padding-inline:16px;font-weight:500;letter-spacing:-.008em;color:var(--ash);border:1px solid color-mix(in srgb,var(--gray) 48%,transparent);font-size:15px}
+.switch label+label{margin-left:-1px}
+.switch label:hover span{color:var(--accent)}
+.switch input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.switch label:focus-within{z-index:1}
+.fold{border-top:1px solid var(--rule);margin-top:25px}
+summary{list-style:none;display:flex;align-items:center;justify-content:space-between;font-weight:510;font-size:16px;padding-block:16px;gap:1.5em}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';font-weight:400;font-size:24px;color:var(--accent);line-height:1}
+details[open] summary::after{content:'−'}
+details[open]{padding-bottom:22px}
+details p{max-width:80ch}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,90px)}
+.intro{padding:clamp(31px,3.35vw,48px) 0 clamp(24px,2.8vw,38px)}
+.intro h1{font-size:clamp(48px,5.65vw,78px);letter-spacing:-.058em;line-height:1.05;margin:13px 0 15px}
+.intro .lead{max-width:68ch;font-size:clamp(18px,1.48vw,22px);line-height:1.38;color:var(--ash)}
+#rig{display:grid;grid-template-columns:minmax(0,57fr) minmax(365px,41fr);gap:6%;align-items:start;padding-bottom:53px}
+.rig-art{min-width:0;border-top:1px solid var(--rule)}
+#drawing{display:block;overflow:hidden;aspect-ratio:760/520;width:100%}
+.rig-art figcaption{padding-top:13px;border-top:1px solid var(--rule);margin-top:4px;max-width:76ch}
+.select{border-top:1px solid var(--rule);min-width:0}
+.select .eyeline{margin:15px 0 20px}
+.select .eyeline span:first-child{color:var(--accent)}
+.control-row{border:0;min-width:0;display:grid;grid-template-columns:104px 1fr;align-items:center;margin:0 0 11px}
+.control-row>span{font-size:15px;font-weight:480;color:var(--ash)}
+.control-row .switch{display:flex}
+.control-row .switch label{flex:1}
+.switch span{font-size:15px;min-height:43px;padding-inline:9px;white-space:nowrap}
+.switch input:disabled+span{opacity:.68;cursor:default;color:var(--gray);text-decoration:line-through}
+#availability{font-size:13px;margin:3px 0 17px;text-wrap:pretty}
+.readout{display:grid;grid-template-columns:1fr 1fr;gap:15px;border-top:1px solid var(--rule);padding:16px 0}
+.readout p{color:var(--ash);font-size:14px}
+.readout b{font-size:clamp(28px,2.7vw,39px);line-height:1.25;font-weight:480;letter-spacing:-.04em;display:block;white-space:nowrap;margin:2px 0 3px}
+.readout div+div b{color:var(--accent)}
+.readout span,#insight{font-size:14px;color:var(--gray)}
+#insight{color:var(--ash);min-height:4.25em;line-height:1.45;text-wrap:pretty}
+.next-row{gap:4px;border-top:1px solid var(--rule);margin-top:13px;padding-top:10px}
+.next-row button{font-size:23px;width:46px;line-height:1}
+.next-row .text{font-weight:480;text-decoration:none;padding:8px 0}
+.section,.paper{padding:clamp(38px,4.7vw,70px) 0}
+.paper{--bg:var(--paper);--ink:#16191a;--ash:#3e4545;--gray:#565b59;--rule:#c8c8c0;--accent:var(--tone);background:var(--bg);color:var(--ink);color-scheme:light}
+.section+.section{border-top:1px solid var(--rule)}
+.intro-pair{grid-template-columns:46fr 54fr;gap:5%}
+h2+p,h3+p{margin-top:18px}
+.intro-pair p{margin:0;font-size:clamp(16px,1.3vw,19px)}
+.compare{margin-top:34px}
+.tools{gap:19px 12px}
+.tools .switch span{padding-inline:clamp(14px,1.6vw,23px)}
+.key{gap:25px}
+.key span{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ash)}
+.dot,.diamond,.limit,.ruler i{display:inline-block}
+.dot,.point{width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.diamond,.estimate{width:11px;height:11px;transform:rotate(45deg);border:2px solid var(--tone);background:var(--paper)}
+.limit,.open-limit{width:22px;height:1.5px;background:var(--ink);position:relative}
+.limit::before,.open-limit::before{content:'';position:absolute;width:9px;height:9px;left:0;border:1.5px solid var(--ink);border-radius:50%;background:var(--paper);top:50%;transform:translate(-50%,-50%)}
+.limit::after,.open-limit::after{content:'';position:absolute;right:-1px;top:50%;width:6px;height:6px;transform:translateY(-50%) rotate(45deg);border-right:1.6px solid var(--ink);border-top:1.6px solid var(--ink)}
+#law-note{margin:13px 0 22px}
+.compare-row{display:grid;width:100%;align-items:center;grid-template-columns:146px minmax(0,1fr) 165px 97px;gap:33px;font-size:15px;line-height:1.25;text-align:left}
+.heading{font-size:13px;color:var(--gray);border-bottom:1px solid var(--rule);padding:0 0 12px}
+.heading span:last-child,.heading span:nth-child(3){text-align:right}
+.heading .pair-values span{white-space:nowrap;font-weight:500;letter-spacing:-.025em}
+.scale,.ruler{display:block;position:relative;min-width:0}
+.scale{height:1.25em}
+.scale span{position:absolute;top:0;transform:translateX(-50%)}
+.group-heading{margin:25px 0 6px}
+.group-heading h3{font-size:18px;letter-spacing:-.015em}
+.group-heading h3 span{color:var(--gray);font-size:15px;font-weight:420}
+.group-heading b{font-size:15px}
+.pick{min-height:47px;border-bottom:1px solid var(--rule);position:relative}
+.pick[aria-pressed=true],.pick:hover{background:#e8e3d9;color:var(--ink)}
+.pick[aria-pressed=true]::before{content:'';position:absolute;left:-9px;top:0;bottom:0;width:4px;background:var(--accent)}
+.pick:is(:hover,:focus-visible) .dims{color:var(--accent)}
+.dims{display:flex;justify-content:space-between;gap:5px;color:var(--ink);font-weight:500}
+.dims>span{color:var(--gray);font-weight:430}
+.ruler{height:37px;background:linear-gradient(to right,var(--rule) 1px,transparent 1px) left / calc(100% / 6) 100%;box-shadow:1px 0 var(--rule)}
+.ruler i{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.ruler .join{left:var(--start);transform:translateY(-50%);width:var(--width);background:#716966;height:1px}
+.ruler .point{left:var(--obs);margin-top:-4px}
+.ruler .estimate{left:var(--pred);margin-top:4px;transform:translate(-50%,-50%) rotate(45deg)}
+.ruler .open-limit{left:var(--obs);width:15.9%;transform:translateY(-50%);margin-top:-4px}
+.pair-values{text-align:right;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.pair-values span:first-child{color:var(--ink);font-weight:540}
+.pair-values span+span{color:var(--accent);font-weight:520}
+.error{text-align:right;color:var(--ash);font-weight:480}
+.detail{display:grid;grid-template-columns:1.45fr 1.15fr .8fr .7fr;gap:18px;margin:26px 0 16px}
+.detail>div{display:flex;flex-direction:column;gap:3px;justify-content:space-between}
+.detail span{font-size:14px;color:var(--gray)}
+.detail b{font-size:clamp(17px,1.5vw,22px);letter-spacing:-.026em;font-weight:520;line-height:1.3}
+#chosen-pred,.mark,#bound-note{color:var(--accent)}
+#bound-note{font-size:15px;font-weight:510}
+#bound-note+p{margin-top:0}
+#bound-note:not([hidden])+p{margin-top:8px}
+.compare>.sub:last-child{max-width:98ch}
+section .eyeline{margin-bottom:22px}
+table{text-align:right;border-collapse:collapse;margin:22px 0;width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:11px 5px;font-weight:440}
+th:first-child{text-align:left;padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+thead th,caption{font-size:14px;font-weight:420;color:var(--gray)}
+caption{text-align:left;margin-bottom:7px}
+#by-angle{max-width:650px}
+#thin{font-size:16px}
+.cases p,.sources p{max-width:63ch}
+.jump{margin-top:15px}
+.bound{display:flex;flex-wrap:wrap;gap:10px 19px;align-items:center;min-height:147px;border-block:1px solid var(--rule);margin:22px 0}
+.bound b{font-size:clamp(35px,3.25vw,48px);font-weight:470;letter-spacing:-.04em;color:var(--accent)}
+.bound span{color:var(--ash);font-size:14px}
+.equation{display:flex;align-items:center;justify-content:center;gap:16px;margin:25px 0;font:33px/1.32 Georgia,serif}
+.equation>span{text-align:center}
+.equation>span>span{display:block;padding-inline:8px}
+.equation>span>span:first-child{border-bottom:1px solid var(--ink)}
+.formula{font-family:Georgia,serif;color:var(--ink);font-size:1.1em}
+.download{padding-top:25px;border-top:1px solid var(--rule);gap:35px;flex-wrap:wrap;margin-top:33px}
+.download a:first-child{padding:14px 22px;color:var(--bg);background:var(--ink);text-decoration:none;font-weight:540}
+.download a:first-child:hover{background:var(--accent)}
+@media(max-width:1080px){
+ .wrap{width:91vw}
+ #rig{gap:4%;grid-template-columns:minmax(0,54fr) minmax(356px,46fr)}
+ .compare-row{grid-template-columns:120px minmax(0,1fr) 137px 85px;gap:24px}
+ .tools .switch span{padding-inline:14px}
+ .tools .key{gap:15px}
+ .rig-art{align-self:center}
+ .control-row{grid-template-columns:95px 1fr}
+ .control-row .switch span{font-size:14px;padding-inline:7px}
+}
+@media(max-width:880px){
+ #rig{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:3.5%}
+ .rig-art figcaption{font-size:13px}
+ .readout b{font-size:26px}
+ .control-row{grid-template-columns:84px 1fr}
+ .control-row>span{font-size:14px}
+ .control-row .switch span{font-size:13px;padding-inline:4px}
+ .tools{flex-wrap:wrap}
+ .tools .key{gap:28px}
+ .compare-row{grid-template-columns:106px minmax(0,1fr) 120px 76px;gap:19px;font-size:14px}
+ .heading{font-size:13px}
+ .split{gap:4.5vw}
+ .bound{align-content:center;gap:3px;display:grid}
+}
+@media(max-width:740px){
+ #rig,.split{grid-template-columns:1fr;gap:25px}
+ #rig{display:flex;flex-direction:column;padding-bottom:27px}
+ .rig-art,.select{width:100%}
+ .rig-art figcaption{padding-top:8px;margin:0}
+ .select{border-top:0}
+ .select .eyeline{margin:0 0 13px}
+ .control-row{grid-template-columns:107px 1fr}
+ .control-row .switch span{font-size:15px;padding-inline:6px}
+ .readout b{font-size:31px}
+ #insight{min-height:0}
+ .tools,.tools .switch{width:100%}
+ .tools .switch label{flex:1}
+ .tools .switch span{padding-inline:5px}
+ .tools .key{gap:11px 20px;flex-wrap:wrap}
+ .compare-row{grid-template-columns:64px minmax(0,1fr) 74px 67px;gap:15px}
+ .heading{font-size:12px;align-items:end}
+ .heading .scale span:nth-child(even){display:none}
+ .pair-values,.dims{display:flex;flex-direction:column;gap:2px}
+ .pick{min-height:57px}
+ .group-heading h3{font-size:17px}
+ .detail{grid-template-columns:1.3fr 1fr;gap:13px}
+ .detail b{font-size:17px}
+ .detail>div:first-child{flex-direction:column-reverse}
+ .cases{gap:42px}
+ .bound{display:flex;min-height:105px;gap:6px 15px}
+ .download{gap:18px}
+ .sources>div{min-width:0}
+ footer{font-size:14px}
+}
+@media(max-width:500px){
+ header{padding:9px 0;font-size:14px}
+ .wide{display:none}
+ .brand{font-size:20px}.brand svg{width:30px}
+ nav{gap:18px}
+ .intro{padding:24px 0 19px}
+ .intro h1{font-size:clamp(41px,10.8vw,51px);margin:11px 0 13px}
+ .intro .lead{font-size:17px}
+ .eyeline,.kicker{letter-spacing:.04em;font-size:11px}
+ #rig{gap:21px}
+ .control-row{grid-template-columns:84px 1fr;margin-bottom:8px}
+ .control-row .switch span{font-size:14px;padding-inline:2px}
+ .readout{padding-block:12px}
+ .readout b{font-size:clamp(24px,6.9vw,29px)}
+ .readout span{font-size:13px}
+ #availability{margin:4px 0 11px}
+ .compare{margin-top:20px}
+ .tools .switch span{font-size:14px}
+ .tools .key{width:100%;gap:9px;justify-content:space-between}
+ .key span{font-size:12px;gap:6px}
+ .key .limit{width:12px;margin-left:5px}
+ .compare-row{grid-template-columns:54px minmax(0,1fr) 57px 58px;gap:12px;font-size:13px}
+ .heading{font-size:12px}
+ .compare-row .dims>span{font-size:12px}
+ .compare-row .ruler .estimate{width:9px;height:9px;border-width:1.6px}
+ .compare-row .ruler .point{width:8px;height:8px}
+ .group-heading h3,.group-heading h3 span,.group-heading b{font-size:14px}
+ .group-heading h3{font-weight:570}
+ .detail b{font-size:15px}
+ .detail span{font-size:13px}
+ .detail{column-gap:6px}
+ table,#thin{font-size:14px}
+ thead th{font-size:13px}
+ th,td{padding:10px 4px}
+ .download a:first-child{text-align:center;width:100%}
+ .download{justify-content:space-between;gap:16px 5px;font-size:15px}
+ .equation{font-size:28px}
+}
+@media(max-width:380px){
+ .wrap{width:92%}
+ .control-row{grid-template-columns:77px 1fr}
+ .control-row .switch span{font-size:13px}
+ .control-row>span{font-size:13px}
+ .readout span{font-size:12px}
+ .eyeline,.kicker{font-size:10.5px;letter-spacing:.015em}
+ .tools .switch span{font-size:13px}
+ .key span{font-size:11px}
+ .tools .key{gap:5px}
+ .group-heading h3,.group-heading h3 span,.group-heading b{font-size:13px}
+ .detail b{font-size:14px}
+ .compare-row{grid-template-columns:48px minmax(0,1fr) 50px 53px;gap:9px;font-size:12px}
+ .heading{font-size:11px}
+ .pick[aria-pressed=true]::before{left:-6px;width:3px}
+ #thin,table,thead th{font-size:12px}
+ .bound{align-content:center;gap:1px}
+ .download{font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference){a,button{transition:color .11s ease,background-color .11s ease}}
+@media print{.wrap{width:100%}section,figure,table{break-inside:avoid}nav,footer,.hint{display:none}*{print-color-adjust:exact}}
+
+#motion{padding-block:clamp(38px,6vw,88px);border-top:1px solid var(--rule)}
+#motion .take{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center}
+#motion video{display:block;width:100%;height:auto;background:#050505;aspect-ratio:16/9}
+#motion h2{margin:.38em 0 .54em;font-size:clamp(31px,3vw,42px)}
+#motion .kicker,#motion output{font-size:12px;font-variant-numeric:tabular-nums}
+#motion figcaption{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-top:6px}
+#motion .take-buttons{display:flex;gap:16px}
+#motion button{display:inline-block;font-size:14px;font-weight:540;border-bottom:1px solid var(--rule)}
+#motion output{color:var(--accent)}
+#motion .print-link{display:inline-block;margin:1.15em 0 .15em}
+@media(max-width:840px){#motion .take{grid-template-columns:1fr}#motion figcaption{row-gap:3px}#motion h2{font-size:34px}}
+</style>
+<noscript><style>.interactive{display:none!important}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#rig">Skip to the lead controls</a>
+<header class="wrap">
+<a class="brand" href="./index.html#subjects" aria-label="LeapSim subjects"><svg viewBox="0 0 37 34" width="36" height="34" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<nav aria-label="On this page"><a href="#motion">Film</a><a href="#tests">Forces</a><a class="wide" href="#model">Model</a><a href="#source">Source ↓</a></nav>
+</header>
+<main>
+<div class="wrap intro">
+<p class="kicker"><span></span>Materials &ensp;/&ensp; 2H pencil lead</p>
+<h1>When does a lead break?</h1>
+<p class="lead">In these tests, shorter leads took more force to break. Can a simple bending model predict how much more?</p>
+</div>
+<section id="rig" class="wrap interactive" aria-label="Explore a measured geometry">
+<figure class="rig-art">
+<svg id="drawing" role="img" aria-labelledby="rig-title rig-desc"></svg>
+<figcaption class="sub">The angle starts at the flat face. <i>F</i> is the modeled force on the lead, normal to that face. The exposed length and diameter share a scale. The fixture is schematic.</figcaption>
+</figure>
+<div class="select">
+<div class="eyeline"><span id="purpose">Shorter span</span><span id="ordinal">05 / 11</span></div>
+<fieldset class="control-row">
+<legend class="sr">Nominal diameter in millimetres</legend><span aria-hidden="true">Diameter</span>
+<div class="switch"><label><input name="diameter" type="radio" value="0.5" checked><span>0.5 mm</span></label><label><input name="diameter" type="radio" value="0.3"><span>0.3 mm</span></label></div>
+</fieldset>
+<fieldset class="control-row">
+<legend class="sr">Contact angle in degrees from the plane</legend><span aria-hidden="true">Angle</span>
+<div class="switch"><label><input name="angle" type="radio" value="23.5"><span>23.5°</span></label><label><input name="angle" type="radio" value="45" checked><span>45°</span></label><label><input name="angle" type="radio" value="60"><span>60°</span></label></div>
+</fieldset>
+<fieldset class="control-row">
+<legend class="sr">Free length in millimetres</legend><span aria-hidden="true">Free length</span>
+<div class="switch" id="spans"></div>
+</fieldset>
+<p class="sub" id="availability">Only measured combinations are available.</p>
+<div class="readout" aria-live="polite" aria-atomic="true">
+<div><p>Measured</p><b id="measured"></b><span id="spread"></span></div>
+<div><p>Bending model</p><b id="predicted"></b><span id="signed"></span></div>
+</div>
+<p id="insight"></p>
+<div class="row next-row"><button id="prev" aria-label="Previous measurement">←</button><a class="text" href="#tests">Compare all 11 cases</a><button id="next" aria-label="Next measurement">→</button></div>
+</div>
+</section>
+<noscript><p class="wrap">Enable JavaScript to choose among the 11 reported geometries. The scores and source notes below are available without it.</p></noscript>
+<section id="motion" class="wrap" aria-labelledby="recoil">
+ <div class="take">
+ <figure>
+  <video id="recoil-film" controls playsinline muted preload="none" width="1920" height="1080" aria-label="Simulated release of a 2H lead" aria-describedby="recoil-note" poster="static/films/lead-break.jpg" src="static/films/lead-break.mp4">
+  <track kind="captions" src="static/films/lead-break.vtt" srclang="en" label="English descriptions">
+  <a href="static/films/lead-break.mp4">Watch the film</a></video>
+  <figcaption><div class="take-buttons"><button type="button" data-from="0">Play from start</button><button type="button" data-from="4">Replay release</button></div><output id="moment" aria-live="off">Loading · 0–2.16 N</output></figcaption>
+ </figure>
+ <div>
+ <p class="kicker"><span></span>Motion study &nbsp;/&nbsp; 7 s</p>
+ <h2 id="recoil">After the break</h2>
+ <p id="recoil-note">A 4 mm length of 0.5 mm lead bends at 45°. We release it at <b>2.16 N</b>, the mean measured break load for that geometry. Watch how the lead springs back over the next <b>36 μs</b>.</p>
+ <p class="sub">The film sets the loading pace and frees a single piece. A <a href="theory.html#beams">96-element elastic rod model</a> calculates the recoil. Crack growth and the number of fragments remain open questions.</p>
+ <a href="./pencil-break-example.zip" class="text print-link" download>Reproduce the motion ↓</a>
+ </div>
+ </div>
+</section>
+<script>
+(()=>{
+ const v=document.getElementById('recoil-film'),o=document.getElementById('moment');
+ function label(now,time){
+  const t=time?.mediaTime??v.currentTime;
+  const k=Math.min(167,Math.max(0,Math.floor(t*24+1e-4)));
+  o.textContent=k<96?'Loading · 0–2.16 N':'After release · '+((k-95)*0.5).toFixed(1)+' μs';
+ }
+ if('requestVideoFrameCallback' in v){
+  const frame=(now,meta)=>{label(now,meta);v.requestVideoFrameCallback(frame)};
+  v.requestVideoFrameCallback(frame);
+ }else v.addEventListener('timeupdate',()=>label());
+ v.addEventListener('ended',()=>label());
+ for(const b of document.querySelectorAll('#motion button[data-from]')){
+  b.addEventListener('click',()=>{
+   const seek=()=>{v.currentTime=Number(b.dataset.from);label()};
+   if(v.readyState>=1)seek();
+   else v.addEventListener('loadedmetadata',seek,{once:true});
+   v.play().catch(()=>{v.focus()});
+  });
+ }
+})();
+</script>
+<section id="tests" class="paper">
+<div class="wrap">
+<div class="eyeline"><span>01 / Measured vs predicted</span><span>Force in newtons</span></div>
+<div class="split intro-pair">
+<h2>A useful rule for shorter spans</h2>
+<p>Five shorter spans gave readings within range at the original 0.5 mm diameter. The bending model missed by <strong>0.270 N</strong> on average, compared with <strong>0.894 N</strong> for a constant prediction. The constant did better at 23.5°.</p>
+</div>
+<div class="interactive compare">
+<div class="row tools">
+<fieldset class="switch">
+<legend class="sr">Compare measured force with a prediction</legend>
+<label><input type="radio" name="law" value="bending" checked><span>Bending</span></label>
+<label><input type="radio" name="law" value="mean"><span>Constant</span></label>
+<label><input type="radio" name="law" value="combined"><span>With axial load</span></label>
+</fieldset>
+<div class="key"><span><i class="dot"></i>Measured</span><span><i class="diamond"></i>Predicted</span><span><i class="limit"></i>Lower limit</span></div>
+</div>
+<p class="sub" id="law-note" aria-live="polite"></p>
+<div id="comparisons"></div>
+<div class="detail" role="status" aria-live="polite">
+<div><b id="chosen"></b><span id="chosen-group"></span></div>
+<div><span>Measured force</span><b id="chosen-observed"></b></div>
+<div><span id="chosen-model">Bending</span><b id="chosen-pred"></b></div>
+<div><span>Signed error</span><b id="chosen-error"></b></div>
+</div>
+<p id="bound-note" hidden></p>
+<p class="sub">Choose a row to update the <a href="#rig">loading diagram</a>. Signed error is prediction minus measurement. The mean absolute error (MAE) gives every finite case in its group equal weight. The start of the arrow marks the load cell’s limit.</p>
+</div>
+<details class="fold">
+<summary>How the error changes with angle</summary>
+<p>For shorter 0.5 mm leads, the 23.5° group includes the largest miss in the main comparison. At 2.4 mm, the bending model predicted 2.892 N against 2.34 N measured. The constant prediction of 2.36 N happened to be close.</p>
+<table id="by-angle"><caption>Mean absolute error on shorter 0.5 mm spans, in N</caption>
+<thead><tr><th scope="col">Angle</th><th scope="col">Cases</th><th scope="col">Bending</th><th scope="col">Constant</th><th scope="col">With axial load</th></tr></thead>
+<tbody>
+<tr><th scope="row">23.5°</th><td>2</td><td>0.320</td><td>0.150</td><td>0.294</td></tr>
+<tr><th scope="row">45°</th><td>2</td><td>0.328</td><td>1.250</td><td>0.318</td></tr>
+<tr><th scope="row">60°</th><td>1</td><td>0.052</td><td>1.670</td><td>0.004</td></tr>
+</tbody>
+</table>
+<p class="sub">The 60° group has one finite reading. Its other short span exceeded the instrument range. These small groups do not supply confidence intervals.</p>
+</details>
+</div>
+</section>
+<section class="wrap section" id="limits">
+<div class="eyeline"><span>02 / Where the rule falls short</span><span>Separate checks</span></div>
+<div class="split cases">
+<article>
+<h2>The thinner lead</h2>
+<p>At 0.3 mm and 45°, halving the exposed length should double the force in the bending model. The two measured values differ by a factor of <strong>3.45</strong>.</p>
+<table id="thin">
+<caption class="sr">Rupture forces for the 0.3 mm diameter at 45 degrees</caption>
+<thead><tr><th scope="col">Length</th><th scope="col">Measured</th><th scope="col">Bending</th><th scope="col">Error</th></tr></thead>
+<tbody><tr><th scope="row">4.4 mm</th><td>0.47 N</td><td>0.442 N</td><td>−0.028 N</td></tr>
+<tr><th scope="row">2.2 mm</th><td>1.62 N</td><td>0.884 N</td><td class="mark">−0.736 N</td></tr></tbody>
+</table>
+<p>The model misses the short lead by 0.736 N despite a close prediction at 4.4 mm. With only two cases at one new diameter, the data cannot isolate the cause.</p>
+<button class="text jump interactive" data-inspect="11">Inspect the 2.2 mm lead ↑</button>
+</article>
+<article>
+<h2>Beyond the instrument</h2>
+<p>At 0.5 mm diameter, 2.4 mm length and 60°, the force exceeded the load cell’s capacity. The paper gives a lower limit.</p>
+<div class="bound"><b>&gt; 5.00 N</b><span>Exact rupture force unknown</span></div>
+<p>The 5.304 N bending prediction satisfies that inequality. Its absolute error could be zero or much larger. The 2.36 N constant must miss by <strong>more than 2.64 N</strong>. This case contributes to none of the point scores.</p>
+<button class="text jump interactive" data-inspect="9">Inspect the over-range case ↑</button>
+</article>
+</div>
+</section>
+<section class="wrap section" id="model">
+<div class="eyeline"><span>03 / Model and scope</span><span>Retrospective comparison</span></div>
+<div class="split">
+<div><h2>What the clamp changes</h2>
+<p>The lead acts as a circular cantilever in the model. A slowly applied force perpendicular to the flat face produces a bending moment at the clamp. The lever arm is the horizontal projection of the free length, <i>L</i> cos <i>θ</i>.</p>
+<div class="equation" aria-label="Force equals pi times the fitted stress scale times diameter cubed, divided by 32 times length times cosine of the angle">
+<i>F</i> = <span><span>π <i>S d</i>³</span><span>32 <i>L</i> cos <i>θ</i></span></span>
+</div>
+<p class="sub">Use <i>d</i> and <i>L</i> in mm and <i>S</i> in N/mm² to obtain force in N. The model assumes a straight, uniform beam, small deflections and frictionless contact.</p></div>
+<div><h3>One scale, three readings</h3>
+<p>We used the three angles at 4.0 mm length and 0.5 mm diameter to fit a single effective stress scale of <strong>518.66 MPa</strong> by least squares in force. The constant baseline uses their mean, 2.36 N. The fitted scale is conditional on the model and the selected readings.</p>
+<p>The study is retrospective. We saw the published table before defining the comparison, then fixed the groups and models before scoring. All five shorter finite spans lie outside the calibration length. The two thinner leads form a separate diameter check. Neither check supplies an independent study.</p>
+</div>
+</div>
+<details class="fold"><summary>Axial compression as a sensitivity check</summary>
+<div class="split">
+<p>The normal force also compresses the lead along its axis. Subtracting that compressive stress from the tensile bending stress replaces the denominator in the expression above by <span class="formula">32 <i>L</i> cos <i>θ</i> − 4 <i>d</i> sin <i>θ</i></span>. The same three calibration readings give a separately fitted scale of 508.15 MPa.</p>
+<p>This change lowers the shorter-span MAE from 0.270 N to 0.246 N and increases the thinner-lead MAE from 0.382 N to 0.386 N. We kept bending alone as the primary model. Neither calculation resolves a crack path, contact dynamics or post-break motion.</p>
+</div></details>
+</section>
+<section class="wrap section" id="source">
+<div class="eyeline"><span>04 / Source and data</span><span>2H · One published study</span></div>
+<div class="split sources">
+<div><h2>What was measured?</h2>
+<p>Markus G. R. Sause held a mechanical pencil in jaws and loaded its 2H lead against a 5 N load cell. He measured the geometry optically. The forces for all 11 conditions come from the experimental column of Table 2. The paper’s simulated forces play no part in the fitting or scores.</p>
+<p class="sub">M. G. R. Sause, <a href="https://d-nb.info/1212797574/34#page=6">Investigation of Pencil-Lead Breaks as Acoustic Emission Sources</a>, <i>Journal of Acoustic Emission</i> 29 (2011), <a href="https://d-nb.info/1212797574/34#page=5">§3, p. 188</a> and <a href="https://d-nb.info/1212797574/34#page=6">Fig. 3 and Table 2, p. 189</a>. © 2011 Acoustic Emission Group. This schematic and the calculations are original.</p>
+</div>
+<div><h3>What remains unknown?</h3>
+<p>The table gives ± values without establishing their meaning as uncertainty bounds or the number of repeats behind each result. We display the printed values and give each condition the same weight. We set no acceptance tolerance.</p>
+<p>These measurements concern 2H lead rupture. They do not establish how an HB pencil deposits graphite, how often flakes split or when a crack forms. See the separate <a href="./writing.html">writing study</a> and <a href="./graphite.html">graphite experiment</a>.</p>
+</div>
+</div>
+<div class="download"><a href="./pencil-break-example.zip" download>Download the example ↓</a><a href="./theory.html#flexure">Flexure theory ↗</a><a href="./guide.html#materials/lead">Materials guide ↗</a></div>
+</section>
+</main>
+<footer class="wrap"><a href="./writing.html">← Writing</a><a href="./graphite.html">Graphite ↗</a></footer>
+<script type="application/json" id="dataset">{"rows":[{"id":1,"split":"fit","diameter_mm":0.5,"span_mm":4.0,"angle_deg":23.5,"observed_n":1.6,"printed_plus_minus_n":0.07,"above_n":null,"forecast_n":{"bending":1.7351359621280984,"mean":2.36,"combined":1.7115993981535969},"absolute_error_n":{"bending":0.1351359621280983,"mean":0.7599999999999998,"combined":0.11159939815359676}},{"id":2,"split":"shorter","diameter_mm":0.5,"span_mm":3.2,"angle_deg":23.5,"observed_n":2.08,"printed_plus_minus_n":0.14,"above_n":null,"forecast_n":{"bending":2.168919952660123,"mean":2.36,"combined":2.1431642819118526},"absolute_error_n":{"bending":0.08891995266012298,"mean":0.2799999999999998,"combined":0.06316428191185253}},{"id":3,"split":"shorter","diameter_mm":0.5,"span_mm":2.4,"angle_deg":23.5,"observed_n":2.34,"printed_plus_minus_n":0.41,"above_n":null,"forecast_n":{"bending":2.8918932702134974,"mean":2.36,"combined":2.8657342077978303},"absolute_error_n":{"bending":0.5518932702134975,"mean":0.020000000000000018,"combined":0.5257342077978304}},{"id":4,"split":"fit","diameter_mm":0.5,"span_mm":4.0,"angle_deg":45.0,"observed_n":2.16,"printed_plus_minus_n":0.14,"above_n":null,"forecast_n":{"bending":2.2503304406547673,"mean":2.36,"combined":2.239719818285615},"absolute_error_n":{"bending":0.09033044065476714,"mean":0.19999999999999973,"combined":0.0797198182856147}},{"id":5,"split":"shorter","diameter_mm":0.5,"span_mm":3.2,"angle_deg":45.0,"observed_n":3.25,"printed_plus_minus_n":0.68,"above_n":null,"forecast_n":{"bending":2.8129130508184588,"mean":2.36,"combined":2.8108037560158112},"absolute_error_n":{"bending":0.43708694918154123,"mean":0.8900000000000001,"combined":0.43919624398418877}},{"id":6,"split":"shorter","diameter_mm":0.5,"span_mm":2.4,"angle_deg":45.0,"observed_n":3.97,"printed_plus_minus_n":0.15,"above_n":null,"forecast_n":{"bending":3.7505507344246123,"mean":2.36,"combined":3.7727900682351265},"absolute_error_n":{"bending":0.2194492655753879,"mean":1.6100000000000003,"combined":0.19720993176487367}},{"id":7,"split":"fit","diameter_mm":0.5,"span_mm":4.0,"angle_deg":60.0,"observed_n":3.32,"printed_plus_minus_n":0.12,"above_n":null,"forecast_n":{"bending":3.1824478289949947,"mean":2.36,"combined":3.204680057604675},"absolute_error_n":{"bending":0.13755217100500516,"mean":0.96,"combined":0.11531994239532484}},{"id":8,"split":"shorter","diameter_mm":0.5,"span_mm":3.2,"angle_deg":60.0,"observed_n":4.03,"printed_plus_minus_n":0.5,"above_n":null,"forecast_n":{"bending":3.9780597862437426,"mean":2.36,"combined":4.033901915534781},"absolute_error_n":{"bending":0.05194021375625768,"mean":1.6700000000000004,"combined":0.0039019155347803647}},{"id":9,"split":"censored","diameter_mm":0.5,"span_mm":2.4,"angle_deg":60.0,"observed_n":null,"printed_plus_minus_n":null,"above_n":5.0,"forecast_n":{"bending":5.304079714991658,"mean":2.36,"combined":5.4420511482031655},"error_infimum_n":{"bending":0.0,"mean":2.64,"combined":0.0},"consistent_with_lower_limit":{"bending":true,"mean":false,"combined":true}},{"id":10,"split":"diameter","diameter_mm":0.3,"span_mm":4.4,"angle_deg":45.0,"observed_n":0.47,"printed_plus_minus_n":0.01,"above_n":null,"forecast_n":{"bending":0.4418830683467542,"mean":2.36,"combined":0.43664910153625563},"absolute_error_n":{"bending":0.028116931653245747,"mean":1.89,"combined":0.03335089846374434}},{"id":11,"split":"diameter","diameter_mm":0.3,"span_mm":2.2,"angle_deg":45.0,"observed_n":1.62,"printed_plus_minus_n":0.36,"above_n":null,"forecast_n":{"bending":0.8837661366935085,"mean":2.36,"combined":0.880870152810134},"absolute_error_n":{"bending":0.7362338633064917,"mean":0.7399999999999998,"combined":0.7391298471898661}}],"scores":{"fit":{"n":3,"mae_n":{"bending":0.12100619126262353,"mean":0.6399999999999998,"combined":0.10221305294484544}},"shorter":{"n":5,"mae_n":{"bending":0.2698579302773615,"mean":0.8940000000000001,"combined":0.24584131619870514}},"diameter":{"n":2,"mae_n":{"bending":0.38217539747986873,"mean":1.315,"combined":0.38624037282680523}}},"coefficients":{"mean_n":2.36,"bending_mpa":518.6583583914233,"combined_mpa":508.1469865977879},"members":{"shorter":[2,3,5,6,8],"diameter":[10,11],"censored":[9],"fit":[1,4,7]},"angles":{"23.5":{"bending":0.32040661143681026,"mean":0.1499999999999999,"combined":0.2944492448548415},"45.0":{"bending":0.32826810737846457,"mean":1.2500000000000002,"combined":0.3182030878745312},"60.0":{"bending":0.05194021375625768,"mean":1.6700000000000004,"combined":0.0039019155347803647}}}</script>
+<script>
+'use strict';
+/* Original schematic. Length and diameter share one scale. Fixture details are illustrative. */
+function drawRig(target, row) {
+  const mobile = target.getBoundingClientRect().width < 475;
+  const W=760, H=520, P=[212,138], px=61;
+  const theta=row.angle_deg, rad=theta*Math.PI/180, u=Math.cos(rad), v=Math.sin(rad);
+  const L=row.span_mm*px, R=.5*row.diameter_mm*px;
+  const at=(t,n=0)=>[P[0]+u*t-v*n,P[1]+v*t+u*n];
+  const coords=p=>p.map(x=>Number(x.toFixed(4))).join(',');
+  const ink='#f4efe8', ash='#b9bfbd', line='#9ba29f', rose='#ff9a88', dark='#111416';
+  const font=mobile?27:19, thin=mobile?1.7:1.2;
+  const label=(x,y,t,size=font,align='start',color=ash,extra='')=>
+    `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" text-anchor="${align}" ${extra}>${t}</text>`;
+  const path=(d,c=line,sw=thin,attr='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${sw}" ${attr}/>`;
+  const skin=(d,key,stroke='#a1aaa8')=>`<path d="${d}" stroke="${stroke}" stroke-width=".85" fill="url(#${key})"/>`;
+  const gradient=(id,stops,xAxis=false)=>`<linearGradient id="${id}" x2="${xAxis?1:0}" y2="${xAxis?0:1}">${stops.map(([pct,c])=>`<stop offset="${pct}%" stop-color="${c}"/>`).join('')}</linearGradient>`;
+  const body=[[0,'#1e2121'],[5,'#6f7878'],[17,'#282d2f'],[27,'#101516'],[54,'#292d30'],[72,'#464c4e'],[81,'#697071'],[91,'#2a3033'],[100,'#0f1213']];
+  const steel=[[0,'#353c3e'],[4,'#899293'],[9,'#6c7271'],[16,'#d7dbd6'],[23,'#aab1b1'],[42,'#616a6b'],[60,'#3b4243'],[75,'#202426'],[84,'#485153'],[97,'#8e9798'],[100,'#293032']];
+  const core=[[0,'#414445'],[10,'#9a9994'],[17,'#b1afaa'],[22,'#7e8180'],[45,'#4b4d4c'],[72,'#282c2e'],[88,'#181b1d'],[100,'#545a5a']];
+  const clip='M'+coords([P[0]-3*R,P[1]])+' H760 V520 H0 V'+P[1]+'Z';
+  let svg=`<title id="rig-title">2H pencil lead at ${theta} degrees to a horizontal load cell</title>
+  <desc id="rig-desc">The lead runs down and right from the flat load cell to the pencil’s collet. The free length is ${row.span_mm.toFixed(1)} millimetres. The nominal diameter is ${row.diameter_mm.toFixed(1)} millimetres. The arrow points down, normal to the face, showing force on the lead.</desc>
+  <defs>
+    ${gradient('barrel',body)}${gradient('axle',steel,true)}${gradient('steel',steel)}${gradient('core',core)}
+    <linearGradient id="liner" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#949a98"/><stop offset="35%" stop-color="#363c3d"/><stop offset="84%" stop-color="#171a1b"/><stop offset="100%" stop-color="#777f80"/></linearGradient>
+    <linearGradient id="rim"><stop stop-color="#252a2b"/><stop offset="45%" stop-color="#838c8b"/><stop offset="100%" stop-color="#373e3f"/></linearGradient>
+    <pattern id="machined" patternUnits="userSpaceOnUse" width="5" height="8"><path d="M1 0v8" stroke="#0e1111" opacity=".34" stroke-width="1.3"/><path d="M2.3 0v8" stroke="#f8f5ed" opacity=".17" stroke-width="1"/></pattern>
+    <pattern id="knurl" patternUnits="userSpaceOnUse" width="14" height="16"><path d="M0 0L14 16M0 16L14 0" stroke-width="2.3" stroke="#111314" opacity=".67"/><path d="M-1 0L13 16M1 16L15 0" stroke-width=".9" stroke="#b8bbb9" opacity=".5"/></pattern>
+    <clipPath id="under"><path d="${clip}"/></clipPath>
+    <clipPath id="rig-field"><rect y="0" width="760" height="520"/></clipPath>
+  </defs>
+  <g clip-path="url(#rig-field)">
+    <g id="load-cell" transform="translate(${P[0]} ${P[1]})">
+      ${skin('M-98 -147H98V-119L94 -115H-94L-98 -119Z','axle')}
+      ${skin('M-59 -115H59V-105H-59Z','rim')}
+      ${skin('M-37 -105H37V-88H-37Z','axle')}
+      ${skin('M-60 -88H60L67 -81V-27L61 -21H-61L-67 -27V-81Z','axle')}
+      <rect x="-67" y="-75" width="134" height="36" fill="url(#machined)" opacity=".35"/>
+      ${path('M-67 -76H67M-67 -38H67M-61 -26H61','#171b1c',2)}
+      ${path('M-65 -74H65M-65 -36H65','#b6beba',.85)}
+      ${skin('M-57 -21H57V-6L51 0H-51L-57 -6Z','axle')}
+      ${path('M-51 0H51',ink,2.5)}
+    </g>
+    ${label(3,77,'Load cell',font,'start',ink)}
+    ${path('M4 90H129L145 83',line,thin)}
+    <g id="contact-plane">
+      ${path(`M${P[0]+51} ${P[1]}H517`,line,thin,'stroke-dasharray="7 6"')}
+      ${path(`M${P[0]+90} ${P[1]}A90 90 0 0 1 ${coords([P[0]+90*u,P[1]+90*v])}`,rose,2.4)}
+    </g>
+    <g transform="translate(605 74)">
+      <circle id="cross-section" r="${R.toFixed(3)}" fill="url(#core)" stroke="#e1e1d9" stroke-width="1.6"/>
+      ${path(`M${-R} 0H${R}M${-R} -5V5M${R} -5V5`,rose,1.3)}
+      ${label(29,8,'Ø '+row.diameter_mm.toFixed(1)+' mm',font,'start',ink)}
+    </g>
+    <g clip-path="url(#under)">
+      <g id="lead-axis" data-mm-scale="${px}" data-free="${L}" data-diameter="${2*R}" transform="translate(${P[0]} ${P[1]}) rotate(${theta})">
+        <rect x="${-R*3}" y="${-R}" width="${L+3*R+2}" height="${2*R}" fill="url(#core)" stroke="#c2c1b9" stroke-width="1.05"/>
+        ${path(`M-35 ${-R*.67}H${L}M-20 ${R*.76}H${L}`,'#d0d4cb',.75,'opacity=".6"')}
+        <g id="holder" transform="translate(${L} 0)">
+          ${skin('M0 -22L6 -27H46L51 -23V23L46 27H6L0 22Z','steel')}
+          ${path('M4 -24V24M42 -27V27M46 -26V26','#13191b',2)}
+          ${path('M15 -27V27M36 -27V27','#c5c9c1',.9)}
+          ${skin('M47 -32H55L164 -61H179V61H164L55 32H47Z','steel')}
+          <path d="M62 -31L158 -56V56L62 31Z" fill="url(#machined)" opacity=".42"/>
+          ${path('M50 -32V32M57 -32V32M159 -59V59M162 -60V60','#161b1d',2)}
+          ${skin('M166 -63H181V63H166Z','liner')}
+          ${skin('M179 -68H187L197 -73H632V73H197L187 68H179Z','barrel','#656c6c')}
+          <rect x="202" y="-72" width="406" height="144" fill="url(#knurl)" opacity=".68"/>
+          ${path('M189 -69V69M196 -72V72M205 -72V72','#080a0b',2.4)}
+          ${path('M187 -68V68M201 -72V72','#8f9999',1.5)}
+        </g>
+      </g>
+    </g>`;
+  const collet=at(L+22,-27);
+  const dim=106;
+  const arcText=theta===23.5?[355,166]:theta===45?[369,200]:[349,215];
+  svg+=`
+    ${path(`M${coords(collet)}L553 182H745`,line,thin)}
+    <circle cx="${collet[0]}" cy="${collet[1]}" r="3" fill="${ink}"/>
+    ${label(743,171,'Collet',font,'end',ink)}
+    ${label(arcText[0],arcText[1],theta+'°',font+(theta===23.5?0:3),'middle',rose)}
+    <g id="reaction">
+      ${path('M212 174V224',rose,2.6)}
+      <path fill="${rose}" d="M212 236L204 220H220Z"/>
+      ${label(theta===23.5?229:196,219,'F',font+5,theta===23.5?'start':'end',rose,'font-style="italic"')}
+    </g>
+    <g transform="translate(${P[0]} ${P[1]}) rotate(${theta})">
+      ${path(`M0 ${R+7}V${dim+14}M${L} 30V${dim+14}`,line,thin,'stroke-dasharray="5 5"')}
+      ${path(`M0 ${dim}H${L}`,ink,thin)}
+      <path d="M0 ${dim}l14 -4v8ZM${L} ${dim}l-14 -4v8Z" fill="${ink}"/>
+      ${label(L/2,dim+font+12,row.span_mm.toFixed(1)+' mm',font+1,'middle',ink,'stroke="#111416" stroke-width="6" paint-order="stroke"')}
+    </g>
+    <g id="scale">
+      ${path(`M5 468V480M5 474H${5+px}M${5+px} 468V480`,ash,thin)}
+      ${label(5,509,'1 mm',font-2)}
+    </g>
+    <circle id="contact" cx="${P[0]}" cy="${P[1]}" r="3.6" fill="${rose}"/>
+  </g>`;
+  target.setAttribute('viewBox','0 0 '+W+' '+H);
+  target.innerHTML=svg;
+}
+
+(() => {
+  const E=id=>document.getElementById(id);
+  const D=JSON.parse(E('dataset').textContent);
+  const find=id=>D.rows.find(r=>r.id===id);
+  const group={shorter:'Shorter spans',diameter:'Thinner lead',censored:'Instrument limit',fit:'Calibration'};
+  const short={bending:'Bending',mean:'Constant',combined:'With axial load'};
+  const caption={
+    bending:'The primary model uses a single stress scale fitted at 4.0 mm. The 0.3 mm results use that same scale.',
+    mean:'The constant predicts 2.36 N for every geometry, the mean of the three calibration readings.',
+    combined:'Sensitivity check only. The alternative model includes axial compression, with its own scale fitted to the same three cases.'
+  };
+  const fmt=(v,d=3)=>v.toFixed(d).replace('-','−');
+  const signed=x=>(x>0?'+':'')+fmt(x);
+  const observed=r=>r.above_n===null?fmt(r.observed_n,2):'> '+fmt(r.above_n,2);
+  const force=r=>observed(r)+' N';
+  const state={id:5,law:'bending',remember:{'0.5':5,'0.3':10}};
+  const set=(id,t)=>{E(id).textContent=t};
+  const input=(k,v)=>document.querySelector('input[name="'+k+'"][value="'+v+'"]');
+  function rig(r) {
+    const thin=r.diameter_mm===.3;
+    set('purpose',group[r.split]);
+    set('ordinal','Case '+String(r.id).padStart(2,'0')+' / 11');
+    input('diameter',r.diameter_mm).checked=true;
+    for(const t of [23.5,45,60]){
+      const b=input('angle',t);b.disabled=thin&&t!==45;b.checked=r.angle_deg===t;
+    }
+    // Switch only among lengths that were actually measured.
+    const span=E('spans');
+    const sizes=thin?['4.4','2.2']:['4.0','3.2','2.4'];
+    if(span.dataset.diameter!==String(r.diameter_mm)){
+      span.innerHTML=sizes.map(v=>'<label><input name="span" type="radio" value="'+v+'"><span>'+v+' mm</span></label>').join('');
+      span.dataset.diameter=String(r.diameter_mm);
+    }
+    input('span',r.span_mm.toFixed(1)).checked=true;
+    set('availability',thin?'The 0.3 mm lead was tested at 45° only.':'Nine combinations were tested at this diameter.');
+    const pred=r.forecast_n.bending;
+    set('measured',force(r));set('predicted',fmt(pred)+' N');
+    set('spread',r.above_n?'Lower limit only':'Printed ± '+fmt(r.printed_plus_minus_n,2)+' N');
+    set('signed',r.above_n?'Exact error unknown':'Error '+signed(pred-r.observed_n)+' N');
+    const note={
+      shorter:'The fit used a longer lead at this diameter and angle. This shorter span tests how the model scales with length.',
+      fit:'This is one of the three 4.0 mm cases used for fitting. Its error describes the fit itself.',
+      censored:'The reading exceeded 5 N. A 5.304 N estimate fits that inequality. The measurement gives no upper bound on its error.',
+      diameter:r.id===11?'The lead broke at 1.62 N. The model underestimated the force by 0.736 N at this shorter, thinner geometry.':'This 4.4 mm lead was thinner and longer than the calibration samples. The prediction is low by 0.028 N.'
+    };
+    set('insight',note[r.split]);
+    E('prev').disabled=r.id===1;E('next').disabled=r.id===11;
+    drawRig(E('drawing'),r);
+  }
+  function strokeChart(r){
+    const f=r.forecast_n[state.law],x=100*f/6,z=100*(r.observed_n??r.above_n)/6;
+    const style=`--pred:${x}%;--obs:${z}%;--start:${Math.min(x,z)}%;--width:${Math.abs(x-z)}%`;
+    const over=r.above_n!==null;
+    return `<span class="ruler" aria-hidden="true" style="${style}">
+      ${over?'<i class="open-limit"></i>':'<i class="join"></i><i class="point"></i>'}
+      <i class="estimate"></i></span>`;
+  }
+  function caseName(r) { return `${r.diameter_mm.toFixed(1)} mm · ${r.angle_deg}° · ${r.span_mm.toFixed(1)} mm`; }
+  function detail(r){
+    const f=r.forecast_n[state.law];
+    set('chosen',caseName(r));
+    set('chosen-group',group[r.split]);
+    set('chosen-observed',r.above_n?force(r):observed(r)+' ± '+fmt(r.printed_plus_minus_n,2)+' N');
+    set('chosen-model',short[state.law]);
+    set('chosen-pred',fmt(f)+' N');
+    set('chosen-error',r.above_n?'Unknown':signed(f-r.observed_n)+' N');
+    const msg=r.above_n?(f>5?'The forecast clears the lower limit. Zero error remains possible.':'The absolute error must exceed '+fmt(5-f,2)+' N. No point measurement is available.'):'';
+    set('bound-note',msg);E('bound-note').hidden=!msg;
+  }
+  function plot(){
+    set('law-note',caption[state.law]);
+    const axis=[0,1,2,3,4,5,6].map(n=>`<span style="left:${n*100/6}%">${n}</span>`).join('');
+    let html=`<div class="compare-row heading" aria-hidden="true"><span>Angle · length</span><span class="scale">${axis}</span><span class="pair-values"><span>Data · N</span><span>Model · N</span></span><span>Error · N</span></div>`;
+    for(const [role,ids] of Object.entries(D.members)){
+      const score=role==='censored'?'No point score':'MAE '+fmt(D.scores[role].mae_n[state.law])+' N';
+      html+=`<div class="row group-heading"><h3>${group[role]} <span>· ${role==='diameter'?'0.3':'0.5'} mm</span></h3><b id="mae-${role}">${score}</b></div>`;
+      for(const id of ids){
+        const r=find(id), f=r.forecast_n[state.law];
+        const err=r.above_n?'Unknown':signed(f-r.observed_n);
+        const accessible=`${caseName(r)}. Measured ${force(r)}. ${short[state.law]} predicts ${fmt(f)} N. ${r.above_n?'Error unknown.':'Signed error '+err+' N.'}`;
+        html+=`<button class="compare-row pick" aria-pressed="${state.id===id}" data-case="${id}" aria-label="${accessible}">
+           <span class="dims">${r.angle_deg}° <span>${r.span_mm.toFixed(1)} mm</span></span>
+           ${strokeChart(r)}
+           <span class="pair-values"><span>${observed(r)}</span><span>${fmt(f)}</span></span>
+           <span class="error">${err}</span></button>`;
+      }
+    }
+    E('comparisons').innerHTML=html;
+    detail(find(state.id));
+  }
+  function choose(id) {
+    const r=find(Number(id));
+    if(!r)throw new Error('Unsupported geometry');
+    state.id=r.id;
+    state.remember[String(r.diameter_mm)]=r.id;
+    rig(r);detail(r);
+    for(const e of document.querySelectorAll('[data-case]'))e.setAttribute('aria-pressed',String(Number(e.dataset.case)===r.id));
+  }
+  E('rig').addEventListener('change',e=>{
+    if(e.target.name==='diameter'){choose(state.remember[e.target.value]);return;}
+    const angle=Number(document.querySelector('[name=angle]:checked').value);
+    const span=Number(document.querySelector('[name=span]:checked').value);
+    const current=find(state.id);
+    choose(D.rows.find(r=>r.diameter_mm===current.diameter_mm&&r.span_mm===span&&r.angle_deg===angle).id);
+  });
+  E('comparisons').addEventListener('click',e=>{
+    const b=e.target.closest('[data-case]');if(b)choose(b.dataset.case);
+  });
+  document.querySelectorAll('input[name=law]').forEach(el=>el.addEventListener('change',()=>{
+    if(el.checked){state.law=el.value;plot();}
+  }));
+  E('prev').onclick=()=>choose(state.id-1);
+  E('next').onclick=()=>choose(state.id+1);
+  for(const e of document.querySelectorAll('[data-inspect]'))e.addEventListener('click',()=>{
+    choose(e.dataset.inspect);
+    E('rig').scrollIntoView({block:'start'});
+    input('diameter',find(state.id).diameter_mm).focus({preventScroll:true});
+  });
+  input('law',state.law).checked=true;
+  plot();choose(state.id);
+  let wasSmall=E('drawing').clientWidth<475;
+  new ResizeObserver(()=>{
+    if(!E('drawing'))return;
+    const now=E('drawing').clientWidth<475;
+    if(now!==wasSmall){wasSmall=now;drawRig(E('drawing'),find(state.id));}
+  }).observe(E('drawing'));
+})();
+
+</script>
+</body>
+</html>
