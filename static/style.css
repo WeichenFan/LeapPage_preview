@@ -79,19 +79,25 @@ nav a:hover{border-color:var(--ivory)}
 .light .plate img{object-position:66% 50%}
 
 .room{max-width:88rem;margin:0 auto;padding:24vh 7vw}
-.switch{display:flex;gap:2.6rem;margin-bottom:3.5rem}
 button{all:unset;cursor:pointer;font-family:Josefin,Futura,sans-serif;text-transform:uppercase;font-weight:300;font-size:1rem;letter-spacing:.2em;color:var(--ash);padding:.7rem 0;border-bottom:1px solid transparent;transition:color .3s}
 button:focus-visible{outline:1px solid currentColor;outline-offset:6px}
 button[aria-pressed=true]{color:var(--ivory);border-color:var(--ivory)}
-.servo svg{display:block;width:100%;height:auto;overflow:visible}
-.servo path{transition:opacity .7s ease}
-.band{fill:var(--ice);opacity:.15}.edge{fill:none;stroke:var(--ice);stroke-width:2}
-.in,.over{fill:none;stroke:var(--ivory);stroke-width:1;opacity:.26}.over{opacity:.62}
-.limit{stroke:var(--ivory);stroke-width:1;stroke-dasharray:2 7}
-[data-mode=point] .band,[data-mode=point] .edge,[data-mode=point] .over,[data-mode=point] .in{opacity:0}
-[data-mode=point] .in.one{opacity:1;stroke-width:2.4}
-[data-mode=point] .when-set,[data-mode=set] .when-point{display:none}
-figcaption{max-width:38rem;margin-top:3rem;color:var(--ash);min-height:4.6em}
+figcaption{max-width:44rem;margin-top:4.5rem;color:var(--ash)}
+
+/* figures: one description drawn for wide and for narrow windows */
+.figure{max-width:96rem;padding-top:19vh;padding-bottom:19vh}
+.draw{display:block;width:100%;height:auto;overflow:visible}.tall-only{display:none}
+.t-big,.t-head,.t-kind,.t-num{font-family:Josefin,Futura,sans-serif;font-weight:300;text-transform:uppercase}
+.t-big{font-size:42px;letter-spacing:.16em;font-weight:100}.t-head{font-size:23px;letter-spacing:.09em}.t-kind{font-size:18px;letter-spacing:.2em}.t-num{font-size:54px;font-weight:100;text-transform:none}
+.t-body{font-size:30px}.t-note{font-size:27px}
+.pulse{filter:drop-shadow(0 0 7px #fff)}
+.wake{opacity:0;filter:drop-shadow(0 0 9px #cfe4ff);animation:wake 12s ease-out infinite}
+@keyframes wake{0%{opacity:0}2%{opacity:1}13%,100%{opacity:0}}
+.s0{animation-delay:2.2s}.s1{animation-delay:4.4s}.s2{animation-delay:5s}.s3{animation-delay:5.6s}
+.js .rise .trace{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.6s .4s cubic-bezier(.4,.1,.3,1)}
+.js .rise.seen .trace{stroke-dashoffset:0}
+.js .rise .fillin{opacity:0;transition:opacity 1.8s 1.8s}.js .rise.seen .fillin{opacity:1}
+.three{max-width:none;grid-template-columns:repeat(3,1fr);gap:4vw;margin-top:13vh}.three div{grid-template-columns:1fr;gap:1.2rem;align-content:start}
 
 .wide{position:relative;background:#000;padding-bottom:12vh}
 .wide-text{max-width:88rem;margin:-4vh auto 0;padding:0 7vw;position:relative}
@@ -148,6 +154,6 @@ nav{gap:1.9rem;font-size:.8rem;letter-spacing:.14em}.kind{font-size:.76rem}h2{fo
 .lead,.word p+p,.remains li{font-size:1.36rem}.page,.page.right{width:auto;padding:14vh 7vw}
 .scene .plate::before,#laws .plate::before,#worlds .plate::before,#stack .plate::before{content:"";position:absolute;inset:0;z-index:1;background:#0b0b0c9e}#worlds .plate::before{background:#0b0b0cc7}.end .plate::before{background:linear-gradient(#0b0b0c00 30%,#0b0b0cd9 62%)}.end-text{padding-top:52vh}.end-text h2{position:absolute;top:12vh}.light .plate::before{background:#d5d2cec4}
 .facts div{grid-template-columns:1fr;gap:.9rem}.facts{gap:3.6vh}dd{font-size:1.2rem}dt{font-size:2.5rem}
-.bench{grid-template-columns:1fr;gap:3rem}.room{padding:16vh 7vw}.chain{flex-wrap:wrap;gap:.8rem 0;font-size:.82rem;margin-bottom:8vh}.chain li{flex:none}.chain li:not(:last-child)::after{flex:none;width:18px;margin:-.2em .6rem 0}
+.three{grid-template-columns:1fr;margin-top:9vh}.wide-only{display:none}.tall-only{display:block}.tall-only .t-head{font-size:27px}.tall-only .t-note{font-size:31px}.tall-only .t-body{font-size:36px}.bench{grid-template-columns:1fr;gap:3rem}.room{padding:16vh 7vw}.chain{flex-wrap:wrap;gap:.8rem 0;font-size:.82rem;margin-bottom:8vh}.chain li{flex:none}.chain li:not(:last-child)::after{flex:none;width:18px;margin:-.2em .6rem 0}
 #designs text{font-size:24px}.wide-text{margin-top:5vh}.wide>img,.wide>picture>img{aspect-ratio:1;object-fit:cover;object-position:62% 50%}pre{font-size:.72rem;margin-top:0;padding:1.1rem 1rem;white-space:pre-wrap;overflow-wrap:anywhere;width:auto}}
-@media (prefers-reduced-motion:reduce){.gate-text{animation:none}.js .rise{opacity:1;transform:none;transition:none}.servo path{transition:none}}
+@media (prefers-reduced-motion:reduce){.gate-text{animation:none}.js .rise{opacity:1;transform:none;transition:none}.js .rise .trace{stroke-dashoffset:0}.js .rise .fillin{opacity:1}.pulse{display:none}.wake{animation:none}}

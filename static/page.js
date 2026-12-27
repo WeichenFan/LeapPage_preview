@@ -21,14 +21,6 @@ if ("IntersectionObserver" in window) {
   }
 }
 
-// Point mode shows one load, set mode the whole range.
-const servo = document.querySelector(".servo");
-servo.querySelectorAll("path.in")[8].classList.add("one");
-servo.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
-  servo.dataset.mode = b.dataset.mode;
-  servo.querySelectorAll("button").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
-}));
-
 // 200 controller designs: 20 clocks by 10 word lengths.
 const clocks = [...new Set(DESIGNS.map((d) => d[0]))], words = [...new Set(DESIGNS.map((d) => d[1]))];
 const X = (i) => 58 + i * 41.5, Y = (j) => 396 - j * 41.5;
