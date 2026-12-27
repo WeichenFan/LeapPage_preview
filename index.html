@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="static/docs/links.css"><link rel="stylesheet" href="static/writing/player.css">
 <link rel="stylesheet" href="static/writing/essay.css">
 <script type="module" src="static/writing/player.js?v=1228d"></script>
-<link rel="stylesheet" href="static/research/evidence.css?v=1228d">
+<link rel="stylesheet" href="static/research/evidence.css?v=1228f">
 </head>
 <body>
 <a class="skip" href="#subjects">Skip to subjects</a>
@@ -80,7 +80,7 @@
       <div><p class="kind">Research experiments</p><h2 id="subjects-title">Subjects</h2></div>
       <p>Follow a robot’s first steps, a moving plasma boundary or a wave through a crystal. Then change one quantity in a smaller experiment and trace the result back to its equation.</p>
     </div>
-    <div class="study-film"><a href="films.html#control"><span aria-hidden="true">▶</span> Watch the films</a> &nbsp; · &nbsp; <a href="#writing">Ink and graphite ↓</a></div>
+    <div class="study-film"><a href="films.html#control"><span aria-hidden="true">▶</span> Watch the films</a> &nbsp; · &nbsp; <a href="#writing">Ink and graphite ↓</a> &nbsp; · &nbsp; <a href="#measurements">Test a prediction ↓</a></div>
     <div class="study-features">
       <a href="#learning"><img loading="lazy" width="1600" height="900" src="static/humanoid/g1-1000-05.webp" alt="A simulated G1 lifts its trailing foot at 4.185 s, after 1,000 updates.">
         <span>Humanoid control <i aria-hidden="true">↘</i></span><p>Can a learned gait hold 0.8 m/s?</p></a>
@@ -91,14 +91,20 @@
     </div>
     <section class="measures" id="measurements" aria-labelledby="measure-title">
       <div class="measure-head"><h3 id="measure-title">Put a prediction to the test</h3><a href="realism.html">Inspect prediction errors ↗</a></div>
-      <a class="measure-card" href="monel.html"><span>Thermal expansion</span><b>How far off is a 300 mm rod?</b><em>5 held temperatures</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" href="g1.html"><span>Humanoid control</span><b>Can a smaller batch learn to walk sooner?</b><em>288 training runs</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" href="reward.html"><span>Reachable sets</span><b>When should the reward change?</b><em>16 control steps</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" href="guide.html#rl"><span>Drawer control</span><b>Does dense reward help on a fresh start?</b><em>24 pairs of policies</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" href="transfer.html"><span>New specimen</span><b>Does the same law fit a second rod?</b><em>2 heating cycles</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" href="thermal.html"><span>Heat flow</span><b>When does a finer grid get worse?</b><em>31 material curves</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" href="graphite.html"><span>Tribology</span><b>How much lead comes off the pencil?</b><em>11 paper wear rates</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" href="oscillator.html"><span>Mechanics</span><b>Can a spring gain energy without a drive?</b><em>3 solutions</em><i aria-hidden="true">↗</i></a>
+      <div class="measure-filter" role="group" aria-label="Filter experiments" hidden><button type="button" aria-pressed="true" data-scope="All">All <span>13</span></button><button type="button" aria-pressed="false" data-scope="Materials">Materials <span>6</span></button><button type="button" aria-pressed="false" data-scope="Control">Control <span>4</span></button><button type="button" aria-pressed="false" data-scope="Physics">Physics <span>3</span></button></div>
+      <a class="measure-card" data-scope="Materials" href="fragments.html"><span>Graphite</span><b>Can wear alone tell us if a flake broke?</b><em>2 matched films</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Control" href="g1-reward.html"><span>G1 rewards</span><b>Can a tighter reward hurt tracking?</b><em>96 training runs</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Physics" href="glass.html"><span>Optics</span><b>When does light turn back?</b><em>5 historical glasses</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Materials" href="viscosity.html"><span>Fluid mechanics</span><b>Can two tables in one paper disagree?</b><em>110 readings</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Materials" href="wires.html"><span>Electrical resistance</span><b>Can one wire predict another?</b><em>5 target wires</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Materials" href="monel.html"><span>Thermal expansion</span><b>How far off is a 300 mm rod?</b><em>5 held temperatures</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Control" href="g1.html"><span>Humanoid control</span><b>Can a smaller batch learn to walk sooner?</b><em>288 training runs</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Control" href="reward.html"><span>Reachable sets</span><b>When should the reward change?</b><em>16 control steps</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Control" href="guide.html#rl"><span>Drawer control</span><b>Does dense reward help on a fresh start?</b><em>24 pairs of policies</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Materials" href="transfer.html"><span>New specimen</span><b>Does the same law fit a second rod?</b><em>2 heating cycles</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Physics" href="thermal.html"><span>Heat flow</span><b>When does a finer grid get worse?</b><em>31 material curves</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Materials" href="graphite.html"><span>Tribology</span><b>How much lead comes off the pencil?</b><em>11 paper wear rates</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Physics" href="oscillator.html"><span>Mechanics</span><b>Can a spring gain energy without a drive?</b><em>3 solutions</em><i aria-hidden="true">↗</i></a>
     </section>
     <div id="explore" tabindex="-1" aria-labelledby="explore-title">
       <div class="study-heading"><h3 id="explore-title">Explore 36 subjects</h3><a href="theory.html">Theory and proofs ↗</a></div>
@@ -193,7 +199,7 @@
     </div>
   </details>
 </figure>
-<div class="iw-under"><span>Simulated close-up &nbsp; / &nbsp; Illustrative material properties</span><a href="writing.html#flakes">Follow a flake ↗</a><a href="writing.html#balance">Where did the material go? ↗</a><a href="theory.html#paper_transfer/conservation">Eight checked statements ↗</a></div>
+<div class="iw-under"><span>Simulated close-up &nbsp; / &nbsp; Illustrative material properties</span><a href="fragments.html">Split or intact? Compare the films ↗</a><a href="writing.html#balance">Where did the material go? ↗</a><a href="theory.html#paper_transfer/conservation">Eight checked statements ↗</a></div>
 </section>
 
   <section id="missions" class="gate wrap section" aria-labelledby="missions-title">
@@ -431,7 +437,7 @@
     <div role="group" class="g1-runs" aria-label="Select a policy update"></div>
     <p class="g1-result" role="status"></p>
   </div>
-<div class="measure-links"><a class="measure-next" href="g1.html">Compare 192 G1 training runs ↗</a><a class="measure-next" href="guide.html#rl">Train a policy with PPO ↗</a></div>
+<div class="measure-links"><a class="measure-next" href="g1.html">Compare 288 G1 training runs ↗</a><a class="measure-next" href="g1-reward.html">Test a tracking reward ↗</a><a class="measure-next" href="guide.html#rl">Train a policy with PPO ↗</a></div>
 <section class="gt-history" aria-labelledby="gt-title">
   <div class="gt-head">
     <h3 id="gt-title">Training with NablaPO</h3>
@@ -814,6 +820,7 @@ python -m leapsim.examples.kernelir_reach_tube</code></pre>
 <script src="static/vision.js?v=1227p" defer></script>
 <script src="static/missions.js?v=1227p" defer></script>
 <script src="static/terminal.js?v=1227p" defer></script>
+<script defer src="static/research/measures.js?v=1228f"></script>
 <script type="module" src="static/research/subjects.js?v=1227p"></script>
 <script type="module" src="static/player.js?v=1227p"></script>
 <script type="module" src="static/research/training.js?v=1227p"></script>

@@ -1,17 +1,17 @@
 # LeapSim
 
-> Python examples and API metadata for simulation and model analysis. The reference uses LeapSim 0.1.6 at source revision e84991f12b99fa408335ba0dec166b52e2dfb98f.
+> Python examples and API metadata for simulation and model analysis. The reference uses LeapSim 0.1.6 at source revision 34f0dc7a254ba5853b8d6eb2218840ee9fa49b35.
 
 ## Start here
 
 - [Guide](https://weichenfan.github.io/LeapPage_preview/guide.html) gives installation steps, short walkthroughs and their assumptions.
-- [API reference](https://weichenfan.github.io/LeapPage_preview/api.html) lists 1,168 entries with signatures, aliases and source locations.
+- [API reference](https://weichenfan.github.io/LeapPage_preview/api.html) lists 1,181 entries with signatures, aliases and source locations.
 - [Agent instructions](https://weichenfan.github.io/LeapPage_preview/guide.html#agents) cover 57 cases. The [robotics guide](https://weichenfan.github.io/LeapPage_preview/guide.html#robotics) separates tested CPU commands from source-reviewed CUDA examples.
 - [Example kit](https://weichenfan.github.io/LeapPage_preview/leapsim-examples.zip) contains 50 Python scripts, expected output, a checker, an agent runner and six JSON references. Install the package separately from a checkout you can access.
 
 ## Worked projects
 
-Reproduce against source e84991f12b99fa408335ba0dec166b52e2dfb98f. Access to the source repository is required. The archived CPU example kit retains its embedded reference from 24557da806455b2070854ae5be6df8c66eb6572f. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
+Reproduce against source 34f0dc7a254ba5853b8d6eb2218840ee9fa49b35. Access to the source repository is required. The archived CPU example kit retains its embedded reference from 24557da806455b2070854ae5be6df8c66eb6572f. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
 
 - [GPU batches](https://weichenfan.github.io/LeapPage_preview/guide.html#gpu)
 - [Behavior cloning](https://weichenfan.github.io/LeapPage_preview/guide.html#cloning)
@@ -29,7 +29,16 @@ Reproduce against source e84991f12b99fa408335ba0dec166b52e2dfb98f. Access to the
 2. In the installed environment, run python -m leapsim.agentic realism study.json --require-complete --details > report.json.
 3. Read evidence, n_expected, n_valid, measurement_rows, holdouts, the worst residual per split and next_checks. Treat the exit code as a completeness check. Keep decision limits and individual reading uncertainty separate.
 4. Check [cross-specimen transfer](https://weichenfan.github.io/LeapPage_preview/transfer.html) without fitting the second rod. Both heating cycles use the same reference specimen. Inspect the [calculation controls](https://weichenfan.github.io/LeapPage_preview/thermal.html), [wear observations](https://weichenfan.github.io/LeapPage_preview/graphite.html) and [step-size example](https://weichenfan.github.io/LeapPage_preview/oscillator.html) as separate evidence.
-5. For DualX5 task defaults run python -m leapsim.hub.physics_report table/push_t_block_onto_target. Inspect the effective drive and contact settings before loading an asset. This reports requested settings only.
+5. For DualX5 task defaults run python -m leapsim.hub.physics_report table/push_t_block_onto_target. Inspect the effective drive and contact settings before loading an asset. This reports requested and effective settings and warnings. An offline report cannot validate a trajectory.
+
+## Inspect a different claim
+
+- [Wire transfer](https://weichenfan.github.io/LeapPage_preview/wires.html) scores two predictors on the same platinum specimen. Use the [material guide](https://weichenfan.github.io/LeapPage_preview/guide.html#materials) to regenerate a paired packet. Keep the two calibration readings separate.
+- [Optical glass](https://weichenfan.github.io/LeapPage_preview/glass.html) separates a printed calculation from a measured refractive index. Retrieve the recorded cell and flag before computing the formula.
+- [Viscosity](https://weichenfan.github.io/LeapPage_preview/viscosity.html) exposes a sign conflict at 100 interior mixture conditions. Preserve the tables and flag the conflict. Do not infer predictive accuracy from these scores.
+- [Two graphite films](https://weichenfan.github.io/LeapPage_preview/fragments.html) share a wear budget. Compare identical frames and the volume ledger. Do not infer a fracture probability.
+- [G1 tracking](https://weichenfan.github.io/LeapPage_preview/g1-reward.html) compares four learning rules on 24 shared seeds. Keep failed runs, the training budget and the independent CPU commands separate.
+- [Uncertainty](https://weichenfan.github.io/LeapPage_preview/theory.html#uncertainty/paired) gives conditions for one fixed prediction to be closer at every admissible reading. A formal comparison requires a justified interval.
 
 ## Give an agent a task
 

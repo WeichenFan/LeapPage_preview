@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can one wire predict another? · LeapSim</title>
+<meta name="theme-color" content="#111416">
+<meta name="description" content="Explore five wire comparisons from NBS Technical Note 365. See how the temperature range and an extra calibration point change the error.">
+<style>:root{
+  color-scheme:dark;
+  --bg:#111416;--ink:#f4f0e8;--ash:#c2c1bc;--quiet:#aeaeaa;
+  --rule:#383e40;--hot:#eca7a2;--paper:#f4f1e9;--red:#963d42;
+  background:var(--bg);color:var(--ink);scroll-padding-top:22px;
+  -webkit-text-size-adjust:100%;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,dl,dd{margin:0}
+body{font:400 16px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-weight:500;line-height:1.1;letter-spacing:-.028em;text-wrap:balance}
+h1{font-size:clamp(38px,4.12vw,67px);line-height:1.04;letter-spacing:-.036em}
+h2{font-size:clamp(29px,2.75vw,45px)}
+h3{font-size:clamp(19px,1.5vw,25px)}
+p{color:var(--ash);text-wrap:pretty}
+strong{color:var(--ink);font-weight:560}
+a,button,summary,input,label{color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a{text-decoration-color:#777979;text-underline-offset:.24em}
+button{font:inherit;text-align:inherit;background:none;border:0;padding:0;min-height:44px}
+button:disabled{opacity:.32;cursor:default}
+a:hover,button:enabled:hover,summary:hover{color:var(--hot)}
+:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+.skip,.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.skip:focus{width:auto;height:auto;clip-path:none;z-index:2;padding:10px;background:var(--bg)}
+.wrap{width:min(90%,1400px);margin:auto}
+header,nav,footer,.brand{display:flex;align-items:center}
+header,footer{justify-content:space-between;padding:20px 0;border-bottom:1px solid var(--rule)}
+.brand{gap:9px;font-weight:600;font-size:23px;letter-spacing:-.03em}
+header a,footer a{text-decoration:none}
+nav,footer{gap:clamp(20px,3.5vw,48px);font-size:15px}
+nav a{padding-block:8px}
+footer{border:0;border-top:1px solid var(--rule);padding:28px 0 36px;color:var(--ash);flex-wrap:wrap}
+footer a:first-child{margin-right:auto}
+.intro,.section-head,.comparison,.ratio-grid,.sources{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,7.2vw,126px)}
+.intro{align-items:end;padding:clamp(31px,3.3vw,56px) 0 clamp(31px,3vw,50px)}
+h1{font-size:clamp(48px,4.8vw,77px);line-height:1.01;letter-spacing:-.048em}
+.eyebrow{font-size:13px;font-weight:470;color:var(--quiet);margin-bottom:13px;letter-spacing:.02em}
+.intro>p{font-size:clamp(18px,1.39vw,22px);max-width:49ch;line-height:1.53;padding-bottom:3px}
+.paper{--ink:#181c1d;--ash:#42494a;--quiet:#565e5f;--rule:#c7c9c0;--hot:var(--red);
+  --space:clamp(21px,2.4vw,39px);background:var(--paper);color:var(--ink);color-scheme:light;padding:0 var(--space)}
+.paper button:focus-visible,.paper select:focus-visible{outline-offset:1px}
+button[aria-pressed=true]{color:var(--red)}
+.chooser{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--rule)}
+.chooser button{display:flex;text-align:center;justify-content:center;align-items:center;gap:12px;line-height:1.15;font-weight:530;
+  font-size:clamp(15px,1.15vw,18px);padding:20px 3px 18px;color:var(--quiet);position:relative}
+.chooser button span{font:400 clamp(28px,2.32vw,38px)/1 Georgia,serif;letter-spacing:-.045em}
+.chooser button[aria-pressed=true],.chooser button:hover{color:var(--red)}
+.chooser button[aria-pressed=true]:after{content:"";position:absolute;bottom:-1px;width:100%;height:3px;background:currentColor}
+.workspace{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(351px,1fr);gap:clamp(32px,4.6vw,78px);padding:23px 0 25px}
+.workspace h2,.workspace h3{font-size:clamp(17px,1.35vw,21px);line-height:1.25;font-weight:590;letter-spacing:-.018em}
+.workspace h2 span,.workspace h3 span,h3 span{margin-left:5px;line-height:1;color:var(--quiet);font-size:.81em;font-weight:430;letter-spacing:0}
+.titleline,.errline,.views,.key,.key span,.scrubber,.footing,.stamp,.headline,.numbers div,figcaption,.tabletop,.axis-key{display:flex;align-items:center;justify-content:space-between}
+.views{gap:20px}
+.views button{font-size:14px;color:var(--quiet);font-weight:490;box-shadow:inset 0 -2px transparent;min-height:38px}
+.views button[aria-pressed=true]{color:var(--ink);font-weight:580;box-shadow:inset 0 -2px var(--red)}
+.key{justify-content:flex-start;flex-wrap:wrap;gap:8px 21px;color:var(--ash);font-size:13px;margin:11px 0 13px}
+.key span{gap:7px}
+.key b{font-weight:460}
+[hidden]{display:none!important}
+.key i{display:inline-block;width:22px;height:0;border-top:2px solid #727c7c;position:relative}
+.key .raw:after{content:"";width:6px;height:6px;position:absolute;left:7px;top:-5px;border-radius:50%;border:1.4px solid #5a6667;background:var(--paper)}
+.key .reading{width:9px;height:9px;border:0;background:var(--ink);border-radius:50%}
+.key .model{border-color:var(--red)}
+.key .model:after{content:"";width:7px;height:7px;position:absolute;left:8px;top:-4px;background:var(--red)}
+.key .dashed{border-color:var(--red);border-style:dashed;border-width:2px 0 0}
+.plot,.plot svg{display:block;position:relative;width:100%;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.plot svg{height:100%;font-size:12px;overflow:visible;letter-spacing:0}
+#upper{height:clamp(194px,15.3vw,255px)}
+#lower{height:clamp(121px,9.6vw,156px)}
+.errline{margin-top:14px}
+.errline h3{font-size:clamp(16px,1.25vw,21px)}
+.errline small,.micro,.minor{font-size:13px;color:var(--quiet);line-height:1.45}
+.scrubber{justify-content:flex-start;gap:9px;margin-top:8px}
+.scrubber .arrow{min-width:38px;text-align:center;font-size:21px;line-height:1}
+#point{background:none;line-height:1.3;font-family:inherit;font-size:14px;font-weight:520;color:var(--ink);
+  width:220px;max-width:62%;border:0;border-bottom:1px solid #92928e;min-height:40px;border-radius:0;padding-inline:2px 8px}
+.link,.jump,.export{color:var(--hot);font-weight:540;text-decoration:underline;text-underline-offset:.23em}
+.link{margin-left:auto;font-size:14px}
+#hint,#explain{margin-top:5px}
+.panel{padding-top:7px;display:flex;flex-direction:column;min-width:0}
+.stamp{gap:7px;font-size:14px;color:var(--quiet);font-weight:480;align-items:baseline}
+#role{font-weight:600;color:var(--ink)}
+#where{white-space:nowrap}
+.headline{justify-content:flex-start;align-items:baseline;gap:9px;margin:9px 0 4px;color:var(--red)}
+#primary{font-size:clamp(36px,3.48vw,58px);font-weight:510;line-height:1.09;letter-spacing:-.048em}
+#primaryunit{font-size:clamp(14px,1.2vw,18px)}
+#what{line-height:1.43;font-size:clamp(14px,1.09vw,17px);color:var(--ash)}
+.numbers{margin:11px 0 14px}
+.numbers div{font-size:clamp(14px,1.05vw,17px);color:var(--ash);padding:4px 0;border-bottom:1px solid var(--rule)}
+.numbers dd{font-weight:520;color:var(--ink)}
+.numbers div:last-child dd{color:var(--red)}
+.models{margin-top:auto}
+.minor{margin:4px 0 7px}
+table{width:100%;border-collapse:collapse;text-align:right;margin-top:14px;font-size:clamp(14px,1.08vw,17px)}
+td,th{font-weight:450;padding:10px 0 10px 10px;line-height:1.27}
+thead th{color:var(--ash);font-size:.88em;vertical-align:bottom}
+tr{border-bottom:1px solid var(--rule)}
+tbody tr:last-child{border-bottom:none}
+th:first-child{text-align:left;padding-left:0}
+.models table{font-size:clamp(13px,1.03vw,16px);margin-top:0}
+.models td,.models th{padding-block:2px}
+.models thead th{padding-block:6px}
+.models button{display:flex;align-items:center;gap:8px;min-height:34px;width:100%}
+.models button:before{content:"";border:1.3px solid currentColor;border-radius:50%;width:11px;height:11px;flex:none}
+.models button[aria-pressed=true]:before{background:var(--red);box-shadow:inset 0 0 0 2px var(--paper)}
+.models tr.on td,.models tr.on button{color:var(--red);font-weight:585}
+#secondary{font-size:13px;line-height:1.45}
+#secondary button{border-top:1px solid var(--rule);font-weight:530;min-height:39px}
+#secondary p{margin:8px 0;font-size:14px;color:var(--ink)}
+.footing{padding:17px 0 19px;border-top:1px solid var(--rule);gap:25px;font-size:14px}
+.footing p{font-size:13px;margin-top:3px}
+.footing>div+div{display:flex;gap:18px;flex-shrink:0;color:var(--red);font-weight:490;flex-wrap:wrap}
+figcaption{font-size:14px;color:var(--ash);line-height:1.52;padding-top:14px;gap:40px;align-items:start}
+figcaption span{max-width:96ch}
+figcaption a{flex-shrink:0;color:var(--ink)}
+.block{padding:clamp(39px,4.2vw,66px) 0;border-top:1px solid var(--rule)}
+#tests{margin-top:clamp(38px,4.4vw,70px)}
+.section-head{align-items:end;margin-bottom:clamp(28px,3.3vw,54px)}
+.section-head>p,.sources p:not(.eyebrow){font-size:clamp(17px,1.32vw,21px);max-width:56ch}
+.block h2{max-width:18ch;line-height:1.08}
+.comparison h3,.ratio-grid h3,.sources h3{margin-bottom:17px}
+.comparison p,.ratio-grid p,.caption,.findings,.citations{font-size:clamp(15px,1.1vw,18px);color:var(--ash);line-height:1.55}
+.comparison p+p,.sources p:not(.eyebrow){margin-top:16px}
+.cold-table{margin:4px 0 13px}
+.cold-table button,.bar-row{color:var(--ink);font-variant-numeric:tabular-nums}
+.cold-table button[data-negative=true]{color:var(--hot)}
+.cold-table td,.cold-table tbody th{padding-block:0}
+.cold-table td button{border-bottom:1px dotted #6f736f;min-height:42px}
+.cold-table button:hover{text-decoration:underline}
+.bar-row{width:100%;display:grid;grid-template-columns:53px minmax(0,1fr);gap:14px;align-items:center;padding:13px 0;min-height:75px;border-bottom:1px solid var(--rule)}
+.bar-row:last-child{border:0}
+.bar-row:hover .wirelabel{color:var(--hot);text-decoration:underline;text-underline-offset:4px}
+.wirelabel{font-weight:540}
+.bars{display:grid;gap:6px}
+.measure{display:grid;align-items:center;grid-template-columns:1fr 98px;gap:10px;font-size:15px;line-height:1.3;text-align:right}
+.measure small{font-size:.79em;line-height:1.45;margin-left:4px;white-space:nowrap}
+#improvement[data-mode=worst] .measure{grid-template-columns:1fr 159px}
+.measure i{display:block;background:#eadfce;height:6px}
+.measure+.measure{color:var(--hot)}
+.measure+.measure i{background:var(--hot)}
+.metric{justify-content:start;gap:22px;margin:-10px 0 14px}
+.metric button[aria-pressed=true]{box-shadow:inset 0 -2px var(--hot)}
+.axis-key{font-size:14px!important;gap:7px;justify-content:flex-start}
+.axis-key i{height:6px;width:20px;display:inline-block;background:#eadfce}
+.axis-key i+i{background:var(--hot);margin-left:15px}
+#paired,.ratio-grid .caption{margin-bottom:12px}
+.ratio-grid .caption{font-size:14px;color:var(--quiet)}
+.findings div{display:grid;grid-template-columns:60px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.findings div:last-child{border:none}
+.findings dt,.citations dt{color:var(--ink);font-weight:520}
+.jump{display:inline;min-height:0}
+details{border-top:1px solid var(--rule)}
+summary{font-weight:510;font-size:clamp(17px,1.35vw,22px);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:23px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:26px;line-height:1;color:var(--ash)}
+details[open] summary:after{content:"−"}
+details[open]{padding-bottom:40px}
+.tabletop{gap:16px;flex-wrap:wrap;margin:3px 0 13px}
+.tabletop p{font-size:16px;color:var(--ink)}
+.tabletop .views button[aria-pressed=true]{box-shadow:inset 0 -2px var(--hot)}
+.scroller{overflow:auto;max-height:450px;overscroll-behavior-x:contain}
+#ledger{font-size:14px;white-space:nowrap;margin:0}
+#ledger thead{position:sticky;top:0;background:var(--bg)}
+#ledger td,#ledger th{padding-block:7px;padding-left:19px}
+#ledger td:first-child,#ledger th:first-child{padding-left:3px}
+#ledger button{min-height:32px;color:var(--hot);text-decoration:underline;text-underline-offset:3px}
+#ledger .on{background:#292322}
+.collection .caption{margin-top:15px;font-size:15px;max-width:95ch}
+.export{display:inline-block;margin:15px 0}
+.equations .comparison{margin-top:13px}
+.equations p.math{font:400 clamp(22px,2vw,32px)/1.3 Georgia,serif;letter-spacing:.005em;color:var(--ink)}
+.fraction{display:inline-flex;vertical-align:middle;flex-direction:column;text-align:center;margin:0 0 0 10px;font-size:.85em}
+.fraction span:first-child{border-bottom:1px solid var(--ink)}
+.sources{align-items:baseline}
+.sources h3{margin-top:0}
+.citations div{border-top:1px solid var(--rule);padding:16px 0}
+.citations dd{margin-top:3px}
+.citations dd+dd{display:flex;gap:20px;font-size:.93em;color:var(--ink)}
+@media(max-width:1100px){
+ .wrap{width:92%}
+ .workspace{gap:30px;grid-template-columns:minmax(0,1.5fr) minmax(318px,1fr)}
+ .intro,.section-head,.comparison,.ratio-grid,.sources{gap:42px}
+ .key{gap:8px 13px}
+ .chooser button{gap:9px}
+ .views{gap:14px}
+ .footing{align-items:flex-start}
+ #point{width:192px}
+ .scrubber{gap:3px}
+}
+@media(max-width:930px){
+ .workspace{display:block}
+ .panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-content:start;column-gap:34px;border-top:1px solid var(--rule);padding-top:20px;margin-top:17px}
+ .panel>*{grid-column:1}
+ .models{grid-column:2;grid-row:1/7;margin-top:0}
+ .stamp,.headline{align-self:start}
+ .numbers{margin-bottom:0}
+ .chooser button{font-size:14px;gap:6px}
+ .chooser button span{font-size:26px}
+ #upper{height:220px}
+ #lower{height:135px}
+ .scrubber{gap:8px}
+ #point{width:225px}
+ h1{font-size:clamp(42px,5.4vw,51px)}
+ .intro>p{font-size:17px}
+ .intro,.section-head,.comparison,.ratio-grid,.sources{gap:32px}
+ .footing>div+div{max-width:39%;gap:5px 12px}
+}
+@media(max-width:710px){
+ .wrap{width:91%}
+ header{padding:14px 0}
+ .brand{font-size:19px;gap:6px}
+ .brand svg{width:27px;height:27px}
+ nav{font-size:14px;gap:18px}
+ .intro,.section-head,.comparison,.ratio-grid,.sources{display:block}
+ .intro>p,.section-head>p{margin-top:17px;max-width:58ch}
+ .section-head>p,.sources p:not(.eyebrow){font-size:16px}
+ .comparison>div+div,.ratio-grid>div+div,.sources>div+div{margin-top:31px}
+ .chooser button{flex-direction:column;font-size:12px;min-height:74px;padding-block:14px 12px}
+ .chooser button span{font-size:25px}
+ .paper{padding-inline:17px}
+ .workspace{padding-block:13px 20px}
+ .panel{display:block}
+ .models{margin-top:20px}
+ .models button{min-height:38px}
+ .stamp,.footing,.numbers div,#what{font-size:15px}
+ .footing{display:block}
+ .footing div+div{max-width:none;margin-top:12px}
+ .footing p,.micro,.minor{font-size:13px}
+ figcaption{gap:12px;display:block;font-size:14px}
+ figcaption a{display:block;margin-top:11px}
+ footer{gap:17px;font-size:14px}
+ #primary{font-size:42px}
+ .block h2{max-width:23ch}
+}
+@media(max-width:540px){
+ .wrap{width:90%}
+ #instrument{margin-inline:-3.2vw}
+ figcaption{padding-inline:3.2vw}
+ .paper{padding-inline:15px}
+ .chooser button{font-size:11px;gap:4px}
+ .titleline{flex-wrap:wrap;gap:2px 10px}
+ .views{gap:11px}
+ .views button{font-size:13px}
+ .key{gap:7px 13px;font-size:12px;margin-block:9px}
+ .key span{gap:5px}
+ .key i{width:15px}
+ .key .raw:after,.key .model:after{left:4px}
+ #upper{height:195px}
+ #lower{height:126px}
+ #point{max-width:64%;width:215px}
+ .scrubber{justify-content:space-between;flex-wrap:wrap;gap:3px}
+ .scrubber .arrow{min-width:37px}
+ .scrubber .link{margin:0;min-height:32px;flex-basis:100%}
+ .errline small{font-size:12px}
+ .plot svg{font-size:11px}
+ .intro{padding-block:27px}
+ .intro>p{font-size:16px}
+ .intro h1{font-size:clamp(38px,9.4vw,47px)}
+ nav a:first-child{display:none}
+ .eyebrow{font-size:12px}
+ .models table{font-size:14px}
+ footer a:first-child{display:none}
+ footer{gap:12px;font-size:13px}
+ .bar-row{grid-template-columns:49px minmax(0,1fr);gap:9px}
+ #improvement[data-mode=worst] .measure{grid-template-columns:1fr 140px}
+ .measure{grid-template-columns:1fr 86px;gap:8px;font-size:14px}
+}
+@media(max-width:380px){
+ nav{gap:14px;font-size:13px}
+ .brand{font-size:17px}
+ .brand svg{height:24px;width:24px}
+ .paper{padding-inline:12px}
+ .chooser button{font-size:10.5px;padding-inline:0;line-height:1.12}
+ .chooser button span{font-size:22px}
+ .titleline .views{width:100%;justify-content:start;gap:22px}
+ .workspace h2{font-size:17px}
+ .errline h3{font-size:14px}
+ .errline small{font-size:11px}
+ .key{gap:6px 10px}
+ #primary{font-size:37px}
+ .models table{font-size:13px}
+ .models button{gap:5px}
+ .stamp,.footing{font-size:14px}
+}
+</style>
+<noscript><style>.js{display:none}</style></noscript>
+</head>
+<body>
+<a href="#instrument" class="skip">Skip to the wire comparison</a>
+<header class="wrap" id="top">
+<a class="brand" href="./" aria-label="LeapSim home"><svg viewBox="0 0 40 40" width="33" height="33" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55">
+<ellipse cx="13" cy="20" rx="9" ry="14" transform="rotate(25 13 20)"/>
+<ellipse cx="20" cy="20" rx="9" ry="14" transform="rotate(25 20 20)"/>
+<ellipse cx="27" cy="20" rx="9" ry="14" transform="rotate(25 27 20)"/></svg>LeapSim</a>
+<nav aria-label="Wire study"><a class="js" href="#tests">Five tests</a><a href="#sources">Sources</a><a href="./guide.html#materials">Materials guide <span aria-hidden="true">↗</span></a></nav>
+</header>
+<main class="wrap">
+<section class="intro">
+<div><p class="eyebrow">Electrical transport &ensp;/&ensp; Wire measurements</p>
+<h1>Can one wire<br>predict another?</h1></div>
+<p>A reading at 273&nbsp;K aligns each pair of resistivity curves. At 195&nbsp;K that correction helps copper and hurts aluminum. Extend the curves far enough into the cold and <strong>both predict negative resistivity.</strong></p>
+</section>
+
+<figure class="js" id="instrument" aria-label="Explore five wire tests" tabindex="-1">
+<div class="paper">
+<div class="chooser" role="group" aria-label="Select a target wire">
+<button data-wire="al_pawlek" aria-pressed="true"><span>Al</span>Aluminum</button>
+<button data-wire="cu_pawlek" aria-pressed="false"><span>Cu</span>Copper</button>
+<button data-wire="pt_cath_pt26" aria-label="Platinum 26" aria-pressed="false"><span>Pt</span>Platinum</button>
+<button data-wire="au_onnes_auiv" aria-pressed="false"><span>Au</span>Gold IV</button>
+<button data-wire="au_onnes_auv" aria-pressed="false"><span>Au</span>Gold V</button>
+</div>
+<div class="workspace">
+<div class="plots">
+<div class="titleline"><h2 id="quantity">Resistivity <span>nΩ m</span></h2><div role="group" aria-label="Plot range" class="views">
+<button aria-pressed="true" id="full">Full range</button><button aria-pressed="false" id="cold">Cold detail</button></div></div>
+<div class="key"><span><i class="raw"></i>Source</span><span><i class="reading"></i>Target</span><span><i class="model"></i><b id="method">Offset</b></span><span id="beyond"><i class="dashed"></i>Extended</span></div>
+<div id="upper" class="plot"><svg role="img" id="curve" aria-label="Source and target readings"></svg></div>
+<div class="errline"><h3>Signed error <span id="errunit"></span></h3><small>Prediction − reading</small></div>
+<div id="lower" class="plot"><svg role="img" id="errors" aria-label="Signed residuals at scored readings"></svg></div>
+<div class="scrubber">
+<button type="button" class="arrow" id="previous" aria-label="Previous target row">←</button>
+<select id="point" aria-label="Inspect a target row" aria-describedby="hint"></select>
+<button type="button" class="arrow" id="next" aria-label="Next target row">→</button>
+<button type="button" class="link" id="jump">Test at 195 K ↗</button>
+</div>
+<p id="hint" class="micro">Select a target row or tap the plot. Diamonds mark anchors. Hatching marks temperatures below the source range.</p>
+</div>
+<section class="panel" aria-label="Selected target and transfer rule">
+<div class="stamp"><span id="role"></span><span id="where"></span></div>
+<div class="headline"><span id="primary"></span><span id="primaryunit"></span></div>
+<p id="what"></p>
+<dl class="numbers">
+<div><dt id="sourceLabel">Source curve</dt><dd id="sourceValue"></dd></div>
+<div><dt>Target reading</dt><dd id="observed"></dd></div>
+<div><dt id="predlabel">Prediction</dt><dd id="prediction"></dd></div>
+<div><dt>Signed error</dt><dd id="residual"></dd></div>
+</dl>
+<div class="models">
+<h3 id="tabletitle">In range at 195 K</h3><p class="minor" id="scope"></p>
+<table aria-label="Select a transfer rule to compare on the same held readings">
+<thead><tr><th scope="col">Transfer rule</th><th scope="col">Mean |error|</th><th scope="col">Worst |error|</th></tr></thead>
+<tbody id="rules"></tbody>
+</table>
+<div id="secondary"></div>
+<p id="explain" class="micro"></p>
+</div>
+</section>
+</div>
+<div class="footing">
+<div><strong id="pair"></strong><p id="limits"></p></div>
+<div><a id="refsource" href="#sources">Source</a><a id="reftarget" href="#sources">Target</a></div>
+</div></div>
+<figcaption><span id="context"></span><a href="#rows">Inspect the rows ↓</a></figcaption>
+<p role="status" class="sr" id="announce" aria-atomic="true"></p>
+</figure>
+<noscript><p>Enable JavaScript to inspect individual readings, predictions and errors. The source notes and equations below remain available.</p></noscript>
+
+<section class="block js" id="tests">
+<div class="section-head"><div><p class="eyebrow">01 &ensp;/&ensp; Across publications</p>
+<h2>One point in common</h2></div>
+<p>Each metal has <strong>one held reading</strong> in the shared range after reserving 273&nbsp;K. Both direct transfers overshoot at 195&nbsp;K. The offset raises the aluminum prediction and lowers the copper prediction.</p></div>
+<div class="comparison">
+<div>
+<h3>Error at 195 K <span>nΩ m</span></h3>
+<p class="axis-key"><i></i>Direct <i></i>Offset</p><div id="paired"></div>
+<p>Select a bar to inspect the test. At this single point the magnitude of the error is also its mean and maximum. The shifted endpoint line does better than the offset for copper. One temperature cannot tell us which rule will travel best.</p>
+</div>
+<div>
+<h3>Outside the source range <span>nΩ m</span></h3>
+<table class="cold-table"><caption class="sr">Extrapolated predictions by target wire and temperature</caption>
+<thead><tr><th scope="col">Temperature</th><th scope="col">Aluminum</th><th scope="col">Copper</th></tr></thead><tbody id="coldpoints"></tbody></table>
+<p>The coldest source segment continues below 90&nbsp;K for aluminum and 90.15&nbsp;K for copper. <strong>Four predictions are unphysical.</strong> The positive values at 77&nbsp;K are also extrapolations. All six stay outside the primary comparison.</p>
+</div></div>
+</section>
+<section class="block js">
+<div class="section-head"><div><p class="eyebrow">02 &ensp;/&ensp; Within a publication</p>
+<h2>What one extra reading buys</h2></div>
+<p>Platinum and gold use the dimensionless resistance ratio <strong>R/R₀</strong>. It cannot give absolute resistivity here. The reference is unity at 273.09&nbsp;K. Giving the model a second point on the target wire reduces the mean and worst absolute errors on all three interior tests.</p></div>
+<div class="ratio-grid">
+<div><h3>Absolute error <span>R/R₀</span></h3>
+<div class="views metric" role="group" aria-label="Ratio error summary"><button aria-pressed="true" id="worst">Worst</button><button aria-pressed="false" id="mae">Mean</button></div>
+<p class="axis-key"><i></i>Direct <i></i>Rescaled</p><div id="improvement"></div>
+<p class="caption">Bars start at zero and share a scale. Select a wire to inspect the largest rescaled error.</p></div>
+<div><h3>Three different checks</h3>
+<dl class="findings">
+<div><dt>Pt-26</dt><dd>Two readings at 20.52&nbsp;K differ by 0.000005. <button class="jump" data-example="platinum">Compare the pair ↗</button> Both count among the 26 held rows.</dd></div>
+<div><dt>Au IV</dt><dd>Three target cells are blank. The cold anchor and unity reference leave <button class="jump" data-example="gold4">five scored readings ↗</button>.</dd></div>
+<div><dt>Au V</dt><dd>Two of seven test points span gaps in the Au III source. The largest rescaled error occurs at <button class="jump" data-example="gold5">17.96 K ↗</button>, inside one gap.</dd></div>
+</dl></div></div>
+</section>
+
+<details class="js collection" id="rows">
+<summary>Readings, predictions and exclusions</summary>
+<div class="tabletop">
+<p id="rowstitle"></p>
+<div class="views" role="group" aria-label="Table series">
+<button id="targetTable" aria-pressed="true">Target</button>
+<button id="sourceTable" aria-pressed="false">Source</button></div></div>
+<div class="scroller" tabindex="0" role="region" aria-label="Scrollable reading table"><table id="ledger"></table></div>
+<p class="caption" id="rownotes"></p>
+<p class="caption">The CSV includes the original units and all rules for 142 table cells, including seven blanks, plus ten unassigned print positions. Readings keep their original row numbers. A blank prediction means the rule was not applied.</p>
+<a class="export" id="download" download="wire-comparisons.csv">Download the full table · CSV ↓</a>
+</details>
+
+<details class="equations"><summary>How the transfer rules work</summary>
+<div class="comparison"><div>
+<h3>Shift a resistivity curve</h3>
+<p>Let <i>f</i> be the straight segments joining the source readings through the printed 0&nbsp;°C row. Write <i>y</i> for the target reading at temperature <i>T</i>. With <i>a</i> = 273&nbsp;K, the offset prediction is</p>
+<p class="math">f(T) + y(a) − f(a).</p>
+<p>The direct prediction is <i>f</i>(<i>T</i>). The constant is <i>y</i>(<i>a</i>). The endpoint line uses the slope between the first and last source knots and passes through the target anchor. The separate cold test extends only the first source segment with the same offset.</p>
+<p>Broom’s Al table prints kelvins. His Cu table gives Celsius, converted here by adding 273.15. Both hotter rows are excluded. The source values in µΩ&nbsp;cm multiply by 10, and target values in nΩ&nbsp;cm by 0.01, to obtain nΩ&nbsp;m.</p>
+</div><div>
+<h3>Rescale a resistance ratio</h3>
+<p>Here <i>f</i> gives the source ratio. The conditional rule also takes <i>y</i>(<i>c</i>), the coldest target reading in the source range. It rescales distance from unity by a constant factor.</p>
+<p class="math">1 − (1 − y(c))<span class="fraction"><span>1 − f(T)</span><span>1 − f(c)</span></span></p>
+<p>The chord joins the cold anchor directly to unity. Both conditional rules agree at the anchors by construction. Even the direct comparison excludes these two rows, so all three methods use identical interior readings. A gap in the source can be crossed by interpolation. No missing target value is filled.</p>
+<p>Signed error is prediction minus reading. The primary score is the largest absolute error for each wire. The mean averages the magnitudes on that wire. The historical zero in R₀ denotes the reference near 0&nbsp;°C, never zero kelvin.</p>
+</div></div></details>
+
+<section class="block sources" id="sources"><div>
+<p class="eyebrow">Provenance &ensp;/&ensp; Limits</p>
+<h2>What the tables establish</h2>
+<p>L. A. Hall’s <a href="https://doi.org/10.6028/NBS.TN.365">NBS Technical Note 365</a> (1968) compiles earlier measurements. These columns report measurements. Hall also includes graph readings and conversions elsewhere in the compilation. Raw instrument records and pointwise uncertainty are unavailable here. Hall describes the compilation and plotting methods on <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote365.pdf#page=11">pp. 5–6</a>.</p>
+<p>The two gold comparisons share their source wire. The platinum and gold tests compare wires within each study. The two wires may share experimental conditions. The five comparisons cannot be pooled as independent trials. The observations set no acceptance tolerance, material default or estimate of purity.</p>
+<p>Five <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote365.pdf#page=106">silver measurements</a> have no matching source rule. At 4.2, 20.4, 77, 195 and 273 K, the readings are 0.00739, 0.0433, 2.76, 9.91 and 15 nΩ m respectively. The 18 <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote365.pdf#page=51">gold crystal measurements</a> from G. J. Van den Berg and B. Franken (1958) report resistance in µΩ. Converting them to resistivity would require geometry. Both sets remain unscored.</p>
+</div><div>
+<h3>Original studies in Hall’s compilation</h3>
+<dl class="citations">
+<div><dt>T. Broom, 1952</dt><dd>Proceedings of the Physical Society B 65, 871–881. Annealed Al and pre-drawing Cu.</dd><dd><a href="https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote365.pdf#page=23">Al · M-9 p. 17 ↗</a><a href="https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote365.pdf#page=42">Cu · M-11 p. 36 ↗</a></dd></div>
+<div><dt>F. Pawlek and D. Rogalla, 1966</dt><dd><a href="https://doi.org/10.1016/S0011-2275(96)90056-9">Cryogenics 6, 14–20</a>. Hall groups the related Metall article with this source.</dd><dd><a href="https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote365.pdf#page=25">Al · M-9 p. 19 ↗</a><a href="https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote365.pdf#page=44">Cu · M-11 p. 38 ↗</a></dd></div>
+<div><dt>P. G. Cath, H. Kamerlingh Onnes and Burgers, 1917</dt><dd>Leiden Communications 152c. The Pt-21 and Pt-26 thermometry wires both have a diameter of 0.1&nbsp;mm.</dd><dd><a href="https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote365.pdf#page=97">Pt · M-21 p. 91 ↗</a></dd></div>
+<div><dt>H. Kamerlingh Onnes and J. Clay, 1907</dt><dd>Leiden Communications 99c. The three 0.1 mm gold wires were heated and slowly cooled. Their ratios use the printed historical scale.</dd><dd><a href="https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote365.pdf#page=49">Au · M-13 p. 43 ↗</a></dd></div>
+</dl></div></section>
+</main>
+<footer class="wrap"><a href="./">LeapSim</a><a href="./realism.html">Model validation</a><a href="./thermal.html">Thermal fits</a><a href="./theory.html#electricity/rescale">Theory</a><a href="#top">Top ↑</a></footer>
+<script type="application/json" id="measurements">{"wires":{"al_broom":{"metal":"Al","page":17,"memo":"M-9","pdf":23,"url":"https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote365.pdf#page=23","purity":"99.9965%","reference":"broom1952","specimen":null,"unit":"µΩ cm","rows":[{"n":1,"t":90.0,"y":3.52,"role":"source","raw":"0.352","K":"90","C":"-183","unit":"nΩ m","flags":["Printed Kelvin retained, K-C=273"],"predictions":{},"residuals":{}},{"n":2,"t":194.5,"y":15.5,"role":"source","raw":"1.55","K":"194.5","C":"-78.5","unit":"nΩ m","flags":["Printed Kelvin retained, K-C=273"],"predictions":{},"residuals":{}},{"n":3,"t":273.0,"y":24.4,"role":"source_limit","raw":"2.44","K":"273","C":"0","unit":"nΩ m","flags":["Printed Kelvin retained, K-C=273"],"predictions":{},"residuals":{}},{"n":4,"t":373.0,"y":35.9,"role":"hot_excluded","raw":"3.59","K":"373","C":"100","unit":"nΩ m","flags":["Printed Kelvin retained, K-C=273"],"predictions":{},"residuals":{}}]},"cu_broom":{"metal":"Cu","page":36,"memo":"M-11","pdf":42,"url":"https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote365.pdf#page=42","purity":"99.99%","reference":"broom1952","specimen":null,"unit":"µΩ cm","rows":[{"n":1,"t":90.15,"y":2.91,"role":"source","raw":"0.291","K":null,"C":"-183","unit":"nΩ m","flags":["Celsius plus 273.15"],"predictions":{},"residuals":{}},{"n":2,"t":194.65,"y":10.6,"role":"source","raw":"1.06","K":null,"C":"-78.5","unit":"nΩ m","flags":["Celsius plus 273.15"],"predictions":{},"residuals":{}},{"n":3,"t":273.15,"y":15.9,"role":"source_limit","raw":"1.59","K":null,"C":"0","unit":"nΩ m","flags":["Celsius plus 273.15"],"predictions":{},"residuals":{}},{"n":4,"t":373.15,"y":22.3,"role":"hot_excluded","raw":"2.23","K":null,"C":"100","unit":"nΩ m","flags":["Celsius plus 273.15"],"predictions":{},"residuals":{}}]},"al_pawlek":{"metal":"Al","page":19,"memo":"M-9","pdf":25,"url":"https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote365.pdf#page=25","purity":"99.999%","reference":"pawlek1966","specimen":null,"unit":"nΩ cm","rows":[{"n":1,"t":4.2,"y":0.0111,"role":"challenge","raw":"1.11","K":"4.2","C":null,"unit":"nΩ m","flags":["Nonpositive extrapolation retained"],"predictions":{"cold_secant":-6.11621052631579},"residuals":{"cold_secant":-6.12731052631579}},{"n":2,"t":20.4,"y":0.0238,"role":"challenge","raw":"2.38","K":"20.4","C":null,"unit":"nΩ m","flags":["Nonpositive extrapolation retained"],"predictions":{"cold_secant":-4.2590239234449765},"residuals":{"cold_secant":-4.282823923444976}},{"n":3,"t":77.0,"y":2.21,"role":"challenge","raw":"221","K":"77","C":null,"unit":"nΩ m","flags":[],"predictions":{"cold_secant":2.229665071770335},"residuals":{"cold_secant":0.019665071770334927}},{"n":4,"t":195.0,"y":14.4,"role":"held","raw":"1440","K":"195","C":null,"unit":"nΩ m","flags":[],"predictions":{"offset":15.756687898089172,"direct":15.556687898089171,"constant":24.6,"endpoint":15.70032786885246},"residuals":{"offset":1.356687898089172,"direct":1.156687898089172,"constant":10.2,"endpoint":1.300327868852459}},{"n":5,"t":273.0,"y":24.6,"role":"anchor","raw":"2460","K":"273","C":null,"unit":"nΩ m","flags":[],"predictions":{"direct":24.4},"residuals":{"direct":-0.2}}]},"cu_pawlek":{"metal":"Cu","page":38,"memo":"M-11","pdf":44,"url":"https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote365.pdf#page=44","purity":"99.9994%","reference":"pawlek1966","specimen":null,"unit":"nΩ cm","rows":[{"n":1,"t":4.2,"y":0.00336,"role":"challenge","raw":"0.336","K":"4.2","C":null,"unit":"nΩ m","flags":["Nonpositive extrapolation retained"],"predictions":{"cold_secant":-3.504805625819035},"residuals":{"cold_secant":-3.5081656258190352}},{"n":2,"t":20.4,"y":0.0111,"role":"challenge","raw":"1.11","K":"20.4","C":null,"unit":"nΩ m","flags":["Nonpositive extrapolation retained"],"predictions":{"cold_secant":-2.3126716545271693},"residuals":{"cold_secant":-2.323771654527169}},{"n":3,"t":77.0,"y":1.92,"role":"challenge","raw":"192","K":"77","C":null,"unit":"nΩ m","flags":[],"predictions":{"cold_secant":1.8524383933197208},"residuals":{"cold_secant":-0.06756160668027916}},{"n":4,"t":195.0,"y":9.96,"role":"held","raw":"996","K":"195","C":null,"unit":"nΩ m","flags":[],"predictions":{"offset":10.53375796178344,"direct":10.623630573248407,"constant":15.8,"endpoint":10.26327868852459},"residuals":{"offset":0.5737579617834395,"direct":0.6636305732484077,"constant":5.84,"endpoint":0.30327868852459017}},{"n":5,"t":273.0,"y":15.8,"role":"anchor","raw":"1580","K":"273","C":null,"unit":"nΩ m","flags":[],"predictions":{"direct":15.889872611464968},"residuals":{"direct":0.08987261146496815}}]},"ag_pawlek":{"metal":"Ag","page":100,"memo":"M-22","pdf":106,"url":"https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote365.pdf#page=106","purity":"99.9964%","reference":"pawlek1966","specimen":null,"unit":"nΩ cm","rows":[{"n":1,"t":4.2,"y":0.00739,"role":"unmodelled","raw":"0.739","K":"4.2","C":null,"unit":"nΩ m","flags":["No prescribed Ag source"],"predictions":{},"residuals":{}},{"n":2,"t":20.4,"y":0.0433,"role":"unmodelled","raw":"4.33","K":"20.4","C":null,"unit":"nΩ m","flags":["No prescribed Ag source"],"predictions":{},"residuals":{}},{"n":3,"t":77.0,"y":2.76,"role":"unmodelled","raw":"276.0","K":"77.0","C":null,"unit":"nΩ m","flags":["No prescribed Ag source"],"predictions":{},"residuals":{}},{"n":4,"t":195.0,"y":9.91,"role":"unmodelled","raw":"991.0","K":"195.0","C":null,"unit":"nΩ m","flags":["No prescribed Ag source"],"predictions":{},"residuals":{}},{"n":5,"t":273.0,"y":15.0,"role":"unmodelled","raw":"1500.0","K":"273.0","C":null,"unit":"nΩ m","flags":["No prescribed Ag source"],"predictions":{},"residuals":{}}]},"pt_cath_pt21":{"metal":"Pt","page":91,"memo":"M-21","pdf":97,"url":"https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote365.pdf#page=97","purity":"qualitatively very pure","reference":"cath1917","specimen":"Pt-21","unit":"1","rows":[{"n":1,"t":273.09,"y":1.0,"role":"source_normalization","raw":"1.00000","K":"273.09","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":2,"t":250.08,"y":0.9089,"role":"source","raw":"0.90890","K":"250.08","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":3,"t":230.07,"y":0.82907,"role":"source","raw":"0.82907","K":"230.07","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":4,"t":211.79,"y":0.75545,"role":"source","raw":"0.75545","K":"211.79","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":5,"t":170.07,"y":0.58615,"role":"source","raw":"0.58615","K":"170.07","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":6,"t":160.37,"y":0.54627,"role":"source","raw":"0.54627","K":"160.37","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":7,"t":152.26,"y":0.51277,"role":"source","raw":"0.51277","K":"152.26","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":8,"t":142.72,"y":0.47313,"role":"source","raw":"0.47313","K":"142.72","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":9,"t":129.44,"y":0.41762,"role":"source","raw":"0.41762","K":"129.44","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":10,"t":89.14,"y":0.24605,"role":"source","raw":"0.24605","K":"89.14","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":11,"t":85.98,"y":0.23249,"role":"source","raw":"0.23249","K":"85.98","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":12,"t":77.21,"y":0.19475,"role":"source","raw":"0.19475","K":"77.21","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":13,"t":67.78,"y":0.15459,"role":"source","raw":"0.15459","K":"67.78","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":14,"t":64.91,"y":0.14261,"role":"source","raw":"0.14261","K":"64.91","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":15,"t":61.04,"y":0.12667,"role":"source","raw":"0.12667","K":"61.04","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":16,"t":56.83,"y":0.10959,"role":"source","raw":"0.10959","K":"56.83","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":17,"t":50.31,"y":0.084278,"role":"source","raw":"0.084278","K":"50.31","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":18,"t":44.38,"y":0.06351,"role":"source","raw":"0.063510","K":"44.38","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":19,"t":43.83,"y":0.061757,"role":"source","raw":"0.061757","K":"43.83","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":20,"t":43.78,"y":0.061566,"role":"source","raw":"0.061566","K":"43.78","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":21,"t":43.09,"y":0.059297,"role":"source","raw":"0.059297","K":"43.09","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":22,"t":41.39,"y":0.054016,"role":"source","raw":"0.054016","K":"41.39","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":23,"t":39.48,"y":0.048324,"role":"source","raw":"0.048324","K":"39.48","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":24,"t":36.29,"y":0.039554,"role":"source","raw":"0.039554","K":"36.29","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":25,"t":36.25,"y":0.039425,"role":"source","raw":"0.039425","K":"36.25","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":26,"t":32.83,"y":0.031219,"role":"source","raw":"0.031219","K":"32.83","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":27,"t":31.32,"y":0.027921,"role":"source","raw":"0.027921","K":"31.32","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":28,"t":29.88,"y":0.025195,"role":"source","raw":"0.025195","K":"29.88","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":29,"t":29.42,"y":0.024253,"role":"source","raw":"0.024253","K":"29.42","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":30,"t":28.4,"y":0.022524,"role":"source","raw":"0.022524","K":"28.40","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":31,"t":27.3,"y":0.020618,"role":"source","raw":"0.020618","K":"27.30","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":32,"t":20.62,"y":0.012535,"role":"source","raw":"0.012535","K":"20.62","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":33,"t":20.52,"y":0.012415,"role":"source","raw":"0.012415","K":"20.52","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":34,"t":20.5,"y":0.012412,"role":"source","raw":"0.012412","K":"20.50","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":35,"t":19.04,"y":0.011235,"role":"source","raw":"0.011235","K":"19.04","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":36,"t":18.08,"y":0.010559,"role":"source","raw":"0.010559","K":"18.08","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":37,"t":16.94,"y":0.0098758,"role":"source","raw":"0.0098758","K":"16.94","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":38,"t":15.36,"y":0.0090808,"role":"source","raw":"0.0090808","K":"15.36","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":39,"t":14.2,"y":0.0085984,"role":"source","raw":"0.0085984","K":"14.20","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}}]},"pt_cath_pt26":{"metal":"Pt","page":91,"memo":"M-21","pdf":97,"url":"https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote365.pdf#page=97","purity":"qualitatively very pure","reference":"cath1917","specimen":"Pt-26","unit":"1","rows":[{"n":1,"t":273.09,"y":1.0,"role":"normalization","raw":"1.00000","K":"273.09","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":2,"t":250.08,"y":0.90867,"role":"held","raw":"0.90867","K":"250.08","C":null,"unit":"1","flags":[],"predictions":{"direct":0.9089,"rescaled":0.9086966493605986,"chord":0.910521715634681},"residuals":{"direct":0.00023,"rescaled":2.6649360598560196e-05,"chord":0.001851715634680993}},{"n":3,"t":230.07,"y":0.82839,"role":"held","raw":"0.82839","K":"230.07","C":null,"unit":"1","flags":[],"predictions":{"direct":0.82907,"rescaled":0.8286884552712087,"chord":0.8327094396611897},"residuals":{"direct":0.00068,"rescaled":0.0002984552712086926,"chord":0.004319439661189757}},{"n":4,"t":211.79,"y":0.75453,"role":"held","raw":"0.75453","K":"211.79","C":null,"unit":"1","flags":[],"predictions":{"direct":0.75545,"rescaled":0.7549041229542742,"chord":0.7616245618603192},"residuals":{"direct":0.00092,"rescaled":0.00037412295427418106,"chord":0.007094561860319203}},{"n":5,"t":170.07,"y":0.58468,"role":"held","raw":"0.58468","K":"170.07","C":null,"unit":"1","flags":[],"predictions":{"direct":0.58615,"rescaled":0.5852262166617312,"chord":0.5993892718246343},"residuals":{"direct":0.00147,"rescaled":0.0005462166617312199,"chord":0.014709271824634327}},{"n":6,"t":160.37,"y":0.54469,"role":"held","raw":"0.54469","K":"160.37","C":null,"unit":"1","flags":[],"predictions":{"direct":0.54627,"rescaled":0.545257197742968,"chord":0.5616691780243912},"residuals":{"direct":0.00158,"rescaled":0.000567197742967999,"chord":0.016979178024391202}},{"n":7,"t":152.26,"y":0.51111,"role":"held","raw":"0.51111","K":"152.26","C":null,"unit":"1","flags":[],"predictions":{"direct":0.51277,"rescaled":0.5116824200654713,"chord":0.5301320686718168},"residuals":{"direct":0.00166,"rescaled":0.0005724200654713116,"chord":0.019022068671816793}},{"n":8,"t":142.72,"y":0.47132,"role":"held","raw":"0.47132","K":"142.72","C":null,"unit":"1","flags":[],"predictions":{"direct":0.47313,"rescaled":0.4719539368673827,"chord":0.49303416198580446},"residuals":{"direct":0.00181,"rescaled":0.0006339368673826939,"chord":0.02171416198580448}},{"n":9,"t":129.44,"y":0.4157,"role":"held","raw":"0.41570","K":"129.44","C":null,"unit":"1","flags":[],"predictions":{"direct":0.41762,"rescaled":0.41632002913968597,"chord":0.44139263150464686},"residuals":{"direct":0.00192,"rescaled":0.0006200291396859439,"chord":0.025692631504646877}},{"n":10,"t":89.14,"y":0.24375,"role":"held","raw":"0.24375","K":"89.14","C":null,"unit":"1","flags":[],"predictions":{"direct":0.24605,"rescaled":0.24436705582242904,"chord":0.28467925210776046},"residuals":{"direct":0.0023,"rescaled":0.0006170558224290281,"chord":0.04092925210776048}},{"n":11,"t":85.98,"y":0.23014,"role":"held","raw":"0.23014","K":"85.98","C":null,"unit":"1","flags":[],"predictions":{"direct":0.23249,"rescaled":0.23077678760431394,"chord":0.2723910566017019},"residuals":{"direct":0.00235,"rescaled":0.000636787604313951,"chord":0.04225105660170189}},{"n":12,"t":77.21,"y":0.19233,"role":"held","raw":"0.19233","K":"77.21","C":null,"unit":"1","flags":[],"predictions":{"direct":0.19475,"rescaled":0.1929525455282326,"chord":0.23828742540292538},"residuals":{"direct":0.00242,"rescaled":0.0006225455282326081,"chord":0.04595742540292538}},{"n":13,"t":67.78,"y":0.1521,"role":"held","raw":"0.15210","K":"67.78","C":null,"unit":"1","flags":[],"predictions":{"direct":0.15459,"rescaled":0.1527029016020157,"chord":0.20161727235794674},"residuals":{"direct":0.00249,"rescaled":0.0006029016020156836,"chord":0.04951727235794675}},{"n":14,"t":64.91,"y":0.14011,"role":"held","raw":"0.14011","K":"64.91","C":null,"unit":"1","flags":[],"predictions":{"direct":0.14261,"rescaled":0.14069616021167508,"chord":0.1904567909964315},"residuals":{"direct":0.0025,"rescaled":0.0005861602116750772,"chord":0.05034679099643151}},{"n":15,"t":61.04,"y":0.12419,"role":"held","raw":"0.12419","K":"61.04","C":null,"unit":"1","flags":[],"predictions":{"direct":0.12667,"rescaled":0.12472057943020352,"chord":0.17540764017097368},"residuals":{"direct":0.00248,"rescaled":0.000530579430203519,"chord":0.05121764017097369}},{"n":16,"t":56.83,"y":0.10704,"role":"held","raw":"0.10704","K":"56.83","C":null,"unit":"1","flags":[],"predictions":{"direct":0.10959,"rescaled":0.10760245397552759,"chord":0.1590363417277754},"residuals":{"direct":0.00255,"rescaled":0.0005624539755275959,"chord":0.05199634172777538}},{"n":25,"t":36.28,"y":0.037087,"role":"held","raw":"0.037087","K":"36.28","C":null,"unit":"1","flags":[],"predictions":{"direct":0.03952175,"rescaled":0.03737779976653484,"chord":0.07912418424375514},"residuals":{"direct":0.00243475,"rescaled":0.0002907997665348414,"chord":0.042037184243755146}},{"n":26,"t":32.83,"y":0.028743,"role":"held","raw":"0.028743","K":"32.83","C":null,"unit":"1","flags":[],"predictions":{"direct":0.031219,"rescaled":0.02905651662140542,"chord":0.0657082745931532},"residuals":{"direct":0.002476,"rescaled":0.0003135166214054198,"chord":0.036965274593153206}},{"n":27,"t":31.31,"y":0.02547,"role":"held","raw":"0.025470","K":"31.31","C":null,"unit":"1","flags":[],"predictions":{"direct":0.027902069444444445,"rescaled":0.025732182114704724,"chord":0.05979749700796047},"residuals":{"direct":0.0024320694444444446,"rescaled":0.00026218211470472273,"chord":0.03432749700796047}},{"n":28,"t":29.88,"y":0.022698,"role":"held","raw":"0.022698","K":"29.88","C":null,"unit":"1","flags":[],"predictions":{"direct":0.025195,"rescaled":0.02301907003247288,"chord":0.05423669967452257},"residuals":{"direct":0.002497,"rescaled":0.00032107003247288117,"chord":0.031538699674522566}},{"n":31,"t":27.3,"y":0.018208,"role":"held","raw":"0.018208","K":"27.30","C":null,"unit":"1","flags":[],"predictions":{"direct":0.020618,"rescaled":0.018431853392774304,"chord":0.044203932457550686},"residuals":{"direct":0.00241,"rescaled":0.00022385339277430387,"chord":0.025995932457550684}},{"n":32,"t":20.58,"y":0.010172,"role":"held","raw":"0.010172","K":"20.58","C":null,"unit":"1","flags":[],"predictions":{"direct":0.012487,"rescaled":0.010282703622752645,"chord":0.018072073659856476},"residuals":{"direct":0.002315,"rescaled":0.00011070362275264517,"chord":0.007900073659856476}},{"n":33,"t":20.52,"y":0.010103,"role":"held","raw":"0.010103","K":"20.52","C":null,"unit":"1","flags":[],"predictions":{"direct":0.012415,"rescaled":0.010210542906550265,"chord":0.01783875349201992},"residuals":{"direct":0.002312,"rescaled":0.00010754290655026424,"chord":0.007735753492019921}},{"n":34,"t":20.52,"y":0.010098,"role":"held","raw":"0.010098","K":"20.52","C":null,"unit":"1","flags":[],"predictions":{"direct":0.012415,"rescaled":0.010210542906550265,"chord":0.01783875349201992},"residuals":{"direct":0.002317,"rescaled":0.00011254290655026424,"chord":0.007740753492019921}},{"n":35,"t":20.5,"y":0.010093,"role":"held","raw":"0.010093","K":"20.50","C":null,"unit":"1","flags":[],"predictions":{"direct":0.012412,"rescaled":0.01020753621004183,"chord":0.017760980102741068},"residuals":{"direct":0.002319,"rescaled":0.0001145362100418317,"chord":0.007667980102741069}},{"n":36,"t":20.31,"y":0.010015,"role":"held","raw":"0.010015","K":"20.31","C":null,"unit":"1","flags":[],"predictions":{"direct":0.012258828767123288,"rescaled":0.010054023073014258,"chord":0.017022132904591977},"residuals":{"direct":0.002243828767123288,"rescaled":3.902307301425893e-05,"chord":0.007007132904591977}},{"n":37,"t":20.25,"y":0.0098924,"role":"held","raw":"0.0098924","K":"20.25","C":null,"unit":"1","flags":[],"predictions":{"direct":0.01221045890410959,"rescaled":0.010005545240268709,"chord":0.01678881273675542},"residuals":{"direct":0.002318058904109589,"rescaled":0.00011314524026870963,"chord":0.006896412736755422}},{"n":38,"t":18.08,"y":0.0083504,"role":"cold_anchor","raw":"0.0083504","K":"18.08","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}},{"n":39,"t":14.18,"y":0.0065589,"role":"unsupported","raw":"0.0065589","K":"14.18","C":null,"unit":"1","flags":[],"predictions":{},"residuals":{}}]},"au_onnes_auiii":{"metal":"Au","page":43,"memo":"M-13","pdf":49,"url":"https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote365.pdf#page=49","purity":"about 99.985%","reference":"onnes1907","specimen":"Au III","unit":"1","rows":[{"n":1,"t":273.09,"y":1.0,"role":"source_normalization","raw":"1.","K":"273.09","C":"0","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{},"residuals":{}},{"n":2,"t":169.26,"y":0.59601,"role":"source","raw":"0.59601","K":"169.26","C":"-103.83","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{},"residuals":{}},{"n":3,"t":90.09,"y":0.27653,"role":"source","raw":"0.27653","K":"90.09","C":"-183.00","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{},"residuals":{}},{"n":4,"t":75.22,"y":0.21456,"role":"source","raw":"0.21456","K":"75.22","C":"-197.87","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{},"residuals":{}},{"n":5,"t":68.08,"y":null,"role":"missing","raw":null,"K":"68.08","C":"-205.01","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{},"residuals":{}},{"n":6,"t":57.75,"y":0.14058,"role":"source","raw":"0.14058","K":"57.75","C":"-215.34","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{},"residuals":{}},{"n":7,"t":20.16,"y":0.01602,"role":"source","raw":"0.01602","K":"20.16","C":"-252.93","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{},"residuals":{}},{"n":8,"t":17.96,"y":null,"role":"missing","raw":null,"K":"17.96","C":"-255.13","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{},"residuals":{}},{"n":9,"t":14.28,"y":0.01095,"role":"source","raw":"0.01095","K":"14.28","C":"-258.81","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{},"residuals":{}},{"n":10,"t":12.09,"y":null,"role":"missing","raw":null,"K":"12.09","C":"-261","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{},"residuals":{}},{"n":11,"t":11.09,"y":null,"role":"missing","raw":null,"K":"11.09","C":"-262","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{},"residuals":{}}]},"au_onnes_auiv":{"metal":"Au","page":43,"memo":"M-13","pdf":49,"url":"https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote365.pdf#page=49","purity":"about 99.995%","reference":"onnes1907","specimen":"Au IV","unit":"1","rows":[{"n":1,"t":273.09,"y":1.0,"role":"normalization","raw":"1.","K":"273.09","C":"0","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{},"residuals":{}},{"n":2,"t":169.26,"y":0.59389,"role":"held","raw":"0.59389","K":"169.26","C":"-103.83","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{"direct":0.59601,"rescaled":0.5932794270764875,"chord":0.6005287081256521},"residuals":{"direct":0.00212,"rescaled":-0.0006105729235124615,"chord":0.006638708125652023}},{"n":3,"t":90.09,"y":0.27177,"role":"held","raw":"0.27177","K":"90.09","C":"-183.00","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{"direct":0.27653,"rescaled":0.27164005818714926,"chord":0.29593329083111164},"residuals":{"direct":0.00476,"rescaled":-0.00012994181285071532,"chord":0.024163290831111628}},{"n":4,"t":75.22,"y":0.20963,"role":"held","raw":"0.20963","K":"75.22","C":"-197.87","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{"direct":0.21456,"rescaled":0.20925120226479957,"chord":0.23872306151230632},"residuals":{"direct":0.00493,"rescaled":-0.00037879773520044485,"chord":0.029093061512306326}},{"n":5,"t":68.08,"y":null,"role":"missing","raw":null,"K":"68.08","C":"-205.01","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{},"residuals":{}},{"n":6,"t":57.75,"y":0.13407,"role":"held","raw":"0.13407","K":"57.75","C":"-215.34","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{"direct":0.14058,"rescaled":0.13477117061827007,"chord":0.17150969862060972},"residuals":{"direct":0.00651,"rescaled":0.0007011706182700571,"chord":0.03743969862060972}},{"n":7,"t":20.16,"y":0.008743,"role":"held","raw":"0.008743","K":"20.16","C":"-252.93","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{"direct":0.01602,"rescaled":0.009369268186643749,"chord":0.026887471311000347},"residuals":{"direct":0.007277,"rescaled":0.0006262681866437491,"chord":0.01814447131100035}},{"n":8,"t":17.96,"y":null,"role":"missing","raw":null,"K":"17.96","C":"-255.13","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{},"residuals":{}},{"n":9,"t":14.28,"y":0.004265,"role":"cold_anchor","raw":"0.004265","K":"14.28","C":"-258.81","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{},"residuals":{}},{"n":10,"t":12.09,"y":null,"role":"missing","raw":null,"K":"12.09","C":"-261","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{},"residuals":{}},{"n":11,"t":11.09,"y":0.003257,"role":"unsupported","raw":"0.003257","K":"11.09","C":"-262","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{},"residuals":{}}]},"au_onnes_auv":{"metal":"Au","page":43,"memo":"M-13","pdf":49,"url":"https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote365.pdf#page=49","purity":"about 99.995%","reference":"onnes1907","specimen":"Au V","unit":"1","rows":[{"n":1,"t":273.09,"y":1.0,"role":"normalization","raw":"1.","K":"273.09","C":"0","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{},"residuals":{}},{"n":2,"t":169.26,"y":0.59306,"role":"held","raw":"0.59306","K":"169.26","C":"-103.83","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{"direct":0.59601,"rescaled":0.5930082078661342,"chord":0.6002623230555234},"residuals":{"direct":0.00295,"rescaled":-5.179213386583085e-05,"chord":0.007202323055523357}},{"n":3,"t":90.09,"y":0.27096,"role":"held","raw":"0.27096","K":"90.09","C":"-183.00","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{"direct":0.27653,"rescaled":0.27115435566452656,"chord":0.2954637881071056},"residuals":{"direct":0.00557,"rescaled":0.0001943556645265659,"chord":0.024503788107105597}},{"n":4,"t":75.22,"y":0.20871,"role":"held","raw":"0.20871","K":"75.22","C":"-197.87","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{"direct":0.21456,"rescaled":0.20872389610232042,"chord":0.23821540848498898},"residuals":{"direct":0.00585,"rescaled":1.3896102320408472e-05,"chord":0.029505408484988987}},{"n":5,"t":68.08,"y":0.17897,"role":"held","raw":"0.17897","K":"68.08","C":"-205.01","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{"direct":0.1843243274184316,"rescaled":0.17826356151397585,"chord":0.21072694644720064},"residuals":{"direct":0.005354327418431597,"rescaled":-0.0007064384860241394,"chord":0.031756946447200646}},{"n":6,"t":57.75,"y":0.13337,"role":"held","raw":"0.13337","K":"57.75","C":"-215.34","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{"direct":0.14058,"rescaled":0.13419419788686113,"chord":0.17095722475947606},"residuals":{"direct":0.00721,"rescaled":0.0008241978868611294,"chord":0.03758722475947606}},{"n":7,"t":20.16,"y":0.008103,"role":"held","raw":"0.008103","K":"20.16","C":"-252.93","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{"direct":0.01602,"rescaled":0.008708671937718012,"chord":0.026238556972296278},"residuals":{"direct":0.007917,"rescaled":0.0006056719377180122,"chord":0.01813555697229628}},{"n":8,"t":17.96,"y":0.005691,"role":"held","raw":"0.005691","K":"17.96","C":"-255.13","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{"direct":0.014123061224489796,"rescaled":0.006797638219524198,"chord":0.01776872273096094},"residuals":{"direct":0.008432061224489796,"rescaled":0.0011066382195241981,"chord":0.012077722730960937}},{"n":9,"t":14.28,"y":0.003601,"role":"cold_anchor","raw":"0.003601","K":"14.28","C":"-258.81","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{},"residuals":{}},{"n":10,"t":12.09,"y":0.002713,"role":"unsupported","raw":"0.002713","K":"12.09","C":"-261","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{},"residuals":{}},{"n":11,"t":11.09,"y":0.002526,"role":"unsupported","raw":"0.002526","K":"11.09","C":"-262","unit":"1","flags":["Printed Kelvin retained, K-C=273.09"],"predictions":{},"residuals":{}}]},"au_franken_i":{"metal":"Au","page":45,"memo":"M-13","pdf":51,"url":"https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote365.pdf#page=51","purity":"99.998%","reference":"franken1958","specimen":"I","unit":"µΩ","rows":[{"n":1,"t":1.365,"y":1.1684,"role":"unmodelled","raw":"1.1684","K":"1.365","C":null,"unit":"µΩ","flags":["Crystal resistance only"],"predictions":{},"residuals":{}},{"n":2,"t":1.762,"y":1.1659,"role":"unmodelled","raw":"1.1659","K":"1.762","C":null,"unit":"µΩ","flags":["Crystal resistance only"],"predictions":{},"residuals":{}},{"n":3,"t":1.968,"y":1.1648,"role":"unmodelled","raw":"1.1648","K":"1.968","C":null,"unit":"µΩ","flags":["Crystal resistance only"],"predictions":{},"residuals":{}},{"n":4,"t":2.229,"y":1.1633,"role":"unmodelled","raw":"1.1633","K":"2.229","C":null,"unit":"µΩ","flags":["Crystal resistance only"],"predictions":{},"residuals":{}},{"n":5,"t":2.719,"y":1.1619,"role":"unmodelled","raw":"1.1619","K":"2.719","C":null,"unit":"µΩ","flags":["Crystal resistance only"],"predictions":{},"residuals":{}},{"n":6,"t":3.196,"y":1.1602,"role":"unmodelled","raw":"1.1602","K":"3.196","C":null,"unit":"µΩ","flags":["Crystal resistance only"],"predictions":{},"residuals":{}},{"n":7,"t":3.713,"y":1.1604,"role":"unmodelled","raw":"1.1604","K":"3.713","C":null,"unit":"µΩ","flags":["Crystal resistance only"],"predictions":{},"residuals":{}},{"n":8,"t":4.24,"y":1.1599,"role":"unmodelled","raw":"1.1599","K":"4.240","C":null,"unit":"µΩ","flags":["Crystal resistance only"],"predictions":{},"residuals":{}},{"n":9,"t":273.0,"y":317.0,"role":"unmodelled","raw":"317.0","K":"273.0","C":null,"unit":"µΩ","flags":["Crystal resistance only"],"predictions":{},"residuals":{}}]},"au_franken_ii":{"metal":"Au","page":45,"memo":"M-13","pdf":51,"url":"https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote365.pdf#page=51","purity":"99.998%","reference":"franken1958","specimen":"II","unit":"µΩ","rows":[{"n":1,"t":1.365,"y":2.4227,"role":"unmodelled","raw":"2.4227","K":"1.365","C":null,"unit":"µΩ","flags":["Crystal resistance only"],"predictions":{},"residuals":{}},{"n":2,"t":1.762,"y":2.4217,"role":"unmodelled","raw":"2.4217","K":"1.762","C":null,"unit":"µΩ","flags":["Crystal resistance only"],"predictions":{},"residuals":{}},{"n":3,"t":1.968,"y":2.4211,"role":"unmodelled","raw":"2.4211","K":"1.968","C":null,"unit":"µΩ","flags":["Crystal resistance only"],"predictions":{},"residuals":{}},{"n":4,"t":2.229,"y":2.4209,"role":"unmodelled","raw":"2.4209","K":"2.229","C":null,"unit":"µΩ","flags":["Crystal resistance only"],"predictions":{},"residuals":{}},{"n":5,"t":2.719,"y":2.4207,"role":"unmodelled","raw":"2.4207","K":"2.719","C":null,"unit":"µΩ","flags":["Crystal resistance only"],"predictions":{},"residuals":{}},{"n":6,"t":3.196,"y":2.4205,"role":"unmodelled","raw":"2.4205","K":"3.196","C":null,"unit":"µΩ","flags":["Crystal resistance only"],"predictions":{},"residuals":{}},{"n":7,"t":3.713,"y":2.4214,"role":"unmodelled","raw":"2.4214","K":"3.713","C":null,"unit":"µΩ","flags":["Crystal resistance only"],"predictions":{},"residuals":{}},{"n":8,"t":4.24,"y":2.4223,"role":"unmodelled","raw":"2.4223","K":"4.240","C":null,"unit":"µΩ","flags":["Crystal resistance only"],"predictions":{},"residuals":{}},{"n":9,"t":273.0,"y":407.0,"role":"unmodelled","raw":"407.0","K":"273.0","C":null,"unit":"µΩ","flags":["Crystal resistance only"],"predictions":{},"residuals":{}}]}},"tests":{"al_pawlek":{"source":"al_broom","ratio":false,"stats":{"offset":{"n":1,"mae":1.356687898089172,"worst":1.356687898089172,"at":[195.0],"rows":[4]},"direct":{"n":1,"mae":1.156687898089172,"worst":1.156687898089172,"at":[195.0],"rows":[4]},"constant":{"n":1,"mae":10.2,"worst":10.2,"at":[195.0],"rows":[4]},"endpoint":{"n":1,"mae":1.300327868852459,"worst":1.300327868852459,"at":[195.0],"rows":[4]},"cold_secant":{"n":3,"mae":3.476599840510367,"worst":6.12731052631579,"at":[4.2],"rows":[1]}},"lo":90.0,"hi":273.0,"anchor":273.0,"yc":24.6,"fc":24.4},"cu_pawlek":{"source":"cu_broom","ratio":false,"stats":{"offset":{"n":1,"mae":0.5737579617834395,"worst":0.5737579617834395,"at":[195.0],"rows":[4]},"direct":{"n":1,"mae":0.6636305732484077,"worst":0.6636305732484077,"at":[195.0],"rows":[4]},"constant":{"n":1,"mae":5.84,"worst":5.84,"at":[195.0],"rows":[4]},"endpoint":{"n":1,"mae":0.30327868852459017,"worst":0.30327868852459017,"at":[195.0],"rows":[4]},"cold_secant":{"n":3,"mae":1.966499629008828,"worst":3.5081656258190352,"at":[4.2],"rows":[1]}},"lo":90.15,"hi":273.15,"anchor":273.0,"yc":15.8,"fc":15.889872611464968},"pt_cath_pt26":{"source":"pt_cath_pt21","ratio":true,"stats":{"direct":{"n":26,"mae":0.002055181042910666,"worst":0.00255,"at":[56.83],"rows":[16]},"rescaled":{"n":26,"mae":0.00037717031249185414,"worst":0.000636787604313951,"at":[85.98],"rows":[11]},"chord":{"n":26,"mae":0.025361980880689444,"worst":0.05199634172777538,"at":[56.83],"rows":[16]}},"lo":14.2,"hi":273.09,"anchor":18.08,"yc":0.0083504,"fc":0.010559},"au_onnes_auiv":{"source":"au_onnes_auiii","ratio":true,"stats":{"direct":{"n":5,"mae":0.0051194,"worst":0.007277,"at":[20.16],"rows":[7]},"rescaled":{"n":5,"mae":0.0004893502552954855,"worst":0.0007011706182700571,"at":[57.75],"rows":[6]},"chord":{"n":5,"mae":0.02309584608013601,"worst":0.03743969862060972,"at":[57.75],"rows":[6]}},"lo":14.28,"hi":273.09,"anchor":14.28,"yc":0.004265,"fc":0.01095},"au_onnes_auv":{"source":"au_onnes_auiii","ratio":true,"stats":{"direct":{"n":7,"mae":0.006183341234703056,"worst":0.008432061224489796,"at":[17.96],"rows":[8]},"rescaled":{"n":7,"mae":0.0005004272044057549,"worst":0.0011066382195241981,"at":[17.96],"rows":[8]},"chord":{"n":7,"mae":0.022966995793935983,"worst":0.03758722475947606,"at":[57.75],"rows":[6]}},"lo":14.28,"hi":273.09,"anchor":14.28,"yc":0.003601,"fc":0.01095}},"absent":[17,18,19,20,21,22,23,24,29,30]}</script>
+<script>(() => {
+'use strict';
+const $=s=>document.getElementById(s);
+const {wires,tests,absent}=JSON.parse($('measurements').textContent);
+const names=Object.keys(tests);
+const [Al,Cu,Pt,IV,V]=names;
+const specimens=['Aluminum','Copper','Pt-26','Au IV','Au V'];
+const methods={offset:'Offset',direct:'Direct',constant:'Constant',endpoint:'Endpoint line',cold_secant:'Cold extension',rescaled:'Rescaled',chord:'Chord'};
+const roles={challenge:'Outside range',held:'Held reading',anchor:'Warm anchor',cold_anchor:'Cold anchor',normalization:'Reference',unsupported:'Below range',missing:'Blank cell',source:'Source',source_limit:'Warm limit',hot_excluded:'Hotter, excluded',source_normalization:'Reference'};
+const situations=[
+ 'Broom’s annealed wire was reported as 99.9965% Al. The 99.999% target was annealed for an hour at 400 °C. The source uses printed, rounded kelvins.',
+ 'Broom’s 99.99% Cu wire was annealed for two hours at 600 °C before drawing. Hall’s 99.9994% target was annealed for one hour at 600 °C. Broom’s Celsius readings use +273.15 K.',
+ 'Each platinum wire was 0.1 mm in diameter. Hall gives no numerical purity or heat treatment. Two distinct readings share 20.52 K. Ten empty print positions have no assigned temperature.',
+ 'Au III was reported as about 99.985% pure and Au IV about 99.995%. Three Au IV cells are blank. The 11.09 K reading falls below the source range.',
+ 'Au V was reported as about 99.995% pure. It shares the Au III source with Au IV. The estimates at 17.96 K and 68.08 K cross gaps in its readings. The two Au V values below 14.28 K remain unscored.'
+];
+const black='#172022',red='#963d42',steel='#5b686a',paper='#f4f1e9',rule='#cccec6';
+const set=(key,value)=>{$(key).textContent=value;};
+const fmt=(v,d=7)=>v==null?'—':Number(v.toPrecision(d)).toString().replace('-','−');
+const signed=(v,d)=>v==null?'—':(v>0?'+':'')+fmt(v,d);
+const temp=t=>fmt(t)+' K';
+const roleText=x=>roles[x.role]||x.role;
+const put=(id,v,display=fmt(v))=>{
+  $(id).textContent=display;
+  if(v==null)delete $(id).dataset.value;else $(id).dataset.value=String(v);
+};
+const pressed=(id,on)=>$(id).setAttribute('aria-pressed',String(on));
+const inrange=x=>x.role==='held';
+const knot=x=>['source','source_limit','source_normalization'].includes(x.role);
+const anchored=x=>['cold_anchor','anchor','normalization'].includes(x.role);
+const code=key=>specimens[names.indexOf(key)];
+const list=key=>wires[key].rows.slice().sort((a,b)=>a.t-b.t||a.n-b.n);
+const array=selector=>Array.from(document.querySelectorAll(selector));
+const markers=array('[data-wire]');
+const units=q=>q.ratio?'R/R₀':'nΩ m';
+let wire,source,test,targets,knots,choice,index=0,zoom=false,showSource=false,geometry={};
+function keyFor(r){
+  if(r.role==='challenge')return 'cold_secant';
+  if(r.role==='anchor')return 'direct';
+  return choice;
+}
+function delta(r){return r.residuals[keyFor(r)];}
+function forecast(r){return r.predictions[keyFor(r)];}
+function rowAt(n){return targets.findIndex(r=>r.n===n);}
+function move(n,announce=true){
+  index=Math.max(0,Math.min(targets.length-1,n));
+  const r=targets[index];
+  if(r.role==='challenge')choice='offset';
+  if(r.role==='anchor')choice='direct';
+  if(zoom&&r.t>100)zoom=false;
+  refresh(announce);
+}
+function focusTable(){ $('instrument').focus({preventScroll:true}); $('instrument').scrollIntoView({block:'start'}); }
+function selectWire(key,n=null,model=null,detail=false,announce=true){
+  wire=key;test=tests[wire];source=test.source;
+  knots=list(source).filter(knot);targets=list(wire);
+  choice=model||(test.ratio?'rescaled':'offset');
+  zoom=detail;
+  showSource=false;
+  markers.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wire===wire)));
+  $('point').replaceChildren(...targets.map((r,i)=>{
+    const title=temp(r.t)+' · '+(wire===Pt&&r.t===20.52?'Row '+r.n:roleText(r));
+    return new Option(title,i);
+  }));
+  const table=$('rules');
+  table.replaceChildren();
+  for(const [k,s] of Object.entries(test.stats)){
+    if(k==='cold_secant')continue;
+    const tr=table.insertRow();
+    const label=document.createElement('th');label.scope='row';tr.appendChild(label);
+    const button=document.createElement('button');button.type='button';
+    button.dataset.rule=k;
+    button.textContent=methods[k];button.setAttribute('aria-label',methods[k]+' on held readings');
+    button.addEventListener('click',()=>{
+      choice=k;
+      if(!inrange(targets[index]))index=rowAt(s.rows[0]);
+      move(index);
+    });
+    label.appendChild(button);
+    for(const v of [s.mae,s.worst]){
+      const cell=tr.insertCell();cell.textContent=fmt(v,5);cell.dataset.value=v;
+    }
+  }
+  if(test.ratio){
+    $('secondary').innerHTML='<p>Extra anchor &ensp; '+temp(test.anchor)+' · '+fmt(test.yc)+'</p>';
+  }else{
+    const s=test.stats.cold_secant;
+    $('secondary').innerHTML='<button type="button" id="coldtest" aria-label="Cold extension, inspect largest error">Cold extension · '+s.n+' rows · mean |error| '+fmt(s.mae,5)+' ↗</button>';
+    $('coldtest').onclick=()=>move(rowAt(s.rows[0]));
+  }
+  $('quantity').innerHTML=test.ratio?'Resistance ratio <span>R/R₀</span>':'Resistivity <span>nΩ m</span>';
+  set('errunit',units(test));
+  set('tabletitle',test.ratio?'Interior tests · '+test.stats.direct.n+' readings':'In range · 195 K only');
+  set('scope',test.ratio?'Same rows for all three rules. Ratios have no units.':'Choose a rule to compare the held point in nΩ m.');
+  const src=wires[source],dst=wires[key];
+  set('pair',test.ratio?src.specimen+' → '+dst.specimen:'Broom (1952) → Pawlek and Rogalla (1966)');
+  set('limits','Source range '+fmt(test.lo)+'–'+temp(test.hi)+(test.ratio?' · R₀ at 273.09 K':' · Target anchor at 273 K'));
+  for(const [id,w,label] of [['refsource',src,test.ratio?'Both wires':'Source'],['reftarget',dst,'Target']]){
+    $(id).href=w.url;set(id,label+' p. '+w.page+' ↗');
+  }
+  $('reftarget').hidden=test.ratio;
+  set('context',situations[names.indexOf(key)]);
+  const start=n??(test.ratio?test.stats.rescaled.rows[0]:1);
+  move(rowAt(start),announce);
+}
+function readingText(r){
+  const k=keyFor(r),score=test.stats[k];
+  const pred=forecast(r);
+  switch(r.role){
+    case 'challenge':
+      return pred<0?'The extended line predicts a negative resistivity. This is physically impossible for this wire.':'The prediction is positive here, but the source has no readings this cold. This remains an extrapolation.';
+    case 'anchor':
+      return 'Direct transfer misses this anchor by '+signed(delta(r),6)+' nΩ m. '+(wire===Cu?'The copper source requires interpolation here. ':'')+'The offset uses this target value. The anchor stays out of the score.';
+    case 'cold_anchor':
+      return 'The target contributes this extra reading. The source gives '+fmt(test.fc)+' here. The rescaled curve and chord must match the target at this temperature.';
+    case 'normalization':
+      return 'Both wires use this historical reference as the denominator R₀. A ratio of one here is required by definition and never scored.';
+    case 'unsupported':
+      return 'This target reading is below the first source value at '+temp(test.lo)+'. No ratio is predicted beyond the source range.';
+    case 'missing':
+      return 'The target column is blank at this temperature. It contributes neither an anchor nor a prediction error.';
+  }
+  if(!test.ratio){
+    if(k==='direct')return 'This is the interpolated source without a correction. Its value at 273 K is '+fmt(test.fc)+' nΩ m.';
+    if(k==='constant')return 'The constant holds the target’s 273 K reading fixed at every temperature in the shared range.';
+    if(k==='endpoint')return 'The line uses the slope across the whole source range, shifted through the target at 273 K.';
+    return 'The 273 K anchor shifts the source by '+signed(test.yc-test.fc,6)+' nΩ m. It '+(wire===Al?'increases':'reduces')+' the error at 195 K.';
+  }
+  if(wire===Pt&&r.t===20.52)return 'Pt-26 has two readings here. Printed row '+r.n+' is selected. The other value is '+(r.n===33?'0.010098':'0.010103')+'. Both enter the summary.';
+  if(wire===V&&[17.96,68.08].includes(r.t)&&k!=='chord')return 'Au III is blank here. The source curve interpolates between '+(r.t<20?'14.28 and 20.16 K':'57.75 and 75.22 K')+'. The Au V target reading is present.';
+  if(k==='chord')return 'The chord has the two target anchors but no curvature from the source. The largest error occurs at '+temp(score.at[0])+'.';
+  return (k==='rescaled'?'This prediction uses the extra target reading at '+temp(test.anchor)+'.':'The direct curve uses only the source wire.')+' The largest error occurs at '+temp(score.at[0])+'.';
+}
+
+function refresh(announce=true){
+  const r=targets[index],isCold=r.role==='challenge',pred=forecast(r),err=delta(r);
+  const main=pred??r.y,rule=methods[keyFor(r)];
+  const labels={challenge:'Cold prediction',held:'Held prediction',anchor:'Direct at anchor',missing:'No reading',unsupported:'Observed only'};
+  $('point').value=String(index);$('previous').disabled=index===0;$('next').disabled=index===targets.length-1;
+  pressed('full',!zoom);pressed('cold',zoom);
+  set('where',temp(r.t)+' · #'+r.n);
+  set('role',labels[r.role]||roleText(r));
+  put('primary',main,fmt(main));set('primaryunit',main==null?'':units(test));
+  const f=r.t>=test.lo&&r.t<=test.hi?segment(knots,r.t):null;
+  put('sourceValue',f,f==null?'Outside range':fmt(f));
+  set('sourceLabel',f!=null&&knots.some(q=>q.t===r.t)?'Source reading':'Source curve');
+  put('observed',r.y);put('prediction',pred);put('residual',err,signed(err,6));
+  set('what',readingText(r));set('predlabel',pred==null?'Prediction':rule+' prediction');
+  set('method',methods[choice]);$('beyond').hidden=test.ratio||choice!=='offset';
+  for(const button of array('#rules button')){
+    const active=button.dataset.rule===choice&&!isCold;
+    button.setAttribute('aria-pressed',String(active));button.closest('tr').classList.toggle('on',active);
+  }
+  let jump;
+  if(test.ratio){
+    const stats=test.stats[choice];
+    set('explain',methods[choice]+' peaks in absolute error at '+temp(stats.at[0])+'. '+(choice==='direct'?'No extra anchor is used.':'The two anchors do not enter the score.'));
+    jump=(wire===Pt&&r.t===20.52)?['Other 20.52 K row',rowAt(r.n===33?34:33)]:
+      r.n===stats.rows[0]?['Cold anchor',targets.findIndex(x=>x.role==='cold_anchor')]:['Worst error',rowAt(stats.rows[0])];
+  }else{
+    const stats=test.stats.cold_secant;pressed('coldtest',isCold);
+    set('explain','Separate cold test. Worst |error| '+fmt(stats.worst,6)+' nΩ m at '+temp(stats.at[0])+'.');
+    jump=isCold?['Test at 195 K',rowAt(4)]:['Test at 4.2 K',rowAt(1)];
+  }
+  set('jump',jump[0]+' ↗');$('jump').onclick=()=>move(jump[1]);
+  if(announce)set('announce',[code(wire),temp(r.t),roleText(r),'row '+r.n,
+    r.y==null?'Reading absent':'Reading '+fmt(r.y)+' '+units(test),
+    pred==null?'No prediction':rule+' prediction '+fmt(pred)+', signed error '+signed(err,6)].join('. '));
+  renderTable();draw();
+}
+
+function renderTable(){
+  pressed('sourceTable',showSource);pressed('targetTable',!showSource);
+  const meta=wires[showSource?source:wire],unit=units(test);
+  const table=$('ledger');table.replaceChildren();
+  const name=(meta.specimen||code(wire))+' · '+meta.memo+' p. '+meta.page;
+  set('rowstitle',name);table.setAttribute('aria-label',name+', '+(showSource?'source':'target')+' rows');
+  const head=table.createTHead().insertRow();
+  const cols=['Row','T (K)','Role','Printed ('+(meta.unit==='1'?'ratio':meta.unit)+')','Reading ('+unit+')'];
+  if(!showSource)cols.push('Rule','Prediction','Signed error');
+  for(const col of cols){const th=document.createElement('th');th.scope='col';th.textContent=col;head.appendChild(th);}
+  const body=table.createTBody();
+  for(const x of meta.rows){
+    const tr=body.insertRow(),th=document.createElement('th');th.scope='row';tr.appendChild(th);
+    if(showSource)th.textContent=x.n;
+    else{
+      tr.classList.toggle('on',targets[index].n===x.n);
+      const b=document.createElement('button');b.type='button';b.textContent=x.n;
+      b.setAttribute('aria-label','Inspect row '+x.n+' at '+temp(x.t));
+      b.onclick=()=>{move(rowAt(x.n));focusTable();};th.appendChild(b);
+    }
+    const row=[fmt(x.t),roleText(x),x.raw??'—',fmt(x.y)];
+    if(!showSource)row.push(forecast(x)==null?'—':methods[keyFor(x)],fmt(forecast(x)),signed(delta(x)));
+    for(const c of row)tr.insertCell().textContent=c;
+  }
+  let note=showSource?'Open circles mark the source knots used in the plot.':
+    'Select a row number to inspect it. Predictions and errors use '+unit+'.';
+  if(wire===Pt&&!showSource)note+=' Positions 17–24 and 29–30 have no assigned temperature.';
+  if(!test.ratio)note+=showSource?' The hotter row is excluded.':' The warm anchor shows a direct check only. The three cold rows always use the separate extension rule.';
+  if(source===tests[IV].source&&showSource)note+=' A blank cell never becomes a knot. The line crosses interior gaps.';
+  set('rownotes',note);
+}
+
+function makeCSV(){
+  const keys=Object.keys(methods);
+  const header=['series','article','specimen','metal','purity','memo','page','archive_url','row','printed_K','printed_C','temperature_K',
+    'printed_reading','printed_unit','reading','unit','role','source_wire','note',...keys.flatMap(k=>[k+'_prediction',k+'_signed_error'])];
+  const records=[header];
+  for(const [id,w] of Object.entries(wires)){
+    const lead=[id,w.reference,w.specimen,w.metal,w.purity,w.memo,w.page,w.url];
+    for(const r of w.rows){
+      records.push([...lead,r.n,r.K,r.C,r.t,r.raw,w.unit,r.y,r.unit,r.role,tests[id]?.source,r.flags.join(' | '),
+        ...keys.flatMap(k=>[r.predictions[k],r.residuals[k]])]);
+    }
+    if(id===Pt)for(const n of absent){
+      const row=Array(header.length).fill(null);row.splice(0,lead.length+1,...lead,n);row[header.indexOf('role')]='absent_position';
+      records.push(row);
+    }
+  }
+  const encode=c=>c==null?'':'"'+String(c).replaceAll('"','""')+'"';
+  const csv=records.map(r=>r.map(encode).join(',')).join('\r\n')+'\r\n';
+  $('download').href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+}
+
+// The two panels share a temperature axis. Only the upper plot connects predictions.
+const line=(x,y,u,v,color,width=1,dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+(dash||'none')+'"/>';
+const dot=(x,y,r,color,edge='none',w=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'" stroke="'+edge+'" stroke-width="'+w+'"/>';
+const label=(x,y,s,align='middle',color=steel)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+align+'" fill="'+color+'">'+s+'</text>';
+function segment(points,t){
+  for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i];
+    if(t>=a.t&&t<=b.t)return a.y+(t-a.t)*(b.y-a.y)/(b.t-a.t);
+  }
+  throw new Error('Outside source interval');
+}
+function modelAt(t){
+  const f=segment(knots,t),{anchor:a,yc,fc,lo,hi}=test;
+  switch(choice){
+    case 'direct':return f;
+    case 'offset':return f+yc-fc;
+    case 'rescaled':return 1-(1-yc)*(1-f)/(1-fc);
+    case 'constant':return yc;
+    case 'endpoint':return yc+(t-a)*(knots.at(-1).y-knots[0].y)/(hi-lo);
+    case 'chord':return yc+(1-yc)*(t-a)/(hi-a);
+  }
+}
+function tickScale(values,n){
+  const min=Math.min(...values,0),max=Math.max(...values,0),step=(max-min||1)/n;
+  const magnitude=10**Math.floor(Math.log10(step));
+  const d=[1,1.5,2,2.5,3,4,5,6,8,10].find(c=>c*magnitude>=step-1e-14)*magnitude;
+  const lower=Math.floor(min/d+1e-10),upper=Math.ceil(max/d-1e-10);
+  return Array.from({length:upper-lower+1},(_,i)=>(lower+i)*d);
+}
+function draw(){
+  const W=$('upper').clientWidth,H=$('upper').clientHeight,L=$('lower').clientHeight;
+  if(W<50||H<50||L<50)return;
+  const selected=targets[index],right=zoom?100:280,stop=Math.min(test.hi,right);
+  const src=knots.filter(k=>k.t<=right),pts=targets.filter(x=>x.t<=right);
+  const drawn=pts.filter(x=>x.y!=null),extended=choice==='offset';
+  const cold=extended?pts.filter(x=>x.role==='challenge'):[];
+  const errors=pts.filter(x=>inrange(x)||(x.role==='challenge'&&extended));
+  const begin=test.ratio&&choice!=='direct'?test.anchor:test.lo;
+  const readings=src.slice();
+  if(readings.at(-1).t<stop)readings.push({t:stop,y:segment(knots,stop)});
+  const model=[...new Set([begin,...readings.filter(x=>x.t>=begin).map(x=>x.t)])].map(t=>({t,y:modelAt(t)}));
+  const extra=cold.map(r=>({t:r.t,y:forecast(r)}));
+  if(extended)extra.push(model[0]);
+  const ya=tickScale([...readings,...model,...drawn,...extra].map(x=>x.y),4);
+  const yb=tickScale(errors.map(delta),2.65);
+  const long=Math.max(...[...ya,...yb].map(v=>fmt(v,5).length));
+  const left=Math.max(29,long*(W<360?6.2:7.1)+10),end=W-14;
+  const x=t=>left+(end-left)*t/right;
+  const xt=zoom?[0,25,50,75,100]:[0,70,140,210,280];
+  const mark=x(selected.t),xmin=x(test.lo);
+  geometry={left,end,right,points:pts};
+  let upper,lower;
+  function base(ticks,bottom){
+    const a=bottom?10:12,b=(bottom?L-39:H-13),lo=ticks[0],hi=ticks.at(-1);
+    const y=v=>b-(b-a)*(v-lo)/(hi-lo||1);
+    const id=bottom?'coldlower':'coldupper';
+    let g='<defs><pattern id="'+id+'" patternUnits="userSpaceOnUse" width="6" height="6"><path d="M0,6 L6,0" stroke="#963d42" stroke-opacity=".12" stroke-width=".8"/></pattern></defs>';
+    g+='<rect x="'+left+'" y="'+a+'" width="'+(xmin-left)+'" height="'+(b-a)+'" fill="url(#'+id+')"/>';
+    for(const v of ticks){
+      g+=line(left,y(v),end,y(v),v===0?'#7a8584':rule,v===0?1.1:.8);
+      g+=label(left-7,y(v)+4,fmt(v,5),'end',v===0?black:steel);
+    }
+    for(const t of xt){
+      g+=line(x(t),a,x(t),b,rule,.65,'2 4');
+      if(bottom)g+=label(x(t),b+16,fmt(t));
+    }
+    if(bottom)g+=label((left+end)/2,b+35,'Temperature (K)','middle',black);
+    g+=line(xmin,a,xmin,b,'#a8807f',1,'3 4')+line(mark,a-3,mark,b+3,black,1,'3 3');
+    if(!bottom&&xmin-left>88){const start=mark<left+86?xmin-79:left+7;if(mark<start-4||mark>start+74)g+=label(start,a+14,'Below range','start',red);}
+    return {g,y};
+  }
+  const hi=base(ya,false),lo=base(yb,true);
+  const trace=(points,color,width,dash='none')=>'<polyline fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linejoin="round" stroke-dasharray="'+dash+'" points="'+points.map(p=>x(p.t)+','+hi.y(p.y)).join(' ')+'"/>';
+  upper=hi.g+trace(readings,steel,1.6)+trace(model,red,2.1)+trace(extra,red,2.1,'6 4');
+  for(const p of src)upper+=dot(x(p.t),hi.y(p.y),3.8,paper,steel,1.5);
+  for(const r of drawn){
+    const xx=x(r.t),yy=hi.y(r.y);
+    if(anchored(r))upper+='<path d="M'+xx+' '+(yy-6)+'l6 6 -6 6 -6 -6Z" stroke="'+black+'" fill="'+paper+'" stroke-width="1.8"/>';
+    else upper+=dot(xx,yy,3.6,black,paper,.9);
+  }
+  if(selected.y!=null)upper+=dot(mark,hi.y(selected.y),7.2,'none',black,1.15);
+  const tip=forecast(selected);
+  if(tip!=null){
+    const xx=mark,yy=hi.y(tip);
+    upper+='<rect data-prediction="'+tip+'" x="'+(xx-3.5)+'" y="'+(yy-3.5)+'" width="7" height="7" fill="'+red+'" stroke="'+paper+'" stroke-width="1"/>';
+  }
+  lower=lo.g;
+  for(const p of errors){
+    const xx=x(p.t),yy=lo.y(delta(p));
+    lower+='<g data-row="'+p.n+'" data-error="'+delta(p)+'">'+line(xx,lo.y(0),xx,yy,red,1.6,(p.role==='challenge'?'3 2':''))+
+      dot(xx,yy,3.5,p.role==='challenge'?paper:red,red,1.5)+'</g>';
+  }
+  if(errors.includes(selected))lower+=dot(mark,lo.y(delta(selected)),6.8,'none',black,1.25);
+  for(const [node,h,content,title] of [[$('curve'),H,upper,'Measured '+units(test)+' and '+methods[choice].toLowerCase()+' transfer'],[$('errors'),L,lower,'Signed errors in '+units(test)+' for '+errors.length+' scored rows in view']]){
+    node.setAttribute('viewBox','0 0 '+W+' '+h);
+    const alt=code(wire)+'. '+title+' from 0 to '+right+' K. Hatching below '+temp(test.lo)+'. Selected '+temp(selected.t)+' row '+selected.n+'.';
+    node.setAttribute('aria-label',alt);node.innerHTML='<title>'+alt+'</title>'+content;
+  }
+}
+
+function inspect(key,row=null,model=null,cold=false){
+  selectWire(key,row,model,cold);focusTable();
+}
+function summaries(holder,group,method,mode='mae'){
+  $(holder).replaceChildren();$(holder).dataset.mode=mode;
+  const metric=mode==='worst'?'worst':'mean';
+  const max=Math.max(...group.flatMap(id=>[tests[id].stats.direct[mode],tests[id].stats[method][mode]]));
+  for(const id of group){
+    const label=id===Al?'Al':id===Cu?'Cu':code(id);
+    const {stats}=tests[id];
+    const btn=document.createElement('button');btn.type='button';btn.className='bar-row';
+    btn.innerHTML='<span class="wirelabel">'+label+'</span><span class="bars">'+['direct',method].map(k=>{
+      const value=stats[k][mode];
+      const at=mode==='worst'?'<small>at '+temp(stats[k].at[0])+'</small>':'';
+      return '<span class="measure" data-error-value="'+value+'"><i style="width:'+100*value/max+'%"></i><span>'+fmt(value,5)+at+'</span></span>';
+    }).join('')+'</span>';
+    btn.setAttribute('aria-label',label+' '+metric+' absolute error. Direct '+fmt(stats.direct[mode])+', '+methods[method]+' '+fmt(stats[method][mode])+'. Select this wire.');
+    btn.onclick=()=>inspect(id,stats[method].rows[0],method);
+    $(holder).appendChild(btn);
+  }
+}
+summaries('paired',[Al,Cu],'offset');
+function metric(mode){
+  for(const id of ['mae','worst'])pressed(id,id===mode);
+  summaries('improvement',[Pt,IV,V],'rescaled',mode);
+}
+for(const id of ['worst','mae'])$(id).onclick=()=>metric(id);
+metric('worst');
+for(const al of list(Al).filter(x=>x.role==='challenge')){
+  const tr=$('coldpoints').insertRow(),th=document.createElement('th');th.scope='row';th.textContent=temp(al.t);tr.appendChild(th);
+  for(const id of [Al,Cu]){
+    const r=wires[id].rows.find(x=>x.t===al.t);
+    const value=r.predictions.cold_secant;
+    const b=document.createElement('button');b.type='button';b.dataset.negative=String(value<0);
+    b.dataset.prediction=String(value);b.textContent=fmt(value,6);
+    b.setAttribute('aria-label',code(id)+' extrapolated to '+temp(al.t)+', '+fmt(value,6)+' nΩ m. Select this prediction.');
+    b.onclick=()=>inspect(id,r.n,'offset',true);tr.insertCell().appendChild(b);
+  }
+}
+
+for(const b of array('[data-example]'))b.onclick=()=>{
+  const [key,n]={platinum:[Pt,33],gold4:[IV,null],gold5:[V,null]}[b.dataset.example];
+  inspect(key,n,'rescaled',true);
+};
+for(const [i,b] of markers.entries()){
+  b.onclick=()=>selectWire(b.dataset.wire);
+  b.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+    e.preventDefault();
+    const next=e.key==='Home'?0:e.key==='End'?markers.length-1:(i+(e.key==='ArrowLeft'?-1:1)+markers.length)%markers.length;
+    markers[next].focus();markers[next].click();
+  };
+}
+$('point').onchange=()=>move(Number($('point').value));
+$('previous').onclick=()=>move(index-1);$('next').onclick=()=>move(index+1);
+$('full').onclick=()=>{zoom=false;refresh();};
+$('cold').onclick=()=>{
+  zoom=true;
+  if(targets[index].t>100)move(test.ratio?rowAt(test.stats[choice].rows[0]):rowAt(3));
+  else refresh();
+};
+for(const id of ['curve','errors'])$(id).onclick=event=>{
+  const box=$(id).getBoundingClientRect(),{left,end,right,points}=geometry;
+  const t=(event.clientX-box.left-left)*right/(end-left);
+  const eligible=id==='errors'?points.filter(x=>inrange(x)||(choice==='offset'&&x.role==='challenge')):points;
+  if(!eligible.length)return;
+  const near=eligible.reduce((a,b)=>Math.abs(t-a.t)<=Math.abs(t-b.t)?a:b);
+  const equal=eligible.filter(x=>x.t===near.t);
+  const n=equal.indexOf(targets[index]);
+  move(rowAt(equal[(n+1)%equal.length].n));
+};
+$('sourceTable').onclick=()=>{showSource=true;renderTable();};
+$('targetTable').onclick=()=>{showSource=false;renderTable();};
+document.querySelector('a[href="#rows"]').onclick=()=>{$('rows').open=true;};
+if(location.hash==='#rows')$('rows').open=true;
+makeCSV();
+selectWire(Al,1,'offset',false,false);
+const observer=new ResizeObserver(draw);observer.observe($('upper'));observer.observe($('lower'));
+})();
+</script>
+</body></html>

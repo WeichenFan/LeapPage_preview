@@ -86,7 +86,7 @@
   </details>
 </figure>
 
-<div class="iw-under"><span>Simulated close-up &nbsp; / &nbsp; 144 frames at 24 fps</span><a href="#flakes">Zoom in on a flake ↓</a><a href="#balance">Volume balance ↓</a></div>
+<div class="iw-under"><span>Simulated close-up &nbsp; / &nbsp; 144 frames at 24 fps</span><a href="fragments.html">Compare one flake in two films ↗</a><a href="#flakes">Zoom in on a stroke ↓</a><a href="#balance">Volume balance ↓</a></div>
 </section>
 <section class="iw-chapter" id="flakes" aria-labelledby="flake-title">
 <div class="iw-heading"><div><p class="iw-over">01 &nbsp; / &nbsp; Slow motion at 0.5 N</p>
@@ -108,6 +108,7 @@
 <dl aria-live="polite" id="flake-fractions"><div><dt>Fine deposit</dt><dd>0.47736 nL</dd></div><div><dt>Trapped flakes</dt><dd>0.13464 nL</dd></div><div><dt>Loose material</dt><dd>0.28800 nL</dd></div><div><dt>Tip recession</dt><dd>14.68 μm</dd></div></dl>
 <figcaption>In this model load changes the amount removed. The fractions stay fixed.</figcaption></figure></div>
 <p class="iw-note"><b>How much comes off?</b> The illustration removes 0.900 nL at 0.5 N over 6 mm. One published HB rate gives 0.0243 nL if it holds over this short stroke. The reported tests used metres of travel. <a href="graphite.html">Explore the paper measurements ↗</a></p>
+<p class="iw-note"><b>Could one flake break?</b> Two films use the same HB rate and keep exactly the same amount of graphite. In one, the flake stays whole. In the other, its two sections slide apart. Step through the frames to see why the wear measurement alone cannot distinguish them. <a href="fragments.html">Compare the split and intact views ↗</a></p>
 <details class="iw-method"><summary>How realistic is the breakup?</summary>
 <p>Microscopy shows particles in a pencil trace and platelets in a pencil core. See <a href="https://doi.org/10.1038/srep03812">Lin et al., Figure 1c–d</a>. <a href="https://doi.org/10.1016/0043-1648(96)06952-9">Blau and Gardner</a> also observed material among paper fibers. The relation between transfer and hardness varied by substrate.</p>
 <p>The simulation first computes how much material wears away. It divides that volume between fine material and discrete grains. Each full stroke assigns 715 grains to the paper and 286 to loose material. The assigned paths include release, sliding and settling. The camera sees only a small part of the stroke.</p>

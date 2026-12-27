@@ -8,9 +8,12 @@ Change a physical parameter in one of 36 interactive experiments, then inspect t
 - [Ink and graphite](https://weichenfan.github.io/LeapPage_preview/writing.html) compares a rolling ballpoint and a sliding pencil at three loads. Inspect the volume balance and download the frame data.
 - [Crystal vibrations](https://weichenfan.github.io/LeapPage_preview/#crystal) compares two modes of a periodic chain against their analytical frequencies.
 - [Plasma control](https://weichenfan.github.io/LeapPage_preview/fusion.html) separates a dimensionless control experiment from retrospective comparisons with reconstructed plasma boundaries.
-- [Theory](https://weichenfan.github.io/LeapPage_preview/theory.html) traces 175 Lean statements to their sources and assumptions. The proofs address the stated mathematical models. Numerical accuracy and agreement with measurements need separate evidence.
+- [Theory](https://weichenfan.github.io/LeapPage_preview/theory.html) traces 249 Lean statements to their sources and assumptions. The proofs address the stated mathematical models. Numerical accuracy and agreement with measurements need separate evidence.
 - [Thermal expansion](https://weichenfan.github.io/LeapPage_preview/monel.html) compares three predictions with five held measurements of one rod.
 - [Learning experiments](https://weichenfan.github.io/LeapPage_preview/g1.html) compare G1 learning across 288 runs. A [separate study](https://weichenfan.github.io/LeapPage_preview/reward.html) tests when to switch a reachability reward.
+- [Graphite films](https://weichenfan.github.io/LeapPage_preview/fragments.html) compare a single flake with two fragments at the same wear volume.
+- [G1 rewards](https://weichenfan.github.io/LeapPage_preview/g1-reward.html) show how a tighter tracking reward changed the outcome in 24 matched groups.
+- [Metal wires](https://weichenfan.github.io/LeapPage_preview/wires.html), [optical glass](https://weichenfan.github.io/LeapPage_preview/glass.html) and [liquid viscosity](https://weichenfan.github.io/LeapPage_preview/viscosity.html) let you compare a prediction with a second specimen, a printed calculation and conflicting measurements.
 - [Material evidence](https://weichenfan.github.io/LeapPage_preview/realism.html) compares a fitted rod with an independent specimen and distinguishes printed calculations from measurements. Download one study and reproduce the errors with LeapSim.
 - [Thermal properties](https://weichenfan.github.io/LeapPage_preview/thermal.html), [pencil wear](https://weichenfan.github.io/LeapPage_preview/graphite.html) and [spring dynamics](https://weichenfan.github.io/LeapPage_preview/oscillator.html) show how material selection, wear assumptions and numerical resolution affect predictions.
 

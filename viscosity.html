@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One mixture, two signs · LeapSim</title>
+<meta name="description" content="Explore 110 glycerol–water viscosity measurements, compare three predictions and check a sign conflict between two printed tables.">
+<meta name="theme-color" content="#111416">
+<style>:root{color-scheme:dark;--bg:#111416;--ink:#f3efe7;--ash:#bec1bc;--soft:#a7aca9;--hair:#393f41;--accent:#f0aaa5;--red:#963d42;--paper:#f3f0e8;--guide:#5c6160;
+background:var(--bg);color:var(--ink);scroll-padding-block:20px;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,dl,dd,fieldset,legend{margin:0}
+body{font:400 16px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-weight:500;line-height:1.07;letter-spacing:-.03em;text-wrap:balance}
+h1{font-size:clamp(53px,5.2vw,83px);line-height:.985;letter-spacing:-.048em}
+h2{font-size:clamp(30px,3vw,48px)}
+h3,.chart-head h2{font-size:clamp(21px,1.58vw,26px)}
+p{color:var(--ash);font-size:clamp(16px,1.16vw,19px);text-wrap:pretty}
+strong{color:var(--ink);font-weight:570}
+a,button,input,select,summary,label{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration-color:#858889;text-underline-offset:.24em}
+button,select{font:inherit;color:inherit;text-align:inherit;background:none;border:0;border-radius:0;padding:0;min-height:42px}
+button:disabled{opacity:.38;cursor:default}
+a:hover,button:enabled:hover,summary:hover{color:var(--accent)}
+.link,.strip a,.explain a{color:var(--accent);text-decoration:underline;text-underline-offset:.24em;font-weight:500;font-size:14px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.sr,.skip{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.skip:focus{clip-path:none;width:auto;height:auto;background:var(--bg);padding:12px;z-index:2}
+.wrap{width:min(90%,1392px);margin:auto}
+header,nav,footer,.brand,.row,.chart-head,.key,.key span,.values div,.shortcuts,.strip,.download{display:flex;align-items:center;justify-content:space-between}
+header,footer{padding:20px 0;border-bottom:1px solid var(--hair);gap:20px}
+.brand{gap:9px;font-weight:600;font-size:23px;letter-spacing:-.03em}
+header a,footer a{text-decoration:none}
+nav,footer{gap:clamp(20px,3.5vw,48px);font-size:15px}
+nav a{padding-block:8px}
+footer{border:0;padding:33px 0 42px;color:var(--ash);justify-content:flex-end}
+footer a:first-child{font-weight:580;color:var(--ink);margin-right:auto}
+.intro,.explain,.sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,6vw,102px)}
+.intro{align-items:end;padding-block:clamp(32px,3.15vw,52px)}
+.kicker{font-size:13px;letter-spacing:.02em;color:var(--soft);margin-bottom:13px}
+.intro>p{max-width:51ch;font-size:clamp(18px,1.38vw,22px);line-height:1.48;padding-bottom:3px}
+.section{border-top:1px solid var(--hair);margin-top:clamp(32px,3.5vw,58px)}
+.paper{--bg:var(--paper);--ink:#151a1b;--ash:#414749;--soft:#535b5c;--hair:#c9cbc3;--accent:var(--red);--guide:#8e9592;color:var(--ink);background:var(--paper);color-scheme:light}
+.paper,.audit{display:grid;grid-template-columns:minmax(0,1.98fr) minmax(345px,1fr);--pad:clamp(22px,2.35vw,37px)}
+.chart,.tools,.source-plot,.ledger{padding:var(--pad);min-width:0}
+.chart,.source-plot{display:flex;flex-direction:column}
+.chart-head{gap:12px;flex-wrap:wrap}
+.chart-head>span,.row.meta,.tiny,.strip p{color:var(--soft);font-size:13px;line-height:1.45}
+.key{justify-content:flex-start;gap:26px;font-size:14px;color:var(--ash);margin-top:13px}
+.key b{font-weight:inherit}
+.key span{gap:8px}
+.key i{display:block;background:var(--ink);width:9px;height:9px;border-radius:50%}
+.key .diamond{background:var(--accent);border-radius:0;transform:rotate(45deg)}
+.key small{margin-left:auto;color:var(--ink);font-size:14px;font-weight:520}
+.plot{display:block;width:100%;height:clamp(274px,20.3vw,350px);flex-grow:1;user-select:none;touch-action:pan-y;cursor:crosshair;overflow:visible;margin-top:7px}
+.plot text{font-size:12px;fill:var(--soft);pointer-events:none}
+.plot .axis{font-size:13px;fill:var(--ash)}
+.plot .grid{stroke:var(--hair);stroke-width:1}
+.plot .focus{fill:var(--accent);font-weight:600}
+.plot .callout{fill:var(--bg);font-weight:580;font-size:12px}
+.readings{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--hair);padding-top:15px;margin-top:12px;gap:20px}
+.readings span{color:var(--soft);font-size:14px}
+.readings strong{display:block;margin-top:4px;font-size:clamp(24px,2.18vw,35px);line-height:1.08;letter-spacing:-.035em;font-weight:500}
+.readings div:nth-child(2) strong,#reported{color:var(--accent)}
+.tools,.ledger{border-left:1px solid var(--hair);display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.tools>.row:first-child,.ledger>.row:first-child{margin-block:-7px}
+.tools h3 span{color:var(--soft);margin-left:3px}
+.choices{display:grid;gap:17px}
+fieldset,legend{padding:0;min-width:0;border:0}
+legend,label{font-size:14px;font-weight:530}
+legend span{color:var(--soft)}
+.seg{display:flex;width:100%;margin-top:6px;gap:0;border:1px solid var(--hair)}
+.seg button{flex:1;text-align:center;font-size:14px;padding:0 3px;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--hair)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:560}
+.seg button:focus-visible{z-index:1}
+output{font-size:22px;letter-spacing:-.035em;font-weight:530}
+.scrub,.pick{display:grid;grid-template-columns:40px 1fr 40px;gap:7px;align-items:center}
+.scrub{margin:1px -7px 2px}
+.prev,.next{font-size:21px;line-height:1;display:grid;place-items:center}
+input[type=range]{width:100%;min-width:0;margin:0;height:38px;accent-color:var(--red);display:block}
+.ratio{display:flex;align-items:baseline;gap:10px;border-top:1px solid var(--hair);padding-top:clamp(13px,1.25vw,23px);flex-wrap:wrap}
+.ratio strong{font-weight:480;font-size:clamp(38px,3.42vw,54px);line-height:1.05;letter-spacing:-.05em}
+.ratio span{color:var(--ash);font-size:14px}
+.strip,.shortcuts{gap:22px;padding-block:17px 0}
+.strip a{white-space:nowrap}
+.audit{border-block:1px solid var(--hair)}
+.source-plot{padding-left:0}
+.ledger{padding-right:0;gap:12px}
+.pick{border:1px solid var(--hair);gap:2px}
+.pick select{width:100%;max-width:100%;min-width:0;font-size:14px;background-color:var(--bg);text-align:center}
+.ledger .seg{margin:0}
+.values div{border-bottom:1px solid var(--hair);gap:12px;padding-block:9px;font-size:14px}
+.values dt{color:var(--ash)}
+.values dd{font-size:18px;letter-spacing:-.018em;font-weight:520}
+#verdict{font-size:clamp(19px,1.45vw,25px)}
+#signs{margin-bottom:6px;height:clamp(246px,18vw,290px)}
+.math{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;margin:22px 0 13px}
+.math p,.expr{color:var(--ink);letter-spacing:-.015em;line-height:1.4;font-size:clamp(17px,1.35vw,22px)}
+.math p:first-child{font-size:clamp(21px,1.62vw,27px)}
+.note{font-size:16px;max-width:90ch}
+details{border-top:1px solid var(--hair);margin-top:28px}
+summary{display:flex;align-items:center;justify-content:space-between;gap:22px;list-style:none;font-weight:520;font-size:clamp(16px,1.24vw,21px);padding-top:18px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:24px;line-height:1;font-weight:400}
+details[open]>summary::after{content:"−"}
+.explain{margin-top:24px}
+.explain p,.sources p{font-size:16px}
+.explain .tiny{font-size:14px;margin-top:15px}
+.explain p,.citations p,.sources>div:first-child h2+p{margin-top:12px}
+.explain a,.download{margin-top:17px;display:inline-flex}
+.explain .values{margin:9px 0 12px}
+.explain .values div{flex-wrap:wrap}
+.model-table table{border-collapse:collapse;width:100%;text-align:right}
+th,td{padding:13px 0;border-bottom:1px solid var(--hair);font-weight:470;vertical-align:bottom}
+thead{border-top:1px solid var(--hair);color:var(--ash)}
+thead th{font-size:14px;font-weight:430;line-height:1.35}
+thead span{font-size:13px;color:var(--soft)}
+th:first-child{text-align:left}
+tbody{font-size:clamp(17px,1.41vw,22px)}
+tbody tr:first-child th{color:var(--accent)}
+.shortcuts p{max-width:55ch}
+.shortcuts>div{display:flex;gap:23px;flex-wrap:wrap}
+.sources{padding-block:clamp(32px,3.5vw,60px);border-bottom:1px solid var(--hair)}
+.sources>div:first-child p{max-width:45ch}
+.sources .kicker{font-size:13px}
+.download{min-height:48px;border:1px solid var(--guide);gap:20px;padding:8px 14px;font-size:15px}
+.download span{color:var(--accent)}
+.citations h3:not(:first-child){margin-top:28px}
+.citations a{color:var(--ink)}
+.citations a:hover{color:var(--accent)}
+@media(max-width:1120px){
+.wrap{width:92%}.paper,.audit{--pad:23px;grid-template-columns:minmax(0,1.8fr) minmax(317px,1fr)}
+.readings{gap:8px}.intro{gap:34px}.intro>p{font-size:17px}
+.shortcuts{gap:14px;flex-wrap:wrap}.shortcuts p{max-width:none}
+}
+@media(max-width:880px){
+.paper,.audit{display:flex;flex-direction:column}
+.chart{padding-bottom:18px}
+.tools,.ledger{border:0;border-top:1px solid var(--hair);display:grid;grid-template-columns:1fr 1fr;gap:12px 28px;align-items:center}
+.tools>.row:first-child,.ledger>.row:first-child,.tools>.tiny{grid-column:1/-1}
+.choices{grid-column:1/-1;grid-template-columns:1fr 1fr;gap:28px}
+.ratio{padding-top:0;border-top:0}
+.source-plot,.ledger{padding-inline:0}
+.key{gap:20px}.plot{height:265px}
+.intro,.sources,.explain{gap:27px}
+.intro h1{font-size:48px}
+.intro>p{font-size:16px}
+.ledger .tiny{margin:0}
+.explain .row{align-items:start;gap:10px}
+.explain .row .link{min-height:42px}
+}
+@media(max-width:660px){
+.wrap{width:calc(100% - 34px)}
+header,nav{gap:16px}header{padding:12px 0}.brand{font-size:19px;gap:5px}.brand svg{width:26px}
+nav{font-size:13px}nav a:nth-child(2){display:none}
+.intro,.explain,.sources{grid-template-columns:1fr;gap:18px}
+.intro{padding-block:24px}.intro .kicker{margin-bottom:10px}.intro h1{font-size:clamp(40px,11.75vw,61px)}
+.intro h1 br{display:none}.intro h1 br:after{content:" "}.intro h1{max-width:10ch}
+.intro h2 br{display:none}
+.intro>p{max-width:none;padding:0}
+.paper{margin-inline:-17px;--pad:17px}
+.chart-head h2,.chart-head h3{font-size:20px}.chart-head>span{font-size:12px}.chart-head{gap:5px}
+.key,.key small{font-size:12px}.key{gap:14px;margin-top:10px}.key i{width:8px;height:8px}
+.key span{gap:6px}
+.plot{height:235px;margin-top:5px}.plot text{font-size:11px}.plot .axis{font-size:12px}
+.readings{margin-top:7px;padding-top:10px}.readings span{font-size:12px}.readings strong{font-size:clamp(19px,5.55vw,26px);letter-spacing:-.045em}
+.chart{padding-bottom:14px}
+.tools,.ledger{display:flex;align-items:stretch;gap:12px}
+.tools h3,.ledger h3{font-size:18px}
+.choices{display:grid;grid-template-columns:1fr;gap:12px}
+.seg button{font-size:14px}
+legend,.composition label{font-size:14px}
+.ratio{border-top:1px solid var(--hair);padding-top:13px}
+.ratio strong{font-size:35px}
+.tiny,.row.meta,.strip p{font-size:13px}
+.strip,.shortcuts{flex-wrap:wrap;gap:8px}
+.strip a{min-height:34px}
+.section{margin-top:23px}
+.audit,.source-plot{border-top:0}.source-plot{padding-top:0}
+#signs{height:225px}
+.explain,.sources{gap:25px}
+#formula,.expr{font-size:16px}
+.values dd{font-size:17px}
+.shortcuts>div{gap:6px 18px}
+.shortcuts .link{font-size:13px}
+table,tbody{display:block}
+thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:14px 0;border-bottom:1px solid var(--hair)}
+tbody{border-top:1px solid var(--hair)}
+tbody th{grid-column:1/-1;font-size:19px}
+tbody td,tbody th{border:none;text-align:left;padding:0}
+tbody td::before{content:attr(data-label);display:block;font-size:12px;color:var(--soft);font-weight:400}
+tbody td{font-size:17px}
+.download{font-size:14px}
+footer{font-size:13px;flex-wrap:wrap;gap:14px}
+footer a:first-child{flex-basis:100%}
+}
+@media(max-width:365px){
+.wrap{width:calc(100% - 26px)}.paper{margin-inline:-13px;--pad:13px}header,nav{gap:10px}
+nav{font-size:12px}.chart-head h2,.chart-head h3{font-size:17px}.key{gap:11px}
+.readings strong{font-size:18px}.readings span{font-size:11px}.values dd{font-size:16px}
+.values dt{font-size:13px}.intro h1{font-size:42px}
+.seg button{font-size:13px}.plot .callout{font-size:11px}
+}
+@media(forced-colors:active){.seg button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-3px}.plot{forced-color-adjust:none}}
+input[type=range]{appearance:none;-webkit-appearance:none;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,var(--red) 0 var(--fill),var(--hair) var(--fill) 100%)}
+input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin-top:-7px;background:var(--red);border-radius:50%;border:2px solid var(--paper);box-shadow:0 0 0 1px var(--red)}
+input[type=range]::-moz-range-track{height:2px;background:var(--hair)}
+input[type=range]::-moz-range-progress{height:2px;background:var(--red)}
+input[type=range]::-moz-range-thumb{background:var(--red);border:2px solid var(--paper);box-shadow:0 0 0 1px var(--red);width:12px;height:12px;border-radius:50%}
+@media(max-width:660px){
+.tools{gap:10px;padding-block:13px 15px}
+.choices{gap:10px}
+.choices fieldset{display:flex;align-items:center;gap:10px}
+.choices legend{float:left;width:91px;line-height:1.2;flex-shrink:0;font-size:13px}
+.choices .seg{margin-top:0}
+.choices .seg button{font-size:13px}
+#models button{flex:auto}
+#models button:nth-child(3){padding-inline:5px}
+.tools>.tiny{display:none}
+.readings strong.precise{font-size:clamp(16px,4.7vw,23px);line-height:1.28}
+}
+@media(max-width:410px){
+.choices legend{width:79px}
+.choices fieldset{gap:6px}
+.choices .seg button{font-size:12.5px}
+}
+@media(max-width:366px){
+.choices legend{width:70px;font-size:12px}
+.choices .seg button{font-size:12px;padding-inline:2px}
+}
+
+@media(max-width:660px){.choices legend .full{display:none}.choices legend .short{display:inline}.choices legend span{color:var(--ink)}}
+@media(min-width:661px){.choices legend .short{display:none}}</style>
+<noscript><style>.js{display:none!important}</style></noscript>
+</head>
+<body>
+<a href="#reader" class="skip">Skip to the experiment</a>
+<header class="wrap" id="top">
+<a class="brand" href="./" aria-label="LeapSim home"><svg viewBox="0 0 40 40" width="33" height="33" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55">
+<ellipse cx="13" cy="20" rx="9" ry="14" transform="rotate(25 13 20)"/>
+<ellipse cx="20" cy="20" rx="9" ry="14" transform="rotate(25 20 20)"/>
+<ellipse cx="27" cy="20" rx="9" ry="14" transform="rotate(25 27 20)"/></svg>LeapSim</a>
+<nav aria-label="Viscosity study"><a href="#equation">Source check</a><a class="js" href="#comparison">All models</a><a href="#sources">References</a></nav>
+</header>
+<main class="wrap">
+<section class="intro">
+<div><p class="kicker">Liquid viscosity &ensp;/&ensp; Glycerol and water</p>
+<h1>One mixture, <br>two signs.</h1></div>
+<p>For all <strong>100 mixture readings</strong> in one capillary study, the <a href="#equation">paper’s equation</a> gives a negative viscosity deviation. Its table prints a positive one. The viscosity itself stays positive.</p>
+</section>
+
+<noscript><p>Enable JavaScript to explore the measurements. The source check and references are available below.</p></noscript>
+<section id="reader" class="paper js" aria-label="Explore the viscosity measurements" tabindex="-1">
+<div class="chart">
+<div class="chart-head"><h2>Dynamic viscosity</h2><span>mPa·s &ensp;/&ensp; Log scale</span></div>
+<div class="key"><span><i></i>Table 4 mean</span><span><i class="diamond"></i><b id="legend">Cheng</b></span><small id="chart-temp"></small></div>
+<svg id="curve" class="plot" role="img" aria-label="Reported and predicted viscosity by mass fraction"></svg>
+<div class="readings" aria-label="Current comparison">
+<div><span>Printed mean</span><strong id="mean"></strong></div>
+<div><span>Prediction</span><strong id="prediction"></strong></div>
+<div><span>Signed error</span><strong id="error"></strong></div>
+</div>
+</div>
+<div class="tools">
+<div class="row"><h3>Sample <span id="sample"></span></h3><button id="reset" class="link">Reset</button></div>
+<div class="choices">
+<fieldset><legend><span class="full">Temperature</span><span class="short">Temp.</span> <span>°C</span></legend><div class="seg" id="temp">
+<button data-t="0" aria-pressed="true">25</button><button data-t="1" aria-pressed="false">30</button><button data-t="2" aria-pressed="false">35</button><button data-t="3" aria-pressed="false">40</button><button data-t="4" aria-pressed="false">45</button>
+</div></fieldset>
+<fieldset><legend>Prediction</legend><div class="seg" id="models">
+<button data-m="cheng" aria-pressed="true">Cheng</button><button data-m="log_linear" aria-pressed="false">Log-linear</button><button data-m="arithmetic" aria-pressed="false">Arithmetic</button>
+</div></fieldset>
+</div>
+<div class="composition">
+<div class="row"><label for="mixture">Glycerol by mass</label><output id="mass" for="mixture"></output></div>
+<div class="scrub">
+<button class="prev" aria-label="Previous composition">←</button>
+<input id="mixture" type="range" min="1" max="22" step="1" value="18" aria-describedby="hint">
+<button class="next" aria-label="Next composition">→</button></div>
+<div class="row meta"><span id="mole"></span><span id="kelvin"></span></div>
+</div>
+<div class="ratio"><strong id="ratio"></strong><span>the printed mean</span></div>
+<p class="tiny" id="hint">Tap a mark or step through the rows. Each line pairs a prediction with a mean in mPa·s.</p>
+</div>
+</section>
+<div class="strip js">
+<p>Signed error equals prediction minus printed mean. The slider steps through the 22 published compositions.</p>
+<a href="#equation">Check this sample <span aria-hidden="true">↓</span></a>
+</div>
+<p class="sr" aria-live="polite" id="status"></p>
+
+<section id="equation" class="section">
+<div class="intro">
+<div><p class="kicker">Source check &ensp;/&ensp; Lan et al. (2013)</p><h2>Which sign follows <br>from the equation?</h2></div>
+<p>Equation&nbsp;(5) subtracts a blend of the two pure viscosities from the mixture viscosity. It uses <strong>mole fraction</strong> and three <a href="https://asianpubs.org/index.php/ajchem/article/download/25_5_78/6691#page=3">Table&nbsp;4 values</a>. No prediction enters this check.</p>
+</div>
+<div class="audit js" id="source-panel" tabindex="-1">
+<div class="source-plot">
+<div class="chart-head"><h3>Viscosity deviation</h3><span>mPa·s &ensp;/&ensp; Linear scale</span></div>
+<div class="key"><span><i></i>Eq. (5) from Table 4</span><span><i class="diamond"></i>Table 5</span><small id="source-temp"></small></div>
+<svg id="signs" class="plot" role="img" aria-label="Calculated and printed viscosity deviations"></svg>
+<p class="tiny">The horizontal positions follow the 22 printed rows. Each row has equal space. Both pure liquids give zero by definition.</p>
+</div>
+<div class="ledger">
+<div class="row"><h3 id="verdict"></h3><a href="#reader" class="link">Model ↑</a></div>
+<div class="pick">
+<button class="prev" aria-label="Previous source row">←</button>
+<select id="row-choice" aria-label="Table 4 composition row"></select>
+<button class="next" aria-label="Next source row">→</button>
+</div>
+<div class="seg" id="source-controls" role="group" aria-label="Source temperature in degrees Celsius">
+<button data-t="0" aria-pressed="true">25°</button><button data-t="1" aria-pressed="false">30°</button><button data-t="2" aria-pressed="false">35°</button><button data-t="3" aria-pressed="false">40°</button><button data-t="4" aria-pressed="false">45°</button>
+</div>
+<dl class="values">
+<div><dt>Table 4 · Selected η</dt><dd id="vis"></dd></div>
+<div><dt>Mole-weighted blend</dt><dd id="blend"></dd></div>
+<div><dt>Eq. (5) · Difference</dt><dd id="eq"></dd></div>
+<div><dt>Table 5 · Printed</dt><dd id="reported"></dd></div>
+</dl>
+<p class="tiny">All four values use mPa·s. The extra decimal places show the arithmetic on printed numbers.</p>
+</div>
+</div>
+<div class="math js">
+<p>Δη = η − [x₁ η<sub>g</sub> + (1 − x₁) η<sub>w</sub>]</p>
+<p id="formula"></p>
+</div>
+<p class="note">The subscripts g and w denote pure glycerol and water. <a href="https://asianpubs.org/index.php/ajchem/article/download/25_5_78/6691#page=4">Table 5</a> reports a derived quantity and adds no measurements. The discrepancy across 20 mixtures and five temperatures remains unresolved.</p>
+<details class="js" id="chord">
+<summary>Could two incorrect pure-liquid values explain the conflict?</summary>
+<div class="explain">
+<div><h3>No pair can fit these three rows.</h3>
+<p>For fixed pure values, η − Δη must lie on a straight line against x₁. Use the interior rows at x₁ = 0.0101 and 0.9060 to bound that line at x₁ = 0.5257. Compare the implied value with Table&nbsp;4 minus Table&nbsp;5 at this middle row.</p>
+<p>Allow half a printed step per input and a further ±0.0001 on each x₁. The intervals stay apart at every temperature. These are arithmetic sensitivity ranges with no confidence level.</p></div>
+<div><div class="row"><h3 id="chord-temp"></h3><button class="link" id="middle">Inspect row 18 ↑</button></div>
+<dl class="values"><div><dt>Required by the line</dt><dd id="required"></dd></div><div><dt>Printed difference</dt><dd id="possible"></dd></div></dl>
+<p class="tiny">Intervals in mPa·s, rounded outward. The temperature buttons above update this test. The same three compositions are used throughout.</p></div>
+</div>
+</details>
+</section>
+
+<section id="comparison" class="section js">
+<div class="intro">
+<div><p class="kicker">Model comparison &ensp;/&ensp; All 110 means</p><h2>How large is the gap?</h2></div>
+<p>Cheng’s correlation has the smallest mean absolute error here. It still exceeds <strong>all 100 mixture means</strong>. All three models share the same pure-liquid predictions.</p>
+</div>
+<div class="model-table">
+<table><caption class="sr">Descriptive errors across 110 equally weighted Table 4 values</caption>
+<thead><tr><th scope="col">Model</th><th scope="col">Bias<br><span>mPa·s</span></th><th scope="col">Mean absolute<br><span>mPa·s</span></th><th scope="col">Maximum absolute<br><span>mPa·s</span></th><th scope="col">Mean absolute<br><span>relative error</span></th></tr></thead>
+<tbody id="model-rows"></tbody></table>
+</div>
+<div class="shortcuts">
+<p class="tiny">Every mean has equal weight, including ten pure-liquid entries. Relative error divides signed error by the printed mean.</p>
+<div><button class="link" id="absolute">Largest Cheng gap ↑</button><button class="link" id="relative">Largest relative gap ↑</button></div>
+</div>
+<details>
+<summary>How do the three models use composition?</summary>
+<div class="explain">
+<div><h3>From moles to mass</h3>
+<p>Lan et al. tabulate the mole fraction x₁ of glycerol. For the predictions, convert to mass fraction w using the NIST molar masses in g/mol.</p>
+<p class="expr">w = 92.0938 x₁ / [92.0938 x₁ + 18.0153 (1 − x₁)]</p>
+<p>The five temperatures run from 298.15 to 318.15 K. Subtract 273.15 for °C. One mPa·s equals one cP, or 0.001 Pa·s.</p></div>
+<div><h3>Same pure liquids, different blends</h3>
+<p>Cheng’s 2008 correlation uses a temperature- and composition-dependent exponent to mix the predicted pure viscosities. The log-linear rule takes a mass-weighted mean of their logarithms and exponentiates. The arithmetic rule averages the viscosities by mass.</p>
+<p>All coefficients were fixed. No printed values were used to adjust a model. The charts show discrete source conditions only.</p>
+<a href="./theory.html#viscosity">Read the viscosity equations ↗</a></div>
+</div>
+</details>
+</section>
+
+<section id="sources" class="section sources">
+<div><p class="kicker">Methods &ensp;/&ensp; Primary sources</p><h2>What the data support</h2>
+<p>This is a retrospective check of one published series. The conflicting tables cannot establish which quantity is wrong or validate material accuracy. A separate, internally consistent series would be needed.</p>
+<button class="download js" id="csv">Download 330 comparisons <span>CSV ↓</span></button></div>
+<div class="citations">
+<h3>Capillary measurements</h3>
+<p>Dawei Lan, Lihua Liu, Lining Dong, Wenbin Li, Qiang Li and Ligang Yan. <a href="https://doi.org/10.14233/ajchem.2013.13707">Excess Molar Properties and Viscosities of Glycerol + Water System at 298.15 to 318.15 K</a>. <i>Asian Journal of Chemistry</i> 25(5), 2709–2712 (2013). See <a href="https://asianpubs.org/index.php/ajchem/article/download/25_5_78/6691#page=1">methods, pp. 2709–2710</a>, <a href="https://asianpubs.org/index.php/ajchem/article/download/25_5_78/6691#page=3">Table 4, p. 2711</a> and <a href="https://asianpubs.org/index.php/ajchem/article/download/25_5_78/6691#page=4">Table 5, p. 2712</a>.</p>
+<p>© 2013 AJC. The <a href="https://asianpubs.org/index.php/ajchem/article/view/25_5_78">publisher record</a> specifies <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We adapted the numeric tables into paired rows, preserved the printed decimals and added unit conversions, predictions, plots and arithmetic checks.</p>
+<h3>Measurement limits</h3>
+<p>The authors used an Ubbelohde capillary and measured density to obtain dynamic viscosity. Each point averages 16 sets. Individual readings are unavailable. The paper reports approximate mole-fraction uncertainty ±0.0001, bath control ±0.01 K, density uncertainty below 0.03% and maximum flow-time deviation ±0.3%.</p>
+<p>None gives the uncertainty of dynamic viscosity. Pressure and shear rate are unreported. We apply no correction for water uptake, impurities or shear rate.</p>
+<h3>Correlation and conversions</h3>
+<p>N.-S. Cheng. <a href="https://doi.org/10.1021/ie071349z">Formula for the Viscosity of a Glycerol–Water Mixture</a>. <i>Industrial &amp; Engineering Chemistry Research</i> 47 (2008), 3285–3288. See the <a href="https://hdl.handle.net/10356/83676">author manuscript</a>, equations (5), (11)–(13), (21) and (22). The liquid correlation spans 0–100 °C. The comparison spans only 25–45 °C.</p>
+<p>Molar masses come from the NIST Chemistry WebBook, SRD 69, for <a href="https://webbook.nist.gov/cgi/cbook.cgi?ID=C56815">glycerol</a> and <a href="https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185">water</a>.</p>
+</div>
+</section>
+</main>
+<footer class="wrap"><a href="./#measurements">← Measurements</a><a href="./guide.html#materials">Materials guide</a><a href="./theory.html#viscosity">Theory</a><a href="#top">Top ↑</a></footer>
+<script type="application/json" id="data">{"rows":[{"i":1,"j":0,"t":25,"k":"298.15","x":"0.0000","w":"0.0","m":"0.893","d":"0.000","b":"0.8930000","e":"0E-7","o":"0.000893","p":{"cheng":["0.0008927393204667217","-2.606795332783622e-07","2.606795332783622e-07","0.9997080856290276","-0.00029191437097241007","0.00029191437097241007"],"log_linear":["0.0008927393204667217","-2.606795332783622e-07","2.606795332783622e-07","0.9997080856290276","-0.00029191437097241007","0.00029191437097241007"],"arithmetic":["0.0008927393204667217","-2.606795332783622e-07","2.606795332783622e-07","0.9997080856290276","-0.00029191437097241007","0.00029191437097241007"]}},{"i":1,"j":1,"t":30,"k":"303.15","x":"0.0000","w":"0.0","m":"0.792","d":"0.000","b":"0.7920000","e":"0E-7","o":"0.0007920000000000001","p":{"cheng":["0.0007995113668177973","7.51136681779725e-06","7.51136681779725e-06","1.0094840490123702","0.009484049012370264","0.009484049012370264"],"log_linear":["0.0007995113668177973","7.51136681779725e-06","7.51136681779725e-06","1.0094840490123702","0.009484049012370264","0.009484049012370264"],"arithmetic":["0.0007995113668177973","7.51136681779725e-06","7.51136681779725e-06","1.0094840490123702","0.009484049012370264","0.009484049012370264"]}},{"i":1,"j":2,"t":35,"k":"308.15","x":"0.0000","w":"0.0","m":"0.723","d":"0.000","b":"0.7230000","e":"0E-7","o":"0.000723","p":{"cheng":["0.0007211400206534461","-1.859979346553937e-06","1.859979346553937e-06","0.9974274144584316","-0.0025725855415683774","0.0025725855415683774"],"log_linear":["0.0007211400206534461","-1.859979346553937e-06","1.859979346553937e-06","0.9974274144584316","-0.0025725855415683774","0.0025725855415683774"],"arithmetic":["0.0007211400206534461","-1.859979346553937e-06","1.859979346553937e-06","0.9974274144584316","-0.0025725855415683774","0.0025725855415683774"]}},{"i":1,"j":3,"t":40,"k":"313.15","x":"0.0000","w":"0.0","m":"0.652","d":"0.000","b":"0.6520000","e":"0E-7","o":"0.000652","p":{"cheng":["0.0006546038901084217","2.6038901084216503e-06","2.6038901084216503e-06","1.0039936964853093","0.0039936964853092794","0.0039936964853092794"],"log_linear":["0.0006546038901084217","2.6038901084216503e-06","2.6038901084216503e-06","1.0039936964853093","0.0039936964853092794","0.0039936964853092794"],"arithmetic":["0.0006546038901084217","2.6038901084216503e-06","2.6038901084216503e-06","1.0039936964853093","0.0039936964853092794","0.0039936964853092794"]}},{"i":1,"j":4,"t":45,"k":"318.15","x":"0.0000","w":"0.0","m":"0.596","d":"0.000","b":"0.5960000","e":"0E-7","o":"0.000596","p":{"cheng":["0.0005976077306898363","1.6077306898363685e-06","1.6077306898363685e-06","1.0026975347144906","0.0026975347144905515","0.0026975347144905515"],"log_linear":["0.0005976077306898363","1.6077306898363685e-06","1.6077306898363685e-06","1.0026975347144906","0.0026975347144905515","0.0026975347144905515"],"arithmetic":["0.0005976077306898363","1.6077306898363685e-06","1.6077306898363685e-06","1.0026975347144906","0.0026975347144905515","0.0026975347144905515"]}},{"i":2,"j":0,"t":25,"k":"298.15","x":"0.0101","w":"0.04957218719541334","m":"0.920","d":"0.026","b":"4.8886307","e":"-3.9686307","o":"0.00092","p":{"cheng":["0.0010060986390509664","8.609863905096639e-05","8.609863905096639e-05","1.0935854772293112","0.09358547722931129","0.09358547722931129"],"log_linear":["0.0012582039874754014","0.0003382039874754014","0.0003382039874754014","1.3676130298645668","0.36761302986456673","0.36761302986456673"],"arithmetic":["0.045745023259442984","0.044825023259442986","0.044825023259442986","49.722851368959766","48.722851368959766","48.722851368959766"]}},{"i":2,"j":1,"t":30,"k":"303.15","x":"0.0101","w":"0.04957218719541334","m":"0.828","d":"0.020","b":"3.3483908","e":"-2.5203908","o":"0.000828","p":{"cheng":["0.000898727206939737","7.072720693973708e-05","7.072720693973708e-05","1.0854193320528225","0.08541933205282257","0.08541933205282257"],"log_linear":["0.001109905974666688","0.0002819059746666881","0.0002819059746666881","1.340466152979092","0.34046615297909194","0.34046615297909194"],"arithmetic":["0.030400191628254705","0.029572191628254706","0.029572191628254706","36.715207280500856","35.715207280500856","35.715207280500856"]}},{"i":2,"j":2,"t":35,"k":"308.15","x":"0.0101","w":"0.04957218719541334","m":"0.741","d":"0.018","b":"2.5215777","e":"-1.7805777","o":"0.000741","p":{"cheng":["0.0008086579339906939","6.765793399069386e-05","6.765793399069386e-05","1.0913062536986422","0.09130625369864219","0.09130625369864219"],"log_linear":["0.0009870899238752248","0.0002460899238752248","0.0002460899238752248","1.3321051604254046","0.3321051604254046","0.3321051604254046"],"arithmetic":["0.02080095237120278","0.020059952371202783","0.020059952371202783","28.071460689882297","27.071460689882297","27.071460689882297"]}},{"i":2,"j":3,"t":40,"k":"313.15","x":"0.0101","w":"0.04957218719541334","m":"0.677","d":"0.021","b":"1.8432748","e":"-1.1662748","o":"0.0006770000000000001","p":{"cheng":["0.0007323501023578876","5.535010235788748e-05","5.535010235788748e-05","1.0817579059939253","0.08175790599392536","0.08175790599392536"],"log_linear":["0.0008842987395028746","0.00020729873950287448","0.00020729873950287448","1.306201978586225","0.3062019785862252","0.3062019785862252"],"arithmetic":["0.01462352220477816","0.013946522204778159","0.013946522204778159","21.600475930248386","20.600475930248386","20.600475930248386"]}},{"i":2,"j":4,"t":45,"k":"318.15","x":"0.0101","w":"0.04957218719541334","m":"0.618","d":"0.022","b":"1.4404004","e":"-0.8224004","o":"0.000618","p":{"cheng":["0.0006671178841495048","4.91178841495048e-05","4.91178841495048e-05","1.0794787769409462","0.07947877694094628","0.07947877694094628"],"log_linear":["0.0007974399346750735","0.00017943993467507355","0.00017943993467507355","1.2903558813512517","0.29035588135125173","0.29035588135125173"],"arithmetic":["0.010542999967077693","0.009924999967077693","0.009924999967077693","17.059870496889474","16.05987049688947","16.05987049688947"]}},{"i":3,"j":0,"t":25,"k":"298.15","x":"0.0220","w":"0.10313366329300541","m":"0.957","d":"0.062","b":"9.5963540","e":"-8.6393540","o":"0.000957","p":{"cheng":["0.0011551795309177866","0.00019817953091778666","0.00019817953091778666","1.20708414933938","0.20708414933938002","0.20708414933938002"],"log_linear":["0.0018229310866477975","0.0008659310866477976","0.0008659310866477976","1.9048391710008334","0.9048391710008334","0.9048391710008334"],"arithmetic":["0.09420676501495234","0.09324976501495234","0.09324976501495234","98.43967086201917","97.43967086201917","97.43967086201917"]}},{"i":3,"j":1,"t":30,"k":"303.15","x":"0.0220","w":"0.10313366329300541","m":"0.863","d":"0.054","b":"6.3603760","e":"-5.4973760","o":"0.0008629999999999999","p":{"cheng":["0.0010284309118062244","0.00016543091180622443","0.00016543091180622443","1.1916928294394258","0.19169282943942578","0.19169282943942578"],"log_linear":["0.0015820209646721223","0.0007190209646721224","0.0007190209646721224","1.8331645013581952","0.8331645013581951","0.8331645013581951"],"arithmetic":["0.062382967010861025","0.06151996701086102","0.06151996701086102","72.28617266611938","71.28617266611938","71.28617266611938"]}},{"i":3,"j":2,"t":35,"k":"308.15","x":"0.0220","w":"0.10313366329300541","m":"0.779","d":"0.056","b":"4.6406940","e":"-3.8616940","o":"0.0007790000000000001","p":{"cheng":["0.0009224303982169012","0.00014343039821690113","0.00014343039821690113","1.184121178712325","0.18412117871232492","0.18412117871232492"],"log_linear":["0.0013856880726943607","0.0006066880726943606","0.0006066880726943606","1.778803687669269","0.778803687669269","0.778803687669269"],"arithmetic":["0.042496674309362346","0.041717674309362344","0.041717674309362344","54.55285533936116","53.55285533936116","53.55285533936116"]}},{"i":3,"j":3,"t":40,"k":"313.15","x":"0.0220","w":"0.10313366329300541","m":"0.708","d":"0.050","b":"3.2468560","e":"-2.5388560","o":"0.000708","p":{"cheng":["0.0008328900955604339","0.00012489009556043392","0.00012489009556043392","1.1763984400571101","0.17639844005711006","0.17639844005711006"],"log_linear":["0.0012238579748038503","0.0005158579748038504","0.0005158579748038504","1.7286129587625005","0.7286129587625005","0.7286129587625005"],"arithmetic":["0.029716579960551864","0.029008579960551863","0.029008579960551863","41.97257056575122","40.97257056575122","40.97257056575122"]}},{"i":3,"j":4,"t":45,"k":"318.15","x":"0.0220","w":"0.10313366329300541","m":"0.647","d":"0.050","b":"2.4352880","e":"-1.7882880","o":"0.000647","p":{"cheng":["0.0007565652228852265","0.0001095652228852265","0.0001095652228852265","1.169343466592313","0.16934346659231297","0.16934346659231297"],"log_linear":["0.0010890848638847963","0.0004420848638847963","0.0004420848638847963","1.683284179110968","0.6832841791109681","0.6832841791109681"],"arithmetic":["0.02128874105069389","0.02064174105069389","0.02064174105069389","32.90377287587928","31.903772875879277","31.903772875879277"]}},{"i":4,"j":0,"t":25,"k":"298.15","x":"0.0328","w":"0.14774593243356587","m":"1.01","d":"0.112","b":"13.8689096","e":"-12.8589096","o":"0.00101","p":{"cheng":["0.001306420355615669","0.000296420355615669","0.000296420355615669","1.2934855006095733","0.29348550060957324","0.29348550060957324"],"log_linear":["0.0024824807554113784","0.0014724807554113784","0.0014724807554113784","2.4579017380310675","1.4579017380310677","1.4579017380310677"],"arithmetic":["0.13457137823580262","0.1335613782358026","0.1335613782358026","133.23898835227982","132.2389883522798","132.2389883522798"]}},{"i":4,"j":1,"t":30,"k":"303.15","x":"0.0328","w":"0.14774593243356587","m":"0.907","d":"0.096","b":"9.0939424","e":"-8.1869424","o":"0.000907","p":{"cheng":["0.0011592157069250791","0.0002522157069250791","0.0002522157069250791","1.278076854382667","0.27807685438266716","0.27807685438266716"],"log_linear":["0.0021252981734423216","0.0012182981734423215","0.0012182981734423215","2.3432173907853597","1.34321739078536","1.34321739078536"],"arithmetic":["0.089021967411656","0.08811496741165599","0.08811496741165599","98.1499089433914","97.14990894339138","97.14990894339138"]}},{"i":4,"j":2,"t":35,"k":"308.15","x":"0.0328","w":"0.14774593243356587","m":"0.821","d":"0.096","b":"6.5639256","e":"-5.7429256","o":"0.0008209999999999999","p":{"cheng":["0.001036498274600767","0.0002154982746007672","0.0002154982746007672","1.2624826730825423","0.2624826730825423","0.2624826730825423"],"log_linear":["0.001838067531378886","0.0010170675313788862","0.0010170675313788862","2.2388155071606413","1.238815507160641","1.238815507160641"],"arithmetic":["0.06056741202653011","0.05974641202653011","0.05974641202653011","73.77273084839236","72.77273084839234","72.77273084839234"]}},{"i":4,"j":3,"t":40,"k":"313.15","x":"0.0328","w":"0.14774593243356587","m":"0.741","d":"0.082","b":"4.5206944","e":"-3.7796944","o":"0.000741","p":{"cheng":["0.0009331525570066592","0.00019215255700665923","0.00019215255700665923","1.2593151916419152","0.2593151916419153","0.2593151916419153"],"log_linear":["0.0016042878380926806","0.0008632878380926806","0.0008632878380926806","2.1650308206378956","1.1650308206378954","1.1650308206378954"],"arithmetic":["0.042287845799599016","0.04154684579959902","0.04154684579959902","57.068617813224044","56.068617813224044","56.068617813224044"]}},{"i":4,"j":4,"t":45,"k":"318.15","x":"0.0328","w":"0.14774593243356587","m":"0.677","d":"0.079","b":"3.3382112","e":"-2.6612112","o":"0.0006770000000000001","p":{"cheng":["0.0008453180020162596","0.00016831800201625954","0.00016831800201625954","1.248623341235243","0.24862334123524302","0.24862334123524302"],"log_linear":["0.0014119148200181207","0.0007349148200181206","0.0007349148200181206","2.0855462629514334","1.0855462629514336","1.0855462629514336"],"arithmetic":["0.030239052510810938","0.029562052510810937","0.029562052510810937","44.666251862349974","43.666251862349974","43.666251862349974"]}},{"i":5,"j":0,"t":25,"k":"298.15","x":"0.0472","w":"0.20206706594758492","m":"1.08","d":"0.179","b":"19.5656504","e":"-18.4856504","o":"0.00108","p":{"cheng":["0.0015342241530497869","0.00045422415304978685","0.00045422415304978685","1.4205779194905435","0.42057791949054335","0.42057791949054335"],"log_linear":["0.0036156701557021396","0.00253567015570214","0.00253567015570214","3.3478427367612404","2.3478427367612404","2.3478427367612404"],"arithmetic":["0.18372044835153986","0.18264044835153986","0.18264044835153986","170.1115262514258","169.1115262514258","169.1115262514258"]}},{"i":5,"j":1,"t":30,"k":"303.15","x":"0.0472","w":"0.20206706594758492","m":"0.969","d":"0.154","b":"12.7386976","e":"-11.7696976","o":"0.000969","p":{"cheng":["0.0013548853415187871","0.0003858853415187871","0.0003858853415187871","1.3982304866034954","0.3982304866034954","0.3982304866034954"],"log_linear":["0.0030445915161940937","0.0020755915161940934","0.0020755915161940934","3.1419933087658345","2.141993308765834","2.141993308765834"],"arithmetic":["0.12145835151245832","0.12048935151245832","0.12048935151245832","125.34401600872891","124.34401600872891","124.34401600872891"]}},{"i":5,"j":2,"t":35,"k":"308.15","x":"0.0472","w":"0.20206706594758492","m":"0.875","d":"0.146","b":"9.1282344","e":"-8.2532344","o":"0.000875","p":{"cheng":["0.0012060826068205088","0.0003310826068205088","0.0003310826068205088","1.3783801220805814","0.37838012208058147","0.37838012208058147"],"log_linear":["0.002592743116985483","0.0017177431169854832","0.0017177431169854832","2.963134990840552","1.9631349908405522","1.9631349908405522"],"arithmetic":["0.08257084236400695","0.08169584236400695","0.08169584236400695","94.36667698743652","93.36667698743652","93.36667698743652"]}},{"i":5,"j":3,"t":40,"k":"313.15","x":"0.0472","w":"0.20206706594758492","m":"0.787","d":"0.125","b":"6.2191456","e":"-5.4321456","o":"0.000787","p":{"cheng":["0.0010813313030666176","0.0002943313030666176","0.0002943313030666176","1.3739914905547872","0.37399149055478725","0.37399149055478725"],"log_linear":["0.0022305705786726865","0.0014435705786726865","0.0014435705786726865","2.834270112671774","1.8342701126717744","1.8342701126717744"],"arithmetic":["0.057594966984839145","0.05680796698483914","0.05680796698483914","73.18293136574223","72.18293136574223","72.18293136574223"]}},{"i":5,"j":4,"t":45,"k":"318.15","x":"0.0472","w":"0.20206706594758492","m":"0.718","d":"0.116","b":"4.5421088","e":"-3.8241088","o":"0.000718","p":{"cheng":["0.0009757583917239923","0.0002577583917239923","0.0002577583917239923","1.3589949745459502","0.35899497454595025","0.35899497454595025"],"log_linear":["0.0019368326144766068","0.0012188326144766067","0.0012188326144766067","2.6975384602738255","1.6975384602738255","1.6975384602738255"],"arithmetic":["0.04113719943728142","0.040419199437281415","0.040419199437281415","57.294149634096684","56.29414963409668","56.29414963409668"]}},{"i":6,"j":0,"t":25,"k":"298.15","x":"0.0608","w":"0.24864493137629204","m":"1.18","d":"0.270","b":"24.9459056","e":"-23.7659056","o":"0.0011799999999999998","p":{"cheng":["0.0017798638873630914","0.0005998638873630916","0.0005998638873630916","1.5083592265788912","0.5083592265788912","0.5083592265788912"],"log_linear":["0.004991298209921017","0.0038112982099210175","0.0038112982099210175","4.229913737221201","3.2299137372212017","3.2299137372212017"],"arithmetic":["0.2258635080725984","0.2246835080725984","0.2246835080725984","191.40975260389698","190.40975260389698","190.40975260389698"]}},{"i":6,"j":1,"t":30,"k":"303.15","x":"0.0608","w":"0.24864493137629204","m":"1.05","d":"0.227","b":"16.1809664","e":"-15.1309664","o":"0.0010500000000000002","p":{"cheng":["0.0015643294125683605","0.0005143294125683603","0.0005143294125683603","1.4898375357793907","0.4898375357793907","0.4898375357793907"],"log_linear":["0.004143672637394033","0.0030936726373940325","0.0030936726373940325","3.946354892756221","2.946354892756221","2.946354892756221"],"arithmetic":["0.1492710541551806","0.1482210541551806","0.1482210541551806","142.16290871921962","141.16290871921962","141.16290871921962"]}},{"i":6,"j":2,"t":35,"k":"308.15","x":"0.0608","w":"0.24864493137629204","m":"0.958","d":"0.222","b":"11.5500816","e":"-10.5920816","o":"0.000958","p":{"cheng":["0.0013863576034705083","0.00042835760347050835","0.00042835760347050835","1.447137373142493","0.4471373731424931","0.4471373731424931"],"log_linear":["0.0034822616820336834","0.0025242616820336833","0.0025242616820336833","3.6349286868827595","2.634928686882759","2.634928686882759"],"arithmetic":["0.10143776856620838","0.10047976856620838","0.10047976856620838","105.88493587286888","104.88493587286888","104.88493587286888"]}},{"i":6,"j":3,"t":40,"k":"313.15","x":"0.0608","w":"0.24864493137629204","m":"0.847","d":"0.179","b":"7.8232384","e":"-6.9762384","o":"0.000847","p":{"cheng":["0.0012378350588949265","0.00039083505889492655","0.00039083505889492655","1.4614345441498542","0.46143454414985424","0.46143454414985424"],"log_linear":["0.002959010416953588","0.002112010416953588","0.002112010416953588","3.493518792152997","2.4935187921529964","2.4935187921529964"],"arithmetic":["0.07072011707919468","0.06987311707919468","0.06987311707919468","83.49482535914366","82.49482535914366","82.49482535914366"]}},{"i":6,"j":4,"t":45,"k":"318.15","x":"0.0608","w":"0.24864493137629204","m":"0.769","d":"0.162","b":"5.6791232","e":"-4.9101232","o":"0.000769","p":{"cheng":["0.0011126923706198306","0.00034369237061983055","0.00034369237061983055","1.446934162054396","0.446934162054396","0.446934162054396"],"log_linear":["0.002539840451009581","0.001770840451009581","0.001770840451009581","3.302783421338857","2.3027834213388565","2.3027834213388565"],"arithmetic":["0.05048185754962396","0.049712857549623964","0.049712857549623964","65.64610864710528","64.64610864710528","64.64610864710528"]}},{"i":7,"j":0,"t":25,"k":"298.15","x":"0.0782","w":"0.3024892034537608","m":"1.32","d":"0.393","b":"31.8294674","e":"-30.5094674","o":"0.00132","p":{"cheng":["0.0021428725958740056","0.0008228725958740056","0.0008228725958740056","1.62338833020758","0.62338833020758","0.62338833020758"],"log_linear":["0.0072457420216253616","0.0059257420216253616","0.0059257420216253616","5.489198501231335","4.489198501231335","4.489198501231335"],"arithmetic":["0.274581120030813","0.273261120030813","0.273261120030813","208.01600002334317","207.01600002334317","207.01600002334317"]}},{"i":7,"j":1,"t":30,"k":"303.15","x":"0.0782","w":"0.3024892034537608","m":"1.17","d":"0.332","b":"20.5850456","e":"-19.4150456","o":"0.00117","p":{"cheng":["0.0018713557205563974","0.0007013557205563974","0.0007013557205563974","1.5994493338088867","0.5994493338088867","0.5994493338088867"],"log_linear":["0.005917308167053645","0.004747308167053645","0.004747308167053645","5.0575283479090976","4.0575283479090976","4.0575283479090976"],"arithmetic":["0.18142269344824039","0.18025269344824038","0.18025269344824038","155.0621311523422","154.0621311523422","154.0621311523422"]}},{"i":7,"j":2,"t":35,"k":"308.15","x":"0.0782","w":"0.3024892034537608","m":"1.06","d":"0.309","b":"14.6486214","e":"-13.5886214","o":"0.00106","p":{"cheng":["0.0016486302261678554","0.0005886302261678554","0.0005886302261678554","1.5553115341206183","0.5553115341206183","0.5553115341206183"],"log_linear":["0.004897201013092281","0.003837201013092281","0.003837201013092281","4.620000955747435","3.620000955747435","3.620000955747435"],"arithmetic":["0.1232480404270298","0.1221880404270298","0.1221880404270298","116.27173625191492","115.2717362519149","115.2717362519149"]}},{"i":7,"j":3,"t":40,"k":"313.15","x":"0.0782","w":"0.3024892034537608","m":"0.930","d":"0.253","b":"9.8755336","e":"-8.9455336","o":"0.00093","p":{"cheng":["0.0014639121761323638","0.0005339121761323638","0.0005339121761323638","1.5740991141208212","0.5740991141208213","0.5740991141208213"],"log_linear":["0.0041022645547388785","0.0031722645547388783","0.0031722645547388783","4.411037155633203","3.411037155633202","3.411037155633202"],"arithmetic":["0.08589286375260766","0.08496286375260766","0.08496286375260766","92.35791801355661","91.35791801355661","91.35791801355661"]}},{"i":7,"j":4,"t":45,"k":"318.15","x":"0.0782","w":"0.3024892034537608","m":"0.840","d":"0.225","b":"7.1338328","e":"-6.2938328","o":"0.0008399999999999999","p":{"cheng":["0.0013091854360319573","0.0004691854360319574","0.0004691854360319574","1.558554090514235","0.558554090514235","0.558554090514235"],"log_linear":["0.003474440478352858","0.002634440478352858","0.002634440478352858","4.136238664705783","3.1362386647057834","3.1362386647057834"],"arithmetic":["0.061284334417999055","0.060444334417999054","0.060444334417999054","72.9575409738084","71.9575409738084","71.9575409738084"]}},{"i":8,"j":0,"t":25,"k":"298.15","x":"0.0952","w":"0.34974784715099594","m":"1.51","d":"0.557","b":"38.5547864","e":"-37.0447864","o":"0.00151","p":{"cheng":["0.002557390014568009","0.0010473900145680087","0.0010473900145680087","1.6936357712370917","0.6936357712370919","0.6936357712370919"],"log_linear":["0.010049724828606789","0.00853972482860679","0.00853972482860679","6.655446906362111","5.655446906362112","5.655446906362112"],"arithmetic":["0.3173401392631825","0.3158301392631825","0.3158301392631825","210.15903262462416","209.15903262462416","209.15903262462416"]}},{"i":8,"j":1,"t":30,"k":"303.15","x":"0.0952","w":"0.34974784715099594","m":"1.31","d":"0.456","b":"24.8878816","e":"-23.5778816","o":"0.00131","p":{"cheng":["0.0022188829915414884","0.0009088829915414884","0.0009088829915414884","1.693803810337014","0.6938038103370141","0.6938038103370141"],"log_linear":["0.0080897858701858","0.0067797858701858","0.0067797858701858","6.175409061210535","5.175409061210535","5.175409061210535"],"arithmetic":["0.20964190427621168","0.20833190427621168","0.20833190427621168","160.03198799710816","159.03198799710816","159.03198799710816"]}},{"i":8,"j":2,"t":35,"k":"308.15","x":"0.0952","w":"0.34974784715099594","m":"1.19","d":"0.422","b":"17.6759304","e":"-16.4859304","o":"0.0011899999999999999","p":{"cheng":["0.0019430688585603628","0.000753068858560363","0.000753068858560363","1.632830973580137","0.632830973580137","0.632830973580137"],"log_linear":["0.006605750582726846","0.0054157505827268455","0.0054157505827268455","5.551050909854493","4.551050909854492","4.551050909854492"],"arithmetic":["0.1423907240782719","0.14120072407827192","0.14120072407827192","119.65607065401002","118.65607065401002","118.65607065401002"]}},{"i":8,"j":3,"t":40,"k":"313.15","x":"0.0952","w":"0.34974784715099594","m":"1.03","d":"0.340","b":"11.8806496","e":"-10.8506496","o":"0.00103","p":{"cheng":["0.0017157666262553163","0.0006857666262553162","0.0006857666262553162","1.6657928410245788","0.6657928410245788","0.6657928410245788"],"log_linear":["0.00546446952634283","0.00443446952634283","0.00443446952634283","5.30531021975032","4.305310219750321","4.305310219750321"],"arithmetic":["0.09920984996639812","0.09817984996639811","0.09817984996639811","96.3202426858234","95.3202426858234","95.3202426858234"]}},{"i":8,"j":4,"t":45,"k":"318.15","x":"0.0952","w":"0.34974784715099594","m":"0.928","d":"0.300","b":"8.5551008","e":"-7.6271008","o":"0.000928","p":{"cheng":["0.0015265044723793534","0.0005985044723793534","0.0005985044723793534","1.6449401642018895","0.6449401642018895","0.6449401642018895"],"log_linear":["0.0045742481955930395","0.0036462481955930395","0.0036462481955930395","4.9291467624925","3.9291467624924996","3.9291467624924996"],"arithmetic":["0.07076557328841528","0.06983757328841528","0.06983757328841528","76.25600569872336","75.25600569872336","75.25600569872336"]}},{"i":9,"j":0,"t":25,"k":"298.15","x":"0.1144","w":"0.39771907463953676","m":"1.75","d":"0.759","b":"46.1504408","e":"-44.4004408","o":"0.00175","p":{"cheng":["0.0031070239824213704","0.0013570239824213703","0.0013570239824213703","1.7754422756693544","0.7754422756693544","0.7754422756693544"],"log_linear":["0.014007727314159812","0.012257727314159812","0.012257727314159812","8.004415608091321","7.004415608091321","7.004415608091321"],"arithmetic":["0.3607438952389998","0.3589938952389998","0.3589938952389998","206.1393687079999","205.1393687079999","205.1393687079999"]}},{"i":9,"j":1,"t":30,"k":"303.15","x":"0.1144","w":"0.39771907463953676","m":"1.51","d":"0.619","b":"29.7475552","e":"-28.2375552","o":"0.00151","p":{"cheng":["0.0026755129020505507","0.0011655129020505506","0.0011655129020505506","1.7718628490400998","0.7718628490400997","0.7718628490400997"],"log_linear":["0.011112139961375398","0.009602139961375399","0.009602139961375399","7.359033087003574","6.359033087003575","6.359033087003575"],"arithmetic":["0.2382866150903501","0.23677661509035008","0.23677661509035008","157.80570535784773","156.80570535784773","156.80570535784773"]}},{"i":9,"j":2,"t":35,"k":"308.15","x":"0.1144","w":"0.39771907463953676","m":"1.36","d":"0.567","b":"21.0950088","e":"-19.7350088","o":"0.00136","p":{"cheng":["0.00232666005283151","0.0009666600528315098","0.0009666600528315098","1.7107794506114042","0.7107794506114042","0.7107794506114042"],"log_linear":["0.00895068377366647","0.00759068377366647","0.00759068377366647","6.581385127695934","5.581385127695934","5.581385127695934"],"arithmetic":["0.16182204838918587","0.16046204838918587","0.16046204838918587","118.98680028616607","117.98680028616607","117.98680028616607"]}},{"i":9,"j":3,"t":40,"k":"313.15","x":"0.1144","w":"0.39771907463953676","m":"1.17","d":"0.453","b":"14.1452512","e":"-12.9752512","o":"0.00117","p":{"cheng":["0.0020412700475807865","0.0008712700475807865","0.0008712700475807865","1.7446752543425526","0.7446752543425526","0.7446752543425526"],"log_linear":["0.0073105487510154435","0.006140548751015443","0.006140548751015443","6.248332265825165","5.248332265825165","5.248332265825165"],"arithmetic":["0.11272763475972006","0.11155763475972005","0.11155763475972005","96.3484057775385","95.3484057775385","95.3484057775385"]}},{"i":9,"j":4,"t":45,"k":"318.15","x":"0.1144","w":"0.39771907463953676","m":"1.05","d":"0.398","b":"10.1602976","e":"-9.1102976","o":"0.0010500000000000002","p":{"cheng":["0.0018052781488532286","0.0007552781488532284","0.0007552781488532284","1.7193125227173602","0.7193125227173603","0.7193125227173603"],"log_linear":["0.006047215686050438","0.004997215686050438","0.004997215686050438","5.759253034333749","4.759253034333749","4.759253034333749"],"arithmetic":["0.08038977388206334","0.07933977388206334","0.07933977388206334","76.56168941148889","75.56168941148889","75.56168941148889"]}},{"i":10,"j":0,"t":25,"k":"298.15","x":"0.1384","w":"0.45089458577771363","m":"2.10","d":"1.036","b":"55.6450088","e":"-53.5450088","o":"0.0021000000000000003","p":{"cheng":["0.003935065007543524","0.0018350650075435234","0.0018350650075435234","1.87384047978263","0.87384047978263","0.87384047978263"],"log_linear":["0.020240748354233604","0.018140748354233602","0.018140748354233602","9.638451597254095","8.638451597254095","8.638451597254095"],"arithmetic":["0.4088564208124201","0.4067564208124201","0.4067564208124201","194.6935337202","193.6935337202","193.6935337202"]}},{"i":10,"j":1,"t":30,"k":"303.15","x":"0.1384","w":"0.45089458577771363","m":"1.79","d":"0.845","b":"35.8221472","e":"-34.0321472","o":"0.0017900000000000001","p":{"cheng":["0.0033561336263470743","0.0015661336263470742","0.0015661336263470742","1.874934986786075","0.8749349867860748","0.8749349867860748"],"log_linear":["0.015798452697558387","0.014008452697558387","0.014008452697558387","8.825951227686248","7.825951227686249","7.825951227686249"],"arithmetic":["0.2700389220187256","0.2682489220187256","0.2682489220187256","150.85973297135507","149.85973297135507","149.85973297135507"]}},{"i":10,"j":2,"t":35,"k":"308.15","x":"0.1384","w":"0.45089458577771363","m":"1.61","d":"0.765","b":"25.3688568","e":"-23.7588568","o":"0.00161","p":{"cheng":["0.0028927348281512478","0.0012827348281512477","0.0012827348281512477","1.7967297069262407","0.7967297069262408","0.7967297069262408"],"log_linear":["0.01253439753237237","0.010924397532372369","0.010924397532372369","7.7853400822188625","6.7853400822188625","6.7853400822188625"],"arithmetic":["0.1833614305651237","0.1817514305651237","0.1817514305651237","113.88908730753023","112.88908730753023","112.88908730753023"]}},{"i":10,"j":3,"t":40,"k":"313.15","x":"0.1384","w":"0.45089458577771363","m":"1.36","d":"0.606","b":"16.9760032","e":"-15.6160032","o":"0.00136","p":{"cheng":["0.002517155481746428","0.001157155481746428","0.001157155481746428","1.850849618931197","0.8508496189311969","0.8508496189311969"],"log_linear":["0.010094039360642721","0.008734039360642721","0.008734039360642721","7.422087765178471","6.422087765178471","6.422087765178471"],"arithmetic":["0.12771193167003939","0.12635193167003939","0.12635193167003939","93.90583211032308","92.90583211032308","92.90583211032308"]}},{"i":10,"j":4,"t":45,"k":"318.15","x":"0.1384","w":"0.45089458577771363","m":"1.21","d":"0.526","b":"12.1667936","e":"-10.9567936","o":"0.00121","p":{"cheng":["0.0022092916336265375","0.0009992916336265375","0.0009992916336265375","1.825860854236808","0.825860854236808","0.825860854236808"],"log_linear":["0.008240314111579432","0.007030314111579432","0.007030314111579432","6.810176951718539","5.810176951718539","5.810176951718539"],"arithmetic":["0.0910580809622987","0.0898480809622987","0.0898480809622987","75.25461236553612","74.25461236553612","74.25461236553612"]}},{"i":11,"j":0,"t":25,"k":"298.15","x":"0.1627","w":"0.4983279589894622","m":"2.58","d":"1.42","b":"65.2582589","e":"-62.6782589","o":"0.0025800000000000003","p":{"cheng":["0.0049610134637832985","0.002381013463783298","0.002381013463783298","1.9228734355749217","0.9228734355749216","0.9228734355749216"],"log_linear":["0.0281075601886558","0.0255275601886558","0.0255275601886558","10.894403173897595","9.894403173897595","9.894403173897595"],"arithmetic":["0.4517735330852799","0.4491935330852799","0.4491935330852799","175.10602057568985","174.10602057568985","174.10602057568985"]}},{"i":11,"j":1,"t":30,"k":"303.15","x":"0.1627","w":"0.4983279589894622","m":"2.18","d":"1.15","b":"41.9726716","e":"-39.7926716","o":"0.00218","p":{"cheng":["0.004189721289901631","0.002009721289901631","0.002009721289901631","1.9218904999548765","0.9218904999548765","0.9218904999548765"],"log_linear":["0.021623676438742093","0.01944367643874209","0.01944367643874209","9.9191176324505","8.9191176324505","8.9191176324505"],"arithmetic":["0.29836246781321674","0.2961824678132167","0.2961824678132167","136.86351734551226","135.86351734551226","135.86351734551226"]}},{"i":11,"j":2,"t":35,"k":"308.15","x":"0.1627","w":"0.4983279589894622","m":"1.95","d":"1.03","b":"29.6961279","e":"-27.7461279","o":"0.00195","p":{"cheng":["0.0035785728363347193","0.0016285728363347194","0.0016285728363347194","1.8351655570947278","0.835165557094728","0.835165557094728"],"log_linear":["0.016926152895377473","0.014976152895377473","0.014976152895377473","8.680078407885885","7.680078407885884","7.680078407885884"],"arithmetic":["0.20257489051376218","0.20062489051376217","0.20062489051376217","103.88455923782676","102.88455923782676","102.88455923782676"]}},{"i":11,"j":3,"t":40,"k":"313.15","x":"0.1627","w":"0.4983279589894622","m":"1.62","d":"0.809","b":"19.8421396","e":"-18.2221396","o":"0.0016200000000000001","p":{"cheng":["0.0030879158614178304","0.0014679158614178303","0.0014679158614178303","1.9061209021097718","0.9061209021097717","0.9061209021097717"],"log_linear":["0.01346014510980269","0.01184014510980269","0.01184014510980269","8.30873154926092","7.308731549260918","7.308731549260918"],"arithmetic":["0.1410781548139209","0.13945815481392088","0.13945815481392088","87.08528074933388","86.08528074933386","86.08528074933386"]}},{"i":11,"j":4,"t":45,"k":"318.15","x":"0.1627","w":"0.4983279589894622","m":"1.43","d":"0.698","b":"14.1983708","e":"-12.7683708","o":"0.0014299999999999998","p":{"cheng":["0.0026892779005454515","0.0012592779005454516","0.0012592779005454516","1.8806139164653508","0.8806139164653509","0.8806139164653509"],"log_linear":["0.01085975938820551","0.009429759388205509","0.009429759388205509","7.594237334409448","6.594237334409447","6.594237334409447"],"arithmetic":["0.10057437484350673","0.09914437484350673","0.09914437484350673","70.33173065979493","69.33173065979493","69.33173065979493"]}},{"i":12,"j":0,"t":25,"k":"298.15","x":"0.1935","w":"0.5508634119955478","m":"3.28","d":"1.92","b":"77.4429545","e":"-74.1629545","o":"0.00328","p":{"cheng":["0.006586940363640337","0.003306940363640337","0.003306940363640337","2.0082135255001026","1.0082135255001028","1.0082135255001028"],"log_linear":["0.0404350385173585","0.037155038517358505","0.037155038517358505","12.32775564553613","11.32775564553613","11.32775564553613"],"arithmetic":["0.49930694220848504","0.49602694220848503","0.49602694220848503","152.2277262830747","151.2277262830747","151.2277262830747"]}},{"i":12,"j":1,"t":30,"k":"303.15","x":"0.1935","w":"0.5508634119955478","m":"2.73","d":"1.55","b":"49.7683980","e":"-47.0383980","o":"0.00273","p":{"cheng":["0.005493832618163538","0.0027638326181635385","0.0027638326181635385","2.0123929004262044","1.0123929004262047","1.0123929004262047"],"log_linear":["0.030613076282563673","0.027883076282563674","0.027883076282563674","11.21358105588413","10.21358105588413","10.21358105588413"],"arithmetic":["0.3297325814757982","0.3270025814757982","0.3270025814757982","120.78116537575026","119.78116537575026","119.78116537575026"]}},{"i":12,"j":2,"t":35,"k":"308.15","x":"0.1935","w":"0.5508634119955478","m":"2.41","d":"1.36","b":"35.1808995","e":"-32.7708995","o":"0.0024100000000000002","p":{"cheng":["0.004638671566396362","0.0022286715663963614","0.0022286715663963614","1.9247599860565814","0.9247599860565814","0.9247599860565814"],"log_linear":["0.023607237788484677","0.021197237788484678","0.021197237788484678","9.79553435206833","8.79553435206833","8.79553435206833"],"arithmetic":["0.22385500942307887","0.22144500942307888","0.22144500942307888","92.8858960261738","91.8858960261738","91.8858960261738"]}},{"i":12,"j":3,"t":40,"k":"313.15","x":"0.1935","w":"0.5508634119955478","m":"1.98","d":"1.07","b":"23.4749380","e":"-21.4949380","o":"0.00198","p":{"cheng":["0.00396024776779102","0.00198024776779102","0.00198024776779102","2.00012513524799","1.0001251352479898","1.0001251352479898"],"log_linear":["0.01851306110516635","0.01653306110516635","0.01653306110516635","9.350030861195126","8.350030861195126","8.350030861195126"],"arithmetic":["0.15588209010879284","0.15390209010879283","0.15390209010879283","78.72832833777416","77.72832833777416","77.72832833777416"]}},{"i":12,"j":4,"t":45,"k":"318.15","x":"0.1935","w":"0.5508634119955478","m":"1.73","d":"0.91","b":"16.7733740","e":"-15.0433740","o":"0.00173","p":{"cheng":["0.0034151725988974028","0.0016851725988974028","0.0016851725988974028","1.974088207455146","0.9740882074551461","0.9740882074551461"],"log_linear":["0.014743171519755035","0.013013171519755035","0.013013171519755035","8.522064462286147","7.5220644622861474","7.5220644622861474"],"arithmetic":["0.11111427062018905","0.10938427062018906","0.10938427062018906","64.22790209259483","63.22790209259483","63.22790209259483"]}},{"i":13,"j":0,"t":25,"k":"298.15","x":"0.2265","w":"0.599505592621607","m":"4.33","d":"2.66","b":"90.4979855","e":"-86.1679855","o":"0.00433","p":{"cheng":["0.008820198626457616","0.004490198626457617","0.004490198626457617","2.036997373315847","1.0369973733158468","1.0369973733158468"],"log_linear":["0.05662241942182177","0.05229241942182177","0.05229241942182177","13.076771229058147","12.076771229058147","12.076771229058147"],"arithmetic":["0.543317768042146","0.5389877680421461","0.5389877680421461","125.47754458248177","124.47754458248178","124.47754458248178"]}},{"i":13,"j":1,"t":30,"k":"303.15","x":"0.2265","w":"0.599505592621607","m":"3.53","d":"2.10","b":"58.1209620","e":"-54.5909620","o":"0.0035299999999999997","p":{"cheng":["0.007259497681210012","0.0037294976812100125","0.0037294976812100125","2.0565149238555276","1.0565149238555276","1.0565149238555276"],"log_linear":["0.04223727086643384","0.03870727086643384","0.03870727086643384","11.965232540066244","10.965232540066246","10.965232540066246"],"arithmetic":["0.3587779336660332","0.35524793366603324","0.35524793366603324","101.63680840397542","100.63680840397544","100.63680840397544"]}},{"i":13,"j":2,"t":35,"k":"308.15","x":"0.2265","w":"0.599505592621607","m":"3.09","d":"1.83","b":"41.0574405","e":"-37.9674405","o":"0.00309","p":{"cheng":["0.006054830668346387","0.002964830668346387","0.002964830668346387","1.9594921256784423","0.9594921256784423","0.9594921256784423"],"log_linear":["0.0321236231122615","0.029033623112261504","0.029033623112261504","10.395994534712461","9.395994534712461","9.395994534712461"],"arithmetic":["0.24355811139520983","0.24046811139520982","0.24046811139520982","78.8213952735307","77.82139527353068","77.82139527353068"]}},{"i":13,"j":3,"t":40,"k":"313.15","x":"0.2265","w":"0.599505592621607","m":"2.50","d":"1.43","b":"27.3672220","e":"-24.8672220","o":"0.0025","p":{"cheng":["0.005111049353666555","0.0026110493536665546","0.0026110493536665546","2.044419741466622","1.0444197414666219","1.0444197414666219"],"log_linear":["0.02486841661145564","0.02236841661145564","0.02236841661145564","9.947366644582257","8.947366644582257","8.947366644582257"],"arithmetic":["0.1695889424034945","0.1670889424034945","0.1670889424034945","67.8355769613978","66.8355769613978","66.8355769613978"]}},{"i":13,"j":4,"t":45,"k":"318.15","x":"0.2265","w":"0.599505592621607","m":"2.16","d":"1.20","b":"19.5323060","e":"-17.3723060","o":"0.00216","p":{"cheng":["0.004361615914011174","0.002201615914011174","0.002201615914011174","2.019266626857025","1.019266626857025","1.019266626857025"],"log_linear":["0.019566913454491464","0.017406913454491465","0.017406913454491465","9.058756228931234","8.058756228931234","8.058756228931234"],"arithmetic":["0.1208730808105158","0.1187130808105158","0.1187130808105158","55.959759634498056","54.959759634498056","54.959759634498056"]}},{"i":14,"j":0,"t":25,"k":"298.15","x":"0.2652","w":"0.6485045221228833","m":"5.89","d":"3.66","b":"105.8079764","e":"-99.9179764","o":"0.005889999999999999","p":{"cheng":["0.012244088448213893","0.006354088448213894","0.006354088448213894","2.0787926058088106","1.0787926058088106","1.0787926058088106"],"log_linear":["0.07948614964738455","0.07359614964738456","0.07359614964738456","13.495101807705359","12.49510180770536","12.49510180770536"],"arithmetic":["0.5876513757168236","0.5817613757168236","0.5817613757168236","99.77103153086989","98.77103153086989","98.77103153086989"]}},{"i":14,"j":1,"t":30,"k":"303.15","x":"0.2652","w":"0.6485045221228833","m":"4.75","d":"2.89","b":"67.9162416","e":"-63.1662416","o":"0.00475","p":{"cheng":["0.009924656680011102","0.005174656680011102","0.005174656680011102","2.0894014063181268","1.0894014063181268","1.0894014063181268"],"log_linear":["0.058413059780318306","0.05366305978031831","0.05366305978031831","12.297486269540697","11.297486269540697","11.297486269540697"],"arithmetic":["0.38803630872224154","0.38328630872224156","0.38328630872224156","81.69185446784033","80.69185446784033","80.69185446784033"]}},{"i":14,"j":2,"t":35,"k":"308.15","x":"0.2652","w":"0.6485045221228833","m":"4.10","d":"2.48","b":"47.9490204","e":"-43.8490204","o":"0.0040999999999999995","p":{"cheng":["0.008161588895344836","0.004061588895344836","0.004061588895344836","1.9906314378889844","0.9906314378889846","0.9906314378889846"],"log_linear":["0.043811187678445225","0.039711187678445226","0.039711187678445226","10.685655531328106","9.685655531328106","9.685655531328106"],"arithmetic":["0.2634057188022612","0.2593057188022612","0.2593057188022612","64.24529726884421","63.24529726884421","63.24529726884421"]}},{"i":14,"j":3,"t":40,"k":"313.15","x":"0.2652","w":"0.6485045221228833","m":"3.28","d":"1.92","b":"31.9318096","e":"-28.6518096","o":"0.00328","p":{"cheng":["0.006799956941829946","0.003519956941829946","0.003519956941829946","2.073157604216447","1.073157604216447","1.073157604216447"],"log_linear":["0.033477887906303544","0.030197887906303546","0.030197887906303546","10.206673142165714","9.206673142165716","9.206673142165716"],"arithmetic":["0.1833963227599723","0.1801163227599723","0.1801163227599723","55.91351303657692","54.91351303657692","54.91351303657692"]}},{"i":14,"j":4,"t":45,"k":"318.15","x":"0.2652","w":"0.6485045221228833","m":"2.78","d":"1.61","b":"22.7677808","e":"-19.9877808","o":"0.00278","p":{"cheng":["0.005733075569291386","0.0029530755692913865","0.0029530755692913865","2.0622573990256785","1.0622573990256787","1.0622573990256787"],"log_linear":["0.026022878082957775","0.023242878082957774","0.023242878082957774","9.360747511855315","8.360747511855315","8.360747511855315"],"arithmetic":["0.13070346354372714","0.12792346354372713","0.12792346354372713","47.01563436824717","46.01563436824717","46.01563436824717"]}},{"i":15,"j":0,"t":25,"k":"298.15","x":"0.3128","w":"0.699417347996439","m":"8.48","d":"5.21","b":"124.6388696","e":"-116.1588696","o":"0.00848","p":{"cheng":["0.01797259400276985","0.009492594002769849","0.009492594002769849","2.1194096701379537","1.119409670137954","1.119409670137954"],"log_linear":["0.11307019700292109","0.10459019700292109","0.10459019700292109","13.333749646570883","12.333749646570883","12.333749646570883"],"arithmetic":["0.6337166524659531","0.6252366524659531","0.6252366524659531","74.73073731909824","73.73073731909824","73.73073731909824"]}},{"i":15,"j":1,"t":30,"k":"303.15","x":"0.3128","w":"0.699417347996439","m":"6.69","d":"4.04","b":"79.9641824","e":"-73.2741824","o":"0.006690000000000001","p":{"cheng":["0.014304507919731941","0.00761450791973194","0.00761450791973194","2.13819251416023","1.13819251416023","1.13819251416023"],"log_linear":["0.08181336524450525","0.07512336524450525","0.07512336524450525","12.229202577653997","11.229202577653997","11.229202577653997"],"arithmetic":["0.4184375148249404","0.41174751482494043","0.41174751482494043","62.5467137257011","61.5467137257011","61.5467137257011"]}},{"i":15,"j":2,"t":35,"k":"308.15","x":"0.3128","w":"0.699417347996439","m":"5.71","d":"3.42","b":"56.4254856","e":"-50.7154856","o":"0.00571","p":{"cheng":["0.011566359964441563","0.005856359964441563","0.005856359964441563","2.0256322179407293","1.0256322179407291","1.0256322179407291"],"log_linear":["0.0604796503410318","0.0547696503410318","0.0547696503410318","10.591882721721857","9.591882721721857","9.591882721721857"],"arithmetic":["0.2840285730198331","0.2783185730198331","0.2783185730198331","49.74230700872734","48.74230700872734","48.74230700872734"]}},{"i":15,"j":3,"t":40,"k":"313.15","x":"0.3128","w":"0.699417347996439","m":"4.47","d":"2.61","b":"37.5461344","e":"-33.0761344","o":"0.00447","p":{"cheng":["0.009487117830263776","0.005017117830263776","0.005017117830263776","2.122397724891225","1.1223977248912251","1.1223977248912251"],"log_linear":["0.045594346565060444","0.04112434656506044","0.04112434656506044","10.200077531333433","9.200077531333433","9.200077531333433"],"arithmetic":["0.1977430188819967","0.1932730188819967","0.1932730188819967","44.23781183042431","43.23781183042431","43.23781183042431"]}},{"i":15,"j":4,"t":45,"k":"318.15","x":"0.3128","w":"0.699417347996439","m":"3.73","d":"2.15","b":"26.7473312","e":"-23.0173312","o":"0.00373","p":{"cheng":["0.007883493956392864","0.0041534939563928645","0.0041534939563928645","2.1135372537246284","1.1135372537246286","1.1135372537246286"],"log_linear":["0.03499655075071876","0.03126655075071876","0.03126655075071876","9.382453284375003","8.382453284375003","8.382453284375003"],"arithmetic":["0.14091782066255676","0.13718782066255675","0.13718782066255675","37.779576585135864","36.77957658513586","36.77957658513586"]}},{"i":16,"j":0,"t":25,"k":"298.15","x":"0.3683","w":"0.7487712124863681","m":"13.0","d":"7.67","b":"146.5950581","e":"-133.5950581","o":"0.013","p":{"cheng":["0.02742301405644528","0.014423014056445282","0.014423014056445282","2.10946261972656","1.1094626197265602","1.1094626197265602"],"log_linear":["0.1591175964060484","0.14611759640604838","0.14611759640604838","12.239815108157568","11.239815108157568","11.239815108157568"],"arithmetic":["0.6783714008001739","0.6653714008001739","0.6653714008001739","52.18241544616723","51.18241544616723","51.18241544616723"]}},{"i":16,"j":1,"t":30,"k":"303.15","x":"0.3683","w":"0.7487712124863681","m":"10.0","d":"5.81","b":"94.0116764","e":"-84.0116764","o":"0.01","p":{"cheng":["0.021385716304286824","0.011385716304286824","0.011385716304286824","2.1385716304286824","1.1385716304286824","1.1385716304286824"],"log_linear":["0.11341183657906509","0.1034118365790651","0.1034118365790651","11.341183657906509","10.341183657906509","10.341183657906509"],"arithmetic":["0.44790782963420606","0.43790782963420605","0.43790782963420605","44.790782963420604","43.790782963420604","43.790782963420604"]}},{"i":16,"j":2,"t":35,"k":"308.15","x":"0.3683","w":"0.7487712124863681","m":"8.24","d":"4.75","b":"66.3087591","e":"-58.0687591","o":"0.00824","p":{"cheng":["0.01696837645488658","0.00872837645488658","0.00872837645488658","2.0592689872435166","1.0592689872435168","1.0592689872435168"],"log_linear":["0.08266962069268348","0.07442962069268348","0.07442962069268348","10.032720957849936","9.032720957849936","9.032720957849936"],"arithmetic":["0.3040199511251734","0.29577995112517336","0.29577995112517336","36.895625136550166","35.89562513655016","35.89562513655016"]}},{"i":16,"j":3,"t":40,"k":"313.15","x":"0.3683","w":"0.7487712124863681","m":"6.35","d":"3.59","b":"44.0922484","e":"-37.7422484","o":"0.00635","p":{"cheng":["0.013676156690072109","0.007326156690072109","0.007326156690072109","2.153725463003482","1.1537254630034819","1.1537254630034819"],"log_linear":["0.061511476225070666","0.055161476225070664","0.055161476225070664","9.686846649617427","8.686846649617427","8.686846649617427"],"arithmetic":["0.2116504161661917","0.2053004161661917","0.2053004161661917","33.33077419940027","32.330774199400274","32.330774199400274"]}},{"i":16,"j":4,"t":45,"k":"318.15","x":"0.3683","w":"0.7487712124863681","m":"5.23","d":"2.92","b":"31.3873532","e":"-26.1573532","o":"0.00523","p":{"cheng":["0.011180996387213706","0.005950996387213706","0.005950996387213706","2.1378578178228884","1.1378578178228882","1.1378578178228882"],"log_linear":["0.046639647378380916","0.04140964737838092","0.04140964737838092","8.917714603896924","7.917714603896925","7.917714603896925"],"arithmetic":["0.15081941202867863","0.14558941202867862","0.14558941202867862","28.83736367661159","27.837363676611588","27.837363676611588"]}},{"i":17,"j":0,"t":25,"k":"298.15","x":"0.4394","w":"0.8002709639778158","m":"21.2","d":"11.4","b":"174.7227158","e":"-153.5227158","o":"0.0212","p":{"cheng":["0.04548035839594083","0.024280358395940827","0.024280358395940827","2.1452999243368316","1.1452999243368314","1.1452999243368314"],"log_linear":["0.22726855142687943","0.20606855142687944","0.20606855142687944","10.720214689947143","9.720214689947143","9.720214689947143"],"arithmetic":["0.7249677203770283","0.7037677203770283","0.7037677203770283","34.196590583822086","33.196590583822086","33.196590583822086"]}},{"i":17,"j":1,"t":30,"k":"303.15","x":"0.4394","w":"0.8002709639778158","m":"15.4","d":"8.18","b":"112.0076552","e":"-96.6076552","o":"0.0154","p":{"cheng":["0.034605532306462926","0.019205532306462925","0.019205532306462925","2.2471124874326573","1.2471124874326573","1.2471124874326573"],"log_linear":["0.1594628064062801","0.1440628064062801","0.1440628064062801","10.354727688719487","9.354727688719487","9.354727688719487"],"arithmetic":["0.4786595023702206","0.46325950237022057","0.46325950237022057","31.081785868196143","30.08178586819614","30.08178586819614"]}},{"i":17,"j":2,"t":35,"k":"308.15","x":"0.4394","w":"0.8002709639778158","m":"12.5","d":"6.62","b":"78.9700338","e":"-66.4700338","o":"0.0125","p":{"cheng":["0.02683686233991918","0.014336862339919178","0.014336862339919178","2.146948987193534","1.146948987193534","1.146948987193534"],"log_linear":["0.11454717858843662","0.10204717858843662","0.10204717858843662","9.16377428707493","8.16377428707493","8.16377428707493"],"arithmetic":["0.32488054664361915","0.31238054664361914","0.31238054664361914","25.99044373148953","24.99044373148953","24.99044373148953"]}},{"i":17,"j":3,"t":40,"k":"313.15","x":"0.4394","w":"0.8002709639778158","m":"9.46","d":"4.93","b":"52.4783512","e":"-43.0183512","o":"0.009460000000000001","p":{"cheng":["0.021174966491093117","0.011714966491093116","0.011714966491093116","2.238368550855509","1.238368550855509","1.238368550855509"],"log_linear":["0.0840728203787168","0.0746128203787168","0.0746128203787168","8.887190314874925","7.887190314874926","7.887190314874926"],"arithmetic":["0.226162501722836","0.216702501722836","0.216702501722836","23.90724119691712","22.907241196917123","22.907241196917123"]}},{"i":17,"j":4,"t":45,"k":"318.15","x":"0.4394","w":"0.8002709639778158","m":"7.61","d":"3.94","b":"37.3315976","e":"-29.7215976","o":"0.0076100000000000004","p":{"cheng":["0.01697266642524849","0.00936266642524849","0.00936266642524849","2.2303109625819304","1.2303109625819302","1.2303109625819302"],"log_linear":["0.06293735494853209","0.05532735494853209","0.05532735494853209","8.270348876285425","7.270348876285425","7.270348876285425"],"arithmetic":["0.16115152077021783","0.15354152077021782","0.15354152077021782","21.176283938267783","20.17628393826778","20.17628393826778"]}},{"i":18,"j":0,"t":25,"k":"298.15","x":"0.5257","w":"0.8499841696217716","m":"36.6","d":"16.9","b":"208.8635999","e":"-172.2635999","o":"0.0366","p":{"cheng":["0.08014828946318163","0.04354828946318163","0.04354828946318163","2.18984397440387","1.1898439744038696","1.1898439744038696"],"log_linear":["0.32061930929754096","0.28401930929754093","0.28401930929754093","8.7600904179656","7.760090417965599","7.760090417965599"],"arithmetic":["0.7699475960131336","0.7333475960131336","0.7333475960131336","21.03681956320037","20.03681956320037","20.03681956320037"]}},{"i":18,"j":1,"t":30,"k":"303.15","x":"0.5257","w":"0.8499841696217716","m":"26.1","d":"12.0","b":"133.8508756","e":"-107.7508756","o":"0.0261","p":{"cheng":["0.05932454769847549","0.03322454769847549","0.03322454769847549","2.2729711761868003","1.2729711761868003","1.2729711761868003"],"log_linear":["0.22157778228867464","0.19547778228867463","0.19547778228867463","8.489570202631212","7.489570202631211","7.489570202631211"],"arithmetic":["0.5083443879540859","0.48224438795408586","0.48224438795408586","19.476796473336623","18.476796473336623","18.476796473336623"]}},{"i":18,"j":2,"t":35,"k":"308.15","x":"0.5257","w":"0.8499841696217716","m":"20.6","d":"9.43","b":"94.3380789","e":"-73.7380789","o":"0.0206","p":{"cheng":["0.04483871303152422","0.024238713031524223","0.024238713031524223","2.1766365549283604","1.1766365549283604","1.1766365549283604"],"log_linear":["0.15693122204924947","0.13633122204924947","0.13633122204924947","7.6180204878276445","6.618020487827644","6.618020487827644"],"arithmetic":["0.34501748021767903","0.324417480217679","0.324417480217679","16.748421369790243","15.748421369790243","15.748421369790243"]}},{"i":18,"j":3,"t":40,"k":"313.15","x":"0.5257","w":"0.8499841696217716","m":"15.1","d":"6.87","b":"62.6572636","e":"-47.5572636","o":"0.015099999999999999","p":{"cheng":["0.03454065774307402","0.019440657743074023","0.019440657743074023","2.2874607776870213","1.2874607776870215","1.2874607776870215"],"log_linear":["0.11367046015355255","0.09857046015355254","0.09857046015355254","7.527845043281626","6.5278450432816255","6.5278450432816255"],"arithmetic":["0.2401711575455722","0.2250711575455722","0.2250711575455722","15.905374671892199","14.905374671892199","14.905374671892199"]}},{"i":18,"j":4,"t":45,"k":"318.15","x":"0.5257","w":"0.8499841696217716","m":"11.9","d":"5.37","b":"44.5466228","e":"-32.6466228","o":"0.0119","p":{"cheng":["0.027073435266750382","0.015173435266750381","0.015173435266750381","2.2750785938445697","1.2750785938445697","1.2750785938445697"],"log_linear":["0.08405172888551249","0.0721517288855125","0.0721517288855125","7.063170494580881","6.0631704945808815","6.0631704945808815"],"arithmetic":["0.17112520475370557","0.15922520475370558","0.15922520475370558","14.38026930703408","13.380269307034082","13.380269307034082"]}},{"i":19,"j":0,"t":25,"k":"298.15","x":"0.6364","w":"0.8994708725509357","m":"70.0","d":"25.1","b":"252.6572948","e":"-182.6572948","o":"0.07","p":{"cheng":["0.1551517826090026","0.08515178260900258","0.08515178260900258","2.216454037271465","1.2164540372714654","1.2164540372714654"],"log_linear":["0.45160535262581086","0.38160535262581086","0.38160535262581086","6.451505037511583","5.451505037511583","5.451505037511583"],"arithmetic":["0.8147225348761903","0.7447225348761903","0.7447225348761903","11.638893355374146","10.638893355374147","10.638893355374147"]}},{"i":19,"j":1,"t":30,"k":"303.15","x":"0.6364","w":"0.8994708725509357","m":"47.8","d":"17.1","b":"161.8699312","e":"-114.0699312","o":"0.047799999999999995","p":{"cheng":["0.11123191709328548","0.06343191709328548","0.06343191709328548","2.3270275542528345","1.3270275542528345","1.3270275542528345"],"log_linear":["0.30742705981489465","0.25962705981489465","0.25962705981489465","6.431528448010349","5.431528448010349","5.431528448010349"],"arithmetic":["0.5378940236162063","0.4900940236162063","0.4900940236162063","11.25301304636415","10.25301304636415","10.25301304636415"]}},{"i":19,"j":2,"t":35,"k":"308.15","x":"0.6364","w":"0.8994708725509357","m":"37.0","d":"13.1","b":"114.0512028","e":"-77.0512028","o":"0.037","p":{"cheng":["0.08159662046066211","0.044596620460662116","0.044596620460662116","2.2053140665043816","1.2053140665043816","1.2053140665043816"],"log_linear":["0.21468978060428437","0.17768978060428436","0.17768978060428436","5.802426502818497","4.802426502818497","4.802426502818497"],"arithmetic":["0.3650626661350948","0.3280626661350948","0.3280626661350948","9.866558544191752","8.866558544191752","8.866558544191752"]}},{"i":19,"j":3,"t":40,"k":"313.15","x":"0.6364","w":"0.8994708725509357","m":"26.4","d":"9.36","b":"75.7141072","e":"-49.3141072","o":"0.0264","p":{"cheng":["0.06112299745877536","0.03472299745877536","0.03472299745877536","2.3152650552566425","1.3152650552566425","1.3152650552566425"],"log_linear":["0.1534768210401995","0.1270768210401995","0.1270768210401995","5.813515948492405","4.813515948492405","4.813515948492405"],"arithmetic":["0.2541159872976833","0.2277159872976833","0.2277159872976833","9.625605579457702","8.625605579457702","8.625605579457702"]}},{"i":19,"j":4,"t":45,"k":"318.15","x":"0.6364","w":"0.8994708725509357","m":"20.2","d":"7.12","b":"53.8015856","e":"-33.6015856","o":"0.0202","p":{"cheng":["0.04667101046750315","0.026471010467503154","0.026471010467503154","2.310446062747681","1.3104460627476808","1.3104460627476808"],"log_linear":["0.11210174782601985","0.09190174782601986","0.09190174782601986","5.549591476535636","4.549591476535636","4.549591476535636"],"arithmetic":["0.18105344675715057","0.16085344675715058","0.16085344675715058","8.96304191867082","7.963041918670821","7.963041918670821"]}},{"i":20,"j":0,"t":25,"k":"298.15","x":"0.7863","w":"0.9495186620718361","m":"153.0","d":"32.5","b":"311.9587841","e":"-158.9587841","o":"0.153","p":{"cheng":["0.343240578935696","0.190240578935696","0.190240578935696","2.243402476703895","1.2434024767038954","1.2434024767038954"],"log_linear":["0.6385799137973457","0.48557991379734566","0.48557991379734566","4.173724926780038","3.173724926780037","3.173724926780037"],"arithmetic":["0.8600051377450272","0.7070051377450272","0.7070051377450272","5.6209486127125965","4.620948612712596","4.620948612712596"]}},{"i":20,"j":1,"t":30,"k":"303.15","x":"0.7863","w":"0.9495186620718361","m":"101.1","d":"21.4","b":"199.8108204","e":"-98.7108204","o":"0.1011","p":{"cheng":["0.2369660341737075","0.13586603417370752","0.13586603417370752","2.343877687178116","1.343877687178116","1.343877687178116"],"log_linear":["0.4281248470888089","0.32702484708880886","0.32702484708880886","4.234667132431344","3.234667132431344","3.234667132431344"],"arithmetic":["0.5677786968415374","0.4666786968415374","0.4666786968415374","5.616010849075543","4.616010849075543","4.616010849075543"]}},{"i":20,"j":2,"t":35,"k":"308.15","x":"0.7863","w":"0.9495186620718361","m":"74.6","d":"15.7","b":"140.7449451","e":"-66.1449451","o":"0.0746","p":{"cheng":["0.16777194995021602","0.09317194995021602","0.09317194995021602","2.2489537526838608","1.2489537526838608","1.2489537526838608"],"log_linear":["0.2947518433484202","0.2201518433484202","0.2201518433484202","3.951097095823327","2.951097095823327","2.951097095823327"],"arithmetic":["0.3853351269441763","0.3107351269441763","0.3107351269441763","5.165350227133731","4.165350227133731","4.165350227133731"]}},{"i":20,"j":3,"t":40,"k":"313.15","x":"0.7863","w":"0.9495186620718361","m":"51.4","d":"10.8","b":"93.3945124","e":"-41.9945124","o":"0.0514","p":{"cheng":["0.12155117371349099","0.07015117371349099","0.07015117371349099","2.3648088271107195","1.3648088271107195","1.3648088271107195"],"log_linear":["0.20792964369397013","0.15652964369397013","0.15652964369397013","4.045323807275683","3.0453238072756834","3.0453238072756834"],"arithmetic":["0.26821892531999286","0.21681892531999286","0.21681892531999286","5.218267029571845","4.218267029571845","4.218267029571845"]}},{"i":20,"j":4,"t":45,"k":"318.15","x":"0.7863","w":"0.9495186620718361","m":"38.1","d":"8.01","b":"66.3338252","e":"-28.2338252","o":"0.0381","p":{"cheng":["0.08994365829381253","0.051843658293812524","0.051843658293812524","2.3607259394701448","1.360725939470145","1.360725939470145"],"log_linear":["0.15000168174224335","0.11190168174224335","0.11190168174224335","3.937052014232109","2.937052014232109","2.937052014232109"],"arithmetic":["0.19109425644318334","0.15299425644318335","0.15299425644318335","5.0155972819733154","4.015597281973316","4.015597281973316"]}},{"i":21,"j":0,"t":25,"k":"298.15","x":"0.9060","w":"0.9801077196599322","m":"259.1","d":"24.2","b":"359.3129420","e":"-100.2129420","o":"0.2591","p":{"cheng":["0.6034769113588734","0.3443769113588734","0.3443769113588734","2.3291274077918693","1.3291274077918696","1.3291274077918696"],"log_linear":["0.7891755323720527","0.5300755323720527","0.5300755323720527","3.0458337798998563","2.0458337798998563","2.0458337798998563"],"arithmetic":["0.8876817276634547","0.6285817276634547","0.6285817276634547","3.426019790287359","2.426019790287359","2.426019790287359"]}},{"i":21,"j":1,"t":30,"k":"303.15","x":"0.9060","w":"0.9801077196599322","m":"170.1","d":"15.9","b":"230.1078480","e":"-60.0078480","o":"0.1701","p":{"cheng":["0.40584818484465746","0.23574818484465745","0.23574818484465745","2.3859387703977513","1.385938770397751","1.385938770397751"],"log_linear":["0.5241769040751336","0.3540769040751336","0.3540769040751336","3.0815808587603386","2.0815808587603386","2.0815808587603386"],"arithmetic":["0.586044118732135","0.415944118732135","0.415944118732135","3.4452917033047328","2.4452917033047323","2.4452917033047323"]}},{"i":21,"j":2,"t":35,"k":"308.15","x":"0.9060","w":"0.9801077196599322","m":"119.8","d":"11.2","b":"162.0607620","e":"-42.2607620","o":"0.1198","p":{"cheng":["0.28030803846545055","0.16050803846545053","0.16050803846545053","2.339799987190739","1.339799987190739","1.339799987190739"],"log_linear":["0.35775427645548397","0.23795427645548395","0.23795427645548395","2.9862627416985306","1.9862627416985303","1.9862627416985303"],"arithmetic":["0.3977255936776261","0.2779255936776261","0.2779255936776261","3.31991313587334","2.31991313587334","2.31991313587334"]}},{"i":21,"j":3,"t":40,"k":"313.15","x":"0.9060","w":"0.9801077196599322","m":"80.7","d":"7.52","b":"107.5128880","e":"-26.8128880","o":"0.08070000000000001","p":{"cheng":["0.19838314507618915","0.11768314507618914","0.11768314507618914","2.458279368973843","1.458279368973843","1.458279368973843"],"log_linear":["0.250332457922451","0.16963245792245102","0.16963245792245102","3.102013109324052","2.102013109324052","2.102013109324052"],"arithmetic":["0.27683859838558594","0.19613859838558595","0.19613859838558595","3.4304659031671116","2.430465903167112","2.430465903167112"]}},{"i":21,"j":4,"t":45,"k":"318.15","x":"0.9060","w":"0.9801077196599322","m":"58.5","d":"5.44","b":"76.3412240","e":"-17.8412240","o":"0.0585","p":{"cheng":["0.1435837315356247","0.08508373153562471","0.08508373153562471","2.45442276129273","1.4544227612927298","1.4544227612927298"],"log_linear":["0.17922665942055122","0.12072665942055122","0.12072665942055122","3.063703579838482","2.0637035798384824","2.0637035798384824"],"arithmetic":["0.19723116895535145","0.13873116895535145","0.13873116895535145","3.371472973595751","2.3714729735957514","2.3714729735957514"]}},{"i":22,"j":0,"t":25,"k":"298.15","x":"1.0000","w":"1.0","m":"396.5","d":"0.0000","b":"396.5000000","e":"0E-7","o":"0.3965","p":{"cheng":["0.9056800096938468","0.5091800096938468","0.5091800096938468","2.2841866574876337","1.2841866574876337","1.2841866574876337"],"log_linear":["0.9056800096938468","0.5091800096938468","0.5091800096938468","2.2841866574876337","1.2841866574876337","1.2841866574876337"],"arithmetic":["0.9056800096938468","0.5091800096938468","0.5091800096938468","2.2841866574876337","1.2841866574876337","1.2841866574876337"]}},{"i":22,"j":1,"t":30,"k":"303.15","x":"1.0000","w":"1.0","m":"253.9","d":"0.0000","b":"253.9000000","e":"0E-7","o":"0.2539","p":{"cheng":["0.5979222516798719","0.3440222516798719","0.3440222516798719","2.3549517592748006","1.3549517592748006","1.3549517592748006"],"log_linear":["0.5979222516798719","0.3440222516798719","0.3440222516798719","2.3549517592748006","1.3549517592748006","1.3549517592748006"],"arithmetic":["0.5979222516798719","0.3440222516798719","0.3440222516798719","2.3549517592748006","1.3549517592748006","1.3549517592748006"]}},{"i":22,"j":2,"t":35,"k":"308.15","x":"1.0000","w":"1.0","m":"178.8","d":"0.0000","b":"178.8000000","e":"0E-7","o":"0.17880000000000001","p":{"cheng":["0.4057832017649699","0.2269832017649699","0.2269832017649699","2.269480994211241","1.2694809942112408","1.2694809942112408"],"log_linear":["0.4057832017649699","0.2269832017649699","0.2269832017649699","2.269480994211241","1.2694809942112408","1.2694809942112408"],"arithmetic":["0.4057832017649699","0.2269832017649699","0.2269832017649699","2.269480994211241","1.2694809942112408","1.2694809942112408"]}},{"i":22,"j":3,"t":40,"k":"313.15","x":"1.0000","w":"1.0","m":"118.6","d":"0.0000","b":"118.6000000","e":"0E-7","o":"0.1186","p":{"cheng":["0.2824440327003468","0.1638440327003468","0.1638440327003468","2.381484255483531","1.3814842554835314","1.3814842554835314"],"log_linear":["0.2824440327003468","0.1638440327003468","0.1638440327003468","2.381484255483531","1.3814842554835314","1.3814842554835314"],"arithmetic":["0.2824440327003468","0.1638440327003468","0.1638440327003468","2.381484255483531","1.3814842554835314","1.3814842554835314"]}},{"i":22,"j":4,"t":45,"k":"318.15","x":"1.0000","w":"1.0","m":"84.2","d":"0.0000","b":"84.2000000","e":"0E-7","o":"0.0842","p":{"cheng":["0.2012220465351179","0.11702204653511791","0.11702204653511791","2.3898105289206404","1.3898105289206404","1.3898105289206404"],"log_linear":["0.2012220465351179","0.11702204653511791","0.11702204653511791","2.3898105289206404","1.3898105289206404","1.3898105289206404"],"arithmetic":["0.2012220465351179","0.11702204653511791","0.11702204653511791","2.3898105289206404","1.3898105289206404","1.3898105289206404"]}}],"temperature":["298.15","303.15","308.15","313.15","318.15"],"totals":{"cheng":{"n":110,"bias_Pa_s":0.03162378431539656,"mae_Pa_s":0.031623822872830734,"max_absolute_Pa_s":0.5091800096938468,"mean_ratio":1.826313409977613,"mean_absolute_fractional_error":0.8263654917942045,"max_absolute_fractional_error":1.458279368973843},"log_linear":{"n":110,"bias_Pa_s":0.0724225374430633,"mae_Pa_s":0.07242257600049748,"max_absolute_Pa_s":0.5300755323720527,"mean_ratio":6.104381839858587,"mean_absolute_fractional_error":5.104433921675178,"max_absolute_fractional_error":12.49510180770536},"arithmetic":{"n":110,"bias_Pa_s":0.2255053989637468,"mae_Pa_s":0.22550543752118096,"max_absolute_Pa_s":0.7447225348761903,"mean_ratio":65.6526093015414,"mean_absolute_fractional_error":64.652661383358,"max_absolute_fractional_error":209.15903262462416}},"signs":{"298.15":{"interior":20,"equation5_negative":20,"table5_positive":20,"x_middle":"0.5257","chord_mPa_s":[135.43064605424712,135.70331510213194],"printed_difference_mPa_s":[19.6,19.8],"intervals_overlap":false},"303.15":{"interior":20,"equation5_negative":20,"table5_positive":20,"x_middle":"0.5257","chord_mPa_s":[88.97742404286193,89.19610447594597],"printed_difference_mPa_s":[14.0,14.2],"intervals_overlap":false},"308.15":{"interior":20,"equation5_negative":20,"table5_positive":20,"x_middle":"0.5257","chord_mPa_s":[62.71329746623507,62.901495702645384],"printed_difference_mPa_s":[11.115,11.225],"intervals_overlap":false},"313.15":{"interior":20,"equation5_negative":20,"table5_positive":20,"x_middle":"0.5257","chord_mPa_s":[42.33799028909476,42.45071603973658],"printed_difference_mPa_s":[8.175,8.285],"intervals_overlap":false},"318.15":{"interior":20,"equation5_negative":20,"table5_positive":20,"x_middle":"0.5257","chord_mPa_s":[30.73996372362987,30.83925493916732],"printed_difference_mPa_s":[6.475,6.585],"intervals_overlap":false}},"columns":["row","x_glycerol","w_glycerol","temperature_K","temperature_C","printed_mPa_s","observed_Pa_s","model","predicted_Pa_s","signed_Pa_s","absolute_Pa_s","ratio","fractional_error","absolute_fractional_error"]}</script>
+<script>(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('data').textContent);
+const {rows,totals,signs} = data;
+const models = {cheng:'Cheng',log_linear:'Log-linear',arithmetic:'Arithmetic'};
+const state = {i:18,j:0,model:'cheng'};
+const sample = (i=state.i,j=state.j) => rows[(i-1)*5+j];
+const atTemp = () => rows.filter(r => r.j===state.j);
+const fmt = (x,digits=5) => {
+  if (!Number(x)) return '0';
+  return String(Number(Number(x).toPrecision(digits))).replace('-','−');
+};
+const signed = (x,digits=5) => (+x>0?'+':'') + fmt(x,digits);
+const exact = s => String(s).replace(/(\.\d*?[1-9])0+$/,'$1').replace(/\.0+$/,'').replace('-','−');
+const percent = r => (+r.w*100).toFixed(3).replace(/\.000$/,'')+'%';
+const pure = r => r.i===1||r.i===22;
+const set = (id,value) => {$(id).textContent=value;};
+const number = x => Number(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const highlight = r => r.i===state.i;
+const plotBounds = new Map();
+
+function renderChart(source){
+  const svg=$(source?'signs':'curve'), width=svg.clientWidth,height=svg.clientHeight;
+  if (width<100 || height<100) return;
+  const narrow=width<490;
+  const l=narrow?38:48, r=width-(narrow?16:20), t=15, b=height-(narrow?44:48);
+  const items=atTemp(), active=sample(), ink='var(--ink)',red='var(--accent)', bg='var(--bg)';
+  const x=d => l+(r-l)*(source?(d.i-1)/21:+d.w);
+  const read=d => source?+d.e:+d.m;
+  const compare=d => source?+d.d:+d.p[state.model][0]*1000;
+  const ln=Math.log10;
+  let ticks, y;
+  if(source){
+    const limit=Math.max(...items.map(q=>Math.abs(+q.e)));
+    const unit=[10,15,20,25,30,40,50,60,75,100].find(v=>4*v>=limit);
+    y=v=>t+(b-t)*(unit-v)/(5*unit);
+    ticks=[unit,0,-unit,-2*unit,-3*unit,-4*unit];
+  } else {
+    y=v=>t+(b-t)*(3-ln(v))/(3-ln(.5));
+    ticks=[1000,300,100,30,10,3,1,.5];
+  }
+  const html=[];
+  const line=(x1,y1,x2,y2,color,weight=1,dash='') =>
+    html.push('<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="'+weight+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>');
+  const text=(a,c,label,anchor='middle',cls='') =>
+    html.push('<text x="'+a+'" y="'+c+'" text-anchor="'+anchor+'" class="'+cls+'">'+label+'</text>');
+  const circle=(x,y,rad,color,outline,weight=1)=>
+    html.push('<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+color+'" stroke="'+outline+'" stroke-width="'+weight+'"/>');
+  const diamond=(x,y,size,color,outline)=>
+    html.push('<path d="M'+x+' '+(y-size)+'l'+size+' '+size+' -'+size+' '+size+' -'+size+' -'+size+'Z" fill="'+color+'" stroke="'+outline+'" stroke-width="1"/>');
+  const pos=x(active);
+  plotBounds.set(svg,items.map(v=>({i:v.i,x:x(v)})));
+  const h=source?Math.min(20,(r-l)/24):narrow?12:18;
+  html.push('<rect x="'+(pos-h/2)+'" y="'+(t-5)+'" width="'+h+'" height="'+(b-t+10)+'" fill="'+red+'" opacity="'+(source?'.09':'.06')+'"/>');
+  for (const v of ticks) {
+    const a=y(v);
+    line(l,a,r,a,v===0?'var(--guide)':'var(--hair)',v===0?1.5:1);
+    text(l-8,a+4,source?signed(v):(v===1000?'1,000':v),'end');
+  }
+  const markLabels=source?[1,5,9,13,17,22]:[0,20,40,60,80,100];
+  markLabels.forEach(v=>{
+    const xx=source?x(sample(v)):l+(r-l)*v/100;
+    line(xx,b,xx,b+5,'var(--guide)');
+    text(xx,b+18,v);
+  });
+  text((l+r)/2,height-3,source?'Table row  ·  increasing mole fraction':'Glycerol by mass  (%)','middle','axis');
+  const lift=q=>Math.max(2.6,Math.min(4,(r-l)/115));
+  function one(d,focus){
+    html.push('<g data-i="'+d.i+'">');
+    const a=x(d), p=y(read(d)), q=y(compare(d)), rad=lift(d)+(focus?1.4:0);
+    if(focus)line(a,t-4,a,b+4,red,1,'3 4');
+    if(source){
+      line(a,y(0),a,p,focus?ink:'var(--soft)',focus?2.9:1.65);
+      line(a,y(0),a,q,red,focus?2.9:1.65);
+    } else {
+      line(a,p,a,q,focus?red:'var(--guide)',focus?2.9:1.55);
+    }
+    if(focus){
+      circle(a,p,rad+2,bg,ink,1.35);
+      if(Math.abs(p-q)>8)circle(a,q,rad+2.5,bg,red,1.1);
+    }
+    if(source && pure(d)){
+      circle(a,p,rad+.8,bg,ink,1.6);
+      diamond(a,p,rad-.8,red,bg);
+    } else if(Math.abs(p-q)<2*rad){
+      circle(a,p,rad+1,bg,ink,1.55);
+      diamond(a,q,rad,red,bg);
+    } else {
+      circle(a,p,rad,ink,bg);
+      diamond(a,q,rad+1,red,bg);
+    }
+    html.push('</g>');
+  }
+  items.filter(d=>!highlight(d)).forEach(d=>one(d,false));
+  one(active,true);
+  const a=y(read(active)), c=y(compare(active));
+  const same=source && pure(active);
+  const tags=[
+    {v:source?signed(read(active),4):active.m, yp:a, color:ink},
+    {v:source?(+active.d>0?'+':'')+active.d:fmt(compare(active)), yp:c, color:red}
+  ].sort((u,v)=>u.yp-v.yp);
+  if (same)tags.splice(1,1);
+  // A label may move away from its mark to keep adjacent samples visible.
+  // If neither side has room, the numerical readout remains available below.
+  const boxes=items.filter(d=>!highlight(d)).map(d=>{
+    const p=y(read(d)), q=y(compare(d)), xx=x(d), pad=lift(d)+2;
+    return [xx-pad, Math.min(p,q)-pad, xx+pad, Math.max(p,q)+pad];
+  });
+  const fits=(x0,y0,w)=>x0>=l-3 && x0+w<=r+3 && y0>=t+2 && y0<=b-5 &&
+    boxes.every(([x1,y1,x2,y2])=> x1>x0+w+1||x2<x0-1||y1>y0+12||y2<y0-12);
+  let lastLabel=-Infinity;
+  for (const tag of tags){
+    const w=Math.max(32,Math.ceil(tag.v.length*7.45)+12);
+    let side,x0,near;
+    const preferred=tag===tags[0]?-1:1;
+    outer:for(let dist=0;dist<=26;dist+=2){
+      for(const dir of [preferred,-preferred]){
+        for(const sign of [preferred,-preferred]){
+          const yc=tag.yp+dir*dist, edge=pos+sign*15, xx=edge-(sign<0?w:0);
+          if(yc>=lastLabel+2 && fits(xx,yc,w)){
+            tag.yc=yc;lastLabel=yc;side=sign;near=edge;x0=xx;
+            boxes.push([xx,yc-11,xx+w,yc+11]);
+            break outer;
+          }
+        }
+      }
+    }
+    if(side===undefined)continue;
+    line(pos+side*5,tag.yp,near,tag.yc,tag.color,1.15);
+    html.push('<rect x="'+x0+'" y="'+(tag.yc-10.5)+'" width="'+w+'" height="21" rx="2" fill="'+tag.color+'"/>');
+    text(x0+w/2,tag.yc+4,tag.v,'middle','callout');
+  }
+  svg.setAttribute('viewBox','0 0 '+width+' '+height);
+  svg.innerHTML=html.join('');
+  const desc=source?
+    'Equation 5 and Table 5 deviations by row, linear scale. Twenty mixtures have opposite signs. Selected calculation '+exact(active.e)+', printed '+active.d:
+    'Viscosity by glycerol mass fraction, logarithmic scale. Twenty-two pairs. Selected printed mean '+active.m+', '+models[state.model]+' prediction '+fmt(compare(active),6);
+  svg.setAttribute('aria-label',desc+' millipascal seconds at '+active.t+' degrees Celsius.');
+}
+function draw(){
+  renderChart(false);
+  renderChart(true);
+}
+function summarize(){
+  const labels=['Bias · mPa·s','Mean absolute · mPa·s','Max. absolute · mPa·s','Mean absolute relative'];
+  for (const [model,m] of Object.entries(totals)){
+    const tr=document.createElement('tr');
+    const title=document.createElement('th');
+    title.scope='row';
+    title.textContent=models[model];
+    tr.append(title);
+    const values=[(m.bias_Pa_s>0?'+':'')+(m.bias_Pa_s*1000).toFixed(5),
+      (m.mae_Pa_s*1000).toFixed(5),(m.max_absolute_Pa_s*1000).toFixed(3),
+      number(m.mean_absolute_fractional_error*100)+'%'];
+    values.forEach((v,i)=>{
+      const td=document.createElement('td');
+      td.dataset.label=labels[i];
+      td.textContent=v;
+      tr.append(td);
+    });
+    $('model-rows').append(tr);
+  }
+}
+function interval(a){
+  const low=(Math.floor(a[0]*100+1e-9)/100).toFixed(2);
+  const high=(Math.ceil(a[1]*100-1e-9)/100).toFixed(2);
+  return low+'–'+high;
+}
+function render(){
+  const q=sample(), model=models[state.model], [p,err,,ratio]=q.p[state.model];
+  const label=q.i===1?'Pure water':q.i===22?'Pure glycerol':'Mixture';
+  const temp=q.t+' °C';
+  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===state.j));
+  document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===state.model));
+  document.querySelectorAll('.prev').forEach(b=>b.disabled=state.i===1);
+  document.querySelectorAll('.next').forEach(b=>b.disabled=state.i===22);
+  $('mixture').value=q.i;
+  $('mixture').style.setProperty('--fill',((q.i-1)/21*100)+'%');
+  $('mixture').setAttribute('aria-valuetext',label+', '+percent(q)+' glycerol by mass, row '+q.i+' of 22');
+  $('row-choice').value=q.i;
+  set('sample',q.i+' / 22');
+  set('legend',model);
+  set('chart-temp',temp);
+  set('mass',percent(q));
+  set('mole','x₁ = '+q.x+' by mole');
+  set('kelvin',q.k+' K');
+  set('mean',q.m);
+  set('prediction',fmt(+p*1000));
+  set('error',signed(+err*1000,4));
+  $('error').classList.toggle('precise',$('error').textContent.length>8);
+  set('ratio',fmt(ratio,5)+'×');
+  set('source-temp',temp);
+  set('verdict',pure(q)?label:'Opposite signs');
+  set('vis',q.m);
+  set('blend',exact(q.b));
+  set('eq',exact(q.e));
+  set('reported',(+q.d>0?'+':'')+q.d);
+  set('formula',q.m+' − ['+q.x+' × '+sample(22).m+' + (1 − '+q.x+') × '+sample(1).m+'] = '+exact(q.e));
+  const details=signs[q.k];
+  set('chord-temp',temp+'  /  x₁ = '+details.x_middle);
+  set('required',interval(details.chord_mPa_s));
+  set('possible',interval(details.printed_difference_mPa_s));
+  set('absolute','Largest '+model+' gap ↑');
+  $('relative').setAttribute('aria-label','Largest relative error for '+model);
+  set('status',label+' at '+temp+'. '+percent(q)+' glycerol by mass. Measured '+q.m+
+      ', '+model+' prediction '+fmt(p*1000,6)+', equation deviation '+exact(q.e)+
+      ', published deviation '+q.d+' millipascal seconds.');
+  draw();
+}
+function row(i){
+  if(!Number.isInteger(i)||i<1||i>22||i===state.i) return;
+  state.i=i;
+  render();
+}
+function jump(r,target){
+  Object.assign(state,{i:r.i,j:r.j});
+  render();
+  $(target).focus({preventScroll:true});
+  $(target).scrollIntoView({block:'start'});
+}
+function strongest(k){
+  const m=state.model;
+  const chosen=rows.reduce((x,y)=>+x.p[m][k]>=+y.p[m][k]?x:y);
+  jump(chosen,'reader');
+}
+function download(){
+  const head=[...data.columns,'mole_blend_mPa_s','eq5_mPa_s','table5_mPa_s','sign_check','source','license','adaptation'];
+  const records = [head];
+  for (const q of rows) for(const model of Object.keys(models)){
+    records.push([q.i,q.x,q.w,q.k,q.t.toFixed(1),q.m,q.o,model,...q.p[model],q.b,q.e,q.d,
+      pure(q)?'pure_endpoint':'opposite_signs',
+      'Lan et al. (2013) Tables 4 and 5 © 2013 AJC https://doi.org/10.14233/ajchem.2013.13707',
+      'CC BY 4.0 https://creativecommons.org/licenses/by/4.0/',
+      'Paired printed values with unit and composition conversions, predictions and arithmetic checks. Cheng (2008) https://doi.org/10.1021/ie071349z']);
+  }
+  const encode=x=>'"'+String(x).replaceAll('"','""')+'"';
+  const content=records.map(r=>r.map(encode).join(',')).join('\r\n')+'\r\n';
+  const a=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));
+  a.href=url;a.download='glycerol-water-viscosity.csv';
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+for(let i=1;i<=22;i++){
+  $('row-choice').add(new Option('Row '+i+'  ·  x₁ = '+sample(i).x,i));
+}
+document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{state.j=+b.dataset.t;render();}));
+document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{state.model=b.dataset.m;render();}));
+document.querySelectorAll('.prev').forEach(b=>b.addEventListener('click',()=>row(state.i-1)));
+document.querySelectorAll('.next').forEach(b=>b.addEventListener('click',()=>row(state.i+1)));
+$('mixture').addEventListener('input',e=>row(+e.target.value));
+$('row-choice').addEventListener('change',e=>row(+e.target.value));
+$('reset').addEventListener('click',()=>{Object.assign(state,{i:18,j:0,model:'cheng'});render();});
+$('absolute').addEventListener('click',()=>strongest(2));
+$('relative').addEventListener('click',()=>strongest(5));
+$('middle').addEventListener('click',()=>jump(sample(18),'source-panel'));
+$('csv').addEventListener('click',download);
+for(const svg of [$('curve'),$('signs')]){
+  let held=null;
+  function select(e){
+    const a=svg.getBoundingClientRect();
+    const x=(e.clientX-a.left)*svg.clientWidth/a.width;
+    const px=plotBounds.get(svg);
+    if(px) row(px.reduce((p,q)=>Math.abs(p.x-x)<=Math.abs(q.x-x)?p:q).i);
+  }
+  svg.addEventListener('pointerdown',e=>{
+    if(e.button!==0||!e.isPrimary)return;
+    held=e.pointerId;
+    svg.setPointerCapture(held);
+    if(e.pointerType!=='touch')select(e);
+  });
+  svg.addEventListener('pointermove',e=>{
+    if(e.pointerId===held && e.pointerType!=='touch') select(e);
+  });
+  svg.addEventListener('pointerup',e=>{if(e.pointerId===held){select(e);held=null;}});
+  svg.addEventListener('pointercancel',()=>{held=null;});
+  svg.addEventListener('lostpointercapture',()=>{held=null;});
+}
+summarize();
+render();
+const observer=new ResizeObserver(draw);
+observer.observe($('curve'));
+observer.observe($('signs'));
+})();</script>
+</body>
+</html>
