@@ -9,7 +9,7 @@
 <meta property="og:image" content="https://weichenfan.github.io/LeapPage_preview/static/img/terminal_s.jpg">
 <meta name="theme-color" content="#0b0b0c">
 <link rel="preload" href="static/fonts/JosefinSans-Thin.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="static/style.css?v=1227d">
+<link rel="stylesheet" href="static/style.css?v=1227h">
 </head>
 <body>
 
@@ -33,655 +33,114 @@
   <button type="button" id="back">Step back</button>
   <nav aria-label="Resources">
     <a href="https://github.com/WeichenFan/LeapSim">Code</a>
-    <a href="#laws">Discover</a>
+    <a href="#voyager">Discover</a>
     <a href="#begin">Begin</a>
   </nav>
 </header>
 
 <main>
-<section class="scene" id="laws">
-  <div class="plate"><picture><img src="static/img/slab.webp" srcset="static/img/slab_s.webp 1280w, static/img/slab.webp 2400w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="" loading="lazy" decoding="async" width="2400" height="1350"></picture></div>
-  <div class="page right">
-    <p class="kind rise">Agentic pipeline and Lean</p>
-    <h2 class="rise">Write the law</h2>
-    <p class="lead rise">Ask for physics in a sentence. One agent proposes the law, a second reads the request on its own, and a program follows. Lean checks the proof. The GPU code is read back and compared with the law. What fails goes back with the reason.</p>
+<section class="voyage" id="voyager" tabindex="-1">
+  <div class="intro">
+    <div><p class="kind rise">One flight in detail</p><h2 class="rise">Voyager 1 at Jupiter</h2></div>
+    <p class="rise">In March 1979 a spacecraft fell past Jupiter and left the planet with enough speed to reach Saturn. We gave its start a small error, simulated the flyby half a million times, and asked where it could be at every hour.</p>
   </div>
+  <canvas id="flight" role="img" aria-label="The path of Voyager 1 past Jupiter. A magnifying glass shows the simulated futures around it, a band targeting 99 percent of simulated flights, and the real flight inside that set."></canvas>
+  <label class="time" for="hour"><span id="hour-now">2 March 1979, 12:00</span><input id="hour" type="range" min="0" max="144" step="0.25" value="0" aria-label="Hours of the flyby"></label>
+  <ol class="beats">
+    <li><button><b>The gift</b><span>Seen from Jupiter it leaves as fast as it came. Seen from the Sun it has gone from 14 to 26 km/s.</span></button></li>
+    <li><button><b>Every future</b><span>The start is uncertain by about 100 km and 1 m/s along each axis. Jupiter pulls the futures apart.</span></button></li>
+    <li><button><b>One set</b><span>The blue region is made to hold 99% of the simulated flights at every hour. It held 98.97% of 524,288 new ones.</span></button></li>
+    <li><button><b>The real flight</b><span>Gold is the track that NASA reconstructed. After the start it stays inside at all 144 hours.</span></button></li>
+  </ol>
+  <p class="note rise">The simulation includes the Sun, Jupiter and its large moons. We chose the size of the starting error after a first look at the data, so this is a comparison and no forecast. Set drawn in the plane of the flyby.</p>
 </section>
 
-<section class="room figure" id="pipeline">
-  <figure class="rise">
-<!--pipeline-->
-<svg id="d-pipeline" class="draw wide-only" viewBox="0 0 1600 680" role="img" aria-label="A request in one sentence goes to an author agent and to a second reader. Their results are compared. Then a program is attacked, proved and read back from the GPU. A refusal goes back with its reason. An accepted law is registered and found by the next request.">
-<defs><linearGradient id="d-pipeline-g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2b2b31"/><stop offset=".5" stop-color="#17171a"/><stop offset="1" stop-color="#0d0d0f"/></linearGradient><linearGradient id="d-pipeline-s" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="d-pipeline-b" x="-12" width="25" y="-.1" height="1.2"><feGaussianBlur stdDeviation="9 6"/></filter></defs>
-<text x="40" y="222" class="t-kind" text-anchor="start" fill="#f1ece2">Request</text>
-<text x="40" y="300" class="t-body" text-anchor="start" fill="#f1ece2">“Add a belt drive</text>
-<text x="40" y="336" class="t-body" text-anchor="start" fill="#f1ece2">that can slip.”</text>
-<text x="40" y="405" class="t-note" text-anchor="start" fill="#b4b0a8">No known law</text>
-<text x="40" y="438" class="t-note" text-anchor="start" fill="#b4b0a8">fits, so write one</text>
-<path d="M236,360 L268,360 L268,235 L310,235" fill="none" stroke="#8d8a84" stroke-width="1.6"/>
-<path d="M310,235 l-13.0,5.5 l0.0,-11.0 z" fill="#8d8a84"/>
-<circle r="4.5" class="pulse" fill="#fff"><animateMotion path="M236,360 L268,360 L268,235 L310,235" dur="12s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.0000;0.0750;1"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.0000;0.0750"/></circle>
-<path d="M268,360 L268,485 L310,485" fill="none" stroke="#8d8a84" stroke-width="1.6"/>
-<path d="M310,485 l-13.0,5.5 l0.0,-11.0 z" fill="#8d8a84"/>
-<circle r="4.5" class="pulse" fill="#fff"><animateMotion path="M268,360 L268,485 L310,485" dur="12s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.0167;0.0750;1"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.0167;0.0750"/></circle>
-<rect x="310" y="170" width="262" height="130" rx="4" fill="#131316" fill-opacity=".82" stroke="#8d8a84" stroke-opacity=".55"/>
-<text x="330" y="208" class="t-head" text-anchor="start" fill="#f1ece2">Second reader</text>
-<text x="330" y="246" class="t-note" text-anchor="start" fill="#b4b0a8">sees the request only,</text>
-<text x="330" y="278" class="t-note" text-anchor="start" fill="#b4b0a8">derives test cases</text>
-<rect x="310" y="420" width="262" height="130" rx="4" fill="#131316" fill-opacity=".82" stroke="#8d8a84" stroke-opacity=".55"/>
-<text x="330" y="458" class="t-head" text-anchor="start" fill="#f1ece2">Contract</text>
-<text x="330" y="496" class="t-note" text-anchor="start" fill="#b4b0a8">an agent writes</text>
-<text x="330" y="528" class="t-note" text-anchor="start" fill="#b4b0a8">equation and limits</text>
-<path d="M572,235 L594,235 L594,346 L648,346" fill="none" stroke="#8d8a84" stroke-width="1.6"/>
-<circle r="4.5" class="pulse" fill="#fff"><animateMotion path="M572,235 L594,235 L594,346 L648,346" dur="12s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.1333;0.1917;1"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.1333;0.1917"/></circle>
-<path d="M572,485 L594,485 L594,374 L648,374" fill="none" stroke="#8d8a84" stroke-width="1.6"/>
-<circle r="4.5" class="pulse" fill="#fff"><animateMotion path="M572,485 L594,485 L594,374 L648,374" dur="12s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.1333;0.1917;1"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.1333;0.1917"/></circle>
-<path d="M718,360 L750,360" fill="none" stroke="#8fb3d1" stroke-width="2.4"/>
-<path d="M750,360 l-13.0,5.5 l0.0,-11.0 z" fill="#8fb3d1"/>
-<circle r="4.5" class="pulse" fill="#fff"><animateMotion path="M718,360 L750,360" dur="12s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.2167;0.2500;1"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.2167;0.2500"/></circle>
-<rect x="752" y="295" width="200" height="130" rx="4" fill="#131316" fill-opacity=".82" stroke="#8fb3d1" stroke-opacity=".55"/>
-<text x="850" y="333" class="t-head" text-anchor="middle" fill="#f1ece2">Program</text>
-<text x="850" y="371" class="t-note" text-anchor="middle" fill="#b4b0a8">one time step</text>
-<text x="850" y="403" class="t-note" text-anchor="middle" fill="#b4b0a8">as a graph</text>
-<path d="M952,360 L994,360" fill="none" stroke="#8fb3d1" stroke-width="2.4"/>
-<circle r="4.5" class="pulse" fill="#fff"><animateMotion path="M952,360 L994,360" dur="12s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.3333;0.3708;1"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.3333;0.3708"/></circle>
-<path d="M1066,360 L1146,360" fill="none" stroke="#8fb3d1" stroke-width="2.4"/>
-<circle r="4.5" class="pulse" fill="#fff"><animateMotion path="M1066,360 L1146,360" dur="12s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.4333;0.4708;1"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.4333;0.4708"/></circle>
-<path d="M1218,360 L1298,360" fill="none" stroke="#8fb3d1" stroke-width="2.4"/>
-<circle r="4.5" class="pulse" fill="#fff"><animateMotion path="M1218,360 L1298,360" dur="12s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.5333;0.5708;1"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.5333;0.5708"/></circle>
-<path d="M1370,360 L1428,360" fill="none" stroke="#8fb3d1" stroke-width="2.4"/>
-<path d="M1428,360 l-13.0,5.5 l0.0,-11.0 z" fill="#8fb3d1"/>
-<circle r="4.5" class="pulse" fill="#fff"><animateMotion path="M1370,360 L1428,360" dur="12s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.6333;0.6708;1"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.6333;0.6708"/></circle>
-<circle cx="682" cy="360" r="36" fill="#0f1114" stroke="#8fb3d1" stroke-width="1.6"/><circle cx="682" cy="360" r="36" fill="none" stroke="#e9f3ff" stroke-width="2.4" class="wake s0"/>
-<path d="M669,354 L695,354" fill="none" stroke="#8fb3d1" stroke-width="2.6"/>
-<path d="M669,366 L695,366" fill="none" stroke="#8fb3d1" stroke-width="2.6"/>
-<text x="682" y="222" class="t-head" text-anchor="middle" fill="#f1ece2">Compare</text>
-<text x="682" y="258" class="t-note" text-anchor="middle" fill="#b4b0a8">both must</text>
-<text x="682" y="290" class="t-note" text-anchor="middle" fill="#b4b0a8">agree</text>
-<circle cx="1030" cy="360" r="36" fill="#0f1114" stroke="#8fb3d1" stroke-width="1.6"/><circle cx="1030" cy="360" r="36" fill="none" stroke="#e9f3ff" stroke-width="2.4" class="wake s1"/>
-<path d="M1036,356 L1035.66,358.588 L1034.66,361 L1033.07,363.071 L1031,364.66 L1028.59,365.659 L1026,366 L1023.41,365.659 L1021,364.66 L1018.93,363.071 L1017.34,361 L1016.34,358.588 L1016,356 L1016.34,353.412 L1017.34,351 L1018.93,348.929 L1021,347.34 L1023.41,346.341 L1026,346 L1028.59,346.341 L1031,347.34 L1033.07,348.929 L1034.66,351 L1035.66,353.412 L1036,356" fill="none" stroke="#8fb3d1" stroke-width="2.4"/>
-<path d="M1033.5,363.5 L1044,374" fill="none" stroke="#8fb3d1" stroke-width="2.8"/>
-<text x="1030" y="222" class="t-head" text-anchor="middle" fill="#f1ece2">Attack</text>
-<text x="1030" y="258" class="t-note" text-anchor="middle" fill="#b4b0a8">search for</text>
-<text x="1030" y="290" class="t-note" text-anchor="middle" fill="#b4b0a8">failures</text>
-<circle cx="1182" cy="360" r="36" fill="#0f1114" stroke="#8fb3d1" stroke-width="1.6"/><circle cx="1182" cy="360" r="36" fill="none" stroke="#e9f3ff" stroke-width="2.4" class="wake s2"/>
-<path d="M1169,361 L1178,371 L1196,349" fill="none" stroke="#8fb3d1" stroke-width="2.8"/>
-<text x="1182" y="222" class="t-head" text-anchor="middle" fill="#f1ece2">Prove</text>
-<text x="1182" y="258" class="t-note" text-anchor="middle" fill="#b4b0a8">Lean, over</text>
-<text x="1182" y="290" class="t-note" text-anchor="middle" fill="#b4b0a8">real numbers</text>
-<circle cx="1334" cy="360" r="36" fill="#0f1114" stroke="#8fb3d1" stroke-width="1.6"/><circle cx="1334" cy="360" r="36" fill="none" stroke="#e9f3ff" stroke-width="2.4" class="wake s3"/>
-<path d="M1324,350 L1344,350 L1344,370 L1324,370 L1324,350" fill="none" stroke="#8fb3d1" stroke-width="2.2"/>
-<path d="M1324,355 L1318,355" fill="none" stroke="#8fb3d1" stroke-width="2"/>
-<path d="M1344,355 L1350,355" fill="none" stroke="#8fb3d1" stroke-width="2"/>
-<path d="M1329,350 L1329,344" fill="none" stroke="#8fb3d1" stroke-width="2"/>
-<path d="M1329,370 L1329,376" fill="none" stroke="#8fb3d1" stroke-width="2"/>
-<path d="M1324,365 L1318,365" fill="none" stroke="#8fb3d1" stroke-width="2"/>
-<path d="M1344,365 L1350,365" fill="none" stroke="#8fb3d1" stroke-width="2"/>
-<path d="M1339,350 L1339,344" fill="none" stroke="#8fb3d1" stroke-width="2"/>
-<path d="M1339,370 L1339,376" fill="none" stroke="#8fb3d1" stroke-width="2"/>
-<text x="1334" y="222" class="t-head" text-anchor="middle" fill="#f1ece2">Read back</text>
-<text x="1334" y="258" class="t-note" text-anchor="middle" fill="#b4b0a8">GPU code</text>
-<text x="1334" y="290" class="t-note" text-anchor="middle" fill="#b4b0a8">must match</text>
-<path d="M682,396 L682,596 L441,596 L441,552" fill="none" stroke="#eba64f" stroke-width="2"/>
-<path d="M441,552 l5.5,13.0 l-11.0,-0.0 z" fill="#eba64f"/>
-<circle r="4.5" class="pulse" fill="#eba64f"><animateMotion path="M682,396 L682,596 L441,596 L441,552" dur="12s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.7500;0.8250;1"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.7500;0.8250"/></circle>
-<path d="M1334,396 L1334,596 L850,596 L850,427" fill="none" stroke="#eba64f" stroke-width="2"/>
-<path d="M850,427 l5.5,13.0 l-11.0,-0.0 z" fill="#eba64f"/>
-<circle r="4.5" class="pulse" fill="#eba64f"><animateMotion path="M1334,396 L1334,596 L850,596 L850,427" dur="12s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.7667;0.8833;1"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.7667;0.8833"/></circle>
-<path d="M1030,396 L1030,596" fill="none" stroke="#eba64f" stroke-width="2"/>
-<path d="M1182,396 L1182,596" fill="none" stroke="#eba64f" stroke-width="2"/>
-<text x="561" y="634" class="t-note" text-anchor="middle" fill="#eba64f">refused: revise the contract</text>
-<text x="1092" y="634" class="t-note" text-anchor="middle" fill="#eba64f">refused: write a new program</text>
-<text x="1440" y="192" class="t-kind" text-anchor="start" fill="#f1ece2">Registered</text>
-<text x="1444" y="252" class="t-body" text-anchor="start" fill="#f1ece2">GPU kernel</text>
-<text x="1444" y="285" class="t-note" text-anchor="start" fill="#b4b0a8">batched steps</text>
-<text x="1444" y="344" class="t-body" text-anchor="start" fill="#f1ece2">Evidence</text>
-<text x="1444" y="377" class="t-note" text-anchor="start" fill="#b4b0a8">proof and tests</text>
-<text x="1444" y="436" class="t-body" text-anchor="start" fill="#f1ece2">Limits</text>
-<text x="1444" y="469" class="t-note" text-anchor="start" fill="#b4b0a8">valid range</text>
-<path d="M1428,228 L1428,478" fill="none" stroke="#8fb3d1" stroke-width="2.4"/>
-<path d="M1500,500 L1500,690 L120,690 L120,466" fill="none" stroke="#8fb3d1" stroke-width="1.8"/>
-<path d="M120,466 l5.5,13.0 l-11.0,-0.0 z" fill="#8fb3d1"/>
-<circle r="4.5" class="pulse" fill="#fff"><animateMotion path="M1500,500 L1500,690 L120,690 L120,466" dur="12s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.6500;0.8500;1"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.6500;0.8500"/></circle>
-<text x="810" y="732" class="t-note" text-anchor="middle" fill="#8fb3d1">Every accepted law is there for the next request</text>
-</svg>
-<svg id="d-pipeline-t" class="draw tall-only" viewBox="0 0 800 1580" role="img" aria-label="A request in one sentence goes to an author agent and to a second reader. Their results are compared. Then a program is attacked, proved and read back from the GPU. A refusal goes back with its reason. An accepted law is registered and found by the next request.">
-<defs><linearGradient id="d-pipeline-t-g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2b2b31"/><stop offset=".5" stop-color="#17171a"/><stop offset="1" stop-color="#0d0d0f"/></linearGradient><linearGradient id="d-pipeline-t-s" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="d-pipeline-t-b" x="-12" width="25" y="-.1" height="1.2"><feGaussianBlur stdDeviation="9 6"/></filter></defs>
-<text x="400" y="40" class="t-kind" text-anchor="middle" fill="#f1ece2">Request</text>
-<text x="400" y="88" class="t-body" text-anchor="middle" fill="#f1ece2">“Add a belt drive that can slip.”</text>
-<text x="400" y="126" class="t-note" text-anchor="middle" fill="#b4b0a8">No known law fits, so write one</text>
-<path d="M400,150 L400,180 L215,180 L215,214" fill="none" stroke="#8d8a84" stroke-width="1.6"/>
-<path d="M215,214 l-5.5,-13.0 l11.0,-0.0 z" fill="#8d8a84"/>
-<circle r="4.5" class="pulse" fill="#fff"><animateMotion path="M400,150 L400,180 L215,180 L215,214" dur="12s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.0000;0.0667;1"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.0000;0.0667"/></circle>
-<path d="M400,180 L585,180 L585,214" fill="none" stroke="#8d8a84" stroke-width="1.6"/>
-<path d="M585,214 l-5.5,-13.0 l11.0,-0.0 z" fill="#8d8a84"/>
-<circle r="4.5" class="pulse" fill="#fff"><animateMotion path="M400,180 L585,180 L585,214" dur="12s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.0167;0.0667;1"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.0167;0.0667"/></circle>
-<rect x="60" y="214" width="310" height="140" rx="4" fill="#131316" fill-opacity=".82" stroke="#8d8a84" stroke-opacity=".55"/>
-<text x="215" y="256" class="t-head" text-anchor="middle" fill="#f1ece2">Contract</text>
-<text x="215" y="296" class="t-note" text-anchor="middle" fill="#b4b0a8">an agent writes</text>
-<text x="215" y="330" class="t-note" text-anchor="middle" fill="#b4b0a8">equation and limits</text>
-<rect x="430" y="214" width="310" height="140" rx="4" fill="#131316" fill-opacity=".82" stroke="#8d8a84" stroke-opacity=".55"/>
-<text x="585" y="256" class="t-head" text-anchor="middle" fill="#f1ece2">Second reader</text>
-<text x="585" y="296" class="t-note" text-anchor="middle" fill="#b4b0a8">sees the request only,</text>
-<text x="585" y="330" class="t-note" text-anchor="middle" fill="#b4b0a8">derives test cases</text>
-<path d="M200,354 L200,421" fill="none" stroke="#8d8a84" stroke-width="1.6"/>
-<path d="M585,354 L585,388 L224,388 L224,421" fill="none" stroke="#8d8a84" stroke-width="1.6"/>
-<circle cx="210" cy="455" r="36" fill="#0f1114" stroke="#8fb3d1" stroke-width="1.6"/><circle cx="210" cy="455" r="36" fill="none" stroke="#e9f3ff" stroke-width="2.4" class="wake s0"/>
-<path d="M197,449 L223,449" fill="none" stroke="#8fb3d1" stroke-width="2.6"/>
-<path d="M197,461 L223,461" fill="none" stroke="#8fb3d1" stroke-width="2.6"/>
-<text x="270" y="448" class="t-head" text-anchor="start" fill="#f1ece2">Compare</text>
-<text x="270" y="482" class="t-note" text-anchor="start" fill="#b4b0a8">both must agree</text>
-<path d="M210,491 L210,526 L400,526 L400,560" fill="none" stroke="#8fb3d1" stroke-width="2.4"/>
-<path d="M400,560 l-5.5,-13.0 l11.0,-0.0 z" fill="#8fb3d1"/>
-<circle r="4.5" class="pulse" fill="#fff"><animateMotion path="M210,491 L210,526 L400,526 L400,560" dur="12s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.2167;0.2583;1"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.2167;0.2583"/></circle>
-<rect x="250" y="560" width="300" height="120" rx="4" fill="#131316" fill-opacity=".82" stroke="#8fb3d1" stroke-opacity=".55"/>
-<text x="400" y="604" class="t-head" text-anchor="middle" fill="#f1ece2">Program</text>
-<text x="400" y="646" class="t-note" text-anchor="middle" fill="#b4b0a8">one time step as a graph</text>
-<path d="M400,680 L400,712 L210,712 L210,750" fill="none" stroke="#8fb3d1" stroke-width="2.4"/>
-<path d="M210,750 l-5.5,-13.0 l11.0,-0.0 z" fill="#8fb3d1"/>
-<circle r="4.5" class="pulse" fill="#fff"><animateMotion path="M400,680 L400,712 L210,712 L210,750" dur="12s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.3333;0.3750;1"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.3333;0.3750"/></circle>
-<circle cx="210" cy="787" r="36" fill="#0f1114" stroke="#8fb3d1" stroke-width="1.6"/><circle cx="210" cy="787" r="36" fill="none" stroke="#e9f3ff" stroke-width="2.4" class="wake s1"/>
-<path d="M216,783 L215.659,785.588 L214.66,788 L213.071,790.071 L211,791.66 L208.588,792.659 L206,793 L203.412,792.659 L201,791.66 L198.929,790.071 L197.34,788 L196.341,785.588 L196,783 L196.341,780.412 L197.34,778 L198.929,775.929 L201,774.34 L203.412,773.341 L206,773 L208.588,773.341 L211,774.34 L213.071,775.929 L214.66,778 L215.659,780.412 L216,783" fill="none" stroke="#8fb3d1" stroke-width="2.4"/>
-<path d="M213.5,790.5 L224,801" fill="none" stroke="#8fb3d1" stroke-width="2.8"/>
-<text x="270" y="780" class="t-head" text-anchor="start" fill="#f1ece2">Attack</text>
-<text x="270" y="814" class="t-note" text-anchor="start" fill="#b4b0a8">search for failures</text>
-<path d="M210,824 L210,900" fill="none" stroke="#8fb3d1" stroke-width="2.4"/>
-<path d="M210,900 l-5.5,-13.0 l11.0,-0.0 z" fill="#8fb3d1"/>
-<circle r="4.5" class="pulse" fill="#fff"><animateMotion path="M210,824 L210,900" dur="12s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.4333;0.4750;1"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.4333;0.4750"/></circle>
-<circle cx="210" cy="937" r="36" fill="#0f1114" stroke="#8fb3d1" stroke-width="1.6"/><circle cx="210" cy="937" r="36" fill="none" stroke="#e9f3ff" stroke-width="2.4" class="wake s2"/>
-<path d="M197,938 L206,948 L224,926" fill="none" stroke="#8fb3d1" stroke-width="2.8"/>
-<text x="270" y="930" class="t-head" text-anchor="start" fill="#f1ece2">Prove</text>
-<text x="270" y="964" class="t-note" text-anchor="start" fill="#b4b0a8">Lean, over real numbers</text>
-<path d="M210,974 L210,1050" fill="none" stroke="#8fb3d1" stroke-width="2.4"/>
-<path d="M210,1050 l-5.5,-13.0 l11.0,-0.0 z" fill="#8fb3d1"/>
-<circle r="4.5" class="pulse" fill="#fff"><animateMotion path="M210,974 L210,1050" dur="12s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.5333;0.5750;1"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.5333;0.5750"/></circle>
-<circle cx="210" cy="1087" r="36" fill="#0f1114" stroke="#8fb3d1" stroke-width="1.6"/><circle cx="210" cy="1087" r="36" fill="none" stroke="#e9f3ff" stroke-width="2.4" class="wake s3"/>
-<path d="M200,1077 L220,1077 L220,1097 L200,1097 L200,1077" fill="none" stroke="#8fb3d1" stroke-width="2.2"/>
-<path d="M200,1082 L194,1082" fill="none" stroke="#8fb3d1" stroke-width="2"/>
-<path d="M220,1082 L226,1082" fill="none" stroke="#8fb3d1" stroke-width="2"/>
-<path d="M205,1077 L205,1071" fill="none" stroke="#8fb3d1" stroke-width="2"/>
-<path d="M205,1097 L205,1103" fill="none" stroke="#8fb3d1" stroke-width="2"/>
-<path d="M200,1092 L194,1092" fill="none" stroke="#8fb3d1" stroke-width="2"/>
-<path d="M220,1092 L226,1092" fill="none" stroke="#8fb3d1" stroke-width="2"/>
-<path d="M215,1077 L215,1071" fill="none" stroke="#8fb3d1" stroke-width="2"/>
-<path d="M215,1097 L215,1103" fill="none" stroke="#8fb3d1" stroke-width="2"/>
-<text x="270" y="1080" class="t-head" text-anchor="start" fill="#f1ece2">Read back</text>
-<text x="270" y="1114" class="t-note" text-anchor="start" fill="#b4b0a8">GPU code must match</text>
-<path d="M174,455 L30,455 L30,284 L60,284" fill="none" stroke="#eba64f" stroke-width="2"/>
-<path d="M60,284 l-13.0,5.5 l0.0,-11.0 z" fill="#eba64f"/>
-<circle r="4.5" class="pulse" fill="#eba64f"><animateMotion path="M174,455 L30,455 L30,284 L60,284" dur="12s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.7500;0.8250;1"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.7500;0.8250"/></circle>
-<path d="M174,1087 L90,1087 L90,620 L250,620" fill="none" stroke="#eba64f" stroke-width="2"/>
-<path d="M250,620 l-13.0,5.5 l0.0,-11.0 z" fill="#eba64f"/>
-<circle r="4.5" class="pulse" fill="#eba64f"><animateMotion path="M174,1087 L90,1087 L90,620 L250,620" dur="12s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.7667;0.8833;1"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.7667;0.8833"/></circle>
-<path d="M174,787 L90,787" fill="none" stroke="#eba64f" stroke-width="2"/>
-<path d="M174,937 L90,937" fill="none" stroke="#eba64f" stroke-width="2"/>
-<text x="400" y="1180" class="t-note" text-anchor="middle" fill="#eba64f">Whatever is refused goes back</text>
-<text x="400" y="1214" class="t-note" text-anchor="middle" fill="#eba64f">with the reason</text>
-<path d="M400,1240 L400,1304" fill="none" stroke="#8fb3d1" stroke-width="2.4"/>
-<path d="M400,1304 l-5.5,-13.0 l11.0,-0.0 z" fill="#8fb3d1"/>
-<circle r="4.5" class="pulse" fill="#fff"><animateMotion path="M400,1240 L400,1304" dur="12s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.6500;0.6917;1"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.6500;0.6917"/></circle>
-<text x="400" y="1344" class="t-head" text-anchor="middle" fill="#f1ece2">Registered law</text>
-<text x="150" y="1404" class="t-body" text-anchor="middle" fill="#f1ece2">GPU kernel</text>
-<text x="150" y="1440" class="t-note" text-anchor="middle" fill="#b4b0a8">batched steps</text>
-<text x="400" y="1404" class="t-body" text-anchor="middle" fill="#f1ece2">Evidence</text>
-<text x="400" y="1440" class="t-note" text-anchor="middle" fill="#b4b0a8">proof and tests</text>
-<text x="650" y="1404" class="t-body" text-anchor="middle" fill="#f1ece2">Limits</text>
-<text x="650" y="1440" class="t-note" text-anchor="middle" fill="#b4b0a8">valid range</text>
-<text x="400" y="1520" class="t-note" text-anchor="middle" fill="#8fb3d1">Every accepted law is there</text>
-<text x="400" y="1554" class="t-note" text-anchor="middle" fill="#8fb3d1">for the next request</text>
-</svg>
-<!--/pipeline-->
-  </figure>
-  <dl class="facts three">
-      <div class="rise"><dt>14 of 14</dt><dd>studied laws whose GPU instructions, read back, are proved to match their written step in exact arithmetic. We test the card separately</dd></div>
-      <div class="rise"><dt>11 of 14</dt><dd>with a bound on the rounding of one modeled step in double precision</dd></div>
-      <div class="rise"><dt>17 of 85</dt><dd>planted wrong laws passed the first screen and a follow-up comparison. Their equations were right and a label, description or source was wrong</dd></div>
-    </dl>
-</section>
-
-<section class="word">
-  <p class="big rise">A robot learns in worlds that do not exist.</p>
-  <p class="rise">Someone has to write the rules of those worlds. People and software agents can propose those rules. LeapSim runs many worlds at once. For selected models it also bounds what a whole range of worlds can do.</p>
-</section>
-
-<section class="room figure" id="futures">
-  <figure class="rise">
-<!--overview-->
-<svg id="d-overview" class="draw wide-only" viewBox="0 0 1600 760" role="img" aria-label="A scene and a controller enter LeapCore. It runs many worlds from one KernelIR model and collects their futures in a probabilistic reachable set. The outputs are trajectories, a dense reward and bounds for supported programs.">
-<defs><linearGradient id="d-overview-g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2b2b31"/><stop offset=".5" stop-color="#17171a"/><stop offset="1" stop-color="#0d0d0f"/></linearGradient><linearGradient id="d-overview-s" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="d-overview-b" x="-12" width="25" y="-.1" height="1.2"><feGaussianBlur stdDeviation="9 6"/></filter></defs>
-<text x="40" y="210" class="t-head" text-anchor="start" fill="#f1ece2">Scene</text>
-<text x="40" y="248" class="t-note" text-anchor="start" fill="#b4b0a8">robots, assets, goals</text>
-<path d="M290,210 L400,210" fill="none" stroke="#8d8a84" stroke-width="1.6"/>
-<path d="M400,210 l-13.0,5.5 l0.0,-11.0 z" fill="#8d8a84"/>
-<text x="345" y="196" class="t-note" text-anchor="middle" fill="#b4b0a8">reset</text>
-<text x="40" y="470" class="t-head" text-anchor="start" fill="#f1ece2">Controller</text>
-<text x="40" y="508" class="t-note" text-anchor="start" fill="#b4b0a8">policy, replay, agent</text>
-<path d="M290,470 L400,470" fill="none" stroke="#8d8a84" stroke-width="1.6"/>
-<path d="M400,470 l-13.0,5.5 l0.0,-11.0 z" fill="#8d8a84"/>
-<text x="345" y="456" class="t-note" text-anchor="middle" fill="#b4b0a8">action</text>
-<path d="M400,516 L290,516" fill="none" stroke="#8fb3d1" stroke-width="1.6"/>
-<path d="M290,516 l13.0,-5.5 l0.0,11.0 z" fill="#8fb3d1"/>
-<text x="336" y="550" class="t-note" text-anchor="middle" fill="#8fb3d1">observation</text>
-<rect x="410" y="30" width="790" height="690" rx="4" fill="#131316" fill-opacity=".82" stroke="#8d8a84" stroke-opacity=".55"/>
-<text x="805" y="92" class="t-big" text-anchor="middle" fill="#f1ece2">LeapCore</text>
-<text x="805" y="130" class="t-note" text-anchor="middle" fill="#b4b0a8">many worlds from one KernelIR model</text>
-<path d="M476,250 L552,274 L628,250 L552,226 L476,250" fill="none" stroke="#4a4a4e" stroke-width="1"/>
-<path d="M614,250 L690,274 L766,250 L690,226 L614,250" fill="none" stroke="#4a4a4e" stroke-width="1"/>
-<path d="M752,250 L828,274 L904,250 L828,226 L752,250" fill="none" stroke="#4a4a4e" stroke-width="1"/>
-<path d="M890,250 L966,274 L1042,250 L966,226 L890,250" fill="none" stroke="#4a4a4e" stroke-width="1"/>
-<path d="M1028,250 L1104,274 L1180,250 L1104,226 L1028,250" fill="none" stroke="#4a4a4e" stroke-width="1"/>
-<path d="M454,286 L530,310 L606,286 L530,262 L454,286" fill="none" stroke="#4a4a4e" stroke-width="1"/>
-<path d="M592,286 L668,310 L744,286 L668,262 L592,286" fill="none" stroke="#4a4a4e" stroke-width="1"/>
-<path d="M730,286 L806,310 L882,286 L806,262 L730,286" fill="none" stroke="#4a4a4e" stroke-width="1"/>
-<path d="M868,286 L944,310 L1020,286 L944,262 L868,286" fill="none" stroke="#4a4a4e" stroke-width="1"/>
-<path d="M1006,286 L1082,310 L1158,286 L1082,262 L1006,286" fill="none" stroke="#4a4a4e" stroke-width="1"/>
-<path d="M432,322 L508,346 L584,322 L508,298 L432,322" fill="none" stroke="#8d8a84" stroke-width="1.4"/>
-<path d="M474,318 L482,264 L528,238 L544,268" fill="none" stroke="#f1ece2" stroke-width="3.2"/>
-<circle cx="474" cy="318" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<circle cx="482" cy="264" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<circle cx="528" cy="238" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<path d="M535,281 L535,268 L553,268 L553,281" fill="none" stroke="#f1ece2" stroke-width="2.4"/>
-<rect x="537" y="280" width="14" height="14" rx="1" fill="#eba64f" fill-opacity=".82" stroke="#eba64f" stroke-opacity=".55"/>
-<path d="M570,322 L646,346 L722,322 L646,298 L570,322" fill="none" stroke="#8d8a84" stroke-width="1.4"/>
-<path d="M612,318 L620,264 L666,248 L682,282" fill="none" stroke="#f1ece2" stroke-width="3.2"/>
-<circle cx="612" cy="318" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<circle cx="620" cy="264" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<circle cx="666" cy="248" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<path d="M673,295 L673,282 L691,282 L691,295" fill="none" stroke="#f1ece2" stroke-width="2.4"/>
-<rect x="675" y="294" width="14" height="14" rx="1" fill="#eba64f" fill-opacity=".82" stroke="#eba64f" stroke-opacity=".55"/>
-<path d="M708,322 L784,346 L860,322 L784,298 L708,322" fill="none" stroke="#8d8a84" stroke-width="1.4"/>
-<path d="M750,318 L758,264 L804,258 L820,296" fill="none" stroke="#f1ece2" stroke-width="3.2"/>
-<circle cx="750" cy="318" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<circle cx="758" cy="264" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<circle cx="804" cy="258" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<path d="M811,309 L811,296 L829,296 L829,309" fill="none" stroke="#f1ece2" stroke-width="2.4"/>
-<rect x="813" y="308" width="14" height="14" rx="1" fill="#eba64f" fill-opacity=".82" stroke="#eba64f" stroke-opacity=".55"/>
-<path d="M846,322 L922,346 L998,322 L922,298 L846,322" fill="none" stroke="#8d8a84" stroke-width="1.4"/>
-<path d="M888,318 L896,264 L942,238 L958,268" fill="none" stroke="#f1ece2" stroke-width="3.2"/>
-<circle cx="888" cy="318" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<circle cx="896" cy="264" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<circle cx="942" cy="238" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<path d="M949,281 L949,268 L967,268 L967,281" fill="none" stroke="#f1ece2" stroke-width="2.4"/>
-<rect x="951" y="280" width="14" height="14" rx="1" fill="#eba64f" fill-opacity=".82" stroke="#eba64f" stroke-opacity=".55"/>
-<path d="M984,322 L1060,346 L1136,322 L1060,298 L984,322" fill="none" stroke="#8d8a84" stroke-width="1.4"/>
-<path d="M1026,318 L1034,264 L1080,248 L1096,282" fill="none" stroke="#f1ece2" stroke-width="3.2"/>
-<circle cx="1026" cy="318" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<circle cx="1034" cy="264" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<circle cx="1080" cy="248" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<path d="M1087,295 L1087,282 L1105,282 L1105,295" fill="none" stroke="#f1ece2" stroke-width="2.4"/>
-<rect x="1089" y="294" width="14" height="14" rx="1" fill="#eba64f" fill-opacity=".82" stroke="#eba64f" stroke-opacity=".55"/>
-<path d="M805,366 L805,410" fill="none" stroke="#8fb3d1" stroke-width="2.2"/>
-<path d="M805,410 l-5.5,-13.0 l11.0,-0.0 z" fill="#8fb3d1"/>
-<text x="805" y="448" class="t-head" text-anchor="middle" fill="#8fb3d1">Probabilistic reachable set</text>
-<path d="M450,598.52 L467.75,591.705 L485.5,585.75 L503.25,580.078 L521,574.593 L538.75,569.26 L556.5,564.063 L574.25,558.993 L592,554.049 L609.75,549.23 L627.5,544.538 L645.25,539.977 L663,535.551 L680.75,531.263 L698.5,527.117 L716.25,523.119 L734,519.271 L751.75,515.577 L769.5,512.041 L787.25,508.667 L805,505.456 L822.75,502.412 L840.5,499.536 L858.25,496.829 L876,494.292 L893.75,491.926 L911.5,489.73 L929.25,487.704 L947,485.845 L964.75,484.153 L982.5,482.624 L1000.25,481.255 L1018,480.044 L1035.75,478.985 L1053.5,478.074 L1071.25,477.306 L1089,476.675 L1106.75,476.174 L1124.5,475.798 L1142.25,475.539 L1160,475.389 L1160,687.789 L1142.25,683.718 L1124.5,679.741 L1106.75,675.863 L1089,672.093 L1071.25,668.435 L1053.5,664.896 L1035.75,661.481 L1018,658.194 L1000.25,655.039 L982.5,652.02 L964.75,649.14 L947,646.4 L929.25,643.802 L911.5,641.348 L893.75,639.037 L876,636.869 L858.25,634.843 L840.5,632.957 L822.75,631.21 L805,629.597 L787.25,628.115 L769.5,626.761 L751.75,625.527 L734,624.41 L716.25,623.401 L698.5,622.495 L680.75,621.682 L663,620.954 L645.25,620.302 L627.5,619.714 L609.75,619.178 L592,618.682 L574.25,618.211 L556.5,617.748 L538.75,617.271 L521,616.755 L503.25,616.165 L485.5,615.446 L467.75,614.483 L450,612.68 Z" fill="#8fb3d1" fill-opacity="0.2" class="fillin"/>
-<path d="M450,598.52 L467.75,591.705 L485.5,585.75 L503.25,580.078 L521,574.593 L538.75,569.26 L556.5,564.063 L574.25,558.993 L592,554.049 L609.75,549.23 L627.5,544.538 L645.25,539.977 L663,535.551 L680.75,531.263 L698.5,527.117 L716.25,523.119 L734,519.271 L751.75,515.577 L769.5,512.041 L787.25,508.667 L805,505.456 L822.75,502.412 L840.5,499.536 L858.25,496.829 L876,494.292 L893.75,491.926 L911.5,489.73 L929.25,487.704 L947,485.845 L964.75,484.153 L982.5,482.624 L1000.25,481.255 L1018,480.044 L1035.75,478.985 L1053.5,478.074 L1071.25,477.306 L1089,476.675 L1106.75,476.174 L1124.5,475.798 L1142.25,475.539 L1160,475.389" fill="none" stroke="#8fb3d1" stroke-width="2.4" class="trace " pathLength="1"/>
-<path d="M450,612.68 L467.75,614.483 L485.5,615.446 L503.25,616.165 L521,616.755 L538.75,617.271 L556.5,617.748 L574.25,618.211 L592,618.682 L609.75,619.178 L627.5,619.714 L645.25,620.302 L663,620.954 L680.75,621.682 L698.5,622.495 L716.25,623.401 L734,624.41 L751.75,625.527 L769.5,626.761 L787.25,628.115 L805,629.597 L822.75,631.21 L840.5,632.957 L858.25,634.843 L876,636.869 L893.75,639.037 L911.5,641.348 L929.25,643.802 L947,646.4 L964.75,649.14 L982.5,652.02 L1000.25,655.039 L1018,658.194 L1035.75,661.481 L1053.5,664.896 L1071.25,668.435 L1089,672.093 L1106.75,675.863 L1124.5,679.741 L1142.25,683.718 L1160,687.789" fill="none" stroke="#8fb3d1" stroke-width="2.4" class="trace " pathLength="1"/>
-<path d="M450,600.608 L467.75,595.141 L485.5,590.326 L503.25,585.748 L521,581.334 L538.75,577.053 L556.5,572.889 L574.25,568.831 L592,564.87 L609.75,561.003 L627.5,557.224 L645.25,553.531 L663,549.922 L680.75,546.397 L698.5,542.955 L716.25,539.596 L734,536.324 L751.75,533.14 L769.5,530.049 L787.25,527.054 L805,524.162 L822.75,521.379 L840.5,518.713 L858.25,516.171 L876,513.762 L893.75,511.494 L911.5,509.378 L929.25,507.422 L947,505.636 L964.75,504.03 L982.5,502.611 L1000.25,501.387 L1018,500.367 L1035.75,499.555 L1053.5,498.957 L1071.25,498.575 L1089,498.412 L1106.75,498.467 L1124.5,498.737 L1142.25,499.22 L1160,499.908" fill="none" stroke="#8d8a84" stroke-width="1.1" class="trace " pathLength="1"/>
-<path d="M450,602.662 L467.75,598.377 L485.5,594.451 L503.25,590.644 L521,586.919 L538.75,583.261 L556.5,579.664 L574.25,576.129 L592,572.657 L609.75,569.252 L627.5,565.919 L645.25,562.663 L663,559.491 L680.75,556.412 L698.5,553.432 L716.25,550.561 L734,547.808 L751.75,545.181 L769.5,542.691 L787.25,540.346 L805,538.156 L822.75,536.129 L840.5,534.273 L858.25,532.598 L876,531.109 L893.75,529.813 L911.5,528.716 L929.25,527.821 L947,527.132 L964.75,526.65 L982.5,526.375 L1000.25,526.307 L1018,526.443 L1035.75,526.777 L1053.5,527.305 L1071.25,528.02 L1089,528.911 L1106.75,529.97 L1124.5,531.183 L1142.25,532.539 L1160,534.022" fill="none" stroke="#8d8a84" stroke-width="1.1" class="trace " pathLength="1"/>
-<path d="M450,604.265 L467.75,600.93 L485.5,597.753 L503.25,594.632 L521,591.558 L538.75,588.531 L556.5,585.558 L574.25,582.645 L592,579.799 L609.75,577.03 L627.5,574.347 L645.25,571.758 L663,569.272 L680.75,566.899 L698.5,564.648 L716.25,562.526 L734,560.542 L751.75,558.704 L769.5,557.018 L787.25,555.491 L805,554.128 L822.75,552.934 L840.5,551.913 L858.25,551.068 L876,550.401 L893.75,549.913 L911.5,549.604 L929.25,549.473 L947,549.518 L964.75,549.737 L982.5,550.124 L1000.25,550.677 L1018,551.387 L1035.75,552.25 L1053.5,553.257 L1071.25,554.4 L1089,555.67 L1106.75,557.059 L1124.5,558.555 L1142.25,560.149 L1160,561.83" fill="none" stroke="#8d8a84" stroke-width="1.1" class="trace " pathLength="1"/>
-<path d="M450,605.96 L467.75,603.678 L485.5,601.366 L503.25,599.063 L521,596.783 L538.75,594.536 L556.5,592.335 L574.25,590.187 L592,588.102 L609.75,586.088 L627.5,584.155 L645.25,582.308 L663,580.557 L680.75,578.908 L698.5,577.368 L716.25,575.943 L734,574.639 L751.75,573.461 L769.5,572.415 L787.25,571.506 L805,570.736 L822.75,570.111 L840.5,569.633 L858.25,569.305 L876,569.128 L893.75,569.105 L911.5,569.237 L929.25,569.524 L947,569.966 L964.75,570.563 L982.5,571.312 L1000.25,572.213 L1018,573.262 L1035.75,574.457 L1053.5,575.795 L1071.25,577.27 L1089,578.878 L1106.75,580.614 L1124.5,582.471 L1142.25,584.444 L1160,586.524" fill="none" stroke="#8d8a84" stroke-width="1.1" class="trace " pathLength="1"/>
-<path d="M450,607.882 L467.75,606.776 L485.5,605.406 L503.25,603.968 L521,602.5 L538.75,601.025 L556.5,599.556 L574.25,598.107 L592,596.688 L609.75,595.308 L627.5,593.978 L645.25,592.706 L663,591.501 L680.75,590.373 L698.5,589.331 L716.25,588.383 L734,587.537 L751.75,586.804 L769.5,586.191 L787.25,585.707 L805,585.359 L822.75,585.155 L840.5,585.102 L858.25,585.207 L876,585.476 L893.75,585.913 L911.5,586.524 L929.25,587.312 L947,588.279 L964.75,589.427 L982.5,590.756 L1000.25,592.265 L1018,593.953 L1035.75,595.816 L1053.5,597.849 L1071.25,600.048 L1089,602.405 L1106.75,604.912 L1124.5,607.56 L1142.25,610.339 L1160,613.238" fill="none" stroke="#8d8a84" stroke-width="1.1" class="trace " pathLength="1"/>
-<path d="M450,609.746 L467.75,609.723 L485.5,609.181 L503.25,608.472 L521,607.665 L538.75,606.797 L556.5,605.893 L574.25,604.974 L592,604.057 L609.75,603.159 L627.5,602.297 L645.25,601.487 L663,600.743 L680.75,600.082 L698.5,599.517 L716.25,599.065 L734,598.737 L751.75,598.549 L769.5,598.511 L787.25,598.636 L805,598.934 L822.75,599.415 L840.5,600.085 L858.25,600.951 L876,602.018 L893.75,603.289 L911.5,604.765 L929.25,606.446 L947,608.33 L964.75,610.412 L982.5,612.687 L1000.25,615.148 L1018,617.785 L1035.75,620.587 L1053.5,623.544 L1071.25,626.641 L1089,629.864 L1106.75,633.199 L1124.5,636.629 L1142.25,640.137 L1160,643.708" fill="none" stroke="#8d8a84" stroke-width="1.1" class="trace " pathLength="1"/>
-<path d="M450,611.238 L467.75,612.073 L485.5,612.188 L503.25,612.072 L521,611.824 L538.75,611.5 L556.5,611.137 L574.25,610.766 L592,610.416 L609.75,610.111 L627.5,609.873 L645.25,609.723 L663,609.681 L680.75,609.765 L698.5,609.991 L716.25,610.373 L734,610.924 L751.75,611.654 L769.5,612.572 L787.25,613.684 L805,614.995 L822.75,616.507 L840.5,618.219 L858.25,620.129 L876,622.232 L893.75,624.522 L911.5,626.991 L929.25,629.629 L947,632.424 L964.75,635.364 L982.5,638.433 L1000.25,641.618 L1018,644.904 L1035.75,648.273 L1053.5,651.711 L1071.25,655.202 L1089,658.73 L1106.75,662.282 L1124.5,665.842 L1142.25,669.4 L1160,672.943" fill="none" stroke="#8d8a84" stroke-width="1.1" class="trace " pathLength="1"/>
-<circle cx="450" cy="605.6" r="7" fill="#eba64f"/>
-<path d="M1200,170 L1296,170" fill="none" stroke="#8d8a84" stroke-width="1.6"/>
-<path d="M1296,170 l-13.0,5.5 l0.0,-11.0 z" fill="#8d8a84"/>
-<path d="M1310,134 L1310,206" fill="none" stroke="#8fb3d1" stroke-width="2.4"/>
-<text x="1328" y="164" class="t-head" text-anchor="start" fill="#f1ece2">Trajectories</text>
-<text x="1328" y="200" class="t-note" text-anchor="start" fill="#b4b0a8">to imitate</text>
-<path d="M1200,375 L1296,375" fill="none" stroke="#8d8a84" stroke-width="1.6"/>
-<path d="M1296,375 l-13.0,5.5 l0.0,-11.0 z" fill="#8d8a84"/>
-<path d="M1310,339 L1310,411" fill="none" stroke="#8fb3d1" stroke-width="2.4"/>
-<text x="1328" y="369" class="t-head" text-anchor="start" fill="#f1ece2">Dense reward</text>
-<text x="1328" y="405" class="t-note" text-anchor="start" fill="#b4b0a8">success across worlds</text>
-<path d="M1200,580 L1296,580" fill="none" stroke="#8d8a84" stroke-width="1.6"/>
-<path d="M1296,580 l-13.0,5.5 l0.0,-11.0 z" fill="#8d8a84"/>
-<path d="M1310,544 L1310,616" fill="none" stroke="#8fb3d1" stroke-width="2.4"/>
-<text x="1328" y="574" class="t-head" text-anchor="start" fill="#f1ece2">Bounds</text>
-<text x="1328" y="610" class="t-note" text-anchor="start" fill="#b4b0a8">for supported programs</text>
-</svg>
-<svg id="d-overview-t" class="draw tall-only" viewBox="0 0 800 1350" role="img" aria-label="A scene and a controller enter LeapCore. It runs many worlds from one KernelIR model and collects their futures in a probabilistic reachable set. The outputs are trajectories, a dense reward and bounds for supported programs.">
-<defs><linearGradient id="d-overview-t-g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2b2b31"/><stop offset=".5" stop-color="#17171a"/><stop offset="1" stop-color="#0d0d0f"/></linearGradient><linearGradient id="d-overview-t-s" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="d-overview-t-b" x="-12" width="25" y="-.1" height="1.2"><feGaussianBlur stdDeviation="9 6"/></filter></defs>
-<text x="215" y="44" class="t-head" text-anchor="middle" fill="#f1ece2">Scene</text>
-<text x="215" y="84" class="t-note" text-anchor="middle" fill="#b4b0a8">robots, assets, goals</text>
-<path d="M215,104 L215,166" fill="none" stroke="#8d8a84" stroke-width="1.6"/>
-<path d="M215,166 l-5.5,-13.0 l11.0,-0.0 z" fill="#8d8a84"/>
-<text x="585" y="44" class="t-head" text-anchor="middle" fill="#f1ece2">Controller</text>
-<text x="585" y="84" class="t-note" text-anchor="middle" fill="#b4b0a8">policy, replay, agent</text>
-<path d="M585,104 L585,166" fill="none" stroke="#8d8a84" stroke-width="1.6"/>
-<path d="M585,166 l-5.5,-13.0 l11.0,-0.0 z" fill="#8d8a84"/>
-<text x="400" y="214" class="t-big" text-anchor="middle" fill="#f1ece2">LeapCore</text>
-<text x="400" y="254" class="t-note" text-anchor="middle" fill="#b4b0a8">many worlds from one KernelIR model</text>
-<path d="M114,414 L190,438 L266,414 L190,390 L114,414" fill="none" stroke="#4a4a4e" stroke-width="1"/>
-<path d="M268,414 L344,438 L420,414 L344,390 L268,414" fill="none" stroke="#4a4a4e" stroke-width="1"/>
-<path d="M422,414 L498,438 L574,414 L498,390 L422,414" fill="none" stroke="#4a4a4e" stroke-width="1"/>
-<path d="M576,414 L652,438 L728,414 L652,390 L576,414" fill="none" stroke="#4a4a4e" stroke-width="1"/>
-<path d="M92,450 L168,474 L244,450 L168,426 L92,450" fill="none" stroke="#4a4a4e" stroke-width="1"/>
-<path d="M246,450 L322,474 L398,450 L322,426 L246,450" fill="none" stroke="#4a4a4e" stroke-width="1"/>
-<path d="M400,450 L476,474 L552,450 L476,426 L400,450" fill="none" stroke="#4a4a4e" stroke-width="1"/>
-<path d="M554,450 L630,474 L706,450 L630,426 L554,450" fill="none" stroke="#4a4a4e" stroke-width="1"/>
-<path d="M70,486 L146,510 L222,486 L146,462 L70,486" fill="none" stroke="#8d8a84" stroke-width="1.4"/>
-<path d="M112,482 L120,428 L166,402 L182,432" fill="none" stroke="#f1ece2" stroke-width="3.2"/>
-<circle cx="112" cy="482" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<circle cx="120" cy="428" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<circle cx="166" cy="402" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<path d="M173,445 L173,432 L191,432 L191,445" fill="none" stroke="#f1ece2" stroke-width="2.4"/>
-<rect x="175" y="444" width="14" height="14" rx="1" fill="#eba64f" fill-opacity=".82" stroke="#eba64f" stroke-opacity=".55"/>
-<path d="M224,486 L300,510 L376,486 L300,462 L224,486" fill="none" stroke="#8d8a84" stroke-width="1.4"/>
-<path d="M266,482 L274,428 L320,412 L336,446" fill="none" stroke="#f1ece2" stroke-width="3.2"/>
-<circle cx="266" cy="482" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<circle cx="274" cy="428" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<circle cx="320" cy="412" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<path d="M327,459 L327,446 L345,446 L345,459" fill="none" stroke="#f1ece2" stroke-width="2.4"/>
-<rect x="329" y="458" width="14" height="14" rx="1" fill="#eba64f" fill-opacity=".82" stroke="#eba64f" stroke-opacity=".55"/>
-<path d="M378,486 L454,510 L530,486 L454,462 L378,486" fill="none" stroke="#8d8a84" stroke-width="1.4"/>
-<path d="M420,482 L428,428 L474,422 L490,460" fill="none" stroke="#f1ece2" stroke-width="3.2"/>
-<circle cx="420" cy="482" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<circle cx="428" cy="428" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<circle cx="474" cy="422" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<path d="M481,473 L481,460 L499,460 L499,473" fill="none" stroke="#f1ece2" stroke-width="2.4"/>
-<rect x="483" y="472" width="14" height="14" rx="1" fill="#eba64f" fill-opacity=".82" stroke="#eba64f" stroke-opacity=".55"/>
-<path d="M532,486 L608,510 L684,486 L608,462 L532,486" fill="none" stroke="#8d8a84" stroke-width="1.4"/>
-<path d="M574,482 L582,428 L628,402 L644,432" fill="none" stroke="#f1ece2" stroke-width="3.2"/>
-<circle cx="574" cy="482" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<circle cx="582" cy="428" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<circle cx="628" cy="402" r="4.6" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<path d="M635,445 L635,432 L653,432 L653,445" fill="none" stroke="#f1ece2" stroke-width="2.4"/>
-<rect x="637" y="444" width="14" height="14" rx="1" fill="#eba64f" fill-opacity=".82" stroke="#eba64f" stroke-opacity=".55"/>
-<path d="M400,526 L400,580" fill="none" stroke="#8fb3d1" stroke-width="2.2"/>
-<path d="M400,580 l-5.5,-13.0 l11.0,-0.0 z" fill="#8fb3d1"/>
-<text x="400" y="622" class="t-head" text-anchor="middle" fill="#8fb3d1">Probabilistic reachable set</text>
-<path d="M90,831 L105.5,822.337 L121,814.768 L136.5,807.556 L152,800.584 L167.5,793.806 L183,787.198 L198.5,780.754 L214,774.468 L229.5,768.343 L245,762.379 L260.5,756.581 L276,750.955 L291.5,745.504 L307,740.234 L322.5,735.151 L338,730.259 L353.5,725.564 L369,721.07 L384.5,716.78 L400,712.699 L415.5,708.829 L431,705.173 L446.5,701.732 L462,698.507 L477.5,695.499 L493,692.708 L508.5,690.132 L524,687.769 L539.5,685.618 L555,683.674 L570.5,681.935 L586,680.395 L601.5,679.049 L617,677.891 L632.5,676.914 L648,676.112 L663.5,675.476 L679,674.998 L694.5,674.668 L710,674.478 L710,944.478 L694.5,939.303 L679,934.247 L663.5,929.318 L648,924.525 L632.5,919.875 L617,915.377 L601.5,911.035 L586,906.857 L570.5,902.847 L555,899.009 L539.5,895.347 L524,891.864 L508.5,888.562 L493,885.442 L477.5,882.504 L462,879.748 L446.5,877.173 L431,874.776 L415.5,872.555 L400,870.505 L384.5,868.621 L369,866.899 L353.5,865.331 L338,863.911 L322.5,862.629 L307,861.477 L291.5,860.443 L276,859.518 L260.5,858.689 L245,857.941 L229.5,857.26 L214,856.63 L198.5,856.031 L183,855.442 L167.5,854.836 L152,854.18 L136.5,853.431 L121,852.516 L105.5,851.293 L90,849 Z" fill="#8fb3d1" fill-opacity="0.2" class="fillin"/>
-<path d="M90,831 L105.5,822.337 L121,814.768 L136.5,807.556 L152,800.584 L167.5,793.806 L183,787.198 L198.5,780.754 L214,774.468 L229.5,768.343 L245,762.379 L260.5,756.581 L276,750.955 L291.5,745.504 L307,740.234 L322.5,735.151 L338,730.259 L353.5,725.564 L369,721.07 L384.5,716.78 L400,712.699 L415.5,708.829 L431,705.173 L446.5,701.732 L462,698.507 L477.5,695.499 L493,692.708 L508.5,690.132 L524,687.769 L539.5,685.618 L555,683.674 L570.5,681.935 L586,680.395 L601.5,679.049 L617,677.891 L632.5,676.914 L648,676.112 L663.5,675.476 L679,674.998 L694.5,674.668 L710,674.478" fill="none" stroke="#8fb3d1" stroke-width="2.4" class="trace " pathLength="1"/>
-<path d="M90,849 L105.5,851.293 L121,852.516 L136.5,853.431 L152,854.18 L167.5,854.836 L183,855.442 L198.5,856.031 L214,856.63 L229.5,857.26 L245,857.941 L260.5,858.689 L276,859.518 L291.5,860.443 L307,861.477 L322.5,862.629 L338,863.911 L353.5,865.331 L369,866.899 L384.5,868.621 L400,870.505 L415.5,872.555 L431,874.776 L446.5,877.173 L462,879.748 L477.5,882.504 L493,885.442 L508.5,888.562 L524,891.864 L539.5,895.347 L555,899.009 L570.5,902.847 L586,906.857 L601.5,911.035 L617,915.377 L632.5,919.875 L648,924.525 L663.5,929.318 L679,934.247 L694.5,939.303 L710,944.478" fill="none" stroke="#8fb3d1" stroke-width="2.4" class="trace " pathLength="1"/>
-<path d="M90,833.654 L105.5,826.705 L121,820.585 L136.5,814.764 L152,809.153 L167.5,803.712 L183,798.419 L198.5,793.259 L214,788.225 L229.5,783.309 L245,778.505 L260.5,773.811 L276,769.223 L291.5,764.742 L307,760.366 L322.5,756.097 L338,751.937 L353.5,747.89 L369,743.96 L384.5,740.154 L400,736.477 L415.5,732.94 L431,729.55 L446.5,726.319 L462,723.256 L477.5,720.374 L493,717.684 L508.5,715.197 L524,712.927 L539.5,710.885 L555,709.081 L570.5,707.526 L586,706.229 L601.5,705.197 L617,704.437 L632.5,703.952 L648,703.744 L663.5,703.814 L679,704.158 L694.5,704.771 L710,705.645" fill="none" stroke="#8d8a84" stroke-width="1.1" class="trace " pathLength="1"/>
-<path d="M90,836.266 L105.5,830.818 L121,825.828 L136.5,820.989 L152,816.253 L167.5,811.602 L183,807.031 L198.5,802.537 L214,798.124 L229.5,793.795 L245,789.558 L260.5,785.419 L276,781.387 L291.5,777.472 L307,773.685 L322.5,770.035 L338,766.535 L353.5,763.197 L369,760.031 L384.5,757.05 L400,754.266 L415.5,751.689 L431,749.33 L446.5,747.2 L462,745.308 L477.5,743.661 L493,742.266 L508.5,741.128 L524,740.252 L539.5,739.64 L555,739.291 L570.5,739.204 L586,739.376 L601.5,739.802 L617,740.473 L632.5,741.381 L648,742.514 L663.5,743.86 L679,745.402 L694.5,747.126 L710,749.012" fill="none" stroke="#8d8a84" stroke-width="1.1" class="trace " pathLength="1"/>
-<path d="M90,838.303 L105.5,834.064 L121,830.025 L136.5,826.057 L152,822.15 L167.5,818.303 L183,814.523 L198.5,810.82 L214,807.203 L229.5,803.683 L245,800.271 L260.5,796.98 L276,793.821 L291.5,790.804 L307,787.942 L322.5,785.245 L338,782.723 L353.5,780.386 L369,778.243 L384.5,776.302 L400,774.569 L415.5,773.052 L431,771.754 L446.5,770.679 L462,769.831 L477.5,769.211 L493,768.818 L508.5,768.652 L524,768.709 L539.5,768.987 L555,769.48 L570.5,770.182 L586,771.085 L601.5,772.182 L617,773.462 L632.5,774.915 L648,776.53 L663.5,778.295 L679,780.197 L694.5,782.223 L710,784.361" fill="none" stroke="#8d8a84" stroke-width="1.1" class="trace " pathLength="1"/>
-<path d="M90,840.457 L105.5,837.557 L121,834.618 L136.5,831.69 L152,828.791 L167.5,825.936 L183,823.137 L198.5,820.407 L214,817.756 L229.5,815.197 L245,812.739 L260.5,810.392 L276,808.166 L291.5,806.07 L307,804.112 L322.5,802.3 L338,800.642 L353.5,799.146 L369,797.816 L384.5,796.66 L400,795.682 L415.5,794.887 L431,794.279 L446.5,793.862 L462,793.638 L477.5,793.609 L493,793.776 L508.5,794.141 L524,794.703 L539.5,795.461 L555,796.414 L570.5,797.558 L586,798.893 L601.5,800.412 L617,802.112 L632.5,803.987 L648,806.032 L663.5,808.238 L679,810.599 L694.5,813.107 L710,815.751" fill="none" stroke="#8d8a84" stroke-width="1.1" class="trace " pathLength="1"/>
-<path d="M90,842.901 L105.5,841.495 L121,839.753 L136.5,837.925 L152,836.06 L167.5,834.184 L183,832.317 L198.5,830.475 L214,828.671 L229.5,826.917 L245,825.226 L260.5,823.609 L276,822.078 L291.5,820.644 L307,819.319 L322.5,818.113 L338,817.039 L353.5,816.107 L369,815.328 L384.5,814.712 L400,814.269 L415.5,814.01 L431,813.943 L446.5,814.077 L462,814.418 L477.5,814.975 L493,815.751 L508.5,816.753 L524,817.982 L539.5,819.441 L555,821.13 L570.5,823.049 L586,825.194 L601.5,827.562 L617,830.147 L632.5,832.942 L648,835.939 L663.5,839.126 L679,842.492 L694.5,846.024 L710,849.709" fill="none" stroke="#8d8a84" stroke-width="1.1" class="trace " pathLength="1"/>
-<path d="M90,845.27 L105.5,845.242 L121,844.552 L136.5,843.651 L152,842.625 L167.5,841.522 L183,840.373 L198.5,839.204 L214,838.038 L229.5,836.897 L245,835.801 L260.5,834.771 L276,833.826 L291.5,832.985 L307,832.268 L322.5,831.692 L338,831.276 L353.5,831.037 L369,830.989 L384.5,831.148 L400,831.527 L415.5,832.137 L431,832.989 L446.5,834.09 L462,835.446 L477.5,837.062 L493,838.939 L508.5,841.076 L524,843.47 L539.5,846.117 L555,849.009 L570.5,852.137 L586,855.489 L601.5,859.052 L617,862.81 L632.5,866.747 L648,870.844 L663.5,875.083 L679,879.443 L694.5,883.903 L710,888.442" fill="none" stroke="#8d8a84" stroke-width="1.1" class="trace " pathLength="1"/>
-<path d="M90,847.166 L105.5,848.228 L121,848.374 L136.5,848.227 L152,847.912 L167.5,847.5 L183,847.038 L198.5,846.568 L214,846.122 L229.5,845.734 L245,845.432 L260.5,845.241 L276,845.188 L291.5,845.295 L307,845.582 L322.5,846.067 L338,846.767 L353.5,847.695 L369,848.863 L384.5,850.277 L400,851.943 L415.5,853.865 L431,856.041 L446.5,858.469 L462,861.142 L477.5,864.054 L493,867.192 L508.5,870.546 L524,874.099 L539.5,877.835 L555,881.737 L570.5,885.786 L586,889.962 L601.5,894.246 L617,898.616 L632.5,903.053 L648,907.539 L663.5,912.053 L679,916.579 L694.5,921.102 L710,925.606" fill="none" stroke="#8d8a84" stroke-width="1.1" class="trace " pathLength="1"/>
-<circle cx="90" cy="840" r="7" fill="#eba64f"/>
-<path d="M90,1038 L90,1102" fill="none" stroke="#8fb3d1" stroke-width="2.4"/>
-<text x="112" y="1060" class="t-head" text-anchor="start" fill="#f1ece2">Trajectories</text>
-<text x="112" y="1098" class="t-note" text-anchor="start" fill="#b4b0a8">to imitate</text>
-<path d="M90,1148 L90,1212" fill="none" stroke="#8fb3d1" stroke-width="2.4"/>
-<text x="112" y="1170" class="t-head" text-anchor="start" fill="#f1ece2">Dense reward</text>
-<text x="112" y="1208" class="t-note" text-anchor="start" fill="#b4b0a8">success across worlds</text>
-<path d="M90,1258 L90,1322" fill="none" stroke="#8fb3d1" stroke-width="2.4"/>
-<text x="112" y="1280" class="t-head" text-anchor="start" fill="#f1ece2">Bounds</text>
-<text x="112" y="1318" class="t-note" text-anchor="start" fill="#b4b0a8">for supported programs</text>
-</svg>
-<!--/overview-->
-    <figcaption>One model of the scene runs in many worlds at once. Their spread shows what an action can lead to before the robot takes it. For robot tasks the set is statistical.</figcaption>
-  </figure>
-</section>
-
-<section class="scene film" id="core">
-  <div class="plate"><video muted loop playsinline preload="none" poster="static/img/jupiter.webp" data-src="static/video/jupiter.mp4" aria-hidden="true"></video></div>
-  <div class="page">
-    <p class="kind rise">LeapCore</p>
-    <h2 class="rise">Bound the motion</h2>
-    <p class="lead rise">Point mode follows one motion. Set mode bounds a whole range of motions in the models it supports. Both read the same law.</p>
+<section class="idea" id="pipeline">
+  <div class="say">
+    <p class="kind rise">Agentic pipeline with Lean</p>
+    <h2 class="rise">Ask for a law</h2>
+    <p class="lead rise">Say what you need in a sentence. Agents write the law and its program. Then the checks begin. Tests try to break it, the proof checker Lean goes through the mathematics, and the GPU code is read back and compared. What fails goes back with the reason.</p>
+    <dl class="nums rise"><div><dt>51</dt><dd>laws in the library today</dd></div><div><dt>1 of 244</dt><dd>new submissions, repeats included, had passed all required checks by 07:28 on 27 December</dd></div></dl>
   </div>
+  <figure class="rise"><canvas id="loop" role="img" aria-label="A law travels from request to program, tests, proof and GPU code. Twice it is refused and sent back."></canvas><figcaption>Illustration of the loop.</figcaption></figure>
 </section>
 
-<section class="room figure" id="modes">
-  <figure class="rise">
-<!--modes-->
-<svg id="d-modes" class="draw wide-only" viewBox="0 0 1600 640" role="img" aria-label="One control step runs the policy, the physics and the reward from the same graph. Point mode follows four fixed loads out of 513 checked. Set mode bounds every load from minus one to one and gives an 18.74 percent chance of crossing 0.25.">
-<defs><linearGradient id="d-modes-g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2b2b31"/><stop offset=".5" stop-color="#17171a"/><stop offset="1" stop-color="#0d0d0f"/></linearGradient><linearGradient id="d-modes-s" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="d-modes-b" x="-12" width="25" y="-.1" height="1.2"><feGaussianBlur stdDeviation="9 6"/></filter></defs>
-<text x="200" y="84" class="t-head" text-anchor="middle" fill="#f1ece2">KernelIR</text>
-<text x="200" y="120" class="t-note" text-anchor="middle" fill="#b4b0a8">one control step</text>
-<path d="M229.108,233.059 L243.262,236.852 L256.943,242.104 L270,248.756 L282.29,256.738 L293.678,265.96 L304.04,276.322 L313.262,287.71 L321.244,300 L327.896,313.057 L333.148,326.738 L336.941,340.892 L339.233,355.366 L340,370 L339.233,384.634 L336.941,399.108 L333.148,413.262" fill="none" stroke="#8fb3d1" stroke-width="2"/>
-<path d="M333.148,413.262 l-1.9,-14.0 l10.6,2.8 z" fill="#8fb3d1"/>
-<path d="M304.04,463.678 L293.678,474.04 L282.29,483.262 L270,491.244 L256.943,497.896 L243.262,503.148 L229.108,506.941 L214.634,509.233 L200,510 L185.366,509.233 L170.892,506.941 L156.738,503.148 L143.057,497.896 L130,491.244 L117.71,483.262 L106.322,474.04 L95.9597,463.678" fill="none" stroke="#8fb3d1" stroke-width="2"/>
-<path d="M95.9597,463.678 l13.1,5.3 l-7.8,7.8 z" fill="#8fb3d1"/>
-<path d="M66.8521,413.262 L63.0593,399.108 L60.7669,384.634 L60,370 L60.7669,355.366 L63.0593,340.892 L66.8521,326.738 L72.1036,313.057 L78.7564,300 L86.7376,287.71 L95.9597,276.322 L106.322,265.96 L117.71,256.738 L130,248.756 L143.057,242.104 L156.738,236.852 L170.892,233.059" fill="none" stroke="#8fb3d1" stroke-width="2"/>
-<path d="M170.892,233.059 l-11.1,8.7 l-2.8,-10.6 z" fill="#8fb3d1"/>
-<circle cx="200" cy="230" r="9" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<text x="200" y="276" class="t-body" text-anchor="middle" fill="#f1ece2">Policy</text>
-<circle cx="321.244" cy="440" r="9" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<text x="299.244" y="443" class="t-body" text-anchor="end" fill="#f1ece2">Physics</text>
-<circle cx="78.7564" cy="440" r="9" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<text x="100.756" y="443" class="t-body" text-anchor="start" fill="#f1ece2">Reward</text>
-<path d="M362,370 L428,370" fill="none" stroke="#8d8a84" stroke-width="1.6"/>
-<path d="M428,370 l-13.0,5.5 l0.0,-11.0 z" fill="#8d8a84"/>
-<text x="500" y="84" class="t-head" text-anchor="start" fill="#f1ece2">Point mode</text>
-<text x="500" y="120" class="t-note" text-anchor="start" fill="#b4b0a8">one by one</text>
-<text x="980" y="96" class="t-num" text-anchor="end" fill="#f1ece2">513</text>
-<text x="980" y="136" class="t-note" text-anchor="end" fill="#b4b0a8">worlds, 4 of them shown</text>
-<path d="M500,190 L500,550 L980,550" fill="none" stroke="#8d8a84" stroke-width="1.4"/>
-<path d="M500,345.455 L980,345.455" fill="none" stroke="#eba64f" stroke-width="1.8" stroke-dasharray="7 7"/>
-<text x="486" y="558" class="t-note" text-anchor="end" fill="#b4b0a8">0</text>
-<text x="486" y="353.455" class="t-note" text-anchor="end" fill="#eba64f">0.25</text>
-<text x="486" y="230.727" class="t-note" text-anchor="end" fill="#b4b0a8">0.4</text>
-<text x="500" y="588" class="t-note" text-anchor="middle" fill="#b4b0a8">0</text>
-<text x="980" y="588" class="t-note" text-anchor="middle" fill="#b4b0a8">12</text>
-<text x="740" y="588" class="t-note" text-anchor="middle" fill="#b4b0a8">control step</text>
-<path d="M500,550 L540,550 L580,550 L620,550 L660,550 L700,550 L740,550 L780,550 L820,550 L860,550 L900,550 L940,550 L980,550" fill="none" stroke="#f1ece2" stroke-width="2.6" class="trace " pathLength="1"/>
-<circle cx="500" cy="550" r="4.5" fill="#f1ece2"/>
-<circle cx="580" cy="550" r="4.5" fill="#f1ece2"/>
-<circle cx="660" cy="550" r="4.5" fill="#f1ece2"/>
-<circle cx="740" cy="550" r="4.5" fill="#f1ece2"/>
-<circle cx="820" cy="550" r="4.5" fill="#f1ece2"/>
-<circle cx="900" cy="550" r="4.5" fill="#f1ece2"/>
-<circle cx="980" cy="550" r="4.5" fill="#f1ece2"/>
-<path d="M500,550 L540,498.864 L580,486.08 L620,476.491 L660,472.496 L700,470.299 L740,469.25 L780,468.714 L820,468.448 L860,468.315 L900,468.248 L940,468.215 L980,468.198" fill="none" stroke="#f1ece2" stroke-width="2.6" class="trace " pathLength="1"/>
-<circle cx="500" cy="550" r="4.5" fill="#f1ece2"/>
-<circle cx="580" cy="486.08" r="4.5" fill="#f1ece2"/>
-<circle cx="660" cy="472.496" r="4.5" fill="#f1ece2"/>
-<circle cx="740" cy="469.25" r="4.5" fill="#f1ece2"/>
-<circle cx="820" cy="468.448" r="4.5" fill="#f1ece2"/>
-<circle cx="900" cy="468.248" r="4.5" fill="#f1ece2"/>
-<circle cx="980" cy="468.198" r="4.5" fill="#f1ece2"/>
-<path d="M500,550 L540,396.591 L580,358.239 L620,329.474 L660,317.489 L700,310.898 L740,307.751 L780,306.141 L820,305.345 L860,304.945 L900,304.745 L940,304.645 L980,304.595" fill="none" stroke="#eba64f" stroke-width="2.6" class="trace " pathLength="1"/>
-<circle cx="500" cy="550" r="4.5" fill="#eba64f"/>
-<circle cx="580" cy="358.239" r="4.5" fill="#eba64f"/>
-<circle cx="660" cy="317.489" r="4.5" fill="#eba64f"/>
-<circle cx="740" cy="307.751" r="4.5" fill="#eba64f"/>
-<circle cx="820" cy="305.345" r="4.5" fill="#eba64f"/>
-<circle cx="900" cy="304.745" r="4.5" fill="#eba64f"/>
-<circle cx="980" cy="304.595" r="4.5" fill="#eba64f"/>
-<path d="M500,550 L540,345.455 L580,294.318 L620,255.966 L660,239.986 L700,231.197 L740,227.002 L780,224.855 L820,223.793 L860,223.26 L900,222.994 L940,222.86 L980,222.794" fill="none" stroke="#eba64f" stroke-width="2.6" class="trace " pathLength="1"/>
-<circle cx="500" cy="550" r="4.5" fill="#eba64f"/>
-<circle cx="580" cy="294.318" r="4.5" fill="#eba64f"/>
-<circle cx="660" cy="239.986" r="4.5" fill="#eba64f"/>
-<circle cx="740" cy="227.002" r="4.5" fill="#eba64f"/>
-<circle cx="820" cy="223.793" r="4.5" fill="#eba64f"/>
-<circle cx="900" cy="222.994" r="4.5" fill="#eba64f"/>
-<circle cx="980" cy="222.794" r="4.5" fill="#eba64f"/>
-<text x="1100" y="84" class="t-head" text-anchor="start" fill="#f1ece2">Set mode</text>
-<text x="1100" y="120" class="t-note" text-anchor="start" fill="#b4b0a8">all at once</text>
-<text x="1580" y="96" class="t-num" text-anchor="end" fill="#f1ece2">18.74%</text>
-<text x="1580" y="136" class="t-note" text-anchor="end" fill="#b4b0a8">chance of crossing 0.25</text>
-<path d="M1100,190 L1100,550 L1580,550" fill="none" stroke="#8d8a84" stroke-width="1.4"/>
-<path d="M1100,345.455 L1580,345.455" fill="none" stroke="#eba64f" stroke-width="1.8" stroke-dasharray="7 7"/>
-<text x="1086" y="558" class="t-note" text-anchor="end" fill="#b4b0a8">0</text>
-<text x="1086" y="353.455" class="t-note" text-anchor="end" fill="#eba64f">0.25</text>
-<text x="1086" y="230.727" class="t-note" text-anchor="end" fill="#b4b0a8">0.4</text>
-<text x="1100" y="588" class="t-note" text-anchor="middle" fill="#b4b0a8">0</text>
-<text x="1580" y="588" class="t-note" text-anchor="middle" fill="#b4b0a8">12</text>
-<text x="1340" y="588" class="t-note" text-anchor="middle" fill="#b4b0a8">control step</text>
-<path d="M1100,550 L1140,345.455 L1180,294.318 L1220,255.966 L1260,239.986 L1300,231.197 L1340,227.002 L1380,224.855 L1420,223.793 L1460,223.26 L1500,222.994 L1540,222.86 L1580,222.794 L1580,550 L1100,550 Z" fill="#8fb3d1" fill-opacity="0.24" class="fillin"/>
-<path d="M1100,550 L1140,345.455 L1180,294.318 L1220,255.966 L1260,239.986 L1300,231.197 L1340,227.002 L1380,224.855 L1420,223.793 L1460,223.26 L1500,222.994 L1540,222.86 L1580,222.794" fill="none" stroke="#8fb3d1" stroke-width="3" class="trace " pathLength="1"/>
-</svg>
-<svg id="d-modes-t" class="draw tall-only" viewBox="0 0 800 1470" role="img" aria-label="One control step runs the policy, the physics and the reward from the same graph. Point mode follows four fixed loads out of 513 checked. Set mode bounds every load from minus one to one and gives an 18.74 percent chance of crossing 0.25.">
-<defs><linearGradient id="d-modes-t-g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2b2b31"/><stop offset=".5" stop-color="#17171a"/><stop offset="1" stop-color="#0d0d0f"/></linearGradient><linearGradient id="d-modes-t-s" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="d-modes-t-b" x="-12" width="25" y="-.1" height="1.2"><feGaussianBlur stdDeviation="9 6"/></filter></defs>
-<text x="400" y="40" class="t-head" text-anchor="middle" fill="#f1ece2">KernelIR</text>
-<text x="400" y="76" class="t-note" text-anchor="middle" fill="#b4b0a8">one control step</text>
-<path d="M429.108,113.059 L443.262,116.852 L456.943,122.104 L470,128.756 L482.29,136.738 L493.678,145.96 L504.04,156.322 L513.262,167.71 L521.244,180 L527.896,193.057 L533.148,206.738 L536.941,220.892 L539.233,235.366 L540,250 L539.233,264.634 L536.941,279.108 L533.148,293.262" fill="none" stroke="#8fb3d1" stroke-width="2"/>
-<path d="M533.148,293.262 l-1.9,-14.0 l10.6,2.8 z" fill="#8fb3d1"/>
-<path d="M504.04,343.678 L493.678,354.04 L482.29,363.262 L470,371.244 L456.943,377.896 L443.262,383.148 L429.108,386.941 L414.634,389.233 L400,390 L385.366,389.233 L370.892,386.941 L356.738,383.148 L343.057,377.896 L330,371.244 L317.71,363.262 L306.322,354.04 L295.96,343.678" fill="none" stroke="#8fb3d1" stroke-width="2"/>
-<path d="M295.96,343.678 l13.1,5.3 l-7.8,7.8 z" fill="#8fb3d1"/>
-<path d="M266.852,293.262 L263.059,279.108 L260.767,264.634 L260,250 L260.767,235.366 L263.059,220.892 L266.852,206.738 L272.104,193.057 L278.756,180 L286.738,167.71 L295.96,156.322 L306.322,145.96 L317.71,136.738 L330,128.756 L343.057,122.104 L356.738,116.852 L370.892,113.059" fill="none" stroke="#8fb3d1" stroke-width="2"/>
-<path d="M370.892,113.059 l-11.1,8.7 l-2.8,-10.6 z" fill="#8fb3d1"/>
-<circle cx="400" cy="110" r="9" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<text x="400" y="156" class="t-body" text-anchor="middle" fill="#f1ece2">Policy</text>
-<circle cx="521.244" cy="320" r="9" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<text x="543.244" y="338" class="t-body" text-anchor="start" fill="#f1ece2">Physics</text>
-<circle cx="278.756" cy="320" r="9" fill="#131316" stroke="#f1ece2" stroke-width="2"/>
-<text x="256.756" y="338" class="t-body" text-anchor="end" fill="#f1ece2">Reward</text>
-<text x="110" y="474" class="t-head" text-anchor="start" fill="#f1ece2">Point mode</text>
-<text x="110" y="512" class="t-note" text-anchor="start" fill="#b4b0a8">one by one</text>
-<text x="740" y="484" class="t-num" text-anchor="end" fill="#f1ece2">513</text>
-<text x="740" y="520" class="t-note" text-anchor="end" fill="#b4b0a8">worlds, 4 of them shown</text>
-<path d="M110,560 L110,870 L740,870" fill="none" stroke="#8d8a84" stroke-width="1.4"/>
-<path d="M110,693.864 L740,693.864" fill="none" stroke="#eba64f" stroke-width="1.8" stroke-dasharray="7 7"/>
-<text x="96" y="878" class="t-note" text-anchor="end" fill="#b4b0a8">0</text>
-<text x="96" y="701.864" class="t-note" text-anchor="end" fill="#eba64f">0.25</text>
-<text x="96" y="596.182" class="t-note" text-anchor="end" fill="#b4b0a8">0.4</text>
-<text x="110" y="908" class="t-note" text-anchor="middle" fill="#b4b0a8">0</text>
-<text x="740" y="908" class="t-note" text-anchor="middle" fill="#b4b0a8">12</text>
-<text x="425" y="908" class="t-note" text-anchor="middle" fill="#b4b0a8">control step</text>
-<path d="M110,870 L162.5,870 L215,870 L267.5,870 L320,870 L372.5,870 L425,870 L477.5,870 L530,870 L582.5,870 L635,870 L687.5,870 L740,870" fill="none" stroke="#f1ece2" stroke-width="2.6" class="trace " pathLength="1"/>
-<circle cx="110" cy="870" r="4.5" fill="#f1ece2"/>
-<circle cx="215" cy="870" r="4.5" fill="#f1ece2"/>
-<circle cx="320" cy="870" r="4.5" fill="#f1ece2"/>
-<circle cx="425" cy="870" r="4.5" fill="#f1ece2"/>
-<circle cx="530" cy="870" r="4.5" fill="#f1ece2"/>
-<circle cx="635" cy="870" r="4.5" fill="#f1ece2"/>
-<circle cx="740" cy="870" r="4.5" fill="#f1ece2"/>
-<path d="M110,870 L162.5,825.966 L215,814.957 L267.5,806.701 L320,803.261 L372.5,801.369 L425,800.466 L477.5,800.003 L530,799.775 L582.5,799.66 L635,799.603 L687.5,799.574 L740,799.56" fill="none" stroke="#f1ece2" stroke-width="2.6" class="trace " pathLength="1"/>
-<circle cx="110" cy="870" r="4.5" fill="#f1ece2"/>
-<circle cx="215" cy="814.957" r="4.5" fill="#f1ece2"/>
-<circle cx="320" cy="803.261" r="4.5" fill="#f1ece2"/>
-<circle cx="425" cy="800.466" r="4.5" fill="#f1ece2"/>
-<circle cx="530" cy="799.775" r="4.5" fill="#f1ece2"/>
-<circle cx="635" cy="799.603" r="4.5" fill="#f1ece2"/>
-<circle cx="740" cy="799.56" r="4.5" fill="#f1ece2"/>
-<path d="M110,870 L162.5,737.898 L215,704.872 L267.5,680.103 L320,669.782 L372.5,664.106 L425,661.397 L477.5,660.01 L530,659.325 L582.5,658.98 L635,658.808 L687.5,658.722 L740,658.679" fill="none" stroke="#eba64f" stroke-width="2.6" class="trace " pathLength="1"/>
-<circle cx="110" cy="870" r="4.5" fill="#eba64f"/>
-<circle cx="215" cy="704.872" r="4.5" fill="#eba64f"/>
-<circle cx="320" cy="669.782" r="4.5" fill="#eba64f"/>
-<circle cx="425" cy="661.397" r="4.5" fill="#eba64f"/>
-<circle cx="530" cy="659.325" r="4.5" fill="#eba64f"/>
-<circle cx="635" cy="658.808" r="4.5" fill="#eba64f"/>
-<circle cx="740" cy="658.679" r="4.5" fill="#eba64f"/>
-<path d="M110,870 L162.5,693.864 L215,649.83 L267.5,616.804 L320,603.043 L372.5,595.475 L425,591.863 L477.5,590.014 L530,589.1 L582.5,588.64 L635,588.411 L687.5,588.296 L740,588.239" fill="none" stroke="#eba64f" stroke-width="2.6" class="trace " pathLength="1"/>
-<circle cx="110" cy="870" r="4.5" fill="#eba64f"/>
-<circle cx="215" cy="649.83" r="4.5" fill="#eba64f"/>
-<circle cx="320" cy="603.043" r="4.5" fill="#eba64f"/>
-<circle cx="425" cy="591.863" r="4.5" fill="#eba64f"/>
-<circle cx="530" cy="589.1" r="4.5" fill="#eba64f"/>
-<circle cx="635" cy="588.411" r="4.5" fill="#eba64f"/>
-<circle cx="740" cy="588.239" r="4.5" fill="#eba64f"/>
-<text x="110" y="1004" class="t-head" text-anchor="start" fill="#f1ece2">Set mode</text>
-<text x="110" y="1042" class="t-note" text-anchor="start" fill="#b4b0a8">all at once</text>
-<text x="740" y="1014" class="t-num" text-anchor="end" fill="#f1ece2">18.74%</text>
-<text x="740" y="1050" class="t-note" text-anchor="end" fill="#b4b0a8">chance of crossing 0.25</text>
-<path d="M110,1090 L110,1400 L740,1400" fill="none" stroke="#8d8a84" stroke-width="1.4"/>
-<path d="M110,1223.86 L740,1223.86" fill="none" stroke="#eba64f" stroke-width="1.8" stroke-dasharray="7 7"/>
-<text x="96" y="1408" class="t-note" text-anchor="end" fill="#b4b0a8">0</text>
-<text x="96" y="1231.86" class="t-note" text-anchor="end" fill="#eba64f">0.25</text>
-<text x="96" y="1126.18" class="t-note" text-anchor="end" fill="#b4b0a8">0.4</text>
-<text x="110" y="1438" class="t-note" text-anchor="middle" fill="#b4b0a8">0</text>
-<text x="740" y="1438" class="t-note" text-anchor="middle" fill="#b4b0a8">12</text>
-<text x="425" y="1438" class="t-note" text-anchor="middle" fill="#b4b0a8">control step</text>
-<path d="M110,1400 L162.5,1223.86 L215,1179.83 L267.5,1146.8 L320,1133.04 L372.5,1125.47 L425,1121.86 L477.5,1120.01 L530,1119.1 L582.5,1118.64 L635,1118.41 L687.5,1118.3 L740,1118.24 L740,1400 L110,1400 Z" fill="#8fb3d1" fill-opacity="0.24" class="fillin"/>
-<path d="M110,1400 L162.5,1223.86 L215,1179.83 L267.5,1146.8 L320,1133.04 L372.5,1125.47 L425,1121.86 L477.5,1120.01 L530,1119.1 L582.5,1118.64 L635,1118.41 L687.5,1118.3 L740,1118.24" fill="none" stroke="#8fb3d1" stroke-width="3" class="trace " pathLength="1"/>
-</svg>
-<!--/modes-->
-    <figcaption>A servo with a fixed, unknown load. Point mode answers for the loads it runs. Set mode bounds the position for every load from &minus;1 to +1. The shaded range shows this bound. For a load drawn uniformly, the chance of rising above 0.25 within 12 steps is 18.74%.</figcaption>
-  </figure>
+<section class="idea flip" id="proof">
+  <div class="say">
+    <p class="kind rise">Verifiable</p>
+    <h2 class="rise">Check every link</h2>
+    <p class="lead rise">A proof helps only if it is about the code that runs. For 14 laws, Lean ties the time step to the GPU code we read back. For the pendulum the proof starts at our reading of the published equation. The GPU itself we test.</p>
+    <dl class="nums rise"><div><dt>14 of 14</dt><dd>step rules match the GPU instructions in exact arithmetic under our instruction model</dd></div><div><dt>182</dt><dd>proved statements, accepted by a second, independent checker</dd></div></dl>
+  </div>
+  <figure class="rise"><canvas id="board" role="img" aria-label="Table of 14 laws. Step and GPU code are proved for all, a rounding bound for one step exists for 11, the published equation is tied for one, and all are tested on a real GPU."></canvas><figcaption><i class="k k-blue"></i>proved <i class="k k-amber"></i>tested <i class="k k-dim"></i>not yet. A proof can match the step even when the step is too coarse or the source was misread. We planted 85 wrong laws. The first check let 58 pass, a second one still let 17 pass. Their equations were right, but a label, description or source was wrong.</figcaption></figure>
 </section>
 
-<section class="wide">
-  <picture><img src="static/img/encounter.webp" srcset="static/img/encounter_s.webp 1280w, static/img/encounter.webp 2400w" sizes="100vw" alt="Voyager 1 in front of Jupiter, with the simulated flights as faint blue points" loading="lazy" decoding="async" width="2400" height="1005"></picture>
-  <div class="wide-text">
-    <h3 class="rise">Voyager 1 at Jupiter</h3>
-    <p class="rise">After a first look at the data, we chose a starting spread of 100 km and 1 m/s. The set computed from half a million simulated flights held 98.97 percent of 524,288 further simulated flights at all hours together, and all 144 later hourly positions of the real flight.</p>
+<section class="idea" id="worlds">
+  <div class="say">
+    <p class="kind rise">Efficiency</p>
+    <h2 class="rise">Run every world</h2>
+    <p class="lead rise">One GPU runs thousands of worlds at once. More GPUs share the work and return the same final positions, byte for byte.</p>
+    <dl class="nums rise"><div><dt>27.9–30.0×</dt><dd>the throughput of one H100 on 32 cards for 262,144 independent worlds across three scenes.</dd></div><div><dt>1.34 to 9.70×</dt><dd>the speed of MuJoCo Warp, another GPU simulator, for the same simulated time in 36 of 36 comparisons</dd></div></dl>
   </div>
+  <figure class="rise"><canvas id="race" role="img" aria-label="The same 262,144 lifts take 12 seconds on one GPU and 0.43 seconds on 32 GPUs. In 36 comparisons LeapSim is 1.34 to 9.70 times as fast as MuJoCo Warp."></canvas><figcaption>Setup and compilation are not included. Above H100 GPUs. Below RTX 5090, three box scenes, several builds of our optional fast kernels. LeapSim leads in 28 of 36 per step. In cold-start training, Warp led in 9 of 10 pairs on each of two tasks. Both missed the accuracy targets.</figcaption></figure>
 </section>
 
-<section class="scene" id="worlds">
-  <div class="plate"><picture><img src="static/img/many.webp" srcset="static/img/many_s.webp 1280w, static/img/many.webp 2400w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="" loading="lazy" decoding="async" width="2400" height="1350"></picture></div>
-  <div class="page">
-    <p class="kind rise">LeapSim</p>
-    <h2 class="rise">Run the worlds</h2>
-    <p class="lead rise">In three scenes with 262,144 independent worlds each, 32 GPUs return the final positions in the same order and with the same bytes as one.</p>
+<section class="idea flip" id="reward">
+  <div class="say">
+    <p class="kind rise">Dense reward</p>
+    <h2 class="rise">Feel the slope</h2>
+    <p class="lead rise">One grasp can succeed by chance. Try it in thousands of worlds and a pattern emerges. A small shift in the grip can make success much more likely.</p>
+    <dl class="nums rise"><div><dt>+46 points</dt><dd>higher mean checkpoint success with rewards for progress compared with success alone, across four simulated tasks</dd></div><div><dt>2.07×</dt><dd>as fast to 80% success on H100 with search, imitation and brief policy training compared with dense PPO from scratch</dd></div></dl>
   </div>
-  <div class="page">
-    <dl class="facts">
-      <div class="rise"><dt>30.0&times;</dt><dd>with 32 H100 GPUs against one. Three scenes reach 27.9 to 30.0, without setup and compilation</dd></div>
-      <div class="rise"><dt>30.8&times;</dt><dd>for one bed of 100 million grains on 32 GPUs, step time alone</dd></div>
-      <div class="rise"><dt>1.34 to 9.70&times;</dt><dd>the speed of tuned MuJoCo Warp 4.2.0 for equal simulated time, in 36 of 36 comparisons of three box scenes on an RTX 5090, with several builds of our opt-in kernels</dd></div>
-      <div class="rise"><dt>2.07&times;</dt><dd>faster to 80% success with search, imitation and short fine-tuning than with reinforcement learning from scratch on a dense reward. Four gantry tasks on one H100. On an RTX 5090 it is 1.41&times;</dd></div>
-    </dl>
-  </div>
+  <figure class="rise"><canvas id="hill" role="img" aria-label="In one world every grasp succeeds. In 2,048 worlds the success rate forms a hill, and a grasp can climb it."></canvas><figcaption>45 grips at 45 N, each in 2,048 simulated worlds. Training was a separate experiment. Using this hill as a reward has yet to show a gain. Searching from one start already gave 1.97× on H100. Multiple starts added about 5%.</figcaption></figure>
 </section>
 
-<section class="scene light" id="belief">
-  <div class="plate"><picture><img src="static/img/veil.webp" srcset="static/img/veil_s.webp 1280w, static/img/veil.webp 2400w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="" loading="lazy" decoding="async" width="2400" height="1350"></picture></div>
-  <div class="page">
-    <p class="kind rise">LeapHarness</p>
-    <h2 class="rise">Carry the doubt</h2>
-    <p class="lead rise">A camera gives an estimate, not the object. LeapHarness keeps the estimate with its possible error and tries a motion in 128 variations of the scene. The agent sees how often the gripper makes contact and where the objects end up. It can act, revise, look again or stop.</p>
+<section class="archive" id="archive">
+  <div class="intro">
+    <div><p class="kind rise">The archive</p><h2 class="rise">One task for every law</h2></div>
+    <p class="rise"><span id="archive-count"></span> We try settings in order and take the first that clears a 95% success threshold after allowing for sampling error. We test it in fresh simulations. The blue band separately targets 99% of whole curves.</p>
   </div>
-  <div class="page">
-    <p class="lead rise">It is designed to narrow the gap between the real scene and the simulated one. Its errors are assumed and its forecasts are not calibrated yet. They do not give the chance of success, and we have not tested it with a real camera or a real robot.</p>
+  <div class="show" id="example" role="region" aria-labelledby="x-title" tabindex="-1"><div class="archive-tools"><button type="button" id="cycle">Pause tour</button><a href="#groups">Choose a task ↓</a></div>
+    <div class="label"><h3 id="x-title"></h3><p id="x-task"></p></div>
+    <canvas id="exhibit" role="img" aria-label="Recorded motion, sampled curves and settings tested"></canvas>
+    <div class="result"><p id="x-say"></p><dl><div><dt id="x-test"></dt><dd>new trials reached the goal</dd></div><div><dt id="x-set"></dt><dd>curves stayed in the blue band</dd></div></dl><p class="small"><span id="x-law"></span> <span id="x-vary"></span></p></div>
   </div>
+  <p role="status" class="unseen" id="archive-status"></p><div id="groups" tabindex="-1" role="group" aria-label="Subjects"></div>
+  <div id="wall" role="group" aria-label="Choose a recorded task"></div>
 </section>
 
-<section class="scene" id="stack">
-  <div class="plate"><picture><img src="static/img/die.webp" srcset="static/img/die_s.webp 1280w, static/img/die.webp 2400w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="" loading="lazy" decoding="async" width="2400" height="1350"></picture></div>
-  <div class="page">
-    <p class="kind rise">Hardware, software, physics</p>
-    <h2 class="rise">From silicon to&nbsp;motion</h2>
-    <p class="lead rise">A late command leaves a motor at its old voltage. LeapSim follows one command from the clock tick to the angle of the joint.</p>
-  </div>
-</section>
-
-<section class="room" id="chip">
-  <ol class="chain rise" aria-label="What the model follows"><li>Clock</li><li>Cycles</li><li>Deadline</li><li>Voltage</li><li>Current</li><li>Torque</li><li>Joint</li></ol>
-  <div class="bench rise">
-    <div class="field">
-      <svg id="designs" viewBox="0 0 860 470" role="img" aria-label="200 simulated designs by clock and word length. Filled points have a computed bound within 1 mrad. Open points meet the limit in all 500 samples without confirmation from the bound. Gray points exceed it in at least one sample."></svg>
-      <ul class="key"><li><i class="k-set"></i>bound within 1 mrad</li><li><i class="k-draw"></i>all samples pass, bound open</li><li><i class="k-no"></i>a sample fails</li></ul>
-    </div>
-    <div class="read" aria-live="polite">
-      <label>Clock <output id="o-clock"></output><input type="range" id="clock" min="0" max="19" value="1"></label>
-      <label>Word length <output id="o-bits"></output><input type="range" id="bits" min="0" max="9" value="4"></label>
-      <dl><div><dt id="r-miss"></dt><dd>deadlines missed</dd></div><div><dt id="r-draw"></dt><dd>largest recorded error in 500 worlds</dd></div><div><dt id="r-set"></dt><dd>computed upper bound</dd></div></dl>
-      <p id="verdict"></p>
-    </div>
-  </div>
-  <p class="note rise">One simulated joint follows a 1 Hz sine of 0.3 rad. Each of 200 hypothetical controllers ran in 500 worlds for 1.25 s, and after 0.25 s we checked the angle every millisecond against 1 mrad, about 0.06 degrees. Sensors are ideal, loads, gains and friction are synthetic, and the bound is numerical. No physical controller was tested. Rows and columns are evenly spaced by design, not by value.</p>
-</section>
-
-<section class="room" id="press">
-  <h3 class="rise">The task changes the choice</h3>
-  <p class="lead rise">Now the arm has to push a peg into a socket while its motor warms up. A chip that is good enough for a free joint is too weak for the press.</p>
-  <div class="presses rise">
-    <figure><svg viewBox="0 0 500 100" role="img" aria-label="340 of 500 presses completed"><defs><pattern id="dot-a" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.6" class="d-ok"/></pattern><pattern id="dot-b" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.1" class="d-no"/></pattern></defs><rect width="340" height="100" fill="url(#dot-a)"/><rect x="340" width="160" height="100" fill="url(#dot-b)"/></svg><figcaption><b>340 of 500</b><span>4.5 MHz, 6 bits. Enough for the free joint.</span></figcaption></figure>
-    <figure><svg viewBox="0 0 500 100" role="img" aria-label="500 of 500 presses completed"><rect width="500" height="100" fill="url(#dot-a)"/></svg><figcaption><b>500 of 500</b><span>5 MHz, 8 bits. Chosen by the press.</span></figcaption></figure>
-  </div>
-  <p class="note rise">Each dot is one simulated press. It counts when the peg ends within 1 mm of its seat and pushes with at least 1 N. We tried 400 controllers in the same 500 worlds and took the slowest clock with at least 475 completed presses. Heat lowered the holding force by about a third. After repeated loads above the motor rating, no press reached 1 N. Controller, loads and scene are synthetic.</p>
+<section class="pair" id="systems">
+  <article>
+    <p class="kind rise">Hardware, software, physics</p><h2 class="rise">From silicon to motion</h2>
+    <canvas id="press" role="img" aria-label="With 4.5 MHz and 6 bits 340 of 500 presses work, with 5 MHz and 8 bits all 500"></canvas>
+    <p class="rise">LeapSim follows one command from the clock tick to the angle of a joint. A chip that suits a freely moving joint can be too weak for pressing a peg into a socket. Each dot is one simulated press. Controllers, loads and scene are synthetic.</p>
+  </article>
+  <article>
+    <p class="kind rise">LeapHarness</p><h2 class="rise">Carry the doubt</h2>
+    <canvas id="doubt" role="img" aria-label="A gripper reaches for a box whose position is uncertain. After a second look the estimates move together."></canvas>
+    <p class="rise">A camera gives an estimate, not the object. LeapHarness keeps the estimate with an assumed error, tries a motion in 128 variations and lets the agent act, look again or stop. The picture is an illustration. It is designed to narrow the gap to the real scene. Its forecasts are not calibrated yet, and it has not run on a real robot.</p>
+  </article>
 </section>
 
 <section class="room limits" id="limits">
-  <h2 class="rise">What remains</h2>
-  <ul class="remains">
-    <li class="rise">Per integration step, LeapSim leads in 28 of the 36 speed comparisons.</li>
-    <li class="rise">In cold-start training on push and drawer, MuJoCo Warp reached the success threshold first in 9 of 10 pairs on each. Both engines failed the accuracy check there.</li>
-    <li class="rise">18 of 42 two-arm tasks pass on at least 52 of 64 starts in each of two sets. The check samples surfaces every 1 mm and 4 ms, and some tasks are not fully checked yet.</li>
-    <li class="rise">Checked bounds cover supported model programs. Full robot tasks use statistics.</li>
-  </ul>
   <details class="fine rise">
-    <summary>What the six missions assume</summary>
+    <summary>What the missions and numbers assume</summary>
     <dl>
-      <div><dt>All six</dt><dd>Every world was simulated by LeapSim before you opened this page, and the terminal replays a part of them. The spread of the unknown quantities is our assumption. The choice rule was fixed before the runs, and the chosen action was tested on new worlds.</dd></div>
-      <div><dt>Reach Saturn</dt><dd>Sun, Jupiter and its large moons act on the craft. One perfect kick below 100 m/s is allowed, computed from the exact state in each world. The aim of the real Voyager 1 is one of the 41 choices. The real craft corrected its path several times.</dd></div>
-      <div><dt>Break the sound barrier</dt><dd>A computed leather whip in one plane, not compared with a measured one. Its strength and stiffness are assumed. A crack counts when the tip passes 343.2 m/s before the whip tears. In most worlds it tears after that.</dd></div>
-      <div><dt>Outlast the earthquake</dt><dd>Fifteen rigid stones without mortar on a radius of 1 m, shaken sideways by six sine waves with a peak of 0.30 g. An arch stands when no stone is more than 50 mm out of place.</dd></div>
-      <div><dt>Cross the storm</dt><dd>A uniform wing with a linear law and an assumed load limit. The choice is close: with 4,096 other storms the same rule would have taken 129 m/s. Over 40,000 storms not used for the choice, 99.1% of the flights at 132 m/s stayed below the limit.</dd></div>
-      <div><dt>Find the smallest chip</dt><dd>Smallest means clock rate times word length among 200 hypothetical designs with a computed bound within 1 mrad. Smaller designs also passed all samples, but their bound was too wide or missing. The 200 designs were known from an earlier study.</dd></div>
-      <div><dt>Lift the box</dt><dd>A simple simulated arm follows a fixed plan and does not look again. We raised the force limit of its fingers from 40 to 100 N to allow a grip of 45 N. The obvious grasp is the weakest of three grips that lifts the most likely box. Most of the gain comes from the stronger grip.</dd></div>
+      <div><dt>All six</dt><dd>Every world was simulated by LeapSim before you opened this page, and the terminal replays a part of them. The spread of the unknown quantities is our assumption. The choice rule was fixed before the runs, except for the chip. Every chosen action was tested on new worlds.</dd></div>
+      <div><dt>Reach Saturn</dt><dd>Sun and Jupiter pull on the craft, its large moons until 8 March 1979. Saturn is a moving target without a pull of its own. One perfect kick below 100 m/s is allowed, computed from the exact state in each world. The aim of the real Voyager 1 is one of the 41 choices. The real craft corrected its path several times.</dd></div>
+      <div><dt>Break the sound barrier</dt><dd>A computed leather whip in one plane, not compared with a measured one. Its strength and stiffness are assumed. A crack counts when the tip passes 343.2 m/s, the speed of sound in dry air at 20 °C, before the whip tears. In most worlds it tears just after that. Real whips last much longer, so our assumed strength or hand path is probably too harsh.</dd></div>
+      <div><dt>Outlast the earthquake</dt><dd>Fifteen rigid stones without mortar on a radius of 1 m, shaken sideways by six sine waves with a peak of 0.30 g. An arch stands when no stone is more than 50 mm out of place. We tried ten thicknesses from 120 to 300 mm. The thinnest that passed is 220 mm.</dd></div>
+      <div><dt>Cross the storm</dt><dd>A uniform wing with a linear law and an assumed load limit. The choice is close: with 4,096 other storms the same rule would have taken 129 m/s. At 132 m/s, 9,904 of 10,000 new flights stayed below the load limit. We refined the band definition after inspecting early flights.</dd></div>
+      <div><dt>Find the smallest chip</dt><dd>Smallest means clock rate times word length among 200 hypothetical designs of one joint whose computed error bound stays within 1 mrad, about 0.06°, at 1 ms intervals after the initial 0.25 seconds. No chip was measured. Smaller designs also passed all samples, but their bound was too wide or missing. The 200 designs were known from an earlier study.</dd></div>
+      <div><dt>Lift what you cannot see</dt><dd>A simple simulated arm follows a fixed plan and does not look again. We raised the force limit of its fingers from 40 to 100 N to allow a grip of 45 N. The obvious grasp is the weakest of three grips that lifts the most likely box. Most of the gain comes from the stronger grip.</dd></div>
+      <div><dt>Speed</dt><dd>The 36 comparisons cover simulation after startup. Two early runs lost and four failed the accuracy test. The results include later builds and revised settings. In whole training runs from a cold start, MuJoCo Warp was faster in 9 of 10 pairs on each of two tasks, and both engines missed our accuracy check there.</dd></div>
+      <div><dt>Training</dt><dd>Cold starts include compilation. A miss counts as 420 seconds. Relative to dense PPO, the geometric mean speedup was 2.07× on H100 (95% interval 1.79–2.40) and 1.41× on RTX 5090 (1.26–1.57). On RTX 5090 the additional benefit of multiple starts was inconclusive.</dd></div><div><dt>Robot tasks</dt><dd>So far 18 of 42 two-arm tasks pass our strict check of every contact, with ideal motors. Proved bounds cover the supported model programs. Whole robot scenes rely on statistics from many worlds.</dd></div>
+      <div><dt>Archive</dt><dd>We assume the sizes, loads and variations. For each setting we simulate 4,096 trials. The one-sided 95% Wilson lower bound on success must reach 95%. We fit and calibrate the band on two other batches and test it at all 121 recorded times on a fresh batch. A refused step counts against task success. Coverage describes the recorded curves under these assumptions. These are illustrative simulations. The time step has not been validated for every task.</dd></div>
     </dl>
   </details>
+
 </section>
 </main>
-
 <footer class="end" id="begin">
   <div class="plate"><picture><source media="(max-aspect-ratio: 4/5)" srcset="static/img/gate_tall.webp"><img src="static/img/end.webp" srcset="static/img/end_s.webp 1280w, static/img/end.webp 2400w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="" loading="lazy" decoding="async" width="2400" height="1350"></picture></div>
   <div class="end-text">
@@ -690,13 +149,19 @@
 python -m pip install -e .
 python -m leapsim.examples.kernelir_reach_tube</code></pre>
     <p class="rise">Linux and Python 3.10 or newer. This example runs on a CPU.</p>
-    <p class="credit">Simulated with LeapSim, rendered with Blender. Flight data from NASA/JPL Horizons, approach images from NASA/JPL, map of Jupiter from NASA/JPL/Space Science Institute, spacecraft model from NASA VTAD. The halls, the terminal and the processor are illustrations. The terminal replays recorded runs.</p>
+    <p class="credit">Simulated with LeapSim, rendered with Blender. Flight data from NASA/JPL Horizons. The halls and the terminal are illustrations. The terminal replays recorded runs.</p>
   </div>
 </footer>
-<script src="static/page.js?v=1227d" defer></script>
-<script src="static/data/screen.js?v=1227d" defer></script>
-<script src="static/vision.js?v=1227d" defer></script>
-<script src="static/missions.js?v=1227d" defer></script>
-<script src="static/terminal.js?v=1227d" defer></script>
+<script src="static/page.js?v=1227h" defer></script>
+<script src="static/scope.js?v=1227h" defer></script>
+<script src="static/voyage.js?v=1227h" defer></script>
+<script src="static/ideas.js?v=1227h" defer></script>
+<script src="static/data/archive.js?v=1227h" defer></script>
+<script src="static/art.js?v=1227h" defer></script>
+<script src="static/archive.js?v=1227h" defer></script>
+<script src="static/data/screen.js?v=1227h" defer></script>
+<script src="static/vision.js?v=1227h" defer></script>
+<script src="static/missions.js?v=1227h" defer></script>
+<script src="static/terminal.js?v=1227h" defer></script>
 </body>
 </html>

@@ -9,7 +9,7 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, u) 
 const num = (v, d = 0) => v.toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 const STEPS = [["TASK", 5.2], ["FUTURES", 8], ["SETS", 5.5], ["CHOICE", 5.5], ["ACT", 8.5], ["RESULT", 9]];
 const list = window.MISSIONS, DATA = {}, asked = {};
-const need = (m) => asked[m.id] || (asked[m.id] = fetch("static/data/m_" + m.id + ".json?v=1227d").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { DATA[m.id] = d; }).catch(() => { delete asked[m.id]; }));
+const need = (m) => asked[m.id] || (asked[m.id] = fetch("static/data/m_" + m.id + ".json?v=1227h").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { DATA[m.id] = d; }).catch(() => { delete asked[m.id]; }));
 
 let tube = null, view = null;
 try { tube = new Vision(glass); } catch { gate.classList.add("no-light"); return; }
@@ -37,7 +37,9 @@ function hud(V, m, d, S) {
   let sent = 0; m.title.forEach((s, i) => { const vis = typing(s, t0 - sent / 34, 34); sent += s.length; txt(vis, L, ty + i * k * c * 2.3, k, HOT, mix(1.15, .95, g)); if (S.time < 3.4 && vis.length < s.length && vis.length) txt(" ", L + vis.length * k * c, ty + i * k * c * 2.3, k, AMBER, 1, true); });
   if (step === 0) {
     const out = 1 - clamp(g * 4); txt("MISSION " + (cur + 1), L, y0 - c * 3.6, 1, AMBER, .8 * clamp(S.time * 2) * out);
-    const y = y0 + h0 + c * 2.2, Q = small && !V.tube ? d.unknown.slice(0, 5).flatMap((q, k) => [[k ? q[0] : "UNKNOWN: " + q[0], .95], ...wrap("  " + q[1], cols).map((s) => [s, .6])]) : d.unknown.slice(0, V.tube ? 3 : 6).map((q, k) => [((k ? "         " : "UNKNOWN  ") + q[0] + ": " + q[1]).slice(0, cols), .85]);
+    const y = y0 + h0 + c * 2.2, Q = small && !V.tube ? d.unknown.slice(0, d.unknown.length > 5 ? 4 : 5).flatMap((q, k) => [[k ? q[0] : "UNKNOWN: " + q[0], .95], ...wrap("  " + q[1], cols).map((s) => [s, .6])]) : d.unknown.slice(0, V.tube ? 3 : 6).map((q, k) => [((k ? "         " : "UNKNOWN  ") + q[0] + ": " + q[1]).slice(0, cols), .85]);
+    const limit = V.tube ? 3 : small ? 5 : 6;
+    if (d.unknown.length > limit) Q.splice(small && !V.tube ? Q.length : Q.length - 1, 1, ["+ " + (d.unknown.length - limit + 1) + " MORE VARIABLES", .85]);
     Q.forEach(([s, b], k) => { const t = S.time - 2 - k * .16; if (t > 0) txt(typing(s, t, 110), L, y + k * row, 1, AMBER, b * out); });
   }
   // where we are
@@ -53,10 +55,10 @@ function hud(V, m, d, S) {
   } else V.bars = null;
   // the sentence of this step: small lines at the bottom, one large line above them
   const by2 = small && !V.tube ? (V.bars ? by - bh - c * 5 : B) : B - (V.tube ? 0 : row * .5), rows = [], put = (s, b, col = AMBER) => rows.push(...wrap(s, cols).map((s) => [s, b, col])); let head = "", big = 3, hc = HOT;
-  if (step === 1) { head = num(Math.round(d.worlds_total * Math.pow(ease(S.u * 1.25), 2.2))); put(V.tube ? "POSSIBLE FUTURES" : m.futures || "POSSIBLE FUTURES, EACH ONE SIMULATED", .9); if (!V.tube) put(m.count ? m.count(d) : N + " CHOICES. EVERY UNKNOWN DRAWN AGAIN IN EACH WORLD.", .55); }
-  if (step === 2) { put("PROBABILISTIC REACHABLE SET", 1.1, ICE); if (!V.tube) m.sets.forEach((s) => put(s, .7)); }
+  if (step === 1) { head = num(Math.round(d.worlds_total * Math.pow(ease(S.u * 1.25), 2.2))); put(V.tube ? (m.selection ? "SELECTION RUNS" : "POSSIBLE FUTURES") : m.futures || "POSSIBLE FUTURES, EACH ONE SIMULATED", .9); if (!V.tube) put(m.count ? m.count(d) : N + " CHOICES. EVERY UNKNOWN DRAWN AGAIN IN EACH WORLD.", .55); }
+  if (step === 2) { put(m.setHead || "PROBABILISTIC REACHABLE SET", 1.1, ICE); if (!V.tube) m.sets.forEach((s) => put(s, .7)); }
   if (step === 3 || step === 4) {
-    const q = d.candidates[S.focus], w = m.say(d, q); head = (S.settled ? (sel === null ? "CHOSEN: " : "WHAT IF: ") : "TRYING: ") + (V.tube || small ? q.label : q.long || q.label); big = 1.6; hc = S.settled ? WHITE : HOT;
+    const q = d.candidates[S.focus], w = m.say(d, q); if (S.focus === d.chosen) w[1] = m.rule; head = (S.settled ? (sel === null ? "CHOSEN: " : "WHAT IF: ") : "TRYING: ") + (V.tube || small ? q.label : q.long || q.label); big = 1.6; hc = S.settled ? WHITE : HOT;
     put(w[0], .95, good(d, q) ? ICE : AMBER); if (!V.tube) put(sel === null && S.settled ? step === 4 ? m.act : m.rule : w[1], .6);
   }
   if (step === 5) { const r = m.result(d); head = r[0]; hc = WHITE; r.slice(1, V.tube ? 2 : 5).forEach((s, i, a) => { const p = S.t - 1.4 - i * .5; if (p > 0 || !V.tube) put(p > 0 ? typing(s, p, 70) : "", !i ? .9 : i === a.length - 1 ? .5 : .75, i ? AMBER : ICE); }); }

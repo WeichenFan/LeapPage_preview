@@ -18,10 +18,10 @@ const circle = (c, R, tilt = 0, K = 160) => { const p = []; for (let k = 0; k <=
 // ---- slingshot
 M.push({
   id: "slingshot", menu: "REACH SATURN", words: "VOYAGER JUPITER GRAVITY SLINGSHOT SPACE", title: ["REACH SATURN", "YOUR SPEED FALLS SHORT"], axis: "41 AIMS PAST JUPITER, NEAR TO FAR",
-  futures: "FLIGHTS PAST JUPITER, EACH ONE SIMULATED", count: () => "41 AIMS. START POSITION AND SPEED DRAWN AGAIN IN EACH.", sets: ["41 SETS OF ARRIVALS ON THE WAY TO SATURN.", "ONLY ONE OF THEM CONTAINS THE PLANET."],
-  say: (d, q) => [q.k ? "MEETS SATURN IN " + num(q.k) + " OF " + num(q.n) + " FLIGHTS" : "MISSES SATURN IN ALL " + num(q.n) + " FLIGHTS", q.k ? "A KICK OF " + Math.round(q.kick) + " M/S IS ENOUGH." : q.kick ? "NEEDS A KICK OF " + num(q.kick) + " M/S. THE LIMIT IS 100." : "NO MEETING FOUND, EVEN WITH A LARGE KICK."],
-  rule: "THE AIM MOST LIKELY TO ARRIVE WITH A SMALL KICK.", act: "JUPITER GIVES THE SPEED. ONE KICK OF 23 M/S CORRECTS THE AIM.",
-  result: (d) => ["SATURN REACHED", num(d.test.k) + " OF " + num(d.test.n) + " NEW FLIGHTS GET THERE", "WITHOUT THE KICK, " + num(d.set.fresh_inside) + " STAY IN THE 99 % SET", num(d.worlds_total) + " FUTURES IN " + d.seconds + " S ON ONE GPU", "ASSUMED START SPREAD, PERFECT KICK. THE REAL ONE STEERED TOO"],
+  futures: "FLIGHTS PAST JUPITER, EACH ONE SIMULATED", count: () => "41 AIMS. START POSITION AND SPEED DRAWN AGAIN IN EACH.", sets: ["41 ARRIVAL SETS BEFORE ANY CORRECTION.", "ONLY ONE OF THEM CONTAINS THE PLANET."],
+  say: (d, q) => [q.k ? "MEETS SATURN IN " + num(q.k) + " OF " + num(q.n) + " FLIGHTS" : "MISSES SATURN IN ALL " + num(q.n) + " FLIGHTS", q.k ? "MEDIAN KICK: " + Math.round(q.kick) + " M/S. LIMIT: 100." : q.kick ? "MEDIAN KICK: " + num(q.kick) + " M/S. THE LIMIT IS 100." : "NO MEETING FOUND, EVEN WITH A LARGE KICK."],
+  rule: "THE AIM MOST LIKELY TO ARRIVE WITH A SMALL KICK.", act: "JUPITER GIVES THE SPEED. THIS FLIGHT NEEDS A 23 M/S KICK.",
+  result: (d) => ["SATURN REACHED", num(d.test.k) + " OF " + num(d.test.n) + " NEW FLIGHTS GET THERE", "WITHOUT THE KICK, " + num(d.set.fresh_inside) + " OF " + num(d.set.fresh_n) + " LAND IN THE SET", num(d.worlds_total) + " FUTURES IN " + d.seconds + " S ON ONE GPU", "ASSUMED START SPREAD, PERFECT KICK. THE REAL ONE STEERED TOO"],
   build(V, d) {
     const g = d.g, q = 1 / 130, J = [], real = [], F = [], R = 71.492 * q;
     g.jup.forEach((a, c) => a.forEach((f, w) => { const n = f.length - 1, p = f.map(([x, y], i) => [x * q, y * q, (w - 5.5) * .006, i / n]); J.push({ p, c }); if (c === d.chosen && w === 0) real.push({ p, c }); }));
@@ -69,8 +69,8 @@ M.push({
 // ---- whip
 M.push({
   id: "whip", menu: "BREAK THE SOUND BARRIER", words: "WHIP CRACK SPEED OF SOUND", title: ["BREAK THE SOUND BARRIER", "BY HAND"], axis: "HAND SPEED, SLOW TO FAST",
-  futures: "WHIPS, EACH ONE SIMULATED", count: (d) => d.candidates.length + " HAND SPEEDS. EACH WORLD HAS ANOTHER WHIP.", sets: ["THE TIP SPEED OF ALL WHIPS, FOR EACH HAND.", "BLUE HANDS BREAK THE BARRIER RELIABLY."],
-  say: (d, q) => ["PASSES 343 M/S IN " + num(q.k) + " OF " + num(q.n) + " WORLDS", q.pass ? "IT WORKS, BUT A GENTLER HAND IS ENOUGH." : "TOO OFTEN TOO SLOW, OR THE WHIP TEARS FIRST."],
+  futures: "WHIPS, EACH ONE SIMULATED", count: (d) => d.candidates.length + " HAND SPEEDS. WHIP AND HAND MOTION VARY.", setHead: "TIP SPEED BANDS", sets: ["PEAK TIMES DIFFER BETWEEN WHIPS.", "BLUE BARS PASS THE CRACK TEST."],
+  say: (d, q) => ["PASSES 343.2 M/S IN " + num(q.k) + " OF " + num(q.n) + " WORLDS", q.pass ? "IT WORKS, BUT A GENTLER HAND IS ENOUGH." : "TOO OFTEN TOO SLOW, OR THE WHIP TEARS FIRST."],
   rule: "THE GENTLEST HAND THAT PASSES THE 99 % RULE.", act: "BLUE: WHERE THE WHIP CAN BE. IT BURSTS OPEN AT THE CRACK.",
   result: (d) => ["SOUND BARRIER BROKEN", num(d.test.k) + " OF " + num(d.test.n) + " NEW WHIPS CRACK AT " + d.candidates[d.chosen].label.toUpperCase(), num(d.set.inside) + " OF " + num(d.set.n_test) + " STAYED INSIDE THE SET ALL THE TIME", num(d.worlds_total) + " FUTURES, " + d.nodes + " POINTS PER WHIP", "ASSUMED SPREAD. THE TIP OFTEN TEARS RIGHT AFTER THE CRACK"],
   build(V, d) {
@@ -112,7 +112,7 @@ M.push({
   futures: "EARTHQUAKES, EACH ONE SIMULATED", count: (d) => d.candidates.length + " ARCHES. EACH WORLD HAS ANOTHER QUAKE AND OTHER STONES.", sets: ["WHERE THE TOP STONE CAN GO, FOR EACH ARCH.", "BLUE ARCHES KEEP STANDING."],
   say: (d, q) => ["STANDS IN " + num(q.k) + " OF " + num(q.n) + " EARTHQUAKES", q.pass ? "IT STANDS, BUT A THINNER ARCH IS ENOUGH." : "TOO THIN. TOO MANY QUAKES BRING IT DOWN."],
   rule: "THE THINNEST ARCH THAT PASSES THE 99 % RULE.", act: "FRONT: 220 MM IN A HARD QUAKE. BEHIND: 120 MM.",
-  result: (d) => ["THE ARCH STANDS", num(d.test.k) + " OF " + num(d.test.n) + " NEW EARTHQUAKES SURVIVED", num(d.set.inside) + " OF " + num(d.set.n_test) + " TOP STONES STAYED INSIDE THE SET", num(d.worlds_total) + " FUTURES, 15 STONES, NO MORTAR", "RIGID STONES, SHAKING ONLY SIDEWAYS, PEAK 0.3 G"],
+  result: (d) => ["THE ARCH STANDS", num(d.test.k) + " OF " + num(d.test.n) + " NEW EARTHQUAKES SURVIVED", num(d.set.inside) + " OF " + num(d.set.n_test) + " PEAK POSITIONS INSIDE THE SET", num(d.worlds_total) + " FUTURES, 15 STONES, NO MORTAR", "RIGID STONES, SHAKING ONLY SIDEWAYS, PEAK 0.3 G"],
   stone(p, c, y0, dep, s = 1) { const [x, z, a] = p, co = Math.cos(a), si = Math.sin(a), q = c.map(([u, w]) => [x + (u * co + w * si) * s, z + (-u * si + w * co) * s]), f = q.map((v) => [v[0] * 3, y0 - dep, v[1] * 3]), b = q.map((v) => [v[0] * 3, y0 + dep, v[1] * 3]); return [[...f, f[0]], [...b, b[0]], ...f.map((v, i) => [v, b[i]])]; },
   build(V, d) {
     const g = d.g, n = d.candidates.length, Y = (i) => (i - (n - 1) / 2) * 1.5, A = [], P = [], W = [], E = [], F = [];
@@ -144,10 +144,10 @@ M.push({
 // ---- wing
 M.push({
   id: "wing", menu: "CROSS THE STORM", words: "WING GUST FLUTTER", title: ["CROSS THE STORM", "AS FAST AS THE WING ALLOWS"], axis: "FLIGHT SPEED, 90 TO 165 M/S",
-  sets: ["ALL STORMS AT ONE SPEED BECOME ONE SET.", "BLUE SPEEDS ARE SAFE. THE REST TEAR LOOSE."],
-  say: (d, q) => [q.pass || q.p > .5 ? "SURVIVES " + num(q.k) + " OF " + num(q.n) + " STORMS" : q.k ? "SURVIVES " + num(q.k) + " OF " + num(q.n) + " STORMS" : "NO STORM OF " + num(q.n) + " IS SURVIVED", q.value > d.g.flutter ? "ABOVE FLUTTER: THE WING FEEDS ITS OWN SWING." : q.pass ? "SAFE. A FASTER SPEED MAY STILL BE SAFE." : "TOO MANY STORMS REACH THE LOAD LIMIT."],
+  selection: true, setHead: "WING TIP BEND BANDS", sets: ["ONE BAND PER SPEED. FULL SET SHOWN IN FLIGHT.", "BLUE BARS PASS THE 99 % RULE."],
+  say: (d, q) => [q.pass || q.p > .5 ? "SURVIVES " + num(q.k) + " OF " + num(q.n) + " STORMS" : q.k ? "SURVIVES " + num(q.k) + " OF " + num(q.n) + " STORMS" : "NO STORM OF " + num(q.n) + " IS SURVIVED", q.value > d.g.flutter ? "ABOVE FLUTTER: THE WING FEEDS ITS OWN SWING." : q.pass ? "PASSES. A FASTER SPEED MAY ALSO PASS." : "TOO MANY STORMS REACH THE LOAD LIMIT."],
   rule: "THE FASTEST SPEED THAT PASSES THE 99 % RULE.", act: "SLOWED 5 TIMES. BEND DRAWN 40 TIMES.",
-  result: (d) => ["STORM CROSSED AT " + d.candidates[d.chosen].value + " M/S", num(d.test.k) + " OF " + num(d.test.n) + " NEW STORMS SURVIVED", num(d.set.inside) + " OF " + num(d.set.n_test) + " FLIGHTS STAYED INSIDE THE SET", num(d.worlds_total) + " FUTURES IN " + d.seconds + " S ON ONE GPU", "A CLOSE CALL. SIMPLE WING, ASSUMED GUSTS AND LOAD LIMIT"],
+  result: (d) => ["STORM CROSSED AT " + d.candidates[d.chosen].value + " M/S", num(d.test.k) + " OF " + num(d.test.n) + " NEW STORMS SURVIVED", num(d.set.inside) + " OF " + num(d.set.n_test) + " FLIGHTS STAYED INSIDE THE SET", num(d.worlds_total) + " SELECTION RUNS IN " + d.seconds + " S ON ONE GPU", "A CLOSE CALL. SIMPLE WING, ASSUMED GUSTS AND LOAD LIMIT"],
   build(V, d) {
     const g = d.g, Y = (i) => (i - 12.5) * .4, X = (t) => t / 13 * 12 - 6, Z = (h) => clamp(h / 38, -2.6, 2.6), L = [], end = [], E = [], F = [];
     for (const [i, stop, v] of g.tracks) { L.push({ p: v.map((h, k) => [X(k * .1), Y(i), Z(h), k / 130]), c: i }); if (stop) end.push([X((v.length - 1) * .1), Y(i), Z(v[v.length - 1]), (v.length - 1) / 130, i]); }
@@ -185,11 +185,11 @@ M.push({
 
 // ---- chip
 M.push({
-  id: "chip", menu: "FIND THE SMALLEST CHIP", words: "CHIP PROCESSOR JOINT SILICON", title: ["FIND THE SMALLEST CHIP", "SURE TO KEEP THE ROBOT STEADY"], axis: "200 CHIPS, 4 TO 166 MHZ",
-  futures: "FUTURES. 5 OF 200 CHIPS DRAWN, 48 RUNS EACH", sets: ["ONE COLUMN PER CHIP: THE LARGEST ERROR OF ITS SET.", "BLUE STAYS BELOW 1 MRAD FOR EVERY ALLOWED TIMING."],
-  say: (d, q) => [num(q.k) + " OF " + num(q.n) + " RUNS STAY WITHIN 1 MRAD", q.bound === null ? "THE SET HAS NO FINITE BOUND." : "BOUND OF THE SET: " + (Math.ceil(q.bound * 1000) / 1000).toFixed(3) + " MRAD"],
+  id: "chip", menu: "FIND THE SMALLEST CHIP", words: "CHIP PROCESSOR JOINT SILICON", title: ["FIND THE SMALLEST CHIP", "TRACK ONE JOINT AFTER 0.25 S"], axis: "200 DESIGNS BY MHZ X BITS",
+  selection: true, setHead: "INTERVAL REACHABLE SET", futures: "SELECTION RUNS. 5 CHIPS SHOWN, 48 RUNS EACH", sets: ["ONE COLUMN PER CHIP: THE LARGEST ERROR OF ITS SET.", "BLUE: BOUND BELOW 1 MRAD AFTER 0.25 S."],
+  say: (d, q) => [num(q.k) + " OF " + num(q.n) + " RUNS WITHIN 1 MRAD AFTER 0.25 S", q.bound === null ? "NO FINITE BOUND WAS FOUND." : "BOUND OF THE SET: " + (Math.ceil(q.bound * 1000) / 1000).toFixed(3) + " MRAD"],
   rule: "THE FEWEST MHZ TIMES BITS WITH A BOUND BELOW 1 MRAD.", act: "THE JOINT SWINGS. ITS ERROR IS MAGNIFIED.",
-  result: (d) => { const q = d.candidates[d.chosen]; return [q.label + " HOLDS THE ARM", num(d.test.k) + " OF " + num(d.test.n) + " NEW RUNS WITHIN 1 MRAD", num(d.set.inside) + " OF " + num(d.set.n_test) + " STAYED INSIDE THE SET", Math.round(q.missed) + " % OF ITS DEADLINES ARE MISSED, AND IT STILL HOLDS", "HYPOTHETICAL CHIP, SYNTHETIC LOADS, ONE JOINT"]; },
+  result: (d) => { const q = d.candidates[d.chosen]; return [q.label + " HOLDS THE ARM", num(d.test.k) + " OF " + num(d.test.n) + " NEW RUNS WITHIN 1 MRAD AFTER 0.25 S", num(d.set.inside) + " OF " + num(d.set.n_test) + " STAYED INSIDE THE SET", q.missed.toFixed(1) + " % OF ITS DEADLINES ARE MISSED, AND IT STILL HOLDS", "HYPOTHETICAL CHIP, SYNTHETIC LOADS, ONE JOINT"]; },
   build(V, d) {
     const g = d.g, z = (e) => Math.asinh(e * 3) * .42, X = (t) => t / 1.25 * 9 - 4.5, L = [], F = [], E = [];
     const order = [1, 3, 0, 2, 4]; g.shown.forEach((s, i) => { const y = (order.indexOf(i) - 2) * 1.25; s.error.forEach((e, k) => { const yy = y + (k / 47 - .5) * .75; L.push({ p: e.map((v, j) => [X(g.time[j]), yy, z(v), g.time[j] / 1.25]), c: i }); }); });
@@ -224,7 +224,7 @@ M.push({
 // ---- robot
 M.push({
   id: "robot", menu: "LIFT WHAT YOU CANNOT SEE", words: "ROBOT ARM GRASP BOX", title: ["LIFT THE BOX", "YOU CANNOT SEE IT EXACTLY"], axis: "12 OF THE GRASPS, SORTED BY SUCCESS",
-  futures: "POSSIBLE LIFTS, EACH ONE SIMULATED", count: (d) => d.tried + " GRASPS. THE BOX IS DRAWN AGAIN IN EACH WORLD.", sets: ["WHERE THE BOX ENDS, FOR EACH GRASP.", "BLUE GRASPS HOLD IN AT LEAST 95 OF 100 WORLDS."],
+  futures: "POSSIBLE LIFTS, EACH ONE SIMULATED", count: (d) => d.tried + " GRASPS. THE BOX IS DRAWN AGAIN IN EACH WORLD.", setHead: "FINAL BOX POSITIONS", sets: ["BLUE DOTS: HELD. RED DOTS: LOST.", "BLUE BARS HOLD IN AT LEAST 95 OF 100 TRIALS."],
   say: (d, q) => ["HOLDS THE BOX IN " + num(q.k) + " OF " + num(q.n) + " WORLDS", q.naive ? "THE OBVIOUS GRASP, RIGHT FOR THE MOST LIKELY BOX." : q.pass ? "GOOD, BUT ANOTHER GRASP HOLDS MORE OFTEN." : "TOO MANY BOXES SLIP OR TILT."],
   rule: "THE GRASP THAT HOLDS IN THE MOST WORLDS.", act: "SAME BOX TWICE. BEHIND: THE OBVIOUS GRASP.",
   result: (d) => ["THE BOX IS UP", "CHOSEN GRASP: " + num(d.test.k) + " OF " + num(d.test.n) + " NEW BOXES HELD", "OBVIOUS GRASP: " + num(d.naive_test.k) + " OF " + num(d.naive_test.n), num(d.set.inside) + " OF " + num(d.set.n_test) + " ENDED INSIDE THE 99 % SET", "SIMULATED ARM, ASSUMED SPREAD OF SIZE, MASS AND FRICTION"],
