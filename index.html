@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LeapSim: Agentic Physics for Robot Learning</title>
 <meta name="description" content="LeapSim simulates many worlds on GPUs. Lean checks proofs about proposed physical laws. One example links the clock of a processor to the motion of a robot joint.">
+<meta property="og:title" content="LeapSim: Agentic Physics for Robot Learning">
+<meta property="og:image" content="https://weichenfan.github.io/LeapPage_preview/static/img/terminal_s.jpg">
 <meta name="theme-color" content="#0b0b0c">
 <link rel="preload" href="static/fonts/JosefinSans-Thin.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="static/style.css">
@@ -12,11 +14,22 @@
 <body>
 
 <header class="gate">
-  <div class="plate"><picture><source media="(max-aspect-ratio: 4/5)" srcset="static/img/gate_tall.webp"><img src="static/img/gate.webp" srcset="static/img/gate_s.webp 1280w, static/img/gate.webp 2400w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="" fetchpriority="high" width="2400" height="1350"></picture></div>
+  <div class="plate">
+    <div class="stage">
+      <picture><source media="(max-aspect-ratio: 4/5)" srcset="static/img/terminal_tall.webp"><img src="static/img/terminal.webp" srcset="static/img/terminal_s.webp 1280w, static/img/terminal.webp 2560w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="An old computer terminal glows in a dark hall" fetchpriority="high" width="2560" height="1440"></picture>
+      <video muted loop playsinline autoplay aria-hidden="true"><source src="static/video/terminal_tall.mp4" type="video/mp4" media="(max-aspect-ratio: 4/5)"><source src="static/video/terminal.mp4" type="video/mp4"></video>
+      <canvas id="glass" tabindex="0" role="application" aria-label="Terminal. Press 1 to 6 to replay a recorded simulation, 0 for the menu."></canvas>
+    </div>
+  </div>
   <div class="gate-text">
     <h1>LeapSim</h1>
     <p class="creed">One law. Many worlds.</p>
   </div>
+  <div class="programs" role="group" aria-label="Terminal programs">
+    <button type="button" data-run="0">Gravity assist</button><button type="button" data-run="1">Whip crack</button><button type="button" data-run="2">Stone arch</button><button type="button" data-run="3">Wing in a gust</button><button type="button" data-run="4">Chip to joint</button><button type="button" data-run="5">Many worlds</button>
+  </div>
+  <p id="say" class="unseen" aria-live="polite"></p>
+  <button type="button" id="back">Step back</button>
   <nav aria-label="Resources">
     <a href="https://github.com/WeichenFan/LeapSim">Code</a>
     <a href="#laws">Discover</a>
@@ -145,9 +158,11 @@
 python -m pip install -e .
 python -m leapsim.examples.kernelir_reach_tube</code></pre>
     <p class="rise">Linux and Python 3.10 or newer. This example runs on a CPU.</p>
-    <p class="credit">Simulated with LeapSim, rendered with Blender. Flight data from NASA/JPL Horizons, approach images from NASA/JPL, map of Jupiter from NASA/JPL/Space Science Institute, spacecraft model from NASA VTAD. The halls and the processor are illustrations.</p>
+    <p class="credit">Simulated with LeapSim, rendered with Blender. Flight data from NASA/JPL Horizons, approach images from NASA/JPL, map of Jupiter from NASA/JPL/Space Science Institute, spacecraft model from NASA VTAD. The halls, the terminal and the processor are illustrations. The terminal replays recorded runs.</p>
   </div>
 </footer>
 <script src="static/page.js" defer></script>
+<script src="static/data/screen.js" defer></script>
+<script src="static/terminal.js" defer></script>
 </body>
 </html>
