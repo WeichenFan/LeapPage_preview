@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Two matched simulation studies of the Unitree G1 joystick task. Inspect paired runs, confirmation costs, training clocks and CPU MuJoCo replays.">
+<title>Learning to walk on cue · LeapSim</title>
+<style>:root{color-scheme:dark;--bg:#111416;--ink:#f5f1e9;--ash:#c2c2bd;--quiet:#a9acab;--rule:#353b3d;--red:#eb8d82;--width:min(89vw,1100px);background:var(--bg);color:var(--ink);font:400 16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;scroll-padding-top:68px}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,button{margin:0}
+.wrap{width:var(--width);margin:auto}
+h1,h2,h3{font-weight:500;line-height:1.1;text-wrap:balance;letter-spacing:-.035em}
+h2{font-size:clamp(1.7rem,3vw,2.4rem)}
+p,figcaption,.finding{color:var(--ash);text-wrap:pretty}
+b,strong{font-weight:550;color:var(--ink)}
+a,button,input,summary,select{color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a{text-decoration-color:#828585;text-underline-offset:4px}
+button,input,select{font:inherit;background:none;border:0;padding:0}
+button,a,summary,select{transition:color .14s ease}
+a:hover,summary:hover,button:hover,select:hover{color:var(--red)}
+:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+[hidden]{display:none!important}
+.skip{position:fixed;z-index:10;left:1rem;top:-10rem;padding:.6rem 1rem;background:#080a0b}
+.skip:focus{top:1rem}
+header,footer,.study-nav,.heading,.line-foot,.overline,header nav,.study-nav nav,.legend,.legend span,.chooser,.pick{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+header{background:#0a0c0d}
+header nav,footer{height:65px;font-size:.9rem}
+header nav a,.study-nav a,footer a{text-decoration:none}
+header nav a span{color:var(--quiet)}
+.brand{display:flex;align-items:center;gap:9px;font-size:1.36rem;font-weight:600;letter-spacing:-.03em}
+.eyebrow,.mark{font-size:.7rem;line-height:1.35;font-weight:550;letter-spacing:.13em;text-transform:uppercase;color:var(--quiet)}
+.hero{overflow:hidden;background:#0a0c0d;border-bottom:1px solid var(--rule)}
+.hero .wrap{position:relative;min-height:clamp(365px,37vw,469px);display:flex;align-items:center}
+.hero figure{position:absolute;inset:0 -13% 0 33%;pointer-events:none}
+.hero figure img{width:100%;height:100%;object-fit:cover;object-position:63% 50%;mask-image:linear-gradient(to right,transparent 0%,#000 36%,#000 83%,transparent 100%)}
+.hero figcaption{position:absolute;right:16%;bottom:3%;font-size:.68rem;background:#0a0c0db8;padding:.1rem .4rem;border-radius:3px;color:#d7d6d0}
+.hero-copy{width:51%;padding:1.5rem 0 2.75rem;position:relative}
+.hero-copy .eyebrow{display:flex;align-items:center;gap:.6rem;color:#d3d2cc}
+.hero-copy .eyebrow i{display:inline-block;width:7px;height:7px;background:var(--red);border-radius:50%}
+h1{font-size:clamp(3.4rem,6.9vw,5.7rem);font-weight:470;letter-spacing:-.055em;line-height:.98;margin:1.2rem 0 1.4rem}
+.hero-copy p{max-width:50ch;font-size:clamp(.99rem,1.45vw,1.15rem);color:#c2c4c4}
+.setup,.prose{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(1rem,6vw,6rem)}
+.setup{padding:2.2rem 0 1.9rem}
+.setup h2{font-size:clamp(1.23rem,2vw,1.5rem);letter-spacing:-.025em;margin-bottom:.6rem}
+.setup p,.lead{font-size:.97rem;line-height:1.6}
+.setup .note{grid-column:1/-1}
+.note{margin-top:.9rem;font-size:.9rem}
+.note summary{padding:.55rem 0;display:flex;align-items:center;width:fit-content;list-style:none;font-weight:500;gap:.65rem}
+.note summary::-webkit-details-marker{display:none}
+.note summary:before{content:"+";color:var(--red);font-weight:400;line-height:1;font-size:1.2rem;width:.8rem}
+.note[open] summary:before{content:"−"}
+.prose p,.small,.citations p,.setup .prose p{font-size:.875rem;color:var(--quiet);line-height:1.6}
+.prose{padding:.5rem 0 1rem;row-gap:.75rem}
+.prose p:nth-child(3){grid-column:1/-1}
+.overline{font-size:.8rem;color:var(--quiet);margin-bottom:.7rem}
+.overline .eyebrow{color:var(--ink)}
+.studies{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+.studies button{position:relative;padding:1.1rem 1.4rem 1.2rem;text-align:left;background:#181c1e;border:1px solid #373d3e;border-radius:7px;display:flex;flex-direction:column;align-items:start}
+.studies button[aria-pressed=true]{border-color:#b7796d;background:linear-gradient(105deg,#322221,#211d1d)}
+.studies button:hover{border-color:var(--red)}
+.studies button:after{position:absolute;right:1.2rem;top:1.15rem;content:"";width:11px;height:11px;border:1px solid #9ea3a3;border-radius:50%}
+.studies button[aria-pressed=true]:after{background:var(--red);border-color:var(--red);box-shadow:inset 0 0 0 2px #241f1e}
+.studies [aria-pressed=true] .eyebrow{color:var(--red)}
+.studies strong{font-size:clamp(1.45rem,2.7vw,2rem);letter-spacing:-.03em;line-height:1.2;margin:.55rem 0;font-weight:500}
+.studies strong span{font-size:.63em;font-weight:400;letter-spacing:-.02em;color:var(--ash)}
+.finding{font-size:.9rem;line-height:1.42}
+.study-nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--rule);font-size:.85rem;padding:.8rem 0 .65rem;margin-top:.45rem}
+.study-nav nav{gap:clamp(.8rem,3vw,2rem);color:var(--ash)}
+#study-label{color:var(--red);font-weight:500}
+#results section,#method{padding:clamp(2.2rem,4.2vw,3.4rem) 0;border-bottom:1px solid var(--rule)}
+#results section:first-of-type{padding-top:2.1rem}
+.heading,.line-foot{flex-wrap:wrap}
+.lead{max-width:83ch;margin:.75rem 0 1.35rem}
+.small{margin-top:.75rem;max-width:115ch}
+.legend{justify-content:start;gap:1.4rem;margin:1.4rem 0 .9rem;font-size:.8rem;color:var(--ash)}
+.legend span{gap:.45rem}
+.symbol{width:10px;height:10px;display:block;position:relative;border-radius:100%}
+.symbol.on{background:#f2efe6}
+.symbol.late{border:1.7px solid var(--red)}
+.symbol.miss:before,.symbol.miss:after{content:'';position:absolute;top:45%;left:0;width:100%;height:1.3px;transform:rotate(45deg);background:#a1a4a3}
+.symbol.miss:after{transform:rotate(-45deg)}
+.table{font-size:.92rem;font-variant-numeric:tabular-nums;line-height:1.34}
+.table .line,.table .head{display:grid;align-items:center;gap:.7rem;text-align:right;border-bottom:1px solid #303537}
+.table .head{font-size:.775rem;color:var(--quiet);border-color:#484d4e;padding:.5rem 0 .7rem}
+.table .line{min-height:47px}
+.table .line>div,.table .head>div{min-width:0}
+.table .line>div:first-child,.table .head>div:first-child{text-align:left}
+.table .line:nth-child(2) .name,.paired .line b{color:var(--red)}
+.paired .line:nth-child(2) .name{color:var(--ink)}
+.name{font-weight:500}
+.name span{font-weight:400}
+.head em{font-style:normal;white-space:nowrap}
+.outcomes [role=row]{grid-template-columns:9.8rem 1fr 4rem 3rem 3rem 5.1rem}
+.outcomes .head>div:nth-child(2),.curve .head>div:nth-child(2){text-align:center}
+.seeds{display:grid;grid-template-columns:repeat(24,1fr)}
+.seeds>span{display:grid;place-items:center;height:46px;cursor:pointer}
+.seeds>span:hover{background:#33393b}
+.seeds .picked{background:#452b28}
+.seeds .picked .miss:before,.seeds .picked .miss:after{background:#fff}
+.inspect{display:grid;grid-template-columns:minmax(130px,1fr) 3.8fr;column-gap:1.5rem;align-items:center;background:#1a1e20;padding:1rem 1.1rem;border-radius:5px;margin-top:.8rem}
+.pick{display:block;min-width:0}
+.pick label{font-size:.86rem;color:var(--red);font-weight:550}
+input[type=range]{display:block;width:100%;margin:0;accent-color:var(--red);height:35px}
+#individual{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;line-height:1.45}
+#individual div{display:grid;gap:.18rem;font-size:.78rem;color:var(--ash)}
+#individual b{font-size:.94rem}
+#individual small{font-size:.77rem;color:var(--quiet)}
+#csv{font-size:.84rem;min-height:38px;color:var(--ash);border-bottom:1px solid #697072}
+#csv span{color:var(--red);margin-left:.35rem}
+.paired [role=row]{grid-template-columns:8rem minmax(155px,1fr) 5rem 5rem 8rem 5.8rem 5.8rem}
+.paired .line{min-height:61px}
+.paired sup{font-size:.72em;line-height:0}
+.paired .line>div:nth-child(n+6){font-size:.83rem}
+.axis{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;width:100%;font-size:.72rem}
+.axis span:first-child{text-align:left}
+.axis span:last-child{text-align:right}
+svg{display:block;width:100%;overflow:visible}
+svg path{stroke:#4b5152;fill:none}
+.distribution .negative{fill:var(--red)}
+.distribution .positive{fill:var(--ink)}
+.distribution .zero{fill:var(--bg);stroke:#cbc9c3;stroke-width:1.3}
+.clocks [role=row]{grid-template-columns:9.8rem 1fr 6rem 6rem 7.4rem}
+.bar{background:#24282a;display:flex;height:12px;position:relative}
+.band{width:19px;height:9px}
+.train{background:#e7e3dc}
+.rest{background:#697274}
+.curve [role=row]{grid-template-columns:9.5rem minmax(130px,1fr) 4.6rem 3.4rem 5rem 6.5rem 5.3rem 4.2rem}
+.curve .line{min-height:55px}
+.spark{max-width:212px;margin:auto}
+.spark polyline{fill:none;stroke:#d8d7d2;stroke-width:1.4}
+.spark circle{fill:var(--ink)}
+.spark circle.active{fill:var(--red);stroke:var(--bg);stroke-width:1px}
+.chooser{gap:.6rem;font-size:.8rem;color:var(--quiet)}
+.chooser select{font-size:.87rem;color:var(--ink);border:1px solid #545b5d;border-radius:5px;min-height:40px;padding:0 .65rem;background:#1b1f21}
+.line-foot{align-items:start;margin-top:1rem}
+.line-foot .small{margin:0;flex:1;max-width:80ch}
+.replay [role=row]{grid-template-columns:9.8rem repeat(4,1fr)}
+.citations{padding-top:.9rem;margin-top:1rem;border-top:1px solid var(--rule)}
+.citations p+p{margin-top:.5rem}
+.citations p a{color:var(--ash)}
+footer{height:85px}
+@media(max-width:1050px){
+ :root{--width:91vw}
+ .table{font-size:.86rem}
+ .table .line,.table .head{gap:.48rem}
+ .outcomes [role=row]{grid-template-columns:7.3rem 1fr 3rem 2.6rem 2.8rem 4.2rem}
+ .curve [role=row]{grid-template-columns:7.5rem minmax(100px,1fr) 3.5rem 2.4rem 4.5rem 4.4rem 4.4rem 3.4rem}
+ .clocks [role=row]{grid-template-columns:7.5rem 1fr 5rem 5rem 6rem}
+ .replay [role=row]{grid-template-columns:7.6rem repeat(4,1fr)}
+ .hero figure{inset:0 -13% 0 29%}
+ .paired [role=row]{grid-template-columns:7rem minmax(130px,1fr) 4.4rem 4.5rem 6rem 5.6rem 5.6rem}
+}
+@media(max-width:880px){
+ .paired .head,.curve .head{display:none}
+ .table.paired .line,.table.curve .line{min-height:0;padding:1rem 0;gap:.8rem .5rem;grid-template-columns:repeat(6,1fr)}
+ .table.paired .line{grid-template-columns:repeat(5,1fr)}
+ .paired .line>div:first-child,.curve .line>div:first-child{grid-column:1/3;font-size:1.03rem}
+ .paired .line>div:nth-child(2),.curve .line>div:nth-child(2){grid-column:3/-1}
+ .table .line>div[data-key]:nth-child(n+3){text-align:left;font-size:.9rem}
+ .table .line>div[data-key]:nth-child(n+3):before{content:attr(data-key);display:block;font-size:.72rem;color:var(--quiet);margin-bottom:.3rem}
+ .paired .line>div:nth-child(2){position:relative;margin-bottom:1.1rem}
+ .paired .line>div:nth-child(2):before,.paired .line>div:nth-child(2):after{content:"−360 s";position:absolute;bottom:-1rem;left:0;color:var(--quiet);font-size:.7rem}
+ .paired .line>div:nth-child(2):after{content:"+360 s";left:auto;right:0}
+ .inspect{grid-template-columns:1fr;row-gap:.6rem}
+ .pick{display:flex}
+ .pick label{white-space:nowrap}
+ .table .head{font-size:.72rem}
+ .hero-copy p{font-size:.94rem}
+ .hero figure{inset:0 -14% 0 27%}
+}
+@media(max-width:760px){
+ :root{scroll-padding-top:80px}
+ header nav,footer{height:52px;font-size:.84rem}
+ .mark{display:none}
+ .hero .wrap{min-height:326px}
+ .hero-copy{width:56%;padding:1.8rem 0}
+ .hero-copy .eyebrow{font-size:.61rem}
+ .hero figure{inset:0 -12% 0 36%}
+ .hero figcaption{right:10%;font-size:.59rem}
+ h1{font-size:clamp(2.4rem,7.2vw,3.55rem)}
+ .setup,.prose{grid-template-columns:1fr;gap:1rem}
+ .setup{padding:1.7rem 0}
+ .setup .note{margin:0}
+ .setup p,.lead{font-size:.92rem}
+ .studies button{padding:.9rem}
+ .studies button:after{top:.95rem;right:.9rem}
+ .studies strong{font-size:1.34rem}
+ .studies strong span{display:none}
+ .finding{font-size:.82rem}
+ .study-nav{font-size:.75rem}
+ .study-nav nav{gap:.9rem}
+ .outcomes [role=row]{grid-template-columns:minmax(7.5rem,1fr) 3.5rem 2.2rem 2.6rem 4.1rem}
+ .outcomes .line>div:nth-child(2),.clocks .line>div:nth-child(2){grid-column:1/-1;grid-row:2}
+ .outcomes .head>div:nth-child(2),.clocks .head>div:nth-child(2){display:none}
+ .table.outcomes .line,.table.clocks .line{row-gap:.25rem;padding:.75rem 0 0}
+ .seeds>span{height:35px}
+ .table.clocks .line{padding-bottom:.8rem;row-gap:.6rem}
+ .clocks [role=row]{grid-template-columns:1fr 4.2rem 4.2rem 5.8rem}
+
+ .replay .head{display:none}
+ .table.replay .line{grid-template-columns:repeat(4,1fr);gap:.6rem;padding:1rem 0}
+ .replay .line>div:first-child{grid-column:1/-1;font-size:1rem}
+ .table.replay .line>div:nth-child(2){text-align:left;font-size:.9rem}
+ .table.replay .line>div:nth-child(2):before{content:attr(data-key);display:block;font-size:.72rem;color:var(--quiet);margin-bottom:.3rem}
+ .line-foot .small{flex-basis:100%}
+ .legend{gap:1rem;font-size:.76rem}
+ .small,.citations p,.prose p{font-size:.825rem}
+ .name{white-space:nowrap}
+ footer{height:74px}
+}
+@media(max-width:600px){
+ :root{--width:90vw;scroll-padding-top:87px}
+ .hero .wrap{display:block}
+ .hero figure{inset:0 -10% auto 27%;height:clamp(207px,59vw,290px)}
+ .hero figure img{object-position:61% 48%;mask-image:linear-gradient(to right,transparent 0%,#000 34%)}
+ .hero figure:after{content:"";position:absolute;inset:80% 0 0;background:linear-gradient(transparent,#0a0c0d)}
+ .hero figcaption{font-size:.59rem;bottom:0;right:12%;z-index:1;color:var(--quiet);padding:0;background:none}
+ .hero-copy{width:100%;padding:0}
+ .hero-copy .eyebrow{position:absolute;top:.8rem;max-width:51%;font-size:.55rem;letter-spacing:.09em}
+ .hero-copy .eyebrow i{flex:0 0 6px;height:6px}
+ h1{display:flex;align-items:center;margin:0;width:66%;height:clamp(207px,59vw,290px);font-size:clamp(2.1rem,8.8vw,3.3rem)}
+ .hero-copy p{font-size:.94rem;padding:1rem 0 1.6rem}
+ .overline{display:block}
+ .overline span{display:block;margin-top:.35rem;font-size:.75rem}
+ .studies{gap:.5rem}
+ .studies button{padding:.75rem .7rem}
+ .studies button:after{top:.83rem;right:.7rem}
+ .studies strong{font-size:clamp(.98rem,4.3vw,1.4rem);letter-spacing:-.045em}
+ .studies .eyebrow{font-size:.64rem}
+ .finding{font-size:.78rem}
+ .study-nav{flex-direction:column;align-items:start;gap:.4rem;padding:.6rem 0;font-size:.8rem}
+ .study-nav nav{width:100%;gap:.4rem}
+ .heading{gap:.8rem}
+ .legend{gap:.65rem;flex-wrap:wrap;font-size:.74rem}
+ .legend span{gap:.35rem}
+ .table{font-size:.82rem}
+ .table .line,.table .head{gap:.35rem}
+ .outcomes [role=row]{grid-template-columns:1fr 2.75rem 1.8rem 2rem 3.75rem}
+ .symbol{width:9px;height:9px}
+ .seeds>span{height:31px}
+ #individual{grid-template-columns:1fr 1fr;gap:1rem}
+ .table.paired .line,.table.curve .line{grid-template-columns:repeat(6,1fr);gap:.75rem .3rem}
+ .paired .line>div:first-child,.curve .line>div:first-child{grid-column:1/3;font-size:.88rem}
+ .paired .line>div:nth-child(2),.curve .line>div:nth-child(2){grid-column:3/-1}
+ .paired .line>div:nth-child(n+3),.curve .line>div:nth-child(n+3){grid-column:span 2}
+ .paired .line>div:nth-child(n+6){grid-column:span 3}
+ .paired .line>div:nth-child(5){grid-column:span 3;grid-row:3}
+ .paired .line>div:nth-child(6){grid-column:span 2}
+ .paired .line>div:nth-child(7){grid-column:span 3}
+ .clocks [role=row]{grid-template-columns:1fr 3.65rem 3.65rem 5.1rem;font-size:.775rem}
+ .table.replay .line{grid-template-columns:repeat(2,1fr)}
+ .table .head{font-size:.67rem}
+ .inspect{padding:.75rem .9rem}
+}
+@media(max-width:374px){
+ :root{--width:92vw}
+ .table.outcomes [role=row]{font-size:.73rem;grid-template-columns:1fr 2.55rem 1.65rem 1.8rem 3.25rem;gap:.2rem}
+ .table.outcomes .head,.table.clocks .head{font-size:.625rem}
+ .clocks [role=row]{font-size:.72rem;grid-template-columns:1fr 3.25rem 3.25rem 4.55rem}
+ .table.paired .line,.table.curve .line{font-size:.82rem}
+ .paired .line>div:first-child,.curve .line>div:first-child{font-size:.77rem}
+ .legend{font-size:.69rem}
+ .studies button{padding:.72rem .5rem}
+ .studies strong{font-size:.94rem}
+ .studies button:after{top:.77rem}
+ .hero-copy .eyebrow{font-size:.53rem}
+ .study-nav{font-size:.75rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.brand svg{width:32px;height:30px}
+.distribution .chosen{stroke:#f6f2e9;stroke-width:1.2px}
+.distribution .positive.chosen{stroke:var(--red)}
+.distribution .zero.chosen{stroke:var(--ink);stroke-width:1.7px}
+#replay-detail{color:var(--ink)}
+@media(max-width:760px){.brand{font-size:1.15rem;gap:7px}.brand svg{width:27px;height:26px}.hero figcaption{right:13%}}
+@media(max-width:600px){.hero figcaption{right:12%}.hero-copy .eyebrow{max-width:63%}}
+</style>
+</head>
+<body>
+<a class="skip" href="#studies">Skip to studies</a>
+<header><nav class="wrap" aria-label="Site"><a class="brand" href="./#learning" aria-label="LeapSim G1 replay"><svg viewBox="0 0 37 34" width="36" height="34" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a><span class="mark">G1 &nbsp; / &nbsp; Policy learning</span><a href="./guide.html#rl">PPO guide <span aria-hidden="true">↗</span></a></nav></header>
+<main>
+<section id="intro" class="hero">
+  <div class="wrap">
+    <figure><img src="static/humanoid/g1-1000-05.webp" alt="A simulated Unitree G1 mid-stride, shown in a separate replay" fetchpriority="high"><figcaption>G1 &nbsp;·&nbsp; Separate illustrative replay</figcaption></figure>
+    <div class="hero-copy">
+      <span class="eyebrow"><i></i> Humanoid control &nbsp; / &nbsp; Simulation</span>
+      <h1>Learning to<br>walk on cue</h1>
+      <p>Can a simulated G1 learn to follow a joystick sooner with fewer worlds running in parallel? We varied the batch size and how strongly each control step influenced learning.</p>
+    </div>
+  </div>
+</section>
+<div class="wrap">
+  <section class="setup" id="protocol" aria-label="Study design">
+    <div><h2>Same task, two learning rules</h2><p><b>Native</b> uses the original NablaPO update. <b>Temporal</b> rescales action gradients at each of 64 control steps to reduce differences in their typical size. The task and reward stay fixed.</p></div>
+    <div><h2>Two passes to confirm</h2><p>Every 250 updates, the G1 faces 15 motion commands and 240 randomized trials. The learner must pass twice in a row by update <b>1,500</b> and within <b>540 trainer seconds</b>.</p></div>
+    <details class="note">
+      <summary>What counts as a pass?</summary>
+      <div class="prose"><p>At each check, the deterministic policy uses an exponential moving average (EMA) of its weights. It must finish all 15 nominal trials without falling, with mean planar velocity error ≤ 0.10 m/s and mean yaw-rate error ≤ 0.12 rad/s. It may fall at most 12 times in 240 randomized trials.</p><p>Each command lasts 10 seconds from standing. The randomized grid repeats each command 16 times under changes including pushes, gains, friction, delay and noise. The second consecutive pass sets the confirmation time. A single pass at the final check is insufficient.</p></div>
+    </details>
+  </section>
+
+  <section id="studies" aria-labelledby="studies-heading">
+    <div class="overline"><h2 class="eyebrow" id="studies-heading">Choose a study</h2><span>24 matched seeds per study · Separate cohorts</span></div>
+    <div class="studies" role="group" aria-label="Select the study for every result below">
+      <button type="button" data-study="0" aria-controls="results" aria-pressed="true">
+        <span class="eyebrow">Study 01</span><strong>4,096 → 2,048 <span>worlds</span></strong>
+        <span class="finding">Temporal confirmed <b>10 of 24</b> on time at the wider setting and <b>23 of 24</b> at the smaller one.</span>
+      </button>
+      <button type="button" data-study="1" aria-controls="results" aria-pressed="false">
+        <span class="eyebrow">Study 02</span><strong>2,048 → 1,024 <span>worlds</span></strong>
+        <span class="finding">Temporal confirmed <b>20 of 24</b> on time at each width, earlier on average at 1,024.</span>
+      </button>
+    </div>
+  </section>
+  <noscript><p>The interactive records require JavaScript. Mean penalized confirmation costs for Temporal were 513.531 s at 4,096 and 366.875 s at 2,048 in study 01. In study 02 they were 418.350 s at 2,048 and 325.054 s at 1,024. Each missed deadline costs 540 s.</p></noscript>
+
+  <div id="results" hidden>
+    <div class="study-nav">
+      <a id="study-label" href="#studies" aria-live="polite"></a>
+      <nav aria-label="Study panels"><a href="#outcomes">Outcomes</a><a href="#paired">Pairs</a><a href="#timing">Clocks</a><a href="#grid">Checks</a><a href="#cpu">Replay</a></nav>
+    </div>
+
+    <section id="outcomes" aria-labelledby="outcome-heading">
+      <h2 id="outcome-heading">Who met the deadline?</h2>
+      <p class="lead" id="finding"></p>
+      <div class="legend"><span><i class="symbol on"></i>On time</span><span><i class="symbol late"></i>Late</span><span><i class="symbol miss"></i>No confirmation</span></div>
+      <div id="matrix" aria-label="Outcomes by matched seed"></div>
+      <div class="inspect">
+        <div class="pick"><label for="seed">Seed <output id="seed-number" for="seed"></output></label><input id="seed" type="range" min="1" max="24" step="1" value="1" aria-controls="individual"></div>
+        <div id="individual" aria-live="polite"></div>
+      </div>
+      <p class="small" id="misses"></p>
+    </section>
+
+    <section id="paired" aria-labelledby="paired-heading">
+      <div class="heading"><h2 id="paired-heading">The difference within each seed</h2><button type="button" id="csv">Paired runs <span>CSV ↓</span></button></div>
+      <p class="lead" id="pair-explain"></p>
+      <div id="inference"></div>
+      <p class="small">Each dot shows one paired difference. Red lies below zero, white above and open circles mark ties. Two missed deadlines tie at 540 seconds, even when training ends at different times.</p>
+      <details class="note"><summary>How much evidence do the pairs give?</summary>
+        <div class="prose"><p>Each study has 24 independent learner seeds, numbered here from 01 to 24 within that study. Every seed ran all four conditions in sequence on one H100, using each possible order once across the study. Pairing controls the starting seed, though later trajectories can diverge. All 96 runs completed in each study.</p>
+        <p>For each planned comparison we flip the signs of the 24 paired differences in all 16,777,216 ways. The two-sided p-value is the fraction of absolute means at least as large as the observed one, retaining ties and multiplicities. This test assumes independent, symmetric signs under the null.</p>
+        <p>Holm correction covers the three tests in each study at a familywise level of 0.05. All three adjusted values in each study fall below that level. The tests concern mean penalized cost only. The individual points show how much outcomes varied.</p></div>
+      </details>
+    </section>
+
+    <section id="timing" aria-labelledby="clock-heading">
+      <h2 id="clock-heading">What the clocks measured</h2>
+      <p class="lead">Training continued through all 1,500 updates, even after confirmation. The bars show mean elapsed time per completed run. The score above uses only the time to confirmation or the 540-second penalty.</p>
+      <div class="legend"><span><i class="band train"></i>Trainer</span><span><i class="band rest"></i>Additional process time</span></div>
+      <div id="clocks"></div>
+      <p class="small">The upstream trainer clock includes checkpoint writes and excludes compilation, warmup and official evaluations. Full process time includes those costs. The separate CPU replays sit outside both clocks.</p>
+    </section>
+    <section id="grid" aria-labelledby="grid-heading">
+      <div class="heading"><h2 id="grid-heading">Progress at each check</h2>
+        <label class="chooser"><span>Compare at</span><select id="checkpoint" aria-controls="curve">
+          <option value="0">250 updates</option><option value="1">500 updates</option><option value="2">750 updates</option><option value="3">1,000 updates</option><option value="4">1,250 updates</option><option value="5" selected>1,500 updates</option><option value="same">Equal transitions</option>
+        </select></label>
+      </div>
+      <p class="lead" id="checkpoint-copy"></p>
+      <div id="curve"></div>
+      <div class="line-foot">
+        <p class="small" id="grid-note"></p>
+        <label class="chooser"><span>Errors</span><select id="condition" aria-controls="curve"><option value="nom">Nominal</option><option value="dr">Randomized</option></select></label>
+      </div>
+      <p class="small" id="grid-detail"></p>
+    </section>
+    <section id="cpu" aria-labelledby="cpu-heading">
+      <div class="heading"><h2 id="cpu-heading">A second simulator</h2>
+        <label class="chooser"><span>CPU replay</span>
+          <select id="command" aria-controls="replay">
+            <option>Forward 1.10 m/s</option><option>Forward 0.80 m/s</option><option>Forward 0.40 m/s</option><option>Reverse 0.40 m/s</option><option>Left 0.35 m/s</option><option>Right 0.35 m/s</option><option>Turn +0.65 rad/s</option><option>Turn −0.65 rad/s</option><option>Stand still</option>
+          </select>
+        </label>
+      </div>
+      <p class="lead">All 96 final policies stayed upright on nine commands each in CPU MuJoCo. How closely did they follow each command?</p>
+      <div id="replay"></div>
+      <p id="replay-detail" class="small" aria-live="polite"></p>
+      <p class="small">Each cell averages 24 policies. Window error measures the distance from the command after averaging velocity over controls 101–500. Instantaneous error averages the per-control distances. Opposite deviations can cancel in the window mean.</p>
+      <p class="small">One standing reset per command, no randomization and a different solver make these 864 trials a descriptive check. The 0.80 m/s forward command had prior development use.</p>
+    </section>
+  </div>
+  <section id="method">
+    <h2>Scope and sources</h2>
+    <p class="lead">These comparisons concern early learning on one simulated G1 task. They measure the NablaPO trainer. LeapSim engine throughput and physical robot performance remain untested here. Other batch sizes, training schedules and devices can change the result.</p>
+    <details class="note"><summary>What changed in the optimizer?</summary>
+      <div class="prose"><p>The upstream learner differentiates the return with respect to a sequence of actions. Temporal multiplies the gradient at each control time by one positive factor shared across the parallel worlds. This preserves the direction of each finite action gradient before the original target rule.</p>
+      <p>Let E<sub>t</sub> be the mean squared norm of action gradients in setpoint units over nonzero worlds at time t. Let E be the same mean over all nonzero time–world rows. The multiplier is √((E + 10⁻²⁴) / (E<sub>t</sub> + 10⁻²⁴)), limited to the interval [⅓, 3]. Zero-count means use a denominator of one. Both methods retain the 64-control window.</p>
+      <p>Halving the worlds halves the nominal transitions per update. It can change gradient noise and device utilization. For these runs the early joystick configuration used 1,500 updates and a checkpoint every 250. The nominal transition count is the number of worlds times 64 controls times the number of updates.</p></div>
+    </details>
+    <details class="note"><summary>Scoring, solver and limitations</summary>
+      <div class="prose"><p>For each episode the official scorer averages heading-frame planar velocity and yaw rate over controls 101–500 strictly before a fall. It averages eligible episodes for each command, then measures planar distance and absolute yaw-rate error from the command. It averages the errors over commands. Every fall counts, including those with no tracking window.</p>
+      <p>Official checks used NablaEngine with 10 solver iterations, FP32 matrix products and evaluation seed 1. The CPU panel used MuJoCo and the final EMA weights from update 1,500. Observing a qualifying policy only every 250 updates leaves the exact time of any change unknown. Repeated commands and checkpoints within a seed do not add independent learners.</p>
+      <p>Training diagnostics recorded forward solver iteration-limit events in all four conditions. Those counts indicate solver behavior, independent of the fall criterion. Diagnostics cover through update 1,491. Testing on repeated simulated grids cannot establish robustness to other disturbances.</p></div>
+    </details>
+    <div class="citations">
+      <p><b>Task and trainer.</b> The NablaPO Authors, <a href="https://github.com/sailab-ai/NablaPO/tree/7519cca7154688844a46f1864e962f509298730f">NablaPO at 7519cca7</a>. The <a href="https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/configs/demos/joystick_early.toml">early G1 joystick task</a> uses <a href="https://arxiv.org/abs/2612.14423">NablaEngine</a>. See the <a href="https://arxiv.org/abs/2611.39503">policy method by Lu et al.</a> and <a href="https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/CITATION.cff">upstream citations</a>.</p>
+      <p><b>Implementation.</b> <a href="https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/src/nablapo/core/targets.py">Native action targets</a> · <a href="https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/configs/eval/joystick_grid.toml">Nominal grid</a> · <a href="https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/configs/eval/joystick_grid_dr.toml">Randomized grid</a> · <a href="https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/src/nablapo/tasks/joystick/evaluate.py">Scoring</a>.</p>
+      <p><b>Image.</b> A separate simulated replay with the <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/f3b6013629c7b94f8ee93fd977b161fa8350f9bc/unitree_g1">Unitree G1 model from MuJoCo Menagerie</a>, simplified for display. <a href="static/humanoid/LICENSE-G1.txt">Unitree license</a>.</p>
+    </div>
+  </section>
+</div>
+</main>
+<footer class="wrap"><a href="./#learning">← G1 replay</a><a href="./guide.html#rl">PPO guide ↗</a></footer>
+<script id="data" type="application/json">[[{"method":"Temporal","worlds":2048,"totals":[23,0,1,1],"means":{"cost":366.8748802940051,"trainer":427.64505755901337,"full":586.1932168660417},"runs":[{"position":2,"hit":750,"at":215.40356969833374,"cost":215.40356969833374,"trainer":429.954820394516,"full":587.379778212,"passList":[0,1,1,1,1,1]},{"position":2,"hit":1500,"at":427.8091163635254,"cost":427.8091163635254,"trainer":427.8091163635254,"full":590.155042634,"passList":[0,0,0,0,1,1]},{"position":4,"hit":1000,"at":284.68951392173767,"cost":284.68951392173767,"trainer":426.62133502960205,"full":588.154669512,"passList":[0,0,1,1,1,1]},{"position":3,"hit":1000,"at":287.20303750038147,"cost":287.20303750038147,"trainer":431.13138341903687,"full":588.95635546,"passList":[0,0,1,1,1,1]},{"position":3,"hit":1500,"at":422.04677963256836,"cost":422.04677963256836,"trainer":422.04677963256836,"full":575.986722051,"passList":[0,0,0,0,1,1]},{"position":2,"hit":1250,"at":353.0957729816437,"cost":353.0957729816437,"trainer":423.9912588596344,"full":572.579242384,"passList":[0,0,0,1,1,1]},{"position":2,"hit":1000,"at":289.0643193721771,"cost":289.0643193721771,"trainer":432.3849470615387,"full":581.923835817,"passList":[0,0,1,1,1,1]},{"position":3,"hit":1250,"at":354.97459268569946,"cost":354.97459268569946,"trainer":426.1235842704773,"full":592.8053956,"passList":[0,0,0,1,1,1]},{"position":3,"hit":1000,"at":283.85121870040894,"cost":283.85121870040894,"trainer":424.75811791419983,"full":582.488010562,"passList":[0,0,1,1,1,1]},{"position":1,"hit":1500,"at":430.4188714027405,"cost":430.4188714027405,"trainer":430.4188714027405,"full":586.076592984,"passList":[0,0,0,0,1,1]},{"position":4,"hit":1250,"at":354.9368417263031,"cost":354.9368417263031,"trainer":426.0634996891022,"full":574.048987443,"passList":[0,0,0,1,1,1]},{"position":4,"hit":1250,"at":353.87935757637024,"cost":353.87935757637024,"trainer":424.60578870773315,"full":581.832379228,"passList":[0,0,0,1,1,1]},{"position":1,"hit":1500,"at":429.21564960479736,"cost":429.21564960479736,"trainer":429.21564960479736,"full":621.743778711,"passList":[0,0,0,0,1,1]},{"position":3,"hit":1500,"at":428.2962076663971,"cost":428.2962076663971,"trainer":428.2962076663971,"full":585.429314911,"passList":[0,0,0,0,1,1]},{"position":1,"hit":1000,"at":286.81768894195557,"cost":286.81768894195557,"trainer":429.86710119247437,"full":597.593719236,"passList":[0,0,1,1,1,1]},{"position":3,"hit":1250,"at":357.7944004535675,"cost":357.7944004535675,"trainer":428.7418477535248,"full":586.760584682,"passList":[0,0,0,1,1,1]},{"position":1,"hit":1500,"at":425.8423933982849,"cost":425.8423933982849,"trainer":425.8423933982849,"full":608.229459234,"passList":[0,0,0,0,1,1]},{"position":2,"hit":1250,"at":355.807332277298,"cost":355.807332277298,"trainer":426.8791711330414,"full":573.96754248,"passList":[0,0,0,1,1,1]},{"position":2,"hit":1500,"at":427.4656174182892,"cost":427.4656174182892,"trainer":427.4656174182892,"full":578.45401411,"passList":[0,0,0,0,1,1]},{"position":4,"hit":1250,"at":353.6552519798279,"cost":353.6552519798279,"trainer":424.2628436088562,"full":578.839853771,"passList":[0,0,0,1,1,1]},{"position":1,"hit":1250,"at":359.9703063964844,"cost":359.9703063964844,"trainer":431.86216139793396,"full":595.572403345,"passList":[0,0,0,1,1,1]},{"position":4,"hit":null,"at":null,"cost":540,"trainer":430.46545362472534,"full":584.664936913,"passList":[0,0,0,0,0,1]},{"position":1,"hit":1250,"at":358.11430168151855,"cost":358.11430168151855,"trainer":430.02844619750977,"full":574.904129057,"passList":[0,0,0,1,1,1]},{"position":4,"hit":1500,"at":424.64498567581177,"cost":424.64498567581177,"trainer":424.64498567581177,"full":580.090456448,"passList":[0,0,0,0,1,1]}],"curve":[{"pass":0,"confirmed":0,"update":250,"nom_falls":0,"nom_lin_err":0.4024502777777778,"nom_yaw_err":0.04960888888888889,"nom_lin_err_max":1.18575,"nom_yaw_err_max":0.2723333333333333,"dr_falls":2480,"dr_lin_err":0.4028191666666667,"dr_yaw_err":0.05400722222222222,"dr_lin_err_max":1.2193875,"dr_yaw_err_max":0.29725833333333335},{"pass":1,"confirmed":0,"update":500,"nom_falls":0,"nom_lin_err":0.14631555555555556,"nom_yaw_err":0.014217222222222223,"nom_lin_err_max":1.1186541666666667,"nom_yaw_err_max":0.059158333333333334,"dr_falls":286,"dr_lin_err":0.16600444444444443,"dr_yaw_err":0.028736388888888888,"dr_lin_err_max":1.1217708333333334,"dr_yaw_err_max":0.115925},{"pass":6,"confirmed":1,"update":750,"nom_falls":0,"nom_lin_err":0.09943305555555555,"nom_yaw_err":0.015495555555555556,"nom_lin_err_max":1.1048916666666666,"nom_yaw_err_max":0.05112083333333333,"dr_falls":48,"dr_lin_err":0.11266694444444444,"dr_yaw_err":0.029733055555555554,"dr_lin_err_max":1.0670958333333334,"dr_yaw_err_max":0.07939583333333333},{"pass":15,"confirmed":6,"update":1000,"nom_falls":0,"nom_lin_err":0.05477083333333333,"nom_yaw_err":0.01620361111111111,"nom_lin_err_max":0.5913625,"nom_yaw_err_max":0.05333333333333334,"dr_falls":16,"dr_lin_err":0.05725972222222222,"dr_yaw_err":0.0263025,"dr_lin_err_max":0.4435125,"dr_yaw_err_max":0.0780125},{"pass":23,"confirmed":15,"update":1250,"nom_falls":0,"nom_lin_err":0.02168916666666667,"nom_yaw_err":0.016385555555555556,"nom_lin_err_max":0.14599166666666666,"nom_yaw_err_max":0.052225,"dr_falls":10,"dr_lin_err":0.03310805555555556,"dr_yaw_err":0.025288333333333333,"dr_lin_err_max":0.15115833333333334,"dr_yaw_err_max":0.07517083333333334},{"pass":24,"confirmed":23,"update":1500,"nom_falls":0,"nom_lin_err":0.013291666666666667,"nom_yaw_err":0.01632,"nom_lin_err_max":0.032733333333333337,"nom_yaw_err_max":0.05332083333333333,"dr_falls":8,"dr_lin_err":0.025277777777777777,"dr_yaw_err":0.024361944444444446,"dr_lin_err_max":0.0676875,"dr_yaw_err_max":0.07327083333333333}],"cpu":[{"lin_err":0.00911975051134215,"yaw_err":0.0047463843984894925,"mean_absolute_speed_error_m_s":0.03253942647150738,"mean_absolute_yaw_error_rad_s":0.049867292078039194},{"lin_err":0.008427126647731572,"yaw_err":0.004233676680227703,"mean_absolute_speed_error_m_s":0.026441781153993787,"mean_absolute_yaw_error_rad_s":0.034939836270816746},{"lin_err":0.011944338748306532,"yaw_err":0.003508463861956649,"mean_absolute_speed_error_m_s":0.01900273159589892,"mean_absolute_yaw_error_rad_s":0.01916737867289714},{"lin_err":0.011986871481134198,"yaw_err":0.0035235658155572504,"mean_absolute_speed_error_m_s":0.02352313188259817,"mean_absolute_yaw_error_rad_s":0.023516090266155795},{"lin_err":0.024975299705696154,"yaw_err":0.006369149059575556,"mean_absolute_speed_error_m_s":0.05534299672190275,"mean_absolute_yaw_error_rad_s":0.02161266876812115},{"lin_err":0.026065741493451373,"yaw_err":0.006788475146294594,"mean_absolute_speed_error_m_s":0.055848211818115515,"mean_absolute_yaw_error_rad_s":0.02198482476588716},{"lin_err":0.005116375834074737,"yaw_err":0.019488101402899596,"mean_absolute_speed_error_m_s":0.015477706532386894,"mean_absolute_yaw_error_rad_s":0.023445503116574107},{"lin_err":0.006019666357164937,"yaw_err":0.02057562012693433,"mean_absolute_speed_error_m_s":0.015631142865583446,"mean_absolute_yaw_error_rad_s":0.02392984768941888},{"lin_err":0.0006921501650623423,"yaw_err":0.0015484477365316264,"mean_absolute_speed_error_m_s":0.0007257076037455445,"mean_absolute_yaw_error_rad_s":0.001550951437367005}]},{"method":"Temporal","worlds":4096,"totals":[10,13,1,0],"means":{"cost":513.5309841533502,"trainer":609.0127850969633,"full":762.806773972625},"runs":[{"position":3,"hit":1250,"at":506.45898389816284,"cost":506.45898389816284,"trainer":609.2942895889282,"full":758.365952058,"passList":[0,0,0,1,1,1]},{"position":1,"hit":1500,"at":611.7423610687256,"cost":540,"trainer":611.7423610687256,"full":769.183126557,"passList":[0,0,0,0,1,1]},{"position":2,"hit":1250,"at":505.8332829475403,"cost":505.8332829475403,"trainer":608.3146088123322,"full":760.680341777,"passList":[0,0,0,1,1,1]},{"position":2,"hit":1500,"at":608.3766660690308,"cost":540,"trainer":608.3766660690308,"full":759.024079343,"passList":[0,0,0,0,1,1]},{"position":4,"hit":1500,"at":603.2710502147675,"cost":540,"trainer":603.2710502147675,"full":746.711983932,"passList":[0,0,0,0,1,1]},{"position":1,"hit":1250,"at":506.49524998664856,"cost":506.49524998664856,"trainer":609.2405498027802,"full":789.02833423,"passList":[0,0,0,1,1,1]},{"position":4,"hit":1500,"at":612.6856384277344,"cost":540,"trainer":612.6856384277344,"full":761.279769343,"passList":[0,0,0,0,1,1]},{"position":1,"hit":1500,"at":606.5891814231873,"cost":540,"trainer":606.5891814231873,"full":784.615970525,"passList":[0,0,0,0,1,1]},{"position":2,"hit":1500,"at":603.3573441505432,"cost":540,"trainer":603.3573441505432,"full":751.530142596,"passList":[0,0,0,0,1,1]},{"position":2,"hit":1500,"at":611.4393882751465,"cost":540,"trainer":611.4393882751465,"full":761.873907036,"passList":[0,0,0,0,1,1]},{"position":2,"hit":1250,"at":504.6652321815491,"cost":504.6652321815491,"trainer":605.2984466552734,"full":751.998111379,"passList":[0,0,0,1,1,1]},{"position":3,"hit":1500,"at":604.3993592262268,"cost":540,"trainer":604.3993592262268,"full":752.962564625,"passList":[0,0,0,0,1,1]},{"position":2,"hit":1250,"at":509.35258436203003,"cost":509.35258436203003,"trainer":612.0139555931091,"full":767.923396237,"passList":[0,0,0,1,1,1]},{"position":1,"hit":1500,"at":606.6464586257935,"cost":540,"trainer":606.6464586257935,"full":791.385346709,"passList":[0,0,0,0,1,1]},{"position":4,"hit":1250,"at":509.83406805992126,"cost":509.83406805992126,"trainer":612.9105136394501,"full":767.182553026,"passList":[0,0,0,1,1,1]},{"position":4,"hit":null,"at":null,"cost":540,"trainer":610.3069958686829,"full":766.538712141,"passList":[0,0,0,0,0,1]},{"position":4,"hit":750,"at":301.3888580799103,"cost":301.3888580799103,"trainer":609.7829518318176,"full":752.712898952,"passList":[0,1,1,1,1,1]},{"position":3,"hit":1500,"at":610.7431845664978,"cost":540,"trainer":610.7431845664978,"full":752.113571907,"passList":[0,0,0,0,1,1]},{"position":4,"hit":1500,"at":603.5237350463867,"cost":540,"trainer":603.5237350463867,"full":756.251880657,"passList":[0,0,0,0,1,1]},{"position":1,"hit":1250,"at":504.6936671733856,"cost":504.6936671733856,"trainer":606.4177095890045,"full":762.667218065,"passList":[0,0,0,1,1,1]},{"position":3,"hit":1000,"at":406.26362133026123,"cost":406.26362133026123,"trainer":613.1522171497345,"full":768.94169167,"passList":[0,0,1,1,1,1]},{"position":1,"hit":1500,"at":610.0969920158386,"cost":540,"trainer":610.0969920158386,"full":764.442417365,"passList":[0,0,0,0,1,1]},{"position":3,"hit":1250,"at":509.7580716609955,"cost":509.7580716609955,"trainer":613.2057378292084,"full":752.891029489,"passList":[0,0,0,1,1,1]},{"position":3,"hit":1500,"at":613.4975068569183,"cost":540,"trainer":613.4975068569183,"full":757.057575724,"passList":[0,0,0,0,1,1]}],"curve":[{"pass":0,"confirmed":0,"update":250,"nom_falls":0,"nom_lin_err":0.3899019444444444,"nom_yaw_err":0.03320222222222222,"nom_lin_err_max":1.20385,"nom_yaw_err_max":0.17074166666666668,"dr_falls":2335,"dr_lin_err":0.39364194444444445,"dr_yaw_err":0.042409722222222224,"dr_lin_err_max":1.2268375,"dr_yaw_err_max":0.22044166666666667},{"pass":1,"confirmed":0,"update":500,"nom_falls":0,"nom_lin_err":0.15636472222222222,"nom_yaw_err":0.013990277777777777,"nom_lin_err_max":1.330075,"nom_yaw_err_max":0.05898333333333333,"dr_falls":300,"dr_lin_err":0.1729133333333333,"dr_yaw_err":0.027716666666666667,"dr_lin_err_max":1.3082624999999999,"dr_yaw_err_max":0.11244583333333333},{"pass":2,"confirmed":1,"update":750,"nom_falls":0,"nom_lin_err":0.10978972222222222,"nom_yaw_err":0.014126666666666668,"nom_lin_err_max":1.3231291666666667,"nom_yaw_err_max":0.049174999999999996,"dr_falls":45,"dr_lin_err":0.12150805555555556,"dr_yaw_err":0.027924166666666667,"dr_lin_err_max":1.2710291666666667,"dr_yaw_err_max":0.0767125},{"pass":10,"confirmed":2,"update":1000,"nom_falls":0,"nom_lin_err":0.07874944444444444,"nom_yaw_err":0.015480833333333333,"nom_lin_err_max":0.9381583333333333,"nom_yaw_err_max":0.04961666666666667,"dr_falls":13,"dr_lin_err":0.07634555555555556,"dr_yaw_err":0.02468333333333333,"dr_lin_err_max":0.7459416666666666,"dr_yaw_err_max":0.0745125},{"pass":23,"confirmed":10,"update":1250,"nom_falls":0,"nom_lin_err":0.021718055555555556,"nom_yaw_err":0.014915,"nom_lin_err_max":0.14545416666666666,"nom_yaw_err_max":0.048883333333333334,"dr_falls":9,"dr_lin_err":0.03516277777777778,"dr_yaw_err":0.023399166666666665,"dr_lin_err_max":0.19501666666666667,"dr_yaw_err_max":0.07175833333333334},{"pass":24,"confirmed":23,"update":1500,"nom_falls":0,"nom_lin_err":0.01268111111111111,"nom_yaw_err":0.016143333333333332,"nom_lin_err_max":0.030891666666666668,"nom_yaw_err_max":0.052333333333333336,"dr_falls":7,"dr_lin_err":0.024205,"dr_yaw_err":0.022984166666666667,"dr_lin_err_max":0.06695833333333333,"dr_yaw_err_max":0.07087083333333333}],"cpu":[{"lin_err":0.011659601860536089,"yaw_err":0.0058134607883832765,"mean_absolute_speed_error_m_s":0.033649666493082535,"mean_absolute_yaw_error_rad_s":0.04769304924159918},{"lin_err":0.00845459321080385,"yaw_err":0.0041020603035944745,"mean_absolute_speed_error_m_s":0.026867274998117186,"mean_absolute_yaw_error_rad_s":0.03449874680439186},{"lin_err":0.013275212278599678,"yaw_err":0.002680267538346759,"mean_absolute_speed_error_m_s":0.019879792868193302,"mean_absolute_yaw_error_rad_s":0.01912121678377729},{"lin_err":0.010701708283780857,"yaw_err":0.004209063410125316,"mean_absolute_speed_error_m_s":0.021895742653884553,"mean_absolute_yaw_error_rad_s":0.024426717524580425},{"lin_err":0.02152844172788311,"yaw_err":0.0055329494070428635,"mean_absolute_speed_error_m_s":0.055569870457588995,"mean_absolute_yaw_error_rad_s":0.020768168156996197},{"lin_err":0.023379976328058247,"yaw_err":0.008449129644937891,"mean_absolute_speed_error_m_s":0.05678629444772167,"mean_absolute_yaw_error_rad_s":0.022205403151101095},{"lin_err":0.005902524689043761,"yaw_err":0.017589563049007124,"mean_absolute_speed_error_m_s":0.01634880080871133,"mean_absolute_yaw_error_rad_s":0.021716907899344103},{"lin_err":0.006191056551291969,"yaw_err":0.016033778633943282,"mean_absolute_speed_error_m_s":0.016551086046403027,"mean_absolute_yaw_error_rad_s":0.020866119658827315},{"lin_err":0.0006583044736364243,"yaw_err":0.001971745241590466,"mean_absolute_speed_error_m_s":0.0006784553661892678,"mean_absolute_yaw_error_rad_s":0.0019718953591565656}],"test":{"mean":-146.6561038593451,"median":-151.34109258651733,"tally":[22,1,1],"p":2.384185791015625e-06,"holm":2.384185791015625e-06,"extreme":40}},{"method":"Native","worlds":2048,"totals":[4,0,20,20],"means":{"cost":518.077496210734,"trainer":428.14597170551616,"full":591.2825403617917},"runs":[{"position":1,"hit":null,"at":null,"cost":540,"trainer":432.21802496910095,"full":621.92587894,"passList":[0,0,0,0,0,0]},{"position":3,"hit":1250,"at":355.54974842071533,"cost":355.54974842071533,"trainer":426.2972729206085,"full":589.516219044,"passList":[0,0,0,1,1,1]},{"position":3,"hit":null,"at":null,"cost":540,"trainer":428.2937548160553,"full":590.405899069,"passList":[0,0,0,0,0,1]},{"position":4,"hit":1500,"at":424.78857374191284,"cost":424.78857374191284,"trainer":424.78857374191284,"full":591.482621936,"passList":[0,0,0,0,1,1]},{"position":1,"hit":null,"at":null,"cost":540,"trainer":425.003292798996,"full":598.121975687,"passList":[0,0,0,0,0,0]},{"position":4,"hit":1500,"at":425.6936309337616,"cost":425.6936309337616,"trainer":425.6936309337616,"full":580.70020009,"passList":[0,0,0,0,1,1]},{"position":3,"hit":null,"at":null,"cost":540,"trainer":425.79180693626404,"full":586.823070116,"passList":[0,0,0,0,0,0]},{"position":2,"hit":null,"at":null,"cost":540,"trainer":429.54686403274536,"full":587.831847691,"passList":[0,0,0,0,0,0]},{"position":1,"hit":null,"at":null,"cost":540,"trainer":427.99332904815674,"full":607.590673113,"passList":[0,0,0,0,0,1]},{"position":3,"hit":null,"at":null,"cost":540,"trainer":429.1113398075104,"full":592.513293224,"passList":[0,0,0,0,0,1]},{"position":1,"hit":null,"at":null,"cost":540,"trainer":429.8129975795746,"full":606.622104629,"passList":[0,0,0,0,0,0]},{"position":1,"hit":null,"at":null,"cost":540,"trainer":424.19249534606934,"full":607.409037314,"passList":[0,0,0,0,0,0]},{"position":4,"hit":null,"at":null,"cost":540,"trainer":431.4005949497223,"full":589.146502732,"passList":[0,0,0,0,0,1]},{"position":4,"hit":null,"at":null,"cost":540,"trainer":431.26239824295044,"full":594.054539734,"passList":[0,0,0,0,0,1]},{"position":2,"hit":null,"at":null,"cost":540,"trainer":428.2384834289551,"full":590.461527065,"passList":[0,0,0,0,0,1]},{"position":2,"hit":null,"at":null,"cost":540,"trainer":429.30096554756165,"full":584.381172891,"passList":[0,0,0,0,0,1]},{"position":3,"hit":1500,"at":427.8279559612274,"cost":427.8279559612274,"trainer":427.8279559612274,"full":576.854814159,"passList":[0,0,0,0,1,1]},{"position":4,"hit":null,"at":null,"cost":540,"trainer":428.7036364078522,"full":578.631320798,"passList":[0,0,0,0,0,1]},{"position":1,"hit":null,"at":null,"cost":540,"trainer":428.7675061225891,"full":599.725230294,"passList":[0,0,0,0,0,1]},{"position":2,"hit":null,"at":null,"cost":540,"trainer":427.6799602508545,"full":584.645167346,"passList":[0,0,0,0,0,1]},{"position":4,"hit":null,"at":null,"cost":540,"trainer":427.1368453502655,"full":589.650507348,"passList":[0,0,0,0,0,1]},{"position":3,"hit":null,"at":null,"cost":540,"trainer":428.0888271331787,"full":591.065638528,"passList":[0,0,0,0,0,1]},{"position":2,"hit":null,"at":null,"cost":540,"trainer":429.26355504989624,"full":574.89656373,"passList":[0,0,0,0,0,1]},{"position":2,"hit":null,"at":null,"cost":540,"trainer":429.0892095565796,"full":576.325163205,"passList":[0,0,0,0,0,1]}],"curve":[{"pass":0,"confirmed":0,"update":250,"nom_falls":0,"nom_lin_err":0.39502611111111113,"nom_yaw_err":0.03765,"nom_lin_err_max":1.2053375,"nom_yaw_err_max":0.20998333333333333,"dr_falls":2945,"dr_lin_err":0.39965416666666664,"dr_yaw_err":0.04525111111111111,"dr_lin_err_max":1.2451958333333333,"dr_yaw_err_max":0.24700833333333333},{"pass":0,"confirmed":0,"update":500,"nom_falls":0,"nom_lin_err":0.1797227777777778,"nom_yaw_err":0.013335,"nom_lin_err_max":1.2393291666666666,"nom_yaw_err_max":0.05239166666666666,"dr_falls":802,"dr_lin_err":0.19378638888888888,"dr_yaw_err":0.02507111111111111,"dr_lin_err_max":1.2315416666666668,"dr_yaw_err_max":0.10883333333333334},{"pass":0,"confirmed":0,"update":750,"nom_falls":0,"nom_lin_err":0.12968944444444444,"nom_yaw_err":0.013044444444444445,"nom_lin_err_max":1.4197083333333333,"nom_yaw_err_max":0.04720833333333333,"dr_falls":95,"dr_lin_err":0.14138444444444445,"dr_yaw_err":0.020583055555555556,"dr_lin_err_max":1.4122208333333333,"dr_yaw_err_max":0.07855},{"pass":1,"confirmed":0,"update":1000,"nom_falls":0,"nom_lin_err":0.11065388888888888,"nom_yaw_err":0.015373888888888888,"nom_lin_err_max":1.4155375000000001,"nom_yaw_err_max":0.050070833333333335,"dr_falls":30,"dr_lin_err":0.1159263888888889,"dr_yaw_err":0.020796111111111112,"dr_lin_err_max":1.3591416666666667,"dr_yaw_err_max":0.0695625},{"pass":4,"confirmed":1,"update":1250,"nom_falls":0,"nom_lin_err":0.09415111111111112,"nom_yaw_err":0.016408333333333334,"nom_lin_err_max":1.2073916666666666,"nom_yaw_err_max":0.052566666666666664,"dr_falls":22,"dr_lin_err":0.09349388888888889,"dr_yaw_err":0.021485833333333332,"dr_lin_err_max":1.0544666666666667,"dr_yaw_err_max":0.0677},{"pass":18,"confirmed":4,"update":1500,"nom_falls":0,"nom_lin_err":0.05367861111111111,"nom_yaw_err":0.01734527777777778,"nom_lin_err_max":0.6335041666666666,"nom_yaw_err_max":0.05494583333333333,"dr_falls":21,"dr_lin_err":0.062695,"dr_yaw_err":0.02231,"dr_lin_err_max":0.6096458333333333,"dr_yaw_err_max":0.06735000000000001}],"cpu":[{"lin_err":0.4204495844611646,"yaw_err":0.007599547143238047,"mean_absolute_speed_error_m_s":0.4581588505268457,"mean_absolute_yaw_error_rad_s":0.051082228365808634},{"lin_err":0.011673153049925203,"yaw_err":0.004657944110767078,"mean_absolute_speed_error_m_s":0.04143143115485199,"mean_absolute_yaw_error_rad_s":0.04020516083836857},{"lin_err":0.01384185599243117,"yaw_err":0.003712566995014383,"mean_absolute_speed_error_m_s":0.02044978196954139,"mean_absolute_yaw_error_rad_s":0.020614989478496864},{"lin_err":0.009398608410371103,"yaw_err":0.003914058756787514,"mean_absolute_speed_error_m_s":0.021348332205534386,"mean_absolute_yaw_error_rad_s":0.024198908947853957},{"lin_err":0.019552450570045926,"yaw_err":0.007074930101929915,"mean_absolute_speed_error_m_s":0.055422732325661375,"mean_absolute_yaw_error_rad_s":0.02304629267334069},{"lin_err":0.021370302414155218,"yaw_err":0.008099612400822487,"mean_absolute_speed_error_m_s":0.0558540755065457,"mean_absolute_yaw_error_rad_s":0.022636858589508747},{"lin_err":0.005020294552539653,"yaw_err":0.02172007326075626,"mean_absolute_speed_error_m_s":0.015377516360313932,"mean_absolute_yaw_error_rad_s":0.025023330748852022},{"lin_err":0.005640512900917303,"yaw_err":0.023338584535137985,"mean_absolute_speed_error_m_s":0.015969324606874266,"mean_absolute_yaw_error_rad_s":0.026632465108987195},{"lin_err":0.0008088155087295722,"yaw_err":0.00130142276159155,"mean_absolute_speed_error_m_s":0.0008315367150896343,"mean_absolute_yaw_error_rad_s":0.0013014227615915502}],"test":{"mean":-151.20261591672897,"median":-180.95769596099854,"tally":[22,1,1],"p":7.152557373046875e-07,"holm":1.430511474609375e-06,"extreme":12}},{"method":"Native","worlds":4096,"totals":[0,5,19,0],"means":{"cost":540,"trainer":608.7928912242254,"full":762.2817062630417},"runs":[{"position":4,"hit":1500,"at":606.5535671710968,"cost":540,"trainer":606.5535671710968,"full":761.990729861,"passList":[0,0,0,0,1,1]},{"position":4,"hit":null,"at":null,"cost":540,"trainer":613.4230360984802,"full":767.172983736,"passList":[0,0,0,0,0,1]},{"position":1,"hit":null,"at":null,"cost":540,"trainer":608.872065782547,"full":786.731254487,"passList":[0,0,0,0,0,1]},{"position":1,"hit":null,"at":null,"cost":540,"trainer":614.3425660133362,"full":766.339798271,"passList":[0,0,0,0,0,1]},{"position":2,"hit":null,"at":null,"cost":540,"trainer":600.7797389030457,"full":744.398779507,"passList":[0,0,0,0,0,1]},{"position":3,"hit":1500,"at":603.1367375850677,"cost":540,"trainer":603.1367375850677,"full":744.172684953,"passList":[0,0,0,0,1,1]},{"position":1,"hit":null,"at":null,"cost":540,"trainer":613.3289065361023,"full":799.783609063,"passList":[0,0,0,0,0,0]},{"position":4,"hit":1500,"at":609.1456875801086,"cost":540,"trainer":609.1456875801086,"full":762.075361374,"passList":[0,0,0,0,1,1]},{"position":4,"hit":null,"at":null,"cost":540,"trainer":602.7858839035034,"full":752.95950929,"passList":[0,0,0,0,0,0]},{"position":4,"hit":null,"at":null,"cost":540,"trainer":606.3100526332855,"full":757.952075113,"passList":[0,0,0,0,0,1]},{"position":3,"hit":null,"at":null,"cost":540,"trainer":611.5866284370422,"full":754.766219935,"passList":[0,0,0,0,0,1]},{"position":2,"hit":null,"at":null,"cost":540,"trainer":603.0289607048035,"full":741.683060928,"passList":[0,0,0,0,0,0]},{"position":3,"hit":null,"at":null,"cost":540,"trainer":607.3959300518036,"full":759.49045911,"passList":[0,0,0,0,0,0]},{"position":2,"hit":null,"at":null,"cost":540,"trainer":608.010470867157,"full":768.531596033,"passList":[0,0,0,0,0,1]},{"position":3,"hit":null,"at":null,"cost":540,"trainer":613.1831548213959,"full":762.963513275,"passList":[0,0,0,0,0,0]},{"position":1,"hit":null,"at":null,"cost":540,"trainer":611.6533880233765,"full":767.338344718,"passList":[0,0,0,0,0,0]},{"position":2,"hit":null,"at":null,"cost":540,"trainer":608.3068172931671,"full":755.293595211,"passList":[0,0,0,0,0,1]},{"position":1,"hit":null,"at":null,"cost":540,"trainer":610.5416221618652,"full":792.356787881,"passList":[0,0,0,0,0,1]},{"position":3,"hit":null,"at":null,"cost":540,"trainer":615.8842704296112,"full":764.953596366,"passList":[0,0,0,0,0,0]},{"position":3,"hit":1500,"at":608.4242660999298,"cost":540,"trainer":608.4242660999298,"full":758.191712413,"passList":[0,0,0,0,1,1]},{"position":2,"hit":null,"at":null,"cost":540,"trainer":608.3843770027161,"full":760.950650712,"passList":[0,0,0,0,0,1]},{"position":2,"hit":null,"at":null,"cost":540,"trainer":612.0331072807312,"full":766.34232846,"passList":[0,0,0,0,0,0]},{"position":4,"hit":1500,"at":603.9557824134827,"cost":540,"trainer":603.9557824134827,"full":747.430624285,"passList":[0,0,0,0,1,1]},{"position":1,"hit":null,"at":null,"cost":540,"trainer":609.9623715877533,"full":750.891675331,"passList":[0,0,0,0,0,0]}],"curve":[{"pass":0,"confirmed":0,"update":250,"nom_falls":0,"nom_lin_err":0.3810208333333333,"nom_yaw_err":0.03799138888888889,"nom_lin_err_max":1.2075333333333333,"nom_yaw_err_max":0.2170375,"dr_falls":2863,"dr_lin_err":0.39161277777777775,"dr_yaw_err":0.04247861111111111,"dr_lin_err_max":1.250225,"dr_yaw_err_max":0.231225},{"pass":0,"confirmed":0,"update":500,"nom_falls":0,"nom_lin_err":0.1798525,"nom_yaw_err":0.013351388888888888,"nom_lin_err_max":1.2962375,"nom_yaw_err_max":0.05192083333333333,"dr_falls":898,"dr_lin_err":0.19530916666666667,"dr_yaw_err":0.02613611111111111,"dr_lin_err_max":1.297,"dr_yaw_err_max":0.12037083333333333},{"pass":0,"confirmed":0,"update":750,"nom_falls":0,"nom_lin_err":0.12453333333333333,"nom_yaw_err":0.012684166666666667,"nom_lin_err_max":1.4107875,"nom_yaw_err_max":0.04772083333333333,"dr_falls":89,"dr_lin_err":0.13870027777777777,"dr_yaw_err":0.0207425,"dr_lin_err_max":1.3976833333333334,"dr_yaw_err_max":0.07615833333333333},{"pass":0,"confirmed":0,"update":1000,"nom_falls":0,"nom_lin_err":0.11139694444444445,"nom_yaw_err":0.01422861111111111,"nom_lin_err_max":1.4260416666666667,"nom_yaw_err_max":0.05071666666666667,"dr_falls":27,"dr_lin_err":0.11640111111111111,"dr_yaw_err":0.020915555555555555,"dr_lin_err_max":1.3519125,"dr_yaw_err_max":0.06965833333333334},{"pass":5,"confirmed":0,"update":1250,"nom_falls":0,"nom_lin_err":0.09421277777777777,"nom_yaw_err":0.015241944444444443,"nom_lin_err_max":1.2125291666666667,"nom_yaw_err_max":0.0519125,"dr_falls":25,"dr_lin_err":0.09767833333333333,"dr_yaw_err":0.02143361111111111,"dr_lin_err_max":1.1111666666666666,"dr_yaw_err_max":0.06709999999999999},{"pass":15,"confirmed":5,"update":1500,"nom_falls":0,"nom_lin_err":0.06127638888888889,"nom_yaw_err":0.015970833333333333,"nom_lin_err_max":0.7470166666666667,"nom_yaw_err_max":0.052741666666666666,"dr_falls":26,"dr_lin_err":0.06110444444444444,"dr_yaw_err":0.0224725,"dr_lin_err_max":0.5851833333333333,"dr_yaw_err_max":0.06820416666666666}],"cpu":[{"lin_err":0.2759522350729484,"yaw_err":0.005162915468283877,"mean_absolute_speed_error_m_s":0.3038534133033552,"mean_absolute_yaw_error_rad_s":0.04893612587445457},{"lin_err":0.0102874715587198,"yaw_err":0.0034854403839750655,"mean_absolute_speed_error_m_s":0.034836677754986924,"mean_absolute_yaw_error_rad_s":0.03823085140195835},{"lin_err":0.013346563125359399,"yaw_err":0.0029526295529342652,"mean_absolute_speed_error_m_s":0.020205714385045627,"mean_absolute_yaw_error_rad_s":0.02030250668375943},{"lin_err":0.008834556192149201,"yaw_err":0.0035509260040896946,"mean_absolute_speed_error_m_s":0.022002860019028896,"mean_absolute_yaw_error_rad_s":0.024189340083844924},{"lin_err":0.019745019605201867,"yaw_err":0.0062868566330586805,"mean_absolute_speed_error_m_s":0.05819160919817704,"mean_absolute_yaw_error_rad_s":0.022186633762638765},{"lin_err":0.021501268038695644,"yaw_err":0.006931627720746117,"mean_absolute_speed_error_m_s":0.058864700635754844,"mean_absolute_yaw_error_rad_s":0.021865736443335178},{"lin_err":0.00524553445092007,"yaw_err":0.01800934805505563,"mean_absolute_speed_error_m_s":0.016072167735471498,"mean_absolute_yaw_error_rad_s":0.02182421515879079},{"lin_err":0.0054244901820796375,"yaw_err":0.017149906908383732,"mean_absolute_speed_error_m_s":0.01645993329419159,"mean_absolute_yaw_error_rad_s":0.021991114453036843},{"lin_err":0.0009106163472432735,"yaw_err":0.001386714562508789,"mean_absolute_speed_error_m_s":0.00094685387906464,"mean_absolute_yaw_error_rad_s":0.001398582759946457}],"test":{"mean":-173.12511970599493,"median":-183.19913363456726,"tally":[23,1,0],"p":2.384185791015625e-07,"holm":7.152557373046875e-07,"extreme":4}}],[{"method":"Temporal","worlds":1024,"totals":[20,0,4,4],"means":{"cost":325.0537534753482,"trainer":356.2567978700002,"full":543.236859297125},"runs":[{"position":4,"hit":1250,"at":298.41275572776794,"cost":298.41275572776794,"trainer":357.79119348526,"full":536.230509761,"passList":[0,0,0,1,1,1]},{"position":3,"hit":1250,"at":298.2626414299011,"cost":298.2626414299011,"trainer":357.61590242385864,"full":535.323921212,"passList":[0,0,0,1,1,1]},{"position":4,"hit":null,"at":null,"cost":540,"trainer":357.3604254722595,"full":529.771050273,"passList":[0,0,0,0,0,0]},{"position":4,"hit":null,"at":null,"cost":540,"trainer":357.9509665966034,"full":532.484486541,"passList":[0,0,0,0,0,1]},{"position":4,"hit":1000,"at":239.68249821662903,"cost":239.68249821662903,"trainer":358.2122390270233,"full":514.712075449,"passList":[0,0,1,1,1,1]},{"position":2,"hit":1000,"at":236.61335492134094,"cost":236.61335492134094,"trainer":354.0353195667267,"full":526.697198785,"passList":[0,0,1,1,1,1]},{"position":2,"hit":1250,"at":297.2034583091736,"cost":297.2034583091736,"trainer":356.57015228271484,"full":560.217458123,"passList":[0,0,0,1,1,1]},{"position":1,"hit":1500,"at":355.76026606559753,"cost":355.76026606559753,"trainer":355.76026606559753,"full":593.897053303,"passList":[0,0,0,0,1,1]},{"position":3,"hit":1000,"at":236.2832851409912,"cost":236.2832851409912,"trainer":352.3765814304352,"full":538.299274127,"passList":[0,0,1,1,1,1]},{"position":1,"hit":1250,"at":296.4336030483246,"cost":296.4336030483246,"trainer":356.0437717437744,"full":591.93718272,"passList":[0,0,0,1,1,1]},{"position":2,"hit":1250,"at":293.6679861545563,"cost":293.6679861545563,"trainer":352.498619556427,"full":525.896936358,"passList":[0,0,0,1,1,1]},{"position":1,"hit":null,"at":null,"cost":540,"trainer":358.7781517505646,"full":552.804186417,"passList":[0,0,0,0,0,1]},{"position":1,"hit":1250,"at":298.48231768608093,"cost":298.48231768608093,"trainer":357.9238657951355,"full":592.100500456,"passList":[0,0,0,1,1,1]},{"position":2,"hit":1000,"at":240.09039449691772,"cost":240.09039449691772,"trainer":359.5889620780945,"full":553.766796284,"passList":[0,0,1,1,1,1]},{"position":2,"hit":1000,"at":240.66874814033508,"cost":240.66874814033508,"trainer":358.5700421333313,"full":537.096383628,"passList":[0,0,1,1,1,1]},{"position":3,"hit":1250,"at":296.5704896450043,"cost":296.5704896450043,"trainer":356.0274918079376,"full":519.729295146,"passList":[0,0,0,1,1,1]},{"position":1,"hit":1250,"at":296.1612846851349,"cost":296.1612846851349,"trainer":355.3939619064331,"full":559.933071106,"passList":[0,0,0,1,1,1]},{"position":4,"hit":1000,"at":234.78688383102417,"cost":234.78688383102417,"trainer":351.2149097919464,"full":516.547764866,"passList":[0,0,1,1,1,1]},{"position":3,"hit":1250,"at":293.71197390556335,"cost":293.71197390556335,"trainer":352.30333852767944,"full":521.729146077,"passList":[0,0,0,1,1,1]},{"position":4,"hit":1250,"at":298.0181465148926,"cost":298.0181465148926,"trainer":357.7155554294586,"full":533.952673822,"passList":[0,0,0,1,1,1]},{"position":1,"hit":1000,"at":238.81400799751282,"cost":238.81400799751282,"trainer":357.5263919830322,"full":582.827399871,"passList":[0,0,1,1,1,1]},{"position":2,"hit":null,"at":null,"cost":540,"trainer":357.6617200374603,"full":537.769265602,"passList":[0,0,0,0,0,0]},{"position":3,"hit":1250,"at":297.2625517845154,"cost":297.2625517845154,"trainer":356.83988428115845,"full":526.899906245,"passList":[0,0,0,1,1,1]},{"position":3,"hit":1500,"at":354.4034357070923,"cost":354.4034357070923,"trainer":354.4034357070923,"full":517.061086959,"passList":[0,0,0,0,1,1]}],"curve":[{"pass":0,"confirmed":0,"update":250,"nom_falls":0,"nom_lin_err":0.41864555555555555,"nom_yaw_err":0.09633666666666667,"nom_lin_err_max":1.2011,"nom_yaw_err_max":0.5067583333333333,"dr_falls":2529,"dr_lin_err":0.41739166666666666,"dr_yaw_err":0.07907361111111111,"dr_lin_err_max":1.22305,"dr_yaw_err_max":0.45442083333333333},{"pass":0,"confirmed":0,"update":500,"nom_falls":0,"nom_lin_err":0.17003277777777778,"nom_yaw_err":0.01712472222222222,"nom_lin_err_max":1.054975,"nom_yaw_err_max":0.0724125,"dr_falls":316,"dr_lin_err":0.1853111111111111,"dr_yaw_err":0.029916944444444444,"dr_lin_err_max":1.0591875,"dr_yaw_err_max":0.11845416666666667},{"pass":7,"confirmed":0,"update":750,"nom_falls":0,"nom_lin_err":0.09948972222222223,"nom_yaw_err":0.015777777777777776,"nom_lin_err_max":1.0580125,"nom_yaw_err_max":0.058104166666666665,"dr_falls":76,"dr_lin_err":0.11359861111111111,"dr_yaw_err":0.02993472222222222,"dr_lin_err_max":1.0144916666666666,"dr_yaw_err_max":0.08640833333333334},{"pass":18,"confirmed":7,"update":1000,"nom_falls":0,"nom_lin_err":0.045024999999999996,"nom_yaw_err":0.018488888888888888,"nom_lin_err_max":0.4288458333333333,"nom_yaw_err_max":0.0611125,"dr_falls":20,"dr_lin_err":0.059991388888888886,"dr_yaw_err":0.02808972222222222,"dr_lin_err_max":0.46669166666666667,"dr_yaw_err_max":0.08461250000000001},{"pass":20,"confirmed":18,"update":1250,"nom_falls":0,"nom_lin_err":0.03140138888888889,"nom_yaw_err":0.018301944444444444,"nom_lin_err_max":0.27758333333333335,"nom_yaw_err_max":0.0559875,"dr_falls":7,"dr_lin_err":0.04099083333333333,"dr_yaw_err":0.026298611111111113,"dr_lin_err_max":0.26764583333333336,"dr_yaw_err_max":0.07540416666666666},{"pass":22,"confirmed":20,"update":1500,"nom_falls":0,"nom_lin_err":0.020579722222222225,"nom_yaw_err":0.01822722222222222,"nom_lin_err_max":0.14628750000000001,"nom_yaw_err_max":0.05414583333333333,"dr_falls":11,"dr_lin_err":0.029233055555555557,"dr_yaw_err":0.025615555555555555,"dr_lin_err_max":0.12301666666666666,"dr_yaw_err_max":0.0720875}],"cpu":[{"lin_err":0.05907113507554143,"yaw_err":0.0056575102685016785,"mean_absolute_speed_error_m_s":0.08552317683279956,"mean_absolute_yaw_error_rad_s":0.051132850963178024},{"lin_err":0.006759413720070258,"yaw_err":0.0036814402030701473,"mean_absolute_speed_error_m_s":0.027021997595476577,"mean_absolute_yaw_error_rad_s":0.03926598084357355},{"lin_err":0.013329183483802623,"yaw_err":0.002773490594071243,"mean_absolute_speed_error_m_s":0.020177081574400936,"mean_absolute_yaw_error_rad_s":0.0199662914049586},{"lin_err":0.01103663065750349,"yaw_err":0.0031253322004800945,"mean_absolute_speed_error_m_s":0.02295890996951055,"mean_absolute_yaw_error_rad_s":0.02353309515490682},{"lin_err":0.02529832283028457,"yaw_err":0.007738942865903742,"mean_absolute_speed_error_m_s":0.053481578168912296,"mean_absolute_yaw_error_rad_s":0.02213958856085711},{"lin_err":0.028395144612492706,"yaw_err":0.008675553412292954,"mean_absolute_speed_error_m_s":0.05498373093245606,"mean_absolute_yaw_error_rad_s":0.021926862318142358},{"lin_err":0.0046741340199670045,"yaw_err":0.021817313845091234,"mean_absolute_speed_error_m_s":0.015207475122633356,"mean_absolute_yaw_error_rad_s":0.02466053173857237},{"lin_err":0.005909508209610398,"yaw_err":0.022843765542105637,"mean_absolute_speed_error_m_s":0.015267846183158993,"mean_absolute_yaw_error_rad_s":0.025303628789630894},{"lin_err":0.0005586587803820925,"yaw_err":0.0015943119528121288,"mean_absolute_speed_error_m_s":0.000578937308317768,"mean_absolute_yaw_error_rad_s":0.0016015710157809009}]},{"method":"Temporal","worlds":2048,"totals":[20,0,4,4],"means":{"cost":418.35012226303417,"trainer":429.94893290599185,"full":612.5091518003334},"runs":[{"position":2,"hit":null,"at":null,"cost":540,"trainer":431.6313011646271,"full":613.822447369,"passList":[0,0,0,0,0,1]},{"position":4,"hit":1500,"at":431.9427983760834,"cost":431.9427983760834,"trainer":431.9427983760834,"full":605.932619421,"passList":[0,0,0,0,1,1]},{"position":1,"hit":null,"at":null,"cost":540,"trainer":434.96880745887756,"full":632.748180377,"passList":[0,0,0,0,0,1]},{"position":2,"hit":1500,"at":429.4310972690582,"cost":429.4310972690582,"trainer":429.4310972690582,"full":605.368968771,"passList":[0,0,0,0,1,1]},{"position":3,"hit":1500,"at":430.05121302604675,"cost":430.05121302604675,"trainer":430.05121302604675,"full":595.930283699,"passList":[0,0,0,0,1,1]},{"position":1,"hit":1500,"at":425.5767180919647,"cost":425.5767180919647,"trainer":425.5767180919647,"full":605.361892416,"passList":[0,0,0,0,1,1]},{"position":4,"hit":1250,"at":359.1802787780762,"cost":359.1802787780762,"trainer":431.15896224975586,"full":615.381436284,"passList":[0,0,0,1,1,1]},{"position":2,"hit":1250,"at":359.9576497077942,"cost":359.9576497077942,"trainer":431.72926568984985,"full":627.382760907,"passList":[0,0,0,1,1,1]},{"position":4,"hit":1250,"at":357.6910488605499,"cost":357.6910488605499,"trainer":428.76366901397705,"full":605.041272663,"passList":[0,0,0,1,1,1]},{"position":3,"hit":1500,"at":426.9930078983307,"cost":426.9930078983307,"trainer":426.9930078983307,"full":590.230201518,"passList":[0,0,0,0,1,1]},{"position":1,"hit":1500,"at":425.59208154678345,"cost":425.59208154678345,"trainer":425.59208154678345,"full":609.490866472,"passList":[0,0,0,0,1,1]},{"position":4,"hit":1500,"at":434.2256398200989,"cost":434.2256398200989,"trainer":434.2256398200989,"full":590.769008121,"passList":[0,0,0,0,1,1]},{"position":3,"hit":1250,"at":359.9256401062012,"cost":359.9256401062012,"trainer":431.8549470901489,"full":598.918196853,"passList":[0,0,0,1,1,1]},{"position":3,"hit":null,"at":null,"cost":540,"trainer":431.11938405036926,"full":610.306041611,"passList":[0,0,0,0,0,1]},{"position":3,"hit":1000,"at":287.8745312690735,"cost":287.8745312690735,"trainer":429.4117512702942,"full":615.368783133,"passList":[0,0,1,1,1,1]},{"position":1,"hit":1250,"at":355.5695219039917,"cost":355.5695219039917,"trainer":426.22336411476135,"full":658.33266731,"passList":[0,0,0,1,1,1]},{"position":4,"hit":null,"at":null,"cost":540,"trainer":426.37980461120605,"full":581.571535115,"passList":[0,0,0,0,0,1]},{"position":3,"hit":1250,"at":359.48289728164673,"cost":359.48289728164673,"trainer":431.336487531662,"full":601.427739293,"passList":[0,0,0,1,1,1]},{"position":1,"hit":1250,"at":358.3467891216278,"cost":358.3467891216278,"trainer":429.95900225639343,"full":668.112905236,"passList":[0,0,0,1,1,1]},{"position":1,"hit":1500,"at":430.2189345359802,"cost":430.2189345359802,"trainer":430.2189345359802,"full":669.019373621,"passList":[0,0,0,0,1,1]},{"position":2,"hit":1500,"at":429.83156538009644,"cost":429.83156538009644,"trainer":429.83156538009644,"full":603.658789405,"passList":[0,0,0,0,1,1]},{"position":4,"hit":1500,"at":431.54928159713745,"cost":431.54928159713745,"trainer":431.54928159713745,"full":609.572067668,"passList":[0,0,0,0,1,1]},{"position":2,"hit":1500,"at":428.5607943534851,"cost":428.5607943534851,"trainer":428.5607943534851,"full":593.525319773,"passList":[0,0,0,0,1,1]},{"position":2,"hit":1250,"at":358.40144538879395,"cost":358.40144538879395,"trainer":430.264511346817,"full":592.946286172,"passList":[0,0,0,1,1,1]}],"curve":[{"pass":0,"confirmed":0,"update":250,"nom_falls":0,"nom_lin_err":0.40735916666666666,"nom_yaw_err":0.05416083333333333,"nom_lin_err_max":1.2172916666666667,"nom_yaw_err_max":0.294875,"dr_falls":2414,"dr_lin_err":0.40711555555555556,"dr_yaw_err":0.05605527777777778,"dr_lin_err_max":1.2411041666666667,"dr_yaw_err_max":0.31265},{"pass":0,"confirmed":0,"update":500,"nom_falls":0,"nom_lin_err":0.17250222222222222,"nom_yaw_err":0.014253055555555557,"nom_lin_err_max":1.3265541666666667,"nom_yaw_err_max":0.06337083333333333,"dr_falls":270,"dr_lin_err":0.1862075,"dr_yaw_err":0.0293125,"dr_lin_err_max":1.2890041666666667,"dr_yaw_err_max":0.11329583333333333},{"pass":1,"confirmed":0,"update":750,"nom_falls":0,"nom_lin_err":0.11829,"nom_yaw_err":0.015226944444444444,"nom_lin_err_max":1.40375,"nom_yaw_err_max":0.050475,"dr_falls":53,"dr_lin_err":0.12761999999999998,"dr_yaw_err":0.0294325,"dr_lin_err_max":1.3021583333333333,"dr_yaw_err_max":0.079375},{"pass":9,"confirmed":1,"update":1000,"nom_falls":0,"nom_lin_err":0.07619,"nom_yaw_err":0.01729277777777778,"nom_lin_err_max":0.9022208333333334,"nom_yaw_err_max":0.056329166666666666,"dr_falls":15,"dr_lin_err":0.07723138888888889,"dr_yaw_err":0.027085833333333333,"dr_lin_err_max":0.7467625,"dr_yaw_err_max":0.0804375},{"pass":20,"confirmed":9,"update":1250,"nom_falls":0,"nom_lin_err":0.029630277777777776,"nom_yaw_err":0.01698138888888889,"nom_lin_err_max":0.26124166666666665,"nom_yaw_err_max":0.05324583333333333,"dr_falls":10,"dr_lin_err":0.035847222222222225,"dr_yaw_err":0.025396666666666665,"dr_lin_err_max":0.19802083333333334,"dr_yaw_err_max":0.075375},{"pass":24,"confirmed":20,"update":1500,"nom_falls":0,"nom_lin_err":0.011745277777777778,"nom_yaw_err":0.017014722222222223,"nom_lin_err_max":0.0304125,"nom_yaw_err_max":0.05144166666666666,"dr_falls":11,"dr_lin_err":0.02417,"dr_yaw_err":0.024265833333333334,"dr_lin_err_max":0.06733333333333333,"dr_yaw_err_max":0.0731875}],"cpu":[{"lin_err":0.010662210319571682,"yaw_err":0.005251780014523042,"mean_absolute_speed_error_m_s":0.03428578580173909,"mean_absolute_yaw_error_rad_s":0.05255705229727558},{"lin_err":0.00912947232031534,"yaw_err":0.003973787467804837,"mean_absolute_speed_error_m_s":0.028518390301576848,"mean_absolute_yaw_error_rad_s":0.03879188716079634},{"lin_err":0.012010783523801012,"yaw_err":0.00325964920719918,"mean_absolute_speed_error_m_s":0.01934958298832875,"mean_absolute_yaw_error_rad_s":0.019137184246161894},{"lin_err":0.011376305421279402,"yaw_err":0.0030668318018253183,"mean_absolute_speed_error_m_s":0.023729128040521297,"mean_absolute_yaw_error_rad_s":0.024120189124478855},{"lin_err":0.022879836291982595,"yaw_err":0.008927123516154555,"mean_absolute_speed_error_m_s":0.057111462407586744,"mean_absolute_yaw_error_rad_s":0.02274452457249133},{"lin_err":0.023305567038794845,"yaw_err":0.007893010996497094,"mean_absolute_speed_error_m_s":0.057831526388553774,"mean_absolute_yaw_error_rad_s":0.0232667215106977},{"lin_err":0.004238843629324833,"yaw_err":0.018219785889383736,"mean_absolute_speed_error_m_s":0.015880213593408254,"mean_absolute_yaw_error_rad_s":0.023031244905951567},{"lin_err":0.005203261450445055,"yaw_err":0.0211775104296832,"mean_absolute_speed_error_m_s":0.016659812947737437,"mean_absolute_yaw_error_rad_s":0.024258709587846143},{"lin_err":0.0005822333775332621,"yaw_err":0.0016948337640635986,"mean_absolute_speed_error_m_s":0.0006160843152410049,"mean_absolute_yaw_error_rad_s":0.0017036082196838084}],"test":{"mean":-93.29636878768602,"median":-123.05188858509062,"tally":[20,1,3],"p":0.0005693435668945312,"holm":0.0011386871337890625,"extreme":9552}},{"method":"Native","worlds":1024,"totals":[9,0,15,15],"means":{"cost":458.28718302647275,"trainer":355.7662224272887,"full":539.8896951571667},"runs":[{"position":3,"hit":1500,"at":353.3172199726105,"cost":353.3172199726105,"trainer":353.3172199726105,"full":520.20419817,"passList":[0,0,0,0,1,1]},{"position":1,"hit":1500,"at":351.69291710853577,"cost":351.69291710853577,"trainer":351.69291710853577,"full":572.694646333,"passList":[0,0,0,0,1,1]},{"position":3,"hit":null,"at":null,"cost":540,"trainer":356.64234471321106,"full":535.966798125,"passList":[0,0,0,0,0,0]},{"position":1,"hit":1000,"at":239.5397424697876,"cost":239.5397424697876,"trainer":356.4822871685028,"full":559.507793622,"passList":[0,0,1,1,1,1]},{"position":1,"hit":1500,"at":353.13390159606934,"cost":353.13390159606934,"trainer":353.13390159606934,"full":560.644256941,"passList":[0,0,0,0,1,1]},{"position":4,"hit":null,"at":null,"cost":540,"trainer":357.15446949005127,"full":518.336042086,"passList":[0,0,0,0,0,1]},{"position":1,"hit":null,"at":null,"cost":540,"trainer":357.18306493759155,"full":592.349409151,"passList":[0,0,0,0,0,1]},{"position":3,"hit":null,"at":null,"cost":540,"trainer":360.5141530036926,"full":542.233926493,"passList":[0,0,0,0,0,1]},{"position":2,"hit":1500,"at":354.92543506622314,"cost":354.92543506622314,"trainer":354.92543506622314,"full":531.65479691,"passList":[0,0,0,0,1,1]},{"position":2,"hit":null,"at":null,"cost":540,"trainer":356.48055768013,"full":554.041142375,"passList":[0,0,0,0,0,0]},{"position":3,"hit":null,"at":null,"cost":540,"trainer":355.9187481403351,"full":517.799890108,"passList":[0,0,0,0,0,1]},{"position":3,"hit":1500,"at":356.59080028533936,"cost":356.59080028533936,"trainer":356.59080028533936,"full":521.67371428,"passList":[0,0,0,0,1,1]},{"position":4,"hit":null,"at":null,"cost":540,"trainer":356.8016610145569,"full":535.845401947,"passList":[0,0,0,0,0,1]},{"position":4,"hit":null,"at":null,"cost":540,"trainer":358.2119514942169,"full":532.167944159,"passList":[0,0,0,0,0,0]},{"position":1,"hit":1000,"at":236.56798911094666,"cost":236.56798911094666,"trainer":353.88820123672485,"full":580.271448621,"passList":[0,0,1,1,1,1]},{"position":4,"hit":null,"at":null,"cost":540,"trainer":357.0791721343994,"full":530.072098175,"passList":[0,0,0,0,0,1]},{"position":2,"hit":1500,"at":355.9111771583557,"cost":355.9111771583557,"trainer":355.9111771583557,"full":533.126413731,"passList":[0,0,0,0,1,1]},{"position":2,"hit":null,"at":null,"cost":540,"trainer":353.3149633407593,"full":524.420914836,"passList":[0,0,0,0,0,1]},{"position":2,"hit":null,"at":null,"cost":540,"trainer":355.16136598587036,"full":541.59621149,"passList":[0,0,0,0,0,0]},{"position":2,"hit":null,"at":null,"cost":540,"trainer":356.8605797290802,"full":547.873425675,"passList":[0,0,0,0,0,1]},{"position":4,"hit":null,"at":null,"cost":540,"trainer":353.2552580833435,"full":530.461138111,"passList":[0,0,0,0,0,0]},{"position":3,"hit":null,"at":null,"cost":540,"trainer":355.3974778652191,"full":526.568753293,"passList":[0,0,0,0,0,1]},{"position":4,"hit":1250,"at":297.2132098674774,"cost":297.2132098674774,"trainer":356.53636407852173,"full":517.272199776,"passList":[0,0,0,1,1,1]},{"position":1,"hit":null,"at":null,"cost":540,"trainer":355.93526697158813,"full":530.570119364,"passList":[0,0,0,0,0,0]}],"curve":[{"pass":0,"confirmed":0,"update":250,"nom_falls":0,"nom_lin_err":0.4079013888888889,"nom_yaw_err":0.07505277777777777,"nom_lin_err_max":1.1989166666666666,"nom_yaw_err_max":0.4207375,"dr_falls":2875,"dr_lin_err":0.40766444444444444,"dr_yaw_err":0.06600694444444444,"dr_lin_err_max":1.2336333333333334,"dr_yaw_err_max":0.378075},{"pass":0,"confirmed":0,"update":500,"nom_falls":0,"nom_lin_err":0.19114416666666667,"nom_yaw_err":0.015297777777777778,"nom_lin_err_max":1.1717833333333334,"nom_yaw_err_max":0.06027083333333333,"dr_falls":908,"dr_lin_err":0.20253666666666667,"dr_yaw_err":0.027324444444444446,"dr_lin_err_max":1.1723333333333332,"dr_yaw_err_max":0.125275},{"pass":2,"confirmed":0,"update":750,"nom_falls":1,"nom_lin_err":0.1354025,"nom_yaw_err":0.01665222222222222,"nom_lin_err_max":1.2903083333333334,"nom_yaw_err_max":0.08057916666666667,"dr_falls":71,"dr_lin_err":0.14485694444444444,"dr_yaw_err":0.022315,"dr_lin_err_max":1.2959791666666667,"dr_yaw_err_max":0.0872},{"pass":3,"confirmed":2,"update":1000,"nom_falls":0,"nom_lin_err":0.1060675,"nom_yaw_err":0.017486111111111112,"nom_lin_err_max":1.3186458333333333,"nom_yaw_err_max":0.057833333333333334,"dr_falls":45,"dr_lin_err":0.11720916666666667,"dr_yaw_err":0.02311861111111111,"dr_lin_err_max":1.3308458333333333,"dr_yaw_err_max":0.0787625},{"pass":9,"confirmed":3,"update":1250,"nom_falls":0,"nom_lin_err":0.08035416666666667,"nom_yaw_err":0.018128611111111113,"nom_lin_err_max":0.9722583333333333,"nom_yaw_err_max":0.0565875,"dr_falls":35,"dr_lin_err":0.08667305555555556,"dr_yaw_err":0.024019444444444444,"dr_lin_err_max":0.93135,"dr_yaw_err_max":0.075125},{"pass":18,"confirmed":9,"update":1500,"nom_falls":0,"nom_lin_err":0.04656,"nom_yaw_err":0.018552222222222223,"nom_lin_err_max":0.5065958333333334,"nom_yaw_err_max":0.05497083333333333,"dr_falls":35,"dr_lin_err":0.05568527777777778,"dr_yaw_err":0.024576944444444443,"dr_lin_err_max":0.4932083333333333,"dr_yaw_err_max":0.07350416666666666}],"cpu":[{"lin_err":0.333874093482393,"yaw_err":0.004709497592670263,"mean_absolute_speed_error_m_s":0.37581937498298706,"mean_absolute_yaw_error_rad_s":0.055353268758897844},{"lin_err":0.012310368886441173,"yaw_err":0.00419050984713077,"mean_absolute_speed_error_m_s":0.03529828478922937,"mean_absolute_yaw_error_rad_s":0.041223427336221495},{"lin_err":0.014810277238685514,"yaw_err":0.0031323910822086236,"mean_absolute_speed_error_m_s":0.020634645626021953,"mean_absolute_yaw_error_rad_s":0.02016881960643175},{"lin_err":0.009499110277448633,"yaw_err":0.003666726886430685,"mean_absolute_speed_error_m_s":0.021500412690742557,"mean_absolute_yaw_error_rad_s":0.024065498154792645},{"lin_err":0.02162703829812924,"yaw_err":0.009637764314207885,"mean_absolute_speed_error_m_s":0.053830730988229596,"mean_absolute_yaw_error_rad_s":0.02370863457084525},{"lin_err":0.02355877735774835,"yaw_err":0.007942817933970222,"mean_absolute_speed_error_m_s":0.054878863238835784,"mean_absolute_yaw_error_rad_s":0.023957530339886485},{"lin_err":0.004690441654183058,"yaw_err":0.023956127729555934,"mean_absolute_speed_error_m_s":0.01510528279540043,"mean_absolute_yaw_error_rad_s":0.026542449396360888},{"lin_err":0.005450597418972889,"yaw_err":0.02438388536741677,"mean_absolute_speed_error_m_s":0.015313364735533996,"mean_absolute_yaw_error_rad_s":0.02668969094642555},{"lin_err":0.0006783265594391597,"yaw_err":0.0013099310941129363,"mean_absolute_speed_error_m_s":0.0006958436408727263,"mean_absolute_yaw_error_rad_s":0.0013108565848431253}],"test":{"mean":-133.23342955112457,"median":-184.9181491136551,"tally":[18,2,4],"p":0.0008726119995117188,"holm":0.0011386871337890625,"extreme":14640}},{"method":"Native","worlds":2048,"totals":[5,0,19,19],"means":{"cost":505.0587513943513,"trainer":429.8893887301286,"full":613.124005455},"runs":[{"position":1,"hit":null,"at":null,"cost":540,"trainer":428.9359052181244,"full":666.242357139,"passList":[0,0,0,0,0,0]},{"position":2,"hit":null,"at":null,"cost":540,"trainer":434.0356698036194,"full":612.432484595,"passList":[0,0,0,0,0,1]},{"position":2,"hit":null,"at":null,"cost":540,"trainer":430.33767080307007,"full":609.036040797,"passList":[0,0,0,0,0,0]},{"position":3,"hit":1250,"at":356.80953454971313,"cost":356.80953454971313,"trainer":427.5999948978424,"full":597.798253965,"passList":[0,0,0,1,1,1]},{"position":2,"hit":null,"at":null,"cost":540,"trainer":431.9873332977295,"full":602.615807655,"passList":[0,0,0,0,0,1]},{"position":3,"hit":null,"at":null,"cost":540,"trainer":425.8738431930542,"full":591.18069426,"passList":[0,0,0,0,0,1]},{"position":3,"hit":null,"at":null,"cost":540,"trainer":433.4634470939636,"full":601.283413645,"passList":[0,0,0,0,0,1]},{"position":4,"hit":null,"at":null,"cost":540,"trainer":425.2193229198456,"full":597.44408642,"passList":[0,0,0,0,0,1]},{"position":1,"hit":null,"at":null,"cost":540,"trainer":431.13648986816406,"full":662.848537763,"passList":[0,0,0,0,0,0]},{"position":4,"hit":null,"at":null,"cost":540,"trainer":431.85352206230164,"full":599.010739712,"passList":[0,0,0,0,0,1]},{"position":4,"hit":null,"at":null,"cost":540,"trainer":428.70700311660767,"full":582.811881023,"passList":[0,0,0,0,0,1]},{"position":2,"hit":null,"at":null,"cost":540,"trainer":432.85057282447815,"full":592.503065318,"passList":[0,0,0,0,0,0]},{"position":2,"hit":null,"at":null,"cost":540,"trainer":427.9412634372711,"full":627.035027433,"passList":[0,0,0,0,0,1]},{"position":1,"hit":null,"at":null,"cost":540,"trainer":432.0605721473694,"full":669.181465565,"passList":[0,0,0,0,0,0]},{"position":4,"hit":1500,"at":433.2243547439575,"cost":433.2243547439575,"trainer":433.2243547439575,"full":611.674943095,"passList":[0,0,0,0,1,1]},{"position":2,"hit":1250,"at":358.71630907058716,"cost":358.71630907058716,"trainer":429.9688596725464,"full":610.981847313,"passList":[0,0,0,1,1,1]},{"position":3,"hit":null,"at":null,"cost":540,"trainer":424.46084690093994,"full":581.395194426,"passList":[0,0,0,0,0,1]},{"position":1,"hit":1000,"at":286.2518699169159,"cost":286.2518699169159,"trainer":427.60167264938354,"full":594.886059475,"passList":[0,0,1,1,1,1]},{"position":4,"hit":1500,"at":426.40796518325806,"cost":426.40796518325806,"trainer":426.40796518325806,"full":605.211782007,"passList":[0,0,0,0,1,1]},{"position":3,"hit":null,"at":null,"cost":540,"trainer":434.45020365715027,"full":606.091710899,"passList":[0,0,0,0,0,1]},{"position":3,"hit":null,"at":null,"cost":540,"trainer":432.2803421020508,"full":615.375516391,"passList":[0,0,0,0,0,1]},{"position":1,"hit":null,"at":null,"cost":540,"trainer":425.90365743637085,"full":655.463583512,"passList":[0,0,0,0,0,1]},{"position":1,"hit":null,"at":null,"cost":540,"trainer":428.5159935951233,"full":630.642219001,"passList":[0,0,0,0,0,1]},{"position":4,"hit":null,"at":null,"cost":540,"trainer":432.52882289886475,"full":591.829419511,"passList":[0,0,0,0,0,0]}],"curve":[{"pass":0,"confirmed":0,"update":250,"nom_falls":0,"nom_lin_err":0.3932111111111111,"nom_yaw_err":0.054211944444444445,"nom_lin_err_max":1.2064125,"nom_yaw_err_max":0.29763333333333336,"dr_falls":2844,"dr_lin_err":0.3992438888888889,"dr_yaw_err":0.05318805555555556,"dr_lin_err_max":1.2445791666666666,"dr_yaw_err_max":0.30816666666666664},{"pass":0,"confirmed":0,"update":500,"nom_falls":0,"nom_lin_err":0.1790363888888889,"nom_yaw_err":0.01350138888888889,"nom_lin_err_max":1.2676208333333334,"nom_yaw_err_max":0.0574125,"dr_falls":825,"dr_lin_err":0.19308666666666668,"dr_yaw_err":0.025403611111111113,"dr_lin_err_max":1.2642875,"dr_yaw_err_max":0.11295},{"pass":1,"confirmed":0,"update":750,"nom_falls":0,"nom_lin_err":0.12664194444444443,"nom_yaw_err":0.011970555555555555,"nom_lin_err_max":1.3837666666666666,"nom_yaw_err_max":0.045766666666666664,"dr_falls":100,"dr_lin_err":0.140125,"dr_yaw_err":0.020126944444444444,"dr_lin_err_max":1.38615,"dr_yaw_err_max":0.07400833333333333},{"pass":3,"confirmed":1,"update":1000,"nom_falls":0,"nom_lin_err":0.10289805555555556,"nom_yaw_err":0.015224444444444445,"nom_lin_err_max":1.2974041666666667,"nom_yaw_err_max":0.05296666666666667,"dr_falls":34,"dr_lin_err":0.11034555555555556,"dr_yaw_err":0.02087111111111111,"dr_lin_err_max":1.2677541666666667,"dr_yaw_err_max":0.06804166666666667},{"pass":5,"confirmed":3,"update":1250,"nom_falls":0,"nom_lin_err":0.09172222222222222,"nom_yaw_err":0.017079166666666666,"nom_lin_err_max":1.1681333333333332,"nom_yaw_err_max":0.05430833333333333,"dr_falls":28,"dr_lin_err":0.09425527777777777,"dr_yaw_err":0.02158,"dr_lin_err_max":1.0738458333333334,"dr_yaw_err_max":0.06705833333333333},{"pass":18,"confirmed":5,"update":1500,"nom_falls":0,"nom_lin_err":0.046920555555555556,"nom_yaw_err":0.017894444444444445,"nom_lin_err_max":0.530975,"nom_yaw_err_max":0.05625416666666667,"dr_falls":25,"dr_lin_err":0.05695666666666666,"dr_yaw_err":0.022025,"dr_lin_err_max":0.5321583333333333,"dr_yaw_err_max":0.06611666666666667}],"cpu":[{"lin_err":0.40977828436987185,"yaw_err":0.005373222439755677,"mean_absolute_speed_error_m_s":0.43899438470952684,"mean_absolute_yaw_error_rad_s":0.04743872107366952},{"lin_err":0.008938394618499585,"yaw_err":0.004398581803519545,"mean_absolute_speed_error_m_s":0.03265251676612216,"mean_absolute_yaw_error_rad_s":0.03861257183714587},{"lin_err":0.014257189648122665,"yaw_err":0.003430585813524183,"mean_absolute_speed_error_m_s":0.019619358769016302,"mean_absolute_yaw_error_rad_s":0.019467867099947845},{"lin_err":0.010139753039505997,"yaw_err":0.004314363180805851,"mean_absolute_speed_error_m_s":0.020964278850019804,"mean_absolute_yaw_error_rad_s":0.022464689107447238},{"lin_err":0.0204433155837444,"yaw_err":0.007922962587082584,"mean_absolute_speed_error_m_s":0.05546011398914314,"mean_absolute_yaw_error_rad_s":0.0228721362985769},{"lin_err":0.02230572575003443,"yaw_err":0.00664696535401093,"mean_absolute_speed_error_m_s":0.05619382185609553,"mean_absolute_yaw_error_rad_s":0.022702907038484366},{"lin_err":0.004614750028435667,"yaw_err":0.02134508333131308,"mean_absolute_speed_error_m_s":0.015170874932285453,"mean_absolute_yaw_error_rad_s":0.024445967045576663},{"lin_err":0.004982859338096673,"yaw_err":0.022974288926806957,"mean_absolute_speed_error_m_s":0.015110751133472046,"mean_absolute_yaw_error_rad_s":0.025897679205767136},{"lin_err":0.0006701019281601328,"yaw_err":0.0015162204349529979,"mean_absolute_speed_error_m_s":0.0007018384059931127,"mean_absolute_yaw_error_rad_s":0.001517883711332045}],"test":{"mean":-180.00499791900316,"median":-241.66230142116547,"tally":[20,3,1],"p":5.7220458984375e-06,"holm":1.71661376953125e-05,"extreme":96}}]]</script>
+<script>'use strict';
+(() => {
+  const byId = id => document.getElementById(id);
+  const studies = JSON.parse(byId('data').textContent);
+  const all = selector => Array.from(document.querySelectorAll(selector));
+  const fmt = x => x.toLocaleString('en-US');
+  const sec = (x,n=1) => x.toFixed(n);
+  const signed = x => (x < 0 ? '−' : x > 0 ? '+' : '') + Math.abs(x).toFixed(3);
+  const title = a => a.method + ' ' + fmt(a.worlds);
+  const label = a => `<span class="name">${a.method} <span>${fmt(a.worlds)}</span></span>`;
+  const pad = n => String(n).padStart(2,'0');
+  const state = run => run.at == null ? 'miss' : run.at > 540 ? 'late' : 'on';
+  const description = {on:'On time',late:'Late',miss:'No confirmation'};
+  let selected, records;
+  const cell = (s,h=false) => `<div role="${h?'columnheader':'cell'}">${s}</div>`;
+  const row = (items,h=false) => `<div role="row" class="${h?'head':'line'}">${items.map((v,i)=>i || h ? cell(v,h):`<div role="rowheader">${v}</div>`).join('')}</div>`;
+  const table = (id, cls, caption, keys, rows) => {
+    byId(id).innerHTML = `<div role="table" aria-label="${caption}" class="table ${cls}">${row(keys,true)}${rows.map(r=>row(r)).join('')}</div>`;
+  };
+  function showSeed(v){
+    const k=Number(v)-1;
+    byId('seed').value=k+1;
+    byId('seed-number').textContent=pad(k+1)+' / 24';
+    all('.seeds').forEach(el=>{Array.from(el.children).forEach((a,i)=>a.classList.toggle('picked',i===k))});
+    all('.distribution circle').forEach(c=>c.classList.toggle('chosen',Number(c.dataset.match)===k));
+    byId('individual').innerHTML=records.map(a=>{
+      const run=a.runs[k];
+      const value=run.at==null?'No confirmation':sec(run.at,1)+' s'+(run.at>540?' · late':'');
+      return `<div><span>${title(a)}</span><b>${value}</b><small>${run.hit?'Update '+fmt(run.hit):'Ended at '+sec(run.trainer)+' s'}</small></div>`;
+    }).join('');
+  }
+  function matrix(){
+    byId('finding').innerHTML = selected===0?
+      'Both Temporal widths confirmed <b>23 of 24</b> learners by update 1,500. At 4,096 worlds, 13 of those confirmations came after 540 seconds. At 2,048, all 23 arrived on time.':
+      'Both Temporal widths confirmed <b>20 of 24</b> learners on time. At 1,024 worlds the mean cost fell by <b>93.296 seconds</b>. Only one seed missed at both widths.';
+    table('matrix','outcomes','Confirmation outcomes and mean cost',
+      ['Method · worlds','Matched seeds &nbsp; 01 — 24','On time','Late','None','Cost <em>s</em>'],
+      records.map(a=>{
+        const dots=a.runs.map((run,i)=>`<span data-seed="${i+1}" title="Seed ${pad(i+1)} · ${description[state(run)]}${run.at==null?'':' · '+sec(run.at,3)+' s'}"><i class="symbol ${state(run)}"></i></span>`).join('');
+        return [label(a),`<div class="seeds" aria-hidden="true">${dots}</div>`,`<strong>${a.totals[0]}</strong>`,a.totals[1],a.totals[2],`<b>${sec(a.means.cost,3)}</b>`];
+      }));
+    const shorter=records.reduce((sum,a)=>sum+a.totals[3],0);
+    byId('misses').innerHTML=`Each column follows one seed across all four runs. Use the slider or select a mark to inspect its timing. <b>Cost</b> is the mean of trainer seconds to the second pass, assigning 540 s to every late or absent confirmation. That includes ${shorter} runs that ended before 540 s without confirming.`;
+    showSeed(byId('seed').value);
+  }
+  function plot(a){
+    const values=records[0].runs.map((r,i)=>r.cost-a.runs[i].cost);
+    const placed=[];
+    const step=7.3;
+    let dots='';
+    values.forEach((v,i)=>{
+      const x=135+v*129/360;
+      let y,level=0;
+      do {
+        y=level===0?0:Math.ceil(level/2)*step*(level%2?1:-1);
+        level++;
+      } while(placed.some(p=>Math.hypot(x-p.x,y-p.y)<step-.01));
+      placed.push({x,y});
+      dots+=`<circle data-match="${i}" cx="${x}" cy="${y}" r="2.95" class="${v>0?'positive':v<0?'negative':'zero'}"><title>Seed ${pad(i+1)} · ${signed(v)} s</title></circle>`;
+    });
+    const hi=Math.max(24,...placed.map(p=>Math.abs(p.y)+4));
+    return `<svg aria-hidden="true" viewBox="0 ${-hi} 270 ${2*hi}" class="distribution"><path d="M6 0H264 M135 ${-hi}V${hi}"/>${dots}</svg>`;
+  }
+  const prob=p=>{
+    const [mantissa,exp]=p.toExponential(3).split('e');
+    return `${mantissa}×10<sup>${exp.replace('-','−')}</sup>`;
+  };
+  function inference(){
+    byId('pair-explain').innerHTML=`Subtract each comparison run’s cost from <b>${title(records[0])}</b> on the same seed. A negative difference favors the smaller Temporal batch.`;
+    const names=['Comparator','<span class="axis"><span>−360</span><span>0</span><span>+360 s</span></span>','Mean Δ <em>s</em>','Median Δ <em>s</em>','Lower / tied / higher','Exact p','Holm p'];
+    table('inference','paired','Paired differences and exact tests',names,records.slice(1).map(a=>{
+      const t=a.test;
+      return [label(a),plot(a),`<b>${signed(t.mean)}</b>`,signed(t.median),t.tally.join(' / '),prob(t.p),prob(t.holm)];
+    }));
+    all('.paired .line').forEach(el=>Array.from(el.children).forEach((item,i)=>{
+      item.dataset.key=['','','Mean Δ s','Median Δ s','Lower / tied / higher','Exact p','Holm p'][i];
+    }));
+  }
+  function clocks(){
+    table('clocks','clocks','Complete run means',['Method · worlds','<span class="axis"><span>0</span><span>400</span><span>800 s</span></span>','Trainer <em>s</em>','Full <em>s</em>','Transitions'],
+      records.map(a=>{
+        const m=a.means;
+        return [label(a),`<div class="bar" aria-hidden="true"><i class="train" style="width:${m.trainer/8}%"></i><i class="rest" style="width:${(m.full-m.trainer)/8}%"></i></div>`,sec(m.trainer,3),sec(m.full,3),fmt(a.worlds*64*1500)];
+      }));
+  }
+  function spark(values,k){
+    const x=i=>5+31*i,y=n=>34-n*29/24;
+    const points=values.map((n,i)=>x(i)+','+y(n)).join(' ');
+    return `<svg class="spark" viewBox="0 0 165 39" aria-label="Passing seed counts at six checks: ${values.join(', ')}" role="img"><path d="M5 34H160 M${x(k)} 1V38"/><polyline points="${points}"/>${values.map((n,i)=>`<circle cx="${x(i)}" cy="${y(n)}" r="${i===k?3.7:2}" class="${i===k?'active':''}"/>`).join('')}</svg>`;
+  }
+  function checkpoints(){
+    const check=byId('checkpoint').value, same=check==='same',kind=byId('condition').value, nom=kind==='nom';
+    const total=nom?'360':'5,760',ks=records.map((a,i)=>same?(i%2===0?5:2):Number(check));
+    const selectedRows=records.map((a,i)=>a.curve[ks[i]]);
+    const trans=records[0].worlds*64*1500;
+    byId('checkpoint-copy').innerHTML=same?`At <b>${fmt(trans)} transitions</b>, the smaller batch had six checks and the larger batch had three. Pass refers to one check. Confirmed includes late confirmations. The different numbers of updates and checks make this a descriptive comparison.`:
+      'A pass describes one check. Confirmation requires two consecutive passes. Confirmed counts every learner that passed two consecutive checks by this update, even after the deadline.';
+    table('curve','curve','Grid checks and tracking errors',
+      ['Method · worlds','Passing &nbsp; 250 — 1,500','Update','Pass','Confirmed','Planar <em>m/s</em>','Yaw <em>rad/s</em>','Falls'],
+      records.map((a,i)=>{
+        const g=selectedRows[i];
+        return [label(a),spark(a.curve.map(g=>g.pass),ks[i]),fmt(g.update),g.pass,g.confirmed,g[kind+'_lin_err'].toFixed(4),g[kind+'_yaw_err'].toFixed(4),fmt(g[kind+'_falls'])];
+      }));
+    all('.curve .line').forEach(el=>Array.from(el.children).forEach((item,i)=>{
+      item.dataset.key=['','','Update','Pass / 24','Confirmed / 24','Planar m/s','Yaw rad/s','Falls'][i];
+    }));
+    byId('grid-note').textContent='Lines show the number passing at the six checks, from 0 to 24. The red dot marks the selected update. Each row covers 24 learners.';
+    byId('grid-detail').textContent=`${nom?'Nominal':'Randomized'} errors average each learner’s mean over tracked commands. Fall counts include all ${total} ${nom?'nominal':'randomized'} trials per row. The pass criterion always uses both grids.`;
+  }
+  function replay(){
+    const cmd=byId('command').selectedIndex;
+    const text=byId('command').selectedOptions[0].text;
+    const ps=records.map(a=>a.cpu[cmd].lin_err);
+    const turning=cmd===6||cmd===7;
+    const unit=turning?' rad/s':' m/s', value=i=>(turning?records[i].cpu[cmd].yaw_err:ps[i]).toFixed(4)+unit;
+    byId('replay-detail').textContent='At '+fmt(records[0].worlds)+' worlds, the mean '+(turning?'yaw-rate':'planar')+' error for “'+text+'” was '+value(0)+' with Temporal and '+value(2)+' with Native.';
+    table('replay','replay','CPU MuJoCo tracking errors',
+      ['Method · worlds','Window planar <em>m/s</em>','Window yaw <em>rad/s</em>','Instant planar <em>m/s</em>','Instant yaw <em>rad/s</em>'],
+      records.map(a=>{
+        const c=a.cpu[cmd];
+        return [label(a),c.lin_err.toFixed(4),c.yaw_err.toFixed(4),c.mean_absolute_speed_error_m_s.toFixed(4),c.mean_absolute_yaw_error_rad_s.toFixed(4)];
+      }));
+    all('.replay .line').forEach(el=>Array.from(el.children).forEach((item,i)=>{
+      item.dataset.key=['','Window m/s','Window rad/s','Instant m/s','Instant rad/s'][i];
+    }));
+  }
+  function changeStudy(s){
+    selected=s;
+    records=studies[s];
+    all('[data-study]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.study)===s)));
+    byId('study-label').textContent=`↑ Study 0${s+1} · ${fmt(records[1].worlds)} → ${fmt(records[0].worlds)}`;
+    byId('seed').value=1;
+    inference();matrix();clocks();checkpoints();replay();
+    byId('results').hidden=false;
+  }
+  function exportCSV(){
+    const rows=[['study','matched_seed','order','method','worlds','nominal_transitions','status','confirmation_update','confirmation_trainer_s','penalized_cost_s','complete_trainer_s','complete_process_s','pass_250','pass_500','pass_750','pass_1000','pass_1250','pass_1500']];
+    for(let i=0;i<24;i++) records.forEach(a=>{
+      const r=a.runs[i];
+      rows.push([selected+1,i+1,r.position,a.method,a.worlds,a.worlds*64*1500,description[state(r)],r.hit??'',r.at??'',r.cost,r.trainer,r.full,...r.passList]);
+    });
+    const blob=new Blob([rows.map(r=>r.join(',')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'});
+    const anchor=document.createElement('a');
+    anchor.href=URL.createObjectURL(blob);
+    anchor.download=`g1-${records[1].worlds}-${records[0].worlds}-pairs.csv`;
+    document.body.append(anchor);anchor.click();anchor.remove();
+    setTimeout(()=>URL.revokeObjectURL(anchor.href),2000);
+  }
+  all('[data-study]').forEach(el=>el.addEventListener('click',()=>changeStudy(Number(el.dataset.study))));
+  byId('seed').addEventListener('input',e=>showSeed(Number(e.target.value)));
+  byId('matrix').addEventListener('click',e=>{
+    const mark=e.target.closest('[data-seed]');
+    if(mark)showSeed(Number(mark.dataset.seed));
+  });
+  ['checkpoint','condition'].forEach(id=>byId(id).addEventListener('change',checkpoints));
+  byId('command').addEventListener('change',replay);
+  byId('csv').addEventListener('click',exportCSV);
+  changeStudy(0);
+})();
+</script>
+</body>
+</html>

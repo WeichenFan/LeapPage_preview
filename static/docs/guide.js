@@ -1,6 +1,7 @@
+import {projectPage,wireProject,projectJump} from './projects.js?v=1228d';
 import {$,copy,esc,load,uri,sample,table,apiLink,linked,linkButton,details,fresh,unavailable} from './shared.js';
 const doc=$('article'),nav=$('guide-nav'),pick=$('choose-topic');
-const [recipes,subjects,tube,catalog,robots]=await Promise.all(['recipes','subjects','reach','cases','robotics'].map(x=>load(x+'.json?v=1227g2'))).catch(err=>{unavailable(err);return []});
+const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=1228d'))).catch(err=>{unavailable(err);return []});
 const basic='python -m pip install -e .';
 const clone='git clone https://github.com/WeichenFan/LeapSim.git\ncd LeapSim';
 const venv='python -m venv .venv\n. .venv/bin/activate\n'+basic;
@@ -9,6 +10,7 @@ const extra={'leapsim[crystal]':"python -m pip install -e '.[crystal]'",'leapsim
 const groupNames={'pendulum':'Pendulum period','shared-heat':'Heat transfer','crystal-modes':'Crystal vibration','flyby':'Gravitational flyby','spring-step':'Two springs','kettle':'Kettle controller','bounded-factor':'Uncertainty bounds','scene-fork':'Branch a scene','lift-goal':'Lift detection','workcell-names':'Workcell names','pose-slack':'Pose constraints','policy-update':'Policy update','franka-step':'Arm response','held-control':'Action gradients'};
 const groups=[
   ['Getting started',[['start','Quickstart'],['setup','Installation'],['subjects','Explore by subject'],['robotics','Robotics'],['agents','For agents']]],
+  ['Worked projects',[["gpu", "GPU batches"], ["cloning", "Behavior cloning"], ["rl", "Train with PPO"], ["materials", "Material accuracy"], ["extend", "Extend LeapSim"]]],
   ['Physics',['pendulum','shared-heat','crystal-modes','flyby','spring-step','kettle']],
   ['Simulation',['bounded-factor','scene-fork','lift-goal','workcell-names','pose-slack','franka-step']],
   ['Learning',['held-control','policy-update']],
@@ -33,9 +35,15 @@ function tutorial(r){
  req+sample('Python',r.code,'py',r.id)+sample('Expected output',r.expected.trimEnd(),'out')+
  explain(r.interpretation,r.caveat)+links(r.apis)+'<div class="action-links"><a href="#agents/'+r.id+'">Open the agent task ↗</a></div>'+details('Give this task to an agent',sample('Task and success criteria',handoff));
 }
+function projectDoors(){
+ return `<div class="project-doors"><a href="#gpu"><b>Split 37 worlds</b><span>GPU ↗</span></a><a href="#cloning"><b>Clone a policy</b><span>Data ↗</span></a>
+ <a href="#rl"><b>Train with PPO</b><span>Control ↗</span></a><a href="#materials"><b>Measure error</b><span>Materials ↗</span></a>
+ <a href="#extend"><b>Add a law</b><span>Python ↗</span></a></div>`;
+}
 function start(){
  return header('Quickstart','CPU · Linux · Python 3.10+','Will the servo cross its limit?','Run one feedback controller under 513 different loads. Then bound the probability that its position crosses 0.25 at any of 12 control steps.')+
  `<p class="small">Start in a <a href="#setup">LeapSim checkout</a> with a Python environment active. No task data or GPU required.</p>`+
+ projectDoors()+
  sample('Terminal',basic+'\n'+run)+
  `<figure><div class="sheet" id="figure"></div><label class="scrubber">Control step <input type="range" min="0" max="12" value="12" id="tick" step="1"><output id="value" for="tick"></output></label><figcaption class="figure-note"><b>Fig. 1</b><span>The gray band covers the possible positions for a fixed load drawn uniformly from −1 to 1. The red region shows where the position exceeds 0.25. Move the slider to inspect a step.</span></figcaption></figure>`+
  table(['Check','Expected value','How to read it'],[
@@ -136,6 +144,7 @@ function agents(slug){
  const options=Array.from(new Set(['All','Comparisons','Robotics','Learning','Walkthroughs',...tasks.map(t=>t.group)]));
  return header('For agents',tasks.length+' cases · 50 CPU scripts','Choose a task for an agent','Compare two models, check an output or trace a discrepancy. Each task includes a prompt, a command and a reference result.')+
  `<div class="action-links"><a href="leapsim-examples.zip" download>Download the kit ↓</a><a href="llms.txt">Read llms.txt ↗</a><a href="static/docs/cases.json">Browse cases.json ↗</a><a href="#robotics">Robotics guide ↗</a></div>
+ <details><summary>Longer projects for an agent</summary><p>Open a project and choose “Instructions for an agent” in the step menu. Each brief includes checks and a boundary for its claims.</p>${projectDoors()}</details>
  <div class="case-search">
  <label>Search cases<input type="search" id="case-search" autocomplete="off" value="${esc(filterText)}" placeholder="Arm motion, crystal, gradients…" aria-controls="case-list"></label>
  <label>Area<select id="case-area" aria-controls="case-list">${options.map(k=>`<option value="${esc(k)}"${k===filterGroup?' selected':''}>${esc(k==='All'?'All areas':k)}</option>`).join('')}</select></label>
@@ -220,7 +229,7 @@ function robotics(){
  details('Python and reference output',sample('Python',row.code,'py',row.id)+sample('Expected output',row.expected.trimEnd(),'out')+`<p>${esc(row.caveat)}</p>`)+
  `<h3>Choose a robot experiment</h3><p>For the two CPU commands, start with the <a href="#setup">base installation</a>. Both run without a separate asset download.</p>`+
  runs.slice(0,2).map(lab).join('')+
- `<h3>Optional CUDA examples</h3><p>These commands follow the source interfaces. They have no measured results in this guide. Check the device and data requirements before running them.</p>`+
+ `<h3>From demonstrations to a policy</h3><p>Run a push on the GPU, record expert actions and reload a learned policy. The drawer project compares two reward signals on matching starts.</p>${projectDoors()}<h3>Other CUDA examples</h3><p>These commands follow the source interfaces. They have no measured results in this guide. Check the device and data requirements before running them.</p>`+
  runs.slice(2).map((r,i)=>details(r.title,lab(r,i+2))).join('')+
  `<h3>From geometry to policy learning</h3>`+
  table(['Task','Check','Scope'],robots.related.map(r=>[`<a href="${esc(r.href)}">${esc(r.action)}</a>`,esc(r.check),esc(r.scope)]))+
@@ -249,7 +258,8 @@ function show(move=false){
  const pager=`<nav class="pager" aria-label="Tutorial pages">${prev?`<a href="#${prev[0]}">← ${esc(prev[1])}</a>`:''}${next?`<a href="#${next[0]}">${esc(next[1])} →</a>`:'<a href="api.html">API reference →</a>'}</nav>`;
  const previousFocus=document.activeElement?.id;
  plot?.disconnect();fresh();
- doc.innerHTML=(r?tutorial(r):({start,setup,subjects:()=>directory(sub),agents:()=>agents(sub),robotics,help})[id]())+pager;
+ const p=workbook.projects.find(x=>x.id===id);
+ doc.innerHTML=(p?projectPage(p,header):r?tutorial(r):({start,setup,subjects:()=>directory(sub),agents:()=>agents(sub),robotics,help})[id]())+pager;
  document.title=pages[pos][1]+' · LeapSim user guide';
  pick.value=id;
  for(const a of nav.querySelectorAll('a')){
@@ -258,6 +268,7 @@ function show(move=false){
  if(id==='start'){
   $('tick').oninput=draw;plot=new ResizeObserver(draw);plot.observe($('figure'));draw();
  }
+ if(p){wireProject(p);projectJump()}
  if(id==='agents')wireTasks(sub);
  if(id==='subjects'){
    $('division').onchange=()=>location.hash='subjects/'+subjects.find(s=>s.division===$('division').value).id;

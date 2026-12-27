@@ -18,7 +18,8 @@
 <link rel="stylesheet" href="static/research/subjects.css?v=1227p">
 <link rel="stylesheet" href="static/docs/links.css"><link rel="stylesheet" href="static/writing/player.css">
 <link rel="stylesheet" href="static/writing/essay.css">
-<script type="module" src="static/writing/player.js"></script>
+<script type="module" src="static/writing/player.js?v=1228d"></script>
+<link rel="stylesheet" href="static/research/evidence.css?v=1228d">
 </head>
 <body>
 <a class="skip" href="#subjects">Skip to subjects</a>
@@ -88,6 +89,13 @@
       <a href="#crystal"><img loading="lazy" width="1600" height="900" src="static/research/seven.webp" alt="Rows of nine sites show successive instants of a one-dimensional wave, with displacements magnified four times.">
         <span>Molecular dynamics <i aria-hidden="true">↘</i></span><p>What sets the frequency of a crystal?</p></a>
     </div>
+    <section class="measures" id="measurements" aria-labelledby="measure-title">
+      <div class="measure-head"><h3 id="measure-title">Put a prediction to the test</h3><a href="guide.html#materials">Check a material ↗</a></div>
+      <a class="measure-card" href="monel.html"><span>Thermal expansion</span><b>How far off is a 300 mm rod?</b><em>5 held temperatures</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" href="g1.html"><span>Humanoid control</span><b>Can a smaller batch learn to walk sooner?</b><em>192 training runs</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" href="reward.html"><span>Reachable sets</span><b>When should the reward change?</b><em>16 control steps</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" href="guide.html#rl"><span>Drawer control</span><b>Does dense reward help on a fresh start?</b><em>24 pairs of policies</em><i aria-hidden="true">↗</i></a>
+    </section>
     <div id="explore" tabindex="-1" aria-labelledby="explore-title">
       <div class="study-heading"><h3 id="explore-title">Explore 36 subjects</h3><a href="theory.html">Theory and proofs ↗</a></div>
       <div id="study-families" role="group" aria-label="Choose a division"></div>
@@ -181,7 +189,7 @@
     </div>
   </details>
 </figure>
-<div class="iw-under"><span>Simulated close-up &nbsp; / &nbsp; Illustrative material properties</span><a href="writing.html#balance">Where did the material go? ↗</a><a href="theory.html#paper_transfer/conservation">Eight checked statements ↗</a></div>
+<div class="iw-under"><span>Simulated close-up &nbsp; / &nbsp; Illustrative material properties</span><a href="writing.html#flakes">Follow a flake ↗</a><a href="writing.html#balance">Where did the material go? ↗</a><a href="theory.html#paper_transfer/conservation">Eight checked statements ↗</a></div>
 </section>
 
   <section id="missions" class="gate wrap section" aria-labelledby="missions-title">
@@ -419,6 +427,7 @@
     <div role="group" class="g1-runs" aria-label="Select a policy update"></div>
     <p class="g1-result" role="status"></p>
   </div>
+<div class="measure-links"><a class="measure-next" href="g1.html">Compare 192 G1 training runs ↗</a><a class="measure-next" href="guide.html#rl">Train a policy with PPO ↗</a></div>
 <section class="gt-history" aria-labelledby="gt-title">
   <div class="gt-head">
     <h3 id="gt-title">Training with NablaPO</h3>
@@ -482,7 +491,7 @@
         <p>The model uses the <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/f3b6013629c7b94f8ee93fd977b161fa8350f9bc/unitree_g1">Unitree G1 mesh from MuJoCo Menagerie</a>, simplified for display under the <a href="static/humanoid/LICENSE-G1.txt">Unitree Robotics license</a>.</p>
       </div>
     </details>
-    <nav aria-label="Servo learning experiments"><a href="films.html#control">Watch the film ↗</a><a href="#servo">Servo braking</a><a href="#policy-speed">Servo training time</a></nav>
+    <nav aria-label="Servo learning experiments"><a href="films.html#control">Watch the film ↗</a><a href="reward.html">Reachable sets ↗</a><a href="#servo">Servo braking</a><a href="#policy-speed">Servo training time</a></nav>
   </div>
 </section>
 
@@ -778,7 +787,7 @@
 cd LeapSim
 python -m pip install -e .
 python -m leapsim.examples.kernelir_reach_tube</code></pre>
-      <p><a href="guide.html">User guide</a> &nbsp; / &nbsp; <a href="guide.html#robotics">Robotics</a> &nbsp; / &nbsp; <a href="api.html">API reference</a> &nbsp; / &nbsp; <a href="guide.html#agents">For agents</a></p>
+      <p><a href="guide.html">User guide</a> &nbsp; / &nbsp; <a href="guide.html#gpu">GPU</a> &nbsp; / &nbsp; <a href="guide.html#cloning">Cloning</a> &nbsp; / &nbsp; <a href="guide.html#rl">PPO</a> &nbsp; / &nbsp; <a href="guide.html#robotics">Robotics</a> &nbsp; / &nbsp; <a href="api.html">API reference</a> &nbsp; / &nbsp; <a href="guide.html#agents">For agents</a></p>
     </div>
   </div>
   <div class="base">

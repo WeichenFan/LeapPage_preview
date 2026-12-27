@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>From source to proof · LeapSim</title>
-<meta name="description" content="Compare a published relation, the model assumptions and the exact statement checked by Lean. Inspect 137 checked statements from eight research models and 36 short experiments.">
+<meta name="description" content="Compare a published relation, the model assumptions and the exact statement checked by Lean. Inspect 153 checked statements from ten research models and 36 short experiments.">
 <meta name="theme-color" content="#111416"><link rel="icon" href="static/img/brand.svg" type="image/svg+xml">
 <link rel="stylesheet" href="static/style.css?v=1227p"><link rel="stylesheet" href="static/research/lab.css?v=1227p">
 <link rel="stylesheet" href="static/research/proof.css?v=1227p"><link rel="stylesheet" href="static/docs/links.css"></head>
@@ -9,8 +9,8 @@
 <header class="lab-head wrap"><a class="lab-brand" href="./"><img src="static/img/brand.svg" width="32" height="32" alt="">LeapSim</a><nav aria-label="Research"><a href="./#subjects">Subjects</a><a href="./#archive">Laws</a><a href="fusion.html">Fusion</a><a href="#method">Method</a><a href="guide.html">Guide</a></nav></header>
 <main class="wrap">
 <section class="lab-section" id="reading">
-<div class="lab-intro"><div><p class="lab-eyebrow">Formal verification &nbsp; / &nbsp; 137 statements · 36 subjects</p><h1>Which equation<br> did Lean prove?</h1></div>
-<p>Nine research models contribute 101 statements. Each of the 36 subject experiments adds one more. Follow the reference, read the assumptions and see exactly what the proof establishes.</p></div>
+<div class="lab-intro"><div><p class="lab-eyebrow">Formal verification &nbsp; / &nbsp; 153 statements · 36 subjects</p><h1>Which equation<br> did Lean prove?</h1></div>
+<p>Ten research models contribute 117 statements. Each of the 36 subject experiments adds one more. Follow the reference, read the assumptions and see exactly what the proof establishes.</p></div>
 <div id="trace-main" hidden>
 <div class="trace-controls"><label>Model or subject<select class="lab-dropdown" id="law"></select></label><label>Choose a statement<select class="lab-dropdown" id="target"></select></label><a id="open-study">Open experiment ↗</a></div>
 <article class="trace-model"><div><p id="trace-count" class="lab-eyebrow"></p><h2 id="question"></h2><p id="relation"></p></div><div><p id="assumptions"></p><p id="scope"></p></div></article>
@@ -20,6 +20,8 @@
 <div class="trace-read"><span id="statement-range"></span><a id="permalink" href="#reading">Link to this statement ↗</a></div>
 <p class="trace-check">Statement matched &nbsp; · &nbsp; Both kernel replays passed</p>
 <p id="meaning"></p>
+<div id="extra" hidden><p id="dimensions"></p><details class="lab-details"><summary>Try a numerical check</summary><p id="counter"></p></details>
+<p><a id="statement-file" download>Definitions ↓</a> &nbsp; <a id="proof-file" download>Proofs ↓</a></p></div>
 <details class="lab-details"><summary>Inspect hashes and axiom use</summary><dl id="hashes"></dl></details>
 </div></div>
 </div>
@@ -31,7 +33,7 @@
 <div class="lab-sheet"><div><h3>01 &nbsp; Read the theory</h3><p>The source map identifies a publication and a location, then explains which part the model borrows. Where a target follows from an implementation choice, we label it as a derivation. These links are human interpretations.</p></div>
 <div><h3>02 &nbsp; Match the statement</h3><p>A Lean metaprogram checks the named propositions, declarations and axioms. The comparison uses a separately compiled challenge and the solution export. Both use the same frozen definitions. The check rejects a swapped target or missing theorem.</p></div>
 <div><h3>03 &nbsp; Replay the proof</h3><p>The solution export passed <a href="https://github.com/leanprover/lean4">Lean’s checker</a> and <a href="https://github.com/leanprover/lean-kernel-arena">con-leche in verified mode</a>. The comparison covers real-number statements. Parameter calibration, numerical error and agreement with measurements require separate tests.</p></div></div>
-<p class="trace-down"><a href="static/research/theory.json" download>Download all 137 statements, references and digests ↓</a></p>
+<p class="trace-down"><a href="static/research/theory.json" download>Download all 153 statements, references and digests ↓</a></p>
 </section>
 </main><footer class="lab-foot wrap"><span>LeapSim · Research only</span><a href="./#subjects">Explore subjects ↗</a><a href="#reading">Back to equations ↑</a></footer>
-<script type="module" src="static/research/proof.js?v=1227writing"></script></body></html>
+<script type="module" src="static/research/proof.js?v=1228d"></script></body></html>

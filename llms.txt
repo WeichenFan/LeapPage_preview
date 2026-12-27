@@ -9,6 +9,20 @@
 - [Agent instructions](https://weichenfan.github.io/LeapPage_preview/guide.html#agents) cover 57 cases. The [robotics guide](https://weichenfan.github.io/LeapPage_preview/guide.html#robotics) separates tested CPU commands from source-reviewed CUDA examples.
 - [Example kit](https://weichenfan.github.io/LeapPage_preview/leapsim-examples.zip) contains 50 Python scripts, expected output, a checker, an agent runner and six JSON references. Install the package separately from a checkout you can access.
 
+## Worked projects
+
+Reproduce against source 541c8f98cbee8f1863a431cc5c58f5e1bf5b2045. Access to the source repository is required. The CPU kit and API index retain their own versions. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
+
+- [GPU batches](https://weichenfan.github.io/LeapPage_preview/guide.html#gpu)
+- [Behavior cloning](https://weichenfan.github.io/LeapPage_preview/guide.html#cloning)
+- [Train with PPO](https://weichenfan.github.io/LeapPage_preview/guide.html#rl)
+- [Material accuracy](https://weichenfan.github.io/LeapPage_preview/guide.html#materials)
+- [Extend LeapSim](https://weichenfan.github.io/LeapPage_preview/guide.html#extend)
+- [Project instructions and figure data](https://weichenfan.github.io/LeapPage_preview/static/docs/projects.json) include prompts and checks. In each section, replace @@CODEi@@ with the text of the zero-based entry i in codes.
+- [Drawer evaluation](https://weichenfan.github.io/LeapPage_preview/static/docs/drawer.csv) pairs dense and sparse PPO by training seed. Treat each pair as one observation when estimating uncertainty.
+- [G1 training](https://weichenfan.github.io/LeapPage_preview/g1.html) compares settings in NablaPO at two batch sizes per study.
+- [Monel expansion](https://weichenfan.github.io/LeapPage_preview/monel.html) shows the five withheld readings for one specimen.
+
 ## Give an agent a task
 
 Extract the kit. In its directory, use python agent.py list to see every ID. Read the prompt with python agent.py show arm-motion and inspect the two scripts. Use python agent.py run arm-motion to compare the planar reach and Franka command examples against their own references. Only use trusted local files and dependencies.

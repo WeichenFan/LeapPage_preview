@@ -1,5 +1,5 @@
 // One paired decode keeps both marks and the recorded sample on the same clock.
-const mediaURL = file => new URL(file, import.meta.url).href;
+const mediaURL = file => new URL(file+'?v=1228d', import.meta.url).href;
 const FPS = 24, LAST = 143, POSTER = 72;
 const indexAt = seconds => Math.max(0, Math.min(LAST, Math.floor(seconds * FPS + 0.0001)));
 const at = frame => frame === 0 ? 0 : (frame + 0.01) / FPS;

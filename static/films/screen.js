@@ -5,7 +5,7 @@
  async function transcript(f,stamp){
    el('transcript').replaceChildren();
    try{
-     const response=await fetch(f.caption+'?v=1227p');
+     const response=await fetch(f.caption+'?v=1228d');
      if(!response.ok)throw new Error();
      const text=await response.text();
      if(stamp!==generation)return;
@@ -30,7 +30,7 @@
    el('direct').href=path;v.poster=vertical?row.vertical:row.image;
    el('media-status').hidden=true;
    const caption=document.createElement('track');
-   Object.assign(caption,{kind:'captions',label:'English descriptions',srclang:'en',src:row.caption+'?v=1227p'});
+   Object.assign(caption,{kind:'captions',label:'English descriptions',srclang:'en',src:row.caption+'?v=1228d'});
    v.replaceChildren(caption);
    v.src=path;v.load();
    if(old>0)v.currentTime=old;

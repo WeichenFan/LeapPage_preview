@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thermal expansion of one Monel rod · LeapSim</title>
+<meta name="description" content="Compare the generic Monel coefficient and two calibrated models against measurements of a single rod. Inspect predictions and signed errors at twelve temperatures.">
+<meta name="theme-color" content="#111416">
+<style>:root{
+  color-scheme:dark;
+  --bg:#111416;--ink:#f4f0e8;--ash:#c2c1bc;--quiet:#aeaeaa;
+  --rule:#383e40;--hot:#eca7a2;--paper:#f4f1e9;--red:#963d42;
+  background:var(--bg);color:var(--ink);scroll-padding-top:22px;
+  -webkit-text-size-adjust:100%;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,dl,dd{margin:0}
+body{font:400 16px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-weight:500;line-height:1.1;letter-spacing:-.028em;text-wrap:balance}
+h1{font-size:clamp(38px,4.12vw,67px);line-height:1.04;letter-spacing:-.036em}
+h2{font-size:clamp(29px,2.75vw,45px)}
+h3{font-size:clamp(19px,1.5vw,25px)}
+p{color:var(--ash);text-wrap:pretty}
+strong{color:var(--ink);font-weight:560}
+a,button,summary,input,label{color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a{text-decoration-color:#777979;text-underline-offset:.24em}
+button{font:inherit;text-align:inherit;background:none;border:0;padding:0;min-height:44px}
+button:disabled{opacity:.32;cursor:default}
+a:hover,button:enabled:hover,summary:hover{color:var(--hot)}
+:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+.skip,.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.skip:focus{width:auto;height:auto;clip-path:none;z-index:2;padding:10px;background:var(--bg)}
+.wrap{width:min(90%,1400px);margin:auto}
+header,nav,footer,.brand{display:flex;align-items:center}
+header,footer{justify-content:space-between;padding:20px 0;border-bottom:1px solid var(--rule)}
+.brand{gap:9px;font-weight:600;font-size:23px;letter-spacing:-.03em}
+header a,footer a{text-decoration:none}
+nav,footer{gap:clamp(20px,3.5vw,48px);font-size:15px}
+nav a{padding-block:8px}
+footer{border:0;border-top:1px solid var(--rule);padding:28px 0 36px;color:var(--ash);flex-wrap:wrap}
+footer a:first-child{margin-right:auto}
+.intro,.columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:clamp(26px,6vw,92px)}
+.intro{align-items:end;padding:clamp(32px,3.6vw,56px) 0 clamp(24px,2.45vw,40px)}
+.intro>p{font-size:clamp(16px,1.27vw,21px);line-height:1.48;letter-spacing:-.008em;max-width:54ch}
+.eyebrow{font-size:13px;color:var(--quiet);letter-spacing:.018em;margin-bottom:12px}
+.paper{--ink:#181c1d;--ash:#484e4f;--quiet:#5a6161;--rule:#c5c5be;--hot:var(--red);
+  color-scheme:light;background:var(--paper);color:var(--ink);padding:clamp(22px,2.45vw,40px);
+  display:grid;grid-template-columns:minmax(0,1.8fr) minmax(335px,1fr);gap:clamp(26px,4.55vw,75px)}
+.paper h2,.paper h3{font-size:clamp(17px,1.3vw,22px);font-weight:580;letter-spacing:-.018em}
+.paper h2 span,.paper h3 span,.results h3 span{color:var(--quiet);font-size:.78em;font-weight:430;letter-spacing:0;margin-left:.21em}
+.plot-head,.plot-foot,.key,.aside-head,.temperature,.measure,.step,figcaption,.score,.files a{display:flex;align-items:center;justify-content:space-between}
+.plot-head{gap:8px 16px;margin-bottom:4px;flex-wrap:wrap}
+.key,.plot-foot,.aside-head,.instruction,.lower>span,.score span,.score small{font-size:13px;color:var(--ash)}
+.key{gap:clamp(9px,1.2vw,20px);flex-wrap:wrap}
+.key span{display:flex;align-items:center;gap:7px}
+.key i{width:9px;height:9px;display:inline-block;border-radius:50%;border:1.55px solid var(--ink)}
+.key .ref{border-radius:0;transform:rotate(45deg);width:8px;height:8px}
+.key .held{background:var(--ink)}
+#chart{touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
+#chart svg{width:100%;display:block;font:inherit;font-size:12px;overflow:visible}
+#curves{height:clamp(208px,16.6vw,264px)}
+#errors{height:clamp(150px,11.6vw,186px)}
+.lower{margin-top:16px;margin-bottom:3px}
+.lower>span{font-weight:560;color:var(--red)}
+.plot-foot{border-top:1px solid var(--rule);margin-top:6px;padding-top:8px;gap:5px 12px;flex-wrap:wrap}
+.plot-foot label{display:flex;align-items:center;gap:6px;min-height:30px}
+input[type=checkbox]{accent-color:var(--red);width:16px;height:16px;margin:0}
+.readouts{display:flex;flex-direction:column;align-self:stretch;min-width:0}
+.aside-head{font-size:14px}
+#role{font-weight:550}
+.temperature{margin-top:7px}
+#temp{font-size:clamp(40px,3.3vw,53px);line-height:1.17;letter-spacing:-.05em;font-weight:500}
+.step button{width:43px;display:grid;place-items:center}
+.step svg{fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.measure{margin-top:9px;padding-bottom:13px;border-bottom:1px solid var(--rule);color:var(--ash);font-size:clamp(15px,1.16vw,18px);gap:10px}
+.measure b{font-weight:560;color:var(--ink)}
+table{width:100%;border-collapse:collapse;text-align:right;margin-top:14px;font-size:clamp(14px,1.1vw,17px)}
+td,th{font-weight:450;padding:12px 0 12px 10px;line-height:1.24}
+thead th{color:var(--ash);font-size:.86em;vertical-align:bottom}
+tr{border-bottom:1px solid var(--rule)}
+tbody tr:last-child{border-bottom:none}
+th:first-child{text-align:left;padding-left:0}
+.models{margin-top:10px}
+.models td,.models tbody th{padding-block:0}
+.models tbody tr{cursor:pointer}
+.models tbody th{width:49%}
+.models button{display:flex;align-items:center;gap:8px;width:100%;letter-spacing:-.01em}
+.line{width:clamp(21px,2vw,32px);height:2px;display:inline-block;flex:none}
+.line.card{background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px)}
+.line.refit{background:repeating-linear-gradient(90deg,currentColor 0 8px,transparent 8px 12px)}
+.line.quad{background:currentColor}
+.models .chosen,.models .chosen th,.models .chosen td,.models tbody tr:hover{color:var(--red);font-weight:600}
+.instruction{padding:7px 0 20px}
+.score{border-top:1px solid var(--rule);padding-top:14px;margin-top:auto;gap:12px}
+.score>*{display:grid;gap:3px;white-space:nowrap}
+.score button{text-align:right}
+.score strong{font-size:clamp(18px,1.54vw,26px);letter-spacing:-.026em}
+.score button span:first-child{text-decoration:underline;text-underline-offset:3px}
+.score button:hover>*{color:var(--red)}
+figcaption{gap:10px 24px;padding:15px 0;font-size:14px;color:var(--ash);align-items:baseline}
+figcaption p{max-width:84ch}
+figcaption a{white-space:nowrap;color:var(--ink)}
+section{padding:clamp(34px,4.5vw,74px) 0;border-top:1px solid var(--rule)}
+#evidence{margin-top:clamp(24px,3vw,50px)}
+.essay p:not(.eyebrow),.references p,#method p{margin-top:16px;font-size:clamp(15px,1.12vw,18px);max-width:62ch}
+.results h3,.references h3{margin:3px 0 12px}
+details{border-top:1px solid var(--rule);margin-top:14px}
+summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;font-weight:540;padding:14px 0;min-height:52px;line-height:1.34}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:1.32rem;font-weight:380;color:var(--quiet)}
+details[open]>summary:after{content:"−"}
+.residuals{margin-top:0}
+#method{margin-top:clamp(22px,2.8vw,44px)}
+#method summary{font-size:clamp(17px,1.3vw,21px)}
+#method[open] .columns{padding-top:17px}
+.formulas{margin:15px 0}
+.formulas>div{display:flex;gap:4px 14px;justify-content:space-between;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-block:9px;font-size:14px}
+.formulas b{font:normal 1.24em Georgia,serif}
+.files{margin-top:20px}
+.files a{min-height:46px;border-block-start:1px solid var(--rule);gap:10px;font-size:15px;text-decoration:none}
+.files span{color:var(--ash);font-size:.9em}
+@media(max-width:1100px){
+  .paper{gap:25px}
+  .plot-foot,.key{font-size:12px}
+  .plot-foot{align-items:flex-start}
+  .plot-foot p{padding-top:5px}
+  .columns{gap:4vw}
+  .summary,.residuals{font-size:13px}
+}
+@media(max-width:900px){
+  .paper{grid-template-columns:minmax(0,1fr);gap:24px;padding:clamp(17px,4vw,31px)}
+  .readouts{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr);column-gap:5%;align-content:start}
+  .aside-head,.temperature,.measure,.score{grid-column:1}
+  .models,.instruction{grid-column:2}
+  .models{grid-row:1/5;margin:0;align-self:start}
+  .instruction{grid-row:5;padding-bottom:0}
+  .score{border-top:0;padding-top:10px;grid-row:4/6}
+  .score strong{font-size:18px}
+  .score span,.score small{font-size:12px}
+  #temp{font-size:35px}
+  .columns{grid-template-columns:1fr;gap:28px}
+  .intro{gap:24px}
+  .essay p:not(.eyebrow),.references p,#method p{max-width:83ch}
+  figcaption{flex-wrap:wrap}
+  .summary,.residuals{font-size:15px}
+}
+@media(max-width:740px){
+  .intro{grid-template-columns:1fr;gap:16px}
+  .intro>p{max-width:70ch}
+  .readouts{display:flex}
+  .models{margin-top:8px}
+  .score{border-top:1px solid var(--rule);padding-top:13px}
+  .instruction{padding-bottom:14px}
+  .score strong{font-size:22px}
+  .score span,.score small{font-size:13px}
+  .step button{width:44px}
+  .aside-head{font-size:13px}
+  .temperature{margin-top:2px}
+  .measure{margin-top:4px}
+  .graphic{border-bottom:1px solid var(--rule);padding-bottom:9px}
+  .paper{gap:17px}
+  nav,footer{font-size:14px;gap:15px}
+}
+@media(max-width:540px){
+  header{padding:13px 0;gap:10px}
+  .brand{font-size:20px;gap:6px}
+  .brand svg{width:29px;height:29px}
+  nav{gap:15px;font-size:13px}
+  nav a:first-child{display:none}
+  .intro{padding-top:28px;padding-bottom:23px}
+  .eyebrow{font-size:12px}
+  h1{font-size:clamp(33px,8.5vw,42px)}
+  .paper{padding:21px 0;box-shadow:0 0 0 5vw var(--paper);clip-path:inset(0 -5vw)}
+  #curves{height:175px}
+  #errors{height:131px}
+  .lower{margin-top:11px}
+  .plot-head{gap:7px 15px}
+  .key{font-size:11.5px}
+  .key span{gap:5px}
+  .plot-foot{font-size:12px;padding-top:3px;gap:0}
+  .plot-foot p{padding-block:4px}
+  figcaption,footer{font-size:13px}
+  .summary,.residuals{font-size:clamp(12px,3.48vw,15px)}
+  td,th{padding-left:5px}
+  .models button{gap:6px}
+  .models th:first-child{padding-right:0}
+  #chart svg{font-size:11px}
+  .files a{font-size:14px}
+}
+@media(max-width:365px){
+  nav{gap:10px;font-size:12px}
+  nav a span{display:none}
+  .paper h2,.paper h3{font-size:16px}
+  .line{width:16px}
+  .models{font-size:13px}
+  .score span,.score small{font-size:12px}
+  .score strong{font-size:19px}
+  .residuals,.summary{font-size:11.7px}
+  .files a{font-size:13px}
+  footer{gap:9px;font-size:12px}
+}
+</style>
+<noscript><style>.paper{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#experiment">Skip to the experiment</a>
+<header class="wrap" id="top">
+<a class="brand" href="./" aria-label="LeapSim home">
+<svg viewBox="0 0 40 40" width="33" height="33" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55">
+<ellipse cx="13" cy="20" rx="9" ry="14" transform="rotate(25 13 20)"/>
+<ellipse cx="20" cy="20" rx="9" ry="14" transform="rotate(25 20 20)"/>
+<ellipse cx="27" cy="20" rx="9" ry="14" transform="rotate(25 27 20)"/>
+</svg>LeapSim</a>
+<nav aria-label="Experiment"><a href="#evidence">Results</a><a href="#source">Data</a><a href="./guide.html#materials">Materials guide <span aria-hidden="true">↗</span></a></nav>
+</header>
+<main class="wrap">
+<div class="intro">
+<div>
+<p class="eyebrow">Thermal expansion &ensp;/&ensp; Monel S641</p>
+<h1>Can one coefficient predict expansion?</h1>
+</div>
+<p>The generic Monel coefficient predicted too little expansion at all five higher temperatures. Fitting a curve to six cooler readings brought the mean absolute error down from <strong>848.8 to 22.1&nbsp;ppm</strong> on this rod.</p>
+</div>
+<figure id="experiment" aria-labelledby="experiment-title" tabindex="-1">
+<div class="paper">
+<div class="graphic">
+<div class="plot-head"><h2 id="experiment-title">Axial strain <span>ppm</span></h2>
+<div class="key" aria-label="Measurement key"><span><i class="ref"></i>Reference</span><span><i></i>Fit</span><span><i class="held"></i>Held out</span></div>
+</div>
+<div id="chart" role="slider" aria-label="Select a temperature reading" aria-describedby="plot-tip" aria-valuemin="1" aria-valuemax="12" aria-valuenow="9" tabindex="0">
+<svg id="curves" aria-hidden="true"></svg>
+<div class="plot-head lower"><h3 id="error-title">Signed error <span>ppm</span></h3><span id="error-model">Quadratic</span></div>
+<svg id="errors" aria-hidden="true"></svg>
+</div>
+<div class="plot-foot"><p id="plot-tip">Tap or drag on either plot, or use ← and →.</p>
+<label for="shared"><input id="shared" type="checkbox">Same error scale for all models</label></div>
+</div>
+<div class="readouts">
+<div class="aside-head">
+<p id="counter">Reading 9 / 12</p><span id="role">Held out</span>
+</div>
+<div class="temperature">
+<output id="temp" aria-live="off">457.9 °C</output>
+<div class="step"><button type="button" id="prev" aria-label="Previous reading"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+<button type="button" id="next" aria-label="Next reading"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
+</div>
+<p class="measure">Measured strain <b id="observed">6,678 ppm</b></p>
+<table class="models" aria-label="Predictions and signed errors in parts per million">
+<thead><tr><th scope="col">Model</th><th scope="col">Prediction</th><th scope="col">Error</th></tr></thead>
+<tbody>
+<tr><th scope="row"><button type="button" data-key="catalog_constant" aria-pressed="false"><i class="line card"></i>Generic card</button></th><td></td><td></td></tr>
+<tr><th scope="row"><button type="button" data-key="fitted_constant" aria-pressed="false"><i class="line refit"></i>Refitted constant</button></th><td></td><td></td></tr>
+<tr class="chosen"><th scope="row"><button type="button" data-key="fitted_quadratic" aria-pressed="true"><i class="line quad"></i>Quadratic</button></th><td></td><td></td></tr>
+</tbody></table>
+<p class="instruction">Choose a model to trace its errors in ppm. Negative values mean too little expansion.</p>
+<div class="score">
+<div><span>Mean absolute error</span><strong id="mae">22.1&nbsp;ppm</strong><small>Five held readings</small></div>
+<button type="button" id="worst"><span>Largest miss <span aria-hidden="true">↗</span></span><strong id="max-error">+97.1&nbsp;ppm</strong><small id="max-temp">at 457.9&nbsp;°C</small></button>
+</div>
+<div class="sr" role="status" aria-atomic="true" id="announce"></div>
+</div>
+</div>
+<noscript>Enable JavaScript to explore the plots. The result tables and data downloads below remain available.</noscript>
+<figcaption><p>One ppm is one micrometre per metre of initial length. We kept the five readings above 400 °C out of both fits. Error is prediction minus measurement.</p><a href="https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper426vol17p497_A2b.pdf#page=9">Souder &amp; Hidnert · Table 8, p. 505 <span aria-hidden="true">↗</span></a></figcaption>
+</figure>
+
+<section id="evidence" aria-labelledby="evidence-title">
+<div class="columns">
+<div class="essay">
+<p class="eyebrow">One rod &ensp;/&ensp; Five held readings</p>
+<h2 id="evidence-title">What the curve hides</h2>
+<p>Refitting a single coefficient cut the mean absolute error to <strong>378.4&nbsp;ppm</strong>. It still underestimated all five readings. Allowing the expansion coefficient to vary with temperature tracked this rod more closely.</p>
+<p>The quadratic’s largest miss was <strong>+97.1&nbsp;ppm at 457.9&nbsp;°C</strong>. That point stays in the score. With one heating sequence, the residual alone cannot tell us why the model missed.</p>
+</div>
+<div class="results">
+<h3>Errors above 400 °C <span>ppm</span></h3>
+<table class="summary" aria-label="Errors on five held temperatures in parts per million">
+<thead><tr><th scope="col">Model</th><th scope="col">Mean<br>absolute</th><th scope="col">Mean<br>signed</th><th scope="col"><abbr title="Root mean square error">RMSE</abbr></th><th scope="col">Max.<br>absolute</th></tr></thead>
+<tbody><tr><th scope="row">Generic card</th><td>848.8</td><td>−848.8</td><td>888.4</td><td>1,243.4</td></tr><tr><th scope="row">Refitted constant</th><td>378.4</td><td>−378.4</td><td>426.8</td><td>677.0</td></tr><tr><th scope="row">Quadratic</th><td>22.1</td><td>+17.3</td><td>43.6</td><td>97.1</td></tr></tbody>
+</table>
+<details><summary>All five signed errors</summary>
+<table class="residuals" aria-label="Held observations and signed prediction errors in parts per million">
+<thead><tr><th scope="col">°C</th><th scope="col">Observed</th><th scope="col">Generic<br>card</th><th scope="col">Refitted<br>constant</th><th scope="col">Quadratic</th></tr></thead>
+<tbody><tr><th scope="row">407.6</th><td>5,919</td><td>−540.2</td><td>−163.6</td><td>−2.7</td></tr><tr><th scope="row">457.9</th><td>6,678</td><td>−595.0</td><td>−169.1</td><td>+97.1</td></tr><tr><th scope="row">501.2</th><td>7,536</td><td>−846.8</td><td>−378.5</td><td>−5.9</td></tr><tr><th scope="row">548.5</th><td>8,370</td><td>−1,018.6</td><td>−503.9</td><td>+1.3</td></tr><tr><th scope="row">601.3</th><td>9,334</td><td>−1,243.4</td><td>−677.0</td><td>−3.2</td></tr></tbody>
+</table></details>
+</div>
+</div>
+<details id="method"><summary>How the three predictions were made</summary>
+<div class="columns">
+<div><h3>One reference, six fit points</h3>
+<p>Let <i>x</i> be the rise in kelvin from 23.4 °C. Each law predicts free axial strain ΔL/L₀ in ppm and passes through zero at the reference. One ppm means one micrometre per metre of initial length.</p>
+<div class="formulas">
+<div><span>Generic card</span><b>14<i>x</i></b></div>
+<div><span>Refitted constant</span><b>14.980164<i>x</i></b></div>
+<div><span>Quadratic</span><b>13.917150<i>x</i> + 0.003856841<i>x</i>²</b></div>
+</div>
+<p>The <a href="https://github.com/WeichenFan/LeapSim/blob/30227dc84c5772ac572fadc9e1a5ceb9ec979998/leapcore/materials/data/metals.json#L208-L236">LeapCore Monel card</a> supplies 14 ppm/K. It specifies no matching processing history or temperature range. Only its <a href="https://github.com/WeichenFan/LeapSim/blob/30227dc84c5772ac572fadc9e1a5ceb9ec979998/leapcore/thermal/feedback.py#L67-L97">free strain relation</a> enters the comparison. For the quadratic, the average coefficient over the interval is 13.917150 + 0.003856841<i>x</i> ppm/K. Both fits leave the card unchanged.</p>
+</div>
+<div><h3>Calibration and sensitivity</h3>
+<p>Both fits minimize the unweighted sum of squared errors on readings 2–7, from 60.2 to 353.9 °C. The score uses every heating reading from 407.6 through 601.3 °C. We chose the split after seeing the table and before fitting. Cooling readings 13–18 follow a different thermal history and are excluded.</p>
+<p>Omitting each fit point in turn moves the quadratic prediction at 601.3 °C between <strong>9,309.8 and 9,347.2 ppm</strong>. That range describes sensitivity to six omissions. It carries no confidence level.</p>
+<p>RMSE is the square root of the mean squared error. Scores use unrounded predictions. The displayed coefficients are rounded.</p>
+</div>
+</div>
+</details>
+</section>
+<section class="columns" id="source" aria-labelledby="source-title">
+<div class="essay">
+<p class="eyebrow">Evidence &ensp;/&ensp; Scope</p><h2 id="source-title">What this checks</h2>
+<p>This retrospective test checks free expansion on <strong>one hot-rolled Monel wire rod</strong>, 6.35 mm in diameter. All readings share one reference length. They cannot establish accuracy for another rod, a different alloy, stress under restraint or other material properties.</p>
+<p>The table prints 0.1 °C and 1 ppm increments. The authors give no measurement uncertainty for individual S641 readings. Neither those increments nor the model errors establish that uncertainty.</p>
+</div>
+<div class="references">
+<h3>Measurements and data</h3>
+<p>Wilmer H. Souder and Peter Hidnert (1921). <a href="https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper426vol17p497_A2b.pdf#page=1"><cite>Thermal Expansion of Nickel, Monel Metal, Stellite, Stainless Steel, and Aluminum</cite></a>. Scientific Papers of the Bureau of Standards 17, no. 426, pp. 497–519.</p>
+<p><a href="https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper426vol17p497_A2b.pdf#page=9">Table 8 and Fig. 2, p. 505</a> give the heating observations and curve. <a href="https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper426vol17p497_A2b.pdf#page=10">Table 9, p. 506</a> identifies specimen S641. We used the printed readings, with the reference at observation 1.</p>
+<div class="files"><a href="data:text/csv;base64,b2JzZXJ2YXRpb24scm9sZSx0ZW1wZXJhdHVyZV9DLGRlbHRhX0sscmVmZXJlbmNlX3BwbSxtZWFzdXJlbWVudF91bmNlcnRhaW50eV9wcG0sY2F0YWxvZ19jb25zdGFudF9wcmVkaWN0aW9uX3BwbSxjYXRhbG9nX2NvbnN0YW50X3NpZ25lZF9lcnJvcl9wcG0sZml0dGVkX2NvbnN0YW50X3ByZWRpY3Rpb25fcHBtLGZpdHRlZF9jb25zdGFudF9zaWduZWRfZXJyb3JfcHBtLGZpdHRlZF9xdWFkcmF0aWNfcHJlZGljdGlvbl9wcG0sZml0dGVkX3F1YWRyYXRpY19zaWduZWRfZXJyb3JfcHBtDQoxLHJlZmVyZW5jZSwyMy40LDAuMCwwLCwwLjAsMC4wLDAuMCwwLjAsMC4wLDAuMA0KMixmaXQsNjAuMiwzNi44LDUxNywsNTE1LjIsLTEuOCw1NTEuMjcwMDM5NzQ1NTgzMSwzNC4yNzAwMzk3NDU1ODMwNSw1MTcuMzc0MTk2NTE5NDc3MywwLjM3NDE5NjUxOTQ3NzI5MTINCjMsZml0LDEwMi42LDc5LjIsMTEyNSwsMTEwOC44LC0xNi4yLDExODYuNDI4OTk4NTgyODg1Miw2MS40Mjg5OTg1ODI4ODUyNiwxMTI2LjQzMDgzMDUzNTI4NjgsMS40MzA4MzA1MzUyODY3MjU3DQo0LGZpdCwxNjUuNiwxNDIuMiwyMDU0LCwxOTkwLjgsLTYzLjIsMjEzMC4xNzkzMzgzNjQ3MjYsNzYuMTc5MzM4MzY0NzI1OCwyMDU3LjAwNzI1Mjk1MjE4MDQsMy4wMDcyNTI5NTIxODA0MzA4DQo1LGZpdCwyMTguOCwxOTUuNCwyODczLCwyNzM1LjYsLTEzNy40LDI5MjcuMTI0MDY5NzM2MDU3Nyw1NC4xMjQwNjk3MzYwNTc4MSwyODY2LjY2OTcxODU3ODYxMzQsLTYuMzMwMjgxNDIxMzg2NjkyDQo2LGZpdCwzMTQuNiwyOTEuMiw0Mzc1LCw0MDc2LjgsLTI5OC4yLDQzNjIuMjIzNzkyNzY5Mzk2LC0xMi43NzYyMDcyMzA2MDM3MSw0Mzc5LjcyNDI0OTAxNTcyOSw0LjcyNDI0OTAxNTcyODQzMQ0KNyxmaXQsMzUzLjksMzMwLjUsNTAyMywsNDYyNy4wLC0zOTYuMCw0OTUwLjk0NDI0MjgyMzc4MywtNzIuMDU1NzU3MTc2MjE3NDcsNTAyMC45MDE3MDA3NDUwNzUsLTIuMDk4Mjk5MjU0OTI0OTMxNw0KOCxob2xkb3V0LDQwNy42LDM4NC4yLDU5MTksLDUzNzguOCwtNTQwLjIsNTc1NS4zNzkwNTYyNTY4NzYsLTE2My42MjA5NDM3NDMxMjQ4Myw1OTE2LjI3NTg1MjkwODMxNCwtMi43MjQxNDcwOTE2ODYzMDczDQo5LGhvbGRvdXQsNDU3LjksNDM0LjUsNjY3OCwsNjA4My4wLC01OTUuMCw2NTA4Ljg4MTMxMTY2OTk5NiwtMTY5LjExODY4ODMzMDAwNDUyLDY3NzUuMTM1NTU3MDc3MTAyLDk3LjEzNTU1NzA3NzEwMTY3DQoxMCxob2xkb3V0LDUwMS4yLDQ3Ny44LDc1MzYsLDY2ODkuMiwtODQ2LjgsNzE1Ny41MjI0MTgyMTg0NjcsLTM3OC40Nzc1ODE3ODE1MzMxNiw3NTMwLjEwMzM1Njc5MDc2NSwtNS44OTY2NDMyMDkyMzQ5NDcNCjExLGhvbGRvdXQsNTQ4LjUsNTI1LjEsODM3MCwsNzM1MS40LC0xMDE4LjYsNzg2Ni4wODQxODEyNjEwMjMsLTUwMy45MTU4MTg3Mzg5NzY2Nyw4MzcxLjM0MjE3MDcxNzk0OCwxLjM0MjE3MDcxNzk0ODM4NzUNCjEyLGhvbGRvdXQsNjAxLjMsNTc3LjksOTMzNCwsODA5MC42LC0xMjQzLjQsODY1Ny4wMzY4NDY5ODI5NDYsLTY3Ni45NjMxNTMwMTcwNTMyLDkzMzAuNzgzOTM3MzY0NzIyLC0zLjIxNjA2MjYzNTI3ODIwMDcNCg==" download="monel-s641.csv">Readings and predictions <span>CSV ↓</span></a><a href="data:application/json;base64,ewogICJzY2hlbWEiOiAibW9uZWxfZnJlZV9zdHJhaW4udjEiLAogICJzb3VyY2UiOiB7CiAgICAiYXV0aG9ycyI6IFsKICAgICAgIldpbG1lciBILiBTb3VkZXIiLAogICAgICAiUGV0ZXIgSGlkbmVydCIKICAgIF0sCiAgICAieWVhciI6IDE5MjEsCiAgICAic2VyaWVzIjogIlNjaWVudGlmaWMgUGFwZXJzIG9mIHRoZSBCdXJlYXUgb2YgU3RhbmRhcmRzIDE3LCBuby4gNDI2IiwKICAgICJwYWdlcyI6ICI0OTfigJM1MTkiLAogICAgIm9ic2VydmF0aW9uc191cmwiOiAiaHR0cHM6Ly9udmxwdWJzLm5pc3QuZ292L25pc3RwdWJzL1NjaWVudGlmaWNQYXBlcnMvbmJzc2NpZW50aWZpY3BhcGVyNDI2dm9sMTdwNDk3X0EyYi5wZGYjcGFnZT05IiwKICAgICJsb2NhdG9yIjogIlRhYmxlIDgsIHByaW50ZWQgcGFnZSA1MDUsIG9ic2VydmF0aW9ucyAx4oCTMTIiLAogICAgInNwZWNpbWVuX3VybCI6ICJodHRwczovL252bHB1YnMubmlzdC5nb3YvbmlzdHB1YnMvU2NpZW50aWZpY1BhcGVycy9uYnNzY2llbnRpZmljcGFwZXI0MjZ2b2wxN3A0OTdfQTJiLnBkZiNwYWdlPTEwIiwKICAgICJzcGVjaW1lbl9sb2NhdG9yIjogIlRhYmxlIDksIHByaW50ZWQgcGFnZSA1MDYsIFM2NDEiLAogICAgInNvdXJjZV9wZGZfc2hhMjU2IjogImU2Njg1NGY3MTAxZGRlNjYwYTliMzAxODE1MDk2YzA1NWE3MjBmMzc2MmE1OGJkNmU3YzdlODljZjc0OGRlODYiLAogICAgImRhdGFfc2hhMjU2IjogIjIwNzAzYWJhMGNkNDVmNDI2NGFlZWVmYmFkODFlMDlkNTBkMDlhMDRlMTUyOWExYzU5MTgxNjI1YWJmMDg4ZTMiLAogICAgInBsYW5fc2hhMjU2IjogIjg3ZWUxMDcyMWVlZjllYTQ3YzA2MjBlZmY3NDkxYWQxMjE4YTIwMWZlMTM5ZWJmMDA3ZTk2NDg5ZDYzYWNkODkiCiAgfSwKICAic3BlY2ltZW4iOiB7CiAgICAiaWQiOiAiUzY0MSIsCiAgICAibWF0ZXJpYWwiOiAiTW9uZWwiLAogICAgImZvcm0iOiAiaG90LXJvbGxlZCByb3VuZCB3aXJlIHJvZCIsCiAgICAiZGlhbWV0ZXJfaW4iOiAwLjI1LAogICAgImluZGljYXRpb24iOiAiYXhpYWwgcmVsYXRpdmUgbGVuZ3RoIGNoYW5nZSIsCiAgICAiYnJhbmNoIjogImhlYXRpbmciLAogICAgInJlZmVyZW5jZV9DIjogMjMuNAogIH0sCiAgInNjb3BlIjogewogICAgInNwZWNpbWVucyI6IDEsCiAgICAicmVmZXJlbmNlIjogMSwKICAgICJmaXRfb2JzZXJ2YXRpb25zIjogWwogICAgICAyLAogICAgICAzLAogICAgICA0LAogICAgICA1LAogICAgICA2LAogICAgICA3CiAgICBdLAogICAgImhvbGRvdXRfb2JzZXJ2YXRpb25zIjogWwogICAgICA4LAogICAgICA5LAogICAgICAxMCwKICAgICAgMTEsCiAgICAgIDEyCiAgICBdLAogICAgImhlbGRfZG9tYWluX0MiOiBbCiAgICAgIDQwNy42LAogICAgICA2MDEuMwogICAgXSwKICAgICJleGNsdWRlZCI6ICJDb29saW5nIG9ic2VydmF0aW9ucyAxM+KAkzE4IiwKICAgICJkZXNpZ24iOiAiUmV0cm9zcGVjdGl2ZSBleHRyYXBvbGF0aW9uIGluIHRlbXBlcmF0dXJlIG9uIHRoZSBzYW1lIHNwZWNpbWVuIgogIH0sCiAgInVuY2VydGFpbnR5IjogewogICAgInRlbXBlcmF0dXJlX0siOiBudWxsLAogICAgInN0cmFpbl9wcG0iOiBudWxsLAogICAgInByaW50ZWRfaW5jcmVtZW50cyI6IHsKICAgICAgInRlbXBlcmF0dXJlX0MiOiAwLjEsCiAgICAgICJzdHJhaW5fcHBtIjogMQogICAgfSwKICAgICJyZWFzb24iOiAiVGhlIHNvdXJjZSBnaXZlcyBubyB1bmNlcnRhaW50eSBmb3IgYW4gaW5kaXZpZHVhbCBTNjQxIHJlYWRpbmcuIiwKICAgICJtb2RlbF9zZW5zaXRpdml0eSI6ICJSYW5nZSBmcm9tIHNpeCBjYWxpYnJhdGlvbi1yb3cgb21pc3Npb25zLiBObyBwcm9iYWJpbGl0eSBjb3ZlcmFnZS4iCiAgfSwKICAiYmFzZWxpbmUiOiB7CiAgICAicmV2aXNpb24iOiAiMzAyMjdkYzg0YzU3NzJhYzU3MmZhZGM5ZTFhNWNlYjllYzk3OTk5OCIsCiAgICAiY2FyZCI6ICJtb25lbCIsCiAgICAiZmllbGQiOiAiYWxwaGFfMV9LIiwKICAgICJ2YWx1ZV9wZXJfSyI6IDEuNGUtMDUsCiAgICAiY2F2ZWF0IjogIkdlbmVyaWMgZXN0aW1hdGUgd2l0aCBubyBwcm9jZXNzaW5nIG9yIHRlbXBlcmF0dXJlIG1hdGNoIGVzdGFibGlzaGVkLiIKICB9LAogICJlcXVhdGlvbiI6ICJzdHJhaW5fcHBtID0gYiAqIGRlbHRhX0sgKyBjICogZGVsdGFfSyAqKiAyIiwKICAiY29lZmZpY2llbnRzIjogewogICAgImNhdGFsb2dfY29uc3RhbnQiOiB7CiAgICAgICJiX3BwbV9wZXJfSyI6IDE0LjAsCiAgICAgICJjX3BwbV9wZXJfSzIiOiAwLjAKICAgIH0sCiAgICAiZml0dGVkX2NvbnN0YW50IjogewogICAgICAiYl9wcG1fcGVyX0siOiAxNC45ODAxNjQxMjM1MjEyNzksCiAgICAgICJjX3BwbV9wZXJfSzIiOiAwLjAKICAgIH0sCiAgICAiZml0dGVkX3F1YWRyYXRpYyI6IHsKICAgICAgImJfcHBtX3Blcl9LIjogMTMuOTE3MTQ5NjY4NzI3NTI1LAogICAgICAiY19wcG1fcGVyX0syIjogMC4wMDM4NTY4NDEyNjE3NDQxNDM1CiAgICB9CiAgfSwKICAiZXJyb3Jfc2lnbiI6ICJwcmVkaWN0aW9uIG1pbnVzIG9ic2VydmVkIiwKICAiaG9sZG91dCI6IHsKICAgICJjYXRhbG9nX2NvbnN0YW50IjogewogICAgICAibiI6IDUsCiAgICAgICJtYWVfcHBtIjogODQ4LjgsCiAgICAgICJiaWFzX3BwbSI6IC04NDguOCwKICAgICAgInJtc2VfcHBtIjogODg4LjQyNTY2Mzc0NDU4MTQsCiAgICAgICJtYXhfYWJzX3BwbSI6IDEyNDMuNAogICAgfSwKICAgICJmaXR0ZWRfY29uc3RhbnQiOiB7CiAgICAgICJuIjogNSwKICAgICAgIm1hZV9wcG0iOiAzNzguNDE5MjM3MTIyMTM4NDQsCiAgICAgICJiaWFzX3BwbSI6IC0zNzguNDE5MjM3MTIyMTM4NDQsCiAgICAgICJybXNlX3BwbSI6IDQyNi44MDg3MzYyNzQ5NzY2LAogICAgICAibWF4X2Fic19wcG0iOiA2NzYuOTYzMTUzMDE3MDUzMgogICAgfSwKICAgICJmaXR0ZWRfcXVhZHJhdGljIjogewogICAgICAibiI6IDUsCiAgICAgICJtYWVfcHBtIjogMjIuMDYyOTE2MTQ2MjQ5OSwKICAgICAgImJpYXNfcHBtIjogMTcuMzI4MTc0OTcxNzcwMTE3LAogICAgICAicm1zZV9wcG0iOiA0My41NjUyNDM3MzQ2NjM1LAogICAgICAibWF4X2Fic19wcG0iOiA5Ny4xMzU1NTcwNzcxMDE2NwogICAgfQogIH0sCiAgInJvd3MiOiBbCiAgICB7CiAgICAgICJvYnNlcnZhdGlvbiI6IDEsCiAgICAgICJyb2xlIjogInJlZmVyZW5jZSIsCiAgICAgICJ0ZW1wZXJhdHVyZV9DIjogMjMuNCwKICAgICAgImRlbHRhX0siOiAwLjAsCiAgICAgICJyZWZlcmVuY2VfcHBtIjogMCwKICAgICAgInJlZmVyZW5jZV9zdHJhaW4iOiAwLjAsCiAgICAgICJtZWFzdXJlbWVudF91bmNlcnRhaW50eV9wcG0iOiBudWxsLAogICAgICAicHJlZGljdGlvbnMiOiB7CiAgICAgICAgImNhdGFsb2dfY29uc3RhbnQiOiB7CiAgICAgICAgICAicHBtIjogMC4wLAogICAgICAgICAgInN0cmFpbiI6IDAuMCwKICAgICAgICAgICJlcnJvcl9wcG0iOiAwLjAKICAgICAgICB9LAogICAgICAgICJmaXR0ZWRfY29uc3RhbnQiOiB7CiAgICAgICAgICAicHBtIjogMC4wLAogICAgICAgICAgInN0cmFpbiI6IDAuMCwKICAgICAgICAgICJlcnJvcl9wcG0iOiAwLjAKICAgICAgICB9LAogICAgICAgICJmaXR0ZWRfcXVhZHJhdGljIjogewogICAgICAgICAgInBwbSI6IDAuMCwKICAgICAgICAgICJzdHJhaW4iOiAwLjAsCiAgICAgICAgICAiZXJyb3JfcHBtIjogMC4wCiAgICAgICAgfQogICAgICB9CiAgICB9LAogICAgewogICAgICAib2JzZXJ2YXRpb24iOiAyLAogICAgICAicm9sZSI6ICJmaXQiLAogICAgICAidGVtcGVyYXR1cmVfQyI6IDYwLjIsCiAgICAgICJkZWx0YV9LIjogMzYuOCwKICAgICAgInJlZmVyZW5jZV9wcG0iOiA1MTcsCiAgICAgICJyZWZlcmVuY2Vfc3RyYWluIjogMC4wMDA1MTcsCiAgICAgICJtZWFzdXJlbWVudF91bmNlcnRhaW50eV9wcG0iOiBudWxsLAogICAgICAicHJlZGljdGlvbnMiOiB7CiAgICAgICAgImNhdGFsb2dfY29uc3RhbnQiOiB7CiAgICAgICAgICAicHBtIjogNTE1LjIsCiAgICAgICAgICAic3RyYWluIjogMC4wMDA1MTUyLAogICAgICAgICAgImVycm9yX3BwbSI6IC0xLjgKICAgICAgICB9LAogICAgICAgICJmaXR0ZWRfY29uc3RhbnQiOiB7CiAgICAgICAgICAicHBtIjogNTUxLjI3MDAzOTc0NTU4MzEsCiAgICAgICAgICAic3RyYWluIjogMC4wMDA1NTEyNzAwMzk3NDU1ODMxLAogICAgICAgICAgImVycm9yX3BwbSI6IDM0LjI3MDAzOTc0NTU4MzA1CiAgICAgICAgfSwKICAgICAgICAiZml0dGVkX3F1YWRyYXRpYyI6IHsKICAgICAgICAgICJwcG0iOiA1MTcuMzc0MTk2NTE5NDc3MywKICAgICAgICAgICJzdHJhaW4iOiAwLjAwMDUxNzM3NDE5NjUxOTQ3NzMsCiAgICAgICAgICAiZXJyb3JfcHBtIjogMC4zNzQxOTY1MTk0NzcyOTEyCiAgICAgICAgfQogICAgICB9CiAgICB9LAogICAgewogICAgICAib2JzZXJ2YXRpb24iOiAzLAogICAgICAicm9sZSI6ICJmaXQiLAogICAgICAidGVtcGVyYXR1cmVfQyI6IDEwMi42LAogICAgICAiZGVsdGFfSyI6IDc5LjIsCiAgICAgICJyZWZlcmVuY2VfcHBtIjogMTEyNSwKICAgICAgInJlZmVyZW5jZV9zdHJhaW4iOiAwLjAwMTEyNSwKICAgICAgIm1lYXN1cmVtZW50X3VuY2VydGFpbnR5X3BwbSI6IG51bGwsCiAgICAgICJwcmVkaWN0aW9ucyI6IHsKICAgICAgICAiY2F0YWxvZ19jb25zdGFudCI6IHsKICAgICAgICAgICJwcG0iOiAxMTA4LjgsCiAgICAgICAgICAic3RyYWluIjogMC4wMDExMDg4LAogICAgICAgICAgImVycm9yX3BwbSI6IC0xNi4yCiAgICAgICAgfSwKICAgICAgICAiZml0dGVkX2NvbnN0YW50IjogewogICAgICAgICAgInBwbSI6IDExODYuNDI4OTk4NTgyODg1MiwKICAgICAgICAgICJzdHJhaW4iOiAwLjAwMTE4NjQyODk5ODU4Mjg4NTIsCiAgICAgICAgICAiZXJyb3JfcHBtIjogNjEuNDI4OTk4NTgyODg1MjYKICAgICAgICB9LAogICAgICAgICJmaXR0ZWRfcXVhZHJhdGljIjogewogICAgICAgICAgInBwbSI6IDExMjYuNDMwODMwNTM1Mjg2OCwKICAgICAgICAgICJzdHJhaW4iOiAwLjAwMTEyNjQzMDgzMDUzNTI4NjcsCiAgICAgICAgICAiZXJyb3JfcHBtIjogMS40MzA4MzA1MzUyODY3MjU3CiAgICAgICAgfQogICAgICB9CiAgICB9LAogICAgewogICAgICAib2JzZXJ2YXRpb24iOiA0LAogICAgICAicm9sZSI6ICJmaXQiLAogICAgICAidGVtcGVyYXR1cmVfQyI6IDE2NS42LAogICAgICAiZGVsdGFfSyI6IDE0Mi4yLAogICAgICAicmVmZXJlbmNlX3BwbSI6IDIwNTQsCiAgICAgICJyZWZlcmVuY2Vfc3RyYWluIjogMC4wMDIwNTQsCiAgICAgICJtZWFzdXJlbWVudF91bmNlcnRhaW50eV9wcG0iOiBudWxsLAogICAgICAicHJlZGljdGlvbnMiOiB7CiAgICAgICAgImNhdGFsb2dfY29uc3RhbnQiOiB7CiAgICAgICAgICAicHBtIjogMTk5MC44LAogICAgICAgICAgInN0cmFpbiI6IDAuMDAxOTkwOCwKICAgICAgICAgICJlcnJvcl9wcG0iOiAtNjMuMgogICAgICAgIH0sCiAgICAgICAgImZpdHRlZF9jb25zdGFudCI6IHsKICAgICAgICAgICJwcG0iOiAyMTMwLjE3OTMzODM2NDcyNiwKICAgICAgICAgICJzdHJhaW4iOiAwLjAwMjEzMDE3OTMzODM2NDcyNiwKICAgICAgICAgICJlcnJvcl9wcG0iOiA3Ni4xNzkzMzgzNjQ3MjU4CiAgICAgICAgfSwKICAgICAgICAiZml0dGVkX3F1YWRyYXRpYyI6IHsKICAgICAgICAgICJwcG0iOiAyMDU3LjAwNzI1Mjk1MjE4MDQsCiAgICAgICAgICAic3RyYWluIjogMC4wMDIwNTcwMDcyNTI5NTIxODA1LAogICAgICAgICAgImVycm9yX3BwbSI6IDMuMDA3MjUyOTUyMTgwNDMwOAogICAgICAgIH0KICAgICAgfQogICAgfSwKICAgIHsKICAgICAgIm9ic2VydmF0aW9uIjogNSwKICAgICAgInJvbGUiOiAiZml0IiwKICAgICAgInRlbXBlcmF0dXJlX0MiOiAyMTguOCwKICAgICAgImRlbHRhX0siOiAxOTUuNCwKICAgICAgInJlZmVyZW5jZV9wcG0iOiAyODczLAogICAgICAicmVmZXJlbmNlX3N0cmFpbiI6IDAuMDAyODczLAogICAgICAibWVhc3VyZW1lbnRfdW5jZXJ0YWludHlfcHBtIjogbnVsbCwKICAgICAgInByZWRpY3Rpb25zIjogewogICAgICAgICJjYXRhbG9nX2NvbnN0YW50IjogewogICAgICAgICAgInBwbSI6IDI3MzUuNiwKICAgICAgICAgICJzdHJhaW4iOiAwLjAwMjczNTYsCiAgICAgICAgICAiZXJyb3JfcHBtIjogLTEzNy40CiAgICAgICAgfSwKICAgICAgICAiZml0dGVkX2NvbnN0YW50IjogewogICAgICAgICAgInBwbSI6IDI5MjcuMTI0MDY5NzM2MDU3NywKICAgICAgICAgICJzdHJhaW4iOiAwLjAwMjkyNzEyNDA2OTczNjA1NzgsCiAgICAgICAgICAiZXJyb3JfcHBtIjogNTQuMTI0MDY5NzM2MDU3ODEKICAgICAgICB9LAogICAgICAgICJmaXR0ZWRfcXVhZHJhdGljIjogewogICAgICAgICAgInBwbSI6IDI4NjYuNjY5NzE4NTc4NjEzNCwKICAgICAgICAgICJzdHJhaW4iOiAwLjAwMjg2NjY2OTcxODU3ODYxMzQsCiAgICAgICAgICAiZXJyb3JfcHBtIjogLTYuMzMwMjgxNDIxMzg2NjkyCiAgICAgICAgfQogICAgICB9CiAgICB9LAogICAgewogICAgICAib2JzZXJ2YXRpb24iOiA2LAogICAgICAicm9sZSI6ICJmaXQiLAogICAgICAidGVtcGVyYXR1cmVfQyI6IDMxNC42LAogICAgICAiZGVsdGFfSyI6IDI5MS4yLAogICAgICAicmVmZXJlbmNlX3BwbSI6IDQzNzUsCiAgICAgICJyZWZlcmVuY2Vfc3RyYWluIjogMC4wMDQzNzUsCiAgICAgICJtZWFzdXJlbWVudF91bmNlcnRhaW50eV9wcG0iOiBudWxsLAogICAgICAicHJlZGljdGlvbnMiOiB7CiAgICAgICAgImNhdGFsb2dfY29uc3RhbnQiOiB7CiAgICAgICAgICAicHBtIjogNDA3Ni44LAogICAgICAgICAgInN0cmFpbiI6IDAuMDA0MDc2OCwKICAgICAgICAgICJlcnJvcl9wcG0iOiAtMjk4LjIKICAgICAgICB9LAogICAgICAgICJmaXR0ZWRfY29uc3RhbnQiOiB7CiAgICAgICAgICAicHBtIjogNDM2Mi4yMjM3OTI3NjkzOTYsCiAgICAgICAgICAic3RyYWluIjogMC4wMDQzNjIyMjM3OTI3NjkzOTYsCiAgICAgICAgICAiZXJyb3JfcHBtIjogLTEyLjc3NjIwNzIzMDYwMzcxCiAgICAgICAgfSwKICAgICAgICAiZml0dGVkX3F1YWRyYXRpYyI6IHsKICAgICAgICAgICJwcG0iOiA0Mzc5LjcyNDI0OTAxNTcyOSwKICAgICAgICAgICJzdHJhaW4iOiAwLjAwNDM3OTcyNDI0OTAxNTcyOSwKICAgICAgICAgICJlcnJvcl9wcG0iOiA0LjcyNDI0OTAxNTcyODQzMQogICAgICAgIH0KICAgICAgfQogICAgfSwKICAgIHsKICAgICAgIm9ic2VydmF0aW9uIjogNywKICAgICAgInJvbGUiOiAiZml0IiwKICAgICAgInRlbXBlcmF0dXJlX0MiOiAzNTMuOSwKICAgICAgImRlbHRhX0siOiAzMzAuNSwKICAgICAgInJlZmVyZW5jZV9wcG0iOiA1MDIzLAogICAgICAicmVmZXJlbmNlX3N0cmFpbiI6IDAuMDA1MDIzLAogICAgICAibWVhc3VyZW1lbnRfdW5jZXJ0YWludHlfcHBtIjogbnVsbCwKICAgICAgInByZWRpY3Rpb25zIjogewogICAgICAgICJjYXRhbG9nX2NvbnN0YW50IjogewogICAgICAgICAgInBwbSI6IDQ2MjcuMCwKICAgICAgICAgICJzdHJhaW4iOiAwLjAwNDYyNywKICAgICAgICAgICJlcnJvcl9wcG0iOiAtMzk2LjAKICAgICAgICB9LAogICAgICAgICJmaXR0ZWRfY29uc3RhbnQiOiB7CiAgICAgICAgICAicHBtIjogNDk1MC45NDQyNDI4MjM3ODMsCiAgICAgICAgICAic3RyYWluIjogMC4wMDQ5NTA5NDQyNDI4MjM3ODI0LAogICAgICAgICAgImVycm9yX3BwbSI6IC03Mi4wNTU3NTcxNzYyMTc0NwogICAgICAgIH0sCiAgICAgICAgImZpdHRlZF9xdWFkcmF0aWMiOiB7CiAgICAgICAgICAicHBtIjogNTAyMC45MDE3MDA3NDUwNzUsCiAgICAgICAgICAic3RyYWluIjogMC4wMDUwMjA5MDE3MDA3NDUwNzUsCiAgICAgICAgICAiZXJyb3JfcHBtIjogLTIuMDk4Mjk5MjU0OTI0OTMxNwogICAgICAgIH0KICAgICAgfQogICAgfSwKICAgIHsKICAgICAgIm9ic2VydmF0aW9uIjogOCwKICAgICAgInJvbGUiOiAiaG9sZG91dCIsCiAgICAgICJ0ZW1wZXJhdHVyZV9DIjogNDA3LjYsCiAgICAgICJkZWx0YV9LIjogMzg0LjIsCiAgICAgICJyZWZlcmVuY2VfcHBtIjogNTkxOSwKICAgICAgInJlZmVyZW5jZV9zdHJhaW4iOiAwLjAwNTkxOSwKICAgICAgIm1lYXN1cmVtZW50X3VuY2VydGFpbnR5X3BwbSI6IG51bGwsCiAgICAgICJwcmVkaWN0aW9ucyI6IHsKICAgICAgICAiY2F0YWxvZ19jb25zdGFudCI6IHsKICAgICAgICAgICJwcG0iOiA1Mzc4LjgsCiAgICAgICAgICAic3RyYWluIjogMC4wMDUzNzg4LAogICAgICAgICAgImVycm9yX3BwbSI6IC01NDAuMgogICAgICAgIH0sCiAgICAgICAgImZpdHRlZF9jb25zdGFudCI6IHsKICAgICAgICAgICJwcG0iOiA1NzU1LjM3OTA1NjI1Njg3NiwKICAgICAgICAgICJzdHJhaW4iOiAwLjAwNTc1NTM3OTA1NjI1Njg3NiwKICAgICAgICAgICJlcnJvcl9wcG0iOiAtMTYzLjYyMDk0Mzc0MzEyNDgzLAogICAgICAgICAgImxlYXZlX29uZV9maXRfcm93X291dF9yYW5nZV9wcG0iOiBbCiAgICAgICAgICAgIDU2OTQuNzE2NTQ2Mjg5Nzk4LAogICAgICAgICAgICA1NzczLjY5MjIxMjEyOTMyMQogICAgICAgICAgXQogICAgICAgIH0sCiAgICAgICAgImZpdHRlZF9xdWFkcmF0aWMiOiB7CiAgICAgICAgICAicHBtIjogNTkxNi4yNzU4NTI5MDgzMTQsCiAgICAgICAgICAic3RyYWluIjogMC4wMDU5MTYyNzU4NTI5MDgzMTQsCiAgICAgICAgICAiZXJyb3JfcHBtIjogLTIuNzI0MTQ3MDkxNjg2MzA3MywKICAgICAgICAgICJsZWF2ZV9vbmVfZml0X3Jvd19vdXRfcmFuZ2VfcHBtIjogWwogICAgICAgICAgICA1OTA5LjIyMTExMzgyMTMxMSwKICAgICAgICAgICAgNTkyMC40MzI0NjMwMjQyNzQ1CiAgICAgICAgICBdCiAgICAgICAgfQogICAgICB9CiAgICB9LAogICAgewogICAgICAib2JzZXJ2YXRpb24iOiA5LAogICAgICAicm9sZSI6ICJob2xkb3V0IiwKICAgICAgInRlbXBlcmF0dXJlX0MiOiA0NTcuOSwKICAgICAgImRlbHRhX0siOiA0MzQuNSwKICAgICAgInJlZmVyZW5jZV9wcG0iOiA2Njc4LAogICAgICAicmVmZXJlbmNlX3N0cmFpbiI6IDAuMDA2Njc4LAogICAgICAibWVhc3VyZW1lbnRfdW5jZXJ0YWludHlfcHBtIjogbnVsbCwKICAgICAgInByZWRpY3Rpb25zIjogewogICAgICAgICJjYXRhbG9nX2NvbnN0YW50IjogewogICAgICAgICAgInBwbSI6IDYwODMuMCwKICAgICAgICAgICJzdHJhaW4iOiAwLjAwNjA4MywKICAgICAgICAgICJlcnJvcl9wcG0iOiAtNTk1LjAKICAgICAgICB9LAogICAgICAgICJmaXR0ZWRfY29uc3RhbnQiOiB7CiAgICAgICAgICAicHBtIjogNjUwOC44ODEzMTE2Njk5OTYsCiAgICAgICAgICAic3RyYWluIjogMC4wMDY1MDg4ODEzMTE2Njk5OTYsCiAgICAgICAgICAiZXJyb3JfcHBtIjogLTE2OS4xMTg2ODgzMzAwMDQ1MiwKICAgICAgICAgICJsZWF2ZV9vbmVfZml0X3Jvd19vdXRfcmFuZ2VfcHBtIjogWwogICAgICAgICAgICA2NDQwLjI3Njc4MTI2NzM1NSwKICAgICAgICAgICAgNjUyOS41OTIwNTE0NTgwNjgKICAgICAgICAgIF0KICAgICAgICB9LAogICAgICAgICJmaXR0ZWRfcXVhZHJhdGljIjogewogICAgICAgICAgInBwbSI6IDY3NzUuMTM1NTU3MDc3MTAyLAogICAgICAgICAgInN0cmFpbiI6IDAuMDA2Nzc1MTM1NTU3MDc3MTAxLAogICAgICAgICAgImVycm9yX3BwbSI6IDk3LjEzNTU1NzA3NzEwMTY3LAogICAgICAgICAgImxlYXZlX29uZV9maXRfcm93X291dF9yYW5nZV9wcG0iOiBbCiAgICAgICAgICAgIDY3NjUuMTI5MTIwNDQyMDc0LAogICAgICAgICAgICA2NzgwLjM5NTIyMDMxNTIxNwogICAgICAgICAgXQogICAgICAgIH0KICAgICAgfQogICAgfSwKICAgIHsKICAgICAgIm9ic2VydmF0aW9uIjogMTAsCiAgICAgICJyb2xlIjogImhvbGRvdXQiLAogICAgICAidGVtcGVyYXR1cmVfQyI6IDUwMS4yLAogICAgICAiZGVsdGFfSyI6IDQ3Ny44LAogICAgICAicmVmZXJlbmNlX3BwbSI6IDc1MzYsCiAgICAgICJyZWZlcmVuY2Vfc3RyYWluIjogMC4wMDc1MzYsCiAgICAgICJtZWFzdXJlbWVudF91bmNlcnRhaW50eV9wcG0iOiBudWxsLAogICAgICAicHJlZGljdGlvbnMiOiB7CiAgICAgICAgImNhdGFsb2dfY29uc3RhbnQiOiB7CiAgICAgICAgICAicHBtIjogNjY4OS4yLAogICAgICAgICAgInN0cmFpbiI6IDAuMDA2Njg5MiwKICAgICAgICAgICJlcnJvcl9wcG0iOiAtODQ2LjgKICAgICAgICB9LAogICAgICAgICJmaXR0ZWRfY29uc3RhbnQiOiB7CiAgICAgICAgICAicHBtIjogNzE1Ny41MjI0MTgyMTg0NjcsCiAgICAgICAgICAic3RyYWluIjogMC4wMDcxNTc1MjI0MTgyMTg0NjcsCiAgICAgICAgICAiZXJyb3JfcHBtIjogLTM3OC40Nzc1ODE3ODE1MzMxNiwKICAgICAgICAgICJsZWF2ZV9vbmVfZml0X3Jvd19vdXRfcmFuZ2VfcHBtIjogWwogICAgICAgICAgICA3MDgyLjA4MTExODczMzEyMywKICAgICAgICAgICAgNzE4MC4yOTcwODIxMzI3MTYKICAgICAgICAgIF0KICAgICAgICB9LAogICAgICAgICJmaXR0ZWRfcXVhZHJhdGljIjogewogICAgICAgICAgInBwbSI6IDc1MzAuMTAzMzU2NzkwNzY1LAogICAgICAgICAgInN0cmFpbiI6IDAuMDA3NTMwMTAzMzU2NzkwNzY1LAogICAgICAgICAgImVycm9yX3BwbSI6IC01Ljg5NjY0MzIwOTIzNDk0NywKICAgICAgICAgICJsZWF2ZV9vbmVfZml0X3Jvd19vdXRfcmFuZ2VfcHBtIjogWwogICAgICAgICAgICA3NTE3LjE3OTkwNjAxOTE2NiwKICAgICAgICAgICAgNzUzOC4wNTA3Nzc2MjkzMTMKICAgICAgICAgIF0KICAgICAgICB9CiAgICAgIH0KICAgIH0sCiAgICB7CiAgICAgICJvYnNlcnZhdGlvbiI6IDExLAogICAgICAicm9sZSI6ICJob2xkb3V0IiwKICAgICAgInRlbXBlcmF0dXJlX0MiOiA1NDguNSwKICAgICAgImRlbHRhX0siOiA1MjUuMSwKICAgICAgInJlZmVyZW5jZV9wcG0iOiA4MzcwLAogICAgICAicmVmZXJlbmNlX3N0cmFpbiI6IDAuMDA4MzcsCiAgICAgICJtZWFzdXJlbWVudF91bmNlcnRhaW50eV9wcG0iOiBudWxsLAogICAgICAicHJlZGljdGlvbnMiOiB7CiAgICAgICAgImNhdGFsb2dfY29uc3RhbnQiOiB7CiAgICAgICAgICAicHBtIjogNzM1MS40LAogICAgICAgICAgInN0cmFpbiI6IDAuMDA3MzUxNCwKICAgICAgICAgICJlcnJvcl9wcG0iOiAtMTAxOC42CiAgICAgICAgfSwKICAgICAgICAiZml0dGVkX2NvbnN0YW50IjogewogICAgICAgICAgInBwbSI6IDc4NjYuMDg0MTgxMjYxMDIzLAogICAgICAgICAgInN0cmFpbiI6IDAuMDA3ODY2MDg0MTgxMjYxMDI0LAogICAgICAgICAgImVycm9yX3BwbSI6IC01MDMuOTE1ODE4NzM4OTc2NjcsCiAgICAgICAgICAibGVhdmVfb25lX2ZpdF9yb3dfb3V0X3JhbmdlX3BwbSI6IFsKICAgICAgICAgICAgNzc4My4xNzQ1NDA0OTEzNDEsCiAgICAgICAgICAgIDc4OTEuMTEzNDMyMDM4Mjc4CiAgICAgICAgICBdCiAgICAgICAgfSwKICAgICAgICAiZml0dGVkX3F1YWRyYXRpYyI6IHsKICAgICAgICAgICJwcG0iOiA4MzcxLjM0MjE3MDcxNzk0OCwKICAgICAgICAgICJzdHJhaW4iOiAwLjAwODM3MTM0MjE3MDcxNzk0OSwKICAgICAgICAgICJlcnJvcl9wcG0iOiAxLjM0MjE3MDcxNzk0ODM4NzUsCiAgICAgICAgICAibGVhdmVfb25lX2ZpdF9yb3dfb3V0X3JhbmdlX3BwbSI6IFsKICAgICAgICAgICAgODM1NC44MzQ1NzEwODc0NDIsCiAgICAgICAgICAgIDgzODMuMDA0NDY0NDc0NTg1CiAgICAgICAgICBdCiAgICAgICAgfQogICAgICB9CiAgICB9LAogICAgewogICAgICAib2JzZXJ2YXRpb24iOiAxMiwKICAgICAgInJvbGUiOiAiaG9sZG91dCIsCiAgICAgICJ0ZW1wZXJhdHVyZV9DIjogNjAxLjMsCiAgICAgICJkZWx0YV9LIjogNTc3LjksCiAgICAgICJyZWZlcmVuY2VfcHBtIjogOTMzNCwKICAgICAgInJlZmVyZW5jZV9zdHJhaW4iOiAwLjAwOTMzNCwKICAgICAgIm1lYXN1cmVtZW50X3VuY2VydGFpbnR5X3BwbSI6IG51bGwsCiAgICAgICJwcmVkaWN0aW9ucyI6IHsKICAgICAgICAiY2F0YWxvZ19jb25zdGFudCI6IHsKICAgICAgICAgICJwcG0iOiA4MDkwLjYsCiAgICAgICAgICAic3RyYWluIjogMC4wMDgwOTA2LAogICAgICAgICAgImVycm9yX3BwbSI6IC0xMjQzLjQKICAgICAgICB9LAogICAgICAgICJmaXR0ZWRfY29uc3RhbnQiOiB7CiAgICAgICAgICAicHBtIjogODY1Ny4wMzY4NDY5ODI5NDYsCiAgICAgICAgICAic3RyYWluIjogMC4wMDg2NTcwMzY4NDY5ODI5NDcsCiAgICAgICAgICAiZXJyb3JfcHBtIjogLTY3Ni45NjMxNTMwMTcwNTMyLAogICAgICAgICAgImxlYXZlX29uZV9maXRfcm93X291dF9yYW5nZV9wcG0iOiBbCiAgICAgICAgICAgIDg1NjUuNzkwNDUzMTUxNjc4LAogICAgICAgICAgICA4Njg0LjU4Mjg0NTg4NjM0NwogICAgICAgICAgXQogICAgICAgIH0sCiAgICAgICAgImZpdHRlZF9xdWFkcmF0aWMiOiB7CiAgICAgICAgICAicHBtIjogOTMzMC43ODM5MzczNjQ3MjIsCiAgICAgICAgICAic3RyYWluIjogMC4wMDkzMzA3ODM5MzczNjQ3MjEsCiAgICAgICAgICAiZXJyb3JfcHBtIjogLTMuMjE2MDYyNjM1Mjc4MjAwNywKICAgICAgICAgICJsZWF2ZV9vbmVfZml0X3Jvd19vdXRfcmFuZ2VfcHBtIjogWwogICAgICAgICAgICA5MzA5Ljc4NDk3NjQyMjAyLAogICAgICAgICAgICA5MzQ3LjIxNjE1OTExNTEzCiAgICAgICAgICBdCiAgICAgICAgfQogICAgICB9CiAgICB9CiAgXQp9Cg==" download="monel-s641.json">Full numerical record <span>JSON ↓</span></a></div>
+</div>
+</section>
+</main>
+<footer class="wrap"><a href="./">LeapSim</a><a href="./guide.html#materials">Materials guide ↗</a><a href="#top">Back to top ↑</a></footer>
+<script type="application/json" id="record">{"schema":"monel_free_strain.v1","source":{"authors":["Wilmer H. Souder","Peter Hidnert"],"year":1921,"series":"Scientific Papers of the Bureau of Standards 17, no. 426","pages":"497–519","observations_url":"https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper426vol17p497_A2b.pdf#page=9","locator":"Table 8, printed page 505, observations 1–12","specimen_url":"https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper426vol17p497_A2b.pdf#page=10","specimen_locator":"Table 9, printed page 506, S641","source_pdf_sha256":"e66854f7101dde660a9b301815096c055a720f3762a58bd6e7c7e89cf748de86","data_sha256":"20703aba0cd45f4264aeeefbad81e09d50d09a04e1529a1c59181625abf088e3","plan_sha256":"87ee10721eef9ea47c0620eff7491ad1218a201fe139ebf007e96489d63acd89"},"specimen":{"id":"S641","material":"Monel","form":"hot-rolled round wire rod","diameter_in":0.25,"indication":"axial relative length change","branch":"heating","reference_C":23.4},"scope":{"specimens":1,"reference":1,"fit_observations":[2,3,4,5,6,7],"holdout_observations":[8,9,10,11,12],"held_domain_C":[407.6,601.3],"excluded":"Cooling observations 13–18","design":"Retrospective extrapolation in temperature on the same specimen"},"uncertainty":{"temperature_K":null,"strain_ppm":null,"printed_increments":{"temperature_C":0.1,"strain_ppm":1},"reason":"The source gives no uncertainty for an individual S641 reading.","model_sensitivity":"Range from six calibration-row omissions. No probability coverage."},"baseline":{"revision":"30227dc84c5772ac572fadc9e1a5ceb9ec979998","card":"monel","field":"alpha_1_K","value_per_K":1.4e-05,"caveat":"Generic estimate with no processing or temperature match established."},"equation":"strain_ppm = b * delta_K + c * delta_K ** 2","coefficients":{"catalog_constant":{"b_ppm_per_K":14.0,"c_ppm_per_K2":0.0},"fitted_constant":{"b_ppm_per_K":14.980164123521279,"c_ppm_per_K2":0.0},"fitted_quadratic":{"b_ppm_per_K":13.917149668727525,"c_ppm_per_K2":0.0038568412617441435}},"error_sign":"prediction minus observed","holdout":{"catalog_constant":{"n":5,"mae_ppm":848.8,"bias_ppm":-848.8,"rmse_ppm":888.4256637445814,"max_abs_ppm":1243.4},"fitted_constant":{"n":5,"mae_ppm":378.41923712213844,"bias_ppm":-378.41923712213844,"rmse_ppm":426.8087362749766,"max_abs_ppm":676.9631530170532},"fitted_quadratic":{"n":5,"mae_ppm":22.0629161462499,"bias_ppm":17.328174971770117,"rmse_ppm":43.5652437346635,"max_abs_ppm":97.13555707710167}},"rows":[{"observation":1,"role":"reference","temperature_C":23.4,"delta_K":0.0,"reference_ppm":0,"reference_strain":0.0,"measurement_uncertainty_ppm":null,"predictions":{"catalog_constant":{"ppm":0.0,"strain":0.0,"error_ppm":0.0},"fitted_constant":{"ppm":0.0,"strain":0.0,"error_ppm":0.0},"fitted_quadratic":{"ppm":0.0,"strain":0.0,"error_ppm":0.0}}},{"observation":2,"role":"fit","temperature_C":60.2,"delta_K":36.8,"reference_ppm":517,"reference_strain":0.000517,"measurement_uncertainty_ppm":null,"predictions":{"catalog_constant":{"ppm":515.2,"strain":0.0005152,"error_ppm":-1.8},"fitted_constant":{"ppm":551.2700397455831,"strain":0.0005512700397455831,"error_ppm":34.27003974558305},"fitted_quadratic":{"ppm":517.3741965194773,"strain":0.0005173741965194773,"error_ppm":0.3741965194772912}}},{"observation":3,"role":"fit","temperature_C":102.6,"delta_K":79.2,"reference_ppm":1125,"reference_strain":0.001125,"measurement_uncertainty_ppm":null,"predictions":{"catalog_constant":{"ppm":1108.8,"strain":0.0011088,"error_ppm":-16.2},"fitted_constant":{"ppm":1186.4289985828852,"strain":0.0011864289985828852,"error_ppm":61.42899858288526},"fitted_quadratic":{"ppm":1126.4308305352868,"strain":0.0011264308305352867,"error_ppm":1.4308305352867257}}},{"observation":4,"role":"fit","temperature_C":165.6,"delta_K":142.2,"reference_ppm":2054,"reference_strain":0.002054,"measurement_uncertainty_ppm":null,"predictions":{"catalog_constant":{"ppm":1990.8,"strain":0.0019908,"error_ppm":-63.2},"fitted_constant":{"ppm":2130.179338364726,"strain":0.002130179338364726,"error_ppm":76.1793383647258},"fitted_quadratic":{"ppm":2057.0072529521804,"strain":0.0020570072529521805,"error_ppm":3.0072529521804308}}},{"observation":5,"role":"fit","temperature_C":218.8,"delta_K":195.4,"reference_ppm":2873,"reference_strain":0.002873,"measurement_uncertainty_ppm":null,"predictions":{"catalog_constant":{"ppm":2735.6,"strain":0.0027356,"error_ppm":-137.4},"fitted_constant":{"ppm":2927.1240697360577,"strain":0.0029271240697360578,"error_ppm":54.12406973605781},"fitted_quadratic":{"ppm":2866.6697185786134,"strain":0.0028666697185786134,"error_ppm":-6.330281421386692}}},{"observation":6,"role":"fit","temperature_C":314.6,"delta_K":291.2,"reference_ppm":4375,"reference_strain":0.004375,"measurement_uncertainty_ppm":null,"predictions":{"catalog_constant":{"ppm":4076.8,"strain":0.0040768,"error_ppm":-298.2},"fitted_constant":{"ppm":4362.223792769396,"strain":0.004362223792769396,"error_ppm":-12.77620723060371},"fitted_quadratic":{"ppm":4379.724249015729,"strain":0.004379724249015729,"error_ppm":4.724249015728431}}},{"observation":7,"role":"fit","temperature_C":353.9,"delta_K":330.5,"reference_ppm":5023,"reference_strain":0.005023,"measurement_uncertainty_ppm":null,"predictions":{"catalog_constant":{"ppm":4627.0,"strain":0.004627,"error_ppm":-396.0},"fitted_constant":{"ppm":4950.944242823783,"strain":0.0049509442428237824,"error_ppm":-72.05575717621747},"fitted_quadratic":{"ppm":5020.901700745075,"strain":0.005020901700745075,"error_ppm":-2.0982992549249317}}},{"observation":8,"role":"holdout","temperature_C":407.6,"delta_K":384.2,"reference_ppm":5919,"reference_strain":0.005919,"measurement_uncertainty_ppm":null,"predictions":{"catalog_constant":{"ppm":5378.8,"strain":0.0053788,"error_ppm":-540.2},"fitted_constant":{"ppm":5755.379056256876,"strain":0.005755379056256876,"error_ppm":-163.62094374312483,"leave_one_fit_row_out_range_ppm":[5694.716546289798,5773.692212129321]},"fitted_quadratic":{"ppm":5916.275852908314,"strain":0.005916275852908314,"error_ppm":-2.7241470916863073,"leave_one_fit_row_out_range_ppm":[5909.221113821311,5920.4324630242745]}}},{"observation":9,"role":"holdout","temperature_C":457.9,"delta_K":434.5,"reference_ppm":6678,"reference_strain":0.006678,"measurement_uncertainty_ppm":null,"predictions":{"catalog_constant":{"ppm":6083.0,"strain":0.006083,"error_ppm":-595.0},"fitted_constant":{"ppm":6508.881311669996,"strain":0.006508881311669996,"error_ppm":-169.11868833000452,"leave_one_fit_row_out_range_ppm":[6440.276781267355,6529.592051458068]},"fitted_quadratic":{"ppm":6775.135557077102,"strain":0.006775135557077101,"error_ppm":97.13555707710167,"leave_one_fit_row_out_range_ppm":[6765.129120442074,6780.395220315217]}}},{"observation":10,"role":"holdout","temperature_C":501.2,"delta_K":477.8,"reference_ppm":7536,"reference_strain":0.007536,"measurement_uncertainty_ppm":null,"predictions":{"catalog_constant":{"ppm":6689.2,"strain":0.0066892,"error_ppm":-846.8},"fitted_constant":{"ppm":7157.522418218467,"strain":0.007157522418218467,"error_ppm":-378.47758178153316,"leave_one_fit_row_out_range_ppm":[7082.081118733123,7180.297082132716]},"fitted_quadratic":{"ppm":7530.103356790765,"strain":0.007530103356790765,"error_ppm":-5.896643209234947,"leave_one_fit_row_out_range_ppm":[7517.179906019166,7538.050777629313]}}},{"observation":11,"role":"holdout","temperature_C":548.5,"delta_K":525.1,"reference_ppm":8370,"reference_strain":0.00837,"measurement_uncertainty_ppm":null,"predictions":{"catalog_constant":{"ppm":7351.4,"strain":0.0073514,"error_ppm":-1018.6},"fitted_constant":{"ppm":7866.084181261023,"strain":0.007866084181261024,"error_ppm":-503.91581873897667,"leave_one_fit_row_out_range_ppm":[7783.174540491341,7891.113432038278]},"fitted_quadratic":{"ppm":8371.342170717948,"strain":0.008371342170717949,"error_ppm":1.3421707179483875,"leave_one_fit_row_out_range_ppm":[8354.834571087442,8383.004464474585]}}},{"observation":12,"role":"holdout","temperature_C":601.3,"delta_K":577.9,"reference_ppm":9334,"reference_strain":0.009334,"measurement_uncertainty_ppm":null,"predictions":{"catalog_constant":{"ppm":8090.6,"strain":0.0080906,"error_ppm":-1243.4},"fitted_constant":{"ppm":8657.036846982946,"strain":0.008657036846982947,"error_ppm":-676.9631530170532,"leave_one_fit_row_out_range_ppm":[8565.790453151678,8684.582845886347]},"fitted_quadratic":{"ppm":9330.783937364722,"strain":0.009330783937364721,"error_ppm":-3.2160626352782007,"leave_one_fit_row_out_range_ppm":[9309.78497642202,9347.21615911513]}}}]}</script>
+<script>(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('record').textContent);
+const rows = data.rows;
+const buttons = Array.from(document.querySelectorAll('.models button'));
+const names = buttons.map(b => b.textContent.trim());
+const keys = buttons.map(b => b.dataset.key);
+const high = rows.filter(r => r.role === 'holdout');
+const largest = keys.map(key => high.reduce((a,b) =>
+  Math.abs(a.predictions[key].error_ppm) >= Math.abs(b.predictions[key].error_ppm) ? a : b));
+const role = {reference:'Reference',fit:'Used for fitting',holdout:'Held out'};
+const fmt = (value, digits = 1) => value.toLocaleString('en-US',{
+  minimumFractionDigits:digits,maximumFractionDigits:digits});
+const signed = value => (value < 0 ? '−' : value > 0 ? '+' : '') + fmt(Math.abs(value));
+let model = 2, index = rows.indexOf(largest[model]);
+const ink = '#181c1d', muted = '#525959', paper = '#f4f1e9', hot = '#963d42';
+const line = (x,y,u,v,color,weight=1,dashes='') =>
+  '<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+
+  '" stroke-width="'+weight+'" stroke-dasharray="'+(dashes||'none')+'"/>';
+const label = (x,y,value,align='middle',color=muted) =>
+  '<text x="'+x+'" y="'+y+'" text-anchor="'+align+'" fill="'+color+'">'+value+'</text>';
+const circle = (x,y,r,fill,color,stroke) => '<circle cx="'+x+'" cy="'+y+'" r="'+r+
+  '" fill="'+fill+'" stroke="'+color+'" stroke-width="'+stroke+'"/>';
+const marker = (x,y,r,item,color) => item.role==='reference' ?
+  '<rect x="'+(x-r*.84)+'" y="'+(y-r*.84)+'" width="'+(r*1.68)+'" height="'+(r*1.68)+
+  '" transform="rotate(45 '+x+' '+y+')" fill="'+paper+'" stroke="'+color+'" stroke-width="1.5"/>' :
+  circle(x,y,r,item.role==='fit'?paper:color,color,1.5);
+
+function geometry() {
+  const width = $('curves').clientWidth, compact = width < 500;
+  const left = compact ? 50 : 54, right = width - (compact ? 11 : 16);
+  const X = t => left+(right-left)*t/620;
+  return {width,compact,left,right,X};
+}
+
+function draw() {
+  const {width,compact,left,right,X} = geometry();
+  if (!width) return;
+  const focus = rows[index], key = keys[model], x = X(focus.temperature_C);
+  const shared = $('shared').checked;
+  const ranges = [[-1300,255,[-1200,-600,0]],[-725,175,[-600,-300,0]],[-110,110,[-100,0,100]]];
+  for (const isError of [false,true]) {
+    const el = $(isError?'errors':'curves');
+    const height = el.clientHeight;
+    const top = isError ? 11 : 29, bottom = height - (isError ? 46 : 9);
+    const [lo,hi,ticks] = isError ? ranges[shared?0:model] : [0,10000,[0,2500,5000,7500,10000]];
+    const Y = a => bottom - (bottom-top)*(a-lo)/(hi-lo);
+    const split = X(400);
+    let svg = '<rect x="'+split+'" y="'+top+'" width="'+(X(rows[rows.length-1].temperature_C)-split)+'" height="'+(bottom-top)+'" fill="#ebdfd9"/>';
+    if (!isError) {
+      svg += label(split-9,16,compact?'Below 400 °C':'Fit below 400 °C','end');
+      svg += label(split+9,16,compact?'Held out':'Held out above 400 °C','start',hot);
+    }
+    for (const tick of ticks) {
+      svg += line(left,Y(tick),right,Y(tick),tick===0?'#777c7b':'#cecfc7',tick===0?1.2:.8);
+      svg += label(left-8,Y(tick)+4,(tick<0?'−':tick>0&&isError?'+':'')+fmt(Math.abs(tick),0),'end');
+    }
+    svg += line(split,top,split,bottom,'#b38983',1.15,'3 3');
+    svg += line(x,top,x,bottom,'#a55153',1.15);
+    if (isError) {
+      for (let tick=0;tick<=600;tick+=100) {
+        svg += line(X(tick),bottom,X(tick),bottom+5,'#777c7b');
+        svg += label(X(tick),bottom+19,tick,'middle',tick===400?hot:muted);
+      }
+      svg += label((left+right)/2,height-3,'Temperature (°C)');
+      rows.forEach((r,i) => {
+        const xx=X(r.temperature_C), yy=Y(r.predictions[key].error_ppm);
+        svg+='<g data-observation="'+r.observation+'">';
+        svg+=line(xx,Y(0),xx,yy,i===index?hot:'#485051',i===index?3:1.8);
+        svg+=marker(xx,yy,compact?3:3.6,r,i===index?hot:ink);
+        if(i===index)svg+=circle(xx,yy,compact?6:7,'none',hot,1.4);
+        svg+='</g>';
+      });
+    } else {
+      // A quadratic Bezier reproduces b*x+c*x*x exactly, with temperature linear in t.
+      const t0 = rows[0].temperature_C, end = rows[rows.length-1].temperature_C;
+      for (const i of [0,1,2].filter(m=>m!==model).concat(model)) {
+        const {b_ppm_per_K:b,c_ppm_per_K2:c} = data.coefficients[keys[i]];
+        const dx = end-t0;
+        const path = 'M'+X(t0)+' '+Y(0)+' Q'+X(t0+dx/2)+' '+Y(b*dx/2)+' '+X(end)+' '+Y((b+c*dx)*dx);
+        svg+='<path data-model="'+keys[i]+'" d="'+path+'" fill="none" stroke="'+
+             (i===model?hot:'#525b5e')+'" stroke-width="'+(i===model?2.45:1.6)+
+             '" stroke-dasharray="'+['2 3','8 4','none'][i]+'"/>';
+      }
+      const yp=Y(focus.predictions[key].ppm),yo=Y(focus.reference_ppm);
+      svg+=line(x,yp,x,yo,hot,2.1)+line(x-5,yp,x+5,yp,hot,2.2);
+      rows.forEach((r,i)=>{
+        const xx=X(r.temperature_C), yy=Y(r.reference_ppm);
+        svg+='<g data-observation="'+r.observation+'">';
+        if(i===index)svg+=circle(xx,yy,compact?6.3:7.6,'none',hot,1.55);
+        svg+=marker(xx,yy,compact?2.9:3.55,r,ink)+'</g>';
+      });
+    }
+    el.setAttribute('viewBox','0 0 '+width+' '+height);
+    el.innerHTML=svg;
+  }
+}
+
+function select(i=index,m=model,announce=true) {
+  model=m;
+  index=Math.min(rows.length-1,Math.max(0,i));
+  const r=rows[index], worst=largest[model], key=keys[model];
+  const temperature=fmt(r.temperature_C)+' °C', observation=fmt(r.reference_ppm,0)+' ppm';
+  $('prev').disabled=index===0;
+  $('next').disabled=index===rows.length-1;
+  $('counter').textContent='Reading '+r.observation+' / '+rows.length;
+  $('role').textContent=role[r.role];
+  $('temp').textContent=temperature;
+  $('observed').textContent=observation;
+  buttons.forEach((button,j) => {
+    const tr=button.closest('tr'), col=tr.querySelectorAll('td');
+    const p=r.predictions[keys[j]];
+    tr.classList.toggle('chosen',j===model);
+    button.setAttribute('aria-pressed',String(j===model));
+    col[0].textContent=fmt(p.ppm);
+    col[1].textContent=signed(p.error_ppm);
+  });
+  $('mae').textContent=fmt(data.holdout[key].mae_ppm)+' ppm';
+  $('max-error').textContent=signed(worst.predictions[key].error_ppm)+' ppm';
+  $('max-temp').textContent='at '+fmt(worst.temperature_C)+' °C';
+  $('worst').setAttribute('aria-label','Select the largest held error for '+names[model]+', '+
+    $('max-error').textContent+' '+$('max-temp').textContent);
+  $('error-model').textContent=names[model];
+  const phrase=temperature+', '+role[r.role]+'. Measured '+observation+'. '+names[model]+
+    ' predicts '+fmt(r.predictions[key].ppm)+' ppm. Error '+signed(r.predictions[key].error_ppm)+' ppm.';
+  $('chart').setAttribute('aria-valuenow',String(r.observation));
+  $('chart').setAttribute('aria-valuetext',phrase);
+  if (announce && document.activeElement!==$('chart')) $('announce').textContent=phrase;
+  draw();
+}
+
+for(const [i,b] of buttons.entries()) {
+  b.closest('tr').addEventListener('click',()=>select(index,i));
+}
+$('prev').addEventListener('click',()=>select(index-1));
+$('next').addEventListener('click',()=>select(index+1));
+$('worst').addEventListener('click',()=>select(rows.indexOf(largest[model])));
+$('shared').addEventListener('change',draw);
+$('chart').addEventListener('keydown',e=>{
+  const to={ArrowLeft:index-1,ArrowDown:index-1,ArrowRight:index+1,ArrowUp:index+1,
+            Home:0,End:rows.length-1,PageUp:index+3,PageDown:index-3};
+  if(Object.hasOwn(to,e.key)){e.preventDefault();select(to[e.key]);}
+});
+function point(e) {
+  const {X} = geometry();
+  const x=e.clientX-$('curves').getBoundingClientRect().left;
+  const distances=rows.map(r=>Math.abs(X(r.temperature_C)-x));
+  const i=distances.indexOf(Math.min(...distances));
+  if (i!==index) select(i);
+}
+let active=null;
+$('chart').addEventListener('pointerdown',e=>{
+  if(!e.isPrimary || e.button!==0)return;
+  active=e.pointerId;
+  $('chart').setPointerCapture(active);
+  point(e);
+});
+$('chart').addEventListener('pointermove',e=>{if(active===e.pointerId)point(e);});
+for (const event of ['pointerup','pointercancel','lostpointercapture']) {
+  $('chart').addEventListener(event,e=>{if(e.pointerId===active)active=null;});
+}
+select(index,model,false);
+if ('ResizeObserver' in window) new ResizeObserver(draw).observe($('chart'));
+else window.addEventListener('resize',draw);
+})();
+</script>
+</body>
+</html>

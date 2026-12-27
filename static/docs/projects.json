@@ -1,0 +1,2030 @@
+{
+  "revision": "541c8f98cbee8f1863a431cc5c58f5e1bf5b2045",
+  "projects": [
+    {
+      "id": "gpu",
+      "label": "GPU execution",
+      "title": "Run 37 worlds on one or two GPUs",
+      "hardware": "CPU plan · 1 or 2 NVIDIA GPUs",
+      "prompt": "Build the command tape on CPU for 37 worlds at seed 181. If two NVIDIA devices are assigned, run the one-device reference and two-device comparison. Report the tape digest, row offsets, flags and exactly which returned arrays match. Preserve the assignment. Without CUDA stop after the plan and mark execution untested.",
+      "checks": [
+        "Check the two shard lengths sum to 37 and preserve global order.",
+        "Fail on a source mismatch, lost contacts or changed result arrays.",
+        "Report returned payload separately from GPU memory."
+      ],
+      "links": [
+        [
+          "#cloning",
+          "Collect demonstrations"
+        ],
+        [
+          "#rl",
+          "Train with PPO"
+        ]
+      ],
+      "src": "https://github.com/WeichenFan/LeapSim/tree/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/examples/gpu_batch",
+      "intro": "Push a cube with a sliding pad in 37 simulated worlds. Give each world its own command sequence, then check that the world order and outcomes survive a change of GPU count. The CPU can prepare the inputs. One NVIDIA GPU is enough to run the example. A second GPU lets you check the split.",
+      "sections": [
+        {
+          "title": "",
+          "html": ""
+        },
+        {
+          "title": "1. Choose one environment",
+          "html": "<p>Start in a LeapSim source checkout on Linux, using Python 3.10 or newer. For an existing managed environment, keep its interpreter and skip the first two lines. A fresh environment isolates the example from other CuPy builds.</p>\n@@CODE0@@<p>For a GPU run, check the driver with <code>nvidia-smi</code>. The CUDA version printed by the driver is an upper compatibility limit. Check the installed toolkit and headers separately. Pick <strong>one</strong> installation row. If pip lists multiple CuPy distributions, use a clean environment.</p>\n<div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Data table\"><table>\n<thead>\n<tr>\n<th>Environment</th>\n<th>Command</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>CPU planning or one compatible CuPy already installed</td>\n<td><code>python -m pip install -e .</code></td>\n</tr>\n<tr>\n<td>CUDA 12 toolkit, no CuPy</td>\n<td><code>python -m pip install -e &quot;.[cuda12]&quot;</code></td>\n</tr>\n<tr>\n<td>CUDA 13 toolkit, no CuPy</td>\n<td><code>python -m pip install -e &quot;.[cuda13]&quot;</code></td>\n</tr>\n</tbody></table></div>\n<p>Run <code>leapsim-check --packages-only</code> and check the interpreter and packages before continuing. This scene uses the example URDF and mesh supplied with the repository. It does not require PyTorch, a scene download or a renderer.</p>\n"
+        },
+        {
+          "title": "2. Plan the split on CPU",
+          "html": "@@CODE1@@<p>The input array has shape <strong>[24, 37, 1]</strong> in time, world, action order. Each float64 value is a pad position target in metres. Even indices hold at zero. Odd indices advance by 9 mm per control up to a seed-dependent target between 115 and 160 mm. Sampling integer micrometres before conversion keeps the commands reproducible across the tested hosts.</p>\n<div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Data table\"><table>\n<thead>\n<tr>\n<th>Logical device</th>\n<th align=\"right\">First index</th>\n<th align=\"right\">Worlds</th>\n<th align=\"right\">Last index</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>0</td>\n<td align=\"right\">0</td>\n<td align=\"right\">19</td>\n<td align=\"right\">18</td>\n</tr>\n<tr>\n<td>1</td>\n<td align=\"right\">19</td>\n<td align=\"right\">18</td>\n<td align=\"right\">36</td>\n</tr>\n</tbody></table></div>\n<p>Look for <code>offset_and_count</code> equal to <code>[[0, 19], [19, 18]]</code> and <code>tape_bytes</code> equal to 7,104. The tape fingerprint begins with <code>d89f05fed465</code>. A plan confirms the inputs and partition only. It does not reserve devices or run physics.</p>\n"
+        },
+        {
+          "title": "3. Check the visible devices",
+          "html": "<p>On a managed cluster, request one or two GPUs through the scheduler. Keep the assigned <code>CUDA_VISIBLE_DEVICES</code> value. On your own workstation, set it <strong>before starting Python</strong>. For example, run <code>export CUDA_VISIBLE_DEVICES=0</code> for device 0 or <code>export CUDA_VISIBLE_DEVICES=0,1</code> if you own both devices. The script expects an explicit, nonempty assignment.</p>\n@@CODE2@@<p>Use the device count seen by Python. For example, if the assigned list is <code>3,5</code>, positions 0 and 1 refer to physical GPUs 3 and 5. The scheduler may also supply device UUIDs. A normal <code>leapsim-check</code> reports a device name and a finite step. Contact scenes compile additional kernels on first use. Keep your cache writable.</p>\n"
+        },
+        {
+          "title": "4. Execute and compare",
+          "html": "<p>Start with one device. This compares a full rollout against the reduced return format on the same GPU.</p>\n@@CODE3@@<p>With two GPUs assigned, run the next command in a new process. It first collects a single-GPU reference and then partitions the same 37 inputs across both devices. You can run this command directly if both devices are available.</p>\n@@CODE4@@<p>The comparison requires byte-for-byte agreement of rewards, success flags, episode lengths and per-world status. A match is scoped to that machine and software stack. It is not a physical accuracy test or a performance claim.</p>\n<div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Data table\"><table>\n<thead>\n<tr>\n<th>Output</th>\n<th align=\"right\">Observed on two H100 GPUs</th>\n<th>How to use it</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>equal</code></td>\n<td align=\"right\">true</td>\n<td>Confirms both runs agreed on the four returned arrays</td>\n</tr>\n<tr>\n<td><code>success_count</code></td>\n<td align=\"right\">17 / 37</td>\n<td>Some forward commands still miss the goal</td>\n</tr>\n<tr>\n<td><code>flags</code></td>\n<td align=\"right\">[0]</td>\n<td>No reported solver issue on these worlds</td>\n</tr>\n<tr>\n<td><code>returned_array_bytes</code></td>\n<td align=\"right\">7,585</td>\n<td>Arrays retained by the reduced collection</td>\n</tr>\n<tr>\n<td><code>omitted_array_bytes</code></td>\n<td align=\"right\">21,312</td>\n<td>Actions and two joint views left out</td>\n</tr>\n</tbody></table></div>\n<p>The byte counts describe returned arrays only. They exclude context, solver memory, transfers, temporary allocations and Python objects. <code>collect=&quot;rewards&quot;</code> is useful when scoring many action sequences. Keep full trajectories when collecting demonstrations or investigating contact.</p>\n"
+        },
+        {
+          "title": "5. Change one variable",
+          "html": "<p>In <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/examples/gpu_batch/slide.py\">slide.py</a>, <code>distributed.make</code> sets the scene, world count, seed, physical profile and progress reward. <code>sample_tape</code> creates commands in global world order. <code>shard_environments</code> computes a <strong>fixed-total</strong> split. The workers receive slices of the same array. Avoid re-seeding at the start of every device.</p>\n@@CODE5@@<p>Try <code>--worlds 39 --gpus 2 --plan</code>, then run without <code>--plan</code>. Expect 20 and 19 rows. Compare both runs <strong>within</strong> this new command tape. If timing, warm the same scene and report total worlds, controls, compilation time and the end-to-end measurement separately. This small example checks correctness. Process startup can dominate a short run.</p>\n"
+        },
+        {
+          "title": "Troubleshooting",
+          "html": "<div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Data table\"><table>\n<thead>\n<tr>\n<th>Symptom</th>\n<th>Next check</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Python sees zero GPUs</td>\n<td>Confirm the scheduler allocation and driver before changing any Python package</td>\n</tr>\n<tr>\n<td>Header or NVRTC compiler error</td>\n<td>Check toolkit headers, runtime and writable cache paths in the <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/docs/install.md\">installation guide</a></td>\n</tr>\n<tr>\n<td>Out of memory</td>\n<td>Reduce <code>--worlds</code>, keep the seed and switch to reduced returns where appropriate. The comparison itself still constructs a full reference</td>\n</tr>\n<tr>\n<td><code>world_status</code> is negative</td>\n<td>Status was unavailable. Retain the physical profile and investigate the backend</td>\n</tr>\n<tr>\n<td>Status bit 2 is set</td>\n<td>Contacts were lost. Identify the affected rows and investigate contact capacity before interpreting results</td>\n</tr>\n<tr>\n<td>Arrays disagree</td>\n<td>Preserve both outputs. Check the source and tape fingerprints, the device order, software versions and earliest differing world</td>\n</tr>\n</tbody></table></div>\n<p>For a learned controller, see <a href=\"#cloning\">behavior cloning</a> or <a href=\"#rl\">drawer PPO</a>. The latter requires a CUDA-capable <a href=\"https://pytorch.org/get-started/locally/\">PyTorch build</a> in the same environment. For environment details see <a href=\"https://docs.cupy.dev/en/stable/install.html\">CuPy installation</a> and <a href=\"https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/environment-variables.html\">CUDA device visibility</a>.</p>\n"
+        }
+      ],
+      "codes": [
+        {
+          "lang": "sh",
+          "text": "python -m venv .venv\n. .venv/bin/activate\nexport PYTHONPATH=\"$PWD${PYTHONPATH:+:$PYTHONPATH}\"\npython -m pip list | grep -i cupy || true"
+        },
+        {
+          "lang": "sh",
+          "text": "python -B examples/gpu_batch/slide.py --plan --worlds 37 --gpus 2 --seed 181"
+        },
+        {
+          "lang": "sh",
+          "text": "printf 'Assigned devices %s\\n' \"$CUDA_VISIBLE_DEVICES\"\nnvidia-smi --query-gpu=index,name,memory.free --format=csv\npython - <<'PY'\nimport cupy as cp\nprint(\"CuPy\", cp.__version__, \"runtime\", cp.cuda.runtime.runtimeGetVersion())\nfor i in range(cp.cuda.runtime.getDeviceCount()):\n    with cp.cuda.Device(i):\n        free, total = cp.cuda.runtime.memGetInfo()\n        print(\"logical GPU\", i, \"free GiB\", round(free / 2**30, 2))\nPY\nleapsim-check"
+        },
+        {
+          "lang": "sh",
+          "text": "python -B examples/gpu_batch/slide.py --worlds 37 --gpus 1 --seed 181"
+        },
+        {
+          "lang": "sh",
+          "text": "python -B examples/gpu_batch/slide.py --worlds 37 --gpus 2 --seed 181"
+        },
+        {
+          "lang": "python",
+          "text": "batch = distributed.make(scene(), num_envs=37, seed=181, profile=\"physical\", reward=\"progress\")\ntape = distributed.sample_tape(batch, commands)\nfull = distributed.rollout(batch, tape, gpus=1, views=(\"joint\", \"joint_velocity\"))\nshort = distributed.rollout(batch, tape, gpus=2, collect=\"rewards\")\nhealth(full)\nhealth(short)\ncompare(full, short)"
+        }
+      ],
+      "data": {
+        "tape_bytes": 7104,
+        "rows": 37,
+        "gpus": 2,
+        "offset_and_count": [
+          [
+            0,
+            19
+          ],
+          [
+            19,
+            18
+          ]
+        ],
+        "tape_sha256": "d89f05fed4650c3f198a3469de5c5e780f295edfb4d446f7c8b33e098a3ea3a2",
+        "returned_array_bytes": 7585,
+        "omitted_array_bytes": 21312,
+        "success_count": 17
+      }
+    },
+    {
+      "id": "cloning",
+      "label": "Behavior cloning",
+      "title": "Collect pushes and train a clone",
+      "hardware": "CPU rehearsal · 1 NVIDIA GPU for simulation",
+      "prompt": "Audit the slide demonstration recorder. Keep entire reset groups together. Fit on training groups only. Report the validation action error and run the reloaded policy against the teacher and stationary control on three unused starts. With a CPU only, run the synthetic fixture and make no contact or policy success claim.",
+      "checks": [
+        "Confirm the manifest, trajectory masks and reset groups before fitting.",
+        "Keep both the original and filtered recording sets.",
+        "Separate teacher-state errors from closed-loop outcomes."
+      ],
+      "links": [
+        [
+          "#gpu",
+          "Set up a GPU"
+        ],
+        [
+          "#robotics",
+          "Explore robot tasks"
+        ]
+      ],
+      "src": "https://github.com/WeichenFan/LeapSim/tree/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/examples/bc_slide",
+      "intro": "Learn one feedback law from simulated pushes, save it, then give it control of a fresh simulation. Can the clone steer the cube into a 25 mm target region? Compare that result with the error it makes predicting a teacher's next command.",
+      "sections": [
+        {
+          "title": "",
+          "html": "<p>This project uses the slide and 40 mm cube shipped with LeapSim. It needs no task downloads, cameras or demonstration files. Collection and closed-loop evaluation run on one NVIDIA GPU. Reading, filtering, regression and checkpoint checks run on the host with NumPy. All commands are for simulation.</p>\n"
+        },
+        {
+          "title": "1. Inspect the scene",
+          "html": "<p>Start at the checkout root on Linux with Python 3.10 or newer. Use the <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/docs/install.md\">installation guide</a> to choose <strong>one</strong> CuPy distribution matching the CUDA toolkit. With CUDA 12 and no existing CuPy, run</p>\n@@CODE0@@<p>For CUDA 13 use <code>.[cuda13]</code>. With a working matching CuPy use <code>-e .</code>. Keep the compilation cache writable. The first GPU contact step can take several minutes to compile.</p>\n<p>The CPU inspection should report the physical profile, joint <code>x</code>, limits [0, 0.3] m, a 0.05 s control interval and the cube at [0, 0, 0.0202] m. Check the printed URDF and cube digests if the scene fails validation. The collision solver starts with 0.2 mm clearance above the table. Each action is an <strong>absolute slide position target in metres</strong>. At joint zero the centre of the pad is 100 mm behind the world origin. A target of 0.1 m asks the pad to move to the origin.</p>\n"
+        },
+        {
+          "title": "2. Collect and reload",
+          "html": "<p>Run from <code>examples/bc_slide/</code>. Choose a fresh output name for each experiment.</p>\n@@CODE1@@<p>The <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/examples/bc_slide/reference.json#L2-L35\">reference settings</a> use four lanes, one 100 g cube per lane, friction 0.5 and slide gains 300 and 30. The collector calls <code>ls.make(..., device=&quot;cuda&quot;, auto_reset=False)</code> once per starting position and steps a batch of four worlds. The first three follow a scripted teacher. The last requests the current slide position as a stationary control. Each teacher samples its own gain once from [0.42, 0.48] with the group seed. At each 50 ms decision it computes</p>\n@@CODE2@@<p>The remaining horizontal distance determines how far ahead to command the pad. The velocity term reduces that lead. The 160 mm cap is specific to this lesson. The teacher has no guarantee of reaching the goal.</p>\n<div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Data table\"><table>\n<thead>\n<tr>\n<th>Split</th>\n<th>Initial slide positions</th>\n<th>Purpose</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Train</td>\n<td>0, 15, 30 mm</td>\n<td>Estimate feature statistics and fit the policy</td>\n</tr>\n<tr>\n<td>Validation</td>\n<td>10 mm</td>\n<td>Measure prediction errors on teacher states</td>\n</tr>\n<tr>\n<td>Closed-loop test</td>\n<td>5, 20, 25 mm</td>\n<td>Evaluate the reloaded policy on its own states</td>\n</tr>\n</tbody></table></div>\n<p>All lanes at one reset stay together. The seed controls the gains. These splits test interpolation over slide starts in one fixed scene. Keep the test starts out of model selection.</p>\n<p>Each collection writes <code>train-00.npz</code>, <code>train-15.npz</code>, <code>train-30.npz</code> and <code>validation-10.npz</code>, then writes <code>manifest.json</code> with the settings, group assignments and checksums. <code>audit</code> reopens the archives with pickles disabled. It checks hashes, finite values, shapes, group membership, recorded commands, padding and terminal events. An interrupted collection can lack a complete manifest. Preserve it and start in a fresh directory. Use trusted files. Checksums detect accidental changes.</p>\n<p>The <code>slide-bc/2</code> manifest binds the controller gains, object settings, profile, precision, control period, target and split plan. CUDA collections also record the two asset digests and the LeapSim, CuPy and NumPy versions. Auditing and fitting require only NumPy. Evaluation checks the original versions and assets again before simulation. On a mismatch, restore the collection environment or collect fresh data. Keep the same checkout. Version strings alone cannot identify local source edits, drivers or GPU models.</p>\n<h4>Read one decision</h4>\n<p>Let T be the step limit and B the number of worlds. A lane runs for up to 24 controls, or 1.2 s. Each row belongs to one file, one lane and one control index.</p>\n<div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Data table\"><table>\n<thead>\n<tr>\n<th>Array</th>\n<th>Shape</th>\n<th>Meaning</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>state</code></td>\n<td>[T+1, B, 15]</td>\n<td>Reset followed by the successor states of each active lane.</td>\n</tr>\n<tr>\n<td><code>target</code></td>\n<td>[T, B, 1]</td>\n<td>Absolute command in metres sent from the state at index t</td>\n</tr>\n<tr>\n<td><code>active</code></td>\n<td>[T, B]</td>\n<td>True when this lane took the action</td>\n</tr>\n<tr>\n<td><code>terminated</code>, <code>truncated</code></td>\n<td>[T, B] each</td>\n<td>First goal entry or an unsuccessful time limit</td>\n</tr>\n<tr>\n<td><code>reward</code></td>\n<td>[T, B]</td>\n<td>One on the successful transition, otherwise zero</td>\n</tr>\n</tbody></table></div>\n<p>The <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/leapsim/hub/world.py#L500-L519\">state layout</a> uses zero-based columns. Position and speed of the slide occupy 0 (m) and 1 (m/s). Cube position XYZ is 2–4 (m), <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/leapcore/model/model.py#L33-L39\">orientation WXYZ</a> is 5–8 (unit quaternion), linear velocity is 9–11 (m/s) and angular velocity is 12–14 (rad/s).</p>\n@@CODE3@@<p>Use only active transitions. For a lane with length L, the last label is <code>target[L-1]</code> and the final observed state is <code>state[L]</code>. Later slots are zero padding. Success occurs on the first control whose <strong>successor</strong> cube centre lies within 25 mm of [80, 0, 20] mm in 3D. Success on the final control takes precedence over timeout. Each lane ends exactly once.</p>\n<h4>Memory budget</h4>\n<p>The simulator keeps the batch and contact buffers in GPU memory. <code>collect</code> prints the used and reserved bytes of the default CuPy pool after each rollout. These snapshots omit some CUDA allocations and can miss peaks. The reference collection reserved about 8.84 MiB in that pool after a rollout. Allow extra device memory for compilation, context and peak usage. Two collection worlds give one teacher and one stationary lane per start. <strong>Evaluation always requires three lanes.</strong> Shorter episodes mainly reduce host storage.</p>\n<p>The host stores float64 arrays and three boolean masks. One series needs <code>B × (120 × (T + 1) + 19 × T)</code> bytes of array payload. At the stated defaults that is 13,824 bytes per series or 55,296 for all four. Reloading decompresses the archives into RAM. Budget extra space for Python, temporary copies, checksums and fitting. The CLI accepts 2–32 worlds and 1–256 steps.</p>\n"
+        },
+        {
+          "title": "3. Filter complete episodes and fit on CPU",
+          "html": "@@CODE4@@<p>Every rule removes the last, stationary lane. <code>include</code> keeps all active teacher controls. <code>exclude</code> removes all controls from failed teachers in <strong>both</strong> splits. <code>reject</code> stops on any failed teacher. Empty usable splits fail explicitly. Compare <code>failed_teachers</code>, <code>used_teachers</code> and <code>steps</code> in <code>fit.json</code> before interpreting the scores.</p>\n<p>The three inputs are the current slide position, slide speed and cube x. The learner standardizes them using training means and scales. It fits the residual <code>target_m - q_m</code> by least squares with an unpenalized intercept and a 0.001 ridge penalty on the three slopes. It adds the measured position back and clips predictions to [0, 0.160] m. Every retained control has equal weight. Longer runs contribute more samples. Rewards, end flags, row IDs, teacher gains and successor states stay out of the feature matrix.</p>\n<p>Compare the <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/examples/bc_slide/reference.json#L36-L51\">supervised reference</a> with <code>run/fit.json</code> under <code>supervised</code>. The <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/examples/bc_slide/clone_demo.py#L310-L332\">prediction errors</a> are mean absolute command differences on the same teacher states, in millimetres.</p>\n<div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Data table\"><table>\n<thead>\n<tr>\n<th>Recorded CUDA split</th>\n<th align=\"right\">Teachers</th>\n<th align=\"right\">Active controls</th>\n<th align=\"right\">Clone MAE</th>\n<th align=\"right\">Hold MAE</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Train</td>\n<td align=\"right\">9</td>\n<td align=\"right\">107</td>\n<td align=\"right\">0.846</td>\n<td align=\"right\">25.348</td>\n</tr>\n<tr>\n<td>Validation</td>\n<td align=\"right\">3</td>\n<td align=\"right\">34</td>\n<td align=\"right\">1.400</td>\n<td align=\"right\">27.336</td>\n</tr>\n</tbody></table></div>\n<p>Before clipping, each teacher&#39;s correction is linear in the chosen inputs. This is a favourable case. The clone cannot see the individual gains. At reset, identical observations can call for commands up to 2.4 mm either side of the midpoint. Training and validation draw different gains, so their error difference mixes gain variation with the new start.</p>\n<p>The fit saves <code>policy.npz</code> and binds it to the collection in <code>fit.json</code>. Reload checks numeric fields, dimensions, positive scales, feature order and checksums, then verifies exact agreement of validation predictions.</p>\n<h4>Compare failure rules safely</h4>\n<p>Each directory accepts one fit and one evaluation. Use a new copy for a second rule. The <code>copy</code> command validates and duplicates only the four tapes and manifest.</p>\n@@CODE5@@<p>All teachers succeeded in the recorded CUDA run, so the two rules retain the same controls there. The CPU fixture below includes failed teachers. For an interrupted fit or evaluation, keep the partial files, copy the collection under a fresh name and refit with the chosen rule.</p>\n"
+        },
+        {
+          "title": "4. Give the policy control",
+          "html": "@@CODE6@@<p>This fresh process reloads the policy. At each test start it steps three lanes from equal resets. The clone, a teacher with gain 0.45 and the stationary control each see their own current state. Compare <code>run/test/results.json</code> under <code>successes</code> and <code>closed_loop</code> with the <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/examples/bc_slide/reference.json#L52-L92\">recorded CUDA evaluation</a>. Inspect <code>run/test/start-05.npz</code> for the first comparison. The columns follow the recorded <code>lane_order</code>.</p>\n<div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Data table\"><table>\n<thead>\n<tr>\n<th>Controller</th>\n<th align=\"right\">Reached goal</th>\n<th align=\"right\">Steps from 5 mm</th>\n<th align=\"right\">From 20 mm</th>\n<th align=\"right\">From 25 mm</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Clone</td>\n<td align=\"right\">3/3</td>\n<td align=\"right\">13</td>\n<td align=\"right\">11</td>\n<td align=\"right\">11</td>\n</tr>\n<tr>\n<td>Teacher</td>\n<td align=\"right\">3/3</td>\n<td align=\"right\">12</td>\n<td align=\"right\">11</td>\n<td align=\"right\">11</td>\n</tr>\n<tr>\n<td>Stationary</td>\n<td align=\"right\">0/3</td>\n<td align=\"right\">24</td>\n<td align=\"right\">24</td>\n<td align=\"right\">24</td>\n</tr>\n</tbody></table></div>\n<p>On success, <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/examples/bc_slide/clone_demo.py#L355-L369\"><code>end_distance_mm</code></a> records the 3D distance at first sampled entry. It depends on where a 50 ms step lands. Avoid ranking successful controllers by it. On timeout it records the distance at the last control.</p>\n<p>If the clone misses, compare its cube x and pad speed with the teacher around contact. If both succeed, compare their trajectories and active steps. Expect the stationary lane to time out. This one run covers three starts in one scene. Treat its numbers as a comparison point. Settling, other tasks, new shapes and hardware remain untested.</p>\n"
+        },
+        {
+          "title": "CPU-only rehearsal",
+          "html": "<p>In a fresh shell, start at the checkout root, install <code>python -m pip install -e .</code> and enter <code>examples/bc_slide/</code>. Run</p>\n@@CODE7@@<p>The fixture supplies scripted frames through the same recorder. Expect lengths [5, 8, 5, 8] and ten validation controls after exclusion versus 18 with inclusion. These values check indexing and selection only. The run is marked <code>synthetic-contract-only</code>. Closed-loop evaluation refuses it.</p>\n"
+        },
+        {
+          "title": "Moving to registered two-arm tasks",
+          "html": "<p>This slide example uses its own small NPZ format. Registered Dual X5 tasks provide a separate <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/docs/behavior_cloning.md\">native BC recorder</a> with 40 ms controls, 28 state values and 14 command values. Use only <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/docs/demonstrations_and_training.md\">authorized task assets and command sources</a>. Each arm takes six absolute joint targets in radians and one opening fraction, left arm first. Use the reader&#39;s <code>targets</code> for clipped openings. The previous opening in the state is a command. Measured finger positions require a separate channel.</p>\n<p>For large recordings, pass <code>record_bc=True</code> and a new <code>bc_store</code> directory to <code>env.rollout</code>. Keep every world and use <code>Trajectory.load</code> on the <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/docs/record_episodes.md\">completed directory</a>. Split related source tapes together before generating <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/docs/bc_sequences.md\">history windows</a>. Apply action padding masks to the loss. Use <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/docs/small_policy.md\">fit_ridge and RidgePolicy.load</a> for that format. The two policy contracts have different units and dimensions.</p>\n"
+        }
+      ],
+      "codes": [
+        {
+          "lang": "sh",
+          "text": "python -m pip install -e '.[cuda12]'\nleapsim-check\ncd examples/bc_slide\npython clone_demo.py inspect"
+        },
+        {
+          "lang": "sh",
+          "text": "python clone_demo.py collect --out run --worlds 4 --steps 24 --seed 2027\npython clone_demo.py audit --run run"
+        },
+        {
+          "lang": "python",
+          "text": "target_m = np.clip(q_m + gain * (0.080 - cube_x_m) - 0.010 * velocity_m_s, 0, 0.160)"
+        },
+        {
+          "lang": "sh",
+          "text": "python - <<'PY'\nimport numpy as np\nwith np.load(\"run/train-00.npz\", allow_pickle=False) as a:\n    t, lane = 0, 0\n    print(\"q, speed, cube x\", a[\"state\"][t, lane, :3])\n    print(\"command\", a[\"target\"][t, lane, 0])\n    print(\"next cube centre\", a[\"state\"][t + 1, lane, 2:5])\n    print(\"active steps\", a[\"active\"].sum(axis=0))\nPY"
+        },
+        {
+          "lang": "sh",
+          "text": "python clone_demo.py fit --run run --failures include"
+        },
+        {
+          "lang": "sh",
+          "text": "python clone_demo.py copy --run run --out run-exclude\npython clone_demo.py fit --run run-exclude --failures exclude"
+        },
+        {
+          "lang": "sh",
+          "text": "python clone_demo.py evaluate --run run"
+        },
+        {
+          "lang": "sh",
+          "text": "python clone_demo.py inspect\npython clone_demo.py fixture --out toy --worlds 4 --steps 8\npython clone_demo.py audit --run toy\npython clone_demo.py fit --run toy --failures exclude\npython clone_demo.py copy --run toy --out toy-all\npython clone_demo.py fit --run toy-all --failures include\npython -m unittest -v test_clone_demo"
+        }
+      ],
+      "data": {
+        "clone": {
+          "successes": 3,
+          "steps": [
+            13,
+            11,
+            11
+          ],
+          "end_distance_mm": [
+            21.470813,
+            24.628301,
+            23.109559
+          ]
+        },
+        "teacher": {
+          "successes": 3,
+          "steps": [
+            12,
+            11,
+            11
+          ],
+          "end_distance_mm": [
+            24.293335,
+            23.776018,
+            22.28501
+          ]
+        },
+        "hold": {
+          "successes": 0,
+          "steps": [
+            24,
+            24,
+            24
+          ],
+          "end_distance_mm": [
+            79.999988,
+            79.999988,
+            79.999988
+          ]
+        }
+      }
+    },
+    {
+      "id": "rl",
+      "label": "Reinforcement learning",
+      "title": "Learn to open a drawer",
+      "hardware": "CPU reward check · 1 NVIDIA GPU for training",
+      "prompt": "Compare dense and sparse drawer PPO at the same seed and budget. Keep the scripted and idle controls. Reload both saved actors, evaluate identical fresh starts and run the paired reader. Return gain, loss, tie and invalid counts plus the median time among completed holds. Never compare unlike training settings or infer across-seed reliability from a single pair.",
+      "checks": [
+        "Reject a different actor digest, code fingerprint, training budget or evaluation panel.",
+        "Keep every start in the denominator. Distinguish a completed hold from a small final gap.",
+        "Keep one result per training seed before any aggregate."
+      ],
+      "links": [
+        [
+          "g1.html",
+          "See G1 learning"
+        ],
+        [
+          "reward.html",
+          "Study reward design"
+        ]
+      ],
+      "src": "https://github.com/WeichenFan/LeapSim/tree/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/examples/rl_drawer",
+      "intro": "Train a gripper to reach a handle, pull to a target and hold it still. Score the saved policy on fresh starts alongside an idle action, a scripted controller and an earlier checkpoint.",
+      "sections": [
+        {
+          "title": "",
+          "html": "<p>This example uses the drawer from <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/benchmarks/rl_transfer/README.md\">the contact tasks</a>. LeapSim builds the gantry and drawer from primitive geometry, so the lesson needs no external robot or scene files. The CPU exercises cover the interface, reward and scoring rules. Training and contact evaluation require an NVIDIA GPU. All actions in this lesson go to a simulator.</p>\n"
+        },
+        {
+          "title": "1. Prepare the checkout",
+          "html": "<p>Use a LeapSim <strong>source checkout</strong> on Linux with Python 3.10 or newer. Run these commands from its root. The checkout contains the benchmark modules that the example imports.</p>\n@@CODE0@@<p>Choose one GPU before starting Python. On a workstation where device 0 is assigned to you, run <code>export CUDA_VISIBLE_DEVICES=0</code>. On a cluster request one GPU and preserve the scheduler’s assignment. The selected GPU becomes logical device 0 in this process.</p>\n<p>For GPU work use a compatible driver and toolkit, CUDA-enabled PyTorch, and one CuPy package for that CUDA major version in the same Python environment. With CUDA 12 and no existing CuPy installation, use the following command. For CUDA 13 replace <code>cuda12</code> with <code>cuda13</code>. If compatible CuPy and PyTorch are already installed, keep them and use the base installation above.</p>\n@@CODE1@@<p>The <code>first-order</code> extra supplies PyTorch. Check that your installed build supports CUDA before training. The example itself runs PPO. The <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/docs/install.md\">installation guide</a> covers the compiler, headers and cache locations.</p>\n@@CODE2@@"
+        },
+        {
+          "title": "2. Check one observation, action and reward on CPU",
+          "html": "@@CODE3@@<p>The probe supplies midpoint values to <code>tasks.domain</code> and <code>tasks.start</code>. The handle starts 15 mm open and its goal is 105 mm. The gripper starts at (0, −0.10, 0.15) m with both fingers 30 mm from the centre. Check these outputs.</p>\n<div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Data table\"><table>\n<thead>\n<tr>\n<th>Field</th>\n<th>Value</th>\n<th>Interpretation</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>observation_shape</td>\n<td>[1, 32]</td>\n<td>One world, 32 scaled features</td>\n</tr>\n<tr>\n<td>action</td>\n<td>[0, 1, −0.5, −0.5]</td>\n<td>Increment y, lower the tip, close the fingers</td>\n</tr>\n<tr>\n<td>next_target_m</td>\n<td>[0, −0.08, 0.14, 0.025]</td>\n<td>Next drive target before execution noise</td>\n</tr>\n<tr>\n<td>inside</td>\n<td>false</td>\n<td>The handle has 90 mm left to travel</td>\n</tr>\n<tr>\n<td>potential</td>\n<td>0.299402 → 0.351092</td>\n<td>Two hand-specified states</td>\n</tr>\n<tr>\n<td>example_reward</td>\n<td>+0.051690</td>\n<td>Potential change for a 10 mm move, made up of +0.042857 from goal progress and +0.008833 from the shorter approach</td>\n</tr>\n</tbody></table></div>\n<p>The second handle position is an independent reward example. The probe does <strong>not</strong> simulate the action or claim it produced that motion. The tests also use hand-set episodes to check resets, interrupted holds and invalid starts, then exercise serialization with synthetic weights.</p>\n"
+        },
+        {
+          "title": "3. Understand a control step",
+          "html": "<p>Read <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/benchmarks/rl_transfer/tasks.py\">tasks.py</a> alongside <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/benchmarks/rl_transfer/leap_env.py\">leap_env.py</a>. The drawer travels along negative y. Its handle moves while the front behind it stays fixed. On reset the drawer starts 0–30 mm open and the target opening is 70–140 mm. World parameters include mass, friction and handle location. The policy sees geometry through its observation. Mass, friction and the next execution error remain hidden.</p>\n<p>Each world supplies one row of <code>T.observe(state)</code>. The slices use Python&#39;s exclusive right endpoint. All features are clipped to [−5, 5] after scaling.</p>\n<div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Data table\"><table>\n<thead>\n<tr>\n<th>Columns</th>\n<th>Contents</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>0:5</td>\n<td>Tip xyz divided by 0.20 m, then left and right openings divided by 0.04 m</td>\n</tr>\n<tr>\n<td>5:9</td>\n<td>Current target minus measured xyz and mean opening, divided by 0.02 m</td>\n</tr>\n<tr>\n<td>9:14</td>\n<td>Five joint velocities divided by 0.3 m/s</td>\n</tr>\n<tr>\n<td>14:17</td>\n<td>Handle position relative to the tip, divided by 0.1 m</td>\n</tr>\n<tr>\n<td>17:23</td>\n<td>Two orientation columns, constant for this sliding handle</td>\n</tr>\n<tr>\n<td>23:26</td>\n<td>Handle velocity divided by 0.3 m/s</td>\n</tr>\n<tr>\n<td>26:29</td>\n<td>Angular velocity divided by 3 rad/s</td>\n</tr>\n<tr>\n<td>29:32</td>\n<td>Goal minus handle position, divided by 0.1 m</td>\n</tr>\n</tbody></table></div>\n<p>The actor emits four numbers. In training, the collector adds Gaussian exploration to the actor mean. At evaluation it uses the mean. In both cases <code>move_target</code> clips each input to [−1, 1] and changes the previous target by at most 20 mm on each translation and 10 mm on the common finger opening. It also limits target lead and joint travel. The drive adds execution noise with standard deviations (3, 3, 3, 1) mm and sends the fourth coordinate to both fingers. A zero action holds the target while execution noise remains active.</p>\n<p>Each control lasts 50 ms. <code>Worlds.step</code> advances 25 physics steps of 2 ms each. A full evaluation episode runs for 80 controls, or four simulated seconds. Here is the order of operations inside the existing training collector, simplified for reading.</p>\n@@CODE4@@<p>The hold counter increments only while the horizontal error is below 10 mm, vertical error is below 10 mm and speed is below 0.05 m/s. Each inequality is strict. The fifth consecutive qualifying control completes the goal. A break restarts the count. An invalid state or dropped contact before completion prevents a win.</p>\n"
+        },
+        {
+          "title": "4. Separate the reward from the goal",
+          "html": "<p>The drawer potential combines two numbers between zero and one. The reach term receives 40% of the weight and rewards the tip approaching a point 15 mm below the handle. The other 60% rewards reducing horizontal goal error over a 140 mm scale. With distances in metres,</p>\n@@CODE5@@<p>The dense collector calls <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/leapsim/rl/dense.py\">dense_reward</a>. On a valid ordinary step it pays Φ(next) − Φ(now). The winning step zeros the next potential and pays 2 − Φ(now). Sparse mode pays only the 2-point success bonus. A controller can approach the handle and earn positive progress without ever completing the hold.</p>\n<p>PPO discounts future rewards by 0.99. The potential difference uses a separate factor of 1.0. The critic estimates future return and generalized advantage estimation uses λ = 0.95. At a win the next value is zero. At the episode time limit it bootstraps from the pre-reset observation. Both events stop the advantage trace from crossing into the next episode. Invalid transitions are masked in the policy and value losses. Inspect <code>lost_states</code> even when the training curve looks good.</p>\n"
+        },
+        {
+          "title": "5. Train once and keep the evidence",
+          "html": "<p>Start the dense example with a fresh output directory.</p>\n@@CODE6@@<p>To check the wiring on a smaller budget, use <code>--worlds 64 --iterations 10</code> with a separate directory. It may still spend several minutes building contact kernels on a cold cache. A short run establishes no minimum success rate.</p>\n<p>The example uses <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/benchmarks/rl_transfer/train.py\">the public trainer</a> and labels each saved actor as a tutorial run.</p>\n@@CODE7@@<p>The trainer uses CuPy for batched simulation and PyTorch for separate actor and critic networks. DLPack shares device arrays between them. Each network has hidden widths 256, 128 and 64 with ELU activations. One iteration collects 24 controls in each world, computes advantages and makes five passes over four minibatches. PPO clips the probability ratio to [0.8, 1.2] in the clipped surrogate and adjusts the learning rate using policy divergence.</p>\n<p>For the full command, expect <strong>2,457,600 transitions</strong>, 61,440,000 physics steps across worlds and 2,000 optimizer steps. Worlds begin at different episode ages during training. The 24-control collection boundary is independent of the 80-control episode limit. A world can continue across iterations, and a completed world can reset within an iteration. A fixed learner seed sets initialization and the task and training random streams. Floating-point execution can still vary across systems.</p>\n<div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Data table\"><table>\n<thead>\n<tr>\n<th>File</th>\n<th>Inspect it for</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>settings.json</td>\n<td>Chosen task, seed, PPO configuration and package versions</td>\n</tr>\n<tr>\n<td>progress.log</td>\n<td>Periodic training messages while the run is active</td>\n</tr>\n<tr>\n<td>curve.csv</td>\n<td>One row per iteration, including ended episodes, wins, step reward and exploration</td>\n</tr>\n<tr>\n<td>training.json</td>\n<td>Full record, setup and collection clocks, lost states, source identifiers and archive digest</td>\n</tr>\n<tr>\n<td>actor.npz</td>\n<td>Policy parameters and training description at the stored percentages</td>\n</tr>\n</tbody></table></div>\n<p>Count wins over <strong>episodes ended</strong>, keeping iterations with no endings separate. The reward column is a mean per step, while the win rate is a fraction of completed episodes. An actor snapshot comes after the iteration&#39;s optimizer steps. On the 100-iteration run, the 10% actor is from iteration 10 and the final actor is from iteration 100. Very short runs can map several percentages to the same iteration.</p>\n"
+        },
+        {
+          "title": "6. Reload in a separate process",
+          "html": "@@CODE8@@<p>This runs on CPU. The loader verifies the description, digest, layer dimensions, finite float32 weights and final iteration. It evaluates the saved final mean on the midpoint observation from step 2. Expect four finite values. These are raw actor outputs before the controller clips them. The archive contains inference weights. It omits the optimizer, critic and random generator states needed for exact training continuation.</p>\n"
+        },
+        {
+          "title": "7. Score the saved policy on fresh simulated starts",
+          "html": "@@CODE9@@<p>The evaluator creates a new panel using <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/benchmarks/rl_transfer/evaluate.py\">evaluate.cases</a> with its ordinary tutorial seed. It resets the worlds to the same hidden parameters, initial states and execution errors before scoring each controller. It compares idle, a <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/benchmarks/rl_transfer/script.py\">hand-written controller</a>, the 10% actor when available and the final actor. The evaluation applies no Gaussian exploration. Controller processing order does not select new starts.</p>\n<p>Read <code>scores.json</code> and <code>episodes.npz</code>. The archive stores controller names, the first completed hold index, last distance in metres, validity, starts, hidden domain values and target errors. The first axis of <code>first</code>, <code>last</code> and <code>valid</code> indexes controllers. The second indexes matched starts.</p>\n<p>The evaluator keeps advancing the batch for 80 controls. For an episode with a completed hold, validity freezes at the first win. A later invalid step cannot revoke that win. For an episode without a win, validity covers all 80 controls. Training resets on a win. Only use the final gap as a diagnostic.</p>\n<ul>\n<li><strong>success_pct</strong> counts wins over all requested starts. An invalid episode stays in the denominator. Inspect <strong>invalid</strong> before interpreting a low score.</li>\n<li><strong>median_time_to_hold_s</strong> uses successful episodes only. It is null without a win. A first index of 4 means five controls and 0.25 s. A value of −1 marks no completed hold.</li>\n<li><strong>median_final_distance_mm</strong> uses finite final distances on valid episodes. <strong>final_distance_count</strong> gives its denominator. The batched simulation continues to the horizon after a recorded win, so a large final distance can coexist with an earlier completed hold.</li>\n</ul>\n<p>Check these numbers directly from the saved arrays.</p>\n@@CODE10@@"
+        },
+        {
+          "title": "8. Change one thing",
+          "html": "<p>To compare reward signals, train a second actor with <code>--reward sparse</code>, keeping the seed and budget fixed. Reuse the evaluation seed and episode count. Create separate output directories.</p>\n@@CODE11@@<p>Run the comparison on CPU. It checks each saved actor, the training settings, the sources used for training and evaluation, the hidden inputs and the per-episode scores. The two <code>same_training_sources</code> flags alone only describe each run separately.</p>\n@@CODE12@@<h4>What one run looked like</h4>\n<p>These are observed simulation results for training seed 4701 and 256 fresh starts at seed 8701. Each learner got 2,457,600 transitions and 2,000 optimizer steps. The run used one NVIDIA H100 with PyTorch 2.4.1+cu121, CuPy 13.6.0 and NumPy 1.26.4. Neither learner had a win at the 10% checkpoint.</p>\n<div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Data table\"><table>\n<thead>\n<tr>\n<th>Controller</th>\n<th align=\"right\">Completed holds</th>\n<th align=\"right\">Median time to hold</th>\n<th align=\"right\">Median gap at the horizon</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Idle</td>\n<td align=\"right\">0 / 256</td>\n<td align=\"right\">—</td>\n<td align=\"right\">89.38 mm</td>\n</tr>\n<tr>\n<td>Script</td>\n<td align=\"right\">256 / 256</td>\n<td align=\"right\">1.75 s</td>\n<td align=\"right\">1.17 mm</td>\n</tr>\n<tr>\n<td>Sparse PPO</td>\n<td align=\"right\">0 / 256</td>\n<td align=\"right\">—</td>\n<td align=\"right\">89.52 mm</td>\n</tr>\n<tr>\n<td>Dense PPO</td>\n<td align=\"right\">256 / 256</td>\n<td align=\"right\">1.20 s</td>\n<td align=\"right\">1.85 mm</td>\n</tr>\n</tbody></table></div>\n<p>All 256 pairs were dense-only wins, with zero invalid episodes. Subtract sparse-only wins from dense-only wins and divide by <strong>all</strong> starts to obtain the paired rate difference. Here the gap was 100 percentage points. This describes two saved policies at a fixed training budget. The hand-written controller also completed every hold and finished closer to the target. More starts cannot measure variability across independent learners. For a stronger claim, repeat the pair with new training seeds, retain every pair and report the spread across seeds. Never tune on the final evaluation starts.</p>\n"
+        },
+        {
+          "title": "Will another seed work?",
+          "html": "<p>The single pair above won 256–0. We repeated the comparison with 24 fresh training seeds to see how much that result depends on initialization. Each pair used the same 256 new starts for both final policies.</p>\n<figure class=\"project-figure\"><div class=\"project-sheet\">\n<div class=\"project-line\"><b>Drawer holds</b><span>6,144 starts per reward</span></div>\n<div class=\"pair-bars\"><div><span>Dense</span><i style=\"--w:83.4147%\"></i><b>83.4%</b></div><div><span>Sparse</span><i style=\"--w:6.5592%\"></i><b>6.6%</b></div></div>\n<div class=\"pair-total\">Dense won 5,125 times. Sparse won 403.</div>\n<div id=\"pair-chart\" aria-hidden=\"true\"></div><output id=\"pair-result\" for=\"pair-index\" aria-live=\"polite\"></output></div>\n<label class=\"project-control\"><span>Training pair</span><input id=\"pair-index\" type=\"range\" min=\"1\" max=\"24\" step=\"1\" value=\"4\"><output id=\"pair-label\" for=\"pair-index\">4 / 24</output></label>\n<figcaption>Each column shows the extra holds from dense reward in one matched pair. A dash marks a tie. Move the slider to inspect both scores.</figcaption></figure>\n<p>Dense reward helped on 20 seeds. Both policies failed every start on three seeds, and both solved every start on one. The scripted controller completed all 6,144 holds. Idling completed none. Every evaluation counted, including zero-win runs.</p>\n<p>The mean difference was <strong>+76.9 percentage points</strong>. Resampling the 24 training pairs gave a 95% bootstrap interval of +60.4 to +91.4 points. The result describes this simulator, task and fixed training budget.</p>\n<details><summary>Repeat the 24-pair experiment</summary><p>Follow the training and evaluation commands above. Use training seeds 268001 through 268024 and add 600000 to each for its evaluation seed. Use a fresh output folder per pair. Train dense first on odd seeds and sparse first on even seeds. Each actor gets 100 iterations with 1,024 worlds, 2,457,600 transitions and 2,000 optimizer steps. Reload both actors and compare their 256 evaluation starts.</p>\n<p>For each row, subtract sparse wins from dense wins and multiply by 100/256. Draw 24 complete rows with replacement, average their differences and repeat 100,000 times with NumPy’s default_rng(1227268). Read the 2.5th and 97.5th percentiles. Resampling individual starts would ignore their shared policy.</p></details>\n<div class=\"action-links\"><a href=\"static/docs/drawer.csv\" download>Paired scores · CSV ↓</a><a href=\"static/docs/drawer.json\">Results · JSON ↗</a><a href=\"reward.html\">Reachable sets ↗</a></div>"
+        },
+        {
+          "title": "Troubleshooting and next steps",
+          "html": "<div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Data table\"><table>\n<thead>\n<tr>\n<th>Symptom</th>\n<th>First check</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Python cannot import benchmarks.rl_transfer</td>\n<td>Run from the checkout root and export PYTHONPATH as in step 1</td>\n</tr>\n<tr>\n<td>CuPy sees a different device from PyTorch</td>\n<td>Use the scheduler’s assignment or, on a dedicated workstation, set <code>export CUDA_VISIBLE_DEVICES=0</code> before Python</td>\n</tr>\n<tr>\n<td>Contact compilation stalls or fails</td>\n<td>Check CUDA headers and NVRTC, writable cache paths and the installation guide</td>\n</tr>\n<tr>\n<td>Little reward improvement</td>\n<td>Check the number of completed episodes, exploration standard deviation and lost-state count</td>\n</tr>\n<tr>\n<td>Script and learner both score poorly</td>\n<td>Inspect invalid episodes, panel digest, task setup and actual opening distances before changing PPO</td>\n</tr>\n<tr>\n<td>Archive validation fails</td>\n<td>Keep the original actor and its matching training.json together and inspect the recorded digest</td>\n</tr>\n</tbody></table></div>\n<p>For a humanoid follow-up, <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/benchmarks/nablapo/joystick/README.md\">G1 joystick playback</a> loads a separately trained upstream actor and local model assets for CPU simulation. It has a different action space, observation convention and dynamics. The drawer policy cannot control that model. This lesson measures simulated performance on one task and supplies no evidence for physical operation.</p>\n"
+        }
+      ],
+      "codes": [
+        {
+          "lang": "sh",
+          "text": "export PYTHONPATH=\"$PWD${PYTHONPATH:+:$PYTHONPATH}\"\nexport LESSON=\"$PWD/examples/rl_drawer\"\nexport OUTPUT=\"$PWD/drawer-lesson\"\npython -m pip install -e .\npython -B \"$LESSON/drawer.py\" --help"
+        },
+        {
+          "lang": "sh",
+          "text": "python -m pip install -e \".[cuda12,first-order]\""
+        },
+        {
+          "lang": "sh",
+          "text": "python - <<'PY'\nimport torch\nfrom benchmarks.rl_transfer.leap_env import load_cuda_libraries\nload_cuda_libraries()\nimport cupy as cp\nassert torch.cuda.is_available()\nassert cp.cuda.runtime.getDeviceCount() > 0\nassert torch.cuda.current_device() == cp.cuda.runtime.getDevice()\nprint(torch.__version__, cp.__version__, torch.cuda.get_device_name())\nPY"
+        },
+        {
+          "lang": "sh",
+          "text": "python -B \"$LESSON/drawer.py\" probe\npython -B \"$LESSON/test_drawer.py\" -v"
+        },
+        {
+          "lang": "text",
+          "text": "read scaled features → sample action → move drive target → simulate 25 steps\nmeasure progress and validity → update hold counter → record transition\nreset only the rows that ended → read the next observation"
+        },
+        {
+          "lang": "text",
+          "text": "reach = 1 − tanh(6 × distance_to_grasp_point)\nprogress = clip(1 − horizontal_error / 0.14, 0, 1)\nΦ = 0.4 × reach + 0.6 × progress"
+        },
+        {
+          "lang": "sh",
+          "text": "python -B \"$LESSON/drawer.py\" train \\\n  --reward dense --seed 4701 --worlds 1024 --iterations 100 \\\n  --out \"$OUTPUT/dense\""
+        },
+        {
+          "lang": "python",
+          "text": "cfg = PPO.arm(args.reward, TASK.name, groups=args.worlds, iterations=args.iterations)\nsaved, record, _ = PPO.train(TASK, cfg, args.seed, log=log, precompile_kernels=False)\nrecord[\"arm\"] = \"tutorial_\" + args.reward\nsave_actor(args.out, saved, record)"
+        },
+        {
+          "lang": "sh",
+          "text": "python -B \"$LESSON/drawer.py\" inspect --run \"$OUTPUT/dense\""
+        },
+        {
+          "lang": "sh",
+          "text": "python -B \"$LESSON/drawer.py\" evaluate \\\n  --run \"$OUTPUT/dense\" --seed 8701 --episodes 256 \\\n  --out \"$OUTPUT/dense-score\""
+        },
+        {
+          "lang": "sh",
+          "text": "python - \"$OUTPUT/dense-score/episodes.npz\" <<'PY'\nimport sys, numpy as np\nwith np.load(sys.argv[1], allow_pickle=False) as f:\n    for name, first, valid in zip(f[\"names\"], f[\"first\"], f[\"valid\"]):\n        wins = (first >= 0) & valid\n        print(name, int(wins.sum()), \"of\", len(wins), \"invalid\", int((~valid).sum()))\nPY"
+        },
+        {
+          "lang": "sh",
+          "text": "python -B \"$LESSON/drawer.py\" train --reward sparse --seed 4701 \\\n  --worlds 1024 --iterations 100 --out \"$OUTPUT/sparse\"\npython -B \"$LESSON/drawer.py\" evaluate --run \"$OUTPUT/sparse\" \\\n  --seed 8701 --episodes 256 --out \"$OUTPUT/sparse-score\""
+        },
+        {
+          "lang": "sh",
+          "text": "python -B \"$LESSON/compare.py\" --dense \"$OUTPUT/dense\" \"$OUTPUT/dense-score\" \\\n  --sparse \"$OUTPUT/sparse\" \"$OUTPUT/sparse-score\""
+        }
+      ],
+      "data": {
+        "dense": {
+          "training": [
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              310
+            ],
+            [
+              0,
+              318
+            ],
+            [
+              0,
+              292
+            ],
+            [
+              0,
+              313
+            ],
+            [
+              0,
+              308
+            ],
+            [
+              0,
+              305
+            ],
+            [
+              0,
+              300
+            ],
+            [
+              0,
+              314
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              310
+            ],
+            [
+              0,
+              318
+            ],
+            [
+              0,
+              292
+            ],
+            [
+              0,
+              313
+            ],
+            [
+              0,
+              308
+            ],
+            [
+              0,
+              305
+            ],
+            [
+              0,
+              300
+            ],
+            [
+              0,
+              314
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              310
+            ],
+            [
+              0,
+              318
+            ],
+            [
+              0,
+              292
+            ],
+            [
+              0,
+              313
+            ],
+            [
+              0,
+              308
+            ],
+            [
+              0,
+              305
+            ],
+            [
+              0,
+              300
+            ],
+            [
+              0,
+              314
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              310
+            ],
+            [
+              0,
+              318
+            ],
+            [
+              0,
+              292
+            ],
+            [
+              0,
+              313
+            ],
+            [
+              0,
+              308
+            ],
+            [
+              0,
+              305
+            ],
+            [
+              0,
+              300
+            ],
+            [
+              0,
+              314
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              310
+            ],
+            [
+              0,
+              318
+            ],
+            [
+              0,
+              292
+            ],
+            [
+              0,
+              313
+            ],
+            [
+              0,
+              308
+            ],
+            [
+              0,
+              305
+            ],
+            [
+              0,
+              300
+            ],
+            [
+              2,
+              316
+            ],
+            [
+              0,
+              304
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              311
+            ],
+            [
+              0,
+              319
+            ],
+            [
+              3,
+              293
+            ],
+            [
+              3,
+              314
+            ],
+            [
+              6,
+              312
+            ],
+            [
+              7,
+              309
+            ],
+            [
+              14,
+              305
+            ],
+            [
+              16,
+              322
+            ],
+            [
+              13,
+              313
+            ],
+            [
+              26,
+              318
+            ],
+            [
+              38,
+              333
+            ],
+            [
+              60,
+              339
+            ],
+            [
+              64,
+              316
+            ],
+            [
+              92,
+              363
+            ],
+            [
+              99,
+              355
+            ],
+            [
+              100,
+              322
+            ],
+            [
+              123,
+              367
+            ],
+            [
+              126,
+              371
+            ],
+            [
+              146,
+              359
+            ],
+            [
+              193,
+              410
+            ],
+            [
+              217,
+              411
+            ],
+            [
+              255,
+              404
+            ],
+            [
+              275,
+              430
+            ],
+            [
+              333,
+              482
+            ],
+            [
+              375,
+              481
+            ],
+            [
+              425,
+              511
+            ],
+            [
+              466,
+              547
+            ],
+            [
+              518,
+              586
+            ],
+            [
+              537,
+              593
+            ],
+            [
+              623,
+              659
+            ],
+            [
+              598,
+              639
+            ],
+            [
+              665,
+              693
+            ],
+            [
+              688,
+              705
+            ],
+            [
+              683,
+              703
+            ],
+            [
+              684,
+              706
+            ],
+            [
+              788,
+              802
+            ],
+            [
+              738,
+              757
+            ],
+            [
+              757,
+              766
+            ],
+            [
+              812,
+              825
+            ],
+            [
+              777,
+              783
+            ],
+            [
+              805,
+              810
+            ],
+            [
+              833,
+              835
+            ],
+            [
+              847,
+              851
+            ],
+            [
+              861,
+              862
+            ],
+            [
+              876,
+              876
+            ],
+            [
+              887,
+              891
+            ],
+            [
+              893,
+              895
+            ],
+            [
+              901,
+              902
+            ]
+          ],
+          "held": {
+            "episodes": 256,
+            "wins": 256,
+            "invalid": 0,
+            "success_pct": 100.0,
+            "median_time_to_hold_s": 1.2000000000000002,
+            "final_distance_count": 256,
+            "median_final_distance_mm": 1.8544308841228485
+          },
+          "panel_sha256": "1042452e21df29a37a0f5b0878a8e4e6a1f536b0c03b5d3db5ba601ad4c01132"
+        },
+        "sparse": {
+          "training": [
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              310
+            ],
+            [
+              0,
+              318
+            ],
+            [
+              0,
+              292
+            ],
+            [
+              0,
+              313
+            ],
+            [
+              0,
+              308
+            ],
+            [
+              0,
+              305
+            ],
+            [
+              0,
+              300
+            ],
+            [
+              0,
+              314
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              310
+            ],
+            [
+              0,
+              318
+            ],
+            [
+              0,
+              292
+            ],
+            [
+              0,
+              313
+            ],
+            [
+              0,
+              308
+            ],
+            [
+              0,
+              305
+            ],
+            [
+              0,
+              300
+            ],
+            [
+              0,
+              314
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              310
+            ],
+            [
+              0,
+              318
+            ],
+            [
+              0,
+              292
+            ],
+            [
+              0,
+              313
+            ],
+            [
+              0,
+              308
+            ],
+            [
+              0,
+              305
+            ],
+            [
+              0,
+              300
+            ],
+            [
+              0,
+              314
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              310
+            ],
+            [
+              0,
+              318
+            ],
+            [
+              0,
+              292
+            ],
+            [
+              0,
+              313
+            ],
+            [
+              0,
+              308
+            ],
+            [
+              0,
+              305
+            ],
+            [
+              0,
+              300
+            ],
+            [
+              0,
+              314
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              310
+            ],
+            [
+              0,
+              318
+            ],
+            [
+              0,
+              292
+            ],
+            [
+              0,
+              313
+            ],
+            [
+              0,
+              308
+            ],
+            [
+              0,
+              305
+            ],
+            [
+              0,
+              300
+            ],
+            [
+              0,
+              314
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              310
+            ],
+            [
+              0,
+              318
+            ],
+            [
+              0,
+              292
+            ],
+            [
+              0,
+              313
+            ],
+            [
+              0,
+              308
+            ],
+            [
+              0,
+              305
+            ],
+            [
+              0,
+              300
+            ],
+            [
+              0,
+              314
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              310
+            ],
+            [
+              0,
+              318
+            ],
+            [
+              0,
+              292
+            ],
+            [
+              0,
+              313
+            ],
+            [
+              0,
+              308
+            ],
+            [
+              0,
+              305
+            ],
+            [
+              0,
+              300
+            ],
+            [
+              0,
+              314
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              310
+            ],
+            [
+              0,
+              318
+            ],
+            [
+              0,
+              292
+            ],
+            [
+              0,
+              313
+            ],
+            [
+              0,
+              308
+            ],
+            [
+              0,
+              305
+            ],
+            [
+              0,
+              300
+            ],
+            [
+              0,
+              314
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              310
+            ],
+            [
+              0,
+              318
+            ],
+            [
+              0,
+              292
+            ],
+            [
+              0,
+              313
+            ],
+            [
+              0,
+              308
+            ],
+            [
+              0,
+              305
+            ],
+            [
+              0,
+              300
+            ],
+            [
+              0,
+              314
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              306
+            ],
+            [
+              0,
+              310
+            ],
+            [
+              0,
+              318
+            ],
+            [
+              0,
+              292
+            ],
+            [
+              0,
+              313
+            ],
+            [
+              0,
+              308
+            ],
+            [
+              0,
+              305
+            ],
+            [
+              0,
+              300
+            ],
+            [
+              0,
+              314
+            ]
+          ],
+          "held": {
+            "episodes": 256,
+            "wins": 0,
+            "invalid": 0,
+            "success_pct": 0.0,
+            "median_time_to_hold_s": null,
+            "final_distance_count": 256,
+            "median_final_distance_mm": 89.5206406712532
+          },
+          "panel_sha256": "1042452e21df29a37a0f5b0878a8e4e6a1f536b0c03b5d3db5ba601ad4c01132"
+        },
+        "pairs": [
+          {
+            "seed": 268001,
+            "panel_seed": 868001,
+            "trained_first": "dense",
+            "episodes": 256,
+            "dense_only": 254,
+            "sparse_only": 0,
+            "both": 0,
+            "neither": 2,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 99.21875,
+            "dense_lost_states": 0,
+            "dense_wins": 254,
+            "dense_hold_s": 1.05,
+            "dense_gap_mm": 4.116695374250412,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 0,
+            "sparse_hold_s": null,
+            "sparse_gap_mm": 92.56140887737274,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268002,
+            "panel_seed": 868002,
+            "trained_first": "sparse",
+            "episodes": 256,
+            "dense_only": 235,
+            "sparse_only": 0,
+            "both": 21,
+            "neither": 0,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 91.796875,
+            "dense_lost_states": 0,
+            "dense_wins": 256,
+            "dense_hold_s": 1.3,
+            "dense_gap_mm": 2.0494014024734497,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 21,
+            "sparse_hold_s": 1.9000000000000001,
+            "sparse_gap_mm": 68.96960735321045,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268003,
+            "panel_seed": 868003,
+            "trained_first": "dense",
+            "episodes": 256,
+            "dense_only": 256,
+            "sparse_only": 0,
+            "both": 0,
+            "neither": 0,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 100.0,
+            "dense_lost_states": 0,
+            "dense_wins": 256,
+            "dense_hold_s": 1.0,
+            "dense_gap_mm": 2.885855734348297,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 0,
+            "sparse_hold_s": null,
+            "sparse_gap_mm": 88.61565589904785,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268004,
+            "panel_seed": 868004,
+            "trained_first": "sparse",
+            "episodes": 256,
+            "dense_only": 0,
+            "sparse_only": 0,
+            "both": 0,
+            "neither": 256,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 0.0,
+            "dense_lost_states": 0,
+            "dense_wins": 0,
+            "dense_hold_s": null,
+            "dense_gap_mm": 89.48034793138504,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 0,
+            "sparse_hold_s": null,
+            "sparse_gap_mm": 89.30416405200958,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268005,
+            "panel_seed": 868005,
+            "trained_first": "dense",
+            "episodes": 256,
+            "dense_only": 253,
+            "sparse_only": 0,
+            "both": 0,
+            "neither": 3,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 98.828125,
+            "dense_lost_states": 0,
+            "dense_wins": 253,
+            "dense_hold_s": 1.1500000000000001,
+            "dense_gap_mm": 3.896288573741913,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 0,
+            "sparse_hold_s": null,
+            "sparse_gap_mm": 92.1698808670044,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268006,
+            "panel_seed": 868006,
+            "trained_first": "sparse",
+            "episodes": 256,
+            "dense_only": 256,
+            "sparse_only": 0,
+            "both": 0,
+            "neither": 0,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 100.0,
+            "dense_lost_states": 0,
+            "dense_wins": 256,
+            "dense_hold_s": 1.35,
+            "dense_gap_mm": 2.1903924643993378,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 0,
+            "sparse_hold_s": null,
+            "sparse_gap_mm": 93.05072575807571,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268007,
+            "panel_seed": 868007,
+            "trained_first": "dense",
+            "episodes": 256,
+            "dense_only": 256,
+            "sparse_only": 0,
+            "both": 0,
+            "neither": 0,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 100.0,
+            "dense_lost_states": 0,
+            "dense_wins": 256,
+            "dense_hold_s": 1.1,
+            "dense_gap_mm": 4.206866025924683,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 0,
+            "sparse_hold_s": null,
+            "sparse_gap_mm": 93.44020485877991,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268008,
+            "panel_seed": 868008,
+            "trained_first": "sparse",
+            "episodes": 256,
+            "dense_only": 0,
+            "sparse_only": 0,
+            "both": 0,
+            "neither": 256,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 0.0,
+            "dense_lost_states": 0,
+            "dense_wins": 0,
+            "dense_hold_s": null,
+            "dense_gap_mm": 105.45024275779724,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 0,
+            "sparse_hold_s": null,
+            "sparse_gap_mm": 91.34913235902786,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268009,
+            "panel_seed": 868009,
+            "trained_first": "dense",
+            "episodes": 256,
+            "dense_only": 256,
+            "sparse_only": 0,
+            "both": 0,
+            "neither": 0,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 100.0,
+            "dense_lost_states": 0,
+            "dense_wins": 256,
+            "dense_hold_s": 1.25,
+            "dense_gap_mm": 1.7038173973560333,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 0,
+            "sparse_hold_s": null,
+            "sparse_gap_mm": 88.84616941213608,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268010,
+            "panel_seed": 868010,
+            "trained_first": "sparse",
+            "episodes": 256,
+            "dense_only": 256,
+            "sparse_only": 0,
+            "both": 0,
+            "neither": 0,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 100.0,
+            "dense_lost_states": 0,
+            "dense_wins": 256,
+            "dense_hold_s": 1.2000000000000002,
+            "dense_gap_mm": 1.8555410206317902,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 0,
+            "sparse_hold_s": null,
+            "sparse_gap_mm": 94.40739452838898,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268011,
+            "panel_seed": 868011,
+            "trained_first": "dense",
+            "episodes": 256,
+            "dense_only": 185,
+            "sparse_only": 0,
+            "both": 71,
+            "neither": 0,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 72.265625,
+            "dense_lost_states": 0,
+            "dense_wins": 256,
+            "dense_hold_s": 1.05,
+            "dense_gap_mm": 2.7260296046733856,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 71,
+            "sparse_hold_s": 2.15,
+            "sparse_gap_mm": 20.372770726680756,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268012,
+            "panel_seed": 868012,
+            "trained_first": "sparse",
+            "episodes": 256,
+            "dense_only": 256,
+            "sparse_only": 0,
+            "both": 0,
+            "neither": 0,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 100.0,
+            "dense_lost_states": 0,
+            "dense_wins": 256,
+            "dense_hold_s": 1.05,
+            "dense_gap_mm": 2.329796552658081,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 0,
+            "sparse_hold_s": null,
+            "sparse_gap_mm": 92.4423411488533,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268013,
+            "panel_seed": 868013,
+            "trained_first": "dense",
+            "episodes": 256,
+            "dense_only": 255,
+            "sparse_only": 0,
+            "both": 0,
+            "neither": 1,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 99.609375,
+            "dense_lost_states": 0,
+            "dense_wins": 255,
+            "dense_hold_s": 1.05,
+            "dense_gap_mm": 2.372622489929199,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 0,
+            "sparse_hold_s": null,
+            "sparse_gap_mm": 89.98619019985199,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268014,
+            "panel_seed": 868014,
+            "trained_first": "sparse",
+            "episodes": 256,
+            "dense_only": 256,
+            "sparse_only": 0,
+            "both": 0,
+            "neither": 0,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 100.0,
+            "dense_lost_states": 0,
+            "dense_wins": 256,
+            "dense_hold_s": 1.2000000000000002,
+            "dense_gap_mm": 3.861214965581894,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 0,
+            "sparse_hold_s": null,
+            "sparse_gap_mm": 91.51611477136612,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268015,
+            "panel_seed": 868015,
+            "trained_first": "dense",
+            "episodes": 256,
+            "dense_only": 256,
+            "sparse_only": 0,
+            "both": 0,
+            "neither": 0,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 100.0,
+            "dense_lost_states": 0,
+            "dense_wins": 256,
+            "dense_hold_s": 1.05,
+            "dense_gap_mm": 3.6551915109157562,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 0,
+            "sparse_hold_s": null,
+            "sparse_gap_mm": 90.18002450466156,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268016,
+            "panel_seed": 868016,
+            "trained_first": "sparse",
+            "episodes": 256,
+            "dense_only": 253,
+            "sparse_only": 0,
+            "both": 0,
+            "neither": 3,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 98.828125,
+            "dense_lost_states": 0,
+            "dense_wins": 253,
+            "dense_hold_s": 1.4500000000000002,
+            "dense_gap_mm": 3.751080483198166,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 0,
+            "sparse_hold_s": null,
+            "sparse_gap_mm": 89.29160237312317,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268017,
+            "panel_seed": 868017,
+            "trained_first": "dense",
+            "episodes": 256,
+            "dense_only": 256,
+            "sparse_only": 0,
+            "both": 0,
+            "neither": 0,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 100.0,
+            "dense_lost_states": 0,
+            "dense_wins": 256,
+            "dense_hold_s": 1.1500000000000001,
+            "dense_gap_mm": 2.6619620621204376,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 0,
+            "sparse_hold_s": null,
+            "sparse_gap_mm": 93.28706562519073,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268018,
+            "panel_seed": 868018,
+            "trained_first": "sparse",
+            "episodes": 256,
+            "dense_only": 256,
+            "sparse_only": 0,
+            "both": 0,
+            "neither": 0,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 100.0,
+            "dense_lost_states": 0,
+            "dense_wins": 256,
+            "dense_hold_s": 1.1,
+            "dense_gap_mm": 3.7178918719291687,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 0,
+            "sparse_hold_s": null,
+            "sparse_gap_mm": 91.88872575759888,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268019,
+            "panel_seed": 868019,
+            "trained_first": "dense",
+            "episodes": 256,
+            "dense_only": 16,
+            "sparse_only": 0,
+            "both": 0,
+            "neither": 240,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 6.25,
+            "dense_lost_states": 0,
+            "dense_wins": 16,
+            "dense_hold_s": 1.9000000000000001,
+            "dense_gap_mm": 58.09317156672478,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 0,
+            "sparse_hold_s": null,
+            "sparse_gap_mm": 93.91067922115326,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268020,
+            "panel_seed": 868020,
+            "trained_first": "sparse",
+            "episodes": 256,
+            "dense_only": 0,
+            "sparse_only": 0,
+            "both": 0,
+            "neither": 256,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 0.0,
+            "dense_lost_states": 0,
+            "dense_wins": 0,
+            "dense_hold_s": null,
+            "dense_gap_mm": 90.64199030399323,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 0,
+            "sparse_hold_s": null,
+            "sparse_gap_mm": 90.62764048576355,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268021,
+            "panel_seed": 868021,
+            "trained_first": "dense",
+            "episodes": 256,
+            "dense_only": 255,
+            "sparse_only": 0,
+            "both": 0,
+            "neither": 1,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 99.609375,
+            "dense_lost_states": 0,
+            "dense_wins": 255,
+            "dense_hold_s": 1.05,
+            "dense_gap_mm": 1.6414709389209747,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 0,
+            "sparse_hold_s": null,
+            "sparse_gap_mm": 91.43097698688507,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268022,
+            "panel_seed": 868022,
+            "trained_first": "sparse",
+            "episodes": 256,
+            "dense_only": 201,
+            "sparse_only": 0,
+            "both": 55,
+            "neither": 0,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 78.515625,
+            "dense_lost_states": 0,
+            "dense_wins": 256,
+            "dense_hold_s": 1.2000000000000002,
+            "dense_gap_mm": 2.3461170494556427,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 55,
+            "sparse_hold_s": 1.75,
+            "sparse_gap_mm": 31.56803920865059,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268023,
+            "panel_seed": 868023,
+            "trained_first": "dense",
+            "episodes": 256,
+            "dense_only": 255,
+            "sparse_only": 0,
+            "both": 0,
+            "neither": 1,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 99.609375,
+            "dense_lost_states": 0,
+            "dense_wins": 255,
+            "dense_hold_s": 1.05,
+            "dense_gap_mm": 2.178054302930832,
+            "dense_early_10pct_wins": 0,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 0,
+            "sparse_hold_s": null,
+            "sparse_gap_mm": 88.518887758255,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          },
+          {
+            "seed": 268024,
+            "panel_seed": 868024,
+            "trained_first": "sparse",
+            "episodes": 256,
+            "dense_only": 0,
+            "sparse_only": 0,
+            "both": 256,
+            "neither": 0,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "difference_pp": 0.0,
+            "dense_lost_states": 0,
+            "dense_wins": 256,
+            "dense_hold_s": 1.1,
+            "dense_gap_mm": 3.743305802345276,
+            "dense_early_10pct_wins": 2,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 256,
+            "sparse_lost_states": 0,
+            "sparse_wins": 256,
+            "sparse_hold_s": 1.1500000000000001,
+            "sparse_gap_mm": 1.6834065318107605,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 256
+          }
+        ],
+        "summary": {
+          "seeds": 24,
+          "panel_per_seed": 256,
+          "positive": 20,
+          "negative": 0,
+          "tied": 4,
+          "difference_pp": 76.85546875,
+          "ci95_pp": [
+            60.3515625,
+            91.357421875
+          ],
+          "sign_p": 1.9073486328125e-06,
+          "counts": {
+            "dense_only": 4722,
+            "sparse_only": 0,
+            "both": 403,
+            "neither": 1019,
+            "dense_invalid": 0,
+            "sparse_invalid": 0,
+            "dense_lost_states": 0,
+            "dense_wins": 5125,
+            "dense_early_10pct_wins": 2,
+            "dense_idle_wins": 0,
+            "dense_script_wins": 6144,
+            "sparse_lost_states": 0,
+            "sparse_wins": 403,
+            "sparse_early_10pct_wins": 0,
+            "sparse_idle_wins": 0,
+            "sparse_script_wins": 6144
+          },
+          "dense": {
+            "min_wins": 0,
+            "median_wins": 256.0,
+            "max_wins": 256,
+            "rate": 0.8341471354166666
+          },
+          "sparse": {
+            "min_wins": 0,
+            "median_wins": 0.0,
+            "max_wins": 256,
+            "rate": 0.06559244791666667
+          }
+        }
+      }
+    },
+    {
+      "id": "materials",
+      "label": "Material calibration",
+      "title": "How close is the simulated rod?",
+      "hardware": "CPU · Measured expansion of one specimen",
+      "prompt": "Use the recorded Monel S641 heating split and reference length. Rebuild the baseline, linear and quadratic predictions. Report each held signed error in ppm and the largest absolute miss in micrometres over 300 mm. Identify the specimen, conditions and unknown uncertainty. Do not edit a general material card.",
+      "checks": [
+        "Fit on observations 2–7 only and score all five higher temperatures.",
+        "Compare free strain with LeapCore independently of model accuracy.",
+        "Label temperature extrapolation, unknown uncertainty and the lack of a new specimen."
+      ],
+      "links": [
+        [
+          "monel.html",
+          "Explore the data"
+        ],
+        [
+          "#extend",
+          "Add a physical law"
+        ]
+      ],
+      "src": "https://github.com/WeichenFan/LeapSim/tree/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/examples/material_check",
+      "intro": "Predict thermal expansion from six measured temperatures. Compare three models on the same five hotter readings and locate the largest miss.",
+      "sections": [
+        {
+          "title": "",
+          "html": ""
+        },
+        {
+          "title": "What was measured",
+          "html": "<p>Wilmer H. Souder and Peter Hidnert, <em>Thermal Expansion of Nickel, Monel Metal, Stellite, Stainless Steel, and Aluminum</em>, Scientific Papers of the Bureau of Standards <strong>17</strong>, no. 426 (1921), pp. 497–519.</p>\n<ul>\n<li><a href=\"https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper426vol17p497_A2b.pdf#page=9\">Table 8 and Fig. 2, printed p. 505</a> identify S641 and give observations of relative axial length change from 23.4 °C. The <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/examples/material_check/s641.csv\">data</a> use only heating readings 1–12, transcribed from the table. Cooling readings 13–18 have a different thermal history. No graph digitization, recommended curve or tabulated interval coefficients supply the labels.</li>\n<li><a href=\"https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper426vol17p497_A2b.pdf#page=10\">Table 9, printed p. 506</a> identifies S641 as a hot-rolled, ¼ inch (6.35 mm) round Monel wire rod. The listed composition includes 66.58% nickel and 29.57% copper. Its annealed counterpart S688 is a different sample. <a href=\"https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper426vol17p497_A2b.pdf#page=2\">Page 498</a> describes nominal 30 cm specimens, the supplier and general apparatus.</li>\n<li>Each ppm means one micrometre per metre of reference length. The measured quantity is strain, ΔL/L₀. The table prints temperatures to 0.1 °C and changes to 1 ppm. The physical uncertainty of individual S641 readings remains unresolved. Printed increments and model residuals cannot substitute for a measurement uncertainty budget. All readings share one reference and specimen.</li>\n</ul>\n"
+        },
+        {
+          "title": "Temperature-block check",
+          "html": "<p>The <a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/examples/material_check/design.md\">design</a> fixed the roles before fitting after viewing the source. Use the reference at 23.4 °C and fit the six heating readings from 60.2 to 353.9 °C. Retain every heating observation above 400 °C for evaluation. No observations fall between 353.9 and 407.6 °C.</p>\n<p>For x = T − 23.4 °C expressed in kelvin, the model predicts strain in ppm as b x + c x². The catalog baseline has b = 14 and c = 0. Unweighted least squares through the reference gives b = 14.980164 for a refitted constant, and b = 13.917150 and c = 0.003856841 for the quadratic. Both use exactly the same fit observations. The quadratic&#39;s effective secant coefficient in ppm/K is b + c x.</p>\n<h4>Signed error on held readings</h4>\n<p>Errors below are prediction minus observation, in ppm of length. A negative number means too little predicted expansion. Retain the 457.9 °C reading, which contributes the largest quadratic error. No physical explanation for that residual is established.</p>\n<div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Data table\"><table>\n<thead>\n<tr>\n<th align=\"right\">Temperature (°C)</th>\n<th align=\"right\">Observed (ppm)</th>\n<th align=\"right\">Generic constant</th>\n<th align=\"right\">Fitted constant</th>\n<th align=\"right\">Quadratic</th>\n</tr>\n</thead>\n<tbody><tr>\n<td align=\"right\">407.6</td>\n<td align=\"right\">5,919</td>\n<td align=\"right\">−540.2</td>\n<td align=\"right\">−163.6</td>\n<td align=\"right\">−2.7</td>\n</tr>\n<tr>\n<td align=\"right\">457.9</td>\n<td align=\"right\">6,678</td>\n<td align=\"right\">−595.0</td>\n<td align=\"right\">−169.1</td>\n<td align=\"right\">+97.1</td>\n</tr>\n<tr>\n<td align=\"right\">501.2</td>\n<td align=\"right\">7,536</td>\n<td align=\"right\">−846.8</td>\n<td align=\"right\">−378.5</td>\n<td align=\"right\">−5.9</td>\n</tr>\n<tr>\n<td align=\"right\">548.5</td>\n<td align=\"right\">8,370</td>\n<td align=\"right\">−1,018.6</td>\n<td align=\"right\">−503.9</td>\n<td align=\"right\">+1.3</td>\n</tr>\n<tr>\n<td align=\"right\">601.3</td>\n<td align=\"right\">9,334</td>\n<td align=\"right\">−1,243.4</td>\n<td align=\"right\">−677.0</td>\n<td align=\"right\">−3.2</td>\n</tr>\n<tr>\n<td align=\"right\"><strong>Mean absolute error</strong></td>\n<td align=\"right\"></td>\n<td align=\"right\"><strong>848.8</strong></td>\n<td align=\"right\"><strong>378.4</strong></td>\n<td align=\"right\"><strong>22.1</strong></td>\n</tr>\n</tbody></table></div>\n<p>Remove each calibration reading in turn and the quadratic prediction at 601.3 °C ranges from 9,309.8 to 9,347.2 ppm. This range describes sensitivity to six omissions only. It has no confidence level and does not bound physical errors. No extrapolation beyond the measured domain or inference across alloys follows.</p>\n"
+        },
+        {
+          "title": "Comparing with LeapCore",
+          "html": "<p>At revision <code>30227dc84c5772ac572fadc9e1a5ceb9ec979998</code>, the <code>monel</code> entry in <code>leapcore/materials/data/metals.json</code> supplies <code>alpha_1_K = 0.000014</code>. It is a generic estimate with no specific processing or temperature range promised. Only that coefficient enters the baseline. For each model, the optional software check passes the corresponding secant value in K⁻¹ to <code>leapcore.thermal.feedback.strip</code> in free mode and checks <code>free_strain</code>. A unit reference length and the required modulus argument do not affect this result. No stress or modulus is validated. The fitted models are external comparisons and leave the card unchanged.</p>\n"
+        },
+        {
+          "title": "Reproduce",
+          "html": "<p>Start at the checkout root with Python 3.10 or later. The first two commands use only the standard library. Choose a new output path. The independent numerical test also needs NumPy. The last command requires the stated LeapSim checkout on the Python import path.</p>\n@@CODE0@@<p><a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/examples/material_check/predictions.json\">The saved record</a> includes the source, units, roles, predictions, signed errors, null measurement uncertainties, ranges from omitted calibration points and summary metrics. A useful plot places observed strain against temperature with hollow fit markers and solid held markers. Draw the generic prediction dashed, mark the 400 °C split and show the five signed residuals around a common zero alongside the curve.</p>\n"
+        },
+        {
+          "title": "Try a specimen-specific law",
+          "html": "<p>If you followed the previous step, stay in <code>examples/material_check</code>.</p>\n@@CODE1@@<p>At 457.9 °C the fitted model predicts 6,775.14 ppm, or 2.03254 mm of growth for an initially 300 mm rod. The table gives 6,678 ppm. That leaves a signed miss of <strong>+29.14 µm</strong> when expressed over this length. The result flags <code>above_fit_range</code> because the six fitting temperatures end at 353.9 °C. A temperature outside 23.4–601.3 °C is rejected.</p>\n<p><a href=\"https://github.com/WeichenFan/LeapSim/blob/541c8f98cbee8f1863a431cc5c58f5e1bf5b2045/examples/material_check/free_rod.py\">free_rod.py</a> keeps the catalog unchanged. Follow the calculation inside <code>free_expansion</code> to supply your own measured relation.</p>\n<ol>\n<li>Choose one quantity, specimen and loading path. Specify the temperature that defines the reference length. Keep a different specimen or an entire interval out of the fit.</li>\n<li>Fit on the allowed rows only. For this experiment the fitted response is strain in ppm. The secant coefficient from the reference is <code>(b + c * delta) * 1e-6</code> in K⁻¹. The instantaneous slope would instead contain <code>2 * c * delta</code>. Using that slope for the whole interval doubles the curvature contribution.</li>\n<li>Call <code>strip</code> with absolute temperatures in kelvin and the coefficient for this endpoint. In free motion, the material modulus is a required positive input but has no effect on the predicted strain. Constrained stress needs separate evidence.</li>\n<li>Compare free strain against an independently computed formula first. Then compare the predicted observable with each held reading. Keep the largest miss, the measurement units and all rejected inputs visible.</li>\n<li>For an agent, keep the fitter blind to evaluation labels. Have a separate reader check the source table, units and split. Save the input digest, assumptions, prediction before scoring, signed errors and the domain where the law is unsupported. If measurement uncertainty is unknown, record it as unknown. Use independent specimens before changing a general material default.</li>\n</ol>\n<p>For example, decide in advance whether the task cares about a 20 µm length error. On this 300 mm example the worst miss exceeds that illustrative tolerance even though the average is only 6.62 µm. This is a retrospective illustration of a decision threshold. It does not qualify the material for an application.</p>\n"
+        }
+      ],
+      "codes": [
+        {
+          "lang": "sh",
+          "text": "python3 -m pip install -e .\ncd examples/material_check\npython3 -B monel.py --check\npython3 -B monel.py --out reproduced.json\npython3 -B test_monel.py -v\npython3 -B monel.py --check --check-engine"
+        },
+        {
+          "lang": "sh",
+          "text": "python3 -B free_rod.py 457.9 --length-m 0.300\npython3 -B -m unittest -v test_free_rod"
+        }
+      ],
+      "data": [
+        [
+          407.6,
+          -2.7241470916863073
+        ],
+        [
+          457.9,
+          97.13555707710167
+        ],
+        [
+          501.2,
+          -5.896643209234947
+        ],
+        [
+          548.5,
+          1.3421707179483875
+        ],
+        [
+          601.3,
+          -3.2160626352782007
+        ]
+      ]
+    },
+    {
+      "id": "extend",
+      "label": "Extend LeapSim",
+      "title": "Add a heat conduction model",
+      "hardware": "CPU · A point calculation in LeapCore",
+      "prompt": "Save the example slab extension in a separate file. Run it without changing the library. Check signed power under reversal, equal temperatures, doubled thickness and doubled area. Verify zero thickness, set requests and certification are rejected. State what measurements would be needed before choosing a conductivity for a real sample.",
+      "checks": [
+        "Reproduce all four powers and add one new independent check.",
+        "Verify that the result stays uncertified.",
+        "Keep the assumptions of a uniform steady slab visible."
+      ],
+      "links": [
+        [
+          "#materials",
+          "Check against data"
+        ],
+        [
+          "#shared-heat",
+          "Follow heat in time"
+        ]
+      ],
+      "src": "static/docs/examples/slab.py",
+      "intro": "Add a model for heat flow through a slab, run a batch, and make the engine reject unsupported requests. This point calculation uses the CPU. You can supply your own law without editing the simulator.",
+      "sections": [
+        {
+          "title": "",
+          "html": ""
+        },
+        {
+          "title": "1. Write down the experiment",
+          "html": "<p>In steady one-dimensional conduction, heat flows from a warmer face to a cooler one. For a uniform slab with constant conductivity, signed power is <code>P = k A (T₁ − T₂) / d</code>. We take positive power to mean flow from face 1 to face 2. The <a href=\"https://phys.libretexts.org/Bookshelves/University_Physics/University_Physics_%28OpenStax%29/University_Physics_II_-_Thermodynamics_Electricity_and_Magnetism_%28OpenStax%29/01%253A_Temperature_and_Heat/1.08%253A_Temperature_and_Heat_%28Summary%29\">OpenStax chapter on temperature and heat</a> gives the constant-conductivity relation in its key equations.</p>\n<div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Data table\"><table>\n<thead>\n<tr>\n<th>Input</th>\n<th align=\"right\">Example</th>\n<th>Unit</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Conductivity k</td>\n<td align=\"right\">2</td>\n<td>W/(m K)</td>\n</tr>\n<tr>\n<td>Face temperatures</td>\n<td align=\"right\">310, 300</td>\n<td>K</td>\n</tr>\n<tr>\n<td>Area A</td>\n<td align=\"right\">0.02</td>\n<td>m²</td>\n</tr>\n<tr>\n<td>Thickness d</td>\n<td align=\"right\">0.01</td>\n<td>m</td>\n</tr>\n</tbody></table></div>\n<p>The illustrative conductivity gives a conductance of 4 W/K. The expected heat flow is 40 W. This exercise prescribes the two face temperatures. It does not evolve the temperature field in time.</p>\n"
+        },
+        {
+          "title": "2. Run the example",
+          "html": "<p>From a source checkout, install the base package. Save the <a href=\"static/docs/examples/slab.py\">slab extension</a> as <code>slab.py</code> in your working directory. It imports the installed package and writes no files.</p>\n@@CODE0@@@@CODE1@@"
+        },
+        {
+          "title": "3. Follow the interface",
+          "html": "<p>The factory receives the material parameter <code>k</code>. The input matrix has one row per slab and one column per boundary or geometry value. <code>ir.Program</code> stores the expression and <code>ir.eval_np</code> evaluates it on a batch. The family returns signed power in watts.</p>\n<p><code>register</code> associates the name with a factory inside this Python process. Register once, then attach the family to each new operator. Opening a new Python process clears the registration. Only register code you trust.</p>\n@@CODE2@@<p>The <code>audit</code> callable tests sample rows against numbers supplied by the caller. It returns <code>certified=False</code>. The kernel has no set enclosure. A caller requesting an enclosure or a certificate gets an error.</p>\n"
+        },
+        {
+          "title": "4. Challenge the model",
+          "html": "<div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Data table\"><table>\n<thead>\n<tr>\n<th>Change one input</th>\n<th align=\"right\">Expected power</th>\n<th>Failure revealed</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Swap the faces</td>\n<td align=\"right\">−40 W</td>\n<td>A hidden absolute value or reversed sign</td>\n</tr>\n<tr>\n<td>Equalize temperatures</td>\n<td align=\"right\">0 W</td>\n<td>A spurious source term</td>\n</tr>\n<tr>\n<td>Double the thickness</td>\n<td align=\"right\">20 W</td>\n<td>Multiplication by thickness instead of division</td>\n</tr>\n<tr>\n<td>Set thickness to zero</td>\n<td align=\"right\">Rejected</td>\n<td>A missing domain check</td>\n</tr>\n</tbody></table></div>\n<p>Try doubling only the area to 0.04 m². Add the new row to <code>rows</code> and append <code>80</code> to the expected vector. Run the check again. If the results differ, inspect the SI conversions before editing the expected values.</p>\n"
+        },
+        {
+          "title": "5. Replace the constant",
+          "html": "<p>For a source-free slab with temperature-dependent conductivity, integrate <code>k(T)</code> between the two boundary temperatures and multiply the result by <code>A / d</code>. For a linear law, the mean of the two endpoint conductivities is exact. For a curved law, check the integration error independently. Refuse endpoints or intermediate temperatures outside the source range.</p>\n<p>Keep a separate file for the reference table, specimen, measurement units, temperature branch and uncertainty. Test the calculation first against an independently evaluated formula. Then compare predictions to measurements excluded from calibration. The <a href=\"#materials\">material study</a> demonstrates both steps.</p>\n"
+        },
+        {
+          "title": "6. Decide what to claim",
+          "html": "<p>A trusted plugin can add a set kernel and a correspondence checker. Start with the <a href=\"https://github.com/WeichenFan/LeapSim/blob/main/docs/EXTENDING.md\">built-in diffusion example</a>. State the precise mathematical model and assumptions of any proof. Point samples alone cannot establish a bound for every input or verify physical accuracy.</p>\n<p>For an external simulator, keep imports inside the adapter and record its version, units and initial state. Compare matching steps with the source library, then compare the requested observable against data. Preserve the upstream license and cite the original method and implementation. Keep extensions local until their tests, limitations and provenance have been reviewed.</p>\n"
+        }
+      ],
+      "codes": [
+        {
+          "lang": "sh",
+          "text": "python -m pip install -e .\npython -B slab.py"
+        },
+        {
+          "lang": "text",
+          "text": "Watts [40.0, -40.0, 0.0, 20.0]\nCertified False\nRejected invalid thickness, certification and set mode"
+        },
+        {
+          "lang": "python",
+          "text": "\"\"\"A point-only LeapCore extension for a steady slab with constant conductivity.\"\"\"\nimport numpy as np\nfrom leapcore.compiler import ir\nfrom leapcore.plugins import PhysicsFamily, register\nfrom leapcore.sets.core.engine import CoreOperators\n\nNAME = \"example_slab_power\"\n\n\ndef family(*, k):\n    if not np.isfinite(k) or k <= 0:\n        raise ValueError(\"k must be positive in W/(m K)\")\n    ir.reset()\n    hot, cold, area, thickness = map(ir.inp, range(4))\n    watts = float(k) * area * (hot - cold) / thickness\n    model = ir.Program(NAME, 1, [watts], n_inp=4, state_names=[\"power_W\"])\n\n    def point(rows):\n        u = np.asarray(rows, dtype=np.float64)\n        if u.ndim != 2 or u.shape[1] != 4 or not len(u):\n            raise ValueError(\"Expected rows [T1_K, T2_K, area_m2, thickness_m]\")\n        if not np.isfinite(u).all() or (u <= 0).any():\n            raise ValueError(\"All four inputs must be finite and positive\")\n        y = ir.eval_np(model, np.zeros((len(u), 1)), inp_v=u)\n        if not np.isfinite(y).all():\n            raise ArithmeticError(\"Nonfinite power\")\n        return y[:, 0]\n\n    def audit(rows, expected):\n        np.testing.assert_allclose(point(rows), expected, rtol=1e-12, atol=1e-12)\n        return {\"checked_rows\": len(rows), \"certified\": False}\n\n    return PhysicsFamily(NAME, tuple(model.nodes), point, None, (), audit,\n                         (\"steady one-dimensional conduction\",),\n                         (\"variable conductivity\", \"contact resistance\", \"set bounds\"))\n\n\ndef main():\n    register(NAME, family)\n    op = CoreOperators().attach(NAME, k=2.0)\n    rows = [[310, 300, 0.02, 0.01], [300, 310, 0.02, 0.01],\n            [300, 300, 0.02, 0.01], [310, 300, 0.02, 0.02]]\n    result = op.execute(NAME, \"point\", rows)\n    np.testing.assert_allclose(result[\"value\"], [40, -40, 0, 20])\n    print(\"Watts\", result[\"value\"].tolist())\n    print(\"Certified\", result[\"certified\"])\n    for check, error in [\n        (lambda: op.execute(NAME, \"point\", [[310, 300, 0.02, 0]]), ValueError),\n        (lambda: op.execute(NAME, \"point\", rows, certify=True), ValueError),\n        (lambda: CoreOperators(set_mode=True).attach(NAME, k=2.0), NotImplementedError),\n    ]:\n        try:\n            check()\n        except error:\n            continue\n        raise AssertionError(\"An unsupported request was accepted\")\n    print(\"Rejected invalid thickness, certification and set mode\")\n\n\nif __name__ == \"__main__\":\n    main()"
+        }
+      ]
+    }
+  ]
+}

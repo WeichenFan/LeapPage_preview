@@ -8,9 +8,13 @@ Change a physical parameter in one of 36 interactive experiments, then inspect t
 - [Ink and graphite](https://weichenfan.github.io/LeapPage_preview/writing.html) compares a rolling ballpoint and a sliding pencil at three loads. Inspect the volume balance and download the frame data.
 - [Crystal vibrations](https://weichenfan.github.io/LeapPage_preview/#crystal) compares two modes of a periodic chain against their analytical frequencies.
 - [Plasma control](https://weichenfan.github.io/LeapPage_preview/fusion.html) separates a dimensionless control experiment from retrospective comparisons with reconstructed plasma boundaries.
-- [Theory](https://weichenfan.github.io/LeapPage_preview/theory.html) traces 137 Lean statements to their sources and assumptions. The proofs address the stated mathematical models. Numerical accuracy and agreement with measurements need separate evidence.
+- [Theory](https://weichenfan.github.io/LeapPage_preview/theory.html) traces 153 Lean statements to their sources and assumptions. The proofs address the stated mathematical models. Numerical accuracy and agreement with measurements need separate evidence.
+- [Thermal expansion](https://weichenfan.github.io/LeapPage_preview/monel.html) compares three predictions with five held measurements of one rod.
+- [Learning experiments](https://weichenfan.github.io/LeapPage_preview/g1.html) compare G1 learning across 192 runs. A [separate study](https://weichenfan.github.io/LeapPage_preview/reward.html) tests when to switch a reachability reward.
 
 ## Documentation
+
+Follow the worked projects for [GPU batches](https://weichenfan.github.io/LeapPage_preview/guide.html#gpu), [behavior cloning](https://weichenfan.github.io/LeapPage_preview/guide.html#cloning), [PPO](https://weichenfan.github.io/LeapPage_preview/guide.html#rl), [material accuracy](https://weichenfan.github.io/LeapPage_preview/guide.html#materials) and [model extensions](https://weichenfan.github.io/LeapPage_preview/guide.html#extend).
 
 Use the [guide](https://weichenfan.github.io/LeapPage_preview/guide.html) for installation, a CPU quickstart and 14 short tutorials, including a [robotics guide](https://weichenfan.github.io/LeapPage_preview/guide.html#robotics). Search the [API reference](https://weichenfan.github.io/LeapPage_preview/api.html) by name, argument or subject. The [agent guide](https://weichenfan.github.io/LeapPage_preview/guide.html#agents) provides 57 tasks, structured documentation and a [downloadable kit](https://weichenfan.github.io/LeapPage_preview/leapsim-examples.zip) with 50 scripts and expected results. Running the scripts requires a LeapSim checkout.
 

@@ -13,7 +13,9 @@
 <link rel="stylesheet" href="static/docs/links.css">
 <link rel="stylesheet" href="static/writing/player.css">
 <link rel="stylesheet" href="static/writing/essay.css">
-<script type="module" src="static/writing/player.js"></script>
+<script type="module" src="static/writing/player.js?v=1228d"></script>
+<link rel="stylesheet" href="static/writing/flake.css?v=1228d">
+<script type="module" src="static/writing/flake.js?v=1228d"></script>
 </head>
 <body class="writing-lab">
 <a class="skip" href="#stroke">Skip to the two tips</a>
@@ -84,10 +86,36 @@
   </details>
 </figure>
 
-<div class="iw-under"><span>Simulated close-up &nbsp; / &nbsp; 144 frames at 24 fps</span><a href="#balance">See the volume balance ↓</a></div>
+<div class="iw-under"><span>Simulated close-up &nbsp; / &nbsp; 144 frames at 24 fps</span><a href="#flakes">Zoom in on a flake ↓</a><a href="#balance">Volume balance ↓</a></div>
+</section>
+<section class="iw-chapter" id="flakes" aria-labelledby="flake-title">
+<div class="iw-heading"><div><p class="iw-over">01 &nbsp; / &nbsp; Slow motion at 0.5 N</p>
+<h2 id="flake-title">What breaks away?</h2></div>
+<p>Look just behind the tip. Thin pieces of the graphite composite slip across the paper. Some lodge in the texture. Others move on. The film stretches <strong>66.7 milliseconds</strong> of simulated motion across six seconds.</p></div>
+<figure class="flake-study">
+<div class="flake-view">
+<video id="flake-movie" muted playsinline controls preload="none" width="1600" height="1000" src="static/writing/micro-medium.mp4" poster="static/writing/micro-medium.jpg" aria-label="Slow rendering of graphite fragments emerging from the tip" aria-describedby="flake-note"><track kind="captions" src="static/writing/micro.vtt" label="English descriptions" srclang="en"></video>
+<div class="flake-field">200 μm field</div></div>
+<figcaption id="flake-note"><span>Fixed camera &nbsp; / &nbsp; Pencil travel in this shot</span><output for="flake-index" id="flake-position">Poster · 33.80 μm</output></figcaption>
+<label class="flake-scrub"><span>Frame</span><input id="flake-index" type="range" min="0" max="143" step="1" value="72"><output for="flake-index" id="flake-frame">72 / 143</output></label>
+</figure>
+<div class="flake-compare">
+<div><p class="iw-over">Full 6 mm stroke &nbsp; / &nbsp; Pencil only</p>
+<h3>Where does the graphite go?</h3><p>Change the load to recalculate the split for the entire stroke. The slow-motion shot above stays at 0.5 N.</p>
+<label for="flake-force">Normal load</label> <select id="flake-force"><option value="0">0.2 N</option><option value="1" selected>0.5 N</option><option value="2">0.8 N</option></select></div>
+<figure class="flake-plate"><div class="flake-key"><b>Wear volume</b><span id="flake-total">0.900 nL</span></div>
+<div class="flake-strip" role="img" id="flake-strip" aria-label="Retained fines 53.04 percent, retained flakes 14.96 percent, unretained 32 percent"><i></i><i></i><i></i></div>
+<dl aria-live="polite" id="flake-fractions"><div><dt>Fine deposit</dt><dd>0.47736 nL</dd></div><div><dt>Trapped flakes</dt><dd>0.13464 nL</dd></div><div><dt>Loose material</dt><dd>0.28800 nL</dd></div><div><dt>Tip recession</dt><dd>14.68 μm</dd></div></dl>
+<figcaption>In this model load changes the amount removed. The fractions stay fixed.</figcaption></figure></div>
+<details class="iw-method"><summary>How realistic is the breakup?</summary>
+<p>Microscopy shows particles in a pencil trace and platelets in a pencil core. See <a href="https://doi.org/10.1038/srep03812">Lin et al., Figure 1c–d</a>. <a href="https://doi.org/10.1016/0043-1648(96)06952-9">Blau and Gardner</a> also observed material among paper fibers. The relation between transfer and hardness varied by substrate.</p>
+<p>The simulation first computes how much material wears away. It divides that volume between fine material and discrete grains. Each full stroke assigns 715 grains to the paper and 286 to loose material. The assigned paths include release, sliding and settling. The camera sees only a small part of the stroke.</p>
+<p>These counts, shapes and paths are modeling choices. Dividing one flake into eight similar pieces with half the dimensions would leave the same total volume. The wear law alone cannot determine fragment sizes, crack paths or when a tip snaps. That would require independent measurements of the core, paper and recovered fragments.</p>
+</details>
+<div class="iw-under"><a href="static/writing/grains.csv" download>All three strokes · 432 rows ↓</a><a href="films.html#flakes">Open in Films ↗</a><a href="#balance">Compare with ink ↓</a></div>
 </section>
 <section class="iw-chapter" id="balance">
-<div class="iw-heading"><div><p class="iw-over">01 &nbsp; / &nbsp; The final stroke</p><h2>Where did the material go?</h2></div>
+<div class="iw-heading"><div><p class="iw-over">02 &nbsp; / &nbsp; The final stroke</p><h2>Where did the material go?</h2></div>
 <p>At 0.5 N the ball offers 2.304 nL of ink. The paper keeps <strong>1.536 nL</strong>. Most has already soaked in when the tip reaches the end. The pencil sheds 0.900 nL of solid, of which <strong>0.612 nL</strong> stays on the surface.</p></div>
 <figure class="iw-paper">
 <div class="iw-balance-title"><span>Volume per stroke</span><span>0.5 N &nbsp; / &nbsp; nL</span></div>
@@ -105,7 +133,7 @@
 <div class="iw-under"><a href="static/writing/strokes.csv" download>Six strokes · CSV ↓</a><a href="static/writing/frames.csv" download>Frame data · CSV ↓</a><a href="static/writing/loads.json" download>Player data · JSON ↓</a></div>
 </section>
 <section class="iw-chapter">
-<div class="iw-heading"><div><p class="iw-over">02 &nbsp; / &nbsp; Two transfer models</p><h2>Rolling and sliding</h2></div>
+<div class="iw-heading"><div><p class="iw-over">03 &nbsp; / &nbsp; Two transfer models</p><h2>Rolling and sliding</h2></div>
 <p>The motion is prescribed. A ball of radius 0.35 mm rolls without slip. The pencil translates without rotating. Each step moves the contact point by Δs = 6/143 mm.</p></div>
 <div class="iw-models">
 <article><h3>Ballpoint</h3><p>Each step sweeps a strip of ink of width 2a and film thickness h = 1.2 μm. Of the offered volume B, a load-dependent fraction reaches the paper as D.</p>
@@ -121,10 +149,10 @@
 <p>The two updates sum to S + A + D. For the pencil, E = G = 1. Stopping either tip ends delivery. Previously deposited ink can keep soaking in.</p></details>
 <details class="iw-method"><summary>What the camera shows</summary>
 <p>LeapCore evaluates the transfer and spatial weights on the CPU in double precision. Each interval spreads its deposit over six patches. Within a patch, a parabolic profile is multiplied by the same paper texture and normalized so that the integrated deposit equals the assigned volume.</p>
-<p>The camera follows a three-dimensional tip over a 4,096 × 1,536 deposit map. It reveals the finished map as the tip advances. Flecks, fibers, reflections and color are rendering choices. The numbers come from the simulation at each frame. Image brightness cannot be used to measure the deposited volume.</p></details>
+<p>The ballpoint view reveals the deposited ink map as the tip rolls. The pencil model subtracts wear from the tip and distributes it between fine material and moving flakes. The paper texture and lighting are illustrative. Use the recorded volumes to compare strokes. Brightness also depends on viewing angle.</p></details>
 </section>
 <section class="iw-chapter" id="checks">
-<div class="iw-heading"><div><p class="iw-over">03 &nbsp; / &nbsp; Verification</p><h2>Account for every drop.</h2></div>
+<div class="iw-heading"><div><p class="iw-over">04 &nbsp; / &nbsp; Verification</p><h2>Account for every drop.</h2></div>
 <p>For a balanced initial state, an exact rational calculation preserves the volume balance after any finite sequence of transfers. Each tool has its own balance.</p></div>
 <div class="iw-formula">Offered volume <span>=</span> surface <span>+</span> absorbed <span>+</span> unretained</div>
 <div class="iw-models">
