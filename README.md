@@ -1,11 +1,17 @@
-# LeapSim web page (preview)
+# LeapSim
 
-The web page of [LeapSim](https://github.com/WeichenFan/LeapSim). It is plain HTML, CSS and JavaScript, with no build step.
+[Explore the interactive preview](https://weichenfan.github.io/LeapPage_preview/) · [LeapSim repository](https://github.com/WeichenFan/LeapSim)
 
-View it locally:
+Replay six decisions, explore 50 physics tasks and follow a wave through a model crystal. The page runs in a browser and reads recorded simulations. A WebGL 2 context enables interactive mission playback.
 
-```bash
-python3 -m http.server 8000
+## Run locally
+
+Serve this directory over HTTP and open [localhost on port 8000](http://localhost:8000/).
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Fonts: Cormorant Garamond and Josefin Sans, SIL Open Font License (texts in `static/fonts`). Flight data and spacecraft images: NASA/JPL, see the credits at the end of the page.
+## Credits
+
+LeapSim Team created the Gate, Worlds, Grains and Dawn stills. The flight reconstruction uses [NASA/JPL Horizons](https://ssd.jpl.nasa.gov/horizons/). The crystal example uses [MDAnalysis](https://www.mdanalysis.org/citations/). The [methods](https://weichenfan.github.io/LeapPage_preview/#limits) describe the checks and their scope. The bundled fonts retain their SIL Open Font License texts in `static/fonts`.

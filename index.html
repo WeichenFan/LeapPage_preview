@@ -3,102 +3,100 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LeapSim: Agentic Physics for Robot Learning</title>
-<meta name="description" content="LeapSim simulates many worlds on GPUs. Lean checks proofs about proposed physical laws. One example links the clock of a processor to the motion of a robot joint.">
-<meta property="og:title" content="LeapSim: Agentic Physics for Robot Learning">
-<meta property="og:image" content="https://weichenfan.github.io/LeapPage_preview/static/img/terminal_s.jpg">
-<meta name="theme-color" content="#0b0b0c">
-<link rel="preload" href="static/fonts/JosefinSans-Thin.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="static/style.css?v=1227h">
+<title>LeapSim · Agentic Physics for Robot Learning</title>
+<meta name="description" content="Explore how LeapSim tests robot actions across simulated worlds. Replay six decisions, inspect 50 physics tasks and see what Lean verifies.">
+<meta property="og:title" content="LeapSim · Agentic Physics for Robot Learning">
+<meta property="og:image" content="https://weichenfan.github.io/LeapPage_preview/static/img/worlds-wide.jpg">
+<meta name="theme-color" content="#111416">
+<link rel="stylesheet" href="static/style.css?v=1227m">
+<link rel="icon" href="static/img/brand.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/solid.css?v=1227m">
 </head>
 <body>
+<a class="skip" href="#missions">Skip to missions</a>
 
-<header class="gate">
-  <div class="plate">
-    <div class="stage">
-      <picture><source media="(max-aspect-ratio: 4/5)" srcset="static/img/terminal_tall.webp"><img src="static/img/terminal.webp" srcset="static/img/terminal_s.webp 1280w, static/img/terminal.webp 2560w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="An old computer terminal glows in a dark hall" fetchpriority="high" width="2560" height="1440"></picture>
-      <video muted loop playsinline autoplay aria-hidden="true"><source src="static/video/terminal_tall.mp4" type="video/mp4" media="(max-aspect-ratio: 4/5)"><source src="static/video/terminal.mp4" type="video/mp4"></video>
-      <canvas id="glass" tabindex="0" role="application" aria-label="Terminal with six missions. Press 1 to 6 to start one, Escape to leave."></canvas>
+<header class="mast wrap" id="top">
+  <a class="wordmark" href="#top" aria-label="LeapSim home">
+    <svg viewBox="0 0 37 34" width="36" height="34" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>
+    LeapSim
+  </a>
+  <nav aria-label="Explore LeapSim" id="mainnav">
+    <a href="#missions">Missions</a><a href="#archive">Law library</a><a href="#pipeline">Research</a><a href="#crystal">Crystal lab</a><a href="#begin">Get started <span aria-hidden="true">↘</span></a>
+  </nav>
+  <button type="button" id="nav-toggle" aria-expanded="false" aria-controls="mainnav" hidden>Menu <span aria-hidden="true">+</span></button>
+</header>
+<main>
+  <section id="cinema" class="wrap" aria-label="Four views of LeapSim">
+    <div class="feature" data-scene="worlds">
+      <picture class="hero-image">
+        <source media="(max-width:640px)" srcset="static/img/worlds-portrait.jpg">
+        <img id="hero-still" src="static/img/worlds-wide.jpg" fetchpriority="high" width="1600" height="900" alt="A backlit robot arm stands in a hall filled with other arms.">
+      </picture>
+      <div class="feature-copy" aria-live="polite" aria-atomic="true">
+        <h1 id="headline">One law.<br>Many worlds.</h1>
+        <p id="hero-line">Test a robot’s next move across thousands of simulated worlds with LeapSim.</p>
+        <a class="action" id="hero-action" href="#missions">Explore missions <span aria-hidden="true">↓</span></a>
+      </div>
+      <button type="button" id="enlarge" aria-label="View both compositions of Worlds" title="View both compositions" hidden>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg>
+      </button>
     </div>
-  </div>
-  <canvas id="vision" aria-hidden="true"></canvas>
-  <div class="gate-text">
-    <h1>LeapSim</h1>
-    <p class="creed">One law. Many worlds.</p>
-  </div>
-  <div class="programs" role="group" aria-label="Missions">
+    <div class="reel" role="group" aria-label="Select a scene" hidden>
+      <button type="button" aria-pressed="false" aria-label="Show Gate">
+        <span class="take">Gate<small aria-hidden="true">01</small></span>
+        <span class="thumbnails"><img src="static/img/gate-wide.jpg" width="1600" height="900" alt="" loading="lazy"><img src="static/img/gate-portrait.jpg" width="739" height="1600" alt="" loading="lazy"></span>
+      </button>
+      <button type="button" aria-pressed="true" aria-label="Show Worlds">
+        <span class="take">Worlds<small aria-hidden="true">02</small></span>
+        <span class="thumbnails"><img src="static/img/worlds-wide.jpg" width="1600" height="900" alt="" loading="lazy"><img src="static/img/worlds-portrait.jpg" width="739" height="1600" alt="" loading="lazy"></span>
+      </button>
+      <button type="button" aria-pressed="false" aria-label="Show Grains">
+        <span class="take">Grains<small aria-hidden="true">03</small></span>
+        <span class="thumbnails"><img src="static/img/grains-wide.jpg" width="1600" height="900" alt="" loading="lazy"><img src="static/img/grains-portrait.jpg" width="739" height="1600" alt="" loading="lazy"></span>
+      </button>
+      <button type="button" aria-pressed="false" aria-label="Show Dawn">
+        <span class="take">Dawn<small aria-hidden="true">04</small></span>
+        <span class="thumbnails"><img src="static/img/dawn-wide.jpg" width="1600" height="900" alt="" loading="lazy"><img src="static/img/dawn-portrait.jpg" width="739" height="1600" alt="" loading="lazy"></span>
+      </button>
+    </div>
+  </section>
+  <dialog id="stills" aria-labelledby="frame-title">
+    <div class="lightbar"><h2 id="frame-title">Worlds</h2><button type="button" class="close" aria-label="Close stills">Close <span aria-hidden="true">×</span></button></div>
+    <div class="frames"><img id="wide-shot" alt=""><img id="tall-shot" alt=""></div>
+    <div class="lightbar"><p id="frame-description"></p><div><button type="button" aria-label="Previous scene" id="prev-shot">←</button><button type="button" aria-label="Next scene" id="next-shot">→</button></div></div>
+  </dialog>
+
+  <section id="missions" class="gate wrap section" aria-labelledby="missions-title">
+    <div class="terminal-copy">
+      <p class="kind">Interactive replays</p>
+      <h2 id="missions-title">Six missions</h2>
+      <p>Choose a mission, then try a different decision. Each replay follows simulations run in LeapSim.</p>
+      <div class="programs" role="group" aria-label="Missions">
     <button type="button" data-run="0">Reach Saturn</button><button type="button" data-run="1">Break the sound barrier</button><button type="button" data-run="2">Outlast the earthquake</button><button type="button" data-run="3">Cross the storm</button><button type="button" data-run="4">Find the smallest chip</button><button type="button" data-run="5">Lift what you cannot see</button>
   </div>
-  <p id="say" class="unseen" aria-live="polite"></p>
-  <button type="button" id="back">Step back</button>
-  <nav aria-label="Resources">
-    <a href="https://github.com/WeichenFan/LeapSim">Code</a>
-    <a href="#voyager">Discover</a>
-    <a href="#begin">Begin</a>
-  </nav>
-</header>
-
-<main>
-<section class="voyage" id="voyager" tabindex="-1">
-  <div class="intro">
-    <div><p class="kind rise">One flight in detail</p><h2 class="rise">Voyager 1 at Jupiter</h2></div>
-    <p class="rise">In March 1979 a spacecraft fell past Jupiter and left the planet with enough speed to reach Saturn. We gave its start a small error, simulated the flyby half a million times, and asked where it could be at every hour.</p>
-  </div>
-  <canvas id="flight" role="img" aria-label="The path of Voyager 1 past Jupiter. A magnifying glass shows the simulated futures around it, a band targeting 99 percent of simulated flights, and the real flight inside that set."></canvas>
-  <label class="time" for="hour"><span id="hour-now">2 March 1979, 12:00</span><input id="hour" type="range" min="0" max="144" step="0.25" value="0" aria-label="Hours of the flyby"></label>
-  <ol class="beats">
-    <li><button><b>The gift</b><span>Seen from Jupiter it leaves as fast as it came. Seen from the Sun it has gone from 14 to 26 km/s.</span></button></li>
-    <li><button><b>Every future</b><span>The start is uncertain by about 100 km and 1 m/s along each axis. Jupiter pulls the futures apart.</span></button></li>
-    <li><button><b>One set</b><span>The blue region is made to hold 99% of the simulated flights at every hour. It held 98.97% of 524,288 new ones.</span></button></li>
-    <li><button><b>The real flight</b><span>Gold is the track that NASA reconstructed. After the start it stays inside at all 144 hours.</span></button></li>
-  </ol>
-  <p class="note rise">The simulation includes the Sun, Jupiter and its large moons. We chose the size of the starting error after a first look at the data, so this is a comparison and no forecast. Set drawn in the plane of the flyby.</p>
-</section>
-
-<section class="idea" id="pipeline">
-  <div class="say">
-    <p class="kind rise">Agentic pipeline with Lean</p>
-    <h2 class="rise">Ask for a law</h2>
-    <p class="lead rise">Say what you need in a sentence. Agents write the law and its program. Then the checks begin. Tests try to break it, the proof checker Lean goes through the mathematics, and the GPU code is read back and compared. What fails goes back with the reason.</p>
-    <dl class="nums rise"><div><dt>51</dt><dd>laws in the library today</dd></div><div><dt>1 of 244</dt><dd>new submissions, repeats included, had passed all required checks by 07:28 on 27 December</dd></div></dl>
-  </div>
-  <figure class="rise"><canvas id="loop" role="img" aria-label="A law travels from request to program, tests, proof and GPU code. Twice it is refused and sent back."></canvas><figcaption>Illustration of the loop.</figcaption></figure>
-</section>
-
-<section class="idea flip" id="proof">
-  <div class="say">
-    <p class="kind rise">Verifiable</p>
-    <h2 class="rise">Check every link</h2>
-    <p class="lead rise">A proof helps only if it is about the code that runs. For 14 laws, Lean ties the time step to the GPU code we read back. For the pendulum the proof starts at our reading of the published equation. The GPU itself we test.</p>
-    <dl class="nums rise"><div><dt>14 of 14</dt><dd>step rules match the GPU instructions in exact arithmetic under our instruction model</dd></div><div><dt>182</dt><dd>proved statements, accepted by a second, independent checker</dd></div></dl>
-  </div>
-  <figure class="rise"><canvas id="board" role="img" aria-label="Table of 14 laws. Step and GPU code are proved for all, a rounding bound for one step exists for 11, the published equation is tied for one, and all are tested on a real GPU."></canvas><figcaption><i class="k k-blue"></i>proved <i class="k k-amber"></i>tested <i class="k k-dim"></i>not yet. A proof can match the step even when the step is too coarse or the source was misread. We planted 85 wrong laws. The first check let 58 pass, a second one still let 17 pass. Their equations were right, but a label, description or source was wrong.</figcaption></figure>
-</section>
-
-<section class="idea" id="worlds">
-  <div class="say">
-    <p class="kind rise">Efficiency</p>
-    <h2 class="rise">Run every world</h2>
-    <p class="lead rise">One GPU runs thousands of worlds at once. More GPUs share the work and return the same final positions, byte for byte.</p>
-    <dl class="nums rise"><div><dt>27.9–30.0×</dt><dd>the throughput of one H100 on 32 cards for 262,144 independent worlds across three scenes.</dd></div><div><dt>1.34 to 9.70×</dt><dd>the speed of MuJoCo Warp, another GPU simulator, for the same simulated time in 36 of 36 comparisons</dd></div></dl>
-  </div>
-  <figure class="rise"><canvas id="race" role="img" aria-label="The same 262,144 lifts take 12 seconds on one GPU and 0.43 seconds on 32 GPUs. In 36 comparisons LeapSim is 1.34 to 9.70 times as fast as MuJoCo Warp."></canvas><figcaption>Setup and compilation are not included. Above H100 GPUs. Below RTX 5090, three box scenes, several builds of our optional fast kernels. LeapSim leads in 28 of 36 per step. In cold-start training, Warp led in 9 of 10 pairs on each of two tasks. Both missed the accuracy targets.</figcaption></figure>
-</section>
-
-<section class="idea flip" id="reward">
-  <div class="say">
-    <p class="kind rise">Dense reward</p>
-    <h2 class="rise">Feel the slope</h2>
-    <p class="lead rise">One grasp can succeed by chance. Try it in thousands of worlds and a pattern emerges. A small shift in the grip can make success much more likely.</p>
-    <dl class="nums rise"><div><dt>+46 points</dt><dd>higher mean checkpoint success with rewards for progress compared with success alone, across four simulated tasks</dd></div><div><dt>2.07×</dt><dd>as fast to 80% success on H100 with search, imitation and brief policy training compared with dense PPO from scratch</dd></div></dl>
-  </div>
-  <figure class="rise"><canvas id="hill" role="img" aria-label="In one world every grasp succeeds. In 2,048 worlds the success rate forms a hill, and a grasp can climb it."></canvas><figcaption>45 grips at 45 N, each in 2,048 simulated worlds. Training was a separate experiment. Using this hill as a reward has yet to show a gain. Searching from one start already gave 1.97× on H100. Multiple starts added about 5%.</figcaption></figure>
-</section>
+      <p class="footnote">Click or press Space to advance. Use the arrow keys to compare choices and Esc to return.</p>
+    </div>
+    <div class="plate">
+      <div class="stage">
+        <picture><img src="static/img/terminal_s.webp" width="1280" height="720" loading="lazy" alt="A glowing terminal in a dark hall."></picture>
+        <video muted loop playsinline preload="none" aria-hidden="true"><source src="static/video/terminal.mp4" type="video/mp4"></video>
+        <canvas id="glass" tabindex="0" role="application" aria-label="Interactive terminal. Choose a mission using keys 1 through 6. Press Escape to leave."></canvas>
+      </div>
+    </div>
+    <div id="projection" role="dialog" aria-modal="true" aria-label="Mission replay" aria-hidden="true" inert>
+      <span id="mission-label"></span>
+      <canvas id="vision" tabindex="-1" role="application" aria-label="Mission playback. Press Space to advance, arrow keys to compare choices, or Escape to leave."></canvas>
+      <p id="say" class="unseen" aria-live="polite"></p>
+      <button type="button" id="back" aria-label="Exit mission">Close <span aria-hidden="true">×</span></button>
+    </div>
+    <p class="no-webgl" role="status" hidden>This replay needs WebGL 2. The <a href="#archive">law library</a> is available without it.</p>
+    <noscript>Turn on JavaScript to use the interactive replays.</noscript>
+  </section>
 
 <section class="archive" id="archive">
   <div class="intro">
-    <div><p class="kind rise">The archive</p><h2 class="rise">One task for every law</h2></div>
-    <p class="rise"><span id="archive-count"></span> We try settings in order and take the first that clears a 95% success threshold after allowing for sampling error. We test it in fresh simulations. The blue band separately targets 99% of whole curves.</p>
+    <div><p class="kind rise">Recorded simulations</p><h2 class="rise">Law library</h2></div>
+    <p class="rise"><span id="archive-count"></span> We choose the first setting whose lower confidence bound reaches 95% success. We then test it on 4,096 fresh trials. The blue band has a separate goal of covering 99% of complete curves.</p>
   </div>
   <div class="show" id="example" role="region" aria-labelledby="x-title" tabindex="-1"><div class="archive-tools"><button type="button" id="cycle">Pause tour</button><a href="#groups">Choose a task ↓</a></div>
     <div class="label"><h3 id="x-title"></h3><p id="x-task"></p></div>
@@ -109,6 +107,146 @@
   <div id="wall" role="group" aria-label="Choose a recorded task"></div>
 </section>
 
+<section class="voyage" id="voyager" tabindex="-1">
+  <div class="intro">
+    <div><p class="kind rise">Flight reconstruction</p><h2 class="rise">Voyager 1 at Jupiter</h2></div>
+    <p class="rise">A small error in Voyager’s starting position can grow as the spacecraft swings past Jupiter. Follow 524,288 simulated flybys, hour by hour, against the flight reconstructed by NASA.</p>
+  </div>
+  <canvas id="flight" role="img" aria-label="The path of Voyager 1 past Jupiter. A magnifying glass shows the simulated futures around it, a band targeting 99 percent of simulated flights, and the real flight inside that set."></canvas>
+  <label class="time" for="hour"><span id="hour-now">2 March 1979, 12:00</span><input id="hour" type="range" min="0" max="144" step="0.25" value="0" aria-label="Hours of the flyby"></label>
+  <ol class="beats">
+    <li><button><b>Speed gained</b><span>Seen from Jupiter it leaves as fast as it came. Seen from the Sun it has gone from 14 to 26 km/s.</span></button></li>
+    <li><button><b>Starting uncertainty</b><span>The start is uncertain by about 100 km and 1 m/s along each axis. Jupiter pulls the futures apart.</span></button></li>
+    <li><button><b>The probability band</b><span>We targeted 99% coverage of whole flights. In a fresh test, 98.97% stayed inside the blue region for every recorded hour.</span></button></li>
+    <li><button><b>The real flight</b><span>Gold is the track that NASA reconstructed. After the start it stays inside at all 144 hours.</span></button></li>
+  </ol>
+  <p class="note rise">The simulation includes the Sun, Jupiter and its large moons. We chose the size of the starting error after a first look at the data, so this is a comparison and no forecast. Set drawn in the plane of the flyby.</p>
+</section>
+
+<section class="idea" id="pipeline">
+  <div class="say">
+    <p class="kind rise">Agentic physics</p>
+    <h2 class="rise">From a sentence to a law</h2>
+    <p class="lead rise">Describe the motion you want to simulate. Agents write an equation and a program. Tests search for counterexamples, Lean checks a proof of the step, and a separate check reads back the GPU instructions.</p>
+    <dl class="nums rise"><div><dt>51</dt><dd>laws in this collection</dd></div><div><dt>1 of 244</dt><dd>submissions cleared the full review in an early trial that included repeat attempts</dd></div></dl>
+  </div>
+  <figure class="rise"><canvas id="loop" role="img" aria-label="A law travels from request to program, tests, proof and GPU code. Twice it is refused and sent back."></canvas><figcaption>A failed check sends the proposal back to its author with a reason. The animation illustrates two revisions.</figcaption></figure>
+</section>
+
+<section class="idea flip" id="proof">
+  <div class="say">
+    <p class="kind rise">Proof and measurement</p>
+    <h2 class="rise">What Lean verifies</h2>
+    <p class="lead rise">For 14 laws, Lean connects the written step to a model of the GPU instructions. For one of them, the pendulum, the proof also connects the step to our interpretation of the published equation.</p>
+    <dl class="nums rise"><div><dt>14 of 14</dt><dd>step rules match the GPU instructions in exact arithmetic under our instruction model</dd></div><div><dt>182</dt><dd>proved statements, accepted by a second, independent checker</dd></div></dl>
+  </div>
+  <figure class="rise"><canvas id="board" role="img" aria-label="Table of 14 laws. Step and GPU code are proved for all, a rounding bound for one step exists for 11, the published equation is tied for one, and all are tested on a real GPU."></canvas><figcaption><i class="k k-blue"></i>proved <i class="k k-amber"></i>tested <i class="k k-dim"></i>not yet. A proof can match the step even when the step is too coarse or the source was misread. We planted 85 wrong laws. The first check let 58 pass, a second one still let 17 pass. Their equations were right, but a label, description or source was wrong.</figcaption></figure>
+</section>
+
+<section id="crystal" class="solid wrap section" aria-labelledby="solid-title">
+  <div class="sd-heading">
+    <div>
+      <p class="sd-kicker">Molecular dynamics</p>
+      <h2 id="solid-title">How a crystal rings</h2>
+      <p class="sd-lead">Springs link 32 identical atoms. At the same amplitude, shorter waves stretch the springs more and the chain vibrates faster.</p>
+    </div>
+    <div class="sd-modes" role="group" aria-label="Waves along the chain" hidden>
+      <button type="button" data-mode="3" aria-pressed="true">Mode 3</button>
+      <button type="button" data-mode="7" aria-pressed="false">Mode 7</button>
+    </div>
+  </div>
+  <p class="sd-status" role="status">The recorded frequencies are 2.143 THz for mode 3 and 4.683 THz for mode 7. Enable JavaScript to explore the 513 frames.</p>
+  <div class="sd-work" hidden>
+    <figure class="sd-lattice">
+      <svg viewBox="0 0 464 464" role="img" aria-labelledby="sd-ring-title sd-ring-desc">
+        <title id="sd-ring-title">A periodic chain of 32 atoms</title>
+        <desc id="sd-ring-desc">The two ends are neighbors. Each atom moves along the ring. The inner profile extends outward for positive displacement and inward for negative displacement.</desc>
+        <defs>
+          <radialGradient id="sd-bead" cx=".3" cy=".23" r=".77">
+            <stop stop-color="#fffaf0"/><stop offset=".27" stop-color="#e0dbd1"/>
+            <stop offset=".56" stop-color="#a6a6a2"/><stop offset=".84" stop-color="#494c4c"/>
+            <stop offset=".96" stop-color="#2a2c2c"/><stop offset="1" stop-color="#505354"/>
+          </radialGradient>
+          <radialGradient id="sd-halo">
+            <stop stop-color="#111416" stop-opacity="0"/><stop offset=".73" stop-color="#9d9587" stop-opacity=".045"/>
+            <stop offset=".87" stop-color="#cec5ab" stop-opacity=".09"/><stop offset="1" stop-color="#111416" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="232" cy="232" r="232" fill="url(#sd-halo)"/>
+        <circle cx="232" cy="232" r="201" fill="none" stroke="#858788" stroke-width="1.3"/>
+        <circle cx="232" cy="232" r="145" fill="none" stroke="#777c7c" stroke-width="1.35" stroke-dasharray="2 5"/>
+        <g class="sd-dashes" stroke="#888985" stroke-width="1.1"></g>
+        <path class="sd-area" fill="#e6cfad" fill-opacity=".105" fill-rule="evenodd"/>
+        <path class="sd-wave" fill="none" stroke="#e6cfad" stroke-width="1.9" stroke-linejoin="round"/>
+        <g class="sd-points" fill="#e6cfad"></g>
+        <g class="sd-atoms" fill="url(#sd-bead)"></g>
+        <g text-anchor="middle" fill="#f4f0e8">
+          <text x="232" y="196" class="sd-wave-count"></text>
+          <text x="232" y="249" class="sd-rate"></text>
+          <text x="232" y="280" class="sd-rate-label">THz · fitted</text>
+        </g>
+      </svg>
+      <figcaption>Atoms slide along the chain at <strong>12×</strong> displacement. The inner line plots each atom’s shift.</figcaption>
+    </figure>
+    <div class="sd-panel">
+      <div class="sd-chart-head">
+        <div class="sd-views" role="group" aria-label="Quantity plotted over time">
+          <button type="button" data-view="signal" aria-pressed="true">Amplitude</button>
+          <button type="button" data-view="error" aria-pressed="false">Difference</button>
+        </div>
+        <span class="sd-value"></span>
+      </div>
+      <svg class="sd-plot" role="img" aria-label="Signed amplitude over time">
+        <g class="sd-grid"></g>
+        <path class="sd-trace" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <g class="sd-marker" stroke="#e6cfad">
+          <line stroke-width="1.2"/><circle r="4.8" stroke-width="2" fill="#111416"/>
+        </g>
+      </svg>
+      <div class="sd-transport">
+        <button class="sd-play" type="button">Play</button>
+        <input class="sd-seek" type="range" aria-label="Simulation time" min="0" max="512" step="1" value="0">
+        <span class="sd-clock">0.000 ps</span>
+      </div>
+      <p class="sd-chart-note"></p>
+      <p class="sd-insight" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="sd-foot">
+    <p>LeapCore integrated the motion. <a href="https://www.mdanalysis.org/citations/">MDAnalysis 2.11.0</a> read the positions and measured all 32 bonds at every step.
+      <span class="sd-cites"><a href="https://doi.org/10.1002/jcc.21787">Michaud-Agrawal et al. (2011)</a> <a href="https://doi.org/10.25080/majora-629e541a-00e">Gowers et al. (2016)</a></span></p>
+    <details>
+      <summary>Model and data</summary>
+      <div class="sd-detail">
+        <p>This illustrative <a href="https://solidstate.quantumtinkerer.tudelft.nl/7_tight_binding/">harmonic chain</a> has a spacing of 3 Å, a mass of 28 u per atom and a spring constant of 25 N/m. The ring shows how the ends connect. The model is one-dimensional.</p>
+        <p>LeapCore used <a href="https://doi.org/10.1063/1.442716">velocity Verlet</a> in double precision for 512 steps. A sinusoidal fit to the signed mode amplitude gives the displayed frequency. The predicted shift compares the discrete and continuous solutions.</p>
+        <p><a href="static/data/solid.json" download="solid.json">Download the 513 frames (JSON)</a>. Site displacements are stored by symmetry and rounded to a millionth of an angstrom. The file retains both amplitude traces at full precision.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+
+<section class="idea" id="worlds">
+  <div class="say">
+    <p class="kind rise">Throughput</p>
+    <h2 class="rise">Parallel worlds</h2>
+    <p class="lead rise">One GPU can run thousands of independent worlds. In these tests, distributing them across 32 GPUs preserved the final positions byte for byte.</p>
+    <dl class="nums rise"><div><dt>27.9–30.0×</dt><dd>the throughput of one H100 on 32 cards for 262,144 independent worlds across three scenes.</dd></div><div><dt>1.34 to 9.70×</dt><dd>the speed of MuJoCo Warp, another GPU simulator, for the same simulated time in 36 of 36 comparisons</dd></div></dl>
+  </div>
+  <figure class="rise"><canvas id="race" role="img" aria-label="The same 262,144 lifts take 12 seconds on one GPU and 0.43 seconds on 32 GPUs. In 36 comparisons LeapSim is 1.34 to 9.70 times as fast as MuJoCo Warp."></canvas><figcaption>Setup and compilation are not included. The upper plot uses H100s. The lower one compares several builds of optional kernels on three box scenes on an RTX 5090. LeapSim leads in 28 of 36 per step. In cold-start training, Warp led in 9 of 10 pairs on each of two tasks. Both missed the accuracy targets.</figcaption></figure>
+</section>
+
+<section class="idea flip" id="reward">
+  <div class="say">
+    <p class="kind rise">Robot learning</p>
+    <h2 class="rise">Which grasp holds?</h2>
+    <p class="lead rise">One grasp can succeed by chance. Try it in thousands of worlds and a pattern emerges. A small shift in the grip can make success much more likely.</p>
+    <dl class="nums rise"><div><dt>+46 points</dt><dd>higher mean checkpoint success with rewards for progress compared with success alone, across four simulated tasks</dd></div><div><dt>2.07×</dt><dd>as fast to 80% success on H100 with search, imitation and brief policy training compared with dense PPO from scratch</dd></div></dl>
+  </div>
+  <figure class="rise"><canvas id="hill" role="img" aria-label="In one world every grasp succeeds. In 2,048 worlds the success rate forms a hill, and a grasp can climb it."></canvas><figcaption>45 grips at 45 N, each in 2,048 simulated worlds. Training was a separate experiment. Using this hill as a reward has yet to show a gain. Searching from one start already gave 1.97× on H100. Multiple starts added about 5%.</figcaption></figure>
+</section>
+
 <section class="pair" id="systems">
   <article>
     <p class="kind rise">Hardware, software, physics</p><h2 class="rise">From silicon to motion</h2>
@@ -116,15 +254,15 @@
     <p class="rise">LeapSim follows one command from the clock tick to the angle of a joint. A chip that suits a freely moving joint can be too weak for pressing a peg into a socket. Each dot is one simulated press. Controllers, loads and scene are synthetic.</p>
   </article>
   <article>
-    <p class="kind rise">LeapHarness</p><h2 class="rise">Carry the doubt</h2>
+    <p class="kind rise">LeapHarness</p><h2 class="rise">When to look again</h2>
     <canvas id="doubt" role="img" aria-label="A gripper reaches for a box whose position is uncertain. After a second look the estimates move together."></canvas>
-    <p class="rise">A camera gives an estimate, not the object. LeapHarness keeps the estimate with an assumed error, tries a motion in 128 variations and lets the agent act, look again or stop. The picture is an illustration. It is designed to narrow the gap to the real scene. Its forecasts are not calibrated yet, and it has not run on a real robot.</p>
+    <p class="rise">LeapHarness considers 128 variations of a camera estimate before the agent acts, looks again or stops. This illustration uses assumed errors. Calibration and physical robot tests remain open.</p>
   </article>
 </section>
 
 <section class="room limits" id="limits">
   <details class="fine rise">
-    <summary>What the missions and numbers assume</summary>
+    <summary>Methods and assumptions</summary>
     <dl>
       <div><dt>All six</dt><dd>Every world was simulated by LeapSim before you opened this page, and the terminal replays a part of them. The spread of the unknown quantities is our assumption. The choice rule was fixed before the runs, except for the chip. Every chosen action was tested on new worlds.</dd></div>
       <div><dt>Reach Saturn</dt><dd>Sun and Jupiter pull on the craft, its large moons until 8 March 1979. Saturn is a moving target without a pull of its own. One perfect kick below 100 m/s is allowed, computed from the exact state in each world. The aim of the real Voyager 1 is one of the 41 choices. The real craft corrected its path several times.</dd></div>
@@ -141,27 +279,36 @@
 
 </section>
 </main>
-<footer class="end" id="begin">
-  <div class="plate"><picture><source media="(max-aspect-ratio: 4/5)" srcset="static/img/gate_tall.webp"><img src="static/img/end.webp" srcset="static/img/end_s.webp 1280w, static/img/end.webp 2400w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="" loading="lazy" decoding="async" width="2400" height="1350"></picture></div>
-  <div class="end-text">
-    <h2 class="rise">Begin</h2>
-    <pre class="rise" tabindex="0"><code>git clone https://github.com/WeichenFan/LeapSim.git LeapSim &amp;&amp; cd LeapSim
+<footer class="end wrap" id="begin">
+  <div class="end-image">
+    <div class="plate"><picture><img src="static/img/dawn-wide.jpg" width="1600" height="900" loading="lazy" alt="A small quadruped at a threshold filled with light."></picture></div>
+    <div class="end-text">
+      <h2>Run LeapSim</h2>
+      <p>With access to the <a href="https://github.com/WeichenFan/LeapSim">LeapSim repository ↗</a>, try the reachable tube example on a CPU. Use Linux and Python 3.10 or newer.</p>
+      <pre tabindex="0"><code>git clone https://github.com/WeichenFan/LeapSim.git
+cd LeapSim
 python -m pip install -e .
 python -m leapsim.examples.kernelir_reach_tube</code></pre>
-    <p class="rise">Linux and Python 3.10 or newer. This example runs on a CPU.</p>
-    <p class="credit">Simulated with LeapSim, rendered with Blender. Flight data from NASA/JPL Horizons. The halls and the terminal are illustrations. The terminal replays recorded runs.</p>
+      <p>The interactive replays on this page work without an installation.</p>
+    </div>
+  </div>
+  <div class="base">
+    <p class="credit">LeapSim Team · Simulated in LeapSim and rendered in Blender. The halls and terminal are illustrations. Flight data from <a href="https://ssd.jpl.nasa.gov/horizons/">NASA/JPL Horizons</a>.</p>
+    <a href="#top" class="return">Back to top ↑</a>
   </div>
 </footer>
-<script src="static/page.js?v=1227h" defer></script>
-<script src="static/scope.js?v=1227h" defer></script>
-<script src="static/voyage.js?v=1227h" defer></script>
-<script src="static/ideas.js?v=1227h" defer></script>
-<script src="static/data/archive.js?v=1227k" defer></script>
-<script src="static/art.js?v=1227k" defer></script>
-<script src="static/archive.js?v=1227k" defer></script>
-<script src="static/data/screen.js?v=1227h" defer></script>
-<script src="static/vision.js?v=1227h" defer></script>
-<script src="static/missions.js?v=1227h" defer></script>
-<script src="static/terminal.js?v=1227h" defer></script>
+<script src="static/scenes.js?v=1227m" defer></script>
+<script src="static/solid.js?v=1227m" defer></script>
+<script src="static/page.js?v=1227m" defer></script>
+<script src="static/scope.js?v=1227m" defer></script>
+<script src="static/voyage.js?v=1227m" defer></script>
+<script src="static/ideas.js?v=1227m" defer></script>
+<script src="static/data/archive.js?v=1227m" defer></script>
+<script src="static/art.js?v=1227m" defer></script>
+<script src="static/archive.js?v=1227m" defer></script>
+<script src="static/data/screen.js?v=1227m" defer></script>
+<script src="static/vision.js?v=1227m" defer></script>
+<script src="static/missions.js?v=1227m" defer></script>
+<script src="static/terminal.js?v=1227m" defer></script>
 </body>
 </html>

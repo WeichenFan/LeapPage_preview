@@ -17,7 +17,7 @@ scope($("loop"), (g, t, w, H) => {
   if (done) { const u = between(c, 18.2, 19.2), p = at(5), out = Math.min(1, (T - c) * 2); g.text("accepted", cx, cy - 4, f + 5, BLUE, u * out, "center"); g.text("into the library", cx, cy + f + 10, f + 5, WHITE, u * out, "center", true); pos = p; g.ring(p[0], p[1], 20 + 60 * between(c, 18.2, 20), BLUE, (1 - between(c, 18.2, 20)) * .9, 1.4); }
   stop.forEach((s, i) => {
     const p = at(i), lit = done || (!back && k >= i - .02 && (i <= k)) || (back && i <= k), bad = back && i === k && back[5] < .6, col = bad ? AMBER : lit ? BLUE : WHITE, r = small ? 17 : 24, b = lit ? 1 : .5;
-    g.c.save(); g.c.globalCompositeOperation = "source-over"; g.c.beginPath(); g.c.arc(p[0], p[1], r, 0, 7); g.c.fillStyle = "#0b0b0c"; g.c.fill(); g.c.restore(); g.ring(p[0], p[1], r, col, b, 1.3);
+    g.c.save(); g.c.globalCompositeOperation = "source-over"; g.c.beginPath(); g.c.arc(p[0], p[1], r, 0, 7); g.c.fillStyle = "#111416"; g.c.fill(); g.c.restore(); g.ring(p[0], p[1], r, col, b, 1.3);
     const q = r * .5, X = (x) => p[0] + x * q, Y = (y) => p[1] + y * q, L = (...a) => g.line(a.map(([x, y]) => [X(x), Y(y)]), col, b, 1);
     if (i === 0) { L([-1, -.7], [1, -.7], [1, .5], [-.2, .5], [-.7, 1], [-.6, .5], [-1, .5], [-1, -.7]); }
     if (i === 1) { L(...Array.from({ length: 21 }, (_, j) => [j / 10 - 1, -.8 * Math.sin(j / 20 * 6.28)])); L([-1, 0], [1, 0]); }
