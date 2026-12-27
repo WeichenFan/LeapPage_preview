@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ink and graphite · LeapSim</title>
+<meta name="description" content="Follow a rolling ballpoint and a sliding pencil across six millimetres of paper. Compare simulated transfer at three loads and inspect the material balance.">
+<meta name="theme-color" content="#111416">
+<meta property="og:image" content="https://weichenfan.github.io/LeapPage_preview/static/writing/ball-medium.jpg">
+<link rel="icon" href="static/img/brand.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/style.css?v=1227p">
+<link rel="stylesheet" href="static/research/lab.css?v=1227p">
+<link rel="stylesheet" href="static/docs/links.css">
+<link rel="stylesheet" href="static/writing/player.css">
+<link rel="stylesheet" href="static/writing/essay.css">
+<script type="module" src="static/writing/player.js"></script>
+</head>
+<body class="writing-lab">
+<a class="skip" href="#stroke">Skip to the two tips</a>
+<header class="lab-head wrap"><a class="lab-brand" href="./"><img src="static/img/brand.svg" width="32" height="32" alt="">LeapSim</a>
+<nav aria-label="Research"><a href="./#subjects">Subjects</a><a href="./#archive">Laws</a><a href="theory.html#paper_transfer/conservation">Theory</a><a href="films.html">Films</a><a href="guide.html">Guide</a></nav></header>
+<main class="wrap">
+<section id="stroke" aria-labelledby="stroke-title">
+<div class="iw-heading"><div><p class="iw-over">Contact mechanics &nbsp; / &nbsp; Material transfer</p>
+<h1 id="stroke-title">What makes a mark?</h1></div>
+<p>A ball rolls. A pencil slides. Follow both tips across the same six millimetres of paper, then change the load without losing your place.</p></div>
+<figure class="iw-player" data-writing-player data-view="pair" data-state="idle" aria-label="Writing simulation">
+  <div class="iw-bar">
+    <div class="iw-choice" role="group" aria-label="Camera view">
+      <button type="button" data-view="pair" aria-pressed="true">Compare</button>
+      <button type="button" data-view="ball" aria-pressed="false">Ballpoint</button>
+      <button type="button" data-view="pencil" aria-pressed="false">Pencil</button>
+    </div>
+    <div class="iw-choice iw-force" role="group" aria-label="Normal load">
+      <span>Load</span>
+      <button type="button" data-load="light" aria-pressed="false">0.2 N</button>
+      <button type="button" data-load="medium" aria-pressed="true">0.5 N</button>
+      <button type="button" data-load="firm" aria-pressed="false">0.8 N</button>
+    </div>
+  </div>
+  <div class="iw-stage" aria-busy="true">
+    <canvas class="iw-frame" role="img" aria-label="A rolling ballpoint and sliding pencil leave marks on textured paper."></canvas>
+    <div class="iw-labels">
+      <div class="iw-ink"><span>Ink retained</span><strong>—</strong> nL</div>
+      <div class="iw-graphite"><span>Graphite retained</span><strong>—</strong> nL</div>
+    </div>
+    <div class="iw-notice"><span role="status"></span><button type="button" hidden>Try again</button></div>
+    <noscript><a href="static/writing/pair-medium.mp4">Watch both tools at 0.5 N</a></noscript>
+  </div>
+  <div class="iw-transport">
+    <button type="button" class="iw-play" aria-label="Play from start" aria-keyshortcuts="K">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path class="iw-go" d="M6.5 3.6 21 12 6.5 20.4Z"/>
+        <path class="iw-pause" d="M5.8 4.5h4.3v15H5.8zm8.1 0h4.3v15h-4.3z"/>
+        <path class="iw-again" fill="none" stroke="currentColor" stroke-width="2" d="M3.8 3.5v6h6M4 9a8.3 8.3 0 1 1 .5 7"/>
+      </svg>
+    </button>
+    <div class="iw-time"><b>—</b> s</div>
+    <div class="iw-seek">
+      <input type="range" min="0" max="143" step="1" value="72" aria-label="Stroke frame">
+    </div>
+    <div class="iw-travel"><b>—</b> mm</div>
+    <div class="iw-choice iw-rate" role="group" aria-label="Playback speed">
+      <button type="button" data-rate="1" aria-label="Normal speed" aria-pressed="true">1×</button>
+      <button type="button" data-rate="0.5" aria-label="Half speed" aria-pressed="false">½×</button>
+      <button type="button" data-rate="0.25" aria-label="Quarter speed" aria-pressed="false">¼×</button>
+    </div>
+  </div>
+  <details class="iw-details">
+    <summary><span>Frame details</span><span class="iw-index">—</span></summary>
+    <div class="iw-info">
+      <dl>
+        <div><dt>Ink on the surface</dt><dd data-read="surface">—</dd></div>
+        <div><dt>Ink absorbed</dt><dd data-read="absorbed">—</dd></div>
+        <div><dt>Ink retained</dt><dd data-read="ink">—</dd></div>
+        <div><dt>Graphite retained</dt><dd data-read="graphite">—</dd></div>
+      </dl>
+      <div>
+        <p>Each tool travels 6 mm in this simulation. Retained ink includes both surface and absorbed ink. Graphite stays on the surface. Values in nanolitres are rounded independently.</p>
+        <p>The six-second film samples 24 frames per second. Frame 0 starts at 0 s. Frame 143 starts at 5.958 s and stays on screen until 6 s. The preview shows frame 72.</p>
+        <p>Press K to play or pause. On the slider, use the arrow keys to step one frame or Home and End to jump to either end.</p>
+      </div>
+    </div>
+  </details>
+</figure>
+
+<div class="iw-under"><span>Simulated close-up &nbsp; / &nbsp; 144 frames at 24 fps</span><a href="#balance">See the volume balance ↓</a></div>
+</section>
+<section class="iw-chapter" id="balance">
+<div class="iw-heading"><div><p class="iw-over">01 &nbsp; / &nbsp; The final stroke</p><h2>Where did the material go?</h2></div>
+<p>At 0.5 N the ball offers 2.304 nL of ink. The paper keeps <strong>1.536 nL</strong>. Most has already soaked in when the tip reaches the end. The pencil sheds 0.900 nL of solid, of which <strong>0.612 nL</strong> stays on the surface.</p></div>
+<figure class="iw-paper">
+<div class="iw-balance-title"><span>Volume per stroke</span><span>0.5 N &nbsp; / &nbsp; nL</span></div>
+<div class="iw-material"><span>Ink</span><div role="img" aria-label="Ink, surface 0.307, absorbed 1.229, unretained 0.768 nanolitres"><i style="width:12.7995931%"></i><i style="width:51.2004069%"></i><i style="width:32.0000000%"></i></div><strong>2.304</strong></div>
+<div class="iw-material"><span>Pencil</span><div role="img" aria-label="Pencil, surface 0.612, absorbed 0.000, unretained 0.288 nanolitres"><i style="width:25.5000000%"></i><i style="width:0.0000000%"></i><i style="width:12.0000000%"></i></div><strong>0.900</strong></div>
+
+<div class="iw-legend"><span>On the surface</span><span>Absorbed</span><span>Unretained</span></div>
+</figure>
+<p class="iw-note">Fig. 1 &nbsp; The ball carries away the unused film. Loose pencil material accounts for the rest of the wear volume. The pencil material is a graphite composite. Values are rounded independently.</p>
+<div class="iw-table"><table><caption>Material retained at the end of a 6 mm stroke, in nanolitres</caption><thead><tr><th scope="col">Load</th><th scope="col">Ink on surface</th><th scope="col">Ink absorbed</th><th scope="col">Total ink</th><th scope="col">Pencil deposit</th></tr></thead>
+<tbody><tr><th scope="row">0.2 N</th><td>0.151</td><td>0.604</td><td>0.754</td><td>0.245</td></tr>
+<tr><th scope="row">0.5 N</th><td>0.307</td><td>1.229</td><td>1.536</td><td>0.612</td></tr>
+<tr><th scope="row">0.8 N</th><td>0.411</td><td>1.643</td><td>2.053</td><td>0.979</td></tr>
+</tbody></table></div>
+<div class="iw-under"><a href="static/writing/strokes.csv" download>Six strokes · CSV ↓</a><a href="static/writing/frames.csv" download>Frame data · CSV ↓</a><a href="static/writing/loads.json" download>Player data · JSON ↓</a></div>
+</section>
+<section class="iw-chapter">
+<div class="iw-heading"><div><p class="iw-over">02 &nbsp; / &nbsp; Two transfer models</p><h2>Rolling and sliding</h2></div>
+<p>The motion is prescribed. A ball of radius 0.35 mm rolls without slip. The pencil translates without rotating. Each step moves the contact point by Δs = 6/143 mm.</p></div>
+<div class="iw-models">
+<article><h3>Ballpoint</h3><p>Each step sweeps a strip of ink of width 2a and film thickness h = 1.2 μm. Of the offered volume B, a load-dependent fraction reaches the paper as D.</p>
+<div class="iw-eq">B = 2ah Δs<br>D = BF / (F + 0.25 N)</div>
+<p>The model uses a wider mark at higher loads. The effective half-width is a = 0.16 mm × (F / 0.5 N)¹ᐟ³. These choices illustrate transfer from a moving ball.</p></article>
+<article><h3>Pencil</h3><p>Wear supplies the material. The model uses Archard’s relation with a dimensionless coefficient K = 0.012 and an effective hardness H = 40 N/mm².</p>
+<div class="iw-eq">B = KF Δs / H<br>D = 0.68 B</div>
+<p>The effective half-width follows the same cube-root rule, starting at 0.22 mm at 0.5 N. The model leaves 68% of the removed composite on the paper.</p></article>
+</div>
+<details class="iw-method"><summary>How the ink soaks in</summary>
+<p>Let S denote the volume on the surface and A the volume absorbed. Delivery is constant within each interval Δt. Ink enters the paper at rate S / τ, where τ = 1.2 s. Define E = exp(−Δt / τ) and G = (1 − E)τ / Δt.</p>
+<div class="iw-eq">S′ = E S + G D<br>A′ = A + (1 − E) S + (1 − G) D</div>
+<p>The two updates sum to S + A + D. For the pencil, E = G = 1. Stopping either tip ends delivery. Previously deposited ink can keep soaking in.</p></details>
+<details class="iw-method"><summary>What the camera shows</summary>
+<p>LeapCore evaluates the transfer and spatial weights on the CPU in double precision. Each interval spreads its deposit over six patches. Within a patch, a parabolic profile is multiplied by the same paper texture and normalized so that the integrated deposit equals the assigned volume.</p>
+<p>The camera follows a three-dimensional tip over a 4,096 × 1,536 deposit map. It reveals the finished map as the tip advances. Flecks, fibers, reflections and color are rendering choices. The numbers come from the simulation at each frame. Image brightness cannot be used to measure the deposited volume.</p></details>
+</section>
+<section class="iw-chapter" id="checks">
+<div class="iw-heading"><div><p class="iw-over">03 &nbsp; / &nbsp; Verification</p><h2>Account for every drop.</h2></div>
+<p>For a balanced initial state, an exact rational calculation preserves the volume balance after any finite sequence of transfers. Each tool has its own balance.</p></div>
+<div class="iw-formula">Offered volume <span>=</span> surface <span>+</span> absorbed <span>+</span> unretained</div>
+<div class="iw-models">
+<article><h3>Eight formal statements</h3><p>The statements cover transfer limits, one step, whole strokes, conservation, nonnegative volumes and stationary tips. Their types matched the original statements. Lean’s checker and con-leche both accepted the proof export.</p><a href="theory.html#paper_transfer/conservation">Inspect the statements ↗</a></article>
+<article><h3>Numerical comparison</h3><p>Twelve one-step cases compared four LeapCore volume outputs with rational arithmetic. The largest absolute difference across the 48 values was 1.36 × 10⁻²⁰ mm³. That comparison covers the selected examples.</p><a href="static/writing/parameters.json" download>Parameters and units · JSON ↓</a></article>
+</div>
+<p class="iw-note">The load law, capture fractions, absorption rate and wear constants are illustrative. This model has no calibration for a particular pen, pencil or sheet. It omits evaporation, depletion, fiber deformation and the motion of loose particles.</p>
+<details class="iw-method" id="sources"><summary>References and scope</summary><ol class="iw-cites"><li><a href="https://doi.org/10.2474/trol.12.257">M. Isokane et al. · Ballpoint pen tribology ↗</a>Tribology Online 12 (2017), p. 257, introduction. A rolling ball transfers ink to paper. The chosen film thickness, load dependence and absorption model are illustrative.</li><li><a href="https://doi.org/10.3390/encyclopedia5030124">B. Delaney and Q. J. Wang · Archard’s law ↗</a>Encyclopedia 5 (2025), article 124, Eq. (1). Sliding wear scales with force and distance for fixed hardness and coefficient. The pencil constants and capture fraction here are assumed.</li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11586847/">Z. Ullah et al. · Graphite on cellulose ↗</a>RSC Advances 14 (2024), Fig. 2a and accompanying text. DOI 10.1039/D4RA05761A. The microscopy illustrates graphite traces left by pencil strokes. It provides no fitted parameters for the animation.</li></ol></details>
+</section>
+</main>
+<footer class="lab-foot wrap"><span>LeapSim &nbsp; / &nbsp; Research only</span><a href="./#subjects">All subjects ↗</a><a href="#stroke">Back to the tips ↑</a></footer>
+</body>
+</html>

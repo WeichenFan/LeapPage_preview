@@ -1,0 +1,52 @@
+{
+  "scope": "Illustrative parameters of a six-millimetre stroke. No physical calibration.",
+  "length_mm": 6,
+  "seconds": 6,
+  "frame_rate_Hz": 24,
+  "moving_intervals": 143,
+  "frame_positions": "x_i = 6 i / 143 mm, 0 <= i <= 143",
+  "loads_N": [
+    0.2,
+    0.5,
+    0.8
+  ],
+  "width": "a = a0 (F / 0.5 N)^(1/3), full width 2a",
+  "ballpoint": {
+    "a0_mm": 0.16,
+    "film_um": 1.2,
+    "offered_mm3": "2 a h ds",
+    "retention": "F / (F + 0.25 N)",
+    "absorption_s": 1.2,
+    "density_mg_per_mm3": 1
+  },
+  "pencil": {
+    "a0_mm": 0.22,
+    "wear_factor": 0.012,
+    "hardness_N_per_mm2": 40,
+    "offered_mm3": "K F ds / H",
+    "retention": 0.68,
+    "density_mg_per_mm3": 1.7
+  },
+  "references": [
+    {
+      "title": "M. Isokane et al. · Ballpoint pen tribology",
+      "url": "https://doi.org/10.2474/trol.12.257",
+      "place": "Tribology Online 12 (2017), p. 257, introduction.",
+      "scope": "A rolling ball transfers ink to paper. The chosen film thickness, load dependence and absorption model are illustrative."
+    },
+    {
+      "title": "B. Delaney and Q. J. Wang · Archard’s law",
+      "url": "https://doi.org/10.3390/encyclopedia5030124",
+      "place": "Encyclopedia 5 (2025), article 124, Eq. (1).",
+      "equation": "V = K F s / H",
+      "scope": "Sliding wear scales with force and distance for fixed hardness and coefficient. The pencil constants and capture fraction here are assumed."
+    },
+    {
+      "title": "Z. Ullah et al. · Graphite on cellulose",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11586847/",
+      "place": "RSC Advances 14 (2024), Fig. 2a and accompanying text. DOI 10.1039/D4RA05761A.",
+      "scope": "The microscopy illustrates graphite traces left by pencil strokes. It provides no fitted parameters for the animation."
+    }
+  ],
+  "ball_radius_mm": 0.35
+}

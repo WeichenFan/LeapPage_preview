@@ -35,8 +35,13 @@ function render(data){
    const id=key.value,r=data[id],t=target.value,item=r.statements[t],refs=item.references;
    el('trace-count').textContent=r.title+'  /  '+Object.keys(r.statements).length+(r.subject?' checked statement':' checked statements');
    for(const k of ['question','assumptions','scope'])el(k).textContent=r[k];
-   el('relation').textContent=r.equation;
-   el('open-study').href=r.subject?'./#subject/'+r.subject:id==='vertical_mode'?'fusion.html':id==='monatomic_crystal'?'./#crystal':'./#law/'+id;
+   el('relation').textContent=item.equation||r.equation;
+   if(item.claim){
+     el('question').textContent=item.claim;
+     el('assumptions').textContent=item.assumptions;
+     el('scope').textContent=item.limit;
+   }
+   el('open-study').href=r.subject?'./#subject/'+r.subject:id==='paper_transfer'?'writing.html#balance':id==='vertical_mode'?'fusion.html':id==='monatomic_crystal'?'./#crystal':'./#law/'+id;
    el('context').textContent=r.subject?'This source motivates the exercise. The statement on this page is our mathematical check of one part of it.':refs.length?'The following sources inform this statement. The model adds the assumptions above.':'This target is derived inside the model. These sources provide background for the model as a whole.';
    el('refs').replaceChildren();
    for(const a of (refs.length?refs.map(i=>r.references[i]):r.references)){
@@ -51,7 +56,7 @@ function render(data){
    el('statement').scrollTop=0;
    el('statement-range').textContent='Statement lines '+item.lines.join('–')+' · Proof lines '+item.proofLines.join('–');
    el('permalink').href='#'+id+'/'+t;
-   el('meaning').textContent=r.derivation||describe[t]||'The scope is the proposition as written, with the named definitions and hypotheses. It does not certify a physical system.';
+   el('meaning').textContent=item.derivation||r.derivation||describe[t]||'The scope is the proposition as written, with the named definitions and hypotheses. It does not certify a physical system.';
    el('hashes').replaceChildren();
    const values={'Axioms used':item.axioms.join(', ')||'None','Equation sheet':r.sheet,'Law contract':r.contract,'Statement SHA-256':item.statementHash,'Theorem SHA-256':item.proofHash,'Definition module':r.module,'Proof module':r.proof,'Challenge export':r.comparison,'Solution export':r.solution};
    for(const [label,value]of Object.entries(values))if(value)el('hashes').append(tag('dt',label),tag('dd',value));
@@ -69,4 +74,4 @@ function render(data){
  window.addEventListener('hashchange',route);
  route();el('trace-main').hidden=false;el('load-note').hidden=true
 }
-fetch(new URL('theory.json?v=1227p',import.meta.url)).then(r=>r.json()).then(render).catch(()=>{el('load-note').textContent='The statement index could not load. Refresh the page or use the download below.'});
+fetch(new URL('theory.json?v=1227writing',import.meta.url)).then(r=>r.json()).then(render).catch(()=>{el('load-note').textContent='The statement index could not load. Refresh the page or use the download below.'});

@@ -5,9 +5,10 @@
 Change a physical parameter in one of 36 interactive experiments, then inspect the equation, assumptions and numerical checks. The [law library](https://weichenfan.github.io/LeapPage_preview/#archive) connects 50 simulated tasks and a Voyager flyby to their models and sources.
 
 - [G1 walking](https://weichenfan.github.io/LeapPage_preview/#learning) lets you replay five policies in MuJoCo and follow one NablaPO training run across 16 recorded evaluations.
+- [Ink and graphite](https://weichenfan.github.io/LeapPage_preview/writing.html) compares a rolling ballpoint and a sliding pencil at three loads. Inspect the volume balance and download the frame data.
 - [Crystal vibrations](https://weichenfan.github.io/LeapPage_preview/#crystal) compares two modes of a periodic chain against their analytical frequencies.
 - [Plasma control](https://weichenfan.github.io/LeapPage_preview/fusion.html) separates a dimensionless control experiment from retrospective comparisons with reconstructed plasma boundaries.
-- [Theory](https://weichenfan.github.io/LeapPage_preview/theory.html) traces 129 Lean statements to their sources and assumptions. The proofs address the stated mathematical models. Numerical accuracy and agreement with measurements need separate evidence.
+- [Theory](https://weichenfan.github.io/LeapPage_preview/theory.html) traces 137 Lean statements to their sources and assumptions. The proofs address the stated mathematical models. Numerical accuracy and agreement with measurements need separate evidence.
 
 ## Documentation
 
