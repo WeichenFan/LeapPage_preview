@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How much heat is stored? · LeapSim</title>
+<meta name="description" content="Test three enthalpy models against five withheld temperatures from a synthetic sapphire calorimetry series.">
+<meta name="theme-color" content="#111416">
+<style>:root{color-scheme:dark;--bg:#111416;--ink:#f3efe7;--ash:#bdc0ba;--soft:#aaafaf;--hair:#393f41;--accent:#f0aaa5;--red:#943d42;--paper:#f3f0e8;--data:#212421;--gap:clamp(24px,4.6vw,78px);--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body,dd,h1,h2,h3,figure,p{margin:0}
+body{margin:auto;background:var(--bg);color:var(--ink);font:400 16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.wrap{width:min(90%,1480px);margin:auto}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
+a:hover{color:var(--accent)}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+header,nav,footer,.brand{display:flex;align-items:center}
+header,footer{justify-content:space-between;border-bottom:1px solid var(--hair);padding:21px 0;gap:16px}
+nav,footer{gap:clamp(12px,2.8vw,42px);font-size:15px;flex-wrap:wrap}
+header a,footer a{text-decoration:none}
+.brand{gap:9px;font-size:19px;letter-spacing:-.023em;font-weight:570}
+footer{justify-content:flex-start;border-bottom:0;border-top:1px solid var(--hair);padding-bottom:45px;color:var(--ash)}
+footer a:last-child{margin-left:auto}
+h1,h2,h3{font-weight:500;line-height:1.05;letter-spacing:-.024em;text-wrap:balance}
+h1{font-size:clamp(48px,5.5vw,90px);letter-spacing:-.031em;max-width:16ch}
+h2{font-size:clamp(33px,3.4vw,53px);margin-bottom:20px}
+h3{font-size:clamp(21px,1.9vw,30px);margin-bottom:16px;letter-spacing:-.027em}
+.tag,.unit{font-family:var(--mono);text-transform:uppercase;color:var(--ash);letter-spacing:.115em;font-size:12px}
+.tag{margin-bottom:19px}
+.intro{display:grid;grid-template-columns:1.22fr 1fr;gap:var(--gap);align-items:end;padding:clamp(46px,6vw,96px) 0 clamp(32px,4vw,68px)}
+.intro p:not(.tag){color:var(--ash);font-size:clamp(18px,1.55vw,24px);line-height:1.48;max-width:50ch}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) clamp(286px,27%,386px);border-block:1px solid var(--hair)}
+.plot,.controls,.cols>*{min-width:0}
+.plot{background:var(--paper);color:var(--data);padding:clamp(14px,2.3vw,36px);position:relative}
+.plot>svg{display:block;width:100%;height:auto;overflow:visible}
+.plot figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;line-height:1.35;padding-top:15px;color:#424442;border-top:1px solid #ccc9c1}
+.controls{padding:clamp(22px,2.6vw,42px) 0 clamp(22px,2.6vw,42px) clamp(22px,3.3vw,46px);display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.controls label,.row{display:flex;justify-content:space-between;gap:14px;align-items:baseline;flex-wrap:wrap;line-height:1.4}
+output{color:var(--accent);font-size:18px}
+input[type=range]{display:block;accent-color:var(--accent);width:100%;margin:5px 0 0;height:32px}
+input,button,select{font:inherit;cursor:pointer;color:inherit}
+select{max-width:100%;border:1px solid #656967;background:var(--bg);padding:10px 15px}
+button{border:0;border-bottom:1px solid #666e6b;background:none;padding:7px 0}
+button:hover,button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.controls p,.note,.cols p{color:var(--ash)}
+.coins{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 var(--gap);border-bottom:1px solid var(--hair)}
+.metrics div{padding:clamp(22px,2.7vw,41px) 0}
+.metrics div+div{padding-left:clamp(18px,3.2vw,44px);border-left:1px solid var(--hair)}
+dt{color:var(--ash);font-size:clamp(14px,1.13vw,18px)}
+dd{font-size:clamp(29px,3.4vw,56px);line-height:1.4;letter-spacing:-.04em;white-space:nowrap}
+small{letter-spacing:0;font-size:.52em}
+.focus{color:var(--accent)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:var(--gap);align-items:start}
+section{padding:clamp(38px,5vw,84px) 0;border-top:1px solid var(--hair);scroll-margin:12px}
+.cols p+p,.links{margin-top:16px}
+.note,figcaption{font-size:14px}
+.links{display:flex;gap:14px 25px;flex-wrap:wrap}
+.eq{font:500 clamp(17px,1.45vw,23px)/1.55 var(--mono);letter-spacing:-.04em;margin:14px 0;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:clamp(14px,1.16vw,18px)}
+th,td{padding:11px 8px;text-align:right;font-weight:400;border-bottom:1px solid var(--hair)}
+td:first-child,th:first-child{padding-left:0;text-align:left}
+td:last-child,th:last-child{padding-right:0}
+thead th{color:var(--ash);font-size:.92em}
+tr[aria-selected=true] td,tr[aria-selected=true] th{color:var(--accent)}
+.scroll{overflow:auto}
+.sources{color:var(--ash);font-size:15px;overflow-wrap:anywhere}
+.sources li{margin-bottom:12px}
+.sources ol{margin:0;padding-left:1.25em}
+.skip{position:absolute;left:5%;top:-100px;color:var(--ink);background:var(--bg);padding:9px 20px;z-index:4}
+.skip:focus{top:7px}
+@media(max-width:900px){.lab{display:flex;flex-direction:column}.controls{padding:24px 0;display:grid;grid-template-columns:1fr 1fr;gap:15px 32px}.controls>p,.controls>.coins{grid-column:1/-1}.intro{grid-template-columns:1fr;gap:21px}.intro p:not(.tag){max-width:62ch}.cols{grid-template-columns:1fr}.tag{margin-bottom:11px}}
+@media(max-width:600px){.wrap{width:91%}header{padding:14px 0;gap:10px}.brand{font-size:17px;gap:4px}.brand svg{width:26px}nav{gap:14px}nav,footer{font-size:13px}nav a.extra{display:none}h1{font-size:clamp(42px,11vw,62px)}.intro{padding:32px 0 23px}.intro p:not(.tag){font-size:17px}.controls{display:flex;gap:12px}.plot figcaption{font-size:12px}.metrics{display:block}.metrics div,.metrics div+div{display:flex;align-items:baseline;justify-content:space-between;padding:11px 0;border:none}.metrics div+div{border-top:1px solid var(--hair)}dd{font-size:26px}.tag{font-size:11px}.cols{gap:22px}footer a:last-child{margin-left:0}.plot{padding:12px}.eq{font-size:15px}.links{font-size:14px}th,td{font-size:13px;padding:11px 5px}}
+@media(max-width:365px){nav{gap:10px}nav a:first-child{display:none}dd{font-size:23px}dt{font-size:13px}}
+
+.metrics dd{font-size:clamp(26px,3.4vw,52px)}.controls select{width:100%;margin-top:8px}.big{font-size:clamp(30px,3.2vw,55px);letter-spacing:-.04em}
+.controls .tag{margin:0}.big small{font-size:18px}.controls .note{margin-top:8px}
+.controls .coins{text-align:left}#details{padding-bottom:var(--gap)}.scroll{margin:12px 0}
+#graph{font:500 17px system-ui}#graph text{fill:currentColor}.plot .chosen{fill:#91333c!important}
+#details [aria-current=true]>*{color:var(--accent)}#details button{padding:0;border:0;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){.metrics dd{font-size:22px}.metrics dt{font-size:13px}#graph{font-size:24px}#details th,#details td{font-size:clamp(11px,3.16vw,15px);padding:10px 3px}#details th:first-child{padding-left:0}.metrics div{flex-wrap:wrap;gap:3px}.controls .coins{font-size:14px}#details table{white-space:nowrap}#details button{padding-block:8px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#experiment">Skip to experiment</a>
+<header class="wrap" id="top">
+<a class="brand" href="./" aria-label="LeapSim home"><svg viewBox="0 0 40 40" width="33" height="33" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55">
+<ellipse cx="13" cy="20" rx="9" ry="14" transform="rotate(25 13 20)"/>
+<ellipse cx="20" cy="20" rx="9" ry="14" transform="rotate(25 20 20)"/>
+<ellipse cx="27" cy="20" rx="9" ry="14" transform="rotate(25 27 20)"/></svg>LeapSim</a>
+<nav aria-label="Study"><a href="#details">Residuals</a><a class="extra" href="#method">Method</a><a href="#sources">Sources</a></nav></header>
+<main class="wrap">
+<div class="intro"><div><p class="tag">Thermodynamics &nbsp; / &nbsp; Sapphire</p><h1>How much heat<br>does sapphire store?</h1></div><p>Start with six temperatures. Predict the energy at five more. Joining neighboring readings cuts the average error from 3,271 to 74 J/mol compared with a constant heat capacity.</p></div>
+<div class="lab" id="experiment">
+<figure class="plot"><svg id="graph" viewBox="0 0 740 458" role="img" aria-label="Errors at five test temperatures"></svg>
+<figcaption><span>Prediction minus reported mean</span><span>IPTS-68 temperature scale</span></figcaption></figure>
+<div class="controls">
+<div><label for="model">Model</label><select id="model"><option value="secant">Local interpolation</option><option value="linear">Linear heat capacity</option><option value="constant">Constant heat capacity</option></select></div>
+<div><label for="which">Test point <output id="temperature"></output></label><input type="range" id="which" min="0" max="4" step="1" value="3" aria-label="Test temperature"></div>
+<div><p class="tag">Average absolute error</p><div id="mean" class="big"></div><p id="scope" class="note"></p></div>
+<div class="coins"><button id="common" aria-pressed="false">Use one scale for every model</button></div>
+</div></div>
+<dl class="metrics" aria-live="polite">
+<div><dt>Temperature-group mean</dt><dd id="obs"></dd></div>
+<div><dt>Prediction</dt><dd id="pred"></dd></div>
+<div><dt>Signed error</dt><dd class="focus" id="err"></dd></div></dl>
+<div class="cols" id="details"><div>
+<p class="tag">Two drops at one temperature</p><h2 id="chosen"></h2><p id="drops"></p><p id="conflict"></p>
+</div><div>
+<h3>Which model misses least?</h3><p>Select a temperature to see the two reported readings. Errors below are in J/mol. Positive values indicate an overprediction.</p>
+<div class="scroll"><table><thead><tr><th scope="col">K</th><th scope="col">Local line</th><th scope="col">Linear Cₚ</th><th scope="col">Fixed Cₚ</th></tr></thead>
+<tbody><tr data-row="0"><th scope="row"><button data-i="0">1199.25</button></th><td>+26.92</td><td>+515.45</td><td>+5,787.31</td></tr><tr data-row="1"><th scope="row"><button data-i="1">1401.65</button></th><td>−4.72</td><td>−271.20</td><td>+3,883.87</td></tr><tr data-row="2"><th scope="row"><button data-i="2">1604.90</button></th><td>+82.58</td><td>−422.68</td><td>+1,761.51</td></tr><tr data-row="3"><th scope="row"><button data-i="3">1799.86</button></th><td>+201.63</td><td>−204.94</td><td>−711.03</td></tr><tr data-row="4"><th scope="row"><button data-i="4">2004.13</button></th><td>−52.18</td><td>−45.37</td><td>−4,210.34</td></tr></tbody></table></div>
+<p class="note">The local line wins on four checks. At 2,004.13 K, the linear heat-capacity fit has the smaller absolute error.</p>
+</div></div>
+<section class="cols" id="method">
+<div><p class="tag">NBS SRM 720 &nbsp; / &nbsp; α-Al₂O₃</p><h2>Energy between two temperatures</h2><p>Drop calorimetry reports the enthalpy gained relative to 298.15 K. At constant pressure, this is the area under the molar heat-capacity curve for a single phase.</p><div class="eq">ΔH = ∫ Cₚ(T) dT</div><p>Each of six anchor temperatures contributes the average of two corrected readings. The five intervening temperature groups stay out of all three fits. This is a retrospective check on one historical series.</p></div>
+<div><h3>Three ways to fill the gaps</h3>
+<p>A fixed heat capacity gives a straight line through the reference point. Letting heat capacity change linearly gives a quadratic in temperature difference. Both use least squares on the six anchors.</p>
+<p>The local line connects the nearest two anchors on either side. It estimates intermediate enthalpy well here. Its slope averages heat capacity over that interval. The data do not test the instantaneous heat capacity or a new specimen.</p>
+<p class="note">Anchor temperatures in K &nbsp; 1,173.18 · 1,299.16 · 1,501.15 · 1,702.22 · 1,902.65 · 2,101.61</p>
+<div class="links"><a download href="sapphire-example.zip">Data and Python example ↓</a><a href="guide.html#materials">Compare another material ↗</a></div>
+</div></section>
+<section class="cols">
+<div><p class="tag">Source check</p><h2>Two pairs disagree with the printed deviations</h2></div>
+<div><p>Subtracting each reported deviation from its enthalpy should give the same fitted value for both drops. The implied values differ by 0.20 J/mol at 1,401.65 K and 3.20 J/mol at 1,799.86 K. The main comparison keeps the printed enthalpies.</p>
+<p>Omitting both groups leaves three checks. The average absolute errors are still ordered the same way at 53.90, 327.83 and 3,919.72 J/mol for the local line, linear and constant models respectively. No per-drop absolute uncertainty was assigned.</p>
+<p>The 2,203.28 K pair has untraceable corrections in footnote c. The 2,257.11 K pair is beyond the reference limit. Neither pair enters fitting or scoring.</p>
+</div></section>
+<section class="cols sources" id="sources"><div><p class="tag">References</p><h2>Read the original tables</h2></div>
+<ol><li>Ditmars et al. (1982), <a href="https://nvlpubs.nist.gov/nistpubs/jres/087/jresv87n2p159_A1b.pdf#page=2">synthetic sapphire reference material</a>, Table 1, pp. 160–161, columns 5–6. The data here use the corrected enthalpy increments.</li>
+<li>Ditmars and Douglas (1971), <a href="https://nvlpubs.nist.gov/nistpubs/jres/75A/jresv75An5p401_A1b.pdf#page=10">p. 410, Eq. 3</a>. This fit already used the drops. Reproducing it checks arithmetic only.</li>
+<li>Howard DeVoe, <a href="https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/DeVoes_Thermodynamics_and_Chemistry/07%3A_Pure_Substances_in_Single_Phases/7.04%3A_Heating_at_Constant_Volume_or_Pressure">Thermodynamics and Chemistry, §7.4</a>, Eqs. 7.4.9–10.</li></ol></section>
+</main>
+<footer class="wrap"><a href="./#measurements">← Experiments</a><a href="./guide.html#materials">User guide</a><a href="#top">Back to top ↑</a></footer>
+<script>(() => {
+'use strict';
+const data={"checks":[{"t68_K":1199.25,"mean_J_mol":103179.7,"results":{"constant":{"prediction_J_mol":108967.01059544554,"error_J_mol":5787.310595445531,"absolute_J_mol":5787.310595445531,"error_percent":5.608962417457631},"linear":{"prediction_J_mol":103695.14795523127,"error_J_mol":515.447955231268,"absolute_J_mol":515.447955231268,"error_percent":0.4995633397182469},"secant":{"prediction_J_mol":103206.62280123829,"error_J_mol":26.922801238291793,"absolute_J_mol":26.922801238291793,"error_percent":0.026093118353989975}}},{"t68_K":1401.65,"mean_J_mol":129558.7,"results":{"constant":{"prediction_J_mol":133442.56596612377,"error_J_mol":3883.8659661237866,"absolute_J_mol":3883.8659661237866,"error_percent":2.997765465479189},"linear":{"prediction_J_mol":129287.50209594321,"error_J_mol":-271.19790405677867,"absolute_J_mol":271.19790405677867,"error_percent":-0.20932434800347538},"secant":{"prediction_J_mol":129553.97813258081,"error_J_mol":-4.721867419179167,"absolute_J_mol":4.721867419179167,"error_percent":-0.0036445776464098262}}},{"t68_K":1604.9,"mean_J_mol":156259.4,"results":{"constant":{"prediction_J_mol":158020.90899522635,"error_J_mol":1761.5089952263327,"absolute_J_mol":1761.5089952263327,"error_percent":1.1272979387008606},"linear":{"prediction_J_mol":155836.71689402687,"error_J_mol":-422.6831059731359,"absolute_J_mol":422.6831059731359,"error_percent":-0.2705009144877914},"secant":{"prediction_J_mol":156341.9840055702,"error_J_mol":82.58400557019944,"absolute_J_mol":82.58400557019944,"error_percent":0.05285058407378976}}},{"t68_K":1799.86,"mean_J_mol":182307.8,"results":{"constant":{"prediction_J_mol":181596.7700380496,"error_J_mol":-711.0299619503837,"absolute_J_mol":711.0299619503837,"error_percent":-0.39001620443578594},"linear":{"prediction_J_mol":182102.85920534606,"error_J_mol":-204.94079465393744,"absolute_J_mol":204.94079465393744,"error_percent":-0.11241471547237004},"secant":{"prediction_J_mol":182509.42777029387,"error_J_mol":201.6277702938682,"absolute_J_mol":201.6277702938682,"error_percent":0.11059744579983313}}},{"t68_K":2004.13,"mean_J_mol":210508.8,"results":{"constant":{"prediction_J_mol":206298.4582572613,"error_J_mol":-4210.3417427386885,"absolute_J_mol":4210.3417427386885,"error_percent":-2.000078734351575},"linear":{"prediction_J_mol":210463.43402375284,"error_J_mol":-45.365976247173556,"absolute_J_mol":45.365976247173556,"error_percent":-0.021550631729967372},"secant":{"prediction_J_mol":210456.62111982307,"error_J_mol":-52.17888017691998,"absolute_J_mol":52.17888017691998,"error_percent":-0.024787030364963356}}}],"summaries":{"constant":{"n":5,"mae_J_mol":3270.8114522969445,"rmse_J_mol":3739.327049314437,"bias_J_mol":1302.2627704213157,"max_abs_J_mol":5787.310595445531},"linear":{"n":5,"mae_J_mol":291.9271472324587,"rmse_J_mol":335.2475822153618,"bias_J_mol":-85.74796513995152,"max_abs_J_mol":515.447955231268},"secant":{"n":5,"mae_J_mol":73.60706493969171,"rmse_J_mol":100.93923372470573,"bias_J_mol":50.846765901252056,"max_abs_J_mol":201.6277702938682}},"groups":[{"page":160,"date":"1969-03-24","t68_K":1173.18,"role":"anchor","pair_J_mol":[99871.6,99794.3],"mean_J_mol":99832.95,"spread_J_mol":77.3,"printed_dev_J_mol":[24.06,-53.24],"implied_baseline_gap_J_mol":0.0,"note":null,"audit":{"eq3_1971":{"deviation_gap_J_mol":[-0.005334,-0.005334],"relative_J_mol":99847.545334},"eq2_1982":{"deviation_gap_J_mol":[-0.169435,-0.169435],"relative_J_mol":99847.709435}}},{"page":160,"date":"1969-04-07","t68_K":1199.25,"role":"check","pair_J_mol":[103184.8,103174.6],"mean_J_mol":103179.7,"spread_J_mol":10.2,"printed_dev_J_mol":[-0.57,-10.77],"implied_baseline_gap_J_mol":0.0,"note":null,"audit":{"eq3_1971":{"deviation_gap_J_mol":[0.003134,0.003134],"relative_J_mol":103185.366866},"eq2_1982":{"deviation_gap_J_mol":[-0.169366,-0.169366],"relative_J_mol":103185.539366}}},{"page":160,"date":"1969-04-04","t68_K":1299.16,"role":"anchor","pair_J_mol":[116114.8,116156.8],"mean_J_mol":116135.8,"spread_J_mol":42.0,"printed_dev_J_mol":[41.71,83.71],"implied_baseline_gap_J_mol":0.0,"note":null,"audit":{"eq3_1971":{"deviation_gap_J_mol":[-0.00523,-0.00523],"relative_J_mol":116073.09523},"eq2_1982":{"deviation_gap_J_mol":[-0.212198,-0.212198],"relative_J_mol":116073.302198}}},{"page":160,"date":"1969-03-10","t68_K":1401.65,"role":"check","pair_J_mol":[129563.7,129553.7],"mean_J_mol":129558.7,"spread_J_mol":10.0,"printed_dev_J_mol":[123.18,113.38],"implied_baseline_gap_J_mol":0.2,"note":"The first filled heat duplicates the 1299.16 K entry. The implied baselines differ by 0.20 J/mol.","audit":{"eq3_1971":{"deviation_gap_J_mol":[0.197916,-0.002084],"relative_J_mol":129440.322084},"eq2_1982":{"deviation_gap_J_mol":[-0.04841,-0.24841],"relative_J_mol":129440.56841}}},{"page":160,"date":"1969-03-19","t68_K":1501.15,"role":"anchor","pair_J_mol":[142549.3,142612.1],"mean_J_mol":142580.7,"spread_J_mol":62.8,"printed_dev_J_mol":[3.6,66.4],"implied_baseline_gap_J_mol":0.0,"note":"The empty-capsule heats differ by 97.42 J. Use column 5 as printed.","audit":{"eq3_1971":{"deviation_gap_J_mol":[-0.003977,-0.003977],"relative_J_mol":142545.703977},"eq2_1982":{"deviation_gap_J_mol":[-0.292732,-0.292732],"relative_J_mol":142545.992732}}},{"page":160,"date":"1969-03-06","t68_K":1604.9,"role":"check","pair_J_mol":[156264.1,156254.7],"mean_J_mol":156259.4,"spread_J_mol":9.4,"printed_dev_J_mol":[-66.65,-76.05],"implied_baseline_gap_J_mol":0.0,"note":null,"audit":{"eq3_1971":{"deviation_gap_J_mol":[-0.003026,-0.003026],"relative_J_mol":156330.753026},"eq2_1982":{"deviation_gap_J_mol":[-0.340873,-0.340873],"relative_J_mol":156331.090873}}},{"page":160,"date":"1969-03-04","t68_K":1702.22,"role":"anchor","pair_J_mol":[169249.4,169251.4],"mean_J_mol":169250.4,"spread_J_mol":2.0,"printed_dev_J_mol":[-110.34,-108.34],"implied_baseline_gap_J_mol":0.0,"note":null,"audit":{"eq3_1971":{"deviation_gap_J_mol":[0.00173,0.00173],"relative_J_mol":169359.73827},"eq2_1982":{"deviation_gap_J_mol":[-0.387111,-0.387111],"relative_J_mol":169360.127111}}},{"page":160,"date":"1969-03-27","t68_K":1799.86,"role":"check","pair_J_mol":[182307.8,182307.8],"mean_J_mol":182307.8,"spread_J_mol":0.0,"printed_dev_J_mol":[-210.67,-207.47],"implied_baseline_gap_J_mol":3.2,"note":"Both enthalpies are identical yet deviations differ by 3.20 J/mol. The last heat is marked F.","audit":{"eq3_1971":{"deviation_gap_J_mol":[3.194145,-0.005855],"relative_J_mol":182515.275855},"eq2_1982":{"deviation_gap_J_mol":[2.748841,-0.451159],"relative_J_mol":182515.721159}}},{"page":160,"date":"1969-03-17","t68_K":1902.65,"role":"anchor","pair_J_mol":[196456.3,196479.3],"mean_J_mol":196467.8,"spread_J_mol":23.0,"printed_dev_J_mol":[12.42,35.42],"implied_baseline_gap_J_mol":0.0,"note":null,"audit":{"eq3_1971":{"deviation_gap_J_mol":[-0.003521,-0.003521],"relative_J_mol":196443.883521},"eq2_1982":{"deviation_gap_J_mol":[-0.514598,-0.514598],"relative_J_mol":196444.394598}}},{"page":160,"date":"1969-03-12","t68_K":2004.13,"role":"check","pair_J_mol":[210507.7,210509.9],"mean_J_mol":210508.8,"spread_J_mol":2.2,"printed_dev_J_mol":[242.33,244.53],"implied_baseline_gap_J_mol":0.0,"note":null,"audit":{"eq3_1971":{"deviation_gap_J_mol":[-0.001278,-0.001278],"relative_J_mol":210265.371278},"eq2_1982":{"deviation_gap_J_mol":[-0.584342,-0.584342],"relative_J_mol":210265.954342}}},{"page":160,"date":"1969-04-21","t68_K":2101.61,"role":"anchor","pair_J_mol":[223816.6,223971.5],"mean_J_mol":223894.05,"spread_J_mol":154.9,"printed_dev_J_mol":[214.15,369.05],"implied_baseline_gap_J_mol":0.0,"note":null,"audit":{"eq3_1971":{"deviation_gap_J_mol":[-0.008021,-0.008021],"relative_J_mol":223602.458021},"eq2_1982":{"deviation_gap_J_mol":[-0.667546,-0.667546],"relative_J_mol":223603.117546}}},{"page":161,"date":"1969-04-16","t68_K":2203.28,"role":"hold_c","pair_J_mol":[237748.5,237625.0],"mean_J_mol":237686.75,"spread_J_mol":123.5,"printed_dev_J_mol":[173.77,50.27],"implied_baseline_gap_J_mol":0.0,"note":"Footnote c says the corrections cannot be traced. Heat and amount cells are blank.","audit":{"eq3_1971":{"deviation_gap_J_mol":[-2.3e-05,-2.3e-05],"relative_J_mol":237574.730023},"eq2_1982":{"deviation_gap_J_mol":[-0.747745,-0.747745],"relative_J_mol":237575.477745}}},{"page":161,"date":"1969-03-14","t68_K":2257.11,"role":"hold_range","pair_J_mol":[244676.5,244708.7],"mean_J_mol":244692.6,"spread_J_mol":32.2,"printed_dev_J_mol":[-322.9,-290.7],"implied_baseline_gap_J_mol":0.0,"note":"The temperature exceeds 2250 K, the stated reference limit.","audit":{"eq3_1971":{"deviation_gap_J_mol":[-0.000424,-0.000424]}}}],"names":{"secant":"Local line","linear":"Linear Cₚ","constant":"Constant Cₚ"}};
+const $=s=>document.getElementById(s);
+const f=(n,d=2)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const sign=n=>(n>0?'+':'')+f(n);
+const energy=n=>f(n/1000,3)+' <small>kJ/mol</small>';
+const a=data.checks, dx=125;
+const descriptions={constant:'A single value applies across all six anchors.',linear:'Heat capacity varies linearly with temperature.',secant:'Each test point falls between two adjacent anchors.'};
+const draw=()=>{
+ const i=Number($('which').value),m=$('model').value,z=a[i],c=z.results[m];
+ const g=data.groups.find(t=>z.t68_K===t.t68_K);
+ $('temperature').textContent=f(z.t68_K)+' K';
+ $('which').setAttribute('aria-valuetext',f(z.t68_K)+' kelvin');
+ $('mean').innerHTML=f(data.summaries[m].mae_J_mol)+' <small>J/mol</small>';
+ $('scope').textContent=descriptions[m];
+ $('obs').innerHTML=energy(z.mean_J_mol);$('pred').innerHTML=energy(c.prediction_J_mol);$('err').innerHTML=sign(c.error_J_mol)+' <small>J/mol</small>';
+ $('chosen').textContent=f(z.t68_K)+' K';
+ $('drops').textContent=`The corrected readings are ${f(g.pair_J_mol[0],1)} and ${f(g.pair_J_mol[1],1)} J/mol. Their difference is ${f(g.spread_J_mol,1)} J/mol. The mean gives one test value.`;
+ $('conflict').textContent=[1,3].includes(i)?`The two printed deviations imply different fitted values. The gap is ${f(Math.abs(g.implied_baseline_gap_J_mol))} J/mol. See the source check below.`:'Two drops show repeatability at this temperature. They cannot quantify a calibration error shared by both.';
+ document.querySelectorAll('[data-row]').forEach(el=>{const on=+el.dataset.row===i;el.setAttribute('aria-current',on?'true':'false');el.querySelector('button').setAttribute('aria-pressed',on?'true':'false')});
+ const scale=$('common').getAttribute('aria-pressed')==='true'?6000:({constant:6000,linear:600,secant:240})[m];
+ const Y=v=>223-v/scale*145;
+ const guide=[-1,-.5,0,.5,1].map(n=>`<path d="M93 ${Y(scale*n)}H726" stroke="${n===0?'#555951':'#c4c5bd'}"/><text text-anchor="end" x="81" y="${Y(scale*n)+7}">${f(scale*n,0)}</text>`).join('');
+ const points=a.map((q,j)=>{
+   const x=155+j*dx,y=Y(q.results[m].error_J_mol),clr=j===i?'#943d42':'#424641';
+   return `<path d="M${x} 223V${y}" stroke="${clr}" stroke-width="${j===i?7:4}"/>
+     <circle cx="${x}" cy="${y}" r="8" fill="${clr}"/>${j===i?`<circle cx="${x}" cy="${y}" r="15" stroke="${clr}" stroke-width="2" fill="none"/>`:''}
+     <text x="${x}" y="411" text-anchor="middle" class="${j===i?'chosen':''}">${f(q.t68_K,0)}</text>
+     <rect x="${x-dx/2}" width="${dx}" y="50" height="376" fill="transparent" data-i="${j}" style="cursor:pointer"/>`;
+  }).join('');
+ $('graph').innerHTML=`<text x="10" y="26">Error · J/mol</text><text x="727" y="26" text-anchor="end" class="chosen">${data.names[m]} &nbsp; ${sign(c.error_J_mol)}</text>${guide}${points}<text x="412" y="451" text-anchor="middle">Temperature · K</text>`;
+ $('graph').setAttribute('aria-label',data.names[m]+' errors in joules per mole. '+a.map(q=>f(q.t68_K)+' kelvin, '+sign(q.results[m].error_J_mol)).join('. '));
+};
+for(const id of ['model','which'])$(id).addEventListener('input',draw);
+$('common').addEventListener('click',e=>{e.target.setAttribute('aria-pressed',e.target.getAttribute('aria-pressed')==='true'?'false':'true');draw()});
+document.addEventListener('click',e=>{const target=e.target.closest('[data-i]');if(target){$('which').value=target.dataset.i;draw()}});
+draw();
+})();
+</script></body></html>

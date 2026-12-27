@@ -1,17 +1,17 @@
 # LeapSim
 
-> Python examples and API metadata for simulation and model analysis. The reference uses LeapSim 0.1.6 at source revision 34f0dc7a254ba5853b8d6eb2218840ee9fa49b35.
+> Python examples and API metadata for simulation and model analysis. The reference uses LeapSim 0.1.6 at source revision 9e1edf14018de3be30cef5e148380de73da422e5.
 
 ## Start here
 
 - [Guide](https://weichenfan.github.io/LeapPage_preview/guide.html) gives installation steps, short walkthroughs and their assumptions.
-- [API reference](https://weichenfan.github.io/LeapPage_preview/api.html) lists 1,181 entries with signatures, aliases and source locations.
+- [API reference](https://weichenfan.github.io/LeapPage_preview/api.html) lists 1,189 entries with signatures, aliases and source locations.
 - [Agent instructions](https://weichenfan.github.io/LeapPage_preview/guide.html#agents) cover 57 cases. The [robotics guide](https://weichenfan.github.io/LeapPage_preview/guide.html#robotics) separates tested CPU commands from source-reviewed CUDA examples.
 - [Example kit](https://weichenfan.github.io/LeapPage_preview/leapsim-examples.zip) contains 50 Python scripts, expected output, a checker, an agent runner and six JSON references. Install the package separately from a checkout you can access.
 
 ## Worked projects
 
-Reproduce against source 34f0dc7a254ba5853b8d6eb2218840ee9fa49b35. Access to the source repository is required. The archived CPU example kit retains its embedded reference from 24557da806455b2070854ae5be6df8c66eb6572f. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
+Reproduce against source 9e1edf14018de3be30cef5e148380de73da422e5. Access to the source repository is required. The archived CPU example kit retains its embedded reference from 24557da806455b2070854ae5be6df8c66eb6572f. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
 
 - [GPU batches](https://weichenfan.github.io/LeapPage_preview/guide.html#gpu)
 - [Behavior cloning](https://weichenfan.github.io/LeapPage_preview/guide.html#cloning)
@@ -31,6 +31,15 @@ Reproduce against source 34f0dc7a254ba5853b8d6eb2218840ee9fa49b35. Access to the
 4. Check [cross-specimen transfer](https://weichenfan.github.io/LeapPage_preview/transfer.html) without fitting the second rod. Both heating cycles use the same reference specimen. Inspect the [calculation controls](https://weichenfan.github.io/LeapPage_preview/thermal.html), [wear observations](https://weichenfan.github.io/LeapPage_preview/graphite.html) and [step-size example](https://weichenfan.github.io/LeapPage_preview/oscillator.html) as separate evidence.
 5. For DualX5 task defaults run python -m leapsim.hub.physics_report table/push_t_block_onto_target. Inspect the effective drive and contact settings before loading an asset. This reports requested and effective settings and warnings. An offline report cannot validate a trajectory.
 
+## Can the evidence support a tolerance?
+
+From a checkout, open the materials project in the guide and select “Account for uncertainty”. Use a fresh output directory. Save predictions and a split before reading held responses. Keep observed quantities, units, calibration groups, independent specimens and thresholds explicit.
+
+1. Write the budget with python -m leapsim.agentic agreement study.json --template > budget.json.
+2. Record the source review and defended absolute bounds for readings, input effects and numerical errors. Keep unknown bounds unset. Preserve estimates as estimates.
+3. Run python -m leapsim.agentic agreement study.json --budget budget.json > decision.json. Read result, blocked_by, n_unknown and holdouts. Append --require-within before redirection for an exit-code gate.
+4. Report each split independently. A retrospective comparison cannot establish a prospective tolerance. Keep a mesh trend check separate from numerical error bounds. The Monel example returns five unknown intervals.
+
 ## Inspect a different claim
 
 - [Wire transfer](https://weichenfan.github.io/LeapPage_preview/wires.html) scores two predictors on the same platinum specimen. Use the [material guide](https://weichenfan.github.io/LeapPage_preview/guide.html#materials) to regenerate a paired packet. Keep the two calibration readings separate.
@@ -39,6 +48,15 @@ Reproduce against source 34f0dc7a254ba5853b8d6eb2218840ee9fa49b35. Access to the
 - [Two graphite films](https://weichenfan.github.io/LeapPage_preview/fragments.html) share a wear budget. Compare identical frames and the volume ledger. Do not infer a fracture probability.
 - [G1 tracking](https://weichenfan.github.io/LeapPage_preview/g1-reward.html) compares four learning rules on 24 shared seeds. Keep failed runs, the training budget and the independent CPU commands separate.
 - [Uncertainty](https://weichenfan.github.io/LeapPage_preview/theory.html#uncertainty/paired) gives conditions for one fixed prediction to be closer at every admissible reading. A formal comparison requires a justified interval.
+
+- [Rubber memory](https://weichenfan.github.io/LeapPage_preview/memory.html) compares late forecasts and reports a separate silicone series. Keep the 2 s and 60 s denominators separate.
+- [Soft solids](https://weichenfan.github.io/LeapPage_preview/elastomer.html) separates stress at fixed strain from loading new specimens.
+- [Ceramic strength](https://weichenfan.github.io/LeapPage_preview/ceramics.html) holds out one of eight laboratories at a time. Use the [scripts](https://weichenfan.github.io/LeapPage_preview/ceramics-example.zip) with the linked NIST data.
+- [Impact](https://weichenfan.github.io/LeapPage_preview/impact.html) reserves the 25 m/s setting and compares nine balls.
+- [Sliding](https://weichenfan.github.io/LeapPage_preview/friction.html) tests what happens when a time step passes the stop.
+- [Sapphire](https://weichenfan.github.io/LeapPage_preview/sapphire.html) reproduces calorimetry with five held temperatures.
+- [G1 reward shape](https://weichenfan.github.io/LeapPage_preview/matched.html) compares a probability score with a matched smooth score and stock NablaPO. Keep confirmation cost separate from throughput.
+- [Correction windows](https://weichenfan.github.io/LeapPage_preview/tracking.html) and [training horizons](https://weichenfan.github.io/LeapPage_preview/horizon.html) change different parts of the learner.
 
 ## Give an agent a task
 

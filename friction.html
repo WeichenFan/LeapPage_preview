@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When friction adds energy · LeapSim</title>
+<meta name="description" content="Explore when a time step reverses a sliding block and gives it spurious energy. Compare two integration rules with the exact stopping event.">
+<meta name="theme-color" content="#111416">
+<style>:root{color-scheme:dark;--bg:#111416;--ink:#f3efe7;--ash:#bdc0ba;--soft:#aaafaf;--hair:#393f41;--accent:#f0aaa5;--red:#943d42;--paper:#f3f0e8;--data:#212421;--gap:clamp(24px,4.6vw,78px);--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body,dd,h1,h2,h3,figure,p{margin:0}
+body{margin:auto;background:var(--bg);color:var(--ink);font:400 16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.wrap{width:min(90%,1480px);margin:auto}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
+a:hover{color:var(--accent)}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+header,nav,footer,.brand{display:flex;align-items:center}
+header,footer{justify-content:space-between;border-bottom:1px solid var(--hair);padding:21px 0;gap:16px}
+nav,footer{gap:clamp(12px,2.8vw,42px);font-size:15px;flex-wrap:wrap}
+header a,footer a{text-decoration:none}
+.brand{gap:9px;font-size:19px;letter-spacing:-.023em;font-weight:570}
+footer{justify-content:flex-start;border-bottom:0;border-top:1px solid var(--hair);padding-bottom:45px;color:var(--ash)}
+footer a:last-child{margin-left:auto}
+h1,h2,h3{font-weight:500;line-height:1.05;letter-spacing:-.024em;text-wrap:balance}
+h1{font-size:clamp(48px,5.5vw,90px);letter-spacing:-.031em;max-width:16ch}
+h2{font-size:clamp(33px,3.4vw,53px);margin-bottom:20px}
+h3{font-size:clamp(21px,1.9vw,30px);margin-bottom:16px;letter-spacing:-.027em}
+.tag,.unit{font-family:var(--mono);text-transform:uppercase;color:var(--ash);letter-spacing:.115em;font-size:12px}
+.tag{margin-bottom:19px}
+.intro{display:grid;grid-template-columns:1.22fr 1fr;gap:var(--gap);align-items:end;padding:clamp(46px,6vw,96px) 0 clamp(32px,4vw,68px)}
+.intro p:not(.tag){color:var(--ash);font-size:clamp(18px,1.55vw,24px);line-height:1.48;max-width:50ch}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) clamp(286px,27%,386px);border-block:1px solid var(--hair)}
+.plot,.controls,.cols>*{min-width:0}
+.plot{background:var(--paper);color:var(--data);padding:clamp(14px,2.3vw,36px);position:relative}
+.plot>svg{display:block;width:100%;height:auto;overflow:visible}
+.plot figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;line-height:1.35;padding-top:15px;color:#424442;border-top:1px solid #ccc9c1}
+.controls{padding:clamp(22px,2.6vw,42px) 0 clamp(22px,2.6vw,42px) clamp(22px,3.3vw,46px);display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.controls label,.row{display:flex;justify-content:space-between;gap:14px;align-items:baseline;flex-wrap:wrap;line-height:1.4}
+output{color:var(--accent);font-size:18px}
+input[type=range]{display:block;accent-color:var(--accent);width:100%;margin:5px 0 0;height:32px}
+input,button,select{font:inherit;cursor:pointer;color:inherit}
+select{max-width:100%;border:1px solid #656967;background:var(--bg);padding:10px 15px}
+button{border:0;border-bottom:1px solid #666e6b;background:none;padding:7px 0}
+button:hover,button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.controls p,.note,.cols p{color:var(--ash)}
+.coins{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 var(--gap);border-bottom:1px solid var(--hair)}
+.metrics div{padding:clamp(22px,2.7vw,41px) 0}
+.metrics div+div{padding-left:clamp(18px,3.2vw,44px);border-left:1px solid var(--hair)}
+dt{color:var(--ash);font-size:clamp(14px,1.13vw,18px)}
+dd{font-size:clamp(29px,3.4vw,56px);line-height:1.4;letter-spacing:-.04em;white-space:nowrap}
+small{letter-spacing:0;font-size:.52em}
+.focus{color:var(--accent)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:var(--gap);align-items:start}
+section{padding:clamp(38px,5vw,84px) 0;border-top:1px solid var(--hair);scroll-margin:12px}
+.cols p+p,.links{margin-top:16px}
+.note,figcaption{font-size:14px}
+.links{display:flex;gap:14px 25px;flex-wrap:wrap}
+.eq{font:500 clamp(17px,1.45vw,23px)/1.55 var(--mono);letter-spacing:-.04em;margin:14px 0;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:clamp(14px,1.16vw,18px)}
+th,td{padding:11px 8px;text-align:right;font-weight:400;border-bottom:1px solid var(--hair)}
+td:first-child,th:first-child{padding-left:0;text-align:left}
+td:last-child,th:last-child{padding-right:0}
+thead th{color:var(--ash);font-size:.92em}
+tr[aria-selected=true] td,tr[aria-selected=true] th{color:var(--accent)}
+.scroll{overflow:auto}
+.sources{color:var(--ash);font-size:15px;overflow-wrap:anywhere}
+.sources li{margin-bottom:12px}
+.sources ol{margin:0;padding-left:1.25em}
+.skip{position:absolute;left:5%;top:-100px;color:var(--ink);background:var(--bg);padding:9px 20px;z-index:4}
+.skip:focus{top:7px}
+@media(max-width:900px){.lab{display:flex;flex-direction:column}.controls{padding:24px 0;display:grid;grid-template-columns:1fr 1fr;gap:15px 32px}.controls>p,.controls>.coins{grid-column:1/-1}.intro{grid-template-columns:1fr;gap:21px}.intro p:not(.tag){max-width:62ch}.cols{grid-template-columns:1fr}.tag{margin-bottom:11px}}
+@media(max-width:600px){.wrap{width:91%}header{padding:14px 0;gap:10px}.brand{font-size:17px;gap:4px}.brand svg{width:26px}nav{gap:14px}nav,footer{font-size:13px}nav a.extra{display:none}h1{font-size:clamp(42px,11vw,62px)}.intro{padding:32px 0 23px}.intro p:not(.tag){font-size:17px}.controls{display:flex;gap:12px}.plot figcaption{font-size:12px}.metrics{display:block}.metrics div,.metrics div+div{display:flex;align-items:baseline;justify-content:space-between;padding:11px 0;border:none}.metrics div+div{border-top:1px solid var(--hair)}dd{font-size:26px}.tag{font-size:11px}.cols{gap:22px}footer a:last-child{margin-left:0}.plot{padding:12px}.eq{font-size:15px}.links{font-size:14px}th,td{font-size:13px;padding:11px 5px}}
+@media(max-width:365px){nav{gap:10px}nav a:first-child{display:none}dd{font-size:23px}dt{font-size:13px}}
+
+.mark{font:500 14px var(--mono);letter-spacing:.11em;fill:#555953}
+.key{display:inline-block;width:29px;border-top:3px solid;margin-right:5px;vertical-align:middle}.dash{border-top:3px dashed var(--red)}
+#decision{padding-bottom:var(--gap)}
+#decision table{margin-top:16px}
+#slide{color:#202422}
+@media(max-width:600px){#slide text{font-size:24px}#slide .mark{font-size:20px;letter-spacing:.05em}#decision div+div{border-top:1px solid var(--hair);padding-top:28px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#experiment">Skip to experiment</a>
+<header class="wrap" id="top">
+<a class="brand" href="./" aria-label="LeapSim home"><svg viewBox="0 0 40 40" width="33" height="33" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55">
+<ellipse cx="13" cy="20" rx="9" ry="14" transform="rotate(25 13 20)"/>
+<ellipse cx="20" cy="20" rx="9" ry="14" transform="rotate(25 20 20)"/>
+<ellipse cx="27" cy="20" rx="9" ry="14" transform="rotate(25 27 20)"/></svg>LeapSim</a>
+<nav aria-label="Study"><a href="#decision">Error</a><a href="#model" class="extra">Equations</a><a href="#sources">Sources</a></nav></header>
+<main class="wrap">
+<div class="intro"><div><p class="tag">Mechanics &nbsp; / &nbsp; One time step</p><h1>When friction<br> adds energy</h1></div><p>A sliding block should slow to a stop. Take one step that lasts too long and the calculation can send it backwards with more energy than it had at the start.</p></div>
+<div class="lab" id="experiment">
+<figure class="plot">
+<svg role="img" id="slide" aria-labelledby="slide-title slide-desc" viewBox="0 0 700 430">
+<title id="slide-title">Two velocity predictions for a sliding block</title>
+<desc id="slide-desc">The solid curve follows a constant deceleration until the block stops. A dashed projection can continue below zero for a long time step.</desc>
+<defs>
+<linearGradient id="body" x2="1" y2=".28"><stop stop-color="#434746"/><stop offset=".48" stop-color="#272b2a"/><stop offset="1" stop-color="#101311"/></linearGradient>
+<pattern id="hatch" width="9" height="8" patternUnits="userSpaceOnUse"><path d="M-2 8L7 0M7 8L16 0" stroke="#999990" stroke-width="1"/></pattern>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#943d42"/></marker>
+</defs>
+<g font-family="system-ui" font-size="17" fill="currentColor">
+ <text x="14" y="20" class="mark">POSITION   /   EXACT STOP</text>
+ <text id="end" x="686" y="20" text-anchor="end"></text>
+ <g id="blocks"></g>
+ <path d="M12 92H688" stroke="#1c201d" stroke-width="2"/><path d="M12 94H688V103H12Z" fill="url(#hatch)"/>
+ <text x="14" y="142" class="mark">VELOCITY   /   M S⁻¹</text>
+ <text id="turn" x="686" y="142" text-anchor="end" fill="#943d42"></text>
+ <g id="chart"></g>
+</g>
+</svg>
+<figcaption><span><i class="key"></i> Stop at zero</span><span><i class="key dash"></i> Keep the initial friction direction</span></figcaption>
+</figure>
+<div class="controls">
+<div><label for="step">Time step <output id="step-value" for="step"></output></label><input id="step" type="range" min="10" max="900" value="600" step="10"></div>
+<div><label for="speed">Initial speed <output id="speed-value" for="speed"></output></label><input id="speed" type="range" min="20" max="240" value="100" step="5"></div>
+<div><label for="drag">Deceleration <output id="drag-value" for="drag"></output></label><input id="drag" type="range" min="10" max="80" value="40" step="5"></div>
+<div class="coins" aria-label="Time step examples"><button data-test="100">Short step</button><button data-test="300">Reversal</button><button data-test="600">Energy gain</button></div>
+<p class="note">Each example resets the speed to 1 m/s and the deceleration to 4 m/s². The block has a mass of 1 kg.</p>
+</div>
+</div>
+<dl class="metrics" aria-live="polite">
+<div><dt>Exact final velocity</dt><dd id="true"></dd></div>
+<div><dt>Single-step velocity</dt><dd class="focus" id="trial"></dd></div>
+<div><dt>Single-step energy change</dt><dd id="energy"></dd></div>
+</dl>
+<div class="cols" id="decision">
+ <div><p class="tag">Numerical experiment</p><h2 id="result"></h2><p id="explain"></p><div class="links"><a href="theory.html#friction/substep">Check the velocity threshold ↗</a></div></div>
+ <div><h3>Where should the block be?</h3><p>The velocity reaches zero after <span id="tstop"></span>. Travel for the part of the step before the stop, then stay put. Even a corrected final velocity can miss the distance traveled.</p>
+ <table><thead><tr><th scope="col">Position update</th><th scope="col">Distance</th><th scope="col">Error</th></tr></thead><tbody>
+ <tr><th scope="row">Integrate to stop</th><td id="dist"></td><td>0</td></tr>
+ <tr><th scope="row">Use clipped final speed</th><td id="clip"></td><td class="focus" id="miss"></td></tr></tbody></table>
+ <div class="links"><a href="theory.html#friction/contactstep">Inspect the stopping step ↗</a></div></div>
+</div>
+<section class="cols" id="model">
+<div><p class="tag">Mechanics &nbsp; / &nbsp; Sliding contact</p><h2>A force with a direction</h2><p>Kinetic friction points against slip. On a level surface with a constant normal load and no other horizontal force, the acceleration has magnitude <i>a</i> = μ<i>N</i>/<i>m</i>. Once the block stops, it has no reason to reverse.</p>
+<p>This exercise tests an integration choice against a closed-form solution. Real surfaces can depart from constant friction, and a moving support can do work. No material coefficient was measured here.</p></div>
+<div><h3>Audit one time step</h3><p>Start with speed <i>u</i> and hold the initial acceleration for a step of duration <i>h</i>. The uncorrected velocity is</p><div class="eq">v = u − ah</div><p>Squaring it shows why two different mistakes are possible. Direction reverses when <i>ah &gt; u</i>. Kinetic energy exceeds the initial value only when <i>ah &gt; 2u</i>.</p>
+<p>For the exact displacement, first find the time spent sliding, <i>t</i> = min(<i>h</i>, <i>u/a</i>).</p><div class="eq">x = ut − at²/2</div>
+<p class="note">The position drawing rescales to the distance reached in the current step. The horizontal axis below it runs from zero to the selected step duration.</p></div>
+</section>
+<section class="cols sources" id="sources">
+<div><p class="tag">Source and scope</p><h2>Check the assumptions</h2></div>
+<ol><li>Ling, Sanny and Moebs, <a href="https://openstax.org/books/university-physics-volume-1/pages/6-2-friction">University Physics, Volume 1, §6.2</a>. Equations 6.1–6.2 describe static and kinetic friction.</li>
+<li>LeapSim’s <a href="theory.html#friction/stopping">stopping distance</a> and <a href="theory.html#friction/projection">bounded impulse</a> statements make the assumptions explicit. Lean checks rational identities. This interactive plot uses floating-point arithmetic.</li>
+<li>To test real friction, record load, speed and force on independent tracks. <a href="theory.html#friction/twoload">Two distinct normal loads</a> can separate a constant offset and slope. The exercise cannot establish that the slope stays constant.</li></ol></section>
+</main>
+<footer class="wrap"><a href="./#measurements">← Experiments</a><a href="./guide.html#materials">User guide</a><a href="./theory.html#friction/substep">Theory</a><a href="#top">Back to top ↑</a></footer>
+<script>(() => {
+  'use strict';
+  const $ = id => document.getElementById(id), label=(id,value)=>{$(id).textContent=value};
+  const neg=n=>n.replace('-','−');
+  const nice=(n,d=2)=>neg((Math.abs(n)<1e-10 ? 0 : n).toFixed(d));
+  const signed=(n,d)=> (n>1e-10?'+':'')+nice(n,d);
+  const unit=(id,n,u,d=2)=>{$(id).innerHTML=nice(n,d)+' <small>'+u+'</small>'};
+  const setup=()=> {
+    const ms=+$('step').value, h=ms/1000, U=+$('speed').value, u=U/100, A=+$('drag').value,a=A/10;
+    const delta=100*U-A*ms, gain= A*ms>200*U;
+    const v=delta/10000, stop=u/a, t=Math.min(stop,h), real=Math.max(v,0);
+    const x=u*t-a*t*t/2, clip=real*h, energy=(v-u)*(v+u)/2;
+    label('step-value',ms+' ms');label('speed-value',nice(u)+' m/s');label('drag-value',nice(a,1)+' m/s²');
+    label('tstop',nice(stop,3)+' s');
+    unit('true',real,'m/s',3);unit('trial',v,'m/s',3);
+    $('energy').innerHTML=signed(energy,3)+' <small>J</small>';
+    $('energy').classList.toggle('focus',gain);
+    const dist=m=>nice(m*1000,2)+' mm';
+    label('dist',dist(x));label('clip',dist(clip));label('miss',dist(clip-x));
+    label('end',dist(x));label('turn',delta<0?'Reversal at '+nice(stop,3)+' s':delta===0?'Stops at the boundary':'Sliding at '+ms+' ms');
+    const ratio=100*(v/u)**2;
+    label('result',gain?'The step creates energy.':delta<0?'The block reverses.':delta===0?'The step ends at rest.':'The block is still sliding.');
+    label('explain',gain?`The block should be at rest. Keeping the initial force for ${ms} ms instead gives it ${nice(ratio,1)}% of its starting kinetic energy. The force continues past the stop and begins doing positive work.`:
+       delta<0?`The step passes the stopping time. The block should be at rest, but the update sends it backward with ${nice(ratio,1)}% of its initial kinetic energy.`:
+       delta===0?'Both velocities are zero. Multiplying that final velocity by the duration would erase the entire displacement.':
+       'The velocity update is exact over this interval. The block still covers more ground than its lower final speed alone would suggest.');
+    const block=`<path d="M0 8L13 0H78L65 8Z" fill="#737775"/><path d="M65 8L78 0V47L65 56Z" fill="#090e0b"/><path d="M0 8H65V56H0Z" fill="url(#body)"/><path d="M32 25V39M25 32H39" stroke="#d6d7d1" stroke-width="1.6"/>`;
+    const stopText = delta<=0?'At rest':'Moving';
+    $('blocks').innerHTML=`<g transform="translate(23 35)" opacity=".3">${block}</g>
+        <g transform="translate(599 35)">${block}</g>
+        <path d="M114 65H578" stroke="#943d42" stroke-width="2" marker-end="url(#arrow)"/>
+        <path d="M118 61V71M233 61V71M348 61V71M463 61V71" stroke="#943d42"/>
+        <text x="345" y="52" text-anchor="middle">${stopText} at ${ms} ms</text>`;
+    const left=79,right=670,top=181,bottom=369;
+    const low=Math.min(-u*.24,v), high=u;
+    const px=s=>left+(right-left)*s/h, py=y=>top+(high-y)*(bottom-top)/(high-low);
+    const y0=py(0),yu=py(u),yv=py(v);
+    const guide=(y,dash='')=>`<path d="M${left} ${y}H${right}" stroke="#adafa8" stroke-dasharray="${dash}"/>`;
+    const zeroLabel=(y0-yu>30)?`<text x="66" y="${y0+6}" text-anchor="end">0</text>`:'';
+    const yEnd=(yv-y0>31)?`<text x="66" y="${yv+6}" text-anchor="end" fill="#943d42">${nice(v,1)}</text>`:'';
+    const afterStop=delta<0?`<path d="M${px(stop)} ${y0}H${right}V${yv}Z" fill="#963d42" opacity=".13"/>
+        <circle cx="${px(stop)}" cy="${y0}" r="5" fill="#252925"/>
+        <path d="M${px(stop)} ${y0}V${bottom+6}" stroke="#676c68" stroke-dasharray="4 4"/>
+        ${stop/h>.135 && stop/h<.81?`<text x="${px(stop)}" y="405" text-anchor="middle">${nice(stop,3)} s</text>`:''}`:'';
+    $('chart').innerHTML=`${guide(y0)}${guide(yu,'4 6')}
+        <path d="M${left} ${top-10}V${bottom}H${right}" stroke="#777c76" fill="none"/>
+        <path d="M${left} ${y0}V${yu}L${px(t)} ${py(real)}V${y0}Z" fill="#353c36" opacity=".09"/>
+        ${afterStop}
+        <path d="M${left} ${yu}L${px(t)} ${py(real)}H${right}" fill="none" stroke="#242926" stroke-width="4.5"/>
+        <path d="M${left} ${yu}L${right} ${yv}" fill="none" stroke="#b64848" stroke-width="2.8" stroke-dasharray="10 7"/>
+        <circle cx="${right}" cy="${py(real)}" r="6" fill="#242926"/>
+        <circle cx="${right}" cy="${yv}" r="7" stroke="#993938" fill="none" stroke-width="3"/>
+        <text x="66" y="${yu+6}" text-anchor="end">${nice(u,2)}</text>${zeroLabel}${yEnd}
+        <text x="${left}" y="405">0 s</text><text x="${right}" y="405" text-anchor="end">${nice(h,2)} s</text>`;
+    label('slide-desc',`At ${ms} ms the exact velocity is ${nice(real,3)} m/s. Keeping the initial direction gives ${nice(v,3)} m/s. Exact distance is ${dist(x)}.`);
+    const url=new URL(location.href);
+    if(url.searchParams.has('ms')) {
+       ['ms','u','a'].forEach((k,i)=>url.searchParams.set(k,[ms,U,A][i]));
+       history.replaceState(null,'',url);
+    }
+  };
+  document.querySelectorAll('button[data-test]').forEach(el=>el.addEventListener('click',()=>{
+    $('speed').value=100; $('drag').value=40; $('step').value=el.dataset.test;setup();
+  }));
+  const params=new URLSearchParams(location.search);
+  for (const [id,key] of [['speed','u'],['drag','a'],['step','ms']]) {
+    if(params.has(key)&&/^\d+$/.test(params.get(key))) $(id).value=params.get(key);
+    $(id).addEventListener('input',setup);
+  }
+  setup();
+})();
+</script></body></html>

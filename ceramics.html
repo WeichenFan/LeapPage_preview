@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Compare three strength forecasts with 480 longitudinal ceramic readings. Explore held-out laboratory counts, threshold probabilities and score sensitivity.">
+<title>Ceramic strength · LeapSim</title>
+<style>:root{color-scheme:dark;--bg:#111416;--hi:#f4f0e8;--ink:#cdd0ce;--muted:#aab1b1;--line:#383f41;--soft:#191d1f;--hot:#ffa193;--blue:#9bc3d6;--sand:#e1be83;--menthe:#97c9af;--lilac:#c5acd7;background:var(--bg);color:var(--hi);-webkit-text-size-adjust:100%;scroll-padding:12px}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,button,input,select,ul,ol,table,fieldset{margin:0;padding:0}
+body,button,input,select{font:400 16px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body{background:var(--bg)}
+.wrap{width:min(90%,1170px);margin:auto}
+h1,h2,h3,strong,b{font-weight:500}
+h1,h2,h3{line-height:1.11;letter-spacing:-.024em;text-wrap:balance}
+h1{font-size:clamp(50px,5.45vw,81px);letter-spacing:-.042em;margin:10px 0 12px}
+h2{font-size:clamp(25px,2.25vw,34px)}
+h3{font-size:21px;letter-spacing:-.02em}
+p{color:var(--ink);text-wrap:pretty}
+p+p{margin-top:13px}
+a{color:var(--hi);text-decoration-color:#788082;text-underline-offset:4px}
+a,button,label,select,summary,input{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,select,input{background:transparent;color:inherit;border:0;min-height:42px}
+button:not(:disabled):hover,a:hover,summary:hover,select:hover,.hot,.hero strong{color:var(--hot)}
+button:disabled{cursor:default;color:#697172}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+.sr,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip:focus{display:block;text-align:center;padding:12px}
+[hidden]{display:none!important}
+header,.brand,nav,.tabs,.tabs>div,.between,footer,.download{display:flex;align-items:center}
+header,.tabs,.between,footer{justify-content:space-between;gap:16px}
+header{height:74px;border-bottom:1px solid var(--line)}
+header a,footer a,.download{text-decoration:none}
+.brand{gap:12px;font-weight:500;font-size:21px;letter-spacing:-.038em}
+nav,footer{gap:26px;font-size:15px}
+nav a,footer a{color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:5%;align-items:center;padding:34px 0 37px}
+.eyebrow{font-size:11px;line-height:1.4;color:var(--muted);font-weight:500;letter-spacing:.104em;text-transform:uppercase}
+.eyebrow{display:flex;align-items:center;gap:11px}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--hot)}
+.hero p:last-child{font-size:clamp(17px,1.36vw,20px);line-height:1.49;max-width:64ch}
+
+strong{color:var(--hi)}
+.small,#matrix-caption,#definition,.measure p,.explain,.credits,#legend,figcaption,.axis{font-size:14px;line-height:1.5;color:var(--muted)}
+#tiles{width:100%;max-width:378px;justify-self:end}
+#array{display:block;width:100%;height:auto}
+figcaption{display:flex;align-items:center;justify-content:space-between;font-size:12px;gap:10px;margin-top:5px}
+figcaption i{flex:1;height:1px;background:var(--line)}
+#tile-count{color:var(--hot)}
+.tabs{border-block:1px solid var(--line)}
+.tabs>div{gap:32px}
+.tabs button{color:var(--muted);padding:14px 0 15px;position:relative;font-size:18px;letter-spacing:-.022em}
+.tabs button span{font-size:12px;letter-spacing:0;margin-right:7px}
+.tabs button[aria-pressed=true]{color:var(--hi)}
+.tabs button[aria-pressed=true] span{color:var(--hot)}
+.tabs button[aria-pressed=true]:after{content:"";position:absolute;left:0;right:0;bottom:-1px;background:var(--hot);height:2px}
+.tabs a{text-decoration:none}
+.interactive,.pair,.method-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0;padding-block:26px 32px}
+#matrix-panel,#tail{padding-right:clamp(20px,3.6vw,54px)}
+#reading,#sensitivity{border-left:1px solid var(--line);padding-left:clamp(20px,3.6vw,54px)}
+#reading{align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+#reading h2{margin-top:13px}
+#matrix-caption,#definition{margin:9px 0 10px}
+#quick{display:none}
+.switch{display:flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:7px}
+.switch button{padding:0 13px;border-radius:4px;min-height:32px;font-size:14px;color:var(--muted)}
+.switch button[aria-pressed=true]{background:#353a3a;color:var(--hi)}
+.switch button:hover{color:var(--hot)}
+#grid{display:grid;gap:4px;text-align:center}
+#grid [role=row]{display:grid;grid-template-columns:35px repeat(5,minmax(0,1fr));gap:4px;align-items:center}
+#grid span{font-size:13px;color:var(--muted);padding-bottom:2px}
+#grid button{display:block;width:100%;min-height:37px;line-height:1.2;font-size:15px;border-radius:2px}
+#grid [aria-selected=true] button{outline:2px solid var(--hi);outline-offset:1px}
+#grid button:hover{box-shadow:inset 0 0 0 1px var(--hi)}
+#grid button:focus-visible{outline:2px solid var(--hot);outline-offset:1px;box-shadow:inset 0 0 0 2px var(--bg)}
+#legend{display:flex;gap:22px;margin-top:13px;font-size:13px}
+#legend span{display:inline-flex;align-items:center;gap:8px}
+#legend span:last-child{margin-left:auto}
+#legend i{width:10px;height:10px;border-radius:2px;background:var(--blue)}
+#legend span:nth-child(2) i{background:var(--hot)}
+#legend span:first-child:nth-last-child(2) i{background:#492e28;border:1px solid #965248}
+.measures{margin-block:9px 24px}
+.measure+.measure{margin-top:18px}
+.measure span{color:var(--hi)}
+.measure b{font-size:clamp(28px,2.65vw,38px);line-height:1.2;letter-spacing:-.035em}
+.measure:nth-child(2) b{color:var(--hot)}
+.track,.rule{height:6px;margin:10px 0 8px;background:#303739;position:relative}
+.track span,.rule i{display:block;height:100%;background:var(--hi)}
+#test-bar{background:var(--hot)}
+#contrast{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:16px;border-top:1px solid var(--line)}
+#contrast>div{display:grid;gap:1px}
+#contrast b{font-size:clamp(22px,1.8vw,29px);letter-spacing:-.028em}
+#contrast span{font-size:14px;color:var(--muted)}
+#contrast.low div:first-child b{color:var(--blue)}
+#contrast.high div:first-child b{color:var(--hot)}
+details{border-top:1px solid var(--line)}
+summary{position:relative;list-style:none;font-size:17px;padding:18px 34px 18px 0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;top:11px;right:6px;font-weight:300;font-size:26px;color:var(--hot)}
+details[open] summary::after{content:"−"}
+details[open]{padding-bottom:24px}
+details p{max-width:84ch}
+#run-list{max-width:106ch}
+.section{padding:40px 0 34px;border-top:1px solid var(--line)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:15px}
+.copy{max-width:84ch}
+.flat{width:100%;border-collapse:collapse;margin:19px 0;font-size:16px}
+.flat th,.flat td{text-align:right;border-bottom:1px solid var(--line);padding:11px 0 11px 9px;font-weight:400}
+.flat th:first-child{text-align:left;padding-left:0}
+.flat th[scope=row]{color:var(--hi)}
+.flat thead th{font-size:13px;color:var(--muted);line-height:1.3}
+#overall tbody tr:first-child td:nth-child(2),.pick td,.pick th[scope=row]{color:var(--hot)}
+.explain{max-width:86ch;margin-bottom:22px}
+#results,#method{padding-bottom:9px}
+.pair,.method-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pair h2,.method-grid h3{margin:12px 0}
+.pair p.small{margin-top:15px}
+#tail a{margin-top:12px;display:inline-block;font-size:15px}
+.omit{margin:24px 0 17px}
+select{padding:5px 34px 5px 11px;min-width:120px;color:var(--hi);background:var(--soft);border:1px solid #586160;border-radius:5px}
+.delta+.delta{margin-top:16px}
+.delta b{font-weight:400}
+.rule i{position:absolute}
+.rule::after{content:"";position:absolute;left:50%;height:15px;top:-4px;width:1px;background:var(--hi)}
+.axis{display:flex;justify-content:space-between;font-size:12px;margin-top:12px}
+.method-grid{padding:1px 0 28px;gap:7%}
+.formula{display:flex;justify-content:space-between;align-items:baseline;max-width:490px;gap:14px;border-bottom:1px solid var(--line);padding:12px 0}
+.formula+p{margin-top:18px}
+.formula span:last-child{font:20px Georgia,serif;color:var(--hi)}
+.download{color:var(--hot);font-size:16px;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#845149}
+.download:hover{color:var(--hi)}
+.text{display:inline;cursor:pointer;min-height:0;color:var(--hi);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#788082}
+.credits{max-width:112ch;margin-top:0}
+footer{padding:25px 0 45px;border-top:1px solid var(--line)}
+@media(max-width:1000px){
+ .interactive{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+ .flat{font-size:14px}
+ #matrix-panel,#tail{padding-right:22px}
+ #reading,#sensitivity{padding-left:22px}
+ #legend{gap:16px;font-size:12px}
+ .measure span{font-size:15px}
+ .tabs>div{gap:25px}
+ #tiles{max-width:305px}
+ #tiles figcaption{flex-wrap:wrap;gap:2px 6px}
+ .hero{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+}
+@media(max-width:820px){
+ .pair{grid-template-columns:1fr}
+ #tail{padding:0 0 26px}
+ #sensitivity{border:0;border-top:1px solid var(--line);padding:27px 0 0}
+ .pair .flat{font-size:16px}
+ .interactive{grid-template-columns:1fr 1fr}
+ .tabs a{display:none}
+ #matrix-panel{padding-right:16px}
+ #reading{padding-left:16px}
+ #grid button{font-size:14px}
+ #grid [role=row]{grid-template-columns:26px repeat(5,minmax(0,1fr))}
+ #legend span:last-child:nth-child(3){display:none}
+ .switch button{padding:0 9px}
+ .method-grid{grid-template-columns:1fr;gap:12px}
+ .hero h1{font-size:clamp(42px,6.3vw,56px)}
+ #tiles figcaption{justify-content:center;flex-direction:column}
+ #tiles figcaption i{display:none}
+}
+@media(max-width:720px){
+ header{height:63px}
+ .wide{display:none}
+ nav{gap:17px}
+ .brand{gap:6px;font-size:19px}
+ .brand svg{width:30px}
+ .hero{grid-template-columns:1fr;padding:26px 0;gap:16px}
+ .hero h1{font-size:clamp(35px,9vw,54px)}
+ .hero p:last-child{font-size:16px}
+ #tiles{justify-self:center;max-width:277px}
+ #tiles figcaption{flex-direction:row;flex-wrap:nowrap;gap:7px}
+ #quick{display:flex;justify-content:space-between;gap:2px 8px;flex-wrap:wrap;margin:0 0 12px;font-size:13px;color:var(--hi)}
+ #quick span:last-child{color:var(--hot)}
+ #tiles figcaption i{display:block}
+ .interactive{grid-template-columns:1fr;padding:19px 0 26px}
+ #matrix-panel{padding:0}
+ #reading{margin-top:21px;padding:21px 0 0;border-top:1px solid var(--line);border-left:0}
+ #legend span:last-child:nth-child(3){display:inline-flex}
+ #grid [role=row]{grid-template-columns:30px repeat(5,minmax(0,1fr))}
+ #grid button{min-height:40px;font-size:15px}
+ .tabs>div{flex:1;gap:5px;justify-content:space-between}
+ .tabs button{font-size:16px}
+ .tabs button span{font-size:11px;margin-right:4px}
+ .flat.split,.split tbody,.split tr{display:block}
+ .split thead{position:absolute;clip-path:inset(50%);height:1px;overflow:hidden;width:1px}
+ .split tr{border-bottom:1px solid var(--line);padding:10px 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+ .split th[scope=row]{border:0;font-size:17px;font-weight:500;padding:0;align-self:center}
+ .split td{padding:0;border:0;display:grid;gap:2px;font-size:16px;text-align:left}
+ .split td::before{content:attr(data-label);font-size:12px;color:var(--muted)}
+ .split td:nth-child(even){text-align:right}
+ #all-cuts th[scope=row]{grid-column:1/-1;font-size:15px}
+ #all-cuts td:nth-child(odd){text-align:right}
+ #all-cuts td:nth-child(even){text-align:left}
+ .section{padding-top:28px}
+ .section-head{gap:10px}
+ .copy,.section p:not(.small,.credits),details p:not(.small){font-size:15px}
+ .flat:not(.split),.pair .flat{font-size:14px}
+ .formula span:last-child{font-size:17px}
+ .formula{font-size:14px}
+ footer{font-size:14px;gap:8px}
+}
+@media(max-width:440px){
+ .hero{gap:13px;padding:20px 0}
+ #tiles{max-width:263px}
+ #tiles figcaption{font-size:11px;gap:4px}
+ #quick{font-size:12px}
+ .tabs button span{display:none}
+ .tabs button{padding:11px 0}
+ #matrix-caption{font-size:13px}
+ #grid button{min-height:36px;font-size:14px}
+ #grid [role=row]{grid-template-columns:24px repeat(5,minmax(0,1fr))}
+ .switch button{min-height:36px;padding-inline:10px}
+ .flat:not(.split) td,.flat:not(.split) th:not(:first-child){padding-left:5px}
+ .flat:not(.split),.pair .flat{font-size:13px}
+ .flat thead th{font-size:12px}
+ summary{font-size:16px}
+ #legend{gap:10px}
+ #legend span{gap:5px}
+ #legend span:last-child:nth-child(3){display:none}
+ #quick span{flex-basis:100%}
+}
+@media(max-width:360px){
+ .wrap{width:92%}
+ #grid button{font-size:13px}
+ h2{font-size:23px}
+ .switch button{font-size:13px;padding-inline:8px}
+ nav,footer{font-size:13px}
+ .flat:not(.split),.pair .flat{font-size:12px}
+ .tabs button{font-size:15px}
+ #contrast b{font-size:20px}
+ .measure span{font-size:14px}
+ #contrast span{font-size:13px}
+ .omit label{font-size:14px}
+ .formula{gap:6px}
+ .formula span:last-child{font-size:16px}
+}</style>
+</head>
+<body>
+<a class="skip" href="#compare">Skip to the comparison</a>
+<header class="wrap">
+<a class="brand" href="./#measurements"><svg viewBox="0 0 37 34" width="34" height="32" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<nav aria-label="Chapter"><a href="#results">Results</a><a class="wide" href="#method">Method</a><a href="#data">Data ↓</a></nav>
+</header>
+<main class="wrap">
+<div class="hero">
+<div>
+<p class="eyebrow"><i></i>Materials &nbsp; / &nbsp; Brittle solids</p>
+<h1>Ceramic strength</h1>
+<p>How well can seven labs predict the share of readings at or below a threshold in an eighth? Across 480 readings, <strong>counting directly</strong> gave the lowest average error. Its narrow lead over a lognormal fit depended on which labs we scored.</p>
+</div>
+<figure id="tiles">
+<svg id="array" viewBox="0 0 392 164" aria-hidden="true"></svg>
+<figcaption><span id="tile-count"></span><i></i><span>One tile per reading</span></figcaption>
+</figure>
+</div>
+<noscript>Enable JavaScript to inspect the 40 comparisons or download the <a href="./ceramics-example.zip">Python example</a>.</noscript>
+<section id="compare" aria-label="Forecast comparison" tabindex="-1">
+<div class="tabs">
+<div role="group" aria-label="Forecast">
+<button type="button" aria-pressed="true" data-model="empirical"><span>01</span>Empirical</button>
+<button type="button" aria-pressed="false" data-model="weibull"><span>02</span>Weibull</button>
+<button type="button" aria-pressed="false" data-model="lognormal"><span>03</span>Lognormal</button>
+</div>
+<a href="#method" class="small">How forecasts work ↘</a>
+</div>
+<div class="interactive">
+<div id="matrix-panel">
+<div class="between">
+<h2 id="matrix-title">Forecast gap</h2>
+<div class="switch" role="group" aria-label="Show in matrix">
+<button type="button" data-view="gap" aria-pressed="true">Gap</button>
+<button type="button" data-view="count" aria-pressed="false">Count</button>
+</div>
+</div>
+<p id="matrix-caption">Select a lab and training percentile. Gaps are forecast minus observed, in percentage points.</p>
+<p id="quick" aria-hidden="true"></p>
+<div id="grid" role="grid" aria-labelledby="matrix-title" aria-describedby="matrix-caption key-help"></div>
+<p id="key-help" class="sr">Use the arrow keys to change the selected lab or percentile.</p>
+<div id="legend"></div>
+</div>
+<div id="reading" role="group" aria-labelledby="selection">
+<p class="eyebrow"><i></i>Held-out laboratory</p>
+<h2 id="selection"></h2>
+<p id="definition"></p>
+<div class="measures">
+<div class="measure">
+<div class="between"><span id="forecast-label">Forecast</span><b id="forecast"></b></div>
+<div class="track"><span id="model-bar"></span></div>
+<p id="train"></p>
+</div>
+<div class="measure">
+<div class="between"><span>Observed</span><b id="observed"></b></div>
+<div class="track"><span id="test-bar"></span></div>
+<p id="held"></p>
+</div>
+</div>
+<div id="contrast"></div>
+<p id="live" role="status" class="sr"></p>
+</div>
+</div>
+<details id="lab-data">
+<summary>Five thresholds, fitted parameters and held-out run IDs</summary>
+<p id="lab-context"></p>
+<table class="flat split" id="all-cuts"><caption class="sr">Selected laboratory by threshold and forecast</caption>
+<thead><tr><th>Training cut</th><th>Strength</th><th>Empirical</th><th>Weibull</th><th>Lognormal</th><th>Held ≤ cut</th><th>Observed</th></tr></thead>
+<tbody></tbody></table>
+<p id="fit-summary"></p>
+<p id="run-list" class="small"></p>
+</details>
+</section>
+<section id="results" class="section">
+<div class="section-head">
+<h2>Across all eight labs</h2>
+<a class="small" href="#scoring">How to read the score ↘</a>
+</div>
+<p class="copy">Each lab supplied 60 readings from 30 bars. We predicted five events for every reading, using only the other 420 readings to set the thresholds and fit the models. Each fitted curve beat the empirical count in <strong>three labs out of eight</strong>. Weibull did better in labs 6–8 and lognormal in labs 3–5.</p>
+<table class="flat split" id="overall"><caption class="sr">Mean Brier score, differences, ranges and absolute calibration gaps</caption>
+<thead><tr><th>Forecast</th><th>Mean Brier ↓</th><th>Δ vs empirical</th><th>Range across labs</th><th>Mean |gap|</th><th>Labs better</th></tr></thead>
+<tbody></tbody></table>
+<div class="explain" id="scoring">
+<strong>Lower Brier scores are better.</strong> A prediction of 0.8 costs 0.04 when the event occurs and 0.64 when it doesn’t. A negative difference favors the fit. Gaps use percentage points (pp).
+</div>
+<details id="by-lab">
+<summary>Scores by lab and largest gaps</summary>
+<table class="flat" id="lab-scores"><caption class="sr">Binary Brier score by held-out lab</caption><thead><tr><th>Lab</th><th>Empirical</th><th>Weibull</th><th>Lognormal</th></tr></thead><tbody></tbody></table>
+<p id="worst"></p>
+</details>
+</section>
+<section class="pair section" aria-label="Lower-tail calibration and sensitivity">
+<div id="tail">
+<p class="eyebrow">Calibration &nbsp; / &nbsp; 10th percentile</p>
+<h2>What the average hides</h2>
+<p>At the eight training tenth percentiles, <strong>50 of 480</strong> readings fell at or below their respective thresholds. That’s 10.42% overall. The held-out fractions ranged from 4/60 to 10/60.</p>
+<table class="flat" id="calibration"><caption class="sr">Mean forecast, signed and absolute gap at the training tenth percentile</caption><thead><tr><th>Forecast</th><th>Mean</th><th>Gap</th><th>Mean |gap|</th></tr></thead><tbody></tbody></table>
+<p class="small">The empirical forecast always gave 10% here. Its signed gap nearly cancels across labs. Look at the absolute gaps to see the typical size of the miss.</p>
+<a href="#compare" id="tail-link">Inspect 10/60 in lab 3 ↑</a>
+</div>
+<div id="sensitivity">
+<p class="eyebrow">Sensitivity &nbsp; / &nbsp; Fixed fits</p>
+<h2>Does the lead survive?</h2>
+<p>Drop one lab from the final average. The original forecasts and thresholds stay fixed. The lognormal fit moves ahead of direct counting in <strong>four of eight</strong> such comparisons.</p>
+<div class="between omit"><label for="drop">Omit from scoring</label>
+<select id="drop"><option value="0">None</option><option value="1">Lab 1</option><option value="2">Lab 2</option><option value="3">Lab 3</option><option value="4">Lab 4</option><option value="5">Lab 5</option><option value="6">Lab 6</option><option value="7">Lab 7</option><option value="8">Lab 8</option></select></div>
+<div id="sensitivity-plot"></div>
+<div class="axis"><span>← Fit better</span><span>Count better →</span></div>
+<p class="small" id="drop-note" role="status"></p>
+</div>
+</section>
+<section class="section" id="method">
+<div class="section-head"><h2>How the comparison works</h2><span class="small">Retrospective study</span></div>
+<div class="method-grid">
+<div><h3>Count or fit</h3><p>Each lab contributes a different pair of treatment codes. We pooled the other seven labs without adjusting for treatment or batch. Their empirical distribution counts the fraction at or below each threshold. Weibull and lognormal curves smooth the same training readings into continuous distributions.</p></div>
+<div><h3>Check transfer</h3><p>A “failure” here means a recorded strength at or below the selected threshold. Both readings on a bar stay together. The resulting comparison mixes laboratory and treatment differences. It cannot establish a lab effect, predict a particular part’s reliability or identify a fracture mechanism.</p></div>
+</div>
+<details><summary>Thresholds, distributions and score equations</summary>
+<p><strong>Training quantiles.</strong> For percentile fraction q, interpolate adjacent sorted readings at index 419q, counting from zero. For example, run 294 sits exactly at lab 3’s 25th-percentile threshold, 598.853. Including equality gives 19/60. The thresholds can have more decimal places than the readings because of interpolation.</p>
+<p><strong>Forecasts.</strong> At threshold t, the empirical probability is the number of training strengths ≤ t divided by 420. The fitted families have zero location. Fit all parameters by maximum likelihood on positive readings with equal weights.</p>
+<div class="formula"><span>Weibull</span><span>F(t) = 1 − exp(−(t/a)<sup>m</sup>)</span></div>
+<div class="formula"><span>Lognormal</span><span>F(t) = Φ((ln t − μ)/σ)</span></div>
+<p>In the Weibull model, m controls the spread and a is the strength at which the predicted fraction reaches about 63.2%. The lognormal uses the mean μ and standard deviation σ of log strengths, with divisor 420. Φ is the standard normal cumulative distribution function. See <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda3668.htm">NIST on Weibull</a>, <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda3669.htm">NIST on lognormal</a> and <a href="https://faculty.washington.edu/fscholz/Papers/WeibullTutorial.pdf#page=5">the likelihood equations</a>.</p>
+<p><strong>Binary Brier score.</strong> For each reading, subtract the event indicator (0 or 1) from the forecast and square the difference. With r the held-out event fraction, the mean across one cell equals</p>
+<div class="formula"><span>Mean score</span><span>r(1 − r) + (F(t) − r)²</span></div>
+<p>Average over the five thresholds and then equally over labs. Counting one event gives half the two-category sum in the <a href="https://viterbi-web.usc.edu/~shaddin/teaching/cs699fa17/docs/Brier50.pdf#page=1">original verification formula</a>. An average absolute gap gives equal weight to each of the 40 cells.</p>
+</details>
+<details><summary>Why a fitted Weibull curve cannot explain fracture on its own</summary>
+<p>A <a href="https://www.doitpoms.ac.uk/tlplib/ceramics/reliability.php">weakest-link model of brittle failure</a> relates survival to a population of flaws. Here the only modeled variable is reported strength. We have no independent flaw observations, specimen-size scaling test or evidence that the pooled treatments share one flaw population.</p>
+<p>These published observations and earlier conclusions were visible when the question was chosen. Held-out refers to the fit within each split. Repeated readings, nested thresholds and overlapping training sets make the scores dependent. Omission ranges describe sensitivity only. Measurement uncertainty and representativeness remain unresolved.</p>
+</details>
+</section>
+<section class="section" id="data">
+<div class="section-head"><h2>Source and reproduction</h2><a class="download" href="./ceramics-example.zip" download>Python example ↓</a></div>
+<div class="method-grid">
+<div><h3>Longitudinal readings</h3><p>The Ceramics Division of the National Institute of Standards and Technology (NIST) collected the readings in 1996. The <a href="https://itl.nist.gov/div898/handbook/eda/section4/eda42a1.htm">NIST/SEMATECH handbook</a> describes an experiment with 960 run IDs. The linked <a href="https://itl.nist.gov/div898/handbook/datasets/JAHANMI2.DAT">JAHANMI2.DAT</a> contains only the 480 longitudinal readings. We kept every one. The header says 15 variables, while all rows have 16 fields including strength. Neither source specifies strength units.</p></div>
+<div><h3>Repeat the calculation</h3><p>The example contains Python code, tests and an optional independent NumPy/SciPy check. Supply the original NIST file or choose the documented download option. To inspect each of the 120 forecasts and observed counts, <button type="button" class="text" id="save">download the comparison CSV ↓</button></p><p class="small">Each row pairs one forecast with an observation group. All three forecasts for a cell share its 60 readings.</p></div>
+</div>
+<p class="credits">NIST is the original data source. On 27 December 2026 we grouped the readings and calculated thresholds, forecasts, scores and graphics. The underlying measurements are unchanged. See <a href="https://www.nist.gov/open/license">NIST’s data terms</a> and <a href="https://www.nist.gov/copyrights-disclaimers">disclaimers</a>. No endorsement is implied.</p>
+</section>
+</main>
+<footer class="wrap"><a href="./#measurements">← Measurements</a><a href="./guide.html#materials">Materials guide ↗</a></footer>
+<script id="payload" type="application/json">{"source":"https://itl.nist.gov/div898/handbook/datasets/JAHANMI2.DAT","handbook":"https://itl.nist.gov/div898/handbook/eda/section4/eda42a1.htm","canonical_sha256":"8a3a15006e83a7e13023bf5c1ef1304326c0bc81bac601c73cd6e1eb858e9875","source_credit":"NIST Ceramics Division, longitudinal subset, 1996","design":"Retrospective, one omitted laboratory per fold. No reliability inference.","changes":"Grouped and summarized on 2026-12-27. Original source values unchanged.","response_unit":null,"percentiles":[10,25,50,75,90],"event":"strength \u003c= training quantile","observations":480,"bar_keys":240,"summary":{"empirical":{"brier":0.16175,"delta":0.0,"improved":0,"tied":8,"lab_range":[0.14766666666666667,0.17133333333333334],"cdf_mae":0.04041666666666666,"worst":{"lab":5,"percentile":50,"threshold":653.466,"cdf":0.5,"gap":-0.1166666666666667,"brier":0.25,"observed":0.6166666666666667},"lower":{"mean_predicted":0.1,"mean_observed":0.10416666666666666,"mean_gap":-0.004166666666666659,"mean_abs_gap":0.025,"count":50},"omit_from_score":{"1":{"brier":0.16376190476190478,"delta":0.0},"2":{"brier":0.16261904761904764,"delta":0.0},"3":{"brier":0.16123809523809524,"delta":0.0},"4":{"brier":0.16223809523809524,"delta":0.0},"5":{"brier":0.16085714285714287,"delta":0.0},"6":{"brier":0.16157142857142856,"delta":0.0},"7":{"brier":0.16133333333333333,"delta":0.0},"8":{"brier":0.16038095238095237,"delta":0.0}}},"weibull":{"brier":0.16240813981576974,"delta":0.0006581398157697385,"improved":3,"tied":0,"lab_range":[0.1490836459535861,0.17104776343873834],"cdf_mae":0.046584025832545506,"worst":{"lab":5,"percentile":50,"threshold":653.466,"cdf":0.46038227651005753,"gap":-0.15628439015660917,"brier":0.2608136994955121,"observed":0.6166666666666667},"lower":{"mean_predicted":0.12615210170197316,"mean_observed":0.10416666666666666,"mean_gap":0.021985435035306505,"mean_abs_gap":0.035516534475222246,"count":50},"omit_from_score":{"1":{"brier":0.16431163893893883,"delta":0.0005497341770340661},"2":{"brier":0.16322275675896902,"delta":0.0006037091399214037},"3":{"brier":0.16174729593579765,"delta":0.0005092006977024031},"4":{"brier":0.16282412630293666,"delta":0.0005860310648414287},"5":{"brier":0.16127433305324174,"delta":0.0004171901960988632},"6":{"brier":0.16249488369192924,"delta":0.0009234551205006626},"7":{"brier":0.1622161759747134,"delta":0.0008828426413800947},"8":{"brier":0.16117390786963134,"delta":0.0007929554886789861}}},"lognormal":{"brier":0.16181080834707043,"delta":6.0808347070423485e-05,"improved":3,"tied":0,"lab_range":[0.14826318281796297,0.17262339622255704],"cdf_mae":0.042867429052105596,"worst":{"lab":7,"percentile":75,"threshold":708.031,"cdf":0.7878701392327155,"gap":0.10453680589938219,"brier":0.227316832676534,"observed":0.6833333333333333},"lower":{"mean_predicted":0.1156958296398629,"mean_observed":0.10416666666666666,"mean_gap":0.011529162973196236,"mean_abs_gap":0.03133818586339105,"count":50},"omit_from_score":{"1":{"brier":0.1637461834226572,"delta":-1.5721339247558902e-05},"2":{"brier":0.16261355063329366,"delta":-5.496985753984067e-06},"3":{"brier":0.16147760406186054,"delta":0.0002395088237653014},"4":{"brier":0.16240083645296546,"delta":0.00016274121487021485},"5":{"brier":0.16117631204229513,"delta":0.00031916918515228647},"6":{"brier":0.16161889025258724,"delta":4.746168115867176e-05},"7":{"brier":0.16118693697461753,"delta":-0.0001463963587157843},"8":{"brier":0.16026615293628663,"delta":-0.00011479944466575933}}}},"folds":[{"lab":1,"train_n":420,"held_n":60,"held_run_ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90],"held_bar_count":30,"treatment_counts":{"1":30,"7":30},"fit":{"weibull":{"shape":9.960577437353532,"scale":683.6701384848731},"lognormal":{"mu":6.470890351507384,"sigma":0.12194988593494484}},"cuts":[{"percentile":10,"threshold":557.5874,"train_count":42,"held_count":5,"observed":0.08333333333333333,"models":{"empirical":{"cdf":0.1,"gap":0.016666666666666677,"brier":0.07666666666666667},"weibull":{"cdf":0.12301589880822492,"gap":0.03968256547489159,"brier":0.07796359489155795},"lognormal":{"cdf":0.11359362636908349,"gap":0.03026029303575016,"brier":0.07730457422349835}}},{"percentile":25,"threshold":596.0515,"train_count":105,"held_count":15,"observed":0.25,"models":{"empirical":{"cdf":0.25,"gap":0.0,"brier":0.1875},"weibull":{"cdf":0.22516526906510814,"gap":-0.024834730934891858,"brier":0.18811676386060847},"lognormal":{"cdf":0.2544260601010083,"gap":0.004426060101008322,"brier":0.1875195900080177}}},{"percentile":50,"threshold":648.3895,"train_count":210,"held_count":32,"observed":0.5333333333333333,"models":{"empirical":{"cdf":0.5,"gap":-0.033333333333333326,"brier":0.25},"weibull":{"cdf":0.44563412040941003,"gap":-0.0876992129239233,"brier":0.2565800408363645},"lognormal":{"cdf":0.5117792641160648,"gap":-0.021554069217268546,"brier":0.2493534667887117}}},{"percentile":75,"threshold":708.417,"train_count":315,"held_count":45,"observed":0.75,"models":{"empirical":{"cdf":0.75,"gap":0.0,"brier":0.1875},"weibull":{"cdf":0.7594915304782961,"gap":0.009491530478296095,"brier":0.18759008915082045},"lognormal":{"cdf":0.7750486312354397,"gap":0.025048631235439656,"brier":0.18812743392676903}}},{"percentile":90,"threshold":747.563,"train_count":378,"held_count":58,"observed":0.9666666666666667,"models":{"empirical":{"cdf":0.9,"gap":-0.06666666666666665,"brier":0.03666666666666666},"weibull":{"cdf":0.9123940326200586,"gap":-0.05427263404660809,"brier":0.03516774102857926},"lognormal":{"cdf":0.8842735424353587,"gap":-0.08239312423130796,"brier":0.039010849142817966}}}],"scores":{"empirical":{"brier":0.14766666666666667,"delta":0.0,"cdf_mae":0.02333333333333333},"weibull":{"brier":0.1490836459535861,"delta":0.0014169792869194453,"cdf_mae":0.04319613477172218},"lognormal":{"brier":0.14826318281796297,"delta":0.0005965161512963002,"cdf_mae":0.03273643556415493}}},{"lab":2,"train_n":420,"held_n":60,"held_run_ids":[151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210],"held_bar_count":30,"treatment_counts":{"8":30,"2":30},"fit":{"weibull":{"shape":10.057285819401116,"scale":682.046041728512},"lognormal":{"mu":6.468864217478427,"sigma":0.12123534740983129}},"cuts":[{"percentile":10,"threshold":557.5874,"train_count":42,"held_count":5,"observed":0.08333333333333333,"models":{"empirical":{"cdf":0.1,"gap":0.016666666666666677,"brier":0.07666666666666667},"weibull":{"cdf":0.12350091032160332,"gap":0.04016757698826999,"brier":0.07800232312999748},"lognormal":{"cdf":0.1154504664786726,"gap":0.032117133145339274,"brier":0.07742039913036433}}},{"percentile":25,"threshold":596.01825,"train_count":105,"held_count":15,"observed":0.25,"models":{"empirical":{"cdf":0.25,"gap":0.0,"brier":0.1875},"weibull":{"cdf":0.2271683281909987,"gap":-0.022831671809001308,"brier":0.18802128523759398},"lognormal":{"cdf":0.25840598998838626,"gap":0.008405989988386264,"brier":0.18757066066768485}}},{"percentile":50,"threshold":646.6275,"train_count":210,"held_count":30,"observed":0.5,"models":{"empirical":{"cdf":0.5,"gap":0.0,"brier":0.25},"weibull":{"cdf":0.4428357558021031,"gap":-0.057164244197896896,"brier":0.2532677508147168},"lognormal":{"cdf":0.5095622762149572,"gap":0.0095622762149572,"brier":0.25009143712641113}}},{"percentile":75,"threshold":708.3415,"train_count":315,"held_count":45,"observed":0.75,"models":{"empirical":{"cdf":0.75,"gap":0.0,"brier":0.1875},"weibull":{"cdf":0.7684490644940805,"gap":0.018449064494080458,"brier":0.18784036798070672},"lognormal":{"cdf":0.7810852645399724,"gap":0.0310852645399724,"brier":0.18846629367152004}}},{"percentile":90,"threshold":745.621,"train_count":378,"held_count":55,"observed":0.9166666666666666,"models":{"empirical":{"cdf":0.9,"gap":-0.016666666666666607,"brier":0.07666666666666666},"weibull":{"cdf":0.9137529036409748,"gap":-0.0029137630256917957,"brier":0.07639737890385878},"lognormal":{"cdf":0.8847232442972555,"gap":-0.03194342236941117,"brier":0.07740927112155949}}}],"scores":{"empirical":{"brier":0.15566666666666668,"delta":0.0,"cdf_mae":0.006666666666666657},"weibull":{"brier":0.15670582121337476,"delta":0.001039154546708082,"cdf_mae":0.028305264102988094},"lognormal":{"brier":0.15619161234350795,"delta":0.0005249456768412764,"cdf_mae":0.02262281725161326}}},{"lab":3,"train_n":420,"held_n":60,"held_run_ids":[271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,306,307,308,309,310,311,312,313,314,315,316,317,318,319,320,321,322,323,324,325,326,327,328,329,330],"held_bar_count":30,"treatment_counts":{"6":30,"4":30},"fit":{"weibull":{"shape":10.198686481099493,"scale":684.76997506266},"lognormal":{"mu":6.474131774466194,"sigma":0.11681207072279756}},"cuts":[{"percentile":10,"threshold":565.7024,"train_count":42,"held_count":10,"observed":0.16666666666666666,"models":{"empirical":{"cdf":0.1,"gap":-0.06666666666666665,"brier":0.14333333333333337},"weibull":{"cdf":0.13285111385361872,"gap":-0.03381555281304793,"brier":0.14003238050094094},"lognormal":{"cdf":0.12204836840182091,"gap":-0.04461829826484574,"brier":0.14087968142893964}}},{"percentile":25,"threshold":598.853,"train_count":105,"held_count":19,"observed":0.31666666666666665,"models":{"empirical":{"cdf":0.25,"gap":-0.06666666666666665,"brier":0.22083333333333333},"weibull":{"cdf":0.22492275442147566,"gap":-0.09174391224519099,"brier":0.22480583432294218},"lognormal":{"cdf":0.2491110738053147,"gap":-0.06755559286135196,"brier":0.2209526470157376}}},{"percentile":50,"threshold":651.619,"train_count":210,"held_count":35,"observed":0.5833333333333334,"models":{"empirical":{"cdf":0.5,"gap":-0.08333333333333337,"brier":0.25},"weibull":{"cdf":0.45274959839248985,"gap":-0.13058373494084352,"brier":0.260107667386656},"lognormal":{"cdf":0.518191027863385,"gap":-0.06514230546994837,"brier":0.24729907551749564}}},{"percentile":75,"threshold":709.666,"train_count":315,"held_count":48,"observed":0.8,"models":{"empirical":{"cdf":0.75,"gap":-0.050000000000000044,"brier":0.1625},"weibull":{"cdf":0.7629244462081944,"gap":-0.037075553791805604,"brier":0.16137459668896909},"lognormal":{"cdf":0.7811671942332458,"gap":-0.01883280576675428,"brier":0.1603546745730483}}},{"percentile":90,"threshold":747.5041,"train_count":378,"held_count":57,"observed":0.95,"models":{"empirical":{"cdf":0.9,"gap":-0.04999999999999993,"brier":0.05},"weibull":{"cdf":0.913260974722185,"gap":-0.03673902527781492,"brier":0.048849755978363926},"lognormal":{"cdf":0.8889253474633148,"gap":-0.0610746525366852,"brier":0.05123011318247683}}}],"scores":{"empirical":{"brier":0.16533333333333333,"delta":0.0,"cdf_mae":0.06333333333333332},"weibull":{"brier":0.16703404697557442,"delta":0.0017007136422410862,"cdf_mae":0.06599155581374058},"lognormal":{"brier":0.1641432383435396,"delta":-0.0011900949897937219,"cdf_mae":0.05144473097991711}}},{"lab":4,"train_n":420,"held_n":60,"held_run_ids":[361,362,363,364,365,366,367,368,369,370,371,372,373,374,375,376,377,378,379,380,381,382,383,384,385,386,387,388,389,390,421,422,423,424,425,426,427,428,429,430,431,432,433,434,435,436,437,438,439,440,441,442,443,444,445,446,447,448,449,450],"held_bar_count":30,"treatment_counts":{"5":30,"3":30},"fit":{"weibull":{"shape":10.061546512793381,"scale":682.5231086946069},"lognormal":{"mu":6.470160411176445,"sigma":0.11900601508245312}},"cuts":[{"percentile":10,"threshold":555.9058,"train_count":42,"held_count":4,"observed":0.06666666666666667,"models":{"empirical":{"cdf":0.1,"gap":0.03333333333333334,"brier":0.06333333333333334},"weibull":{"cdf":0.11915046645321391,"gap":0.05248379978654724,"brier":0.0649767714622566},"lognormal":{"cdf":0.10442095252762557,"gap":0.0377542858609589,"brier":0.06364760832309321}}},{"percentile":25,"threshold":598.3065,"train_count":105,"held_count":18,"observed":0.3,"models":{"empirical":{"cdf":0.25,"gap":-0.04999999999999999,"brier":0.2125},"weibull":{"cdf":0.2334022033535945,"gap":-0.0665977966464055,"brier":0.21443526651815598},"lognormal":{"cdf":0.26137756664765144,"gap":-0.03862243335234855,"brier":0.21149169235805662}}},{"percentile":50,"threshold":646.6275,"train_count":210,"held_count":30,"observed":0.5,"models":{"empirical":{"cdf":0.5,"gap":0.0,"brier":0.25},"weibull":{"cdf":0.44047262722878344,"gap":-0.05952737277121656,"brier":0.25354350810904336},"lognormal":{"cdf":0.5053969611884293,"gap":0.00539696118842925,"brier":0.2500291271900694}}},{"percentile":75,"threshold":709.666,"train_count":315,"held_count":48,"observed":0.8,"models":{"empirical":{"cdf":0.75,"gap":-0.050000000000000044,"brier":0.1625},"weibull":{"cdf":0.7724763849261157,"gap":-0.027523615073884344,"brier":0.16075754938673537},"lognormal":{"cdf":0.7867524952603487,"gap":-0.013247504739651306,"brier":0.16017549638182707}}},{"percentile":90,"threshold":744.8243,"train_count":378,"held_count":53,"observed":0.8833333333333333,"models":{"empirical":{"cdf":0.9,"gap":0.01666666666666672,"brier":0.10333333333333333},"weibull":{"cdf":0.9100264222564861,"gap":0.026693088923152808,"brier":0.1037680765518149},"lognormal":{"cdf":0.8852249518001853,"gap":0.0018916184668520408,"brier":0.1030591337759797}}}],"scores":{"empirical":{"brier":0.15833333333333333,"delta":0.0,"cdf_mae":0.030000000000000016},"weibull":{"brier":0.15949623440560123,"delta":0.0011629010722679078,"cdf_mae":0.04656513464024129},"lognormal":{"brier":0.1576806116058052,"delta":-0.0006527217275281161,"cdf_mae":0.01938256072164801}}},{"lab":5,"train_n":420,"held_n":60,"held_run_ids":[541,542,543,544,545,546,547,548,549,550,551,552,553,554,555,556,557,558,559,560,561,562,563,564,565,566,567,568,569,570,571,572,573,574,575,576,577,578,579,580,581,582,583,584,585,586,587,588,589,590,591,592,593,594,595,596,597,598,599,600],"held_bar_count":30,"treatment_counts":{"1":30,"6":30},"fit":{"weibull":{"shape":10.279059932159555,"scale":684.9082155091857},"lognormal":{"mu":6.474941162897268,"sigma":0.11489756771698069}},"cuts":[{"percentile":10,"threshold":565.2391,"train_count":42,"held_count":9,"observed":0.15,"models":{"empirical":{"cdf":0.1,"gap":-0.04999999999999999,"brier":0.13},"weibull":{"cdf":0.12969115505338497,"gap":-0.02030884494661503,"brier":0.12791244918306563},"lognormal":{"cdf":0.11538220670406647,"gap":-0.03461779329593352,"brier":0.12869839161267996}}},{"percentile":25,"threshold":599.5265,"train_count":105,"held_count":20,"observed":0.3333333333333333,"models":{"empirical":{"cdf":0.25,"gap":-0.08333333333333331,"brier":0.22916666666666666},"weibull":{"cdf":0.2246668445200983,"gap":-0.10866648881323501,"brier":0.2340306280132191},"lognormal":{"cdf":0.24640799800910282,"gap":-0.0869253353242305,"brier":0.2297782361434521}}},{"percentile":50,"threshold":653.466,"train_count":210,"held_count":37,"observed":0.6166666666666667,"models":{"empirical":{"cdf":0.5,"gap":-0.1166666666666667,"brier":0.25},"weibull":{"cdf":0.46038227651005753,"gap":-0.15628439015660917,"brier":0.2608136994955121},"lognormal":{"cdf":0.5255006692464417,"gap":-0.09116599742022502,"brier":0.24470012797451338}}},{"percentile":75,"threshold":709.79125,"train_count":315,"held_count":49,"observed":0.8166666666666667,"models":{"empirical":{"cdf":0.75,"gap":-0.06666666666666665,"brier":0.15416666666666667},"weibull":{"cdf":0.7638143502687579,"gap":-0.05285231639790877,"brier":0.1525155895708469},"lognormal":{"cdf":0.7833523951838227,"gap":-0.03331427148284394,"brier":0.15083206290665485}}},{"percentile":90,"threshold":745.621,"train_count":378,"held_count":55,"observed":0.9166666666666666,"models":{"empirical":{"cdf":0.9,"gap":-0.016666666666666607,"brier":0.07666666666666666},"weibull":{"cdf":0.9087495576111682,"gap":-0.007917109055498472,"brier":0.07645156950468554},"lognormal":{"cdf":0.8872778103381594,"gap":-0.029388856328507185,"brier":0.07725259376518653}}}],"scores":{"empirical":{"brier":0.16799999999999998,"delta":0.0,"cdf_mae":0.06666666666666665},"weibull":{"brier":0.17034478715346585,"delta":0.002344787153465866,"cdf_mae":0.06920582987397329},"lognormal":{"brier":0.16625228248049737,"delta":-0.0017477175195026173,"cdf_mae":0.05508245077034803}}},{"lab":6,"train_n":420,"held_n":60,"held_run_ids":[601,602,603,604,605,606,607,608,609,610,611,612,613,614,615,616,617,618,619,620,621,622,623,624,625,626,627,628,629,630,631,632,633,634,635,636,637,638,639,640,641,642,643,644,645,646,647,648,649,650,651,652,653,654,655,656,657,658,659,660],"held_bar_count":30,"treatment_counts":{"8":30,"3":30},"fit":{"weibull":{"shape":9.941193759828145,"scale":682.135664188496},"lognormal":{"mu":6.468530270461267,"sigma":0.12208854642499614}},"cuts":[{"percentile":10,"threshold":558.0141,"train_count":42,"held_count":6,"observed":0.1,"models":{"empirical":{"cdf":0.1,"gap":0.0,"brier":0.09000000000000001},"weibull":{"cdf":0.12697563053396008,"gap":0.02697563053396007,"brier":0.09072768464270471},"lognormal":{"cdf":0.11886731980990528,"gap":0.018867319809905275,"brier":0.09035597575680925}}},{"percentile":25,"threshold":595.59825,"train_count":105,"held_count":13,"observed":0.21666666666666667,"models":{"empirical":{"cdf":0.25,"gap":0.033333333333333326,"brier":0.17083333333333334},"weibull":{"cdf":0.22863374681021872,"gap":0.01196708014355205,"brier":0.1698654332293844},"lognormal":{"cdf":0.2588885533741946,"gap":0.04222188670752791,"brier":0.17150490993936554}}},{"percentile":50,"threshold":644.1895,"train_count":210,"held_count":25,"observed":0.4166666666666667,"models":{"empirical":{"cdf":0.5,"gap":0.08333333333333331,"brier":0.25},"weibull":{"cdf":0.43226282000202815,"gap":0.015596153335361462,"brier":0.24329879555441564},"lognormal":{"cdf":0.49824419112378165,"gap":0.08157752445711497,"brier":0.24971044805210676}}},{"percentile":75,"threshold":708.3175,"train_count":315,"held_count":45,"observed":0.75,"models":{"empirical":{"cdf":0.75,"gap":0.0,"brier":0.1875},"weibull":{"cdf":0.7664019749119132,"gap":0.016401974911913197,"brier":0.187769024781011},"lognormal":{"cdf":0.780209051605438,"gap":0.030209051605437964,"brier":0.18841258679890002}}},{"percentile":90,"threshold":744.8193,"train_count":378,"held_count":52,"observed":0.8666666666666667,"models":{"empirical":{"cdf":0.9,"gap":0.033333333333333326,"brier":0.11666666666666667},"weibull":{"cdf":0.9089534216875359,"gap":0.042286755020869204,"brier":0.11734372520575057},"lognormal":{"cdf":0.881888326875933,"gap":0.015221660209266297,"brier":0.11578725449508193}}}],"scores":{"empirical":{"brier":0.163,"delta":0.0,"cdf_mae":0.029999999999999992},"weibull":{"brier":0.16180093268265328,"delta":-0.0011990673173467303,"cdf_mae":0.022645518789131198},"lognormal":{"brier":0.1631542350084527,"delta":0.00015423500845268556,"cdf_mae":0.03761948855785048}}},{"lab":7,"train_n":420,"held_n":60,"held_run_ids":[721,722,723,724,725,726,727,728,729,730,731,732,733,734,735,736,737,738,739,740,741,742,743,744,745,746,747,748,749,750,811,812,813,814,815,816,817,818,819,820,821,822,823,824,825,826,827,828,829,830,831,832,833,834,835,836,837,838,839,840],"held_bar_count":30,"treatment_counts":{"4":30,"7":30},"fit":{"weibull":{"shape":10.072318794280118,"scale":680.2521233624888},"lognormal":{"mu":6.466579572906541,"sigma":0.12002747449365278}},"cuts":[{"percentile":10,"threshold":557.5672,"train_count":42,"held_count":5,"observed":0.08333333333333333,"models":{"empirical":{"cdf":0.1,"gap":0.016666666666666677,"brier":0.07666666666666667},"weibull":{"cdf":0.1262007285877485,"gap":0.04286739525441517,"brier":0.07822650246478716},"lognormal":{"cdf":0.11675515263473948,"gap":0.033421819301406155,"brier":0.07750590689430473}}},{"percentile":25,"threshold":594.28475,"train_count":105,"held_count":10,"observed":0.16666666666666666,"models":{"empirical":{"cdf":0.25,"gap":0.08333333333333334,"brier":0.14583333333333334},"weibull":{"cdf":0.22620666705056092,"gap":0.05954000038389426,"brier":0.142433900534603},"lognormal":{"cdf":0.2546192742049045,"gap":0.08795260753823783,"brier":0.1466245500616642}}},{"percentile":50,"threshold":643.8025,"train_count":210,"held_count":24,"observed":0.4,"models":{"empirical":{"cdf":0.5,"gap":0.09999999999999998,"brier":0.25},"weibull":{"cdf":0.43687060385378923,"gap":0.03687060385378921,"brier":0.24135944142854304},"lognormal":{"cdf":0.5027002972606335,"gap":0.10270029726063346,"brier":0.2505473510574225}}},{"percentile":75,"threshold":708.031,"train_count":315,"held_count":41,"observed":0.6833333333333333,"models":{"empirical":{"cdf":0.75,"gap":0.06666666666666665,"brier":0.22083333333333333},"weibull":{"cdf":0.7760906175453189,"gap":0.09275728421198559,"brier":0.22499280266327198},"lognormal":{"cdf":0.7878701392327155,"gap":0.10453680589938219,"brier":0.227316832676534}}},{"percentile":90,"threshold":744.0576,"train_count":378,"held_count":51,"observed":0.85,"models":{"empirical":{"cdf":0.9,"gap":0.050000000000000044,"brier":0.13},"weibull":{"cdf":0.9151673723930502,"gap":0.06516737239305026,"brier":0.1317467864246145},"lognormal":{"cdf":0.8873483477717216,"gap":0.03734834777172158,"brier":0.12889489908127746}}}],"scores":{"empirical":{"brier":0.16466666666666668,"delta":0.0,"cdf_mae":0.06333333333333334},"weibull":{"brier":0.16375188670316393,"delta":-0.0009147799635027543,"cdf_mae":0.0594405312194269},"lognormal":{"brier":0.16617790795424056,"delta":0.0015112412875738779,"cdf_mae":0.07319197555427624}}},{"lab":8,"train_n":420,"held_n":60,"held_run_ids":[901,902,903,904,905,906,907,908,909,910,911,912,913,914,915,916,917,918,919,920,921,922,923,924,925,926,927,928,929,930,931,932,933,934,935,936,937,938,939,940,941,942,943,944,945,946,947,948,949,950,951,952,953,954,955,956,957,958,959,960],"held_bar_count":30,"treatment_counts":{"5":30,"2":30},"fit":{"weibull":{"shape":9.999680872040056,"scale":680.8449525346699},"lognormal":{"mu":6.467139369050928,"sigma":0.1210039039355582}},"cuts":[{"percentile":10,"threshold":558.0141,"train_count":42,"held_count":6,"observed":0.1,"models":{"empirical":{"cdf":0.1,"gap":0.0,"brier":0.09000000000000001},"weibull":{"cdf":0.12783091000403096,"gap":0.027830910004030956,"brier":0.09077455955165248},"lognormal":{"cdf":0.1190485441929894,"gap":0.01904854419298939,"brier":0.09036284703587229}}},{"percentile":25,"threshold":595.78575,"train_count":105,"held_count":14,"observed":0.23333333333333334,"models":{"empirical":{"cdf":0.25,"gap":0.016666666666666663,"brier":0.17916666666666667},"weibull":{"cdf":0.23148241513986867,"gap":-0.001850918193464668,"brier":0.17889231478704778},"lognormal":{"cdf":0.2615815114433573,"gap":0.028248178110023947,"brier":0.1796868484554245}}},{"percentile":50,"threshold":644.1895,"train_count":210,"held_count":25,"observed":0.4166666666666667,"models":{"empirical":{"cdf":0.5,"gap":0.08333333333333331,"brier":0.25},"weibull":{"cdf":0.43729067694096774,"gap":0.020624010274301052,"brier":0.24348090535535008},"lognormal":{"cdf":0.5028141382202044,"gap":0.08614747155353769,"brier":0.2504769424106231}}},{"percentile":75,"threshold":708.031,"train_count":315,"held_count":41,"observed":0.6833333333333333,"models":{"empirical":{"cdf":0.75,"gap":0.06666666666666665,"brier":0.22083333333333333},"weibull":{"cdf":0.772186478765758,"gap":0.08885314543242462,"brier":0.2242837703421245},"lognormal":{"cdf":0.7846454418590405,"gap":0.10131210852570716,"brier":0.22665303222281358}}},{"percentile":90,"threshold":744.8193,"train_count":378,"held_count":52,"observed":0.8666666666666667,"models":{"empirical":{"cdf":0.9,"gap":0.033333333333333326,"brier":0.11666666666666667},"weibull":{"cdf":0.9141188700081478,"gap":0.04745220334148115,"brier":0.11780726715751683},"lognormal":{"cdf":0.886205229369592,"gap":0.01953856270292531,"brier":0.1159373109880517}}}],"scores":{"empirical":{"brier":0.17133333333333334,"delta":0.0,"cdf_mae":0.039999999999999994},"weibull":{"brier":0.17104776343873834,"delta":-0.0002855698945949947,"cdf_mae":0.03732223744914049},"lognormal":{"brier":0.17262339622255704,"delta":0.0012900628892237032,"cdf_mae":0.0508589730170367}}}]}</script>
+<script>(() => {
+'use strict';
+const $ = s => document.querySelector(s), all = s => Array.from(document.querySelectorAll(s));
+const data = JSON.parse($('#payload').textContent), folds = data.folds, summary = data.summary;
+const names = {empirical:'Empirical',weibull:'Weibull',lognormal:'Lognormal'};
+const methods = Object.keys(names);
+const fmt = (v,n=2) => Math.abs(v).toFixed(n);
+const signed = (v,n=2) => (Number(fmt(v,n))===0?'':v<0?'−':'+')+fmt(v,n);
+const pct = (v,n=2) => fmt(100*v,n)+'%';
+const pp = (v,n=2) => signed(100*v,n)+' pp';
+const absPP = v => fmt(100*v)+' pp';
+const strength = v => String(v);
+const set = (id,t) => {$(id).textContent=t;};
+const state = {i:4,j:2,method:'empirical',view:'gap'};
+const grid = $('#grid');
+const cells = [];
+
+function tiles(n,lab,t) {
+  const stack=[];
+  for (let r=0;r<6;r++) {
+    for(let k=9;k>=0;k--) {
+      const x=35+28*k+17*r, y=60-5*k+17*r;
+      const active=k*6+r<n;
+      const [top,front,side] = active ?
+         ['url(#glaze)','#974d40','#653830'] : ['url(#ivory)','#85867d','#505955'];
+      stack.push('<g transform="translate('+x+' '+y+')" class="'+(active?'below':'above')+'">'+
+        '<path d="M-19 -2L-6 6v5l-13 -8Z" fill="'+side+'"/>'+
+        '<path d="M-6 6L19 1.5v5L-6 11Z" fill="'+front+'"/>'+
+        '<path d="M-19 -2L6 -6.5L19 1.5L-6 6Z" fill="'+top+'"/>'+
+        '<path d="M-19 -2L-6 6L19 1.5" stroke="#fff" opacity=".52" stroke-width=".6" fill="none"/></g>');
+    }
+  }
+  $('#array').innerHTML='<defs><linearGradient id="glaze" x2="1" y2="1"><stop stop-color="#ffb5a2"/><stop offset="1" stop-color="#e57668"/></linearGradient>'+
+    '<linearGradient id="ivory" x2="1" y2="1"><stop stop-color="#f7f1e3"/><stop offset="1" stop-color="#c8c7bc"/></linearGradient></defs>'+stack.join('');
+  set('#tile-count','Lab '+lab+' · '+n+' of 60 ≤ '+strength(t));
+}
+function table(selector,rows) {
+  const labels=all(selector+' thead th').map(th=>th.textContent);
+  $(selector+' tbody').innerHTML=rows.map(values=>'<tr><th scope="row">'+values[0]+'</th>'+
+    values.slice(1).map((value,j)=>'<td data-label="'+labels[j+1]+'">'+value+'</td>').join('')+'</tr>').join('');
+}
+function buildGrid() {
+  grid.innerHTML='<div role="row"><span role="columnheader">Lab</span>'+
+    data.percentiles.map(p=>'<span role="columnheader">'+p+'th</span>').join('')+'</div>';
+  for (const [i,fold] of folds.entries()) {
+    const row=document.createElement('div');
+    row.setAttribute('role','row');
+    row.innerHTML='<span role="rowheader">'+fold.lab+'</span>';
+    const buttons=[];
+    for (const [j,c] of fold.cuts.entries()) {
+      const cell=document.createElement('div'),button=document.createElement('button');
+      cell.setAttribute('role','gridcell');
+      button.type='button';
+      button.addEventListener('click',()=>choose(i,j,false));
+      button.addEventListener('keydown',event=>{
+        const index={ArrowRight:[i,j+1],ArrowLeft:[i,j-1],ArrowUp:[i-1,j],ArrowDown:[i+1,j],
+          Home:[event.ctrlKey?0:i,0],End:[event.ctrlKey?7:i,4]}[event.key];
+        if (!index) return;
+        event.preventDefault();
+        choose(...index,true);
+      });
+      cell.append(button);row.append(cell);buttons.push(button);
+    }
+    grid.append(row);cells.push(buttons);
+  }
+}
+function choose(i,j,focus) {
+  if (!cells[i]?.[j]) return;
+  state.i=i;state.j=j;
+  render();
+  if (focus) cells[i][j].focus({preventScroll:false});
+}
+function matrix() {
+  const {view,method}=state, gapView=view==='gap';
+  set('#matrix-title',gapView?'Forecast gap':'Held-out count');
+  set('#matrix-caption',gapView?'Choose a lab and training percentile. Each cell shows forecast minus observed, in percentage points.':
+    'Choose a lab and training percentile. Each cell counts readings at or below the threshold, out of 60.');
+  $('#legend').innerHTML=gapView?'<span><i></i>Too low</span><span><i></i>Too high</span><span>Darker near zero</span>':
+    '<span><i></i>Fewer events</span><span><i></i>More events</span>';
+  for(const [i,f] of folds.entries()) {
+    for(const [j,c] of f.cuts.entries()){
+      const cell=cells[i][j],s=c.models[method],isActive=state.i===i&&state.j===j;
+      const value=gapView?s.gap:c.observed;
+      const color=gapView?(value<0?[157,198,222]:[247,140,121]):[248,155,133];
+      const level=gapView?Math.min(1,Math.abs(value)/.16):value;
+      const rgb=[30,35,37].map((base,k)=>Math.round(base+(color[k]-base)*level*.94));
+      cell.style.background='rgb('+rgb+')';
+      const light=rgb.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+      const y=.2126*light[0]+.7152*light[1]+.0722*light[2];
+      cell.style.color=y>.178?'#000':'#fff';
+      cell.textContent=gapView?signed(value*100,1):c.held_count;
+      cell.setAttribute('aria-label','Lab '+f.lab+', '+c.percentile+'th percentile, '+names[method]+' forecast '+
+        pct(s.cdf)+', '+c.held_count+' of 60 observed, gap '+signed(100*s.gap)+' percentage points');
+      cell.tabIndex=isActive?0:-1;
+      cell.parentElement.setAttribute('aria-selected',String(isActive));
+    }
+  }
+}
+function render() {
+  const {i,j,method,view}=state,f=folds[i],c=f.cuts[j],s=c.models[method];
+  for(const el of all('[data-model]')) el.setAttribute('aria-pressed',String(el.dataset.model===method));
+  for(const el of all('[data-view]')) el.setAttribute('aria-pressed',String(el.dataset.view===view));
+  matrix();
+  tiles(c.held_count,f.lab,c.threshold);
+  $('#quick').innerHTML='<span>Lab '+f.lab+' · ≤ '+strength(c.threshold)+'</span><span>'+pct(s.cdf,1)+' forecast · '+pct(c.observed,1)+' observed</span>';
+  set('#selection','Lab '+f.lab+' · '+c.percentile+'th percentile');
+  set('#definition','Count a failure when the recorded strength is '+strength(c.threshold)+' or less. The source gives no strength unit.');
+  set('#forecast-label',names[method]+' forecast');
+  set('#forecast',pct(s.cdf));
+  set('#observed',pct(c.observed));
+  $('#model-bar').style.width=pct(s.cdf,6);
+  $('#test-bar').style.width=pct(c.observed,6);
+  set('#train',method==='empirical'?c.train_count+' of 420 in the other seven labs':
+      'Fit to 420 readings · direct count '+pct(c.models.empirical.cdf,1));
+  set('#held',c.held_count+' of 60 in lab '+f.lab+' · 30 bars');
+  const low=s.gap<0,exact=Math.abs(s.gap)<1e-10;
+  $('#contrast').className=exact?'exact':low?'low':'high';
+  $('#contrast').innerHTML='<div><b>'+pp(s.gap)+'</b><span>'+(exact?'No gap':low?'Forecast too low':'Forecast too high')+
+    '</span></div><div><b>'+fmt(s.brier,6)+'</b><span>Cell Brier score</span></div>';
+  set('#live','Lab '+f.lab+', threshold '+c.threshold+'. '+names[method]+' forecast '+pct(s.cdf)+
+    ', observed '+c.held_count+' of 60, gap '+pp(s.gap)+'.');
+  const codes=Object.keys(f.treatment_counts).join(' and ');
+  set('#lab-context','Lab '+f.lab+' contributed 30 readings each under treatment codes '+codes+
+    '. All five comparisons use its same 60 readings. Reported strength has no unit in this source.');
+  table('#all-cuts',f.cuts.map(row=>[row.percentile+'th',strength(row.threshold),
+    ...methods.map(m=>pct(row.models[m].cdf,3)),row.held_count+' / 60',pct(row.observed,3)]));
+  $('#all-cuts tbody').children[j].classList.add('pick');
+  const {weibull:w,lognormal:l}=f.fit;
+  set('#fit-summary','Seven-lab fit · Weibull shape m = '+fmt(w.shape,5)+', scale a = '+fmt(w.scale,5)+
+      '. Lognormal μ = '+fmt(l.mu,6)+', σ = '+fmt(l.sigma,6)+'.');
+  set('#run-list','Held-out run IDs in the NIST file · '+f.held_run_ids.join(', ')+'.');
+}
+function scoreTables() {
+  table('#overall',methods.map(m=>{
+    const u=summary[m];
+    return [names[m],fmt(u.brier,7),m==='empirical'?'—':signed(u.delta,7),
+        u.lab_range.map(v=>fmt(v,5)).join('–'),absPP(u.cdf_mae),m==='empirical'?'—':u.improved+' / 8'];
+  }));
+  table('#lab-scores',folds.map(f=>[f.lab,...methods.map(m=>fmt(f.scores[m].brier,7))]));
+  set('#worst','Largest absolute gaps, with their signs. '+methods.map(m=>{
+    const u=summary[m].worst;
+    return names[m]+' '+pp(u.gap)+' in lab '+u.lab+' at the '+u.percentile+'th percentile.';
+  }).join(' '));
+  table('#calibration',methods.map(m=>{
+    const s=summary[m].lower;
+    return [names[m],pct(s.mean_predicted),pp(s.mean_gap),absPP(s.mean_abs_gap)];
+  }));
+}
+function sensitivity() {
+  const omit=$('#drop').value;
+  const stats=m=>omit==='0'?summary[m]:summary[m].omit_from_score[omit];
+  const difference=stats('lognormal').delta;
+  const extent=.001;
+  $('#sensitivity-plot').innerHTML=methods.slice(1).map(m=>{
+    const d=stats(m).delta, size=Math.abs(d)*50/extent;
+    return '<div class="delta"><div class="between"><span>'+names[m]+'</span><b>'+signed(d,7)+'</b></div>'+
+      '<div class="rule"><i style="left:'+(d<0?50-size:50)+'%;width:'+size+'%;background:var(--'+(d<0?'blue':'hot')+')"></i></div></div>';
+  }).join('');
+  set('#drop-note',(omit==='0'?'All eight labs':'Seven labs without lab '+omit)+
+      '. Empirical Brier '+fmt(stats('empirical').brier,7)+'. '+(difference<0?'Lognormal now has the lower score.':'Direct counting has the lower score.')+
+      ' Each bar is a difference from empirical on a ±0.001 scale.');
+}
+function save(){
+  const rows=[['lab','training_n','held_n','held_bars','treatment_codes','training_percentile','threshold_source_scale',
+    'training_le','held_le','observed_fraction','model','forecast_fraction','forecast_minus_observed_pp','cell_binary_brier',
+    'lab_mean_brier','lab_mean_minus_empirical','source','source_page','grouped_and_scored_utc']];
+  for(const f of folds) for(const c of f.cuts) for(const m of methods) {
+    const s=c.models[m];
+    rows.push([f.lab,f.train_n,f.held_n,f.held_bar_count,Object.keys(f.treatment_counts).join('|'),c.percentile,c.threshold,c.train_count,
+      c.held_count,c.observed,m,s.cdf,s.gap*100,s.brier,f.scores[m].brier,f.scores[m].delta,data.source,data.handbook,'2026-12-27']);
+  }
+  const text=rows.map(r=>r.join(',')).join('\r\n')+'\r\n';
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
+  a.download='ceramics-forecasts.csv';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+for(const b of all('[data-model]')) b.addEventListener('click',()=>{state.method=b.dataset.model;render();});
+for(const b of all('[data-view]')) b.addEventListener('click',()=>{state.view=b.dataset.view;render();});
+$('#drop').addEventListener('change',sensitivity);
+$('#save').addEventListener('click',save);
+$('#tail-link').addEventListener('click',()=>{state.view='count';choose(2,0,true);});
+buildGrid();render();scoreTables();sensitivity();
+})();</script>
+</body>
+</html>

@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Soft materials under load · LeapSim</title>
+<meta name="description" content="Compare stress relaxation and loading curves for ten soft-robotics elastomers. Inspect measured readings, later forecasts and separate tests on held files.">
+<style>:root{color-scheme:dark;--bg:#111416;--ink:#f4f0e8;--text:#c8cac7;--muted:#adb3b2;--line:#3c4244;--red:#ef988d;--soft:#1a1e20;background:var(--bg);color:var(--ink);scroll-padding:14px;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,fieldset,legend,button,input,dl,dd,dt{margin:0;padding:0}
+body{font:400 16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.wrap{width:min(90%,1152px);margin:auto}
+h1,h2,h3{line-height:1.1;letter-spacing:-.036em;font-weight:500;text-wrap:balance}
+h1{font-size:clamp(47px,4.7vw,72px);letter-spacing:-.054em;margin:13px 0}
+h2{font-size:clamp(25px,2.35vw,35px)}
+h3{font-size:clamp(18px,1.46vw,22px);letter-spacing:-.022em}
+p{color:var(--text);text-wrap:pretty}p+p{margin-top:12px}
+a,button,label,summary,input,select{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration-color:var(--muted);text-underline-offset:.22em}
+button,input,select{font:inherit;background:none;color:inherit;border:0;accent-color:var(--red);min-height:42px}
+button:disabled{opacity:.35;cursor:default}
+a:hover,button:enabled:hover,summary:hover,.inline,.download,.rank [aria-pressed=true],.hot{color:var(--red)}
+strong{color:var(--ink);font-weight:580}b{font-weight:500}
+:focus-visible,.toggle input:focus-visible+span{outline:2px solid var(--red);outline-offset:3px}
+.focus{padding:12px 16px;background:var(--soft);color:var(--ink);margin-top:12px}
+.sr,.skip:not(:focus),.toggle input{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip:focus{position:absolute;background:var(--bg);padding:9px;top:12px;left:5vw;z-index:5}
+[hidden]{display:none!important}
+header,footer,nav,.brand,.hero,.tag,.tools,[role=tablist],.material,.banner,.toggle,.chart-head,.legend,.legend span,.transport,.read-title,.residual-head,.line-controls,.line-controls>label,.section-heading{display:flex;align-items:center}
+header,footer,.hero,.tools,.banner,.chart-head,.read-title,.residual-head,.section-heading{justify-content:space-between}
+header,footer{padding:14px 0;border-bottom:1px solid var(--line);font-size:15px}
+header a,footer a{text-decoration:none;padding:7px 0}nav,footer{gap:clamp(16px,3vw,38px)}
+.brand{gap:8px;letter-spacing:-.034em;font-weight:620;font-size:22px;line-height:1}
+.hero{padding:23px 0 28px;gap:25px}
+.gauge{width:25.5%;flex-shrink:0}
+.gauge svg,svg.plot{width:100%;display:block;overflow:visible;font-family:inherit}
+.tag{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:540}
+.tag i{width:7px;height:7px;margin-right:10px;background:var(--red);border-radius:50%}
+#intro{max-width:63ch;font-size:clamp(17px,1.34vw,20px);line-height:1.42}
+.tools{border-block:1px solid var(--line);gap:14px}
+[role=tablist]{gap:clamp(20px,3.4vw,50px)}
+[role=tab]{position:relative;padding:18px 0;font-size:clamp(17px,1.38vw,21px);letter-spacing:-.02em;color:var(--muted);font-weight:510}
+[role=tab] small{margin-right:9px;font-size:12px}
+[role=tab][aria-selected=true]{color:var(--ink)}
+[role=tab][aria-selected=true] small{color:var(--red)}
+[role=tab][aria-selected=true]::after{content:'';position:absolute;inset:auto 0 -1px 0;height:2px;background:var(--red)}
+.material,.line-controls>label{gap:14px;color:var(--muted);font-size:14px}
+.select{position:relative;display:inline-block;max-width:100%}
+.select:after{content:'';position:absolute;right:6px;top:15px;width:8px;height:8px;border:solid var(--ink);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+select{appearance:none;padding:0 30px 0 0;max-width:100%;font-size:17px;color:var(--ink);font-weight:540;border-radius:0}
+option{background:var(--bg);color:var(--ink)}
+.banner{padding:28px 0 23px;gap:17px;flex-wrap:wrap}
+.banner .tag{margin-bottom:7px;font-size:11px}
+.toggle{border:0;min-width:0}
+.toggle label+label{margin-left:-1px}.toggle label:focus-within{z-index:1}
+.toggle span{display:grid;place-items:center;min-height:42px;padding-inline:15px;line-height:1.2;border:1px solid #565e61;font-size:15px;color:var(--text);font-weight:480}
+.toggle label:hover span{color:var(--red)}
+.toggle input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.line-controls{gap:12px 26px;flex-wrap:wrap;margin:0 0 24px}
+.line-controls .select{border-bottom:1px solid var(--line)}
+.line-controls .tick{margin-left:auto;font-size:15px;color:var(--ink);gap:8px}
+.tick input{width:18px;height:18px}
+.visual{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(315px,1fr);gap:4%;border-block:1px solid var(--line);padding:23px 0;align-items:start}
+.visual>figure,.visual>.readout,.columns>*{min-width:0}
+.chart-head,.residual-head{gap:10px}
+.unit,.note,.legend,.credit,.read-title,.hist{font-size:14px;color:var(--muted);line-height:1.47}
+.plot{cursor:crosshair;touch-action:pan-y;margin:13px 0 0}
+.legend{margin:8px 0 9px;gap:6px 19px;flex-wrap:wrap}
+.legend span{gap:7px}
+.legend i{width:9px;height:9px;border-radius:50%;background:var(--ink)}
+.legend i.fit{background:transparent;border:1.5px solid var(--muted)}
+.legend i.model{width:17px;border-radius:0;height:2px;background:var(--red)}
+.legend i.mean{border-radius:0;border:1px solid var(--red);background:none;transform:rotate(45deg)}
+.transport{gap:10px;margin-top:9px}
+.transport button{height:40px;min-width:40px;border:1px solid var(--line);border-radius:50%;line-height:1;font-size:20px}
+.transport label{min-width:66px;text-align:center;font-weight:520}
+.transport input{display:block;width:100%;min-width:0;margin-left:5px}
+.transport+.note{margin-top:6px}
+.readout{padding-left:var(--space,0)}
+.read-title{align-items:baseline;gap:8px}
+.read-title strong{font-weight:520;font-size:16px}
+.large{font-size:clamp(38px,3.2vw,50px);font-weight:470;letter-spacing:-.043em;line-height:1.12;margin:8px 0 14px}
+.large span{font-size:.45em;letter-spacing:-.016em}
+dl div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:8px 0;font-size:15px}
+dt{color:var(--text)}dd{text-align:right}
+.residual-head{margin-top:19px}.residual-head h3{font-size:17px}
+#target,#scale{margin-top:6px}
+.result{font-size:clamp(17px,1.39vw,20px);max-width:84ch;line-height:1.52;margin:23px 0}
+details{border-top:1px solid var(--line)}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-weight:510;font-size:16px;padding:17px 0;gap:14px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';font-size:24px;color:var(--red);line-height:1}
+details[open] summary::after{content:'−'}
+details[open]{padding-bottom:24px}
+details p{max-width:82ch;font-size:15px}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:5%}
+.columns h3{margin-bottom:12px}.columns p{font-size:15px}
+.section-heading{padding:32px 0 18px;border-top:1px solid var(--line);gap:20px}
+.section-heading p{width:54%;font-size:15px}
+.inline{min-height:0;text-decoration:underline;text-underline-offset:.19em}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 0 9px 12px;line-height:1.3;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{padding-left:0;text-align:left}
+th{font-weight:510}thead th{font-size:13px;color:var(--muted)}
+.rank button{min-height:40px;width:100%;text-align:left}
+.rank tbody th{padding-block:1px}
+.rank tbody tr.active{color:var(--red)}
+.rank button[aria-pressed=true]::after{content:' ↑'}
+.rank tr:last-child{font-weight:570;background:var(--soft)}
+.rank tr:last-child th{padding:11px 0 11px 7px}
+.rank tr:last-child td:last-child{padding-right:5px}
+.bar{display:flex;align-items:center;justify-content:flex-end;gap:9px}
+.bar i{display:block;height:5px;background:var(--line);width:min(8vw,108px)}
+.bar i b{display:block;height:5px;background:#b9bdb9}
+.active .bar i b{background:var(--red)}
+.bar span{min-width:57px}
+.rank+.note{margin:12px 0 21px}
+details table{margin:15px 0}
+.warm{color:var(--red)}
+#strain-models{margin-top:15px}
+#strain-models th,#strain-models td{font-size:14px}
+#strain-models thead th{color:var(--muted);font-size:13px}
+#strain-models tbody tr:last-child :is(td,th){border-bottom:0}
+#strain-models tbody tr.active{color:var(--red)}
+#data{padding-bottom:35px}
+#data .columns{margin:9px 0 22px}
+.download{font-weight:510;display:inline-block;font-size:15px;margin:12px 0 0;padding:5px 0}
+.credit{max-width:100ch}
+footer{padding:22px 0 32px;border-top:1px solid var(--line);border-bottom:0}
+@media(max-width:955px){
+ .wrap{width:92%}
+ .visual{gap:26px;grid-template-columns:minmax(0,1.45fr) minmax(287px,1fr)}
+ .line-controls{gap:15px}
+ .toggle span{font-size:14px;padding-inline:12px}
+ .legend,.unit,.note{font-size:13px}
+ .bar i{width:5vw}
+}
+@media(max-width:795px){
+ .wrap{width:90%;max-width:630px}
+ .hero{padding:24px 0;gap:10px;align-items:center}
+ .gauge{width:31%}
+ h1{font-size:42px}
+ #intro{font-size:16px}
+ .visual{grid-template-columns:minmax(0,1fr);gap:22px;padding:20px 0}
+ .readout{border-top:1px solid var(--line);padding-top:16px}
+ .tools{flex-direction:column;padding-bottom:6px;gap:5px}
+ [role=tablist],.material{width:100%;justify-content:space-between}
+ [role=tablist]{gap:14px}
+ [role=tab]{padding:12px 0}
+ .material{padding-top:4px}
+ .banner{padding:19px 0}
+ .line-controls>label{justify-content:space-between;width:100%}
+ .line-controls .tick{margin-left:0;justify-content:flex-start}
+ .line-controls{gap:7px;margin-bottom:13px}
+ .bar i{display:none}.bar span{min-width:0}.bar{display:block;text-align:right}
+ .section-heading{display:block;padding:24px 0 15px}
+ .section-heading p{width:auto;margin-top:13px}
+ .columns{gap:20px}
+ #residual{margin-top:6px}
+}
+@media(max-width:610px){
+ .wide{display:none}
+ nav,footer{font-size:14px}
+ header{padding-block:11px}
+ .brand{font-size:20px}
+ .brand svg{width:30px}
+ .hero{position:relative;display:block;padding-top:24px}
+ h1{max-width:65%;font-size:clamp(32px,8.6vw,43px);line-height:1.05;margin:12px 0 15px}
+ .gauge{position:absolute;right:0;top:44px;width:37%}
+ .kicker,.tag,.banner .tag{font-size:10.8px;letter-spacing:.081em}
+ [role=tab]{font-size:16px}
+ [role=tab] small{margin-right:6px}
+ .toggle{width:100%}.toggle label{flex:1}.toggle span{padding-inline:7px;font-size:14px}
+ .chart-head h3{font-size:17px}
+ .transport{gap:6px}.transport label{min-width:60px;font-size:15px}
+ .transport button{min-width:40px}
+ .legend{gap:8px 14px}
+ .result{font-size:17px}
+ .columns{grid-template-columns:minmax(0,1fr)}
+ .line-controls select{font-size:16px}
+ .rank th,.rank td{font-size:13px}
+ .rank thead th{font-size:12px}
+ .rank td,.rank th{padding-inline-start:6px}
+ .rank th:first-child{width:32%;padding-inline-start:0}
+ .rank th button{font-size:13px}
+ .rank tr:last-child th{padding:11px 0}
+ .rank tr:last-child td:last-child{padding-right:0}
+ table{font-size:13px}
+ th,td{padding-left:6px}
+ th:first-child{padding-left:0}
+ .small th,.small td{font-size:12px}
+ .small th{font-weight:480}
+ .stack,.stack tbody{display:block}
+ .stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .stack tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-bottom:1px solid var(--line);padding:12px 0}
+ .stack td,.stack th{display:block;border:0;padding:0;font-size:14px;text-align:left}
+ .stack th{grid-column:1/-1;color:var(--ink);font-size:16px}
+ .stack td::before{content:attr(data-head);font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+}
+@media(max-width:390px){
+ .wrap{width:92%}
+ [role=tab]{font-size:15px}
+ [role=tablist]{gap:8px}
+ .gauge{width:38%;top:48px}
+ .toggle span{font-size:13px;padding-inline:4px}
+ .line-controls select{font-size:15px}
+ .chart-head h3{font-size:16px}
+ .legend{font-size:12px;gap:7px 11px}
+ .rank th,.rank td,.rank th button{font-size:12px}
+ .rank td,.rank th{padding-inline-start:4px}
+ .rank th:first-child{width:30%}
+ .small th,.small td{font-size:11px}
+ .unit,.note,.credit{font-size:13px}
+ #strain-models td,#strain-models th{font-size:13px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#experiment">Skip to the experiment</a>
+<header class="wrap">
+<a class="brand" href="./#measurements"><svg viewBox="0 0 37 34" width="36" height="34" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<nav aria-label="Materials"><a href="./#measurements" class="wide">Measurements</a><a href="./guide.html#materials">Guide</a><a href="#data">Data ↓</a></nav>
+</header>
+<main class="wrap">
+<div class="hero">
+<div>
+<p class="tag"><i></i>Soft robotics &ensp;/&ensp; Ten elastomers</p>
+<h1>Soft materials under load</h1>
+<p id="intro">A rubber sample can lose stress even while its length stays fixed. Can the first 30 minutes predict the rest of a three-hour hold?</p>
+</div>
+<figure class="gauge"><svg id="gauge" viewBox="0 0 292 153" role="img" aria-label="Axial strain schematic"></svg></figure>
+</div>
+<noscript>Enable JavaScript to explore the measured samples, or use the two study downloads at the end of this page.</noscript>
+<section id="experiment" tabindex="-1" aria-label="Choose an experiment and material">
+<div class="tools">
+<div role="tablist" aria-label="Experiment">
+<button role="tab" aria-controls="hold" id="tabHold" aria-selected="true"><small>01</small> Fixed strain</button>
+<button role="tab" aria-controls="load" id="tabLoad" aria-selected="false" tabindex="-1"><small>02</small> Changing strain</button>
+</div>
+<div class="material"><label for="mat">Material</label><span class="select"><select id="mat"></select></span></div>
+</div>
+<section role="tabpanel" aria-labelledby="tabHold" id="hold">
+<div class="banner">
+<div><p class="tag">Compression at 25% &ensp;/&ensp; One trace</p><h2 id="hold-title">Stress over time</h2></div>
+<fieldset class="toggle"><legend class="sr">Forecast model</legend>
+<label><input type="radio" name="law" value="0"><span>Carry forward</span></label>
+<label><input type="radio" name="law" value="1"><span>One term</span></label>
+<label><input type="radio" name="law" value="2" checked><span>Two terms</span></label>
+</fieldset>
+</div>
+<div class="visual">
+<figure>
+<div class="chart-head"><h3>Stress · % of 2 s reading</h3><span class="unit">Log time</span></div>
+<svg id="relax" class="plot" role="img" aria-label="Recorded stress and the selected model"></svg>
+<figcaption class="legend"><span><i class="fit"></i>First 30 min</span><span><i class="test"></i>Later readings</span><span><i class="model"></i><b id="model-name"></b></span></figcaption>
+<div class="transport"><button id="earlier" aria-label="Previous recorded time">←</button><label for="time" id="time-label">3 h</label><button id="later" aria-label="Next recorded time">→</button>
+<input type="range" min="0" max="23" step="1" value="23" id="time" aria-label="Reading in time order" aria-describedby="time-note"></div>
+<p class="note" id="time-note"></p>
+</figure>
+<div class="readout">
+<div id="hold-value" role="status" aria-atomic="true"></div>
+<div class="residual-head"><h3>Later errors · minutes</h3><span class="unit">pp</span></div>
+<svg id="residual" role="img" class="plot" aria-label="Signed forecast errors for the six later readings"></svg>
+<p class="note" id="target"></p>
+</div>
+</div>
+<p class="result">The two-term model beat carry-forward on only <strong>3 of 10</strong> traces. Its mean absolute error was <strong>1.0593 percentage points</strong>, compared with <strong>0.9785</strong> for repeating the last reading. It missed the two-point target on <strong>8 of 60</strong> forecasts, versus <strong>9</strong> for carry-forward.</p>
+<details>
+<summary>Model formulas and all 24 sampled readings</summary>
+<div class="columns">
+<div><h3>Holding length fixed</h3><p>Time zero is the first reading at 24.5% compression or more. The nearest original reading to each listed time lies within 0.55 s and within 0.1 percentage point of 25% compression. The plot uses the target times. Stress is positive in compression. The 2 s reading provides a shared reference after the initial transient. It need not be the peak.</p></div>
+<div><h3>A plateau plus decaying terms</h3><p>For <i>t</i> in seconds, divide stress by its 2 s value. Model that fraction as <i>c</i> + Σ <i>a</i> exp(−(<i>t</i> − 2)/τ). The plateau and weights are nonnegative and sum to one. Equal-weight least squares uses 18 early readings and one or two distinct times from powers of two between 0.5 and 32,768 s. Carry-forward uses only the 30 min value.</p></div>
+</div>
+<p class="focus" id="parameters"></p>
+<div id="hold-rows"></div>
+<p class="note">The fit covers 2 s through 30 min. The six later forecasts were fixed before extracting their measured values. The time column gives seconds since the threshold. The source line counts the header as line 1. The model column uses nominal times.</p>
+</details>
+<p class="note">Next, <a href="memory.html">test the same rule on a different silicone dataset</a> or <a href="theory.html#relaxation">inspect the stress equations</a>.</p>
+<div class="section-heading"><h2>Which traces missed late?</h2><p>The two-term model went outside ±2 points on <button data-material="0" class="inline">Cheetah</button> and <button data-material="6" class="inline">Filaflex 60A</button>. Select a material to inspect the trace.</p></div>
+<div id="hold-rank"></div>
+<p class="note">Mean absolute error in percentage points (pp) of that material’s 2 s stress. Each of the six later times counts equally. The final row gives each trace equal weight. A miss means absolute error &gt; 2 pp at one reading.</p>
+<details><summary>All models, misses and sensitivity</summary>
+<div id="hold-score"></div>
+<p>Each range omits one material at a time and averages the remaining nine. The range describes sensitivity to this set of traces. It provides no confidence interval. MPa errors give more influence to large absolute stresses, so their ordering can differ from the primary percentage-point comparison.</p>
+<p>The illustrative two-point limit applies to every forecast. It carries no claim about instrument precision. One hold per material tests later readings of that same trace. The study supplies no repeat-specimen test of stress relaxation.</p>
+</details>
+</section>
+<section role="tabpanel" aria-labelledby="tabLoad" id="load" hidden>
+<div class="banner">
+<div><p class="tag">Different loading files &ensp;/&ensp; Fixed strain grid</p><h2 id="load-title">Stress versus strain</h2></div>
+<fieldset class="toggle"><legend class="sr">Loading direction</legend>
+<label><input type="radio" name="direction" value="0" checked><span>Tension</span></label>
+<label><input type="radio" name="direction" value="1"><span>Compression</span></label>
+</fieldset>
+</div>
+<div class="line-controls">
+<label>Prediction <span class="select"><select id="shape" aria-label="Constitutive law or benchmark"></select></span></label>
+<label>Held file <span class="select"><select id="replicate" aria-label="Held file suffix"></select></span></label>
+<label class="tick"><input type="checkbox" id="extra">Higher strains</label>
+</div>
+<div class="visual">
+<figure>
+<div class="chart-head"><h3>Loading stress · MPa</h3><span class="unit">Strain · %</span></div>
+<svg id="strain-chart" class="plot" role="img" aria-label="Sampled stress and predictions at increasing deformation"></svg>
+<figcaption class="legend"><span><i class="fit"></i>Files 1 and 2</span><span><i class="test"></i><b id="rep-name"></b></span><span><i id="law-icon" class="model"></i><b id="shape-name"></b></span></figcaption>
+<div class="transport"><button id="less" aria-label="Previous strain">←</button><label for="strain" id="strain-label">50%</label><button id="more" aria-label="Next strain">→</button><input type="range" min="0" max="5" step="1" value="5" id="strain" aria-label="Loading strain" aria-describedby="strain-note"></div>
+<p class="note" id="strain-note"></p>
+</figure>
+<div class="readout">
+<div id="strain-value" role="status" aria-atomic="true"></div>
+<div id="strain-models"></div>
+<p id="scale" class="note"></p>
+</div>
+</div>
+<p class="result" id="load-result"></p>
+<details><summary>Constitutive assumptions and selected file</summary>
+<div class="columns">
+<div><h3>Separate fits in each direction</h3><p>Files 1 and 2 provide six equally weighted mean stresses at matched strains. Fit one slope <i>k</i> for each shape. Use every higher file suffix for testing, including 10. File numbers do not identify common specimens across experiments.</p>
+<p>For strain <i>p</i> percent, take <i>e</i> = <i>p</i>/100 and λ = 1 + <i>s e</i>, with <i>s</i> = +1 in tension and −1 in compression. The line gives <i>k e</i>. The incompressible neo-Hookean prediction is <i>k s</i>(λ − λ⁻²)/3 for nominal stress, assuming uniform stretch and free transverse surfaces.</p></div>
+<div><h3>What the files establish</h3><p>Both loading axes increase into positive strain. The source labels stress in MPa without identifying the reference area. Recorded stress signs are preserved. The Cauchy sensitivity multiplies the nominal basis by λ and fits a new slope. Two offset variants fit a constant term with the slope.</p>
+<p>The first tensile readings range from −0.381 to +0.074 MPa. They are not subtracted. Offsets can improve an average yet predict negative loading stress where the readings are positive. Neither slopes nor offsets establish intrinsic stiffness or preload.</p></div>
+</div>
+<p class="focus" id="law-note"></p>
+<div id="load-rows"></div>
+<p class="note">Repeated stress readings at identical strain are averaged. Linear interpolation between adjacent distinct strain levels supplies the remaining in-range points. Across all 92 files, 193 targets coincide with a recorded strain and 572 use interpolation. Source lines cover the bracketing blocks, with the header counted as line 1.</p>
+</details>
+<div class="section-heading"><h2>Which shape transfers?</h2>
+<p id="transfer-note"></p></div>
+<div id="strain-rank"></div>
+<p class="note" id="strain-score-note"></p>
+<details><summary>Higher strains and sensitivity checks</summary>
+<div id="higher"></div>
+<p>Beyond the six primary strains, the fitted shapes extrapolate. The file mean uses two calibration readings at the higher strain itself. These predictions answer different questions. Scoring requires both fit files and the held file to reach the strain.</p>
+<p>In tension, FsCO-BMI689 files 1 and 3 end at 98% and 97%. All three Cheetah compression files stop at 14.9%. Missing targets stay empty. At 24% compression the line and neo-Hookean model reach mean errors of 94.88% and 56.84% of the 12% reference scale across the nine covered materials.</p>
+<div id="sensitivity"></div>
+<p class="note">Each row averages material-level primary errors in the chosen direction. Both offset models predict negative stress at 2% compression for five materials with positive readings.</p>
+</details>
+</section>
+</section>
+<section id="data">
+<div class="section-heading"><h2>Two different tests</h2>
+<p>The sketch shows axial length only. Stress relaxation asks what happens later. The loading curves ask whether a shape transfers to other files. Finite strain describes deformation. These two tests cannot identify a speed law.</p></div>
+<div class="columns">
+<div><h3>Fixed strain</h3><p>One trace per material, sampled at 24 times from the stress relaxation archive. Each error is relative to the same trace’s 2 s reading. The published discussion gave some endpoint context before this retrospective analysis.</p><a class="download" href="./relaxation-example.zip" download>Relaxation data and code ↓</a></div>
+<div><h3>Changing strain</h3><p>Separate tensile and compressive tests use 40 calibration files and 52 held files. Neither the file count nor the strain grid establishes independent production batches. Each material has its own training scale. <a href="theory.html#elastic">Check the strain definitions ↗</a></p><a class="download" href="./elastomer-example.zip" download>Loading data and code ↓</a></div>
+</div>
+<p class="credit">Data adapted from Ellen Roels, Aleix Costa Cornellà and Joost Brancart, <a href="https://doi.org/10.5281/zenodo.14983287"><i>A standardized elastomer characterization framework for soft robotics</i>, Zenodo v1</a> (2025), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The adaptation selects times and strain grids, groups spelling variants, interpolates loading readings, and adds the splits, model comparisons and figures. Adapted data retain CC BY 4.0. The authors have not endorsed this analysis.</p>
+<p class="credit"><a href="https://doi.org/10.1002/aisy.202500699">Roels et al., <i>Advanced Intelligent Systems</i> 8(3), e202500699 (2026)</a> · <a href="https://lirias.kuleuven.be/retrieve/30cd5ab2-a813-48d5-af3c-b0048564220b">Author manuscript</a>. See §§3.1.1–3.1.2, 3.1.4 and 3.2.1, Figs. 2–3 and Table 1. The paper describes a 450 mm/min tensile crosshead speed and the third compression loading cycle. The files give no local strain fields, independent uncertainty bounds or cycle labels. The fits here do not reproduce the paper’s finite-element calibration.</p>
+<p class="credit">Model background &ensp;David Roylance, <i>Engineering Viscoelasticity</i>, MIT 3.11, Eqs. 22–23 and §4.2 · <a href="https://docs.software.vt.edu/abaqusv2025/English/SIMACAEBMKRefMap/simabmk-c-rubberfit.htm">Abaqus, Fitting of rubber test data</a>.</p>
+</section>
+</main>
+<footer class="wrap"><a href="./#measurements">← Measurements</a><a href="./guide.html#materials">Materials guide ↗</a></footer>
+<script id="dataset" type="application/json">{"names":["Cheetah","Dragon Skin 20","Dragon Skin 30","Ecoflex 00-20","Ecoflex 00-30","Ecoflex 00-50","Filaflex 60A","FsCO-BMI689","Mold Max 14NV","Mold Star 30"],"clock":[2,5,10,20,30,45,60,90,120,180,240,300,450,600,900,1200,1500,1800,2700,3600,5400,7200,9000,10800],"hold":[{"s":[7.545979520839547,7.35097106785266,7.196733401252634,7.043005486157769,6.95343239865363,6.8642082782014775,6.802801996742234,6.715508939914852,6.65249179760551,6.564039296597703,6.5017721038814615,6.453103831907105,6.363326946728633,6.299872016210174,6.20985386361625,6.147007751075819,6.096669846730926,6.055844450587812,5.968340668022427,5.903854770334032,5.801991608464943,5.7360038910483535,5.6843695748844,5.6417999496259075],"t":[2.000003,5.000008,10.000016,20.000033,30.000049,45.000074,60.000098,90.000147,120.000197,180.000295,240.000393,300.000492,449.999737,600.04118,900.041688,1200.03918,1500.039672,1800.040163,2700.041638,3600.043113,5400.046063,7200.049012,9000.051962,10800.074912],"line":[2926,5926,10926,20926,30926,45926,60926,90926,120926,180926,240926,300926,450925,599983,600283,600583,600883,601183,602083,602983,604783,606583,608383,610183],"m":[{"plateau":0.8025259588716792,"terms":[],"p":[6.055844450587812,6.055844450587812,6.055844450587812,6.055844450587812,6.055844450587812,6.055844450587812],"err":[1.1596080048153825,2.0141809268635535,3.364080719034677,4.238555891334752,4.922818497950055,5.486955004561673],"mae":3.5310331740933485,"miss":5,"mpa":0.2664510401911347},{"plateau":0.8335642676632586,"terms":[[64.0,0.16643573233674142]],"p":[6.290058893090564,6.290058893090564,6.290058893090564,6.290058893090564,6.290058893090564,6.290058893090564],"err":[4.263438883973325,5.118011806021495,6.46791159819262,7.342386770492694,8.026649377107995,8.590785883719615],"mae":6.634864053251291,"miss":6,"mpa":0.5006654826938871},{"plateau":0.8014731309010896,"terms":[[16.0,0.09469862988778648],[512.0,0.10382823921112383]],"p":[6.051931667436409,6.048595007847237,6.047920499307558,6.047900446697227,6.047899850548835,6.047899832825811],"err":[1.1077554502120055,1.9181106589738235,3.2590718032488577,4.133281236551418,4.817535942954557,5.3816722146990665],"mae":3.4362378844399544,"miss":4,"mpa":0.25929780704716904}]},{"s":[0.19614599519787065,0.1943479902810147,0.19315,0.192096,0.191545,0.19105,0.190731,0.190329,0.19006,0.189713,0.18948,0.189311,0.189023,0.188844,0.188574,0.188282,0.1880759693417642,0.1878810593497292,0.18766598663762443,0.18734702377463763,0.1867039910627948,0.186327,0.18635099392604385,0.186338],"t":[2.000003,5.000008,10.000016,20.000033,30.000049,45.000074,60.000098,90.000148,120.000197,180.000295,240.000393,300.000492,449.999738,599.947177,899.947686,1199.953178,1499.953669,1799.954161,2699.955636,3599.957111,5399.960061,7199.963011,8999.965961,10799.968912],"line":[2932,5932,10932,20932,30932,45932,60932,90932,120932,180932,240932,300932,450931,599895,600195,600495,600795,601095,601995,602895,604695,606495,608295,610095],"m":[{"plateau":0.9578633464333348,"terms":[],"p":[0.1878810593497292,0.1878810593497292,0.1878810593497292,0.1878810593497292,0.1878810593497292,0.1878810593497292],"err":[0.1096493007098161,0.2722643276773724,0.600098047246378,0.7922972621294105,0.7800645749314651,0.7866891945321526],"mae":0.5568437845377657,"miss":0,"mpa":0.0010922267828790873},{"plateau":0.9633036896750807,"terms":[[32.0,0.0366963103249193]],"p":[0.18894816088909946,0.18894816088909946,0.18894816088909946,0.18894816088909946,0.18894816088909946,0.18894816088909946],"err":[0.6536836248844052,0.8162986518519616,1.1441323714209672,1.3363315863039997,1.3240988991060543,1.3307235187067417],"mae":1.100878108712355,"miss":0,"mpa":0.002159328322249345},{"plateau":0.9596407658023983,"terms":[[8.0,0.023623319289183084],[256.0,0.01673591490841856]],"p":[0.1882297799712659,0.188229695625134,0.1882296930430423,0.18822969304076018,0.18822969304075815,0.18822969304075815],"err":[0.28743555690377676,0.45000758216140807,0.7778399853172469,0.9700391990367996,0.9578065118378212,0.9644311314385086],"mae":0.7345933277825935,"miss":0,"mpa":0.001440875393436324}]},{"s":[0.269111,0.268035,0.267205,0.26636196570293574,0.265887,0.265483,0.265242,0.264977,0.264806,0.264559,0.264368,0.264226,0.263943,0.263724,0.263452,0.2631760316389108,0.2629820153278117,0.262761,0.26238995991628933,0.26206901188630577,0.26168600893644356,0.2613409880268371,0.26109599696328073,0.26134900008685713],"t":[2.000003,5.000008,10.000016,20.000033,30.000049,45.000074,60.000098,90.000147,120.000197,180.000295,240.000393,300.000492,449.999737,600.001179,900.001687,1200.005179,1500.005671,1800.006162,2700.007637,3600.009112,5400.012062,7200.015012,9000.017962,10799.970912],"line":[2930,5930,10930,20930,30930,45930,60930,90930,120930,180930,240930,300930,450929,599947,600247,600547,600847,601147,602047,602947,604747,606547,608347,610147],"m":[{"plateau":0.9764037887711763,"terms":[],"p":[0.262761,0.262761,0.262761,0.262761,0.262761,0.262761],"err":[0.13787622345823627,0.25713854643409334,0.3994600977130118,0.5276677553734103,0.6187049346623856,0.5246905229228429],"mae":0.41092301342733006,"miss":0,"mpa":0.0011058390306644221},{"plateau":0.9805028932967896,"terms":[[32.0,0.019497106703210348]],"p":[0.2638641141179923,0.2638641141179923,0.2638641141179923,0.2638641141179923,0.2638641141179923,0.2638641141179923],"err":[0.5477866760195581,0.6670489989954151,0.8093705502743336,0.937578207934732,1.0286153872237074,0.9346009754841648],"mae":0.8208334659886519,"miss":0,"mpa":0.0022089531486567207},{"plateau":0.976893183564095,"terms":[[16.0,0.01415701778025613],[512.0,0.00894979865564881]],"p":[0.2629050956613622,0.26289483853973256,0.2628927650539763,0.26289270341086957,0.26289270157826833,0.2628927015237865],"err":[0.19142128901192898,0.3068721283882066,0.4484231850547681,0.5766079365141081,0.6676444348196836,0.5736300028350346],"mae":0.46076649610395504,"miss":0,"mpa":0.0012399733253303142}]},{"s":[0.03341009807732018,0.0329034,0.0326498,0.03246691372228322,0.0323706,0.0322924,0.0322427,0.0321806,0.032143320724364544,0.0320975,0.0320659,0.0320448,0.0320027,0.0319805,0.0319365,0.031916217401629116,0.031898841385634126,0.031880371810911357,0.031833,0.03180858217030754,0.0317663633601006,0.031727286230682224,0.03170320121470364,0.031697600130287426],"t":[2.000003,5.000008,10.000016,20.000033,30.000049,45.000074,60.000098,90.000147,120.000197,180.000295,240.000393,300.000492,449.999737,599.988179,899.988687,1199.990179,1499.99067,1799.991162,2699.992637,3599.994112,5399.997062,7200.000012,9000.002962,10799.965912],"line":[2935,5935,10935,20935,30935,45935,60935,90935,120935,180935,240935,300935,450934,599939,600239,600539,600839,601139,602039,602939,604739,606539,608339,610139],"m":[{"plateau":0.9542136553185623,"terms":[],"p":[0.031880371810911357,0.031880371810911357,0.031880371810911357,0.031880371810911357,0.031880371810911357,0.031880371810911357],"err":[0.1417889010733369,0.21487407920106877,0.34123949755223276,0.4582015289953672,0.5302905600507302,0.5470552052883724],"mae":0.372241628693518,"miss":0,"mpa":0.0001243662932311184},{"plateau":0.9588664749801273,"terms":[[16.0,0.04113352501987262]],"p":[0.032035822972140325,0.032035822972140325,0.032035822972140325,0.032035822972140325,0.032035822972140325,0.032035822972140325],"err":[0.6070708672298316,0.6801560453575635,0.8065214637087276,0.9234834951518619,0.9955725262072249,1.0123371714448672],"mae":0.8375235948500128,"miss":0,"mpa":0.00027981745446008693},{"plateau":0.9559733001449346,"terms":[[4.0,0.027451967385304636],[128.0,0.01657473246976076]],"p":[0.03193916171753004,0.03193916171714205,0.03193916171714171,0.03193916171714171,0.03193916171714171,0.03193916171714171],"err":[0.31775338487290666,0.3908385618393274,0.5172039801894738,0.6341660116326081,0.7062550426879711,0.7230196879256133],"mae":0.54820611152465,"miss":0,"mpa":0.00018315619952624881}]},{"s":[0.0422029,0.0419584,0.0418079,0.04168258630019783,0.04162457974401379,0.0415615,0.041522,0.0414671,0.0414377,0.0413828,0.0413491,0.04131950272704477,0.0412961,0.04127370672205552,0.041260154322409905,0.041262874685262144,0.04126091839599689,0.04126358367788811,0.04126206926477306,0.04125672734240176,0.04126440357508715,0.04127791197487023,0.04129730121486094,0.04130660006080862],"t":[2.000003,5.000008,10.000016,20.000033,30.000049,45.000074,60.000098,90.000148,120.000197,180.000295,240.000393,300.000492,449.999738,599.946177,899.946685,1199.947177,1499.947669,1799.94816,2699.949635,3599.951111,5399.954061,7199.957011,8999.959961,10800.002912],"line":[2898,5898,10898,20898,30898,45898,60898,90898,120898,180898,240898,300898,450897,599860,600160,600460,600760,601060,601960,602860,604660,606460,608260,610060],"m":[{"plateau":0.9777428489010971,"terms":[],"p":[0.04126358367788811,0.04126358367788811,0.04126358367788811,0.04126358367788811,0.04126358367788811,0.04126358367788811],"err":[0.003588410073834224,0.016246124049185018,-0.0019427508513310987,-0.0339509772601254,-0.07989388637470378,-0.10192755218363593],"mae":0.039591616798802576,"miss":0,"mpa":1.6708810445981853e-05},{"plateau":0.9788226277568862,"terms":[[32.0,0.021177372243113817]],"p":[0.0413091534769611,0.0413091534769611,0.0413091534769611,0.0413091534769611,0.0413091534769611,0.0413091534769611],"err":[0.11156629565274856,0.12422400962809936,0.10603513472758325,0.07402690831878894,0.028083999204210553,0.006050333395278408],"mae":0.07499778015445151,"miss":0,"mpa":3.1651238160803015e-05},{"plateau":0.9777619703673873,"terms":[[4.0,0.011389827705471582],[128.0,0.010848201927141114]],"p":[0.04126439065953887,0.041264390659218095,0.04126439065921781,0.04126439065921781,0.04126439065921781,0.04126439065921781],"err":[0.005500557463610065,0.018158270678875352,-3.060422231487642e-05,-0.03203883063110918,-0.07798173974568756,-0.10001540555461971],"mae":0.038954234716036124,"miss":0,"mpa":1.643981672297401e-05}]},{"s":[0.06063569810606123,0.05986799613935429,0.0594172,0.0590279,0.0588323,0.0586574,0.0585409,0.05839824041599129,0.0583033,0.0581903,0.0581141,0.05805999725349378,0.0579815,0.0579208,0.0578390130510672,0.05777188101341128,0.057724787735615575,0.057679765290736686,0.057587894654490566,0.05752962377748676,0.05742460357547319,0.05732480239544902,0.057263689061176314,0.057203799787595586],"t":[2.000003,5.000008,10.000016,20.000033,30.000049,45.000074,60.000098,90.000148,120.000197,180.000295,240.000393,300.000492,449.999738,599.998176,899.998685,1200.004176,1500.004668,1800.00516,2700.006635,3600.00811,5400.01106,7200.01401,9000.01696,10800.00991],"line":[2891,5891,10891,20891,30891,45891,60891,90891,120891,180891,240891,300891,450890,599905,600205,600505,600805,601105,602005,602905,604705,606505,608305,610105],"m":[{"plateau":0.9512509477477415,"terms":[],"p":[0.057679765290736686,0.057679765290736686,0.057679765290736686,0.057679765290736686,0.057679765290736686,0.057679765290736686],"err":[0.15151245737358074,0.24761240975127782,0.4208110456932163,0.585402504423679,0.6861902188915022,0.784959220406043],"mae":0.4794146427565498,"miss":0,"mpa":0.0002906964154581135},{"plateau":0.95790140723136,"terms":[[16.0,0.04209859276864004]],"p":[0.05808302054425196,0.05808302054425196,0.05808302054425196,0.05808302054425196,0.05808302054425196,0.05808302054425196],"err":[0.8165584057354195,0.9126583581131166,1.085856994055055,1.2504484527855178,1.351236167253341,1.4500051687678819],"mae":1.1444605911183887,"miss":0,"mpa":0.00069395166897339},{"plateau":0.9523381968084453,"terms":[[8.0,0.030684198287716558],[256.0,0.016977604903838088]],"p":[0.05774571865794519,0.05774569220700761,0.05774569139726392,0.05774569139654825,0.057745691396547616,0.057745691396547616],"err":[0.2602823227640056,0.35633865242701107,0.5295359529449105,0.694127410495094,0.7949151249618758,0.8936841264764166],"mae":0.5881472650115522,"miss":0,"mpa":0.00035662720003146073}]},{"s":[2.4438893836307916,2.3943782615664486,2.355333570480358,2.316343081714932,2.293777468492387,2.271203008538604,2.2550970060966615,2.2325855310978904,2.2166899065014674,2.194499646328074,2.178766832554857,2.166559450382683,2.1441569480636553,2.1280294958945873,2.1053626596686303,2.08856,2.075323218988144,2.0649525222642815,2.040885478358475,2.024718335840837,2.0010869614697713,1.9842301197371213,1.9709397266827338,1.9597099530950794],"t":[2.000003,5.000008,10.000016,20.000033,30.000049,45.000074,60.000098,90.000147,120.000197,180.000295,240.000393,300.000492,449.999737,600.008178,900.008687,1200.010178,1500.01067,1800.011162,2700.012637,3600.014112,5400.017062,7200.020012,9000.022962,10800.005912],"line":[2895,5895,10895,20895,30895,45895,60895,90895,120895,180895,240895,300895,450894,599919,600219,600519,600819,601119,602019,602919,604719,606519,608319,610119],"m":[{"plateau":0.8449451665428742,"terms":[],"p":[2.0649525222642815,2.0649525222642815,2.0649525222642815,2.0649525222642815,2.0649525222642815,2.0649525222642815],"err":[0.9847845024004783,1.646317819985379,2.613275429824391,3.3030301235334183,3.8468515069154465,4.306355675265762],"mae":2.7834358429874793,"miss":4,"mpa":0.06802409306694523},{"plateau":0.8695295931179202,"terms":[[64.0,0.13047040688207978]],"p":[2.125034141373687,2.125034141373687,2.125034141373687,2.125034141373687,2.125034141373687,2.125034141373687],"err":[3.4432271599050672,4.104760477489968,5.071718087328979,5.761472781038007,6.305294164420037,6.764798332770351],"mae":5.241878500492068,"miss":6,"mpa":0.12810571217635058},{"plateau":0.844340336931749,"terms":[[16.0,0.07419467722403818],[512.0,0.08146498584421277]],"p":[2.064498914436367,2.0636510365246554,2.0634796372923483,2.0634745417274827,2.0634743902403323,2.0634743857367375],"err":[0.9662236039018492,1.593063128985719,2.553007359518156,3.2425535509561834,3.7863687357290856,4.245872719799586],"mae":2.731181516481763,"miss":4,"mpa":0.06674705512898427}]},{"s":[0.23858498130372432,0.2322869808186176,0.229392,0.227494,0.226688,0.22606,0.225696,0.225277,0.225035,0.224748,0.224564,0.22444650694145124,0.224176,0.223995,0.22371301631171384,0.22344601582005155,0.2231870459851681,0.22299504451018154,0.222508,0.22205798811324629,0.221318,0.220726,0.22012800303683372,0.21955200008686027],"t":[2.000003,5.000008,10.000016,20.000033,30.000049,45.000074,60.000098,90.000147,120.000197,180.000295,240.000393,300.000492,449.999737,600.054178,900.054687,1200.051179,1500.05167,1800.052162,2700.053637,3600.055112,5400.058062,7200.061012,9000.063962,10800.046912],"line":[2854,5854,10854,20854,30854,45854,60854,90854,120854,180854,240854,300854,450853,599924,600224,600524,600824,601124,602024,602924,604724,606524,608324,610124],"m":[{"plateau":0.934656671562673,"terms":[],"p":[0.22299504451018154,0.22299504451018154,0.22299504451018154,0.22299504451018154,0.22299504451018154,0.22299504451018154],"err":[0.20413879680108982,0.3927558188343629,0.702912857723695,0.9510424745860203,1.2016856457942793,1.443110293241047],"mae":0.8159409811634157,"miss":0,"mpa":0.0019467126373581601},{"plateau":0.941250777849345,"terms":[[8.0,0.05874922215065504]],"p":[0.22456829923530194,0.22456829923530194,0.22456829923530194,0.22456829923530194,0.22456829923530194,0.22456829923530194],"err":[0.8635494254682874,1.0521664475015604,1.3623234863908926,1.6104531032532179,1.8610962744614767,2.1025209219082446],"mae":1.4753516098306132,"miss":1,"mpa":0.0035199673624785647},{"plateau":0.9372795820710133,"terms":[[4.0,0.046384818656575164],[128.0,0.016335599272411606]],"p":[0.22362083156750842,0.22362083156477766,0.22362083156477525,0.22362083156477525,0.22362083156477525,0.22362083156477525],"err":[0.46642984878069466,0.6550468696694027,0.9652039085577229,1.2133335254200481,1.463976696628307,1.7054013440750748],"mae":1.0782320321885417,"miss":0,"mpa":0.002572499692407799}]},{"s":[0.113245,0.112662,0.112298,0.111978,0.111811,0.111656,0.111557,0.111417,0.11131,0.111165,0.111068,0.110995,0.110877,0.110768,0.11062,0.1105310316401031,0.11044301532838936,0.11035402967345434,0.110184,0.110055,0.10983100893678038,0.1097179880263859,0.10967099696316629,0.10964899991313973],"t":[2.000003,5.000008,10.000016,20.000033,30.000049,45.000074,60.000098,90.000147,120.000197,180.000295,240.000393,300.000492,449.999737,600.059178,900.059687,1200.056179,1500.05667,1800.057162,2700.058637,3600.060112,5400.063062,7200.066012,9000.068962,10800.051912],"line":[2849,5849,10849,20849,30849,45849,60849,90849,120849,180849,240849,300849,450848,599924,600224,600524,600824,601124,602024,602924,604724,606524,608324,610124],"m":[{"plateau":0.9744715411139948,"terms":[],"p":[0.11035402967345434,0.11035402967345434,0.11035402967345434,0.11035402967345434,0.11035402967345434,0.11035402967345434],"err":[0.1501432058407312,0.2640555198501834,0.46184885573222395,0.5616509753794379,0.6031460199461792,0.6225703212632899],"mae":0.4439024830020076,"miss":0,"mpa":0.0005026973668756235},{"plateau":0.9789111456471953,"terms":[[32.0,0.021088854352804737]],"p":[0.11085679268881662,0.11085679268881662,0.11085679268881662,0.11085679268881662,0.11085679268881662,0.11085679268881662],"err":[0.5941036591607756,0.7080159731702277,0.9058093090522683,1.0056114286994822,1.0471064732662236,1.0665307745833343],"mae":0.8878629363220519,"miss":0,"mpa":0.0010054603822379077},{"plateau":0.9759785403920633,"terms":[[8.0,0.012280839412598886],[256.0,0.011740620195337791]],"p":[0.11052472501567459,0.11052469085343446,0.11052468980762434,0.11052468980670002,0.11052468980669922,0.11052468980669922],"err":[0.3008742246232387,0.41475637196737764,0.6125487843560021,0.7123509031870068,0.7538459477530374,0.7732702490701481],"mae":0.5946077468261352,"miss":0,"mpa":0.0006733635428932567}]},{"s":[0.296186,0.29519399033350874,0.294537,0.2939550342506503,0.293642,0.293368,0.293204,0.293015,0.292885,0.292666,0.292534,0.292427,0.29224173899490125,0.292066,0.29185103262481793,0.29163007910362854,0.29138996934191486,0.29120598516264057,0.2908059732753802,0.290582,0.290305,0.28999301197412425,0.2897559848151847,0.28953900017372797],"t":[2.000003,5.000008,10.000016,20.000033,30.000049,45.000074,60.000098,90.000148,120.000197,180.000295,240.000393,300.000492,449.999738,599.982178,899.982686,1199.985178,1499.985669,1799.986161,2699.987636,3599.989111,5399.992061,7199.995011,8999.997962,10800.000912],"line":[2900,5900,10900,20900,30900,45900,60900,90900,120900,180900,240900,300900,450899,599898,600198,600498,600798,601098,601998,602898,604698,606498,608298,610098],"m":[{"plateau":0.9831861909835055,"terms":[],"p":[0.29120598516264057,0.29120598516264057,0.29120598516264057,0.29120598516264057,0.29120598516264057,0.29120598516264057],"err":[0.1350542859082989,0.2106734155701354,0.3041957292514124,0.4095308990014112,0.48955735499174463,0.5628169423647981],"mae":0.3519714378479668,"miss":0,"mpa":0.0010424901229043788},{"plateau":0.9863020881453363,"terms":[[32.0,0.013697911854663705]],"p":[0.2921288702794146,0.2921288702794146,0.2921288702794146,0.2921288702794146,0.2921288702794146,0.2921288702794146],"err":[0.44664400209137955,0.522263131753216,0.6157854454344931,0.7211206151844919,0.8011470711748253,0.8744066585478788],"mae":0.6635611540310474,"miss":0,"mpa":0.0019653752396783983},{"plateau":0.9834793404770633,"terms":[[8.0,0.009111774184797064],[512.0,0.007408885338139571]],"p":[0.2913041044114161,0.29129475900505064,0.2912928698233011,0.29129281365940807,0.29129281198969953,0.2912928119400604],"err":[0.16818186411101876,0.24064574458300994,0.33353022198926485,0.4388464293666206,0.5188723216204716,0.5921318922340812],"mae":0.38203474565074447,"miss":0,"mpa":0.001131533431753114}]}],"holdStats":[{"mae_pp":0.9785298605308185,"mae_MPa":0.03405968707178968,"bias_pp":0.9712726883084919,"improved":0,"point_misses":9,"trace_misses":2,"worst_trace":"Cheetah","worst_s":10800,"peak_abs_pp":5.486955004561673,"leave_one_out_pp":[0.6949183812460928,1.0828563320565978]},{"mae_pp":1.888221179475093,"mae_MPa":0.06406356996871329,"bias_pp":1.888221179475093,"improved":0,"point_misses":13,"trace_misses":3,"worst_trace":"Cheetah","worst_s":10800,"peak_abs_pp":8.590785883719615,"leave_one_out_pp":[1.3608164157221823,2.0896904460662755]},{"mae_pp":1.0592961360725925,"mae_MPa":0.033365933077825476,"bias_pp":1.052293916734135,"improved":3,"point_misses":8,"trace_misses":2,"worst_trace":"Cheetah","worst_s":10800,"peak_abs_pp":5.3816722146990665,"leave_one_out_pp":[0.7951914973651079,1.1726674584455432]}],"load":[{"grid":[5,10,20,30,40,50,75,100],"series":[{"scale":9.446874089012166,"m":[{"params":[23.20117004048709,0.0],"p":[1.1600585020243546,2.320117004048709,4.640234008097418,6.960351012146126,9.280468016194837,11.600585020243544,17.400877530365317,23.20117004048709],"nmae":20.57647342649277,"mpa":1.943833536559819,"high":[66.55535083972586,114.19764955353521]},{"params":[31.64547427212569,0.0],"p":[1.508123320376058,2.8855790589734447,5.332848442154514,7.471327949454526,9.386004614045445,11.134518725377555,15.015454629120862,18.45985999207332],"nmae":15.925988314351892,"mpa":1.5045080634876142,"high":[41.30442784903009,64.00845465436244]},{"params":null,"p":[3.096030171436677,4.991115790996975,7.089648532070344,8.17778335138778,8.925079008402747,9.446874089012166,10.536599785482903,11.711587472864368],"nmae":4.31850307935386,"mpa":0.4079635484366723,"high":[6.106544303625134,7.425465768669266]},{"params":[13.409047366673235,3.490417920827195],"p":[4.160870289160856,4.8313226574945185,6.172227394161842,7.513132130829165,8.85403686749649,10.194941604163812,13.547203445832121,16.89946528750043],"nmae":8.157649096142457,"mpa":0.770642838736017,"high":[25.762237178822136,47.490877624434475]},{"params":[20.225658053614016,2.936577666806679],"p":[3.9004686269581255,4.780845660125202,6.344975598063856,7.7117478226599285,8.935480327606484,10.053012907893091,12.533446028980675,14.734878198081523],"nmae":6.863223797540384,"mpa":0.6483601106007593,"high":[15.03109577374545,24.577614792482706]},{"params":[22.202386512643933,0.0],"p":[1.1110003727160316,2.226966647177316,4.489815939223551,6.814424783496099,9.219276685250245,11.717926215006518,18.43591022924898,25.902784264751258],"nmae":21.61118896381009,"mpa":2.041581810549632,"high":[77.5117020002386,142.7956196207606]}],"files":[{"n":1,"obs":[3.1486710887543694,5.069518934253228,7.134464385123135,8.158847047787637,8.836382902435423,9.308754816355341,10.276597904272117,11.320929487793295],"loc":[[26,27],[49,50],[94,95],[139,140],[184,185],[229,230],[341,342],[454,455]],"end":404.18573333333336,"start":-0.2937741324921136},{"n":2,"obs":[3.0433892541189844,4.9127126477407215,7.044832679017553,8.196719654987922,9.013775114370073,9.584993361668992,10.796601666693688,12.10224545793544],"loc":[[25,26],[48,49],[93,94],[138,139],[183,184],[228,229],[340,341],[453,454]],"end":382.8538666666667,"start":-0.25610810810810813},{"n":3,"obs":[3.2799049699387535,5.332947434931472,7.574801737808494,8.73299914512257,9.480381829186975,10.040696151959837,11.242783229456023,12.583095815868012],"loc":[[27,28],[50,51],[95,96],[140,141],[185,186],[230,231],[342,343],[455,456]],"end":430.40893333333327,"start":-0.3679562976437976},{"n":4,"obs":[3.2506772056758932,5.2305807839952125,7.465012362856452,8.624036840456787,9.395127816280016,9.951644845525777,11.172822530350372,12.54366913287508],"loc":[[27,28],[50,51],[95,96],[140,141],[185,186],[230,231],[342,343],[455,456]],"end":404.18666666666667,"start":-0.38069623021079335},{"n":5,"obs":[3.187854787279393,5.083072001452466,7.189957427459004,8.307157129583546,9.011664032174385,9.551552175369343,10.708293523087468,11.983297668794318],"loc":[[27,28],[50,51],[95,96],[140,141],[185,186],[230,231],[342,343],[455,456]],"end":416.6298666666666,"start":-0.26874447949526814},{"n":6,"obs":[3.6138243497937372,5.643040179571159,7.83405281341267,8.989687548178146,9.700329571929489,10.22624579576531,11.330010065250592,12.542184880675602],"loc":[[26,27],[49,50],[94,95],[139,140],[184,185],[229,230],[341,342],[454,455]],"end":368.186,"start":-0.33633161056630445}]},{"scale":0.2659565168717778,"m":[{"params":[0.559918413720936,0.0],"p":[0.0279959206860468,0.0559918413720936,0.1119836827441872,0.16797552411628078,0.2239673654883744,0.279959206860468,0.419938810290702,0.559918413720936],"nmae":6.754342413001154,"mpa":0.017963613819211056,"high":[30.610643675907212,28.383778391070035]},{"params":[0.753637782180365,0.0],"p":[0.035915995590681794,0.06872013936685974,0.12700192255261705,0.1779298669171394,0.22352794083716956,0.26516884928568396,0.3575934374631324,0.43962203960521296],"nmae":6.761478363023672,"mpa":0.017982592343336656,"high":[7.168701526534198,16.847816431522702]},{"params":null,"p":[0.030472444477379325,0.06903011691333158,0.13383262161129386,0.17750673008093684,0.2198287197079657,0.2659565168717778,0.3943652924176331,0.5529841747563459],"nmae":6.691207612110417,"mpa":0.01779570270182812,"high":[20.994967333823677,25.776495423857305]},{"params":[0.5110766679536886,0.01740971905574462],"p":[0.042963552453429046,0.06851738585111347,0.11962505264648234,0.17073271944185117,0.22184038623722005,0.2729480530325889,0.40071722002101107,0.5284863870094332],"nmae":6.778198560239098,"mpa":0.018027060797464897,"high":[23.383300463648947,16.565295023483777]},{"params":[0.7583034730401838,-0.00119977093475096],"p":[0.034938576741124765,0.0679458074609242,0.12658840692942816,0.17783164074751726,0.22371200746356212,0.2656107103201285,0.35860748923227503,0.4411439216720229],"nmae":6.658857271254749,"mpa":0.017709664862092238,"high":[7.549986324917818,16.275586773565628]},{"params":[0.5372927359327233,0.0],"p":[0.026885957936950953,0.053892089573858014,0.10865253104417294,0.16490753972088967,0.223104412253969,0.283571166186715,0.4461448610869934,0.6268415252548439],"nmae":7.116357410981959,"mpa":0.018926416298394245,"high":[40.46415322872099,53.54695631243405]}],"files":[{"n":1,"obs":[0.02290218172558186,0.053537017579308954,0.11220443821092792,0.15199460860303185,0.19180743653249552,0.23749618393153046,0.36532658616791497,0.5133015693890925],"loc":[[28,29],[48,49],[94,95],[139,140],[184,185],[229,230],[341,342],[454,455]],"end":456.43893333333335,"start":0.014526732673267328},{"n":2,"obs":[0.03804270722917679,0.08452321624735419,0.15546080501165982,0.20301885155884183,0.24785000288343587,0.29441684981202515,0.4234039986673512,0.5926667801235992],"loc":[[27,28],[47,48],[93,94],[138,139],[183,184],[228,229],[340,341],[453,454]],"end":264.8833333333333,"start":0.015974399164054336},{"n":3,"obs":[0.02755084761734972,0.061625408942615874,0.12152942825871832,0.16064004722564693,0.19683241796372974,0.23703503700032863,0.35239978863847704,0.517774270473908],"loc":[[28,29],[48,49],[94,95],[139,140],[184,185],[229,230],[341,342],[454,455]],"end":292.66106666666667,"start":0.012596429979165494},{"n":4,"obs":[0.030988671515794528,0.06224979172116422,0.11783097061826261,0.15397878404587323,0.18705516616972906,0.2234217499010503,0.3246558285179791,0.45108554023697556],"loc":[[28,29],[48,49],[94,95],[139,140],[184,185],[229,230],[341,342],[454,455]],"end":418.8833333333334,"start":0.012264366440777523}]},{"scale":0.3772038570973609,"m":[{"params":[0.7597816520443014,0.0],"p":[0.03798908260221507,0.07597816520443014,0.15195633040886028,0.2279344956132904,0.30391266081772056,0.3798908260221507,0.569836239033226,0.7597816520443014],"nmae":2.4458263266167917,"mpa":0.009225751241901234,"high":[4.832577011134233,12.67919071109285]},{"params":[1.0182574689383617,0.0],"p":[0.04852693379936788,0.09284937251201039,0.1715952401359091,0.24040516574343565,0.3020137799028067,0.35827577610794203,0.4831527786289165,0.5939835235473777],"nmae":3.836575659291582,"mpa":0.01447171136730635,"high":[24.97517322599801,56.633706386718394]},{"params":null,"p":[0.027726658771882927,0.07728657559718961,0.1576078794328516,0.23138884004797813,0.3028105395162979,0.3772038570973609,0.586075223087442,0.8233749781697587],"nmae":2.3043821254603163,"mpa":0.008692218259498459,"high":[4.832577011134233,6.642086757784146]},{"params":[0.7659599269132483,-0.0022022560419956705],"p":[0.036095740303666746,0.07439373664932916,0.150989729340654,0.22758572203197883,0.3041817147233037,0.38077770741462846,0.5722676891429406,0.7637576708712527],"nmae":2.362169427616259,"mpa":0.008910194192143181,"high":[4.832577011134233,11.62511378368618]},{"params":[1.1312037922694698,-0.02904386938420317],"p":[0.024865729332796127,0.0741044653929854,0.16158491783157783,0.23802732180841124,0.30646963635014307,0.36897227974764724,0.5077007871518207,0.6308250094396541],"nmae":2.370348662309436,"mpa":0.00894104658088689,"high":[18.467284173164696,46.866710318391554]},{"params":[0.7297437268953335,0.0],"p":[0.03651614442916728,0.07319550715222892,0.14757039810550077,0.22397519002402927,0.30301739516796716,0.3851425225280926,0.6059479160827322,0.8513676813778891],"nmae":2.5762972376805293,"mpa":0.009717892550823719,"high":[7.578878155857517,11.601056590288342]}],"files":[{"n":1,"obs":[0.029861674406011677,0.07970908508765975,0.15860396693538512,0.22973264111481173,0.3014516182185152,0.3752756251103193,0.5826585011147624,0.8184876915007228],"loc":[[29,30],[51,52],[96,97],[141,142],[186,187],[231,232],[344,345],[456,457]],"end":292.7417333333333,"start":-0.008050609715294615},{"n":2,"obs":[0.025591643137754173,0.07486406610671947,0.15661179193031807,0.23304503898114454,0.30416946081408064,0.37913208908440243,0.5894919450601217,0.8282622648387946],"loc":[[29,30],[51,52],[96,97],[141,142],[186,187],[231,232],[344,345],[456,457]],"end":301.8533333333333,"start":-0.0031183215518658554},{"n":3,"obs":[0.034787884707798415,0.0827639733288271,0.1646135436271695,0.23653435188008065,0.3087335470054542,0.38330392014399456,0.595588762237327,0.8326622558973887],"loc":[[29,30],[51,52],[96,97],[141,142],[186,187],[231,232],[344,345],[456,457]],"end":316.0749333333333,"start":-0.010499127187106726},{"n":4,"obs":[0.02416559974650808,0.067174044061026,0.1501575817479854,0.2193868338141114,0.28761085755239074,0.3579356846573213,0.5591314284709297,0.7825538410131591],"loc":[[28,29],[50,51],[95,96],[140,141],[185,186],[230,231],[343,344],[455,456]],"end":348.29733333333337,"start":-0.009709812444659103}]},{"scale":0.05122364914581914,"m":[{"params":[0.10749901659676239,0.0],"p":[0.00537495082983812,0.01074990165967624,0.02149980331935248,0.032249704979028716,0.04299960663870496,0.053749508298381196,0.08062426244757179,0.10749901659676239],"nmae":12.04074822680312,"mpa":0.006167710626229069,"high":[33.420952852944914,51.504105316156256]},{"params":[0.14459017592881912,0.0],"p":[0.00689071095412853,0.013184393452462572,0.024366122239856555,0.03413697052994013,0.04288524945915997,0.050874321160140054,0.06860656306826621,0.08434426929181116],"nmae":8.855862957492992,"mpa":0.004536296170180772,"high":[14.853372970058548,20.80151665396015]},{"params":null,"p":[0.007974436564163587,0.011497349726947236,0.025075544847288155,0.033495416713517814,0.04292297828096443,0.05122364914581914,0.07031889743026189,0.09325415326145738],"nmae":8.801766584314695,"mpa":0.004508586033783309,"high":[16.32719738864812,26.24927651547822]},{"params":[0.09804461187537726,0.003370037811977599],"p":[0.008272268405746463,0.013174498999515326,0.022978960187053053,0.032783421374590775,0.042587882562128504,0.052392343749666226,0.07690349671851054,0.10141464968735486],"nmae":9.498837135741649,"mpa":0.004865651007345078,"high":[26.15718740259739,39.626062633006]},{"params":[0.14501297054017948,-0.00010872059493868824],"p":[0.006802139414553614,0.013114225203628642,0.024328650366461927,0.03412806949117469,0.04290192917072,0.05091436163216149,0.06869845420218729,0.08448217888683268],"nmae":8.918964718689228,"mpa":0.004568619194940765,"high":[14.898220972618603,20.86882423420933]},{"params":[0.10317111618638539,0.0],"p":[0.005162649901231427,0.010348375593240476,0.020863492384357932,0.031665596429513665,0.0428405777688229,0.05445142243170339,0.08566887326190929,0.12036630221744962],"nmae":12.83507826347394,"mpa":0.006574595457273187,"high":[43.269159488862115,76.62391976759788]}],"files":[{"n":1,"obs":[0.00872714522727809,0.011986875265058554,0.025287540275414622,0.034605330524586274,0.04503471614393164,0.05256621254847785,0.07073286053152829,0.0952129804144636],"loc":[[28,29],[50,51],[95,96],[140,141],[185,186],[230,231],[343,344],[455,456]],"end":405.85240000000005,"start":0.004336267759086551},{"n":2,"obs":[0.007221727901049084,0.011007824188835917,0.024863549419161683,0.03238550290244936,0.040811240417997226,0.04988108574316043,0.06990493432899549,0.09129532610845115],"loc":[[27,28],[49,50],[94,95],[139,140],[184,185],[229,230],[342,343],[454,455]],"end":433.3417333333333,"start":0.0607180730192395},{"n":3,"obs":[0.014769214439349969,0.02064069972415821,0.02963116023573782,0.034762558499645095,0.03691803652252623,0.04382360843384859,0.05647483923102535,0.07006779497100642],"loc":[[28,29],[48,49],[94,95],[139,140],[184,185],[229,230],[341,342],[454,455]],"end":447.55,"start":0.011279297862444134},{"n":4,"obs":[0.0100617567836962,0.013205462341312256,0.02582582635592683,0.0331243649665848,0.04226437780719868,0.04880533583827075,0.06901144519544264,0.09151539215313627],"loc":[[29,30],[51,52],[96,97],[141,142],[186,187],[231,232],[344,345],[456,457]],"end":432.2974666666666,"start":0.002382558126679123},{"n":5,"obs":[0.009659745296465202,0.011970875598708594,0.02773332862251871,0.035079710657003306,0.04366969306440678,0.05118239649046798,0.0714228332333997,0.09274063274834159],"loc":[[29,30],[51,52],[96,97],[141,142],[186,187],[231,232],[344,345],[456,457]],"end":353.6305333333333,"start":0.0009792999818648152},{"n":6,"obs":[0.007790675805395004,0.011875051338551254,0.026822369320778073,0.03493692331872683,0.04402646398051943,0.05381085706505524,0.07541224039686098,0.09848782701373104],"loc":[[27,28],[49,50],[94,95],[139,140],[184,185],[229,230],[342,343],[454,455]],"end":433.3417333333333,"start":0.06550161248147825},{"n":7,"obs":[0.013577996945986534,0.021123749479454182,0.03397611768493678,0.037042394749235874,0.03901254744257285,0.04486712644615073,0.059352731127268826,0.07447457492725285],"loc":[[26,27],[46,47],[92,93],[137,138],[182,183],[227,228],[339,340],[452,453]],"end":540.6612,"start":0.029890830645864203},{"n":8,"obs":[0.02144396889082372,0.027388729524817558,0.03628741907306779,0.039305945071559906,0.04169676896312905,0.04685747954688622,0.061859901917510736,0.07682332644211955],"loc":[[28,29],[48,49],[94,95],[139,140],[184,185],[229,230],[341,342],[454,455]],"end":462.66119999999995,"start":0.017568045245669846},{"n":9,"obs":[0.012423568398606285,0.019801034942606453,0.03193950025255489,0.035793200678375305,0.037718545026083065,0.04496532837513687,0.0587252592268089,0.07481493231365115],"loc":[[26,27],[46,47],[92,93],[137,138],[182,183],[227,228],[339,340],[452,453]],"end":638.2166666666667,"start":0.028557529657597096},{"n":10,"obs":[0.012737224490631338,0.01977951713124821,0.030387624880776943,0.03346483700866549,0.03518485090256231,0.04202364480600077,0.055779396207600106,0.07000939458213179],"loc":[[28,29],[48,49],[94,95],[139,140],[184,185],[229,230],[341,342],[454,455]],"end":638.8832,"start":0.011057281276717014}]},{"scale":0.058528400049735446,"m":[{"params":[0.1357794094222772,0.0],"p":[0.006788970471113861,0.013577940942227721,0.027155881884455443,0.04073382282668316,0.054311763768910885,0.0678897047111386,0.10183455706670791,0.1357794094222772],"nmae":17.208237184033788,"mpa":0.010071705900578626,"high":[45.31299848703706,74.30452129311713]},{"params":[0.1846275482911807,0.0],"p":[0.00879876562340056,0.016835184155476808,0.031113160915736005,0.04358958092791781,0.054760279629220955,0.06496154476911913,0.08760388770959084,0.1076994031698554],"nmae":13.06218171711857,"mpa":0.00764508597061856,"high":[20.998871763900368,26.327801908065844]},{"params":null,"p":[0.015939174161350177,0.02412578454968843,0.04221750591931528,0.04650172762775408,0.05037591761428699,0.058528400049735446,0.07578945862563971,0.09351039473483527],"nmae":2.0229277604254534,"mpa":0.0011839872523389632,"high":[0.8130661141446538,2.084855880218173]},{"params":[0.08952498833484578,0.016487463000519904],"p":[0.020963712417262192,0.02543996183400448,0.034392460667489064,0.04334495950097364,0.052297458334458216,0.06124995716794279,0.08363120425165424,0.10601245133536569],"nmae":6.207981928086358,"mpa":0.0036334324978856635,"high":[14.211255060623422,23.445522821235855]},{"params":[0.13439680504959464,0.012916712140361084],"p":[0.01932163924419853,0.025171627421742858,0.03556506262094092,0.044647082089939935,0.05277862166527489,0.06020447688003326,0.07668662474042384,0.0913148484192913],"nmae":4.951389613767378,"mpa":0.002897969121166822,"high":[2.3459392390237723,1.6663936220376068]},{"params":[0.13002177963263767,0.0],"p":[0.00650624857606175,0.013041578502546386,0.026293293214600062,0.0399066846718634,0.05398999611412385,0.06862260591722542,0.10796451344495805,0.1516920762380773],"nmae":18.039726600062906,"mpa":0.010558363352363355,"high":[55.786471831671655,101.4924621940781]}],"files":[{"n":1,"obs":[0.014206498808766923,0.021576704376824116,0.040377967680718246,0.04455111751947087,0.0484092784539566,0.0563533472275612,0.07334984139739079,0.09083613740827995],"loc":[[28,29],[48,49],[94,95],[139,140],[184,185],[229,230],[341,342],[454,455]],"end":396.8832,"start":0.013949794165025954},{"n":2,"obs":[0.017671849513933427,0.02667486472255275,0.04405704415791232,0.048452337736037285,0.052342556774617376,0.0607034528719097,0.07822907585388864,0.09618465206139061],"loc":[[28,29],[48,49],[94,95],[139,140],[184,185],[229,230],[341,342],[454,455]],"end":584.6610666666666,"start":0.016041078127170844},{"n":3,"obs":[0.01800926698889225,0.02747567914385099,0.04271250806807128,0.046751376348310905,0.05062512514439541,0.05783832235682755,0.07531358403768429,0.09229016194480075],"loc":[[28,29],[48,49],[94,95],[139,140],[184,185],[229,230],[341,342],[454,455]],"end":503.32773333333336,"start":0.016270241381400246}]},{"scale":0.07028820138437529,"m":[{"params":[0.15527259708049732,0.0],"p":[0.007763629854024866,0.015527259708049732,0.031054519416099463,0.046581779124149195,0.062109038832198926,0.07763629854024866,0.11645444781037298,0.15527259708049732],"nmae":11.958845459850437,"mpa":0.008405657380065896,"high":[31.268516781446664,52.24650717593929]},{"params":[0.21007061518675366,0.0],"p":[0.010011301804629492,0.019155199346230157,0.03540078885554552,0.04959655352634006,0.06230665865403036,0.07391373497311701,0.09967636332840861,0.12254119219227297],"nmae":7.984352148599812,"mpa":0.005612057517445531,"high":[7.3981030398680465,5.679082994417446]},{"params":null,"p":[0.012859436193004253,0.024368376318958655,0.041942287922992996,0.05152286909543382,0.059297203600030726,0.07028820138437529,0.09465607569142273,0.12099047373793737],"nmae":3.5642449923703525,"mpa":0.002505243698069785,"high":[2.6779053377683635,3.5697801112894503]},{"params":[0.12196951103990701,0.011870938733823312],"p":[0.017969414285818663,0.024067889837814015,0.03626484094180472,0.04846179204579541,0.06065874314978612,0.07285569425377682,0.10334807201375357,0.13384044977373033],"nmae":5.140413203780542,"mpa":0.003613103984662285,"high":[12.621893964985045,21.75469363590575]},{"params":[0.18188059561813485,0.007248994231435893],"p":[0.015916848769397647,0.02383369868036224,0.03789924275226973,0.05019003426198962,0.06119453143518203,0.07124401861559444,0.09354948092779579,0.11334600834201457],"nmae":4.344841470882501,"mpa":0.003053910922885746,"high":[2.6779053377683635,7.403032736463162]},{"params":[0.1488425008880367,0.0],"p":[0.007448031492849772,0.014929353876951561,0.03009926129069186,0.04568319834948203,0.06180507655922287,0.0785557643575749,0.12359243377310189,0.17364958436937614],"nmae":12.77177461656602,"mpa":0.00897705066285045,"high":[41.423828515338386,78.39170214028779]}],"files":[{"n":1,"obs":[0.013042842886663623,0.024054372126180622,0.04129277888888116,0.05012357549722417,0.05759733509130439,0.06899752204150562,0.09396930385232723,0.12068913682208045],"loc":[[28,29],[48,49],[94,95],[139,140],[184,185],[229,230],[341,342],[454,455]],"end":497.55,"start":0.00999690361392489},{"n":2,"obs":[0.012676029499344882,0.024682380511736685,0.04259179695710484,0.05292216269364347,0.06099707210875706,0.07157888072724496,0.09534284753051825,0.12129181065379428],"loc":[[26,27],[46,47],[92,93],[137,138],[182,183],[227,228],[339,340],[452,453]],"end":478.21653333333336,"start":0.028234290903453012},{"n":3,"obs":[0.019033877566075098,0.02704203115767216,0.048950657142698285,0.05553825036724515,0.06189610267924109,0.07374721971763432,0.09670564086820804,0.12112361923308518],"loc":[[28,29],[48,49],[94,95],[139,140],[184,185],[229,230],[341,342],[454,455]],"end":638.4387999999999,"start":0.011171025591484727},{"n":4,"obs":[0.014903731234924191,0.026187882657029322,0.04365238466673914,0.053652063066404854,0.06102697855264181,0.07106606012115416,0.09601160165542422,0.12099358303486188],"loc":[[27,28],[47,48],[93,94],[138,139],[183,184],[228,229],[340,341],[453,454]],"end":594.4389333333334,"start":0.01117600613083765},{"n":5,"obs":[0.017148751818335185,0.02767663556571222,0.04393045123505776,0.05158170444529818,0.05748467270756727,0.0686657497631523,0.09217698158465695,0.11567815680012097],"loc":[[27,28],[47,48],[93,94],[138,139],[183,184],[228,229],[340,341],[453,454]],"end":616.4389333333334,"start":0.011192132539882098},{"n":6,"obs":[0.017728222989619697,0.026145436004487863,0.04351828738161398,0.05255774327116609,0.05977811594643413,0.06912003104116991,0.09301125495220106,0.11640250853341606],"loc":[[26,27],[46,47],[92,93],[137,138],[182,183],[227,228],[339,340],[452,453]],"end":638.6609333333333,"start":0.028159850240277597}]},{"scale":2.4250601228905575,"m":[{"params":[5.4638917316054725,0.0],"p":[0.2731945865802736,0.5463891731605472,1.0927783463210945,1.6391675194816417,2.185556692642189,2.7319458658027362,4.097918798704105,5.4638917316054725],"nmae":7.46768228233938,"mpa":0.18109578513317576,"high":[53.88076451265549,97.87041405285395]},{"params":[7.380179399151986,0.0],"p":[0.3517160325899718,0.6729585071954015,1.2436968987459829,1.7424210534092557,2.1889511687280727,2.596729788590513,3.5018198169445647,4.305104649505325],"nmae":4.863623250085945,"mpa":0.11794578796546797,"high":[29.29997263319405,50.08656444178008]},{"params":null,"p":[0.27794467631178865,0.7204256514929173,1.4154132177750474,1.8727044837741142,2.1885908315365485,2.4250601228905575,2.847000670030505,3.1525228961133998],"nmae":2.4910593854828833,"mpa":0.060409687794867974,"high":[4.53519385399128,5.071490812124545]},{"params":[4.731600729218223,0.26102630891545453],"p":[0.4976063453763657,0.7341863818372769,1.207346454759099,1.6805065276809215,2.153666600602744,2.6268266735245662,3.8097268558291217,4.992627038133677],"nmae":6.705910997428495,"mpa":0.16262237347517086,"high":[41.99685531986106,78.43730024988275]},{"params":[7.084819294280184,0.07595112487241518],"p":[0.4135912280503181,0.7219773470230325,1.2698743763159275,1.7486392304450737,2.1772988883459945,2.5687579136006278,3.4376255859339304,4.2087623798691896],"nmae":5.011656657583799,"mpa":0.1215356870992545,"high":[26.652853479128794,46.113785840262345]},{"params":[5.238361427388402,0.0],"p":[0.2621259428546339,0.5254235249895641,1.0593130886496547,1.6077740073292095,2.1751672212774706,2.7646907533438783,4.3497108280992975,6.1114216652864695],"nmae":8.215642942295288,"mpa":0.19923428083267553,"high":[64.26368355942405,124.57201734791667]}],"files":[{"n":1,"obs":[0.295700063190903,0.7349834528872151,1.427844581139491,1.879499734140673,2.194046151974535,2.4272650574215477,2.844048739316491,3.1431991100638843],"loc":[[27,28],[47,48],[93,94],[138,139],[183,184],[228,229],[340,341],[453,454]],"end":640.0056000000001,"start":-0.039887200886744474},{"n":2,"obs":[0.2601892894326744,0.7058678500986193,1.4029818544106039,1.8659092334075555,2.183135511098562,2.4228551883595677,2.8499526007445186,3.161846682162915],"loc":[[28,29],[48,49],[94,95],[139,140],[184,185],[229,230],[341,342],[454,455]],"end":639.9945333333333,"start":-0.0386245110821382},{"n":3,"obs":[0.2529602188674106,0.7104747200101574,1.4506802556174623,1.9367493716317234,2.2699344869412585,2.5175399195977883,2.9543867396116235,3.2602037997992035],"loc":[[28,29],[48,49],[94,95],[139,140],[184,185],[229,230],[341,342],[454,455]],"end":640.0056000000001,"start":-0.05714175815722088},{"n":4,"obs":[0.23249255039873923,0.6703273779984142,1.37348880346219,1.852340084619443,2.1848441616930603,2.434475847493827,2.8752605309932626,3.1899266124268295],"loc":[[26,27],[46,47],[92,93],[137,138],[182,183],[227,228],[339,340],[452,453]],"end":640.0056000000001,"start":-0.032232986155143986},{"n":5,"obs":[0.24862347018782135,0.6967994471406666,1.4063758318874149,1.8706166725106785,2.186776462463909,2.421924248706372,2.846865041394425,3.1597861598874815],"loc":[[28,29],[48,49],[94,95],[139,140],[184,185],[229,230],[341,342],[454,455]],"end":640.0056000000001,"start":-0.04916807487326141},{"n":6,"obs":[0.27727050114798923,0.6368990045335989,1.2153987464320066,1.6031150479623488,1.8742534339409826,2.0803329622643534,2.45276025133457,2.721439870441753],"loc":[[28,29],[48,49],[94,95],[139,140],[184,185],[229,230],[341,342],[454,455]],"end":640.0056000000001,"start":-0.018186074662829604},{"n":7,"obs":[0.2968927629609568,0.7309009913141178,1.4216706573040174,1.8730532742766515,2.1832670222119956,2.415087467315694,2.827116759661766,3.1210202989539075],"loc":[[26,27],[46,47],[92,93],[137,138],[182,183],[227,228],[339,340],[452,453]],"end":640.0056000000001,"start":-0.023594520547945204}]},{"scale":0.29666666666666663,"m":[{"params":[0.6315235377911849,0.0],"p":[0.03157617688955924,0.06315235377911849,0.12630470755823697,0.18945706133735546,0.25260941511647395,0.31576176889559243,0.4736426533433886,null],"nmae":4.728951061361837,"mpa":0.014029221482040114,"high":[29.87954607080515,null]},{"params":[0.8500655274430641,0.0],"p":[0.04051143726778926,0.07751286214425736,0.1432517833283682,0.20069594405312577,0.25212827888787487,0.29909713002626326,0.4033474186336987,null],"nmae":1.7234419648718862,"mpa":0.005112877829119928,"high":[6.184523134954621,null]},{"params":null,"p":[0.03546990740740741,0.0774325925925926,0.1465,0.203,0.25216666666666665,0.29666666666666663,0.4008333333333334,null],"nmae":1.8946785268414474,"mpa":0.005620879629629628,"high":[5.337078651685405,null]},{"params":[0.5765314916286148,0.01960200355149669],"p":[0.04842857813292743,0.07725515271435818,0.13490830187721967,0.19256145104008113,0.2502146002029426,0.3078677493658041,0.4520006222729578,null],"nmae":2.937729080088244,"mpa":0.008715262937595123,"high":[22.58447941785094,null]},{"params":[0.8556544542322438,-0.00143717878435895],"p":[0.039340609076066575,0.07658530726271343,0.14275644220663028,0.2005782811201767,0.25234876818520463,0.29962642548254165,0.4045621285809404,null],"nmae":1.717459233902359,"mpa":0.005095129060576999,"high":[6.593975926159692,null]},{"params":[0.6059743684476628,0.0],"p":[0.030322765024305667,0.06078106544126559,0.12254148339719403,0.18598751770047497,0.2516236425173153,0.31981980556959977,0.5031751452288629,null],"nmae":5.511520279107824,"mpa":0.016350843494686542,"high":[39.834318616470625,null]}],"files":[{"n":1,"obs":[0.031014814814814815,0.07328518518518519,0.143,0.1995,0.249,0.29333333333333333,0.39566666666666667,null],"loc":[[21,22],[39,40],[76,76],[112,113],[149,149],[185,186],[276,277],null],"end":98.0,"start":0.00366},{"n":2,"obs":[0.039925,0.08158,0.15,0.2065,0.25533333333333336,0.3,0.406,0.5095],"loc":[[24,25],[46,47],[89,89],[131,132],[174,175],[217,217],[324,324],[431,432]],"end":108.0,"start":0.0125},{"n":3,"obs":[0.037894444444444446,0.0784,0.1425,0.1965,0.243,0.286,0.385,null],"loc":[[31,32],[60,60],[115,116],[171,172],[228,228],[284,284],[424,424],null],"end":97.0,"start":0.0108}]},{"scale":0.1910181542454794,"m":[{"params":[0.3918130794602379,0.0],"p":[0.019590653973011896,0.03918130794602379,0.07836261589204759,0.11754392383807137,0.15672523178409517,0.19590653973011896,0.29385980959517843,0.3918130794602379],"nmae":5.301721191676241,"mpa":0.01012724996358139,"high":[4.801943479950577,28.735108062632033]},{"params":[0.5267171629649873,0.0],"p":[0.025101675831400185,0.04802847959818479,0.08876159598113674,0.12435511717339047,0.15622359391342486,0.18532640919138438,0.24992191916195824,0.3072516783962426],"nmae":6.351687249808368,"mpa":0.012132875748029397,"high":[22.525621655612802,73.00388523620087]},{"params":null,"p":[0.03114737928230104,0.049243925721760604,0.08691497044119008,0.11750310021875857,0.15462990897221263,0.1910181542454794,0.31408326332044245,0.4746389822206314],"nmae":6.583826371461501,"mpa":0.01257630361349288,"high":[11.063512535281852,14.625117612019315]},{"params":[0.35249460618526035,0.014015133215758119],"p":[0.03163986352502114,0.04926459383428416,0.0845140544528102,0.11976351507133622,0.15501297568986228,0.1902624363083883,0.2783860878547034,0.3665097394010185],"nmae":6.583826371461498,"mpa":0.012576303613492873,"high":[7.624331877592234,41.98167101847644]},{"params":[0.5191367708056903,0.001949279208586882],"p":[0.026689697499818,0.049286543984532756,0.0894334387332495,0.12451470616211967,0.155924539121023,0.18460851338095935,0.24827437964189913,0.3047790621785729],"nmae":6.583826371461496,"mpa":0.012576303613492872,"high":[23.388125812124457,74.29832566645028]},{"params":[0.37612709270658307,0.0],"p":[0.01882128031361116,0.037726687177539096,0.07606125652510902,0.11544208460763587,0.15618229754292406,0.1985115211506966,0.312319818051002,0.43881494149101363],"nmae":5.298249265915557,"mpa":0.010120617955076561,"high":[10.140330507685551,7.0271257727039815]}],"files":[{"n":1,"obs":[0.02678197040954924,0.04341230741820189,0.08501030390873285,0.1160023077259195,0.15216889431357827,0.18895619195233182,0.3081562664591529,0.46782295746168123],"loc":[[28,29],[50,51],[95,96],[140,141],[185,186],[230,231],[343,344],[455,456]],"end":194.52013333333332,"start":0.000461495026712418},{"n":2,"obs":[0.035512788155052835,0.05507554402531933,0.08881963697364731,0.11900389271159761,0.15709092363084698,0.193080116538627,0.320010260181732,0.48145500697958155],"loc":[[27,28],[49,50],[94,95],[139,140],[184,185],[229,230],[342,343],[454,455]],"end":195.40920000000003,"start":0.07402162583307889},{"n":3,"obs":[0.011707114887702074,0.03080459959787978,0.07091814071907081,0.10229780904660493,0.13582782303860055,0.17136040753014445,0.2837773620775171,0.433279266554394],"loc":[[29,30],[51,52],[96,97],[141,142],[186,187],[231,232],[344,345],[456,457]],"end":196.96426666666667,"start":-0.0013969795037756204},{"n":4,"obs":[0.024504560040431552,0.04013562709830847,0.08094723449120786,0.11284811842164874,0.14635405769227688,0.182293741837614,0.30212252968414255,0.4601254384494491],"loc":[[27,28],[49,50],[94,95],[139,140],[184,185],[229,230],[342,343],[454,455]],"end":220.07586666666668,"start":0.06618586131770716}]},{"scale":0.43939085648005094,"m":[{"params":[0.8807001139031875,0.0],"p":[0.04403500569515938,0.08807001139031875,0.1761400227806375,0.26421003417095623,0.352280045561275,0.44035005695159374,0.6605250854273906,0.8807001139031875],"nmae":1.7408587781278648,"mpa":0.007649174295324175,"high":[10.045822192172382,25.249983455911778]},{"params":[1.1809998813936464,0.0],"p":[0.05628272299461028,0.10768896990118375,0.19902035038300336,0.2788277826485591,0.35028295801879594,0.41553699530517185,0.5603723927020873,0.6889165974796271],"nmae":3.511422177058007,"mpa":0.015428867978405626,"high":[32.839353565952905,68.89757274803617]},{"params":null,"p":[0.049479753357040156,0.09661593351086056,0.18336000363166116,0.26343375115238626,0.34763419400124856,0.43939085648005094,0.6965322464537708,0.9832871985877831],"nmae":1.8937974860402969,"mpa":0.008321172993910133,"high":[2.9210357609312516,3.976352388279084]},{"params":[0.8555105915425013,0.008978845873728408],"p":[0.05175437545085348,0.09452990502797855,0.1800809641822287,0.26563202333647884,0.35118308249072894,0.43673414164497903,0.6506117895306044,0.8644894374162297],"nmae":1.8937974860402953,"mpa":0.008321172993910126,"high":[12.301967432927142,28.93933571435909]},{"params":[1.2599937702359953,-0.020313084322024555],"p":[0.03973423783472488,0.09457890960307586,0.19201919918070798,0.27716473480469855,0.3533993536527334,0.4230180570573071,0.5775411025756672,0.7146832816489728],"nmae":2.4825007937255665,"mpa":0.01090788149967483,"high":[28.931964593155886,63.03338968884328]},{"params":[0.845847865550315,0.0],"p":[0.04232595866900584,0.08484110409004676,0.17104923503350813,0.25961022950351975,0.35122825655232137,0.44641970681822174,0.7023558169301722,0.9868225098087009],"nmae":1.9565796007622311,"mpa":0.008597031865503129,"high":[3.3628269657713603,4.244550293688333]}],"files":[{"n":1,"obs":[0.04919694520567449,0.09606371221437371,0.18231198499488083,0.2619280602967117,0.3456472442473247,0.4368794592434594,0.6925511231938235,0.9776670890272618],"loc":[[29,30],[51,52],[96,97],[141,142],[186,187],[231,232],[344,345],[456,457]],"end":208.96400000000003,"start":-0.00850873264666368},{"n":2,"obs":[0.04976256150840582,0.09716815480734742,0.18440802226844147,0.26493944200806085,0.34962114375517245,0.44190225371664243,0.700513369713718,0.9889073081483044],"loc":[[29,30],[51,52],[96,97],[141,142],[186,187],[231,232],[344,345],[456,457]],"end":208.96400000000003,"start":-0.008606557377049179},{"n":3,"obs":[0.03937177870084646,0.08616096318217284,0.17243273341455365,0.25878687389774313,0.3434643891211944,0.43115239862845883,0.6902532166567106,0.9745686985208981],"loc":[[29,30],[51,52],[96,97],[141,142],[186,187],[231,232],[344,345],[456,457]],"end":217.63053333333335,"start":0.0006709448418409862},{"n":4,"obs":[0.041168264971533856,0.08661943198304256,0.1775066922850174,0.2633738174634921,0.3470490076908506,0.4367300649012286,0.695759024895168,0.9783366562564909],"loc":[[29,30],[51,52],[96,97],[141,142],[186,187],[231,232],[344,345],[456,457]],"end":225.85320000000002,"start":-0.0015034226856886954},{"n":5,"obs":[0.05438674512546277,0.10213957028129053,0.19416798286187117,0.2778273892766547,0.36534296101809954,0.45981838943389053,0.7279842872422411,1.0220333426361792],"loc":[[28,29],[50,51],[95,96],[140,141],[185,186],[230,231],[343,344],[455,456]],"end":202.96439999999998,"start":-0.00879262393541615}]}],"reports":[{"n":32,"total":32,"materials":10,"values":[9.022368635030338,7.287661380170273,4.056639392386122,5.62665132866249,4.99030685911169,9.593241518065634]},{"n":32,"total":32,"materials":10,"values":[31.060911590377955,20.754812136510363,7.560907829103397,19.147608513004254,14.653735163180754,38.36353528700408]},{"n":31,"total":32,"materials":9,"values":[53.907917556923174,42.47626682834046,10.60232458552439,34.42954138938559,33.455962630300654,66.6994900044173]}]},{"grid":[2,4,6,8,10,12,15,20,24],"series":[{"scale":2.8936904761904763,"m":[{"params":[21.961516221873364,0.0],"p":[0.4392303244374673,0.8784606488749346,1.3176909733124018,1.7569212977498692,2.1961516221873363,2.6353819466248036,null,null,null],"nmae":7.72143314509711,"mpa":0.2234343755450898,"high":[null,null,null]},{"params":[19.804304564257652,0.0],"p":[0.40422446994823824,0.8256377898200934,1.2657182971398349,1.726106746898625,2.2086282044912857,2.7153174605044175,null,null,null],"nmae":6.545848889854059,"mpa":0.18941660591152693,"high":[null,null,null]},{"params":null,"p":[0.08765,0.518,1.08,1.685,2.3008333333333333,2.8936904761904763,null,null,null],"nmae":3.202602816746892,"mpa":0.09267341269841274,"high":[null,null,null]},{"params":[28.5481462585034,-0.5708412698412699],"p":[0.00012165532879815366,0.5710845804988662,1.142047505668934,1.7130104308390024,2.2839733560090703,2.854936281179138,null,null,null],"nmae":4.074365539745882,"mpa":0.11789952758881328,"high":[null,null,null]},{"params":[24.493055669000643,-0.45762093864560893],"p":[0.04230534824269799,0.5634900164439782,1.1077614060123857,1.6771487274767403,2.273909138020718,2.9005591733272897,null,null,null],"nmae":3.5884382753409025,"mpa":0.10383829661751348,"high":[null,null,null]},{"params":[21.88429436633251,0.0],"p":[0.4377454364269668,0.8758580923058856,1.3147339058037546,1.7548032444933985,2.196534730843004,2.6404395893633192,null,null,null],"nmae":7.6417361886708886,"mpa":0.2211281923071706,"high":[null,null,null]}],"files":[{"n":1,"obs":[0.129,0.625,1.22,1.85,2.475,3.0716666666666668,null,null,null],"loc":[[146,146],[279,279],[411,411],[544,544],[677,680],[807,812],null,null,null],"end":14.9,"start":-0.000519},{"n":2,"obs":[0.0463,0.411,0.94,1.52,2.1266666666666665,2.7157142857142857,null,null,null],"loc":[[144,144],[277,277],[409,409],[542,542],[675,677],[804,810],null,null,null],"end":14.9,"start":-0.000184},{"n":3,"obs":[0.0758,0.495,1.02,1.575,2.145,2.6983333333333333,null,null,null],"loc":[[146,146],[278,279],[411,411],[543,544],[676,679],[806,811],null,null,null],"end":14.9,"start":-0.000515}]},{"scale":0.0624,"m":[{"params":[0.42558418367346934,0.0],"p":[0.008511683673469387,0.017023367346938774,0.02553505102040816,0.03404673469387755,0.04255841836734694,0.05107010204081632,0.0638376275510204,0.08511683673469388,0.10214020408163264],"nmae":25.506110142528414,"mpa":0.015915812728937728,"high":[60.74709330847724,103.27830651491367,147.11105115122976]},{"params":[0.38489858136733207,0.0],"p":[0.007856141806556319,0.016046350579689006,0.024599357952666337,0.03354705215798952,0.042924903518743625,0.0527724583874714,0.06852260211539528,0.09782838943086358,0.12461757947427639],"nmae":25.002643362949975,"mpa":0.015601649458480783,"high":[56.9931072793307,82.90722847618015,111.08961622712117]},{"params":null,"p":[0.0030228846153846156,0.008115357142857143,0.015605769230769232,0.027523076923076924,0.044800000000000006,0.0624,0.0905,0.14024999999999999,0.184],"nmae":22.86612426035503,"mpa":0.014268461538461537,"high":[40.82532051282051,46.574519230769226,52.784455128205146]},{"params":[0.5983668759811617,-0.014974499999999998],"p":[-0.003007162480376765,0.008960175039246468,0.0209275125588697,0.03289485007849294,0.044862187598116166,0.05682952511773939,0.07478053139717425,0.10469887519623233,0.1286335502354788],"nmae":24.78830126108629,"mpa":0.015467899986917845,"high":[51.97874086764884,73.25811282353177,104.65376564827118]},{"params":[0.5163962165350955,-0.012834136402394555],"p":[-0.0022940042692570096,0.008694326236024591,0.02016940268788375,0.032174007687797254,0.044755729721478246,0.057967625848161106,0.07909868484580843,0.11841656863360889,0.1543580790785527],"nmae":24.445831021681748,"mpa":0.01525419855752941,"high":[48.518682014576584,62.26637128717237,74.13214817423663]},{"params":[0.4241646233968127,0.0],"p":[0.008484446657387675,0.01697601081639244,0.02548236660900511,0.03401185548304181,0.042573560348346765,0.0511773898338409,0.0641860878640177,0.08624680675735193,0.10437128670025153],"nmae":25.476160845421823,"mpa":0.015897124367543217,"high":[60.46787831408839,101.46745711962832,143.53559823677642]}],"files":[{"n":1,"obs":[0.002435,0.004645,0.010011538461538462,0.017,0.0333,0.0516,0.08,0.13,0.173],"loc":[[20,21],[36,37],[52,53],[68,69],[84,85],[100,100],[124,124],[164,164],[196,196]],"end":24.9,"start":-0.00153},{"n":2,"obs":[0.0036107692307692308,0.011585714285714286,0.0212,0.03804615384615385,0.0563,0.0732,0.101,0.1505,0.195],"loc":[[20,21],[36,37],[52,52],[67,68],[84,84],[99,99],[123,123],[162,163],[194,194]],"end":25.0,"start":-0.00149},{"n":3,"obs":[0.0017053846153846153,0.0022215384615384614,0.003795,0.008966153846153846,0.017461538461538462,0.0321,0.0579,0.103,0.141],"loc":[[20,21],[36,37],[52,53],[68,69],[84,85],[100,100],[124,124],[164,164],[195,195]],"end":25.0,"start":-0.00124},{"n":4,"obs":[0.0021030769230769232,0.004879230769230769,0.0114,0.025475,0.043583333333333335,0.0614,0.0887,0.138,0.181],"loc":[[19,20],[35,36],[51,52],[67,68],[83,84],[99,99],[123,123],[163,163],[195,195]],"end":25.0,"start":-0.00171},{"n":5,"obs":[0.00429,0.016633333333333333,0.033466666666666665,0.052,0.07125,0.0904,0.11975,0.1725,0.21975],"loc":[[87,87],[166,167],[246,247],[326,326],[406,407],[484,487],[603,606],[802,805],[961,964]],"end":25.0,"start":0.000647},{"n":6,"obs":[0.00471,0.018033333333333332,0.0361,0.0563,0.0771,0.09725,0.12875,0.18475,0.234],"loc":[[86,87],[166,167],[246,247],[326,327],[407,408],[484,487],[604,607],[804,807],[964,966]],"end":24.9,"start":0.0006}]},{"scale":0.09765,"m":[{"params":[0.6636455515638208,0.0],"p":[0.013272911031276416,0.02654582206255283,0.039818733093829245,0.05309164412510566,0.06636455515638208,0.07963746618765849,0.09954683273457311,0.13272911031276416,0.15927493237531698],"nmae":13.132378806046535,"mpa":0.012823767904104442,"high":[41.768049768315635,78.10638984867981,110.65888474963273]},{"params":[0.6006324948346213,0.0],"p":[0.01225947374574289,0.02504025748141558,0.038387186790743245,0.05235002311627272,0.06698411773670057,0.08235118255625098,0.10692921058560993,0.15266075910379961,0.19446516896473837],"nmae":11.886062812211334,"mpa":0.011606740336124369,"high":[34.20801100637317,57.695075162519586,74.62177610711213]},{"params":null,"p":[0.0027020833333333332,0.008117692307692308,0.02236923076923077,0.04518076923076923,0.07103333333333334,0.09765,0.138,0.20600000000000002,0.2645],"nmae":5.01263071475565,"mpa":0.004894833892958892,"high":[5.461682881037705,4.437617340843142,3.925584570745864]},{"params":[0.9804257783882785,-0.027454286324786345],"p":[-0.007845770757020774,0.011762744810744796,0.03137126037851036,0.05097977594627594,0.07058829151404152,0.09019680708180706,0.11960958043345542,0.16863086935286936,0.20784790048840046],"nmae":7.2707047129730205,"mpa":0.007099843152218155,"high":[21.22248120827231,41.34063558333909,60.916981920054155]},{"params":[0.8455401054913576,-0.023902921730440674],"p":[-0.006644653465920417,0.011347488685993008,0.03013662199670729,0.04979279811301526,0.0703939377708589,0.09202691587370498,0.12662662300149827,0.19100518841527941,0.24985532627462825],"nmae":6.6448296664230435,"mpa":0.006488676169262102,"high":[14.0365697202612,18.42786644620643,17.898624740097386]},{"params":[0.6614543679989924,0.0],"p":[0.013230887235811138,0.02647287370591523,0.03973792666982882,0.05303905401833079,0.06639041989915813,0.07980747610984207,0.10009360951043576,0.13449572149312847,0.16275955059309946],"nmae":13.059499443358858,"mpa":0.012752601206439925,"high":[41.20811451397601,76.29726421594626,107.09040731206747]}],"files":[{"n":1,"obs":[0.0024575,0.00592,0.017723076923076925,0.03866153846153846,0.06406666666666666,0.0903,0.131,0.199,0.257],"loc":[[20,21],[36,37],[52,53],[68,69],[84,85],[100,100],[124,124],[164,164],[195,196]],"end":24.9,"start":-0.00162},{"n":2,"obs":[0.002946666666666667,0.010315384615384615,0.027015384615384615,0.0517,0.078,0.105,0.145,0.213,0.272],"loc":[[20,21],[36,37],[52,53],[68,68],[84,84],[100,100],[123,124],[163,163],[195,195]],"end":25.0,"start":-0.0017},{"n":3,"obs":[0.0032216666666666665,0.012915384615384615,0.028164285714285715,0.05281538461538462,0.0788,0.1055,0.144,0.213,0.271],"loc":[[19,20],[35,36],[51,52],[67,68],[83,84],[99,100],[123,123],[163,163],[195,195]],"end":25.0,"start":-0.00177},{"n":4,"obs":[0.0021025,0.006443333333333333,0.01776153846153846,0.03925384615384615,0.0657,0.093,0.1335,0.204,0.263],"loc":[[19,20],[35,36],[51,52],[67,68],[84,84],[100,100],[123,124],[163,164],[195,195]],"end":25.0,"start":-0.00152},{"n":5,"obs":[0.0029430769230769233,0.012246153846153846,0.027484615384615385,0.05183076923076923,0.0785,0.105,0.1435,0.21,0.268],"loc":[[20,21],[35,36],[51,52],[67,68],[84,84],[100,100],[123,124],[163,163],[195,195]],"end":25.0,"start":-0.00141}]},{"scale":0.017141666666666666,"m":[{"params":[0.1318763736263736,0.0],"p":[0.002637527472527472,0.005275054945054944,0.007912582417582416,0.010550109890109889,0.013187637362637361,0.015825164835164832,0.01978145604395604,0.026375274725274723,0.031650329670329665],"nmae":6.2556854909796105,"mpa":0.0010723287545787547,"high":[18.776143642453825,39.084444966797925,60.66895671173747]},{"params":[0.11884400830085352,0.0],"p":[0.0024257179092588483,0.004954584697912898,0.0075954717482636935,0.010358225096517994,0.01325379681050671,0.016294397501745127,0.021157523277089668,0.03020618544313361,0.0384778052360215],"nmae":4.722707962762857,"mpa":0.0008095508566169329,"high":[10.74852730915118,16.73591379795658,20.83924996001069]},{"params":null,"p":[0.0006433333333333333,0.0035966666666666664,0.00684,0.01015,0.013641666666666667,0.017141666666666666,0.022675,0.0325625,0.0413125],"nmae":1.1814940852374032,"mpa":0.00020252777777777817,"high":[1.8959649975692694,2.9897909577053907,4.302382109868712]},{"params":[0.16562380952380956,-0.0029247777777777813],"p":[0.00038769841269840986,0.003700174603174601,0.007012650793650791,0.010325126984126983,0.013637603174603176,0.016950079365079362,0.021918793650793654,0.03019998412698413,0.03682493650793651],"nmae":1.3716307459623007,"mpa":0.00023512037037037105,"high":[6.307475056138137,16.772090654443573,30.481653818552196]},{"params":[0.14201768434607231,-0.0022617450034732797],"p":[0.0006369694144858417,0.0036589459573433004,0.0068147858593508425,0.010116255058750237,0.01357644119314631,0.0172099358502568,0.023021334095507415,0.03383441643448677,0.04371893905849052],"nmae":1.181494085237402,"mpa":0.000202527777777778,"high":[0.12445753334418552,4.430236856510094,9.736153962997722]},{"params":[0.13140791963889115,0.0],"p":[0.002628515965348269,0.0052592369615476215,0.00789454046579517,0.010537010692435607,0.013189461563755374,0.01585496281315785,0.019885110192414557,0.026719610326574536,0.03233464767872336],"nmae":6.170519891311078,"mpa":0.0010577299513689074,"high":[18.171452450668596,37.07568112839357,56.67682443136587]}],"files":[{"n":1,"obs":[0.0005866666666666667,0.0034966666666666666,0.006706666666666666,0.01,0.013533333333333333,0.016933333333333335,0.02235,0.032075,0.040725],"loc":[[84,85],[164,165],[244,245],[325,325],[405,407],[484,486],[604,607],[804,807],[964,967]],"end":24.9,"start":-0.00186},{"n":2,"obs":[0.0007,0.0036966666666666667,0.006973333333333333,0.0103,0.01375,0.01735,0.023,0.03305,0.0419],"loc":[[84,84],[163,164],[243,244],[323,323],[403,404],[481,484],[601,604],[800,803],[959,962]],"end":25.0,"start":-0.00149},{"n":3,"obs":[0.0009485,0.00389,0.00694,0.0103,0.0138,0.01735,0.023,0.033075,0.04205],"loc":[[86,87],[166,167],[246,247],[326,326],[406,407],[484,487],[604,607],[803,806],[963,966]],"end":24.9,"start":-0.00147}]},{"scale":0.020999999999999998,"m":[{"params":[0.163426282051282,0.0],"p":[0.00326852564102564,0.00653705128205128,0.00980557692307692,0.01307410256410256,0.0163426282051282,0.01961115384615384,0.024513942307692303,0.0326852564102564,0.03922230769230768],"nmae":5.126065953446905,"mpa":0.00107647385022385,"high":[21.83836996336999,45.546398046398096,69.65567765567772]},{"params":[0.14711536428539942,0.0],"p":[0.0030027628567596033,0.0061332122934723236,0.00940233007234617,0.01282230446626115,0.016406692889441667,0.02017061069003948,0.026190607240428376,0.037391821755872356,0.04763114619855259],"nmae":3.879694132526928,"mpa":0.0008147357678306548,"high":[13.854251236055351,23.134182114893544,29.61358953070195]},{"params":null,"p":[0.002277307692307692,0.005437307692307693,0.008830000000000001,0.01244326923076923,0.016404166666666664,0.020999999999999998,0.02815,0.04095,0.05215],"nmae":1.993366862414483,"mpa":0.0004186070411070414,"high":[4.523809523809516,6.190476190476192,8.095238095238084]},{"params":[0.18589615384615385,-0.0019473888888888909],"p":[0.0017705341880341861,0.005488457264957263,0.00920638034188034,0.012924303418803417,0.016642226495726494,0.02036014957264957,0.025937034188034187,0.03523184188034188,0.04266768803418804],"nmae":2.9656116957704266,"mpa":0.0006227784561117896,"high":[15.061741961741967,33.419800569800564,53.2491045991046]},{"params":[0.15960231014547774,-0.0012187228022245717],"p":[0.0020389103558468066,0.005435067951757035,0.008981663864293556,0.012691920889850083,0.016580547176962453,0.020663941043341343,0.027194906460698713,0.03934686435975103,0.05045528830526418],"nmae":2.3851399561785525,"mpa":0.000500879390797496,"high":[9.071873996672794,13.824455429757007,16.165293784456274]},{"params":[0.16283712406557366,0.0],"p":[0.003257185575526618,0.006517103565379959,0.009782700074713909,0.013057177391739214,0.01634402245250758,0.019647039187257218,0.024641088332864016,0.03311021522666665,0.04006821697007211],"nmae":5.049751314649835,"mpa":0.0010604477760764652,"high":[21.232912700647546,43.522784634920725,65.62753823775186]}],"files":[{"n":1,"obs":[0.0022707692307692307,0.005481538461538461,0.009208333333333334,0.01286153846153846,0.016575,0.02105,0.028,0.0406,0.0514],"loc":[[19,20],[35,36],[51,52],[67,68],[83,84],[99,100],[123,123],[163,163],[195,195]],"end":25.0,"start":-0.00212},{"n":2,"obs":[0.0022838461538461537,0.005393076923076923,0.008451666666666666,0.012025,0.016233333333333332,0.02095,0.0283,0.0413,0.0529],"loc":[[20,21],[35,36],[51,52],[67,68],[83,84],[99,100],[123,123],[163,163],[195,195]],"end":25.0,"start":-0.00242},{"n":3,"obs":[0.002253076923076923,0.005295,0.008544166666666667,0.012285714285714285,0.01645,0.0212,0.0287,0.04145,0.0528],"loc":[[20,21],[36,37],[52,53],[68,69],[84,85],[100,100],[124,124],[163,164],[195,195]],"end":25.0,"start":-0.00256},{"n":4,"obs":[0.0019916666666666668,0.0045992307692307695,0.00845,0.012016666666666667,0.0163125,0.0209,0.0285,0.0417,0.0537],"loc":[[20,21],[36,37],[52,53],[68,69],[84,85],[100,100],[124,124],[164,164],[196,196]],"end":24.9,"start":-0.00173},{"n":5,"obs":[0.00235,0.00555,0.009653076923076924,0.013346153846153846,0.01755,0.0225,0.0301,0.0436,0.05505],"loc":[[20,21],[36,37],[52,53],[68,69],[84,85],[100,100],[124,124],[164,164],[195,196]],"end":24.9,"start":-0.00186}]},{"scale":0.025958333333333333,"m":[{"params":[0.19634569597069595,0.0],"p":[0.003926913919413919,0.007853827838827838,0.011780741758241757,0.015707655677655676,0.019634569597069596,0.023561483516483513,0.029451854395604393,0.03926913919413919,0.04712296703296703],"nmae":9.354376495628504,"mpa":0.0024282402319902325,"high":[31.38932496075355,58.481646764150774,85.24057643800826]},{"params":[0.17704213812979483,0.0],"p":[0.0036135964386842198,0.007380853953050012,0.011314988257657053,0.015430667010783376,0.01974420552805531,0.0242737939799446,0.03151840140753614,0.044998210107989524,0.05732045735349147],"nmae":8.200602759084859,"mpa":0.002128739799545778,"high":[23.428309184451482,36.411389632143084,45.95650457723994]},{"params":null,"p":[0.0007775,0.004918333333333334,0.009811666666666666,0.014950000000000001,0.02035,0.025958333333333333,0.034925,0.051075,0.065225],"nmae":4.573033707865169,"mpa":0.0011870833333333334,"high":[10.304975922953467,13.00160513643658,15.505617977528093]},{"params":[0.25333928571428577,-0.004939444444444451],"p":[0.00012734126984126435,0.00519412698412698,0.010260912698412695,0.015327698412698411,0.020394484126984126,0.02546126984126984,0.03306144841269841,0.0457284126984127,0.055861984126984135],"nmae":4.573033707865181,"mpa":0.0011870833333333366,"high":[17.48398685316825,33.598410150577074,51.575021019643806]},{"params":[0.21736800723982297,-0.00393579476956318],"p":[0.0005008905593829223,0.005126237198930366,0.009956471080196079,0.015009600795283896,0.0203056578896928,0.025866975809847263,0.03476172762659216,0.05131190707055849,0.06644086087085374],"nmae":4.573033707865174,"mpa":0.001187083333333335,"high":[10.93395456850533,12.088961525938382,10.821723771992033]},{"params":[0.1956545521065787,0.0],"p":[0.003913623435470639,0.00783052996319885,0.011754259432513521,0.01568865950572867,0.019637919859586236,0.023606611050531936,0.029607137370245513,0.03978309226167101,0.0481433769478251],"nmae":9.294952861639059,"mpa":0.0024128148470004725,"high":[30.791124095362395,56.50173125519996,81.30962331495952]}],"files":[{"n":1,"obs":[0.00107,0.00527,0.010166666666666666,0.015366666666666667,0.02085,0.026466666666666666,0.03545,0.051575,0.0657],"loc":[[87,87],[166,167],[246,247],[326,327],[407,408],[485,487],[604,607],[804,807],[963,967]],"end":24.9,"start":-0.00242},{"n":2,"obs":[0.000485,0.004566666666666667,0.009456666666666667,0.014533333333333334,0.01985,0.02545,0.0344,0.050575,0.06475],"loc":[[90,90],[169,170],[248,249],[328,329],[408,409],[486,489],[605,608],[804,807],[963,966]],"end":24.9,"start":-0.00356},{"n":3,"obs":[0.000785,0.00537,0.010833333333333334,0.0165,0.02225,0.02815,0.0376,0.05445,0.06925],"loc":[[86,86],[165,166],[245,246],[325,325],[405,406],[483,486],[603,606],[802,805],[962,965]],"end":25.0,"start":-0.00291}]},{"scale":0.789125,"m":[{"params":[5.69271336996337,0.0],"p":[0.11385426739926739,0.22770853479853478,0.34156280219780216,0.45541706959706957,0.569271336996337,0.6831256043956043,0.8539070054945054,1.138542673992674,1.3662512087912086],"nmae":13.237973002585704,"mpa":0.10446415445665444,"high":[43.012998934114115,75.58464451225421,103.75400490528008]},{"params":[5.143497515936827,0.0],"p":[0.10498361860239237,0.21443145893986634,0.32872746912628387,0.44829777971290596,0.5736163896373992,0.7052117668544791,0.9156849383908295,1.3073056186339436,1.6652963702567765],"nmae":12.091239110768079,"mpa":0.0954149906328486,"high":[35.18433644131206,54.198559336740885,65.85821381190858]},{"params":null,"p":[0.0059050000000000005,0.07958333333333334,0.24583333333333335,0.4236666666666667,0.60575,0.789125,1.0775000000000001,1.5795833333333333,2.0012499999999998],"nmae":6.476864318777829,"mpa":0.05111055555555554,"high":[14.678705317070582,19.694809652040774,23.285284333914184]},{"params":[8.10347619047619,-0.20893277777777775],"p":[-0.04686325396825394,0.11520626984126986,0.27727579365079363,0.43934531746031746,0.6014148412698413,0.763484365079365,1.0065886507936508,1.4117624603174606,1.7359015079365077],"nmae":6.907986124206621,"mpa":0.05451264550264549,"high":[23.664778398819273,40.9615130280424,56.91094466193472]},{"params":[6.964243432382932,-0.1777043474276926],"p":[-0.0355575933767501,0.11263367159364218,0.26738930933275207,0.4292862962819527,0.5989664221919678,0.777145227309769,1.0621237653615871,1.5923741916363028,2.077090035887867],"nmae":6.799317313915568,"mpa":0.05365511275343622,"high":[16.627222299603513,18.07391837334989,13.674635084699263]},{"params":[5.673315713138254,0.0],"p":[0.11348175185654233,0.22705870220804433,0.34083349463015256,0.4549176982268308,0.5694327993557285,0.6845113285888265,0.8585061571793035,1.1535741950047784,1.3959939801086299],"nmae":13.178846947709735,"mpa":0.10399757597611445,"high":[42.430182310030716,73.67981054905391,99.98492252702299]}],"files":[{"n":1,"obs":[0.00685,0.08083333333333333,0.23666666666666666,0.405,0.579,0.75325,1.03,1.5125,1.9175],"loc":[[89,89],[168,169],[248,249],[328,328],[408,409],[485,488],[605,608],[804,807],[963,966]],"end":24.9,"start":3.99e-05},{"n":2,"obs":[0.00496,0.07833333333333334,0.255,0.44233333333333336,0.6325,0.825,1.125,1.6466666666666667,2.085],"loc":[[88,89],[167,168],[247,247],[326,327],[406,407],[484,487],[603,606],[802,804],[960,963]],"end":25.0,"start":-0.000257},{"n":3,"obs":[0.00686,0.105,0.2906666666666667,0.485,0.6845,0.8845,1.1933333333333334,1.735,2.185],"loc":[[88,88],[168,168],[247,248],[327,327],[407,408],[485,488],[605,607],[804,807],[963,966]],"end":24.9,"start":-0.000571}]},{"scale":0.10095,"m":[{"params":[0.7604658226388995,0.0],"p":[0.015209316452777991,0.030418632905555982,0.04562794935833397,0.060837265811111964,0.07604658226388995,0.09125589871666794,0.11406987339583492,0.1520931645277799,0.18251179743333587],"nmae":8.303446636970468,"mpa":0.008382329380021687,"high":[15.780214565790077,39.531288233997124,63.88132993230721]},{"params":[0.6857805741868575,0.0],"p":[0.013997426074823238,0.028590065141447463,0.04382910885636058,0.05977137304443989,0.07648005580437793,0.09402561756826419,0.12208792575056684,0.1743025626058263,0.22203333382537369],"nmae":6.942799993117568,"mpa":0.007008756593052184,"high":[7.837616888987776,17.53089390210372,24.731714883235572]},{"params":null,"p":[0.005898846153846154,0.017484615384615383,0.03698846153846154,0.057861538461538464,0.07901363636363637,0.10095,0.135,0.1965,0.2525],"nmae":3.0157174287932107,"mpa":0.003044366744366746,"high":[4.9529470034670675,4.45765230312036,5.448241703813774]},{"params":[0.9724512987012988,-0.0183720745920746],"p":[0.0010769513819513764,0.020525977355977353,0.039975003330003325,0.059424029304029305,0.07887305527805528,0.09832208125208125,0.12749562021312022,0.17611818514818517,0.2150162370962371],"nmae":4.607890046225857,"mpa":0.0046516650016650025,"high":[2.480812072193942,15.732357455982998,31.68277652675869]},{"params":[0.8351893848461382,-0.014582262664072865],"p":[0.002464737663579398,0.020236628125461745,0.038795753339810245,0.05821130741274996,0.07856025720971457,0.09992841415078198,0.13410456726787806,0.19769503931765398,0.25582476032987905],"nmae":4.149647919223045,"mpa":0.004189069574455664,"high":[4.065940829993122,5.641445584600269,8.741714046437895]},{"params":[0.7577952114422191,0.0],"p":[0.01515796625663062,0.03032864835127637,0.04552575657506914,0.060764193418369694,0.07606018603734867,0.09143143678419212,0.1146722459667711,0.15408502632658458,0.18646548276498226],"nmae":8.224441482521144,"mpa":0.008302573676605095,"high":[15.183510681752258,37.5581710484551,59.96485114910128]}],"files":[{"n":1,"obs":[0.0061684615384615385,0.017361538461538463,0.03636153846153846,0.05662307692307692,0.07732727272727273,0.0989,0.133,0.194,0.25],"loc":[[20,21],[36,37],[52,53],[68,69],[84,85],[100,100],[124,124],[163,163],[195,195]],"end":25.0,"start":-0.00311},{"n":2,"obs":[0.005629230769230769,0.017607692307692307,0.03761538461538461,0.0591,0.0807,0.103,0.137,0.199,0.255],"loc":[[20,21],[36,37],[52,53],[68,68],[84,84],[100,100],[124,124],[163,163],[195,195]],"end":25.0,"start":-0.00123},{"n":3,"obs":[0.005928333333333333,0.014961538461538462,0.0336,0.054,0.0748,0.0967,0.13,0.192,0.247],"loc":[[20,21],[35,36],[51,52],[67,68],[83,83],[99,99],[122,122],[161,162],[193,193]],"end":25.0,"start":-0.00175}]},{"scale":0.053349999999999995,"m":[{"params":[0.386516679304858,0.0],"p":[0.00773033358609716,0.01546066717219432,0.023191000758291478,0.03092133434438864,0.0386516679304858,0.046382001516582956,0.0579775018957287,0.0773033358609716,0.09276400303316591],"nmae":10.463363327999454,"mpa":0.005582204335487708,"high":[36.59324855533515,65.34832390945654,94.1630683539533]},{"params":[0.3489527639120713,0.0],"p":[0.0071224538873181625,0.014547776106612047,0.022302015033547406,0.030414080847081092,0.038916131284021126,0.04784401944877077,0.06212325156842931,0.08869216082765147,0.1129794987425011],"nmae":9.118370427677368,"mpa":0.004864650623165875,"high":[28.822396310348065,44.00094815185604,56.27085521555558]},{"params":null,"p":[0.002824519230769231,0.008486923076923076,0.0167,0.027784615384615387,0.040464705882352944,0.053349999999999995,0.07255,0.106,0.13525],"nmae":4.490574715848989,"mpa":0.002395721610905435,"high":[9.278350515463911,11.558887847547643,14.526710402999043]},{"params":[0.5137790966386555,-0.011029409502262447],"p":[-0.0007538275694893362,0.009521754363283775,0.019797336296056883,0.030072918228829997,0.0403485001616031,0.050624082094376216,0.06603745499353587,0.09172640982546866,0.11227757369101488],"nmae":6.200635683338701,"mpa":0.0033080391370611966,"high":[21.485557650354504,38.313508605806945,57.58655353136856]},{"params":[0.44213431917125035,-0.009094496557735397],"p":[-7.011954752337082e-05,0.009338001331788259,0.0191628702057762,0.029441117196371307,0.04021348718523121,0.05152540720301703,0.06961765126704257,0.10328130956495742,0.13405414395399798],"nmae":5.657596117922567,"mpa":0.003018327528911689,"high":[14.77478675343473,16.654839928227272,16.76824001125027]},{"params":[0.38518595497558733,0.0],"p":[0.0077047672245592995,0.01541599788691184,0.023140660903597197,0.030886331183897525,0.03866125696236451,0.04647443631305451,0.05828769818674697,0.07832114417836944,0.09478007245799296],"nmae":10.390177745360095,"mpa":0.00554315982714961,"high":[36.011812208534266,63.44052950008852,90.38411910404318]}],"files":[{"n":1,"obs":[0.0023015384615384616,0.006583846153846154,0.014984615384615384,0.024784615384615384,0.03712941176470588,0.0501,0.0693,0.103,0.132],"loc":[[19,20],[35,36],[51,52],[67,68],[83,84],[99,100],[123,123],[163,163],[195,195]],"end":25.0,"start":-0.00197},{"n":2,"obs":[0.0033475,0.01039,0.018415384615384615,0.030784615384615386,0.0438,0.0566,0.0758,0.109,0.1385],"loc":[[20,21],[36,37],[52,53],[68,69],[84,85],[100,100],[124,124],[164,164],[195,196]],"end":24.9,"start":-0.0018},{"n":3,"obs":[0.002742857142857143,0.00871076923076923,0.016992307692307692,0.0289,0.0414,0.0544,0.074,0.108,0.138],"loc":[[20,21],[36,37],[52,53],[68,68],[84,84],[100,100],[123,124],[163,163],[195,195]],"end":25.0,"start":-0.00176},{"n":4,"obs":[0.0033385714285714286,0.009573846153846153,0.016816666666666667,0.02955,0.0429375,0.0562,0.0762,0.111,0.142],"loc":[[19,20],[35,36],[51,52],[66,67],[82,83],[98,98],[121,122],[161,161],[192,192]],"end":25.0,"start":-0.00192},{"n":5,"obs":[0.003953846153846154,0.011214285714285715,0.021346153846153845,0.03443333333333334,0.047881818181818185,0.0614,0.0823,0.1175,0.149],"loc":[[20,21],[36,37],[52,53],[68,69],[84,85],[100,100],[124,124],[163,164],[195,195]],"end":25.0,"start":-0.0021}]},{"scale":0.09725,"m":[{"params":[0.6645036453930685,0.0],"p":[0.01329007290786137,0.02658014581572274,0.03987021872358411,0.05316029163144548,0.06645036453930685,0.07974043744716822,0.09967554680896028,0.1329007290786137,0.15948087489433643],"nmae":12.89446270996597,"mpa":0.012539864985441906,"high":[43.00714981083776,81.850150047698,118.78573275646642]},{"params":[0.6012305429729506,0.0],"p":[0.012271680470343358,0.025065189997552875,0.038425408808022254,0.05240214789163108,0.06705081364019327,0.08243317940430787,0.1070356797091983,0.152812763005625,0.19465879740354147],"nmae":11.518371369933371,"mpa":0.011201616157260204,"high":[35.43888975917912,61.37505089395887,82.61306179584426]},{"params":null,"p":[0.0029275,0.009839615384615384,0.023003846153846153,0.04479615384615385,0.07101874999999999,0.09725,0.1375,0.20900000000000002,0.27],"nmae":2.4569793245885783,"mpa":0.0023894123931623924,"high":[4.1131105398457475,3.5989717223650133,5.141388174807203]},{"params":[0.9670603021978023,-0.026221576923076938],"p":[-0.006880370879120891,0.012460835164835156,0.031802041208791196,0.05114324725274725,0.0704844532967033,0.08982565934065934,0.1188374684065934,0.16719048351648352,0.2058728956043956],"nmae":6.3029799962961865,"mpa":0.006129648046398042,"high":[23.303374389107045,46.59076245091668,71.08185541964467]},{"params":[0.83396853343809,-0.022715169834332215],"p":[-0.005693088231379557,0.012052823886084453,0.030584820003055527,0.04997199308007017,0.07029119747501858,0.09162811917176625,0.1257543147517914,0.18925183241451568,0.24729658137963997],"nmae":5.5045539600481606,"mpa":0.005353178726146836,"high":[16.190935987875154,23.90557078198901,28.48680577929054]},{"params":[0.6622992383600488,0.0],"p":[0.013247786941999235,0.0265066872952544,0.039788683604966665,0.053106800376789526,0.06647521985021232,0.07990941355922335,0.10022145827536622,0.1346675117998766,0.16296744206215266],"nmae":12.818266946030327,"mpa":0.012465764605014494,"high":[42.44580125926353,80.03340688958703,115.20057371501014]}],"files":[{"n":1,"obs":[0.002215,0.00611,0.015553846153846154,0.03400769230769231,0.0606,0.0875,0.127,0.198,0.258],"loc":[[19,20],[35,36],[51,52],[67,68],[84,84],[100,100],[123,124],[164,164],[195,196]],"end":24.9,"start":-0.00166},{"n":2,"obs":[0.00364,0.01356923076923077,0.030453846153846154,0.055584615384615385,0.0814375,0.107,0.148,0.22,0.282],"loc":[[20,21],[35,36],[51,52],[67,68],[83,84],[99,99],[123,123],[163,163],[194,195]],"end":24.9,"start":-0.00131},{"n":3,"obs":[0.002863076923076923,0.010476923076923076,0.0217,0.045766666666666664,0.07206666666666667,0.0986,0.14,0.212,0.275],"loc":[[20,21],[36,37],[52,53],[68,69],[84,85],[100,100],[124,124],[164,164],[196,196]],"end":24.9,"start":-0.0015},{"n":4,"obs":[0.0034091666666666667,0.012066666666666667,0.0261,0.050892307692307695,0.07666666666666666,0.103,0.143,0.213,0.275],"loc":[[20,21],[36,37],[52,53],[68,69],[84,85],[100,100],[124,124],[164,164],[196,196]],"end":24.9,"start":-0.00134}]}],"reports":[{"n":20,"total":20,"materials":10,"values":[11.199529571124867,9.99083408208864,5.526938823538323,6.906313951347046,6.492988202383616,11.130435366667284]},{"n":19,"total":20,"materials":9,"values":[34.76806594549415,27.3906050461321,10.670540801559753,20.332105384160474,14.927158189362958,34.21586539270263]},{"n":19,"total":20,"materials":9,"values":[65.20128809381623,43.7765823853725,12.500481153478258,37.77635459138234,19.479296245972304,63.28631514903038]},{"n":19,"total":20,"materials":9,"values":[94.87992029492145,56.84384245652554,14.779433610791122,57.57096190503695,21.825037706162,91.08605089201097]}]}]}</script>
+<script>'use strict';
+const $=id=>document.getElementById(id);
+const all=s=>Array.from(document.querySelectorAll(s));
+const d=JSON.parse($('dataset').textContent);
+const state={tab:0,mat:0,law:2,time:23,direction:0,shape:1,rep:2,extra:false,strain:5};
+const holdNames=['Carry forward','One term','Two terms'];
+const loadNames=['Line','Neo-Hookean','Fit-file mean','Line + offset','Neo + offset','Cauchy'];
+const ink='#f4f0e8',muted='#bcc1c0',red='#ef988d',line='#404649',bg='#111416';
+const width=e=>Math.max(100,Math.round(e.getBoundingClientRect().width));
+const fmt=(n,p=3)=>n==null?'—':n.toFixed(p).replace('-','−');
+const signed=(n,p=3)=>n==null?'—':(n>0?'+':'')+fmt(n,p);
+const mp=n=>fmt(n,5);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const mean=xs=>xs.reduce((a,b)=>a+b,0)/xs.length;
+const timeText=t=>t<60?t+' s':t%3600===0?t/3600+' h':t/60+' min';
+const text=(x,y,s,c=muted,a='middle',size=12)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="'+a+'" font-size="'+size+'">'+s+'</text>';
+const path=(p,c,w=1,extra='')=>'<path d="'+p+'" stroke="'+c+'" stroke-width="'+w+'" fill="none" '+extra+'/>';
+const stroke=(x,y,X,Y,c,w=1,extra='')=>path('M'+x+','+y+'L'+X+','+Y,c,w,extra);
+const ring=(x,y,r,f,c,w=1.3)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" stroke="'+c+'" stroke-width="'+w+'"/>';
+const options=list=>list.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('');
+const trLabel=(i,name)=>'<button class="inspect" data-material="'+i+'" aria-pressed="'+(i===state.mat)+'">'+name+'</button>';
+function table(dest,caption,header,rows,kind=''){
+  $(dest).innerHTML='<table class="'+kind+'"><caption class="sr">'+caption+'</caption><thead><tr>'+
+    header.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map((r,i)=>'<tr class="'+(kind==='rank-table'&&i===state.mat?'active':'')+'"><th scope="row">'+r[0]+'</th>'+
+    r.slice(1).map((v,j)=>'<td data-head="'+header[j+1]+'">'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function svg(dest,w,h,out,desc){
+  const e=$(dest);
+  e.setAttribute('viewBox','0 0 '+w+' '+h);e.setAttribute('aria-label',desc);
+  e.innerHTML='<title>'+desc+'</title>'+out.join('');
+}
+function gauge(){
+  // Axial length only. The drawing has no calibrated transverse dimensions.
+  const hold=state.tab===0,small=width($('gauge'))<235;
+  const pct=hold?25:d.load[state.direction].grid[state.strain];
+  const sign=hold||state.direction===1?-1:1;
+  const ratio=1+pct*.01*sign,base=106/Math.max(ratio,1),y=134-base*ratio,ref=134-base;
+  const out=[];
+  for(const i of [0,1]){
+    const left=i?123:6,t=i?y:ref,c=i?red:'#858d90';
+    out.push(stroke(left,t,left+81,t,c,2.3),stroke(left,134,left+81,134,c,2.3));
+    const strands=small?15:36;
+    for(let j=0;j<=strands;j++){
+      const p=j/strands,u=t+3+(131-t)*p;
+      const x=left+4;
+      const q=(i?1:-1)*Math.sin(Math.PI*p)*5.5;
+      out.push(path('M'+x+','+u+'q18,'+q+' 36.5,0 t36.5,0',i?ink:'#8b9496',small?2.1:1.1));
+    }
+  }
+  out.push(stroke(90,ref,119,ref,muted,.96,'stroke-dasharray="3 3"'),stroke(92,134,118,134,muted,1));
+  out.push(stroke(211,y,229,y,red,1),stroke(211,134,229,134,red,1),stroke(222,y,222,134,red,1.3));
+  out.push(text(small?262:232,small?(y+134)/2-9:(y+134)/2+6,(sign>0?'+':'−')+pct+(small?'':'%'),red,small?'middle':'start',small?27:18));
+  if(small)out.push(text(262,(y+134)/2+20,'%',red,'middle',24));
+  if(!small)out.push(text(46,ref-9,'Initial',muted,'middle',14),text(163,y-9,sign>0?'Stretched':'Pressed',ink,'middle',14));
+  svg('gauge',292,153,out,'Schematic axial length change of '+(sign>0?'+':'−')+pct+'%. Width is illustrative.');
+}
+function axis(dest,xValues,values,log,index,ticks,caption,band,barrier){
+  const w=width($(dest)),small=w<470,h=small?258:286;
+  const min=Math.min(...values),max=Math.max(...values);
+  const span=Math.max(max-min,.000001);
+  const base=10**Math.floor(Math.log10(span/4));
+  const step=[1,2,2.5,5,10].map(k=>k*base).find(t=>t>=span/5)||10*base;
+  const lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step;
+  let digits=0;
+  while(digits<8&&Math.abs(Number(step.toFixed(digits))-step)>1e-10)digits++;
+  const L=Math.max(33,Math.max(fmt(lo,digits).length,fmt(hi,digits).length)*7+12),R=w-18,T=24,B=h-32;
+  const scale=log?Math.log:v=>v;
+  const x=v=>L+(R-L)*(scale(v)-scale(xValues[0]))/(scale(xValues.at(-1))-scale(xValues[0]));
+  const y=v=>T+(B-T)*(hi-v)/(hi-lo);
+  const out=[];
+  $(dest).dataset.locations=JSON.stringify(xValues.map(x));
+  if(barrier!==null){
+    const cut=x(barrier);
+    out.push('<rect x="'+cut+'" y="'+T+'" width="'+(R-cut)+'" height="'+(B-T)+'" fill="#342529"/>');
+    out.push(text((cut+R)/2,15,band,red,'middle',small?11:12));
+    out.push(stroke(cut,T,cut,B,'#ac7670',1,'stroke-dasharray="3 5"'));
+  }
+  for(let j=0;j<=Math.round((hi-lo)/step);j++){
+    const v=lo+step*j;
+    out.push(stroke(L,y(v),R,y(v),Math.abs(v)<1e-12?'#777e7f':line));
+    out.push(text(L-8,y(v)+4,fmt(Math.abs(v)<1e-12?0:v,digits),muted,'end',small?11:12));
+  }
+  for(const [value,name] of ticks){
+    out.push(stroke(x(value),B,x(value),B+5,muted),text(x(value),B+21,name,muted,'middle',small?11:12));
+  }
+  out.push(stroke(x(xValues[index]),T-2,x(xValues[index]),B,muted,1,'stroke-dasharray="2 4"'));
+  return {x,y,w,h,out,small,finish:()=>svg(dest,w,h,out,caption)};
+}
+function curve(fn,x,y,from,to,log){
+  const pts=[];
+  for(let i=0;i<=220;i++){
+    const t=log?from*Math.pow(to/from,i/220):from+(to-from)*i/220;
+    pts.push(x(t).toFixed(2)+','+y(fn(t)).toFixed(2));
+  }
+  return path('M'+pts.join('L'),red,2.1,'stroke-linejoin="round"');
+}
+function readout(title,tag,reading,unit,entries){
+  return '<div class="read-title"><strong>'+title+'</strong><span>'+tag+'</span></div>'+
+  '<div class="large">'+reading+' <span>'+unit+'</span></div><dl>'+
+  entries.map((a,i)=>'<div><dt>'+a[0]+'</dt><dd class="'+(i===entries.length-1?'hot':'')+'">'+a[1]+'</dd></div>').join('')+'</dl>';
+}
+function slider(id,label,minus,plus,value,maximum,name){
+  $(id).max=maximum;$(id).value=value;$(id).setAttribute('aria-valuetext',name);
+  $(label).textContent=name;$(minus).disabled=value===0;$(plus).disabled=value===maximum;
+}
+function holdCurve(r,m,t){
+  if(!m.terms.length)return t<1800?null:r.s[17];
+  return r.s[0]*(m.plateau+m.terms.reduce((a,[tau,w])=>a+w*Math.exp(-(t-2)/tau),0));
+}
+function renderHold(){
+  const r=d.hold[state.mat],m=r.m[state.law],k=state.time,t=d.clock[k],ref=r.s[0],name=d.names[state.mat];
+  const predicted=j=>j<18?holdCurve(r,m,d.clock[j]):m.p[j-18];
+  const norms=r.s.map(a=>100*a/ref),selected=predicted(k),held=k>=18;
+  const fit=state.law===0?1800:2;
+  const small=width($('relax'))<520;
+  const ticks=small?[[2,'2 s'],[30,'30 s'],[300,'5 min'],[1800,'30 min'],[10800,'3 h']]:
+    [[2,'2 s'],[10,'10 s'],[60,'1 min'],[300,'5 min'],[1800,'30 min'],[10800,'3 h']];
+  const axisH=axis('relax',d.clock,[...norms,...d.clock.map((v,j)=>predicted(j)).filter(v=>v!=null).map(a=>100*a/ref)],
+    true,k,ticks,name+'. Stress over a three-hour hold. '+holdNames[state.law]+'. Times are logarithmic.','Test',1800);
+  const {out,x,y}=axisH;
+  out.push(curve(v=>100*holdCurve(r,m,v)/ref,x,y,fit,10800,true));
+  if(selected!==null)out.push(stroke(x(t),y(norms[k]),x(t),y(selected/ref*100),red,1.7),
+    ring(x(t),y(selected/ref*100),3.1,red,bg,1.2));
+  norms.forEach((v,i)=>{
+    out.push(ring(x(d.clock[i]),y(v),i<18?3:3.6,i<18?bg:ink,i<18?muted:bg,1.3));
+    if(i===k)out.push(ring(x(d.clock[i]),y(v),7.3,'none',ink,1.7));
+  });
+  axisH.finish();
+  $('hold-title').textContent=name+' over time';
+  $('model-name').textContent=holdNames[state.law];
+  slider('time','time-label','earlier','later',k,23,timeText(t));
+  $('time-note').textContent='Reading '+(k+1)+' of 24 · '+fmt(r.t[k],3)+' s on the hold clock. The slider steps through recorded samples. Reference '+mp(ref)+' MPa at 2 s.';
+  const signedError=selected===null?null:selected-r.s[k];
+  $('hold-value').innerHTML=readout(timeText(t)+' · '+(held?'Test':'Fit'),fmt(norms[k],3)+'% of reference',mp(r.s[k]),'MPa measured',[
+    [held?'Forecast':'Fit at this time',selected===null?'No early prediction':mp(selected)+' MPa'],
+    ['Model − reading',signedError===null?'—':signed(signedError,5)+' MPa'],
+    [held?'Forecast error':'Fit residual',selected===null?'—':signed(100*signedError/ref,4)+' pp']]);
+  const hit=held?Math.abs(m.err[k-18])<=2:null;
+  $('target').textContent=(held?(hit?'Within ±2 pp here. ':'Outside ±2 pp here. '):'Fit readings are unscored. ')+
+    m.miss+' of 6 later readings outside the target. Mean absolute error '+fmt(m.mae,4)+' pp.';
+  const w=width($('residual')),left=30,right=w-3,step=(right-left)/6;
+  const a=i=>left+(i+.5)*step,high=Math.max(2.35,Math.ceil(Math.max(...m.err))+.35);
+  const v=e=>7+98*(high-e)/(high+2.5);
+  const marks=['<rect x="'+left+'" y="'+v(2)+'" width="'+(right-left)+'" height="'+(v(-2)-v(2))+'" fill="#202828"/>'];
+  for(const n of [-2,0,2]){
+    marks.push(stroke(left,v(n),right,v(n),n===0?'#788383':'#626c6c',1,n===0?'':'stroke-dasharray="3 3"'),
+      text(left-7,v(n)+4,signed(n,0),muted,'end',12));
+  }
+  m.err.forEach((e,j)=>{
+    const c=Math.abs(e)>2?red:ink;
+    marks.push(stroke(a(j),v(0),a(j),v(e),c,2),
+      ring(a(j),v(e),3.5,c,bg,1.1),text(a(j),121,String(d.clock[j+18]/60),muted));
+    if(j+18===k)marks.push(ring(a(j),v(e),7,'none',c,1.5));
+  });
+  $('residual').dataset.locations=JSON.stringify(m.err.map((e,i)=>a(i)));
+  svg('residual',w,129,marks,'Model minus recorded stress, percentage points at 45 to 180 minutes. '+m.err.map(v=>signed(v,4)).join(', '));
+  $('parameters').textContent=name+' · '+holdNames[state.law]+'. '+(state.law===0?'Reuse the reading at 1,800 s for each later time.':
+    'Plateau '+fmt(m.plateau,6)+'. '+m.terms.map(([tau,weight])=>'Weight '+fmt(weight,6)+' at τ = '+tau+' s.').join(' ')+' These are fit coefficients for this window.');
+  table('hold-rows','Hold readings and model values in MPa',['Target','Time · s','Line','Read · MPa','Model · MPa'],
+    d.clock.map((sec,j)=>[timeText(sec),fmt(r.t[j],3),r.line[j],mp(r.s[j]),mp(predicted(j))]),'small');
+}
+function shapeAt(shape,p,par){
+  const e=p/100,s=state.direction===0?1:-1,q=1+s*e;
+  const basis=(shape===0||shape===3)?e:(shape===5?s*(q*q-1/q)/3:s*(q-1/(q*q))/3);
+  return par[0]*basis+par[1];
+}
+function renderLoad(){
+  const dir=state.direction,mode=d.load[dir],name=d.names[state.mat],g=mode.series[state.mat],shape=state.shape,m=g.m[shape];
+  const grid=state.extra?mode.grid:mode.grid.slice(0,6),k=state.strain,p=grid[k],extra=k>5;
+  const record=g.files[state.rep],held=record.obs[k],forecast=m.p[k],err=held===null||forecast===null?null:forecast-held;
+  const training=g.files.slice(0,2);
+  const vals=[0,...[...training,record].flatMap(v=>v.obs.slice(0,grid.length)),...m.p.slice(0,grid.length)].filter(x=>x!==null);
+  const use=grid.filter((q,i)=>m.p[i]!==null);
+  const small=width($('strain-chart'))<465;
+  const ticks=grid.filter((q,i)=>!small||!state.extra||[0,2,5,grid.length-1].includes(i)||(!dir&&i===6)).map(v=>[v,v]);
+  const a=axis('strain-chart',grid,vals,false,k,ticks,name+' '+(dir?'compression':'tension')+'. Files 1, 2 and '+record.n+
+    '. Stress in MPa for loading strain in percent. '+loadNames[shape]+'.','Higher',state.extra?grid[5]:null);
+  const {x,y,out}=a;
+  if(shape===2){
+    use.forEach((q,j)=>{
+      const cx=x(q),cy=y(m.p[j]);
+      out.push(path('M'+cx+','+(cy-6)+'l6,6 -6,6 -6,-6Z',red,1.8));
+    });
+  }else{
+    out.push(curve(q=>shapeAt(shape,q,m.params),x,y,grid[0],grid[5],false));
+    if(use.length>6)out.push(curve(q=>shapeAt(shape,q,m.params),x,y,grid[5],use.at(-1),false)
+       .replace('stroke-linejoin="round"','stroke-dasharray="5 4"'));
+  }
+  if(err!==null)out.push(stroke(x(p),y(held),x(p),y(forecast),red,1.7),ring(x(p),y(forecast),3,red,bg,1));
+  grid.forEach((q,j)=>{
+    for(const row of training){
+      if(row.obs[j]!==null)out.push(ring(x(q),y(row.obs[j]),4,bg,muted,1.3));
+    }
+    if(record.obs[j]!==null){
+      out.push(ring(x(q),y(record.obs[j]),3.8,ink,bg,1));
+      if(j===k)out.push(ring(x(q),y(record.obs[j]),7.5,'none',ink,1.5));
+    }else out.push(text(x(q),a.h-42,'×',muted,'middle',16));
+  });
+  a.finish();
+  $('load-title').textContent=name+(dir?' in compression':' in tension');
+  $('rep-name').textContent='File '+record.n;
+  $('shape-name').textContent=loadNames[shape];$('law-icon').className=shape===2?'mean':'model';
+  slider('strain','strain-label','less','more',k,grid.length-1,p+'%');
+  $('strain-note').textContent=(record.loc[k]?'Source lines '+record.loc[k].join('–')+'. ':'File '+record.n+' ends at '+fmt(record.end,1)+'%. ')+
+    (state.extra?(shape===2?'The file mean uses fit readings at the higher strains.':'Dashed portions extrapolate the law.')+
+      (use.length<grid.length?' × marks an unscored target.':''):'Six primary strains. Higher strains are a separate check.');
+  $('strain-value').innerHTML=readout(p+'% · File '+record.n,extra?'Higher strain':'Primary grid',held===null?'No reading':mp(held),held===null?'':'MPa sampled',[
+    [loadNames[shape],forecast===null?'Not scored':mp(forecast)+' MPa'],
+    ['Prediction − sample',err===null?'—':signed(err,5)+' MPa'],
+    ['Error / fit scale',err===null?'—':signed(100*err/g.scale,3)+'%']]);
+  const choices=[0,1,2];if(shape>2)choices.push(shape);
+  table('strain-models','Primary six-point mean absolute error',['Primary MAE','This file','All held'],
+    choices.map(i=>[loadNames[i],fmt(100*mean(g.m[i].p.slice(0,6).map((q,j)=>Math.abs(q-record.obs[j])))/g.scale,2)+'%',fmt(g.m[i].nmae,2)+'%']));
+  $('strain-models').querySelectorAll('tbody tr')[choices.indexOf(shape)].className='active';
+  $('scale').textContent='Scale '+mp(g.scale)+' MPa at '+grid[5]+'%. All held averages '+(g.files.length-2)+' test file'+(g.files.length===3?'':'s')+' for '+name+'.';
+  $('law-note').textContent=name+' · '+loadNames[shape]+'. '+(shape===2?'The mean is available only at strains covered by both calibration files.':
+    'Slope '+mp(m.params[0])+' MPa. Offset '+mp(m.params[1])+' MPa. ')+
+    ' File '+record.n+' begins at '+mp(g.files[state.rep].start)+' MPa and reaches '+fmt(record.end,2)+'% strain.';
+  table('load-rows','Samples and predictions in MPa. Lines in the selected test file',
+    ['Strain','Lines','Sample','Model','Error'],
+    mode.grid.map((q,j)=>[q+'%',record.loc[j]?record.loc[j].join('–'):'—',mp(record.obs[j]),mp(m.p[j]),
+      m.p[j]===null||record.obs[j]===null?'—':signed(m.p[j]-record.obs[j],5)]),'small');
+}
+function rank(which){
+  const hold=which===0,mode=d.load[state.direction];
+  const target=hold?'hold-rank':'strain-rank';
+  const vals=d.names.map((s,i)=>hold?d.hold[i].m.map(v=>v.mae):mode.series[i].m.slice(0,3).map(v=>v.nmae));
+  const peak=Math.max(...vals.flat());
+  const cell=n=>'<div class="bar"><i aria-hidden="true"><b style="width:'+100*n/peak+'%"></b></i><span>'+fmt(n,hold?4:3)+'</span></div>';
+  const heading=hold?['Material','Carry','One term','Two terms']:['Material','Line','Neo','Fit mean'];
+  const rows=d.names.map((name,i)=>[trLabel(i,name),...vals[i].map(cell)]);
+  rows.push(['Mean',...[0,1,2].map(i=>fmt(mean(vals.map(row=>row[i])),hold?4:3))]);
+  $(target).className='rank';
+  table(target,hold?'Stress relaxation MAE in percentage points':'Loading stress MAE as percent of calibration scale',heading,rows,'rank-table');
+}
+function comparisons(){
+  rank(state.tab);
+  if(state.tab===0){
+    table('hold-score','Six later times, ten traces',['Forecast','MAE · pp','MAE · MPa','Missed / 60','Worst · pp','Omit one · pp'],
+      d.holdStats.map((s,j)=>[holdNames[j],fmt(s.mae_pp,4),mp(s.mae_MPa),s.point_misses+' / 60',fmt(s.peak_abs_pp,4),s.leave_one_out_pp.map(x=>fmt(x,4)).join(' – ')]),'stack');
+    return;
+  }
+  const dir=state.direction,mode=d.load[dir],main=mode.reports[0];
+  $('load-result').innerHTML=dir?
+    'In compression, the neo-Hookean law beat the line on <strong>all ten materials</strong>. Yet its mean error on Dragon Skin 20 was <strong>25.00%</strong> of the calibration scale.':
+    'In tension, the neo-Hookean law beat the line on <strong>six materials</strong> and lost on four. On Mold Star 30 its error was <strong>3.51%</strong> against <strong>1.74%</strong> for the line.';
+  $('transfer-note').textContent='Across '+main.total+' held '+(dir?'compression':'tension')+' files, the mean of the two fit files had the lowest average error of these three predictors. Select a material to inspect a file.';
+  $('strain-score-note').textContent='MAE as a percent of each material’s scale, the mean absolute fit stress at '+mode.grid[5]+'%. Average the six primary strains and all held files for each material, then weight materials equally. Neo denotes the nominal neo-Hookean law.';
+  table('higher','Separate higher-strain errors as a percent of each primary fit scale',['Strain','Files','Materials','Line','Neo','Fit mean'],
+    mode.reports.slice(1).map((r,j)=>[mode.grid[j+6]+'%',r.n+' / '+r.total,r.materials+' / 10',...r.values.slice(0,3).map(v=>fmt(v,2)+'%')]),'stack');
+  table('sensitivity','Mean errors across materials at six primary strains',['Primary grid','MAE · MPa','MAE / scale'],
+    loadNames.map((s,i)=>[s,mp(mean(mode.series.map(g=>g.m[i].mpa))),fmt(main.values[i],3)+'%']));
+}
+function render(){
+  gauge();if(state.tab===0)renderHold();else renderLoad();
+}
+function resetFile(){
+  const g=d.load[state.direction].series[state.mat];
+  state.rep=2;
+  $('replicate').innerHTML=g.files.slice(2).map(r=>'<option value="'+(r.n-1)+'">File '+r.n+'</option>').join('');
+  $('replicate').value=2;
+}
+function activate(tab){
+  state.tab=tab;
+  const active=tab===1;
+  $('intro').textContent=active?'Fit two loading files. Can a stress curve predict another file of the same material at the same strains?':
+  'A rubber sample can lose stress even while its length stays fixed. Can the first 30 minutes predict the rest of a three-hour hold?';
+  $('hold').hidden=active;$('load').hidden=!active;
+  all('[role=tab]').forEach((b,j)=>{b.setAttribute('aria-selected',String(j===tab));b.tabIndex=tab===j?0:-1;});
+  render();comparisons();
+}
+function material(i){
+  state.mat=i;$('mat').value=i;resetFile();render();rank(state.tab);
+}
+function seek(val){
+  const low=state.tab===0,top=low?23:(state.extra?d.load[state.direction].grid.length-1:5);
+  state[low?'time':'strain']=clamp(val,0,top);render();
+}
+$('mat').innerHTML=options(d.names);$('mat').value=0;
+$('shape').innerHTML=options(loadNames);$('shape').value=1;
+$('extra').checked=false;
+$('mat').onchange=e=>material(Number(e.target.value));
+$('shape').onchange=e=>{state.shape=Number(e.target.value);render();};
+$('replicate').onchange=e=>{state.rep=Number(e.target.value);render();};
+$('extra').onchange=e=>{state.extra=e.target.checked;seek(state.extra?d.load[state.direction].grid.length-1:5);};
+all('[role=tab]').forEach((b,i)=>{
+  b.onclick=()=>activate(i);
+  b.addEventListener('keydown',e=>{
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+    e.preventDefault();
+    const j=e.key==='Home'?0:e.key==='End'?1:1-i;activate(j);all('[role=tab]')[j].focus();
+  });
+});
+for(const kind of ['law','direction']){
+  const inputs=all('input[name="'+kind+'"]');
+  inputs[state[kind]].checked=true;
+  inputs.forEach((el,i)=>el.onchange=()=>{
+    if(!el.checked)return;
+    state[kind]=i;
+    if(kind==='direction'){resetFile();state.strain=state.extra?d.load[i].grid.length-1:5;comparisons();}
+    render();
+  });
+}
+all('input[type=range]').forEach(el=>el.oninput=e=>seek(Number(e.target.value)));
+for(const [b,step] of [['less',-1],['more',1],['earlier',-1],['later',1]])$(b).onclick=()=>seek((state.tab?state.strain:state.time)+step);
+for(const dest of ['relax','strain-chart','residual']){
+  const el=$(dest);
+  function pick(e){
+    const rect=el.getBoundingClientRect(),px=(e.clientX-rect.left)*el.viewBox.baseVal.width/rect.width;
+    const locs=JSON.parse(el.dataset.locations),index=locs.reduce((a,x,j)=>Math.abs(x-px)<Math.abs(locs[a]-px)?j:a,0);
+    seek(index+(dest==='residual'?18:0));
+  }
+  el.addEventListener('click',pick);
+  el.addEventListener('pointermove',e=>{if(e.buttons===1&&e.pointerType==='mouse')pick(e);});
+}
+$('experiment').addEventListener('click',e=>{
+  const button=e.target.closest('button[data-material]');if(!button)return;
+  material(Number(button.dataset.material));
+  $('mat').focus({preventScroll:true});
+  $('experiment').scrollIntoView({block:'start'});
+});
+let timer;
+window.addEventListener('resize',()=>{cancelAnimationFrame(timer);timer=requestAnimationFrame(render);});
+resetFile();activate(0);
+</script>
+</body>
+</html>

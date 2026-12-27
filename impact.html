@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can slow impacts predict fast ones? · LeapSim</title>
+<meta name="description" content="Inspect 41 high-speed impacts of nine GAA smart sliotars against a steel plate. Compare three predictions from the same ball or the other eight balls.">
+<meta name="theme-color" content="#111416">
+<style>:root{
+ color-scheme:dark;--bg:#111416;--ink:#f3efe7;--ash:#c3c4bf;--soft:#aeb2ae;--hair:#383e40;--accent:#efaaa4;--red:#963d42;--paper:#f3f0e8;--line:#555d5e;
+ background:var(--bg);color:var(--ink);scroll-padding-block:20px;-webkit-text-size-adjust:100%
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,dl,dd,fieldset,legend{margin:0}
+body{font:400 16px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-weight:500;line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
+h1{font-size:clamp(44px,4.92vw,79px);line-height:1;letter-spacing:-.048em}
+h2{font-size:clamp(30px,2.88vw,46px)}
+h3,.paper h2{font-size:clamp(21px,1.64vw,26px)}
+p{color:var(--ash);font-size:clamp(16px,1.16vw,19px);text-wrap:pretty}
+strong{color:var(--ink);font-weight:570}
+a,button,input,select,summary,label{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration-color:#858889;text-underline-offset:.24em}
+button,select{font:inherit;color:inherit;text-align:inherit;background:none;border:0;border-radius:0;padding:0;min-height:42px}
+button:disabled{opacity:.37;cursor:default}
+a:hover,button:enabled:hover,summary:hover{color:var(--accent)}
+.text,.under a,.explain a{color:var(--accent);text-decoration:underline;text-underline-offset:.24em;font-weight:510;font-size:14px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+section[tabindex="-1"]:focus{outline:none}
+.sr,.skip{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.skip:focus{clip-path:none;width:auto;height:auto;background:var(--bg);padding:12px;z-index:2}
+[hidden]{display:none!important}
+.wrap{width:min(90%,1392px);margin:auto}
+header,nav,footer,.brand,.row,.under,.case-note,.compare-top,.summary-head,.download,.bar-key,.bar-key span,.key,.key span,.track>div,.range-note{display:flex;align-items:center;justify-content:space-between}
+header,footer{padding:20px 0;border-bottom:1px solid var(--hair);gap:20px}
+.brand{gap:9px;font-weight:600;font-size:23px;letter-spacing:-.03em}
+header a,footer a{text-decoration:none}
+nav,footer{gap:clamp(20px,3.5vw,48px);font-size:15px}
+nav a{padding-block:8px}
+footer{border:0;padding:33px 0 42px;color:var(--ash);justify-content:flex-end}
+footer a:first-child{font-weight:580;color:var(--ink);margin-right:auto}
+.intro,.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,6vw,100px)}
+.intro{align-items:end;padding-block:clamp(32px,3.15vw,52px)}
+.kicker{font-size:13px;letter-spacing:.02em;color:var(--soft);margin-bottom:13px}
+.intro>p{max-width:51ch;font-size:clamp(18px,1.37vw,22px);line-height:1.48;padding-bottom:2px}
+.section{border-top:1px solid var(--hair);margin-top:clamp(32px,3.45vw,57px)}
+.paper{
+ --bg:var(--paper);--ink:#151a1b;--ash:#414749;--soft:#535b5c;--hair:#c7c9c2;--accent:var(--red);--line:#a8aba4;
+ color:var(--ink);background:var(--paper);color-scheme:light
+}
+.paper,.plot-area{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(368px,1fr);--pad:clamp(22px,2.2vw,35px)}
+.instrument,.controls,.drawing,.inspector{padding:var(--pad);min-width:0}
+.instrument{display:flex;flex-direction:column;justify-content:space-between}
+.instrument-title span,.caption-row>span,.tiny,.under p,.caption{color:var(--soft);font-size:14px;line-height:1.45}
+.instrument-title span{color:var(--ink);font-weight:500;font-size:17px}
+.speed-view{display:grid;grid-template-columns:minmax(0,1fr) minmax(172px,.49fr);align-items:center;gap:clamp(22px,2.5vw,42px);margin-block:8px 16px;flex-grow:1}
+.dial-wrap{min-width:0}
+#dial{display:block;width:100%;max-width:445px;margin:auto;overflow:visible;user-select:none}
+.metrics{display:grid;gap:0}
+.track{padding-block:clamp(12px,1.35vw,23px);border-bottom:1px solid var(--hair)}
+.track:last-child{border:none}
+.track>div{justify-content:flex-start;gap:9px;font-size:15px;color:var(--ink);font-weight:520}
+.track i{display:block;position:relative;width:26px;border-top:3px solid currentColor}
+.track i::after{content:'';position:absolute;top:-5px;right:0;width:7px;height:7px;background:currentColor;border-radius:50%}
+.derived>div,.derived output{color:var(--accent)}
+.derived i::after{border-radius:0;transform:rotate(45deg)}
+.estimate>div,.estimate output{color:#464c4e}
+.estimate i{border-top:3px dashed currentColor}
+.estimate i::after{border-radius:0}
+.track output{display:block;font-size:clamp(36px,3.06vw,50px);line-height:1.15;letter-spacing:-.043em;font-weight:475;margin:3px 0}
+.track small{font-size:14px;color:var(--soft)}
+.caption{padding-top:16px;border-top:1px solid var(--hair)}
+.controls,.inspector{border-left:1px solid var(--hair);display:flex;flex-direction:column;gap:16px}
+.controls{justify-content:space-between}
+.controls>.row:first-child{margin-block:-7px}
+.inputs,.pair,.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.43fr);gap:14px;align-items:end}
+.step{grid-template-columns:39px minmax(0,1fr) 39px;align-items:center;gap:0;border:1px solid var(--line)}
+select{display:block;max-width:100%;width:100%;min-width:0;font-weight:470;font-size:16px;padding-inline:10px;border:1px solid var(--line);background:var(--bg)}
+.inputs select:not(.step select),.step{height:44px;margin-top:6px}
+.step select{border:0;text-align:center;padding:0}
+.step button{font-size:20px;display:grid;place-items:center;line-height:1}
+#selected-note{margin:-7px 0 0}
+fieldset,legend{padding:0;min-width:0;border:0}
+legend,label{font-size:14px;font-weight:530}
+legend{margin-bottom:6px}
+.switch{display:flex;border:1px solid var(--line);min-width:0}
+.switch button{white-space:nowrap;flex:1;font-size:14px;padding:0 12px;text-align:center}
+.switch button+button{border-left:1px solid var(--line)}
+.switch button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:550}
+.switch button:focus-visible{z-index:1}
+.rule{display:grid;grid-template-columns:minmax(115px,1.4fr) 1fr 1fr;gap:6px;align-items:center;padding-block:10px;border-bottom:1px solid var(--hair);text-align:right}
+.rule span:first-child{text-align:left;display:flex;align-items:center;gap:8px}
+.rule input{appearance:none;margin:0;width:15px;height:15px;border:1px solid var(--soft);border-radius:50%}
+.rule input:checked{border-color:var(--accent);box-shadow:inset 0 0 0 3px var(--bg);background:var(--accent)}
+label.rule{min-height:44px;font-weight:450;font-size:15px}
+.rule:has(input:checked){color:var(--accent);font-weight:570}
+.rule:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.legend{color:var(--soft);font-size:13px;padding:0 0 7px}
+.under,.case-note{gap:20px;align-items:baseline;padding-top:15px}
+.under a,.case-note button{white-space:nowrap}
+details{border-top:1px solid var(--hair);margin-top:27px}
+summary{display:flex;align-items:center;justify-content:space-between;gap:20px;list-style:none;font-weight:520;font-size:clamp(16px,1.24vw,21px);padding-top:18px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:24px;line-height:1;font-weight:400}
+details[open]>summary::after{content:"−"}
+.explain{margin-top:24px}
+.explain p,.citations p,.sources>div:first-child h2+p,.sources>div:first-child p+p,.missing p{margin-top:12px}
+.explain p,.sources p,.missing p,.note,.case-note p,#compare-caption,.reading{font-size:16px}
+.explain .tiny{font-size:14px}
+.explain p.equation{font-size:19px;color:var(--ink);letter-spacing:-.01em}
+.plot-area{border-block:1px solid var(--hair)}
+.drawing{display:flex;flex-direction:column;padding-left:0}
+.inspector{padding-right:0;gap:15px}
+.pair{grid-template-columns:1fr 1.34fr}
+.caption-row{gap:10px;flex-wrap:wrap}
+.key{gap:21px;color:var(--ash);justify-content:flex-start;flex-wrap:wrap;margin-top:14px;font-size:14px}
+.key b{font-weight:inherit}
+.key span{gap:7px}
+.key i{width:8px;height:8px;display:block;background:var(--soft);border-radius:50%}
+.key #unused i{border:1px solid var(--soft);background:transparent}
+.key .held-dot{border-radius:0;background:var(--ink);transform:rotate(45deg)}
+.key .line{height:2px;background:var(--accent);width:21px;border-radius:0}
+.plot{width:100%;height:clamp(260px,20vw,345px);flex-grow:1;display:block;touch-action:pan-y;margin-block:7px 12px;overflow:visible;user-select:none}
+.plot text{font-size:12px;fill:var(--soft);pointer-events:none}
+.plot .axis{font-size:13px;fill:var(--ash)}
+.plot .selected{fill:var(--accent);font-weight:540}
+.held{display:grid;width:100%;grid-template-columns:.78fr 1fr .96fr 1.3fr;text-align:right;padding-inline:5px;gap:6px;align-items:center;border-bottom:1px solid var(--hair)}
+.held span:first-child{text-align:left}
+button.held{font-size:15px;min-height:42px}
+button.held[aria-pressed=true]{color:var(--accent);background:#282121;font-weight:550}
+button.held[aria-pressed=true] span:first-child::before{content:'› ';font-weight:700}
+.metric{margin-top:auto;font-size:14px;color:var(--ash)}
+.metric strong{font-size:20px}
+.case-note p{max-width:88ch}
+.case-note{padding-top:11px}
+.compare-top,.summary-head{gap:24px;padding-block:0 18px}
+.compare-top .tiny{margin-top:7px}
+.compare-top .switch,.summary-head .switch{min-width:260px}
+.diverge{border-top:1px solid var(--hair)}
+.bar-row{display:grid;grid-template-columns:5.7em 4em 1fr 1fr;gap:clamp(16px,3.5vw,52px);width:100%;align-items:center;text-align:left;border-bottom:1px solid var(--hair)}
+.bar-row.headings{font-size:14px;grid-template-columns:6.51em 4.57em 1fr 1fr;color:var(--soft);padding-block:11px}
+.bar-row.headings span:nth-child(n+3){text-align:center}
+button.bar-row{min-height:45px;font-size:16px}
+button.bar-row:hover,button.bar-row[data-current=true]{background:#1e2223}
+button.bar-row[data-current=true] span:first-child{color:var(--accent)}
+button.bar-row span:first-child{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.bar-row>span:nth-child(2){color:var(--soft)}
+.bar-row>span.chart{display:flex;align-items:center;gap:13px}
+.trail{position:relative;display:block;width:100%;height:1px;background:var(--hair)}
+.trail::before{content:"";display:block;position:absolute;width:1px;height:22px;background:#656b6d;left:50%;top:-11px}
+.trail i{display:block;height:6px;position:absolute;top:-3px;background:var(--ink)}
+.up .trail i{background:var(--accent)}
+.chart b{font-size:15px;font-weight:445;min-width:5.8em;text-align:right}
+.up b{color:var(--accent)}
+#equal{min-height:52px;font-weight:580;border-bottom:0}
+#equal .chart b{font-weight:580}
+.bar-key{justify-content:flex-start;gap:30px;font-size:14px;color:var(--ash);border-top:1px solid var(--hair);padding-top:14px}
+.bar-key span{gap:8px}
+.bar-key i{width:22px;background:var(--ink);height:4px}
+.bar-key span+span i{background:var(--accent)}
+#compare-caption,.reading{margin-top:17px;max-width:100ch}
+.summary-head{margin-top:34px}
+table{border-collapse:collapse;width:100%;text-align:right}
+th,td{padding:12px 0;border-bottom:1px solid var(--hair);font-weight:450;vertical-align:bottom}
+thead{border-top:1px solid var(--hair);color:var(--soft);font-size:14px}
+th:first-child,th:nth-child(2){text-align:left}
+tbody tr:nth-child(3) th,tbody tr:nth-child(3) td{border-bottom:1px solid #727879}
+td:nth-child(3){color:var(--ink);font-weight:570}
+#aggregate-note{margin-top:13px}
+.missing h3{font-size:21px}
+.ranges{margin-top:18px}
+.range-note{align-items:baseline;gap:10px;padding:11px 0;border-bottom:1px solid var(--hair);font-size:14px;flex-wrap:wrap}
+.range-note>span{font-size:13px;color:var(--ash)}
+.range-note>strong{font-size:15px}
+.range-note small{color:var(--ash);font-size:13px;line-height:1.44}
+.slider-label{margin-top:20px}
+.slider-label output{font-size:21px;color:var(--accent)}
+#delta{width:100%;margin:0;min-height:40px;accent-color:var(--accent)}
+#sensitivity-rows p{font-size:14px;color:var(--ash);margin:7px 0}
+#bound-note,.note{margin-top:20px}
+.sources{padding-block:clamp(32px,3.5vw,58px);border-bottom:1px solid var(--hair)}
+.sources>div:first-child>p{max-width:46ch}
+.sources .kicker{font-size:13px}
+.downloads{display:flex;gap:10px;flex-wrap:wrap;margin-top:21px}
+.download{min-height:46px;border:1px solid var(--line);gap:16px;padding:9px 13px;font-size:14px;text-decoration:none}
+.download span{color:var(--accent)}
+.citations h3:not(:first-child){margin-top:27px}
+.citations a{color:var(--ink)}
+.citations a:hover{color:var(--accent)}
+.citations summary{font-size:17px}
+@media(max-width:1160px){
+ .wrap{width:92%}.paper,.plot-area{--pad:22px;grid-template-columns:minmax(0,1.75fr) minmax(337px,1fr)}
+ .speed-view{gap:16px;grid-template-columns:minmax(0,1fr) 158px}
+ .track>div{font-size:14px}.track output{font-size:34px}.track small{font-size:13px}
+ .intro,.two{gap:33px}.intro>p{font-size:17px}
+ .controls{gap:14px}.tiny,.under p,.caption{font-size:13px}
+ .key{font-size:13px;gap:14px}.bar-row{gap:20px}.rule{gap:4px}
+ .bar-row.headings span:nth-child(n+3){text-align:left}
+}
+@media(max-width:960px){
+ .intro h1{font-size:4.97vw}.intro>p{font-size:16px}
+ .paper,.plot-area{grid-template-columns:minmax(0,1fr) 330px;--pad:20px}
+ .speed-view{display:flex;flex-direction:column;justify-content:center;gap:6px;margin-block:10px 15px}
+ .metrics{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .track>div{font-size:13px;gap:6px}.track i{width:14px;border-top-width:2px}
+ .track i::after{width:5px;height:5px;top:-3.4px}
+ .track{border:0;padding:5px 0 0}
+ .track output{font-size:clamp(23px,3vw,29px);margin:3px 0 0}
+ .track small{font-size:12px}.dial-wrap{width:100%;max-width:297px}
+ label.rule{font-size:14px}.chart b{min-width:5.4em;font-size:14px}
+ .switch button{padding:0 8px}.compare-top .switch,.summary-head .switch{min-width:236px}
+ .bar-row{gap:16px}.bar-row>span.chart{gap:6px}
+ .score-wrap{font-size:14px}.score-wrap thead{font-size:13px}
+}
+@media(max-width:800px){
+ .intro,.two{gap:23px}
+ .paper,.plot-area{display:flex;flex-direction:column;--pad:23px}
+ .speed-view{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,.5fr);gap:20px}
+ .metrics{display:block}
+ .track{padding:12px 0;border-bottom:1px solid var(--hair)}
+ .track:last-child{border-bottom:0}
+ .track output{font-size:32px}.track>div{font-size:14px}
+ .dial-wrap{max-width:375px}
+ .controls,.inspector{border:0;border-top:1px solid var(--hair)}
+ .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;row-gap:12px;align-items:start}
+ .controls>.row:first-child{grid-column:1/-1}
+ .inputs{grid-area:2/1}
+ #selected-note{grid-area:3/1;margin-top:-4px}
+ .controls fieldset:not(.rules){grid-area:4/1}
+ .controls .rules{grid-area:2/2/5/3}
+ .controls p:last-child{grid-column:1/-1}
+ .inputs{gap:8px}.step{grid-template-columns:35px minmax(0,1fr) 35px}
+ .legend{font-size:12px}
+ .drawing,.inspector{padding-inline:0}
+ .inspector{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}
+ .inspector .row{grid-column:1/-1}
+ .inspector .metric{padding-top:6px}
+ .bar-row{grid-template-columns:4.3em 3em 1fr 1fr}
+ .bar-row.headings{grid-template-columns:4.91em 3.43em 1fr 1fr}
+ .table-wrap{font-size:14px}
+ .chart b{font-size:13px}
+ .intro>p{font-size:16px}
+ .plot{height:260px}
+ .note,.case-note p,#compare-caption,.reading{font-size:15px}
+}
+@media(max-width:700px){
+ .wrap{width:calc(100% - 36px)}
+ header,nav{gap:18px}header{padding:12px 0}.brand{font-size:19px;gap:5px}.brand svg{width:26px}
+ nav{font-size:13px}nav a:first-child{display:none}
+ .intro,.two{grid-template-columns:1fr;gap:16px}
+ .intro{padding-block:25px}.intro .kicker{margin-bottom:10px}
+ .intro h1{font-size:clamp(35px,10vw,58px)}
+ .intro>p{max-width:none;padding:0}
+ .paper{margin-inline:-18px;--pad:18px}
+ .controls,.inspector{display:flex;gap:13px}
+ .controls h2,.instrument h2,.drawing h3,.inspector h3{font-size:20px}
+ .inputs,.pair{gap:12px}.inputs select:not(.step select),.step{margin-top:4px}
+ #selected-note{margin-top:-5px}
+ .step{grid-template-columns:42px minmax(0,1fr) 42px}
+ .rule{gap:6px}.controls p:last-child{font-size:13px}
+ .under,.case-note{align-items:baseline;gap:7px;flex-wrap:wrap}
+ .under a{min-height:32px}
+ .basic{margin-top:14px}
+ .plot-area{--pad:17px}
+ .drawing,.inspector{padding-inline:0}
+ .key{font-size:12px;gap:8px 15px;margin-top:11px}
+ .key span{gap:5px}
+ .key i{width:7px;height:7px}
+ .plot{height:245px;margin-top:6px}
+ .caption-row>span{font-size:13px}
+ .plot text{font-size:11px}.plot .axis{font-size:12px}
+ .section{margin-top:25px}
+ .compare-top,.summary-head{flex-wrap:wrap;gap:15px}
+ .compare-top .switch,.summary-head .switch{min-width:0;width:100%}
+ .bar-row{grid-template-columns:51px 29px 1fr 1fr;gap:10px;font-size:14px}
+ .bar-row.headings{grid-template-columns:51px 29px 1fr 1fr;font-size:13px}
+ button.bar-row,#equal{font-size:14px;min-height:51px}
+ .bar-row>span.chart{display:grid;gap:11px;text-align:center;align-content:center}
+ .chart b,.bar-row.headings span:nth-child(n+3){text-align:center}.chart b{min-width:0}
+ .bar-row>.chart .trail::before{height:10px;top:-5px}
+ .bar-row .trail i{height:4px;top:-2px}
+ .bar-key{flex-wrap:wrap;gap:8px 14px;font-size:13px}
+ .bar-key i{width:14px}
+ .score-wrap table,.score-wrap tbody{display:block}
+ .score-wrap thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+ .score-wrap tbody{border-top:1px solid var(--hair)}
+ .score-wrap tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 12px;padding:12px 0 15px;border-bottom:1px solid var(--hair)}
+ .score-wrap tr:nth-child(3){border-bottom-color:var(--line)}
+ .score-wrap tbody th,.score-wrap tbody td{border:none!important;text-align:left;padding:0}
+ .score-wrap tbody th{font-size:16px;font-weight:530}
+ .score-wrap tbody th:first-child{grid-column:1/3}
+ .score-wrap tbody td::before{content:attr(data-label);display:block;font-size:12px;color:var(--soft);font-weight:400}
+ .score-wrap tbody td{font-size:16px}
+ .score-wrap tbody td:last-child{grid-column:2/4}
+ .sources{gap:25px}
+ .downloads{gap:7px}
+ footer{font-size:13px;flex-wrap:wrap;gap:14px}
+ footer a:first-child{flex-basis:100%}
+}
+@media(max-width:520px){
+ .intro{padding-block:22px}
+ .speed-view{display:flex;gap:4px;margin-block:4px 12px}
+ .dial-wrap{max-width:280px}
+ .metrics{display:grid;gap:6px}
+ .track{border:0;padding:6px 0 0}
+ .track>div{font-size:12.5px;gap:5px}
+ .track output{font-size:clamp(21px,6.18vw,29px);margin-block:3px 0}
+ .track small{font-size:11.5px}
+ .instrument{padding-bottom:13px}
+ .caption{font-size:13px;line-height:1.38;padding-top:12px}
+ .controls{padding-top:14px;gap:12px}
+ .switch button{padding:0 4px}
+}
+@media(max-width:370px){
+ .wrap{width:calc(100% - 26px)}.paper{margin-inline:-13px;--pad:13px}
+ header,nav{gap:12px}nav{font-size:12px}
+ .intro h1{font-size:clamp(33px,10vw,37px)}
+ .track>div{font-size:11.5px;gap:4px}.track small{font-size:11px}
+ .track i{width:10px}
+ .inputs,.pair{gap:8px}
+ .step{grid-template-columns:36px minmax(0,1fr) 36px}
+ .key{gap:7px 11px}
+ .rule{gap:4px}.legend{font-size:12px}
+ .bar-row,.bar-row.headings{gap:6px;grid-template-columns:46px 28px 1fr 1fr}
+ button.bar-row,#equal{font-size:13px}
+ .bar-row.headings{font-size:12px}.chart b{font-size:12.5px}
+ .score-wrap tbody th,.score-wrap tbody td{font-size:14px}
+ .score-wrap tbody td:before{font-size:11.5px}
+ .bar-key{font-size:12px}
+}
+@media(forced-colors:active){
+ .switch button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-3px}
+ #dial,.plot,.trail{forced-color-adjust:none}
+ .rule input{appearance:auto}
+}
+#chart-name{margin-left:auto;color:var(--ink);font-size:13px}
+.caption-row .switch button{min-height:38px;font-size:13px}
+.key{row-gap:8px}
+.track>div{letter-spacing:-.012em}
+@media(min-width:961px) and (max-height:880px){
+ header{padding-block:13px}
+ main>.intro{padding-block:24px 27px}
+ main>.intro h1{font-size:clamp(46px,4.25vw,65px)}
+ .paper{--pad:22px}
+ #dial{max-width:380px}
+ .speed-view{margin-block:7px 11px;grid-template-columns:1.6fr 1fr}
+ .track{padding-block:13px}
+ .controls{gap:13px}
+ .caption{font-size:13px;padding-top:12px}
+ .track output{font-size:36px}
+}
+@media(max-width:960px){
+ .key #chart-name{margin-left:0}
+ .caption-row .switch{min-width:0}
+ .caption-row .switch button{font-size:13px}
+}
+@media(max-width:700px){
+ .controls{align-items:stretch}
+ .controls>.row:first-child{margin-block:-8px}
+ .controls p:last-child,.controls #selected-note{font-size:13px}
+ .controls legend{margin-bottom:3px}
+ .controls .inputs{gap:13px}
+ .inspector,.controls{gap:11px}
+ .rule{padding-block:7px}
+ .rule.legend{padding-top:0}
+ .controls .step select{margin-top:0}
+ .inspector .pair select{padding-inline:8px}
+ .caption-row{gap:12px}
+ .caption-row .switch{margin:0}
+ .caption-row h3{font-size:19px}
+ .key{margin-top:12px}
+}
+@media(max-width:520px){
+ #dial text[font-size="15"]{font-size:17px}
+ .instrument .dial-wrap{max-width:267px}
+ .caption{padding-top:10px;font-size:12.5px}
+ .caption-row .switch{width:100%}
+ .caption-row .switch button{min-height:40px}
+ .instrument .track{padding-top:4px}
+ .instrument .speed-view{margin:4px 0 10px}
+ .controls .inputs label,.controls legend{font-size:13px}
+ .controls .rule{font-size:14px}
+ .controls .rule.legend{font-size:12px}
+}</style>
+<noscript><style>.js{display:none!important}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#instrument">Skip to the experiment</a>
+<header class="wrap" id="top">
+<a class="brand" href="./" aria-label="LeapSim home"><svg viewBox="0 0 40 40" width="33" height="33" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55">
+<ellipse cx="13" cy="20" rx="9" ry="14" transform="rotate(25 13 20)"/><ellipse cx="20" cy="20" rx="9" ry="14" transform="rotate(25 20 20)"/>
+<ellipse cx="27" cy="20" rx="9" ry="14" transform="rotate(25 27 20)"/></svg>LeapSim</a>
+<nav aria-label="Impact study"><a href="#fit" class="js">Speed range</a><a href="#balls" class="js">Nine balls</a><a href="#sources">Sources</a></nav>
+</header>
+<main class="wrap">
+<section class="intro">
+<div><p class="kicker">Impact mechanics &ensp;/&ensp; Sliotar against steel</p>
+<h1>Can slow impacts <br>predict fast ones?</h1></div>
+<p>For <strong>eight of nine</strong> balls, the 20&nbsp;m/s mean predicted the rebound coefficient at the 25&nbsp;m/s setting more closely than a line fitted to that ball’s slower impacts. <a href="#fit" class="js" id="exception">See the exception&nbsp;↓</a></p>
+</section>
+<noscript><p>Enable JavaScript to inspect the individual impacts. The interpretation, data and methods are linked below.</p></noscript>
+<section id="instrument" class="paper js" aria-label="Select a held impact and a prediction rule" tabindex="-1">
+<div class="instrument">
+<div class="row instrument-title"><h2>Speed magnitudes</h2><span>m/s</span></div>
+<div class="speed-view">
+<div class="dial-wrap"><svg id="dial" role="img" aria-label="Speed magnitudes in meters per second" viewBox="0 -5 450 414">
+<g transform="translate(225 218)">
+<defs>
+<radialGradient id="skin" cx="29%" cy="22%" r="82%">
+<stop stop-color="#fffdf4"/><stop offset=".38" stop-color="#eeeadd"/><stop offset=".64" stop-color="#d7d3c5"/>
+<stop offset=".84" stop-color="#b1b2a5"/><stop offset=".97" stop-color="#818478"/><stop offset="1" stop-color="#a6a89b"/>
+</radialGradient>
+<radialGradient id="edge" cx="42%" cy="41%" r="59%">
+<stop offset="0" stop-color="#172022" stop-opacity="0"/><stop offset=".69" stop-color="#172022" stop-opacity="0"/>
+<stop offset="1" stop-color="#172022" stop-opacity=".4"/></radialGradient>
+<pattern id="grain" x="0" y="0" width="23" height="23" patternUnits="userSpaceOnUse" patternTransform="rotate(14)">
+<g fill="#494a44"><circle cx="16.34" cy="17.22" r="0.48" opacity="0.39"/><circle cx="21.32" cy="14.25" r="0.5" opacity="0.23"/><circle cx="9.79" cy="11.42" r="0.27" opacity="0.37"/><circle cx="18.05" cy="3.77" r="0.36" opacity="0.21"/><circle cx="16.92" cy="4.61" r="0.2" opacity="0.29"/><circle cx="21.56" cy="18.58" r="0.28" opacity="0.52"/><circle cx="15.64" cy="8.06" r="0.55" opacity="0.49"/><circle cx="9.03" cy="3.7" r="0.63" opacity="0.35"/><circle cx="0.96" cy="4.62" r="0.21" opacity="0.23"/><circle cx="16.95" cy="17.14" r="0.43" opacity="0.32"/><circle cx="6.25" cy="18.57" r="0.66" opacity="0.39"/><circle cx="21.95" cy="17.09" r="0.39" opacity="0.32"/><circle cx="11.12" cy="8.83" r="0.69" opacity="0.32"/><circle cx="5.2" cy="19.42" r="0.44" opacity="0.24"/><circle cx="18.8" cy="8.18" r="0.7" opacity="0.5"/><circle cx="21.05" cy="6.98" r="0.48" opacity="0.46"/><circle cx="21.4" cy="7.01" r="0.28" opacity="0.26"/><circle cx="12.59" cy="9.71" r="0.2" opacity="0.46"/><circle cx="10.02" cy="15.12" r="0.31" opacity="0.45"/><circle cx="11.88" cy="15.74" r="0.38" opacity="0.4"/><circle cx="7.71" cy="2.54" r="0.48" opacity="0.48"/><circle cx="0.52" cy="6.34" r="0.5" opacity="0.41"/><circle cx="2.55" cy="21.76" r="0.52" opacity="0.22"/><circle cx="13.55" cy="11.98" r="0.26" opacity="0.26"/><circle cx="18.03" cy="13.1" r="0.66" opacity="0.41"/><circle cx="1.06" cy="1.64" r="0.56" opacity="0.43"/><circle cx="12.81" cy="14.63" r="0.45" opacity="0.45"/><circle cx="5.57" cy="7.96" r="0.37" opacity="0.45"/><circle cx="12.77" cy="13.3" r="0.17" opacity="0.32"/><circle cx="4.39" cy="20.26" r="0.3" opacity="0.55"/><circle cx="8.33" cy="5.02" r="0.34" opacity="0.28"/><circle cx="15.25" cy="18.25" r="0.22" opacity="0.3"/><circle cx="2.86" cy="15.51" r="0.32" opacity="0.38"/><circle cx="16.16" cy="3.61" r="0.65" opacity="0.52"/><circle cx="0.6" cy="15.2" r="0.36" opacity="0.42"/><circle cx="3.76" cy="18.96" r="0.2" opacity="0.51"/><circle cx="20.45" cy="0.81" r="0.29" opacity="0.25"/><circle cx="1.46" cy="4.86" r="0.31" opacity="0.25"/><circle cx="12.21" cy="19.1" r="0.39" opacity="0.36"/><circle cx="22.44" cy="10.27" r="0.52" opacity="0.23"/><circle cx="11.39" cy="6.03" r="0.53" opacity="0.25"/><circle cx="0.87" cy="3.07" r="0.49" opacity="0.4"/><circle cx="10.85" cy="1.92" r="0.68" opacity="0.41"/><circle cx="18.65" cy="11.23" r="0.29" opacity="0.26"/><circle cx="16.17" cy="6.01" r="0.19" opacity="0.31"/><circle cx="4.99" cy="4.17" r="0.5" opacity="0.44"/><circle cx="12.84" cy="10.45" r="0.52" opacity="0.5"/><circle cx="12.45" cy="19.83" r="0.3" opacity="0.36"/><circle cx="1.41" cy="8.82" r="0.37" opacity="0.29"/><circle cx="3.68" cy="11.74" r="0.21" opacity="0.44"/><circle cx="21.89" cy="1.65" r="0.52" opacity="0.5"/><circle cx="19.31" cy="20.06" r="0.56" opacity="0.49"/><circle cx="2.92" cy="5.52" r="0.35" opacity="0.2"/><circle cx="21.07" cy="21.51" r="0.39" opacity="0.53"/></g></pattern>
+<clipPath id="rim"><circle r="106"/></clipPath>
+</defs>
+<g clip-path="url(#rim)">
+<circle r="106" fill="url(#skin)"/><circle r="106" fill="url(#grain)" opacity=".66"/>
+<path d="M-3.44 -105.84L3.34 -105.44L9.72 -104.29L15.64 -102.39L21.03 -99.78L25.83 -96.47L29.99 -92.5L33.46 -87.93L36.21 -82.79L38.2 -77.14L39.42 -71.04L39.85 -64.57L39.49 -57.8L38.33 -50.79L36.4 -43.62L33.71 -36.37L30.29 -29.13L26.18 -21.97L21.43 -14.97L16.09 -8.2L10.21 -1.75L3.86 4.32L-2.88 9.95L-9.96 15.07L-17.28 19.62L-24.77 23.55L-32.35 26.83L-39.93 29.41L-47.43 31.27L-54.76 32.39L-61.86 32.75L-68.64 32.36L-75.02 31.21L-80.94 29.31L-86.32 26.7L-91.12 23.39L-95.28 19.42L-98.76 14.84L-101.51 9.7L-103.5 4.06L-104.72 -2.04L-105.15 -8.51L-104.78 -15.29" fill="none" stroke="#363632" opacity="0.07" stroke-width="0.4"/><path d="M10.4 -105.46L17.25 -104.23L23.59 -102.2L29.37 -99.39L34.52 -95.84L38.98 -91.59L42.71 -86.68L45.66 -81.16L47.8 -75.11L49.11 -68.57L49.57 -61.63L49.17 -54.36L47.93 -46.84L45.86 -39.15L42.97 -31.38L39.31 -23.61L34.9 -15.93L29.81 -8.42L24.08 -1.17L17.77 5.76L10.96 12.27L3.73 18.31L-3.86 23.79L-11.71 28.68L-19.75 32.9L-27.87 36.41L-36 39.18L-44.05 41.18L-51.92 42.38L-59.53 42.77L-66.8 42.34L-73.65 41.11L-79.99 39.07L-85.77 36.27L-90.92 32.72L-95.38 28.47L-99.11 23.56L-102.06 18.04L-104.2 11.98L-105.5 5.45L-105.96 -1.49" fill="none" stroke="#363632" opacity="0.07" stroke-width="0.42"/><path d="M22.67 -103.5L29.3 -101.38L35.33 -98.46L40.7 -94.75L45.35 -90.32L49.24 -85.19L52.32 -79.44L54.55 -73.12L55.91 -66.3L56.39 -59.06L55.99 -51.48L54.69 -43.63L52.53 -35.61L49.52 -27.5L45.69 -19.4L41.1 -11.38L35.78 -3.55L29.8 4.02L23.22 11.25L16.12 18.04L8.57 24.34L0.65 30.06L-7.54 35.16L-15.92 39.56L-24.4 43.23L-32.88 46.12L-41.28 48.2L-49.49 49.45L-57.43 49.86L-65.01 49.41L-72.15 48.13L-78.78 46.01L-84.81 43.08L-90.18 39.38L-94.83 34.94L-98.72 29.82L-101.8 24.06L-104.03 17.74L-105.39 10.92" fill="none" stroke="#363632" opacity="0.07" stroke-width="0.43"/><path d="M34.19 -100.2L40.41 -97.18L45.96 -93.36L50.76 -88.78L54.77 -83.49L57.95 -77.56L60.25 -71.03L61.66 -64L62.16 -56.52L61.73 -48.7L60.4 -40.6L58.17 -32.32L55.06 -23.95L51.11 -15.59L46.37 -7.32L40.88 0.77L34.71 8.58L27.92 16.03L20.59 23.05L12.8 29.55L4.63 35.46L-3.82 40.71L-12.47 45.26L-21.22 49.04L-29.98 52.03L-38.64 54.17L-47.12 55.47L-55.31 55.88L-63.14 55.42L-70.51 54.09L-77.34 51.91L-83.57 48.89L-89.11 45.07L-93.91 40.49L-97.92 35.2L-101.1 29.26L-103.4 22.74" fill="none" stroke="#363632" opacity="0.07" stroke-width="0.45"/><path d="M38.56 -98.74L44.93 -95.64L50.61 -91.73L55.54 -87.03L59.65 -81.62L62.9 -75.53L65.26 -68.85L66.7 -61.64L67.21 -53.98L66.78 -45.96L65.41 -37.66L63.12 -29.18L59.94 -20.61L55.89 -12.04L51.04 -3.56L45.41 4.72L39.09 12.73L32.13 20.37L24.62 27.56L16.64 34.21L8.27 40.27L-0.4 45.66L-9.26 50.31L-18.23 54.19L-27.2 57.25L-36.08 59.45L-44.76 60.77L-53.16 61.2L-61.18 60.73L-68.73 59.37L-75.73 57.13L-82.11 54.03L-87.79 50.12L-92.71 45.42L-96.82 40.01L-100.08 33.92L-102.44 27.24" fill="none" stroke="#363632" opacity="0.07" stroke-width="0.46"/><path d="M49.02 -93.88L54.81 -89.89L59.83 -85.11L64.02 -79.59L67.33 -73.39L69.74 -66.57L71.21 -59.22L71.73 -51.42L71.29 -43.24L69.89 -34.79L67.56 -26.14L64.32 -17.4L60.19 -8.67L55.24 -0.03L49.51 8.42L43.06 16.58L35.97 24.37L28.32 31.69L20.18 38.48L11.65 44.65L2.81 50.14L-6.22 54.89L-15.36 58.84L-24.51 61.96L-33.55 64.2L-42.4 65.55L-50.96 65.99L-59.14 65.51L-66.84 64.12L-73.97 61.83L-80.47 58.68L-86.26 54.69L-91.28 49.9L-95.47 44.38L-98.79 38.18" fill="none" stroke="#363632" opacity="0.07" stroke-width="0.48"/><path d="M52.76 -91.94L58.63 -87.89L63.73 -83.03L67.98 -77.43L71.35 -71.13L73.79 -64.22L75.28 -56.76L75.81 -48.83L75.36 -40.53L73.94 -31.95L71.58 -23.17L68.28 -14.3L64.1 -5.44L59.07 3.33L53.25 11.9L46.71 20.19L39.52 28.09L31.74 35.53L23.48 42.42L14.82 48.68L5.86 54.25L-3.31 59.07L-12.59 63.09L-21.87 66.25L-31.06 68.53L-40.04 69.89L-48.73 70.34L-57.03 69.85L-64.84 68.44L-72.09 66.12L-78.68 62.92L-84.56 58.87L-89.65 54.01L-93.91 48.41L-97.27 42.11" fill="none" stroke="#363632" opacity="0.08" stroke-width="0.49"/><path d="M62.15 -85.72L67.3 -80.81L71.6 -75.14L75 -68.78L77.48 -61.78L78.98 -54.23L79.52 -46.22L79.06 -37.83L77.63 -29.14L75.24 -20.27L71.91 -11.3L67.67 -2.33L62.59 6.54L56.7 15.22L50.09 23.59L42.81 31.59L34.95 39.11L26.59 46.08L17.83 52.42L8.76 58.05L-0.52 62.93L-9.9 66.99L-19.29 70.19L-28.58 72.49L-37.67 73.87L-46.45 74.32L-54.85 73.83L-62.75 72.4L-70.08 70.06L-76.75 66.82L-82.7 62.72L-87.85 57.81L-92.15 52.14" fill="none" stroke="#363632" opacity="0.08" stroke-width="0.51"/><path d="M65.38 -83.42L70.58 -78.47L74.92 -72.75L78.35 -66.33L80.84 -59.27L82.36 -51.66L82.9 -43.58L82.44 -35.11L81 -26.36L78.58 -17.41L75.23 -8.36L70.96 0.69L65.83 9.63L59.89 18.38L53.22 26.83L45.88 34.89L37.95 42.48L29.52 49.5L20.69 55.89L11.54 61.58L2.19 66.49L-7.28 70.59L-16.74 73.81L-26.11 76.14L-35.28 77.53L-44.14 77.98L-52.6 77.49L-60.57 76.05L-67.96 73.68L-74.69 70.42L-80.69 66.29L-85.89 61.33L-90.22 55.61" fill="none" stroke="#363632" opacity="0.09" stroke-width="0.52"/><path d="M73.6 -76L77.96 -70.25L81.42 -63.79L83.92 -56.69L85.45 -49.04L85.99 -40.91L85.53 -32.4L84.08 -23.59L81.65 -14.59L78.27 -5.48L73.98 3.61L68.82 12.61L62.85 21.41L56.14 29.91L48.76 38.01L40.78 45.64L32.31 52.71L23.42 59.14L14.22 64.86L4.81 69.8L-4.71 73.92L-14.23 77.16L-23.65 79.5L-32.87 80.91L-41.78 81.36L-50.3 80.86L-58.31 79.41L-65.75 77.04L-72.52 73.75L-78.55 69.59L-83.77 64.61" fill="none" stroke="#363632" opacity="0.1" stroke-width="0.54"/><path d="M76.39 -73.42L80.76 -67.65L84.23 -61.17L86.74 -54.05L88.28 -46.37L88.82 -38.21L88.36 -29.67L86.9 -20.83L84.47 -11.8L81.07 -2.66L76.77 6.46L71.59 15.49L65.6 24.32L58.87 32.85L51.46 40.98L43.46 48.64L34.95 55.73L26.04 62.18L16.81 67.92L7.36 72.88L-2.19 77.01L-11.74 80.26L-21.19 82.61L-30.45 84.02L-39.39 84.48L-47.93 83.97L-55.98 82.52L-63.44 80.14L-70.23 76.84L-76.28 72.67L-81.52 67.67" fill="none" stroke="#363632" opacity="0.1" stroke-width="0.55"/><path d="M78.95 -70.73L83.34 -64.95L86.81 -58.46L89.32 -51.33L90.86 -43.65L91.4 -35.48L90.94 -26.93L89.48 -18.08L87.04 -9.04L83.65 0.11L79.34 9.25L74.15 18.28L68.16 27.12L61.41 35.66L54 43.8L45.99 51.47L37.47 58.57L28.55 65.03L19.31 70.77L9.85 75.74L0.29 79.87L-9.27 83.13L-18.74 85.48L-28 86.89L-36.96 87.35L-45.51 86.85L-53.56 85.39L-61.03 83L-67.83 79.7L-73.89 75.53L-79.14 70.52" fill="none" stroke="#363632" opacity="0.11" stroke-width="0.57"/><path d="M85.69 -62.16L89.16 -55.68L91.68 -48.56L93.21 -40.88L93.75 -32.72L93.29 -24.17L91.83 -15.33L89.4 -6.3L86.01 2.84L81.7 11.97L76.52 21L70.53 29.82L63.79 38.35L56.38 46.49L48.38 54.15L39.87 61.24L30.96 67.69L21.72 73.43L12.28 78.39L2.73 82.52L-6.83 85.78L-16.28 88.13L-25.54 89.54L-34.48 89.99L-43.03 89.49L-51.07 88.04L-58.53 85.65L-65.33 82.35L-71.38 78.18" fill="none" stroke="#363632" opacity="0.12" stroke-width="0.58"/><path d="M87.85 -59.28L91.3 -52.81L93.81 -45.71L95.34 -38.06L95.88 -29.92L95.42 -21.4L93.97 -12.59L91.54 -3.58L88.16 5.53L83.86 14.63L78.7 23.63L72.73 32.43L66.01 40.94L58.63 49.05L50.65 56.68L42.17 63.76L33.27 70.19L24.07 75.91L14.66 80.86L5.13 84.98L-4.4 88.22L-13.82 90.56L-23.05 91.97L-31.97 92.42L-40.49 91.92L-48.51 90.47L-55.95 88.09L-62.72 84.81L-68.75 80.65" fill="none" stroke="#363632" opacity="0.13" stroke-width="0.6"/><path d="M93.25 -49.87L95.74 -42.8L97.27 -35.18L97.8 -27.09L97.35 -18.61L95.9 -9.84L93.48 -0.88L90.12 8.18L85.84 17.24L80.71 26.2L74.77 34.95L68.08 43.41L60.73 51.49L52.79 59.08L44.35 66.12L35.51 72.52L26.35 78.21L16.98 83.14L7.5 87.24L-1.98 90.47L-11.36 92.79L-20.54 94.19L-29.41 94.64L-37.89 94.15L-45.87 92.71L-53.27 90.34L-60.01 87.07" fill="none" stroke="#363632" opacity="0.14" stroke-width="0.61"/><path d="M94.99 -46.84L97.47 -39.83L98.99 -32.26L99.52 -24.22L99.06 -15.81L97.63 -7.1L95.23 1.8L91.89 10.8L87.64 19.8L82.54 28.69L76.64 37.39L70 45.79L62.7 53.81L54.82 61.35L46.44 68.34L37.65 74.7L28.56 80.35L19.25 85.24L9.84 89.31L0.43 92.52L-8.89 94.83L-18 96.22L-26.82 96.67L-35.23 96.17L-43.16 94.74L-50.51 92.39L-57.2 89.14" fill="none" stroke="#363632" opacity="0.15" stroke-width="0.63"/><path d="M96.55 -43.74L99.01 -36.79L100.51 -29.29L101.03 -21.32L100.58 -12.98L99.16 -4.35L96.78 4.48L93.47 13.39L89.26 22.31L84.21 31.13L78.36 39.74L71.78 48.07L64.55 56.02L56.73 63.5L48.43 70.42L39.72 76.72L30.71 82.32L21.48 87.17L12.16 91.2L2.83 94.38L-6.41 96.67L-15.44 98.05L-24.18 98.49L-32.52 98L-40.37 96.59L-47.66 94.25L-54.29 91.04" fill="none" stroke="#363632" opacity="0.16" stroke-width="0.64"/><path d="M100.34 -33.67L101.83 -26.25L102.35 -18.38L101.91 -10.12L100.5 -1.59L98.14 7.14L94.87 15.96L90.71 24.78L85.71 33.5L79.92 42.02L73.42 50.26L66.26 58.12L58.53 65.51L50.32 72.36L41.71 78.59L32.79 84.13L23.67 88.92L14.45 92.91L5.22 96.06L-3.91 98.33L-12.85 99.69L-21.49 100.13L-29.74 99.64L-37.51 98.24L-44.71 95.93" fill="none" stroke="#363632" opacity="0.17" stroke-width="0.66"/><path d="M101.49 -30.49L102.95 -23.17L103.47 -15.39L103.03 -7.25L101.64 1.18L99.32 9.79L96.09 18.5L91.98 27.2L87.04 35.8L81.34 44.22L74.91 52.35L67.85 60.11L60.22 67.4L52.12 74.16L43.62 80.31L34.82 85.78L25.82 90.51L16.71 94.45L7.6 97.55L-1.41 99.79L-10.23 101.13L-18.76 101.57L-26.9 101.09L-34.57 99.71L-41.68 97.43" fill="none" stroke="#363632" opacity="0.19" stroke-width="0.67"/><path d="M103.88 -20.02L104.39 -12.36L103.96 -4.34L102.59 3.96L100.3 12.44L97.12 21.01L93.08 29.58L88.22 38.05L82.59 46.34L76.27 54.35L69.32 61.98L61.8 69.17L53.82 75.83L45.45 81.88L36.78 87.27L27.92 91.93L18.96 95.81L9.99 98.86L1.11 101.06L-7.57 102.39L-15.97 102.82L-23.99 102.35L-31.54 100.98" fill="none" stroke="#363632" opacity="0.2" stroke-width="0.69"/><path d="M104.61 -16.8L105.11 -9.28L104.68 -1.4L103.34 6.75L101.09 15.08L97.97 23.5L93.99 31.92L89.22 40.25L83.7 48.39L77.48 56.25L70.65 63.75L63.27 70.82L55.43 77.36L47.21 83.3L38.69 88.6L29.99 93.17L21.18 96.98L12.37 99.98L3.65 102.15L-4.88 103.45L-13.13 103.87L-21.01 103.41L-28.43 102.07" fill="none" stroke="#363632" opacity="0.22" stroke-width="0.7"/><path d="M105.62 -6.15L105.21 1.57L103.89 9.55L101.69 17.72L98.62 25.97L94.73 34.22L90.05 42.38L84.64 50.35L78.55 58.06L71.86 65.41L64.63 72.33L56.94 78.74L48.88 84.57L40.54 89.75L32.01 94.24L23.38 97.97L14.75 100.91L6.2 103.03L-2.16 104.31L-10.24 104.72L-17.96 104.27" fill="none" stroke="#363632" opacity="0.23" stroke-width="0.72"/><path d="M105.92 -2.97L105.51 4.58L104.23 12.38L102.08 20.36L99.08 28.42L95.28 36.48L90.71 44.45L85.42 52.24L79.47 59.77L72.93 66.96L65.87 73.72L58.36 79.98L50.48 85.68L42.33 90.74L34 95.12L25.56 98.77L17.13 101.64L8.78 103.71L0.61 104.96L-7.29 105.36L-14.83 104.92" fill="none" stroke="#363632" opacity="0.25" stroke-width="0.73"/><path d="M105.6 7.63L104.35 15.23L102.25 23L99.33 30.85L95.63 38.7L91.18 46.46L86.03 54.05L80.24 61.39L73.86 68.39L66.98 74.97L59.67 81.07L52 86.61L44.06 91.55L35.94 95.81L27.73 99.37L19.51 102.17L11.38 104.18L3.43 105.4L-4.26 105.79" fill="none" stroke="#363632" opacity="0.27" stroke-width="0.75"/><path d="M105.45 10.72L104.23 18.1L102.2 25.64L99.37 33.26L95.78 40.88L91.45 48.41L86.46 55.78L80.84 62.9L74.65 69.69L67.97 76.08L60.88 82L53.43 87.38L45.73 92.17L37.85 96.31L29.88 99.76L21.91 102.47L14.02 104.43L6.3 105.61L-1.17 105.99" fill="none" stroke="#363632" opacity="0.28" stroke-width="0.76"/><path d="M103.87 21L101.91 28.29L99.17 35.65L95.7 43.02L91.52 50.3L86.69 57.42L81.26 64.3L75.28 70.86L68.83 77.03L61.97 82.75L54.78 87.96L47.33 92.58L39.72 96.59L32.01 99.92L24.31 102.54L16.68 104.44L9.22 105.57" fill="none" stroke="#363632" opacity="0.3" stroke-width="0.78"/><path d="M101.35 30.95L98.72 38.03L95.38 45.11L91.36 52.12L86.72 58.96L81.49 65.58L75.74 71.89L69.54 77.83L62.94 83.33L56.02 88.33L48.86 92.78L41.54 96.63L34.13 99.84L26.72 102.36L19.39 104.18" fill="none" stroke="#363632" opacity="0.32" stroke-width="0.79"/><path d="M97.99 40.39L94.79 47.16L90.95 53.86L86.51 60.4L81.52 66.73L76.02 72.76L70.09 78.44L63.78 83.7L57.17 88.49L50.32 92.74L43.32 96.42L36.23 99.48L29.15 101.9" fill="none" stroke="#363632" opacity="0.34" stroke-width="0.81"/><path d="M90.26 55.52L86.05 61.73L81.31 67.74L76.09 73.47L70.46 78.86L64.47 83.85L58.19 88.39L51.69 92.43L45.05 95.92" fill="none" stroke="#363632" opacity="0.36" stroke-width="0.82"/><path d="M80.82 68.58L75.92 73.97L70.62 79.04L64.99 83.74L59.08 88.01" fill="none" stroke="#363632" opacity="0.39" stroke-width="0.84"/><g transform="rotate(-24)" fill="none" stroke-linecap="round"><path d="M-83 -110 Q15 0 -83 110" transform="translate(2.7 2.3)" stroke="#383934" stroke-width="17" opacity="0.36"/><path d="M-83 -110 Q15 0 -83 110" transform="translate(0 0)" stroke="#51534c" stroke-width="15" opacity="0.87"/><path d="M-83 -110 Q15 0 -83 110" transform="translate(-0.3 -0.3)" stroke="#ece9dc" stroke-width="13" opacity="0.99"/><path d="M-83 -110 Q15 0 -83 110" transform="translate(0.8 0.5)" stroke="#88887e" stroke-width="9" opacity="0.96"/><path d="M-83 -110 Q15 0 -83 110" transform="translate(0 0)" stroke="#cac9bb" stroke-width="8" opacity="1"/><path d="M-83 -110 Q15 0 -83 110" transform="translate(-1.4 -1.1)" stroke="#f9f6eb" stroke-width="3.2" opacity="0.95"/><path d="M-83 -110 Q15 0 -83 110" transform="translate(1.7 1.4)" stroke="#55584f" stroke-width="1.1" opacity="0.37"/><g transform="translate(-62.57 -84) rotate(-34.23)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-58.01 -77) rotate(-31.95)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-53.84 -70) rotate(-29.55)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-50.07 -63) rotate(-27.03)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-46.7 -56) rotate(-24.4)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-43.72 -49) rotate(-21.65)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-41.14 -42) rotate(-18.79)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-38.96 -35) rotate(-15.83)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-37.17 -28) rotate(-12.78)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-35.79 -21) rotate(-9.65)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-34.79 -14) rotate(-6.47)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-34.2 -7) rotate(-3.24)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-34 0) rotate(-0)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-34.2 7) rotate(3.24)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-34.79 14) rotate(6.47)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-35.79 21) rotate(9.65)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-37.17 28) rotate(12.78)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-38.96 35) rotate(15.83)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-41.14 42) rotate(18.79)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-43.72 49) rotate(21.65)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-46.7 56) rotate(24.4)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-50.07 63) rotate(27.03)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-53.84 70) rotate(29.55)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-58.01 77) rotate(31.95)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(-62.57 84) rotate(34.23)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><path d="M83 -110 Q-15 0 83 110" transform="translate(2.7 2.3)" stroke="#383934" stroke-width="17" opacity="0.36"/><path d="M83 -110 Q-15 0 83 110" transform="translate(0 0)" stroke="#51534c" stroke-width="15" opacity="0.87"/><path d="M83 -110 Q-15 0 83 110" transform="translate(-0.3 -0.3)" stroke="#ece9dc" stroke-width="13" opacity="0.99"/><path d="M83 -110 Q-15 0 83 110" transform="translate(0.8 0.5)" stroke="#88887e" stroke-width="9" opacity="0.96"/><path d="M83 -110 Q-15 0 83 110" transform="translate(0 0)" stroke="#cac9bb" stroke-width="8" opacity="1"/><path d="M83 -110 Q-15 0 83 110" transform="translate(-1.4 -1.1)" stroke="#f9f6eb" stroke-width="3.2" opacity="0.95"/><path d="M83 -110 Q-15 0 83 110" transform="translate(1.7 1.4)" stroke="#55584f" stroke-width="1.1" opacity="0.37"/><g transform="translate(62.57 -84) rotate(34.23)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(58.01 -77) rotate(31.95)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(53.84 -70) rotate(29.55)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(50.07 -63) rotate(27.03)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(46.7 -56) rotate(24.4)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(43.72 -49) rotate(21.65)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(41.14 -42) rotate(18.79)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(38.96 -35) rotate(15.83)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(37.17 -28) rotate(12.78)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(35.79 -21) rotate(9.65)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(34.79 -14) rotate(6.47)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(34.2 -7) rotate(3.24)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(34 0) rotate(-0)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(34.2 7) rotate(-3.24)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(34.79 14) rotate(-6.47)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(35.79 21) rotate(-9.65)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(37.17 28) rotate(-12.78)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(38.96 35) rotate(-15.83)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(41.14 42) rotate(-18.79)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(43.72 49) rotate(-21.65)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(46.7 56) rotate(-24.4)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(50.07 63) rotate(-27.03)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(53.84 70) rotate(-29.55)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(58.01 77) rotate(-31.95)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g><g transform="translate(62.57 84) rotate(-34.23)"><circle cx="-11" cy="1" r="1.14" fill="#4a473f"/><path d="M-11 1 L-6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M-10.5 .6 L-6 -1.3" stroke="#e9e3d7" stroke-width=".7"/><circle cx="11" cy="1" r="1.14" fill="#4a473f"/><path d="M11 1 L6 -.8" stroke="#5a544b" stroke-width="1.7"/><path d="M10.5 .6 L6 -1.3" stroke="#e9e3d7" stroke-width=".7"/></g></g>
+<circle r="106" fill="url(#edge)"/>
+</g><circle r="106" stroke="#484b45" fill="none" stroke-width="1.1"/>
+<path d="M-128.69 128.69L-136.47 136.47" stroke="#414849" stroke-width="1.45"/>
+<text x="-147.43" y="152.43" font-size="15" text-anchor="middle" fill="#303638">0</text>
+<path d="M-138.39 118.2L-141.06 120.47" stroke="#414849" stroke-width="0.68"/>
+<path d="M-147.24 106.98L-152.1 110.5" stroke="#414849" stroke-width="0.68"/>
+<path d="M-155.18 95.09L-158.16 96.92" stroke="#414849" stroke-width="0.68"/>
+<path d="M-162.16 82.63L-167.51 85.35" stroke="#414849" stroke-width="0.68"/>
+<path d="M-168.15 69.65L-171.38 70.99" stroke="#414849" stroke-width="0.68"/>
+<path d="M-173.09 56.24L-178.8 58.1" stroke="#414849" stroke-width="0.68"/>
+<path d="M-176.97 42.49L-180.37 43.3" stroke="#414849" stroke-width="0.68"/>
+<path d="M-179.76 28.47L-185.69 29.41" stroke="#414849" stroke-width="0.68"/>
+<path d="M-181.44 14.28L-184.93 14.55" stroke="#414849" stroke-width="0.68"/>
+<path d="M-182 0L-193 0" stroke="#414849" stroke-width="1.45"/>
+<text x="-208.5" y="5" font-size="15" text-anchor="middle" fill="#303638">5</text>
+<path d="M-181.44 -14.28L-184.93 -14.55" stroke="#414849" stroke-width="0.68"/>
+<path d="M-179.76 -28.47L-185.69 -29.41" stroke="#414849" stroke-width="0.68"/>
+<path d="M-176.97 -42.49L-180.37 -43.3" stroke="#414849" stroke-width="0.68"/>
+<path d="M-173.09 -56.24L-178.8 -58.1" stroke="#414849" stroke-width="0.68"/>
+<path d="M-168.15 -69.65L-171.38 -70.99" stroke="#414849" stroke-width="0.68"/>
+<path d="M-162.16 -82.63L-167.51 -85.35" stroke="#414849" stroke-width="0.68"/>
+<path d="M-155.18 -95.09L-158.16 -96.92" stroke="#414849" stroke-width="0.68"/>
+<path d="M-147.24 -106.98L-152.1 -110.5" stroke="#414849" stroke-width="0.68"/>
+<path d="M-138.39 -118.2L-141.06 -120.47" stroke="#414849" stroke-width="0.68"/>
+<path d="M-128.69 -128.69L-136.47 -136.47" stroke="#414849" stroke-width="1.45"/>
+<text x="-147.43" y="-142.43" font-size="15" text-anchor="middle" fill="#303638">10</text>
+<path d="M-118.2 -138.39L-120.47 -141.06" stroke="#414849" stroke-width="0.68"/>
+<path d="M-106.98 -147.24L-110.5 -152.1" stroke="#414849" stroke-width="0.68"/>
+<path d="M-95.09 -155.18L-96.92 -158.16" stroke="#414849" stroke-width="0.68"/>
+<path d="M-82.63 -162.16L-85.35 -167.51" stroke="#414849" stroke-width="0.68"/>
+<path d="M-69.65 -168.15L-70.99 -171.38" stroke="#414849" stroke-width="0.68"/>
+<path d="M-56.24 -173.09L-58.1 -178.8" stroke="#414849" stroke-width="0.68"/>
+<path d="M-42.49 -176.97L-43.3 -180.37" stroke="#414849" stroke-width="0.68"/>
+<path d="M-28.47 -179.76L-29.41 -185.69" stroke="#414849" stroke-width="0.68"/>
+<path d="M-14.28 -181.44L-14.55 -184.93" stroke="#414849" stroke-width="0.68"/>
+<path d="M-0 -182L-0 -193" stroke="#414849" stroke-width="1.45"/>
+<text x="-0" y="-203.5" font-size="15" text-anchor="middle" fill="#303638">15</text>
+<path d="M14.28 -181.44L14.55 -184.93" stroke="#414849" stroke-width="0.68"/>
+<path d="M28.47 -179.76L29.41 -185.69" stroke="#414849" stroke-width="0.68"/>
+<path d="M42.49 -176.97L43.3 -180.37" stroke="#414849" stroke-width="0.68"/>
+<path d="M56.24 -173.09L58.1 -178.8" stroke="#414849" stroke-width="0.68"/>
+<path d="M69.65 -168.15L70.99 -171.38" stroke="#414849" stroke-width="0.68"/>
+<path d="M82.63 -162.16L85.35 -167.51" stroke="#414849" stroke-width="0.68"/>
+<path d="M95.09 -155.18L96.92 -158.16" stroke="#414849" stroke-width="0.68"/>
+<path d="M106.98 -147.24L110.5 -152.1" stroke="#414849" stroke-width="0.68"/>
+<path d="M118.2 -138.39L120.47 -141.06" stroke="#414849" stroke-width="0.68"/>
+<path d="M128.69 -128.69L136.47 -136.47" stroke="#414849" stroke-width="1.45"/>
+<text x="147.43" y="-142.43" font-size="15" text-anchor="middle" fill="#303638">20</text>
+<path d="M138.39 -118.2L141.06 -120.47" stroke="#414849" stroke-width="0.68"/>
+<path d="M147.24 -106.98L152.1 -110.5" stroke="#414849" stroke-width="0.68"/>
+<path d="M155.18 -95.09L158.16 -96.92" stroke="#414849" stroke-width="0.68"/>
+<path d="M162.16 -82.63L167.51 -85.35" stroke="#414849" stroke-width="0.68"/>
+<path d="M168.15 -69.65L171.38 -70.99" stroke="#414849" stroke-width="0.68"/>
+<path d="M173.09 -56.24L178.8 -58.1" stroke="#414849" stroke-width="0.68"/>
+<path d="M176.97 -42.49L180.37 -43.3" stroke="#414849" stroke-width="0.68"/>
+<path d="M179.76 -28.47L185.69 -29.41" stroke="#414849" stroke-width="0.68"/>
+<path d="M181.44 -14.28L184.93 -14.55" stroke="#414849" stroke-width="0.68"/>
+<path d="M182 -0L193 -0" stroke="#414849" stroke-width="1.45"/>
+<text x="208.5" y="5" font-size="15" text-anchor="middle" fill="#303638">25</text>
+<path d="M181.44 14.28L184.93 14.55" stroke="#414849" stroke-width="0.68"/>
+<path d="M179.76 28.47L185.69 29.41" stroke="#414849" stroke-width="0.68"/>
+<path d="M176.97 42.49L180.37 43.3" stroke="#414849" stroke-width="0.68"/>
+<path d="M173.09 56.24L178.8 58.1" stroke="#414849" stroke-width="0.68"/>
+<path d="M168.15 69.65L171.38 70.99" stroke="#414849" stroke-width="0.68"/>
+<path d="M162.16 82.63L167.51 85.35" stroke="#414849" stroke-width="0.68"/>
+<path d="M155.18 95.09L158.16 96.92" stroke="#414849" stroke-width="0.68"/>
+<path d="M147.24 106.98L152.1 110.5" stroke="#414849" stroke-width="0.68"/>
+<path d="M138.39 118.2L141.06 120.47" stroke="#414849" stroke-width="0.68"/>
+<path d="M128.69 128.69L136.47 136.47" stroke="#414849" stroke-width="1.45"/>
+<text x="147.43" y="152.43" font-size="15" text-anchor="middle" fill="#303638">30</text>
+<path d="M-118.79 118.79A168 168 0 1 1 118.79 118.79" fill="none" stroke="#d1d1c8" stroke-width="9"/>
+<path id="arc-in" data-r="168" fill="none" stroke="#14181a" stroke-width="9"/>
+<g id="cap-in" fill="#14181a" stroke="#f3f0e8" stroke-width="1.7"><circle r="6"/></g>
+<path d="M-104.65 104.65A148 148 0 1 1 104.65 104.65" fill="none" stroke="#d1d1c8" stroke-width="8"/>
+<path id="arc-derived" data-r="148" fill="none" stroke="#963d42" stroke-width="8"/>
+<g id="cap-derived" fill="#963d42" stroke="#f3f0e8" stroke-width="1.7"><path d="M0 -7L7 0 0 7 -7 0Z"/></g>
+<path d="M-90.51 90.51A128 128 0 1 1 90.51 90.51" fill="none" stroke="#d1d1c8" stroke-width="6"/>
+<path id="arc-estimate" data-r="128" fill="none" stroke="#53595b" stroke-width="6" stroke-dasharray="5 3"/>
+<g id="cap-estimate" fill="#53595b" stroke="#f3f0e8" stroke-width="1.7"><rect x="-5" y="-5" width="10" height="10"/></g>
+</g>
+<text id="cor" x="225" y="372" text-anchor="middle" font-size="46" font-weight="520" letter-spacing="-1.7"></text>
+<text x="225" y="398" text-anchor="middle" font-size="16" fill="#4d5251">Reported e</text></svg></div>
+<div class="metrics">
+<div class="track"><div><i></i>Measured in</div><output id="speed-in"></output><small>Incident speed u</small></div>
+<div class="track derived"><div><i></i>Inferred out</div><output id="speed-derived"></output><small>Reported e × u</small></div>
+<div class="track estimate"><div><i></i>Predicted out</div><output id="speed-estimate"></output><small>Predicted e × u</small></div>
+</div>
+</div>
+<p class="caption">Both return speeds use a ratio model. The sheet gives no independent return speed or confirmation of normal incidence.</p>
+</div>
+<div class="controls">
+<div class="row"><h2>Held impact</h2><button id="reset" class="text">Reset</button></div>
+<div class="inputs">
+<label for="ball">Ball <select id="ball" aria-describedby="selected-note"></select></label>
+<div><label for="impact">Workbook row</label>
+<div class="step">
+<button class="previous" aria-label="Previous held row for this ball">←</button>
+<select id="impact"></select>
+<button class="next" aria-label="Next held row for this ball">→</button>
+</div></div></div>
+<p id="selected-note" class="tiny"></p>
+<fieldset><legend>Use slower impacts from</legend><div class="switch" id="training">
+<button data-mode="same" aria-pressed="true">Same ball</button>
+<button data-mode="other_eight" aria-pressed="false">Other eight</button>
+</div></fieldset>
+<fieldset class="rules"><legend class="sr">Choose a prediction for the speed dial</legend>
+<div class="rule legend"><span>Rule</span><span>Predicted e</span><span>Error in e</span></div>
+<label class="rule"><span><input type="radio" name="method" value="constant">5–20 mean</span><span id="constant-p"></span><span id="constant-err"></span></label>
+<label class="rule"><span><input type="radio" name="method" value="affine" checked>Fitted line</span><span id="affine-p"></span><span id="affine-err"></span></label>
+<label class="rule"><span><input type="radio" name="method" value="local">20 m/s mean</span><span id="local-p"></span><span id="local-err"></span></label>
+</fieldset>
+<p class="tiny">Error equals prediction minus reported e.</p>
+</div>
+</section>
+<p class="sr" aria-live="polite" id="live"></p>
+<div class="under js"><p>All 41 impacts at the 25 m/s setting were kept out of the fits. The dial uses measured incident speed.</p><a href="#fit">Inspect the fit ↓</a></div>
+
+<details class="basic">
+<summary>What does the coefficient of restitution mean?</summary>
+<div class="two explain">
+<div><h3>A speed ratio</h3><p>For an ideal fixed plate, the coefficient of restitution e is the ratio of the rebound speed to the incoming speed along the collision normal. It has no units. Under this model the reported coefficient implies a rebound speed of e × u.</p><p class="equation js" id="multiply"></p></div>
+<div><h3>What the sheet records</h3><p>Column B reports the impact speed u. Column D gives the authors’ processed e. The sheet cannot establish normal incidence for each strike. Multiplying these two fields illustrates the ratio and supplies no new measurement. The dial and its ball are schematic.</p><p><a href="./theory.html#rebound">Rebound equations ↗</a></p></div>
+</div>
+</details>
+
+<section id="fit" class="section js" tabindex="-1">
+<div class="intro">
+<div><p class="kicker">Extrapolation &ensp;/&ensp; Measured impact speed</p>
+<h2>Beyond the slower hits</h2></div>
+<p>The lower settings supplied 178 impacts at <strong>4.741–20.478 m/s</strong>. All 41 held impacts were faster, at <strong>23.134–26.413 m/s</strong>. The plot uses the recorded speed of each impact.</p>
+</div>
+<div class="plot-area">
+<div class="drawing">
+<div class="row caption-row"><h3>Coefficient of restitution</h3><div class="switch" id="view" role="group" aria-label="Speed range on the plot">
+<button data-view="all" aria-pressed="true">All speeds</button><button data-view="held" aria-pressed="false">Held detail</button></div></div>
+<div class="key"><span id="used"><i></i>Used for fit</span><span id="unused"><i></i>Unused</span><span><i class="held-dot"></i>Held</span><span><i class="line"></i><b id="chart-rule"></b></span><small id="chart-name"></small></div>
+<svg class="plot" role="img" id="fit-plot" aria-label="Recorded restitution against measured impact speed"></svg>
+<p class="tiny" id="fit-note"></p>
+</div>
+<div class="inspector">
+<div class="row"><h3 id="held-title"></h3><a href="#instrument" class="text">Dial ↑</a></div>
+<div class="pair">
+<select id="fit-ball" aria-label="Ball on the coefficient plot"></select>
+<select id="fit-method" aria-label="Prediction on the coefficient plot">
+<option value="constant">5–20 mean</option><option value="affine">Fitted line</option><option value="local">20 m/s mean</option>
+</select></div>
+<div class="switch" id="fit-training" role="group" aria-label="Use slower impacts from">
+<button data-mode="same" aria-pressed="true">Same ball</button>
+<button data-mode="other_eight" aria-pressed="false">Other eight</button></div>
+<div class="held-data" role="group" aria-label="Select a held impact">
+<div class="held legend"><span>Row</span><span>u · m/s</span><span>e</span><span>Error</span></div>
+<div id="held-rows"></div></div>
+<div class="row metric"><span>Ball mean absolute error</span><strong id="ball-mae"></strong></div>
+</div>
+</div>
+<div class="case-note"><p id="ball-note"></p><button class="text" id="special">Inspect 409_1</button></div>
+<details>
+<summary>Which points enter each prediction?</summary>
+<div class="two explain">
+<div><h3>Split by nominal speed</h3>
+<p>The 5, 10, 15 and 20 m/s settings form the calibration pool. Every impact at nominal 25 m/s stays out of every fit. The models use the measured incoming speed wherever speed enters numerically.</p>
+<p>Same ball uses only that ball’s lower-speed records. Other eight pools the lower-speed records from the other balls, giving each record equal weight. That check changes specimen and speed together. Its calibration sets overlap.</p></div>
+<div><h3>Three fixed rules</h3><p>The 5–20 mean uses every available lower-speed coefficient. The line fits e = a + b u by ordinary least squares with an intercept. The 20 m/s mean uses only the nearest nominal band. All three fits keep the recorded repeats with equal weight.</p>
+<p id="line-formula" class="equation"></p>
+<p>The line continues beyond its calibration range to show the extrapolation. No values were clipped or selected by held performance.</p></div>
+</div>
+</details>
+</section>
+
+<section id="balls" class="section js">
+<div class="intro">
+<div><p class="kicker">Paired errors &ensp;/&ensp; Nine covered balls</p>
+<h2>Does the ball matter?</h2></div>
+<p>When the selected ball contributes no calibration data, the line beats the 20 m/s mean on <strong>seven of nine</strong> balls. The two tests ask different prediction questions.</p>
+</div>
+<div class="compare-top">
+<div><h3>Difference in mean absolute error</h3><p class="tiny">Fitted line minus the selected mean, in units of e.</p></div>
+<div class="switch" id="contrast" role="group" aria-label="Compare the fitted line with">
+<button data-base="local" aria-pressed="true">20 m/s mean</button><button data-base="constant" aria-pressed="false">5–20 mean</button></div>
+</div>
+<div class="diverge" aria-label="Select a specimen to inspect its held rows" role="group">
+<div class="bar-row headings"><span>Ball</span><span>Held</span><span>Same ball</span><span>Other eight</span></div>
+<div id="bar-rows"></div>
+<div id="equal" class="bar-row"></div>
+</div>
+<div class="bar-key"><span><i></i>Negative favors the line</span><span><i></i>Positive favors the mean</span></div>
+<p id="compare-caption"></p>
+<div class="summary-head">
+<h3>All six comparisons</h3>
+<div class="switch" id="weights" role="group" aria-label="Weight each group equally">
+<button data-agg="equal_specimen" aria-pressed="true">By ball</button><button data-agg="pooled_impacts" aria-pressed="false">By impact</button></div>
+</div>
+<div class="score-wrap">
+<table><caption class="sr">Errors in the coefficient and number of held impacts inside the illustrative target</caption>
+<thead><tr><th scope="col">Calibration</th><th scope="col">Rule</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">RMSE</th><th scope="col">Largest |error|</th><th scope="col">|Error| ≤ 0.020</th></tr></thead>
+<tbody id="score-rows"></tbody>
+</table></div>
+<p class="tiny" id="aggregate-note"></p>
+<p class="reading">No rule meets a mean absolute error of 0.020 with equal ball weights. In the other-eight test, the line has lower mean absolute error than the 20 m/s mean and higher root mean squared error. Larger misses weigh more heavily in the squared metric.</p>
+<details>
+<summary>How are the impacts weighted?</summary>
+<div class="two explain">
+<div><h3>Nine units of comparison</h3><p>First average within each specimen, then average the nine results equally. The main comparison is the fitted line minus the 5–20 mean on the same ball. The paired difference in mean absolute error is <strong>−0.04673</strong>. The line minus the 20 m/s mean is <strong>+0.01978</strong>.</p>
+<p>By impact gives equal weight to each of the 41 held measurements. The table shows both choices. Individual hits remain counts out of 41 either way.</p></div>
+<div><h3>Read the error units</h3><p>MAE averages absolute errors. Bias averages signed errors. RMSE takes the square root after averaging squared errors under the selected weights. All are dimensionless. The largest absolute error spans all held rows.</p>
+<p>The inclusive 0.020 target was chosen for illustration before viewing held outcomes. At exactly 25 m/s this means 0.50 m/s in an inferred return speed. It sets no measurement tolerance or sporting standard.</p></div>
+</div>
+</details>
+</section>
+
+<section class="section" id="limits">
+<div class="intro">
+<div><p class="kicker">Missing data &ensp;/&ensp; Sensitivity</p>
+<h2>Six impacts are absent.</h2></div>
+<p>The design called for five impacts per ball at each speed. The sheet contains <strong>219 of 225</strong> full-ball rows. No missing results were filled in.</p></div>
+<div class="two missing">
+<div><h3>Two calibration gaps</h3><p>At nominal 15 m/s, 405_1 and 408_1 each lack one row. Their same-ball fits keep the remaining 19 calibration impacts. Neither missing coefficient is known.</p></div>
+<div><h3>Four held gaps</h3><p>At nominal 25 m/s, 402_1 has two rows and 403_1 has four. The record gives no trial identities or reasons for the missing entries. Both specimens retain the same weight as every other ball in the main comparison.</p></div>
+</div>
+<details id="sensitivity" class="js">
+<summary>Can the missing rows or small changes reverse a result?</summary>
+<div class="two explain">
+<div><h3>Four hypothetical held impacts</h3>
+<p>Keep the same-ball fits fixed. Suppose all four missing speeds lie within the observed held interval. For any reported coefficient, the absolute difference between the two losses cannot exceed the gap between predictions. The largest possible gap occurs at an endpoint of this speed interval.</p>
+<p>The resulting bounds below use five rows per ball, leaving the calibration gaps untouched. The omission ranges drop each ball in turn from the original average, without refitting. Bounds are rounded outward.</p>
+<div class="ranges" id="missing-table"></div></div>
+<div><h3>Perturb the reported coefficients</h3>
+<p>Keep the recorded speeds fixed. Allow every calibration and held coefficient to change by at most δ. Both paired differences in mean absolute error can move by at most 5.11611 × δ under these fits.</p>
+<div class="row slider-label"><label for="delta">Maximum change δ</label><output for="delta" id="delta-label"></output></div>
+<input type="range" min="0" max="120" value="30" step="1" id="delta" aria-describedby="bound-note">
+<div id="sensitivity-rows" aria-live="polite"></div>
+<p class="tiny" id="bound-note">These are separate conditional bounds. An interval containing zero leaves the sign unresolved. It cannot demonstrate a reversal or give a confidence level.</p>
+</div>
+</div>
+<p class="note">For a prediction linear in its training coefficients, the change in absolute error is at most (1 + Σ|wᵢ|)δ, where wᵢ are the prediction weights. Add the two rule bounds, average within balls and then across balls. A common positive rescaling of all measured speeds preserves the predictions if nominal groups stay fixed.</p>
+</details>
+</section>
+
+<section id="sources" class="section two sources">
+<div><p class="kicker">Source record &ensp;/&ensp; Reuse</p><h2>What the archive supports</h2>
+<p>This is a retrospective analysis of published measurements. The comparison rules and split were fixed before inspecting the coefficient values. The data already existed publicly. There was no external blinding or prospective validation.</p>
+<p>Each of the nine covered GAA smart sliotars came from a different manufacturer. The 41 held impacts include repeats on each ball. Their independence is unknown. These records cannot separate ball and manufacturer effects or establish a universal coefficient for other surfaces.</p>
+<div class="downloads"><a class="download" href="./sliotar-example.zip">Offline example <span>ZIP ↓</span></a><button class="download js" id="csv">Held predictions <span>CSV ↓</span></button></div>
+</div>
+<div class="citations">
+<h3>Impact records</h3>
+<p>Ian Kiernan, Dublin City University (2025). <a href="https://doi.org/10.5281/zenodo.17192316"><i>Dataset for High-Speed Impact Characterisation of the GAA Smart Sliotar: Understanding Coefficient of Restitution at high speeds</i></a>, v1, Zenodo. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. See the <a href="https://zenodo.org/records/17192316/files/High%20Speed%20CoR%20Data.xlsx?download=1">high-speed workbook</a> and <a href="https://zenodo.org/records/17192316/files/Data_Listing%20for%20Paper.txt?download=1">data listing</a>.</p>
+<p>The adaptation preserves source row numbers and the recorded speed and coefficient fields for 219 impacts on nine covered balls. It renames columns and separates 45 bare-core impacts and a different drop test. The fits, speed dial and sensitivity checks are additions. The CSV retains the original speed and coefficient literals for held impacts alongside the derived results. Extra digits convey no additional measured precision.</p>
+<h3>Experimental method</h3>
+<p>Ian Kiernan, Nigel Kent, Kieran Moran and Dermot Brabazon (2026). <a href="https://doi.org/10.1177/17543371261491507"><i>High-speed impact characterisation of the GAA smart sliotar</i></a>. See the <a href="https://doras.dcu.ie/33542/">DCU author manuscript</a>, <a href="https://doras.dcu.ie/33542/1/High-Speed-Impact-Characterisation-of-the-GAA-Smart-Sliotar-Final.pdf#page=8">pp. 8–14, §§2.1–2.4</a> and <a href="https://doras.dcu.ie/33542/1/High-Speed-Impact-Characterisation-of-the-GAA-Smart-Sliotar-Final.pdf#page=18">pp. 18–19, §3.3</a>.</p>
+<h3>Timing remains unresolved</h3>
+<p>Workbook column O records 3,121 frames/s. The manuscript gives 480 frames/s in §2.4. The 2,000 Hz figure belongs to a separate drop test. Neither high-speed rate was chosen for this comparison. A common scale factor cancels in a ratio, while different tracking windows or timing errors can change it.</p>
+<details><summary>Other source discrepancies</summary>
+<p>Workbook row numbers identify records. They do not establish trial order. The workbook lacks the underlying image sequences and timing windows. The SD columns C and E cannot establish uncertainty on the processed means. On rows 216–220 for 409_1, C ranges from 16.370 to 18.711 and E from 0.286 to 0.326. The approach-angle entry F220 is −25.861 with no unit in the heading. Seven entries in the contact-time column L exceed 560 on its recorded scale. All eligible speed and coefficient pairs remain.</p>
+<p>A descriptive calculation by nominal speed gives F(4,214) = 134.37 on the covered balls. Pooling in the cores reproduces the article’s F(4,259) = 118.59. That match cannot identify the authors’ processing history. The prediction test excludes all cores.</p>
+</details>
+</div>
+</section>
+</main>
+<footer class="wrap"><a href="./#measurements">← Measurements</a><a href="./guide.html#materials">Materials guide</a><a href="./theory.html#rebound">Theory</a><a href="#top">Top ↑</a></footer>
+<script type="application/json" id="evidence">{"columns":["source_row","specimen","ball_type","nominal_m_s","impact_m_s","cor","camera_fps_field"],"impacts":[["2","401_1","Full","5","5.4340000000000002","0.58199999999999996","3121"],["3","401_1","Full","5","5.548","0.58799999999999997","3121"],["4","401_1","Full","5","5.5910000000000002","0.59799999999999998","3121"],["5","401_1","Full","5","5.1150000000000002","0.60499999999999998","3121"],["6","401_1","Full","5","5.234","0.624","3121"],["7","401_1","Full","10","9.8369999999999997","0.54000000000000004","3121"],["8","401_1","Full","10","9.9009999999999998","0.54400000000000004","3121"],["9","401_1","Full","10","10.863","0.55200000000000005","3121"],["10","401_1","Full","10","10.449999999999999","0.55300000000000005","3121"],["11","401_1","Full","10","10.109999999999999","0.55700000000000005","3121"],["12","401_1","Full","15","14.73","0.42699999999999999","3121"],["13","401_1","Full","15","14.081","0.43099999999999999","3121"],["14","401_1","Full","15","13.952","0.47199999999999998","3121"],["15","401_1","Full","15","13.57","0.48199999999999998","3121"],["16","401_1","Full","15","13.545999999999999","0.48799999999999999","3121"],["17","401_1","Full","20","19.797000000000001","0.40799999999999997","3121"],["18","401_1","Full","20","19.161999999999999","0.42199999999999999","3121"],["19","401_1","Full","20","20.366","0.435","3121"],["20","401_1","Full","20","19.905999999999999","0.438","3121"],["21","401_1","Full","20","20.033000000000001","0.44","3121"],["22","401_1","Full","25","23.693000000000001","0.433","3121"],["23","401_1","Full","25","23.765000000000001","0.41399999999999998","3121"],["24","401_1","Full","25","24.431000000000001","0.40699999999999997","3121"],["25","401_1","Full","25","24.890000000000001","0.41299999999999998","3121"],["26","401_1","Full","25","24.913","0.42299999999999999","3121"],["27","402_1","Full","5","5.8639999999999999","0.57499999999999996","3121"],["28","402_1","Full","5","5.4450000000000003","0.57599999999999996","3121"],["29","402_1","Full","5","5.4889999999999999","0.58899999999999997","3121"],["30","402_1","Full","5","5.8769999999999998","0.59199999999999997","3121"],["31","402_1","Full","5","5.8090000000000002","0.59699999999999998","3121"],["32","402_1","Full","10","9.2319999999999993","0.52500000000000002","3121"],["33","402_1","Full","10","9.5389999999999997","0.52500000000000002","3121"],["34","402_1","Full","10","9.0350000000000001","0.52700000000000002","3121"],["35","402_1","Full","10","9.9039999999999999","0.53100000000000003","3121"],["36","402_1","Full","10","9.6170000000000009","0.53800000000000003","3121"],["37","402_1","Full","15","13.512","0.45800000000000002","3121"],["38","402_1","Full","15","13.195","0.46899999999999997","3121"],["39","402_1","Full","15","14.237","0.46999999999999997","3121"],["40","402_1","Full","15","13.169","0.48099999999999998","3121"],["41","402_1","Full","15","13.339","0.48699999999999999","3121"],["42","402_1","Full","20","19.506","0.42599999999999999","3121"],["43","402_1","Full","20","20.213999999999999","0.433","3121"],["44","402_1","Full","20","19.914999999999999","0.435","3121"],["45","402_1","Full","20","19.09","0.44600000000000001","3121"],["46","402_1","Full","20","19.716999999999999","0.45000000000000001","3121"],["47","402_1","Full","25","26.413","0.40999999999999998","3121"],["48","402_1","Full","25","24.792000000000002","0.41699999999999998","3121"],["49","403_1","Full","5","5.8659999999999997","0.58599999999999997","3121"],["50","403_1","Full","5","5.5380000000000003","0.59499999999999997","3121"],["51","403_1","Full","5","5.9660000000000002","0.59599999999999997","3121"],["52","403_1","Full","5","5.3280000000000003","0.59799999999999998","3121"],["53","403_1","Full","5","5.1059999999999999","0.60399999999999998","3121"],["54","403_1","Full","10","10.587999999999999","0.51700000000000002","3121"],["55","403_1","Full","10","10.074","0.52300000000000002","3121"],["56","403_1","Full","10","10.579000000000001","0.52400000000000002","3121"],["57","403_1","Full","10","10.708","0.52400000000000002","3121"],["58","403_1","Full","10","10.193","0.52700000000000002","3121"],["59","403_1","Full","15","14.366","0.436","3121"],["60","403_1","Full","15","14.300000000000001","0.439","3121"],["61","403_1","Full","15","12.955","0.44700000000000001","3121"],["62","403_1","Full","15","13.762","0.46400000000000002","3121"],["63","403_1","Full","15","12.938000000000001","0.47999999999999998","3121"],["64","403_1","Full","20","19.943000000000001","0.41899999999999998","3121"],["65","403_1","Full","20","19.030000000000001","0.42999999999999999","3121"],["66","403_1","Full","20","19.513999999999999","0.434","3121"],["67","403_1","Full","20","19.113","0.44900000000000001","3121"],["68","403_1","Full","20","20.478000000000002","0.45200000000000001","3121"],["69","403_1","Full","25","24.774999999999999","0.40799999999999997","3121"],["70","403_1","Full","25","24.745000000000001","0.41299999999999998","3121"],["71","403_1","Full","25","23.75","0.41699999999999998","3121"],["72","403_1","Full","25","24.605","0.42799999999999999","3121"],["73","404_1","Full","5","5.4290000000000003","0.60699999999999998","3121"],["74","404_1","Full","5","5.0289999999999999","0.60899999999999999","3121"],["75","404_1","Full","5","5.266","0.60899999999999999","3121"],["76","404_1","Full","5","5.4089999999999998","0.61099999999999999","3121"],["77","404_1","Full","5","5.3339999999999996","0.61699999999999999","3121"],["78","404_1","Full","10","10.284000000000001","0.51700000000000002","3121"],["79","404_1","Full","10","10.762","0.51700000000000002","3121"],["80","404_1","Full","10","10.315","0.52700000000000002","3121"],["81","404_1","Full","10","10.425000000000001","0.52800000000000002","3121"],["82","404_1","Full","10","10.991","0.52900000000000003","3121"],["83","404_1","Full","15","12.494999999999999","0.46400000000000002","3121"],["84","404_1","Full","15","13.821","0.46500000000000002","3121"],["85","404_1","Full","15","13.865","0.47699999999999998","3121"],["86","404_1","Full","15","14.318","0.48099999999999998","3121"],["87","404_1","Full","15","13.666","0.5","3121"],["88","404_1","Full","20","20.195","0.39500000000000002","3121"],["89","404_1","Full","20","19.673999999999999","0.43099999999999999","3121"],["90","404_1","Full","20","19.213999999999999","0.443","3121"],["91","404_1","Full","20","19.305","0.44400000000000001","3121"],["92","404_1","Full","20","19.417000000000002","0.45300000000000001","3121"],["93","404_1","Full","25","24.193000000000001","0.40999999999999998","3121"],["94","404_1","Full","25","24.312000000000001","0.41599999999999998","3121"],["95","404_1","Full","25","25.471","0.41799999999999998","3121"],["96","404_1","Full","25","25.484000000000002","0.42099999999999999","3121"],["97","404_1","Full","25","26.056000000000001","0.40999999999999998","3121"],["98","405_1","Full","5","5.2290000000000001","0.63300000000000001","3121"],["99","405_1","Full","5","5.3209999999999997","0.64300000000000002","3121"],["100","405_1","Full","5","5.5039999999999996","0.63500000000000001","3121"],["101","405_1","Full","5","5.71","0.64200000000000002","3121"],["102","405_1","Full","5","5.7110000000000003","0.63900000000000001","3121"],["103","405_1","Full","10","10.901","0.58699999999999997","3121"],["104","405_1","Full","10","10.768000000000001","0.58899999999999997","3121"],["105","405_1","Full","10","10.313000000000001","0.59099999999999997","3121"],["106","405_1","Full","10","10.629","0.59099999999999997","3121"],["107","405_1","Full","10","10.824","0.59299999999999997","3121"],["108","405_1","Full","20","19.754999999999999","0.48199999999999998","3121"],["109","405_1","Full","20","20.326000000000001","0.52200000000000002","3121"],["110","405_1","Full","20","18.131","0.52400000000000002","3121"],["111","405_1","Full","20","18.193999999999999","0.52800000000000002","3121"],["112","405_1","Full","20","19.744","0.53700000000000003","3121"],["113","405_1","Full","25","23.663","0.499","3121"],["114","405_1","Full","25","26.140999999999998","0.5","3121"],["115","405_1","Full","25","24.707000000000001","0.501","3121"],["116","405_1","Full","25","24.379000000000001","0.505","3121"],["117","405_1","Full","25","23.134","0.52700000000000002","3121"],["118","405_1","Full","15","12.244","0.56100000000000005","3121"],["119","405_1","Full","15","13.529999999999999","0.56899999999999995","3121"],["120","405_1","Full","15","14.234999999999999","0.57799999999999996","3121"],["121","405_1","Full","15","15.776","0.57699999999999996","3121"],["122","406_1","Full","5","5.5839999999999996","0.58699999999999997","3121"],["123","406_1","Full","5","5.7869999999999999","0.59999999999999998","3121"],["124","406_1","Full","5","5.6429999999999998","0.60399999999999998","3121"],["125","406_1","Full","5","5.5380000000000003","0.60499999999999998","3121"],["126","406_1","Full","5","5.0650000000000004","0.61199999999999999","3121"],["127","406_1","Full","10","10.677","0.51000000000000001","3121"],["128","406_1","Full","10","10.372","0.51400000000000001","3121"],["129","406_1","Full","10","10.863","0.52000000000000002","3121"],["130","406_1","Full","10","10.771000000000001","0.52100000000000002","3121"],["131","406_1","Full","10","10.343999999999999","0.52300000000000002","3121"],["132","406_1","Full","15","15.981999999999999","0.41299999999999998","3121"],["133","406_1","Full","15","15.901999999999999","0.42399999999999999","3121"],["134","406_1","Full","15","14.217000000000001","0.46300000000000002","3121"],["135","406_1","Full","15","14.454000000000001","0.46500000000000002","3121"],["136","406_1","Full","15","14.112","0.46999999999999997","3121"],["137","406_1","Full","20","19.838000000000001","0.40100000000000002","3121"],["138","406_1","Full","20","19.844000000000001","0.434","3121"],["139","406_1","Full","20","18.678999999999998","0.443","3121"],["140","406_1","Full","20","19.239999999999998","0.44800000000000001","3121"],["141","406_1","Full","20","19.030000000000001","0.45400000000000001","3121"],["142","406_1","Full","25","26.297000000000001","0.39800000000000002","3121"],["143","406_1","Full","25","25.192","0.40899999999999997","3121"],["144","406_1","Full","25","25.026","0.40999999999999998","3121"],["145","406_1","Full","25","23.911999999999999","0.41399999999999998","3121"],["146","406_1","Full","25","24.027000000000001","0.41499999999999998","3121"],["147","407_1","Full","5","4.7409999999999997","0.56699999999999995","3121"],["148","407_1","Full","5","5.2240000000000002","0.56899999999999995","3121"],["149","407_1","Full","5","5.4779999999999998","0.57299999999999995","3121"],["150","407_1","Full","5","5.3710000000000004","0.57999999999999996","3121"],["151","407_1","Full","5","5.8630000000000004","0.58199999999999996","3121"],["152","407_1","Full","10","10.984","0.49099999999999999","3121"],["153","407_1","Full","10","10.41","0.499","3121"],["154","407_1","Full","10","10.609","0.504","3121"],["155","407_1","Full","10","10.664999999999999","0.505","3121"],["156","407_1","Full","10","9.9130000000000003","0.50800000000000001","3121"],["157","407_1","Full","15","14.401","0.42099999999999999","3121"],["158","407_1","Full","15","14.323","0.42499999999999999","3121"],["159","407_1","Full","15","14.004","0.441","3121"],["160","407_1","Full","15","14.140000000000001","0.442","3121"],["161","407_1","Full","15","13.631","0.44700000000000001","3121"],["162","407_1","Full","20","18.934000000000001","0.38100000000000001","3121"],["163","407_1","Full","20","20.187000000000001","0.41199999999999998","3121"],["164","407_1","Full","20","19.402999999999999","0.42899999999999999","3121"],["165","407_1","Full","20","19.98","0.42999999999999999","3121"],["166","407_1","Full","20","19.396000000000001","0.432","3121"],["167","407_1","Full","25","23.640000000000001","0.38900000000000001","3121"],["168","407_1","Full","25","24.190000000000001","0.39000000000000001","3121"],["169","407_1","Full","25","24.873000000000001","0.39000000000000001","3121"],["170","407_1","Full","25","24.311","0.40899999999999997","3121"],["171","407_1","Full","25","23.228000000000002","0.40999999999999998","3121"],["172","408_1","Full","5","5.2539999999999996","0.56399999999999995","3121"],["173","408_1","Full","5","5.8159999999999998","0.56599999999999995","3121"],["174","408_1","Full","5","5.5149999999999997","0.56899999999999995","3121"],["175","408_1","Full","5","5.3419999999999996","0.58199999999999996","3121"],["176","408_1","Full","5","5.3659999999999997","0.58199999999999996","3121"],["177","408_1","Full","10","10.388999999999999","0.5","3121"],["178","408_1","Full","10","10.49","0.5","3121"],["179","408_1","Full","10","10.167999999999999","0.50600000000000001","3121"],["180","408_1","Full","10","10.621","0.50900000000000001","3121"],["181","408_1","Full","10","10.255000000000001","0.51700000000000002","3121"],["182","408_1","Full","15","12.859","0.45000000000000001","3121"],["183","408_1","Full","15","14.225","0.44600000000000001","3121"],["184","408_1","Full","15","13.734","0.44700000000000001","3121"],["185","408_1","Full","15","14.115","0.44800000000000001","3121"],["186","408_1","Full","20","19.07","0.42199999999999999","3121"],["187","408_1","Full","20","19.021999999999998","0.42499999999999999","3121"],["188","408_1","Full","20","19.433","0.42499999999999999","3121"],["189","408_1","Full","20","19.114999999999998","0.42899999999999999","3121"],["190","408_1","Full","20","19.172999999999998","0.439","3121"],["191","408_1","Full","25","24.094999999999999","0.373","3121"],["192","408_1","Full","25","24.890000000000001","0.39500000000000002","3121"],["193","408_1","Full","25","25.213000000000001","0.42399999999999999","3121"],["194","408_1","Full","25","25.381","0.39500000000000002","3121"],["195","408_1","Full","25","26.138000000000002","0.379","3121"],["196","409_1","Full","5","5.8760000000000003","0.66600000000000004","3121"],["197","409_1","Full","5","5.3979999999999997","0.68300000000000005","3121"],["198","409_1","Full","5","5.6319999999999997","0.68400000000000005","3121"],["199","409_1","Full","5","5.617","0.68999999999999995","3121"],["200","409_1","Full","5","5.9909999999999997","0.69199999999999995","3121"],["201","409_1","Full","10","10.49","0.61799999999999999","3121"],["202","409_1","Full","10","10.169","0.62","3121"],["203","409_1","Full","10","10.723000000000001","0.63100000000000001","3121"],["204","409_1","Full","10","10.125","0.63400000000000001","3121"],["205","409_1","Full","10","10.371","0.63500000000000001","3121"],["206","409_1","Full","15","15.042999999999999","0.54700000000000004","3121"],["207","409_1","Full","15","13.631","0.55800000000000005","3121"],["208","409_1","Full","15","14.324","0.57699999999999996","3121"],["209","409_1","Full","15","13.789999999999999","0.58099999999999996","3121"],["210","409_1","Full","15","14.166","0.58699999999999997","3121"],["211","409_1","Full","20","19.994","0.53600000000000003","3121"],["212","409_1","Full","20","19.032","0.54300000000000004","3121"],["213","409_1","Full","20","19.315999999999999","0.55700000000000005","3121"],["214","409_1","Full","20","19.648","0.55800000000000005","3121"],["215","409_1","Full","20","18.809000000000001","0.55900000000000005","3121"],["216","409_1","Full","25","24.035","0.41799999999999998","3121"],["217","409_1","Full","25","24.465","0.41799999999999998","3121"],["218","409_1","Full","25","24.158000000000001","0.41899999999999998","3121"],["219","409_1","Full","25","23.606999999999999","0.42099999999999999","3121"],["220","409_1","Full","25","24.245999999999999","0.42399999999999999","3121"]],"fields":["mode","source_row","specimen","impact_m_s","constant","affine","local","reported_cor","constant_error","constant_abs","constant_exceeds","affine_error","affine_abs","affine_exceeds","local_error","local_abs","local_exceeds"],"scores":[["same","22","401_1","23.693","0.5093","0.3676784967487713","0.4286","0.433","0.07629999999999998","0.07629999999999998","1","-0.06532150325122871","0.06532150325122871","1","-0.004400000000000015","0.004400000000000015","0"],["same","23","401_1","23.765","0.5093","0.36677865398607123","0.4286","0.414","0.0953","0.0953","1","-0.047221346013928744","0.047221346013928744","1","0.014600000000000002","0.014600000000000002","0"],["same","24","401_1","24.431","0.5093","0.3584551084310955","0.4286","0.407","0.1023","0.1023","1","-0.04854489156890446","0.04854489156890446","1","0.021600000000000008","0.021600000000000008","1"],["same","25","401_1","24.89","0.5093","0.3527186108188825","0.4286","0.413","0.0963","0.0963","1","-0.06028138918111747","0.06028138918111747","1","0.015600000000000003","0.015600000000000003","0"],["same","26","401_1","24.913","0.5093","0.35243116104746447","0.4286","0.423","0.08629999999999999","0.08629999999999999","1","-0.07056883895253552","0.07056883895253552","1","0.005599999999999994","0.005599999999999994","0"],["same","47","402_1","26.413","0.5065","0.3557557504104342","0.438","0.41","0.09649999999999997","0.09649999999999997","1","-0.05424424958956575","0.05424424958956575","1","0.028000000000000025","0.028000000000000025","1"],["same","48","402_1","24.792","0.5065","0.3728105167613746","0.438","0.417","0.08949999999999997","0.08949999999999997","1","-0.04418948323862537","0.04418948323862537","1","0.02100000000000002","0.02100000000000002","1"],["same","69","403_1","24.775","0.5022","0.3573320271853111","0.4368","0.408","0.0942","0.0942","1","-0.05066797281468888","0.05066797281468888","1","0.028800000000000048","0.028800000000000048","1"],["same","70","403_1","24.745","0.5022","0.35768088947460414","0.4368","0.413","0.0892","0.0892","1","-0.05531911052539584","0.05531911052539584","1","0.023800000000000043","0.023800000000000043","1"],["same","71","403_1","23.75","0.5022","0.36925148873615743","0.4368","0.417","0.0852","0.0852","1","-0.04774851126384255","0.04774851126384255","1","0.01980000000000004","0.01980000000000004","0"],["same","72","403_1","24.605","0.5022","0.3593089134913051","0.4368","0.428","0.07419999999999999","0.07419999999999999","1","-0.06869108650869488","0.06869108650869488","1","0.00880000000000003","0.00880000000000003","0"],["same","93","404_1","24.193","0.5112","0.3628927353869349","0.4332","0.41","0.10120000000000001","0.10120000000000001","1","-0.04710726461306508","0.04710726461306508","1","0.0232","0.0232","1"],["same","94","404_1","24.312","0.5112","0.361413677326967","0.4332","0.416","0.0952","0.0952","1","-0.05458632267303298","0.05458632267303298","1","0.017199999999999993","0.017199999999999993","0"],["same","95","404_1","25.471","0.5112","0.3470083975664395","0.4332","0.418","0.0932","0.0932","1","-0.07099160243356051","0.07099160243356051","1","0.015199999999999991","0.015199999999999991","0"],["same","96","404_1","25.484","0.5112","0.3468468197951825","0.4332","0.421","0.0902","0.0902","1","-0.07415318020481748","0.07415318020481748","1","0.012199999999999989","0.012199999999999989","0"],["same","97","404_1","26.056","0.5112","0.3397373978598747","0.4332","0.41","0.10120000000000001","0.10120000000000001","1","-0.07026260214012525","0.07026260214012525","1","0.0232","0.0232","1"],["same","113","405_1","23.663","0.5800526315789474","0.48443581241946143","0.5186","0.499","0.08105263157894738","0.08105263157894738","1","-0.014564187580538568","0.014564187580538568","0","0.01959999999999995","0.01959999999999995","0"],["same","114","405_1","26.141","0.5800526315789474","0.46366631050175405","0.5186","0.5","0.08005263157894738","0.08005263157894738","1","-0.03633368949824595","0.03633368949824595","1","0.01859999999999995","0.01859999999999995","0"],["same","115","405_1","24.707","0.5800526315789474","0.4756854653645436","0.5186","0.501","0.07905263157894737","0.07905263157894737","1","-0.02531453463545641","0.02531453463545641","1","0.01759999999999995","0.01759999999999995","0"],["same","116","405_1","24.379","0.5800526315789474","0.4784346165465484","0.5186","0.505","0.07505263157894737","0.07505263157894737","1","-0.026565383453451608","0.026565383453451608","1","0.013599999999999945","0.013599999999999945","0"],["same","117","405_1","23.134","0.5800526315789474","0.48886965685629247","0.5186","0.527","0.05305263157894735","0.05305263157894735","1","-0.03813034314370756","0.03813034314370756","1","-0.008400000000000074","0.008400000000000074","0"],["same","142","406_1","26.297","0.5005499999999999","0.32763303552038253","0.43600000000000005","0.398","0.10254999999999992","0.10254999999999992","1","-0.07036696447961749","0.07036696447961749","1","0.038000000000000034","0.038000000000000034","1"],["same","143","406_1","25.192","0.5005499999999999","0.34158008956822067","0.43600000000000005","0.409","0.09154999999999996","0.09154999999999996","1","-0.0674199104317793","0.0674199104317793","1","0.02700000000000008","0.02700000000000008","1"],["same","144","406_1","25.026","0.5005499999999999","0.3436753031174887","0.43600000000000005","0.41","0.09054999999999996","0.09054999999999996","1","-0.0663246968825113","0.0663246968825113","1","0.02600000000000008","0.02600000000000008","1"],["same","145","406_1","23.912","0.5005499999999999","0.35773595308064854","0.43600000000000005","0.414","0.08654999999999996","0.08654999999999996","1","-0.05626404691935144","0.05626404691935144","1","0.022000000000000075","0.022000000000000075","1"],["same","146","406_1","24.027","0.5005499999999999","0.35628444971820383","0.43600000000000005","0.415","0.08554999999999996","0.08554999999999996","1","-0.05871555028179615","0.05871555028179615","1","0.021000000000000074","0.021000000000000074","1"],["same","167","407_1","23.64","0.4819","0.3538182628978215","0.4168","0.389","0.09289999999999998","0.09289999999999998","1","-0.035181737102178534","0.035181737102178534","1","0.02779999999999999","0.02779999999999999","1"],["same","168","407_1","24.19","0.4819","0.34756046626135506","0.4168","0.39","0.09189999999999998","0.09189999999999998","1","-0.04243953373864495","0.04243953373864495","1","0.02679999999999999","0.02679999999999999","1"],["same","169","407_1","24.873","0.4819","0.3397894206200704","0.4168","0.39","0.09189999999999998","0.09189999999999998","1","-0.05021057937992962","0.05021057937992962","1","0.02679999999999999","0.02679999999999999","1"],["same","170","407_1","24.311","0.4819","0.3461837510013325","0.4168","0.409","0.07290000000000002","0.07290000000000002","1","-0.0628162489986675","0.0628162489986675","1","0.007800000000000029","0.007800000000000029","0"],["same","171","407_1","23.228","0.4819","0.3585059214691382","0.4168","0.41","0.07190000000000002","0.07190000000000002","1","-0.0514940785308618","0.0514940785308618","1","0.006800000000000028","0.006800000000000028","0"],["same","191","408_1","24.095","0.4908421052631579","0.3615946498565535","0.42800000000000005","0.373","0.11784210526315791","0.11784210526315791","1","-0.011405350143446513","0.011405350143446513","0","0.05500000000000005","0.05500000000000005","1"],["same","192","408_1","24.89","0.4908421052631579","0.35302610566640164","0.42800000000000005","0.395","0.0958421052631579","0.0958421052631579","1","-0.04197389433359838","0.04197389433359838","1","0.03300000000000003","0.03300000000000003","1"],["same","193","408_1","25.213","0.4908421052631579","0.3495447977753085","0.42800000000000005","0.424","0.06684210526315792","0.06684210526315792","1","-0.07445520222469149","0.07445520222469149","1","0.004000000000000059","0.004000000000000059","0"],["same","194","408_1","25.381","0.4908421052631579","0.34773408655021987","0.42800000000000005","0.395","0.0958421052631579","0.0958421052631579","1","-0.04726591344978015","0.04726591344978015","1","0.03300000000000003","0.03300000000000003","1"],["same","195","408_1","26.138","0.4908421052631579","0.3395751079943143","0.42800000000000005","0.379","0.11184210526315791","0.11184210526315791","1","-0.03942489200568572","0.03942489200568572","1","0.049000000000000044","0.049000000000000044","1"],["same","216","409_1","24.035","0.6078","0.4910785600333521","0.5506","0.418","0.18980000000000002","0.18980000000000002","1","0.07307856003335211","0.07307856003335211","1","0.1326","0.1326","1"],["same","217","409_1","24.465","0.6078","0.48676214291175435","0.5506","0.418","0.18980000000000002","0.18980000000000002","1","0.06876214291175436","0.06876214291175436","1","0.1326","0.1326","1"],["same","218","409_1","24.158","0.6078","0.48984386397298807","0.5506","0.419","0.18880000000000002","0.18880000000000002","1","0.07084386397298809","0.07084386397298809","1","0.1316","0.1316","1"],["same","219","409_1","23.607","0.6078","0.4953749007962448","0.5506","0.421","0.18680000000000002","0.18680000000000002","1","0.07437490079624481","0.07437490079624481","1","0.1296","0.1296","1"],["same","220","409_1","24.246","0.6078","0.4889605041899634","0.5506","0.424","0.18380000000000002","0.18380000000000002","1","0.06496050418996341","0.06496050418996341","1","0.1266","0.1266","1"],["other_eight","22","401_1","23.693","0.5224683544303798","0.39768973522865736","0.45725","0.433","0.08946835443037976","0.08946835443037976","1","-0.035310264771342637","0.035310264771342637","1","0.024249999999999994","0.024249999999999994","1"],["other_eight","23","401_1","23.765","0.5224683544303798","0.3969009936963959","0.45725","0.414","0.10846835443037978","0.10846835443037978","1","-0.01709900630360406","0.01709900630360406","0","0.04325000000000001","0.04325000000000001","1"],["other_eight","24","401_1","24.431","0.5224683544303798","0.3896051345229773","0.45725","0.407","0.11546835443037978","0.11546835443037978","1","-0.01739486547702268","0.01739486547702268","0","0.05025000000000002","0.05025000000000002","1"],["other_eight","25","401_1","24.89","0.5224683544303798","0.3845769072548104","0.45725","0.413","0.10946835443037978","0.10946835443037978","1","-0.02842309274518956","0.02842309274518956","1","0.04425000000000001","0.04425000000000001","1"],["other_eight","26","401_1","24.913","0.5224683544303798","0.38432494815422685","0.45725","0.423","0.09946835443037977","0.09946835443037977","1","-0.038675051845773134","0.038675051845773134","1","0.03425","0.03425","1"],["other_eight","47","402_1","26.413","0.5228227848101266","0.36461452142886286","0.45607499999999995","0.41","0.11282278481012659","0.11282278481012659","1","-0.04538547857113712","0.04538547857113712","1","0.04607499999999998","0.04607499999999998","1"],["other_eight","48","402_1","24.792","0.5228227848101266","0.3828346104792157","0.45607499999999995","0.417","0.10582278481012658","0.10582278481012658","1","-0.034165389520784295","0.034165389520784295","1","0.03907499999999997","0.03907499999999997","1"],["other_eight","69","403_1","24.775","0.5233670886075948","0.38525200622029687","0.456225","0.408","0.11536708860759487","0.11536708860759487","1","-0.022747993779703102","0.022747993779703102","1","0.04822500000000002","0.04822500000000002","1"],["other_eight","70","403_1","24.745","0.5233670886075948","0.3855843652308717","0.456225","0.413","0.11036708860759487","0.11036708860759487","1","-0.027415634769128283","0.027415634769128283","1","0.04322500000000001","0.04322500000000001","1"],["other_eight","71","403_1","23.75","0.5233670886075948","0.39660760574826986","0.456225","0.417","0.10636708860759486","0.10636708860759486","1","-0.020392394251730117","0.020392394251730117","1","0.03922500000000001","0.03922500000000001","1"],["other_eight","72","403_1","24.605","0.5233670886075948","0.3871353739468875","0.456225","0.428","0.09536708860759485","0.09536708860759485","1","-0.040864626053112474","0.040864626053112474","1","0.028225","0.028225","1"],["other_eight","93","404_1","24.193","0.5222278481012659","0.39182476161753826","0.456675","0.41","0.1122278481012659","0.1122278481012659","1","-0.01817523838246171","0.01817523838246171","0","0.04667500000000002","0.04667500000000002","1"],["other_eight","94","404_1","24.312","0.5222278481012659","0.39051827579343257","0.456675","0.416","0.1062278481012659","0.1062278481012659","1","-0.025481724206567413","0.025481724206567413","1","0.04067500000000002","0.04067500000000002","1"],["other_eight","95","404_1","25.471","0.5222278481012659","0.37779376259899095","0.456675","0.418","0.1042278481012659","0.1042278481012659","1","-0.04020623740100904","0.04020623740100904","1","0.038675000000000015","0.038675000000000015","1"],["other_eight","96","404_1","25.484","0.5222278481012659","0.3776510372568617","0.456675","0.421","0.1012278481012659","0.1012278481012659","1","-0.043348962743138264","0.043348962743138264","1","0.03567500000000001","0.03567500000000001","1"],["other_eight","97","404_1","26.056","0.5222278481012659","0.37137112220317703","0.456675","0.41","0.1122278481012659","0.1122278481012659","1","-0.03862887779682295","0.03862887779682295","1","0.04667500000000002","0.04667500000000002","1"],["other_eight","113","405_1","23.663","0.5139308176100629","0.3839611203041578","0.446","0.499","0.014930817610062874","0.014930817610062874","0","-0.1150388796958422","0.1150388796958422","1","-0.05299999999999999","0.05299999999999999","1"],["other_eight","114","405_1","26.141","0.5139308176100629","0.3555786102469524","0.446","0.5","0.013930817610062873","0.013930817610062873","0","-0.14442138975304758","0.14442138975304758","1","-0.05399999999999999","0.05399999999999999","1"],["other_eight","115","405_1","24.707","0.5139308176100629","0.3720033557764248","0.446","0.501","0.012930817610062872","0.012930817610062872","0","-0.1289966442235752","0.1289966442235752","1","-0.05499999999999999","0.05499999999999999","1"],["other_eight","116","405_1","24.379","0.5139308176100629","0.37576020133686194","0.446","0.505","0.008930817610062869","0.008930817610062869","0","-0.12923979866313806","0.12923979866313806","1","-0.059","0.059","1"],["other_eight","117","405_1","23.134","0.5139308176100629","0.39002017915010684","0.446","0.527","-0.01306918238993715","0.01306918238993715","0","-0.13697982084989319","0.13697982084989319","1","-0.08100000000000002","0.08100000000000002","1"],["other_eight","142","406_1","26.297","0.5235759493670886","0.37031942491188247","0.456325","0.398","0.1255759493670886","0.1255759493670886","1","-0.027680575088117554","0.027680575088117554","1","0.05832499999999996","0.05832499999999996","1"],["other_eight","143","406_1","25.192","0.5235759493670886","0.38239485165080855","0.456325","0.409","0.11457594936708865","0.11457594936708865","1","-0.02660514834919142","0.02660514834919142","1","0.047325000000000006","0.047325000000000006","1"],["other_eight","144","406_1","25.026","0.5235759493670886","0.38420889765864724","0.456325","0.41","0.11357594936708865","0.11357594936708865","1","-0.025791102341352734","0.025791102341352734","1","0.046325000000000005","0.046325000000000005","1"],["other_eight","145","406_1","23.912","0.5235759493670886","0.39638267628956464","0.456325","0.414","0.10957594936708864","0.10957594936708864","1","-0.01761732371043534","0.01761732371043534","0","0.042325","0.042325","1"],["other_eight","146","406_1","24.027","0.5235759493670886","0.39512595766967634","0.456325","0.415","0.10857594936708864","0.10857594936708864","1","-0.019874042330323638","0.019874042330323638","0","0.041325","0.041325","1"],["other_eight","167","407_1","23.64","0.5259367088607595","0.4001235120821681","0.458725","0.389","0.13693670886075948","0.13693670886075948","1","0.011123512082168108","0.011123512082168108","0","0.06972499999999998","0.06972499999999998","1"],["other_eight","168","407_1","24.19","0.5259367088607595","0.39402151558265053","0.458725","0.39","0.13593670886075948","0.13593670886075948","1","0.0040215155826505145","0.0040215155826505145","0","0.06872499999999998","0.06872499999999998","1"],["other_eight","169","407_1","24.873","0.5259367088607595","0.3864439453841587","0.458725","0.39","0.13593670886075948","0.13593670886075948","1","-0.0035560546158412976","0.0035560546158412976","0","0.06872499999999998","0.06872499999999998","1"],["other_eight","170","407_1","24.311","0.5259367088607595","0.3926790763527567","0.458725","0.409","0.11693670886075952","0.11693670886075952","1","-0.0163209236472433","0.0163209236472433","0","0.04972500000000002","0.04972500000000002","1"],["other_eight","171","407_1","23.228","0.5259367088607595","0.40469446218726124","0.458725","0.41","0.11593670886075952","0.11593670886075952","1","-0.0053055378127387365","0.0053055378127387365","0","0.04872500000000002","0.04872500000000002","1"],["other_eight","191","408_1","24.095","0.5245911949685534","0.39267713878726396","0.457325","0.373","0.15159119496855344","0.15159119496855344","1","0.01967713878726396","0.01967713878726396","0","0.08432499999999998","0.08432499999999998","1"],["other_eight","192","408_1","24.89","0.5245911949685534","0.383760366361856","0.457325","0.395","0.12959119496855342","0.12959119496855342","1","-0.011239633638144009","0.011239633638144009","0","0.062324999999999964","0.062324999999999964","1"],["other_eight","193","408_1","25.213","0.5245911949685534","0.38013757706197326","0.457325","0.424","0.10059119496855345","0.10059119496855345","1","-0.043862422938026724","0.043862422938026724","1","0.033324999999999994","0.033324999999999994","1"],["other_eight","194","408_1","25.381","0.5245911949685534","0.3782532779833965","0.457325","0.395","0.12959119496855342","0.12959119496855342","1","-0.016746722016603544","0.016746722016603544","0","0.062324999999999964","0.062324999999999964","1"],["other_eight","195","408_1","26.138","0.5245911949685534","0.3697627160638571","0.457325","0.379","0.14559119496855344","0.14559119496855344","1","-0.009237283936142926","0.009237283936142926","0","0.07832499999999998","0.07832499999999998","1"],["other_eight","216","409_1","24.035","0.51","0.37715415907989186","0.442","0.418","0.09200000000000003","0.09200000000000003","1","-0.04084584092010812","0.04084584092010812","1","0.02400000000000002","0.02400000000000002","1"],["other_eight","217","409_1","24.465","0.51","0.37228767521724715","0.442","0.418","0.09200000000000003","0.09200000000000003","1","-0.04571232478275283","0.04571232478275283","1","0.02400000000000002","0.02400000000000002","1"],["other_eight","218","409_1","24.158","0.51","0.37576211834708884","0.442","0.419","0.09100000000000003","0.09100000000000003","1","-0.04323788165291115","0.04323788165291115","1","0.02300000000000002","0.02300000000000002","1"],["other_eight","219","409_1","23.607","0.51","0.3819980081338731","0.442","0.421","0.08900000000000002","0.08900000000000002","1","-0.039001991866126906","0.039001991866126906","1","0.02100000000000002","0.02100000000000002","1"],["other_eight","220","409_1","24.246","0.51","0.37476618676589646","0.442","0.424","0.08600000000000002","0.08600000000000002","1","-0.04923381323410353","0.04923381323410353","1","0.018000000000000016","0.018000000000000016","0"]],"fits":{"same":{"401_1":{"n":20,"local_n":5,"lo":5.115,"hi":20.366,"line":[0.6637892547578398,-0.012497816148612182]},"402_1":{"n":20,"local_n":5,"lo":5.445,"hi":20.214,"line":[0.6336505953378793,-0.010521139019704124]},"403_1":{"n":20,"local_n":5,"lo":5.106,"hi":20.478,"line":[0.6454341344264997,-0.011628742976435463]},"404_1":{"n":20,"local_n":5,"lo":5.029,"hi":20.195,"line":[0.6635889676962032,-0.012429059327461179]},"405_1":{"n":19,"local_n":5,"lo":5.229,"hi":20.326,"line":[0.682768630772452,-0.00838155848172212]},"406_1":{"n":20,"local_n":5,"lo":5.065,"hi":19.844,"line":[0.6595476783221913,-0.012621768369084258]},"407_1":{"n":20,"local_n":5,"lo":4.741,"hi":20.187,"line":[0.6227897401452154,-0.011377812066302617]},"408_1":{"n":19,"local_n":5,"lo":5.254,"hi":19.433,"line":[0.6212915960976955,-0.010778043006480265]},"409_1":{"n":20,"local_n":5,"lo":5.398,"hi":19.994,"line":[0.732346200771963,-0.01003817935255298]}},"other_eight":{"401_1":{"n":158,"local_n":40,"lo":4.741,"hi":20.478,"line":[0.6572404730601998,-0.010954743503631556]},"402_1":{"n":158,"local_n":40,"lo":4.741,"hi":20.478,"line":[0.6614974406682018,-0.01124003025931696]},"403_1":{"n":158,"local_n":40,"lo":4.741,"hi":20.366,"line":[0.6597251557866685,-0.011078633685827309]},"404_1":{"n":158,"local_n":40,"lo":4.741,"hi":20.478,"line":[0.6574366233199765,-0.010978872471476801]},"405_1":{"n":159,"local_n":40,"lo":4.741,"hi":20.478,"line":[0.6549923291353328,-0.011453797440357308]},"406_1":{"n":158,"local_n":40,"lo":4.741,"hi":20.478,"line":[0.657692725322326,-0.01092798799902816]},"407_1":{"n":158,"local_n":40,"lo":5.029,"hi":20.478,"line":[0.6623984161705229,-0.011094539090031927]},"408_1":{"n":159,"local_n":40,"lo":4.741,"hi":20.478,"line":[0.6629282477057599,-0.011216065943909358]},"409_1":{"n":158,"local_n":40,"lo":4.741,"hi":20.478,"line":[0.6491679721930658,-0.011317404331731805]}}},"summary":{"target_abs_cor":0.02,"same":{"equal_specimen":{"constant":{"mae":0.1001049707602339,"bias":0.1001049707602339,"rmse":0.10540407084628908,"max_abs":0.18980000000000002},"affine":{"mae":0.053374296302484775,"bias":-0.0377289642178491,"rmse":0.0556224632900546,"max_abs":0.07445520222469149},"local":{"mae":0.03359111111111113,"bias":0.03302222222222224,"rmse":0.0490880840938002,"max_abs":0.1326}},"pooled_impacts":{"constant":{"mae":0.10097618741976892,"bias":0.10097618741976892,"rmse":0.10667574835757883,"max_abs":0.18980000000000002},"affine":{"mae":0.05362405034369202,"bias":-0.03645234439714066,"rmse":0.05603231801744378,"max_abs":0.07445520222469149},"local":{"mae":0.03458048780487807,"bias":0.03395609756097562,"rmse":0.05087765334364487,"max_abs":0.1326}},"by_specimen":{"401_1":{"n":5,"constant":{"mae":0.09129999999999999,"bias":0.09129999999999999,"rmse":0.09175014986363782,"max_abs":0.1023},"affine":{"mae":0.05838759379354298,"bias":-0.05838759379354298,"rmse":0.059105275088638914,"max_abs":0.07056883895253552},"local":{"mae":0.012360000000000005,"bias":0.010599999999999998,"rmse":0.013955644019535612,"max_abs":0.021600000000000008}},"402_1":{"n":2,"constant":{"mae":0.09299999999999997,"bias":0.09299999999999997,"rmse":0.09306583691129627,"max_abs":0.09649999999999997},"affine":{"mae":0.04921686641409556,"bias":-0.04921686641409556,"rmse":0.049472967580446676,"max_abs":0.05424424958956575},"local":{"mae":0.024500000000000022,"bias":0.024500000000000022,"rmse":0.024748737341529183,"max_abs":0.028000000000000025}},"403_1":{"n":4,"constant":{"mae":0.0857,"bias":0.0857,"rmse":0.08601592875741097,"max_abs":0.0942},"affine":{"mae":0.05560667027815554,"bias":-0.05560667027815554,"rmse":0.056182366344186045,"max_abs":0.06869108650869488},"local":{"mae":0.02030000000000004,"bias":0.02030000000000004,"rmse":0.02159490680693023,"max_abs":0.028800000000000048}},"404_1":{"n":5,"constant":{"mae":0.09620000000000001,"bias":0.09620000000000001,"rmse":0.09629974039425031,"max_abs":0.10120000000000001},"affine":{"mae":0.06342019441292027,"bias":-0.06342019441292027,"rmse":0.06430255984385722,"max_abs":0.07415318020481748},"local":{"mae":0.018199999999999994,"bias":0.018199999999999994,"rmse":0.01872004273499395,"max_abs":0.0232}},"405_1":{"n":5,"constant":{"mae":0.07365263157894737,"bias":0.07365263157894737,"rmse":0.07439724550347382,"max_abs":0.08105263157894738},"affine":{"mae":0.028181627662280016,"bias":-0.028181627662280016,"rmse":0.029437122422314277,"max_abs":0.03813034314370756},"local":{"mae":0.015559999999999973,"bias":0.012199999999999944,"rmse":0.016095962226595803,"max_abs":0.01959999999999995}},"406_1":{"n":5,"constant":{"mae":0.09134999999999996,"bias":0.09134999999999996,"rmse":0.09154989077000579,"max_abs":0.10254999999999992},"affine":{"mae":0.06381823379901114,"bias":-0.06381823379901114,"rmse":0.06404541864942255,"max_abs":0.07036696447961749},"local":{"mae":0.026800000000000067,"bias":0.026800000000000067,"rmse":0.027473623714392017,"max_abs":0.038000000000000034}},"407_1":{"n":5,"constant":{"mae":0.0843,"bias":0.0843,"rmse":0.08485947207000524,"max_abs":0.09289999999999998},"affine":{"mae":0.04842843555005648,"bias":-0.04842843555005648,"rmse":0.049310226511655286,"max_abs":0.0628162489986675},"local":{"mae":0.019200000000000005,"bias":0.019200000000000005,"rmse":0.02152394015973841,"max_abs":0.02779999999999999}},"408_1":{"n":5,"constant":{"mae":0.0976421052631579,"bias":0.0976421052631579,"rmse":0.09923175258062114,"max_abs":0.11784210526315791},"affine":{"mae":0.04290505043144045,"bias":-0.04290505043144045,"rmse":0.04737901569185348,"max_abs":0.07445520222469149},"local":{"mae":0.03480000000000004,"bias":0.03480000000000004,"rmse":0.0390384425918863,"max_abs":0.05500000000000005}},"409_1":{"n":5,"constant":{"mae":0.18780000000000002,"bias":0.18780000000000002,"rmse":0.18781384400517445,"max_abs":0.18980000000000002},"affine":{"mae":0.07040399438086056,"bias":0.07040399438086056,"rmse":0.07048269896939749,"max_abs":0.07437490079624481},"local":{"mae":0.1306,"bias":0.1306,"rmse":0.13061990659926226,"max_abs":0.1326}}},"affine_minus":{"constant":-0.04673067445774913,"local":0.019783185191373648},"within_target_count":{"constant":0,"affine":2,"local":17},"outside_unit_interval_count":{"constant":0,"affine":0,"local":0}},"other_eight":{"equal_specimen":{"constant":{"mae":0.10052760219020071,"bias":0.09994674963953683,"rmse":0.10618836636211824,"max_abs":0.15159119496855344},"affine":{"mae":0.039383636121946,"bias":-0.037835984279631224,"rmse":0.05254411787487996,"max_abs":0.14442138975304758},"local":{"mae":0.04644444444444444,"bias":0.033022222222222224,"rmse":0.048986371404027604,"max_abs":0.08432499999999998}},"pooled_impacts":{"constant":{"mae":0.09972943062246482,"bias":0.09909190953027276,"rmse":0.10592825728122206,"max_abs":0.15159119496855344},"affine":{"mae":0.03963615027161633,"bias":-0.03793750800566108,"rmse":0.05377468970615354,"max_abs":0.14442138975304758},"local":{"mae":0.04689146341463415,"bias":0.03215975609756098,"rmse":0.049602797607471744,"max_abs":0.08432499999999998}},"by_specimen":{"401_1":{"n":5,"constant":{"mae":0.10446835443037976,"bias":0.10446835443037976,"rmse":0.10486199062287273,"max_abs":0.11546835443037978},"affine":{"mae":0.027380456228586415,"bias":-0.027380456228586415,"rmse":0.028793763200497483,"max_abs":0.038675051845773134},"local":{"mae":0.03925000000000001,"bias":0.03925000000000001,"rmse":0.04028600873752575,"max_abs":0.05025000000000002}},"402_1":{"n":2,"constant":{"mae":0.10932278481012658,"bias":0.10932278481012658,"rmse":0.10937879720787408,"max_abs":0.11282278481012659},"affine":{"mae":0.039775434045960706,"bias":-0.039775434045960706,"rmse":0.04016911441790859,"max_abs":0.04538547857113712},"local":{"mae":0.042574999999999974,"bias":0.042574999999999974,"rmse":0.04271862152504453,"max_abs":0.04607499999999998}},"403_1":{"n":4,"constant":{"mae":0.10686708860759486,"bias":0.10686708860759486,"rmse":0.10712060785611484,"max_abs":0.11536708860759487},"affine":{"mae":0.027855162213418494,"bias":-0.027855162213418494,"rmse":0.028960557904563755,"max_abs":0.040864626053112474},"local":{"mae":0.03972500000000001,"bias":0.03972500000000001,"rmse":0.04040204976235737,"max_abs":0.04822500000000002}},"404_1":{"n":5,"constant":{"mae":0.10722784810126589,"bias":0.10722784810126589,"rmse":0.10731733973793868,"max_abs":0.1122278481012659},"affine":{"mae":0.03316820810599987,"bias":-0.03316820810599987,"rmse":0.03454713260313522,"max_abs":0.043348962743138264},"local":{"mae":0.04167500000000002,"bias":0.04167500000000002,"rmse":0.04190472079611081,"max_abs":0.04667500000000002}},"405_1":{"n":5,"constant":{"mae":0.012758490566037728,"bias":0.007530817610062868,"rmse":0.01292103764703258,"max_abs":0.014930817610062874},"affine":{"mae":0.13093530663709924,"bias":-0.13093530663709924,"rmse":0.1312996669907255,"max_abs":0.14442138975304758},"local":{"mae":0.060399999999999995,"bias":-0.060399999999999995,"rmse":0.06130579091733504,"max_abs":0.08100000000000002}},"406_1":{"n":5,"constant":{"mae":0.11437594936708864,"bias":0.11437594936708864,"rmse":0.11453566166754711,"max_abs":0.1255759493670886},"affine":{"mae":0.023513638363884138,"bias":-0.023513638363884138,"rmse":0.023851946541694622,"max_abs":0.027680575088117554},"local":{"mae":0.04712499999999999,"bias":0.04712499999999999,"rmse":0.04751132101931075,"max_abs":0.05832499999999996}},"407_1":{"n":5,"constant":{"mae":0.12833670886075949,"bias":0.12833670886075949,"rmse":0.12870489827979098,"max_abs":0.13693670886075948},"affine":{"mae":0.008065508748128392,"bias":-0.002007497682200943,"rmse":0.009455917863814525,"max_abs":0.0163209236472433},"local":{"mae":0.061125,"bias":0.061125,"rmse":0.06189431011813605,"max_abs":0.06972499999999998}},"408_1":{"n":5,"constant":{"mae":0.13139119496855342,"bias":0.13139119496855342,"rmse":0.13257679327568767,"max_abs":0.15159119496855344},"affine":{"mae":0.02015264026323623,"bias":-0.012281784748330648,"rmse":0.02367788594442332,"max_abs":0.043862422938026724},"local":{"mae":0.06412499999999997,"bias":0.06412499999999997,"rmse":0.0665204902642787,"max_abs":0.08432499999999998}},"409_1":{"n":5,"constant":{"mae":0.09000000000000002,"bias":0.09000000000000002,"rmse":0.09002888425388822,"max_abs":0.09200000000000003},"affine":{"mae":0.04360637049120051,"bias":-0.04360637049120051,"rmse":0.04375531396857261,"max_abs":0.04923381323410353},"local":{"mae":0.02200000000000002,"bias":0.02200000000000002,"rmse":0.022117866081518823,"max_abs":0.02400000000000002}}},"affine_minus":{"constant":-0.06114396606825471,"local":-0.007060808322498439},"within_target_count":{"constant":5,"affine":14,"local":1},"outside_unit_interval_count":{"constant":0,"affine":0,"local":0}}},"paired":{"same_affine_minus_constant":{"specimens":{"mean_delta":-0.046730674457749165,"affine_lower":9,"equal":0,"affine_higher":0},"impacts":{"mean_delta":-0.04735213707607694,"affine_lower":40,"equal":0,"affine_higher":1}},"same_affine_minus_local":{"specimens":{"mean_delta":0.019783185191373637,"affine_lower":1,"equal":0,"affine_higher":8},"impacts":{"mean_delta":0.019043562538813938,"affine_lower":8,"equal":0,"affine_higher":33}},"other_eight_affine_minus_constant":{"specimens":{"mean_delta":-0.06114396606825473,"affine_lower":8,"equal":0,"affine_higher":1},"impacts":{"mean_delta":-0.060093280350848495,"affine_lower":36,"equal":0,"affine_higher":5}},"other_eight_affine_minus_local":{"specimens":{"mean_delta":-0.007060808322498468,"affine_lower":7,"equal":0,"affine_higher":2},"impacts":{"mean_delta":-0.007255313143017838,"affine_lower":25,"equal":0,"affine_higher":16}}},"limits":{"conditional_missing_speed_range_m_s":[23.134,26.413],"affine_minus_constant":{"equal_specimen_mae_delta":-0.04673067445774914,"by_specimen":{"401_1":-0.03291240620645701,"402_1":-0.04378313358590441,"403_1":-0.03009332972184446,"404_1":-0.03277980558707975,"405_1":-0.04547100391666735,"406_1":-0.027531766200988815,"407_1":-0.035871564449943515,"408_1":-0.05473705483171746,"409_1":-0.11739600561913947},"leave_one_specimen_out_of_mean":{"401_1":-0.04845795798916065,"402_1":-0.04709911706672973,"403_1":-0.04881034254973722,"404_1":-0.04847453306658281,"405_1":-0.04688813327538436,"406_1":-0.04913053798984418,"407_1":-0.04808806320872484,"408_1":-0.045729876911003095,"409_1":-0.037897508062575344},"if_missing_speed_assumption_holds":[-0.05683524939328758,-0.02945086705645258],"cor_perturbation_lipschitz_bound":5.116109165008879,"sign_protected_strictly_below_cor_perturbation":0.009134026063665519},"affine_minus_local":{"equal_specimen_mae_delta":0.019783185191373648,"by_specimen":{"401_1":0.04602759379354297,"402_1":0.02471686641409554,"403_1":0.0353066702781555,"404_1":0.045220194412920266,"405_1":0.012621627662280043,"406_1":0.03701823379901107,"407_1":0.029228435550056477,"408_1":0.008105050431440409,"409_1":-0.06019600561913944},"leave_one_specimen_out_of_mean":{"401_1":0.016502634116102484,"402_1":0.01916647503853341,"403_1":0.01784274955552592,"404_1":0.01660355903868032,"405_1":0.02067837988251035,"406_1":0.01762880411541897,"407_1":0.018602528896538295,"408_1":0.021242952036365302,"409_1":0.029780584042687783},"if_missing_speed_assumption_holds":[0.009678610255835208,0.025022992592670212],"cor_perturbation_lipschitz_bound":5.116109165008879,"sign_protected_strictly_below_cor_perturbation":0.003866841881850133}}}</script>
+<script>(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const put=(id,value)=>{$(id).textContent=value;};
+const records=(keys,rows)=>rows.map(values=>Object.fromEntries(keys.map((k,i)=>[k,values[i]])));
+const dataset=JSON.parse($('evidence').textContent);
+const {fits,summary,paired,limits}=dataset;
+const impacts=records(dataset.columns,dataset.impacts);
+const scores=records(dataset.fields,dataset.scores);
+const original=new Map(impacts.map(q=>[q.source_row,q]));
+const modes={same:'Same ball',other_eight:'Other eight'};
+const rules={constant:'5–20 mean',affine:'Fitted line',local:'20 m/s mean'};
+const specimens=Object.keys(fits.same);
+const state={ball:'401_1',id:'22',mode:'same',method:'affine',base:'local',agg:'equal_specimen',view:'all'};
+const format=(v,n=5)=>Number(v).toFixed(n).replace('-','−');
+const signed=(v,n=5)=>(v>0?'+':'')+format(v,n);
+const panel=(ball=state.ball,mode=state.mode)=>scores.filter(v=>v.mode===mode&&v.specimen===ball);
+const active=()=>panel().find(v=>v.source_row===state.id);
+const chosen=()=>fits[state.mode][state.ball];
+const choose=(name,value)=>document.querySelectorAll('[data-'+name+']').forEach(b=>{
+  b.setAttribute('aria-pressed',String(b.dataset[name]===value));
+});
+const locate=id=>{
+  const el=$(id);
+  el.focus({preventScroll:true});
+  el.scrollIntoView({block:'start'});
+};
+function setBall(ball,method=state.method,mode=state.mode){
+  Object.assign(state,{ball,method,mode,id:panel(ball,mode)[0].source_row});
+  render();
+}
+function inspect(ball,method,mode){
+  state.view='all';
+  setBall(ball,method,mode);
+  locate('fit');
+}
+function pick(id){
+  if(!panel().some(v=>v.source_row===id))return;
+  state.id=id;
+  render();
+}
+function advance(sign){
+  const options=panel();
+  const i=options.findIndex(v=>v.source_row===state.id);
+  if(options[i+sign])pick(options[i+sign].source_row);
+}
+function scale(speed,r){
+  const angle=(135+9*speed)*Math.PI/180;
+  return [r*Math.cos(angle),r*Math.sin(angle)];
+}
+function dial(row){
+  const u=+row.impact_m_s,e=+row.reported_cor,p=+row[state.method];
+  const v={in:u,derived:u*e,estimate:u*p};
+  for(const [label,speed] of Object.entries(v)){
+    const arc=$('arc-'+label), r=+arc.dataset.r;
+    const [x0,y0]=scale(0,r), [x,y]=scale(speed,r);
+    arc.setAttribute('d','M'+x0+' '+y0+' A'+r+' '+r+' 0 '+(speed>20?1:0)+' 1 '+x+' '+y);
+    $('cap-'+label).setAttribute('transform','translate('+x+' '+y+')');
+    put('speed-'+label,format(speed,3));
+  }
+  put('cor',format(e,3));
+  put('multiply',format(e,3)+' × '+format(u,3)+' m/s = '+format(e*u,6)+' m/s');
+  const desc='Ball '+state.ball+', row '+state.id+'. Incoming speed '+format(u,3)+' meters per second. Reported coefficient '+
+    format(e,3)+'. Derived return speed '+format(v.derived,3)+' meters per second. '+
+    modes[state.mode]+', '+rules[state.method].toLowerCase()+' predicts a coefficient of '+format(p)+
+    ' and a return speed of '+format(v.estimate,3)+' meters per second.';
+  $('dial').setAttribute('aria-label',desc);put('live',desc);
+}
+function controls(row,held){
+  for(const id of ['ball','fit-ball'])$(id).value=state.ball;
+  $('fit-method').value=state.method;
+  $('impact').replaceChildren(...held.map(q=>new Option(q.source_row,q.source_row)));
+  $('impact').value=state.id;
+  const index=held.findIndex(v=>v.source_row===state.id);
+  document.querySelector('.previous').disabled=index===0;
+  document.querySelector('.next').disabled=index===held.length-1;
+  put('selected-note','Row '+(index+1)+' of '+held.length+' held for '+state.ball+
+    (held.length===5?' · All five available':' · '+(5-held.length)+' missing at 25 m/s'));
+  choose('mode',state.mode);
+  document.querySelectorAll('input[name="method"]').forEach(b=>{b.checked=b.value===state.method;});
+  for(const [m,label] of Object.entries(rules)){
+    put(m+'-p',format(row[m]));
+    put(m+'-err',signed(row[m+'_error']));
+    const radio=document.querySelector('input[value="'+m+'"]');
+    radio.setAttribute('aria-label',label+', predicted coefficient '+format(row[m])+', signed error '+signed(row[m+'_error']));
+  }
+}
+function inspectFit(held){
+  const {ball,method,mode,id}=state;
+  const fit=chosen();
+  const {n,local_n}=fit,count=method==='local'?local_n:n;
+  put('chart-name',ball+'  /  '+modes[mode]);
+  put('chart-rule',rules[method]);
+  put('held-title',held.length+' held impacts');
+  choose('view',state.view);
+  const detail=state.view==='held';
+  $('unused').hidden=detail||method!=='local';
+  $('used').hidden=detail;
+  const tail=method==='local'?' Only the 20 m/s setting enters this mean.':'';
+  put('fit-note',detail?'The dashed line gives predictions across the held speeds. The open circle marks the selected prediction. Each vertical segment connects a prediction to its recorded value.':
+    count+' of '+n+' lower-speed impacts from '+(mode==='same'?ball:'the other eight balls')+
+    ' enter the fit.'+tail+' Dashes mark extrapolation. Select a held diamond or row.');
+  const [a,b]=fit.line;
+  put('line-formula','Fitted line for '+ball+' · '+modes[mode].toLowerCase()+' · e = '+format(a,6)+
+      (b<0?' − ':' + ')+format(Math.abs(b),7)+' u  (u in m/s)');
+  const box=$('held-rows');
+  if(box.dataset.ball!==ball){
+    box.dataset.ball=ball;
+    box.replaceChildren(...held.map(q=>{
+      const button=document.createElement('button');
+      button.className='held';button.dataset.row=q.source_row;
+      button.addEventListener('click',()=>pick(q.source_row));
+      return button;
+    }));
+  }
+  Array.from(box.children).forEach((b,i)=>{
+    const q=held[i];
+    b.setAttribute('aria-pressed',String(q.source_row===id));
+    const fields=[q.source_row,format(q.impact_m_s,3),format(q.reported_cor,3),signed(q[method+'_error'])];
+    b.setAttribute('aria-label','Row '+fields[0]+', measured speed '+fields[1]+', coefficient '+fields[2]+', signed error '+fields[3]);
+    b.innerHTML=fields.map(f=>'<span>'+f+'</span>').join('');
+  });
+  const metric=summary[mode].by_specimen[ball][method];
+  put('ball-mae',format(metric.mae));
+  const note=ball==='409_1'?
+    'On 409_1 the same-ball 20 m/s mean is 0.5506. The five held values span 0.418–0.424. That rule misses by 0.1306 on average, compared with 0.0704 for the line. The source flags below limit interpretation.':
+    ball==='405_1'?
+    'For 405_1 the line trained on the other eight balls misses by 0.13094 on average. This case contributes the largest absolute error for that rule in the other-eight test.':
+    'On '+ball+', the same-ball 20 m/s mean has an average absolute error of '+
+      format(summary.same.by_specimen[ball].local.mae)+', compared with '+format(summary.same.by_specimen[ball].affine.mae)+' for the fitted line. These comparisons use every available held row.';
+  put('ball-note',note);
+  put('special',ball==='409_1'?'Back to 401_1':'Inspect 409_1');
+}
+let targets=[];
+function plot(){
+  const svg=$('fit-plot'),w=svg.clientWidth,h=svg.clientHeight;
+  if(w<120||h<130)return;
+  const {ball,mode,method,id}=state, fit=chosen(), held=panel(), focus=active();
+  const lower=impacts.filter(q=>q.nominal_m_s!=='25' && (q.specimen===ball)===(mode==='same'));
+  const used=q=>method!=='local'||q.nominal_m_s==='20';
+  const train=lower.filter(used),unused=lower.filter(q=>!used(q));
+  const x0=Math.min(...train.map(q=>+q.impact_m_s)),end=Math.max(...train.map(q=>+q.impact_m_s));
+  const x1=Math.max(...held.map(q=>+q.impact_m_s));
+  const predicted=u=>method==='affine'?fit.line[0]+fit.line[1]*u:+focus[method];
+  const compact=w<480,L=compact?35:44,R=w-(compact?11:17),T=18,B=h-46;
+  const detail=state.view==='held';
+  const x=u=>detail?L+(R-L)*(u-23)/3.6:L+(R-L)*(u-3)/24;
+  const y=e=>B-(B-T)*(e-.30)/(detail?.33:.42);
+  const paper='var(--ink)',muted='var(--soft)',hair='var(--hair)',red='var(--accent)',bg='var(--bg)';
+  const draw=[];
+  const line=(a,b,c,d,col,weight=1,dash='')=>draw.push('<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+col+'" stroke-width="'+weight+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>');
+  const text=(x,y,s,anchor='middle',cls='')=>draw.push('<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" class="'+cls+'">'+s+'</text>');
+  const circle=(xx,yy,r,fill,stroke,sw=1)=>draw.push('<circle cx="'+xx+'" cy="'+yy+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>');
+  if(!detail)draw.push('<rect x="'+x(23.134)+'" y="'+T+'" width="'+(x(26.413)-x(23.134))+'" height="'+(B-T)+'" fill="'+paper+'" opacity=".06"/>');
+  for(const e of (detail?[.30,.35,.40,.45,.50,.55,.60]:[.30,.40,.50,.60,.70])){
+    line(L,y(e),R,y(e),hair);text(L-9,y(e)+4,e.toFixed(2),'end');
+  }
+  for(const u of (detail?(compact?[23,24,25,26,26.5]:[23,23.5,24,24.5,25,25.5,26,26.5]):[5,10,15,20,25])){
+    line(x(u),B,x(u),B+5,muted);
+    text(x(u),B+19,u);
+  }
+  text((L+R)/2,h-3,'Measured impact speed  (m/s)','middle','axis');
+  if(!detail)text(x(24.77),T-5,'Held');
+  for(const q of (detail?[]:[...unused,...train])){
+    const isUsed=used(q);
+    draw.push('<g data-point="'+q.source_row+'" data-fit="'+isUsed+'">');
+    circle(x(q.impact_m_s),y(q.cor),mode==='same'?(compact?3.5:4.1):(compact?1.9:2.75),
+      isUsed?muted:bg,isUsed?bg:'#969c9c',isUsed?.65:1);
+    draw.push('</g>');
+  }
+  if(detail){
+    const start=Math.min(...held.map(q=>+q.impact_m_s));
+    line(x(start),y(predicted(start)),x(x1),y(predicted(x1)),red,2.1,'5 4');
+    for(const q of held){
+      if(q.source_row!==id){
+        line(x(q.impact_m_s),y(q.reported_cor),x(q.impact_m_s),y(q[method]),'#9e8580',1.3);
+        circle(x(q.impact_m_s),y(q[method]),2.8,red,bg,1);
+      }
+    }
+  } else {
+    line(x(x0),y(predicted(x0)),x(end),y(predicted(end)),red,2.1);
+    line(x(end),y(predicted(end)),x(x1),y(predicted(x1)),red,2.1,'5 4');
+  }
+  const xx=x(focus.impact_m_s),yy=y(focus.reported_cor),yp=y(focus[method]);
+  line(xx,T,xx,B,'#bbbcb4',1,'2 4');
+  line(xx,yy,xx,yp,red,1.8);
+  circle(xx,yp,5.3,bg,red,2);
+  targets=held.map(q=>({x:x(q.impact_m_s),y:y(q.reported_cor),id:q.source_row}));
+  for(const hit of targets.filter(q=>q.id!==id).concat(targets.filter(q=>q.id===id))){
+    const selected=hit.id===id;
+    const size=selected?6:4.8;
+    draw.push('<g data-hit="'+hit.id+'">');
+    if(selected)circle(hit.x,hit.y,8.5,'none',red,1.4);
+    draw.push('<path d="M'+hit.x+' '+(hit.y-size)+'l'+size+' '+size+' -'+size+' '+size+' -'+size+' -'+size+'Z" fill="'+paper+'" stroke="'+bg+'" stroke-width="1"/></g>');
+  }
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  svg.innerHTML=draw.join('');
+  svg.setAttribute('aria-label',(detail?'Held speed detail. ':'All speeds. ')+ball+', '+modes[mode].toLowerCase()+', '+rules[method]+' from '+train.length+
+    ' slower hits. '+held.length+' held rows. Row '+id+' reports '+format(focus.reported_cor,3)+', predicted '+format(focus[method])+'.');
+}
+function comparison(){
+  const {base,ball}=state;
+  choose('base',base);
+  const key=base==='constant'?'5–20 mean':'20 m/s mean';
+  const list=$('bar-rows');
+  if(!list.children.length){
+    specimens.forEach(name=>{
+      const button=document.createElement('button');
+      button.className='bar-row';button.dataset.ball=name;
+      button.addEventListener('click',()=>inspect(name,state.base,'same'));
+      list.append(button);
+    });
+  }
+  function mini(diff){
+    const side=diff>0?'up':'down';
+    const qty=Math.abs(diff)/.14*50;
+    return '<span class="chart '+side+'"><span class="trail" aria-hidden="true"><i style="width:'+qty+
+           '%;left:'+(diff>0?50:50-qty)+'%"></i></span><b>'+signed(diff)+'</b></span>';
+  }
+  for(const button of list.children){
+    const s=button.dataset.ball;
+    const cells=Object.keys(modes).map(m=>{
+      const d=summary[m].by_specimen[s];
+      return d.affine.mae-d[base].mae;
+    });
+    button.dataset.current=String(s===ball);
+    const n=summary.same.by_specimen[s].n;
+    button.innerHTML='<span>'+s+'</span><span>'+n+'/5</span>'+cells.map(mini).join('');
+    button.setAttribute('aria-label',s+', '+n+' held, same ball '+signed(cells[0])+', other eight '+signed(cells[1])+'. Inspect the same-ball '+key);
+  }
+  $('equal').innerHTML='<span>Mean</span><span>41</span>'+Object.keys(modes).map(m=>mini(summary[m].affine_minus[base])).join('');
+  const counts=Object.keys(modes).map(m=>paired[m+'_affine_minus_'+base].specimens.affine_lower);
+  put('compare-caption','The line has lower error than the '+key+' for '+counts[0]+' of nine balls using their own data and '+
+    counts[1]+' of nine using the other eight. Bars share a scale of −0.14 to +0.14. The mean gives each ball equal weight. Select a ball to inspect its same-ball '+key+'.');
+}
+function aggregates(){
+  const {agg}=state;
+  choose('agg',agg);
+  const tbody=$('score-rows');
+  tbody.replaceChildren();
+  for(const [mode,source] of Object.entries(modes))for(const [model,name] of Object.entries(rules)){
+    const m=summary[mode][agg][model],hits=summary[mode].within_target_count[model];
+    const tr=document.createElement('tr');
+    const values=[format(m.mae),signed(m.bias),format(m.rmse),format(m.max_abs),hits+' / 41'];
+    const labels=['MAE','Bias','RMSE','Largest |error|','|Error| ≤ 0.020'];
+    tr.innerHTML='<th scope="row">'+source+'</th><th scope="row">'+name+'</th>'+
+      values.map((v,i)=>'<td data-label="'+labels[i]+'">'+v+'</td>').join('');
+    tbody.append(tr);
+  }
+  put('aggregate-note',(agg==='equal_specimen'?'Each ball has weight 1/9, regardless of its number of held impacts.':
+    'Each impact has weight 1/41, so balls with more recorded impacts count more.')+
+    ' MAE is mean absolute error. RMSE is root mean squared error. The final column always counts individual impacts.');
+}
+function conservative(lo,hi,digits=5){
+  const power=10**digits;
+  return '['+signed(Math.floor(lo*power)/power,digits)+', '+signed(Math.ceil(hi*power)/power,digits)+']';
+}
+function sensitivities(){
+  const delta=+$('delta').value/10000;
+  put('delta-label',format(delta,4));
+  $('delta').setAttribute('aria-valuetext',format(delta,4)+' in the coefficient');
+  const missing=[],changed=[];
+  for(const model of ['constant','local']){
+    const d=limits['affine_minus_'+model];
+    const leave=Object.values(d.leave_one_specimen_out_of_mean);
+    const name='Line − '+rules[model];
+    const omitted=conservative(Math.min(...leave),Math.max(...leave));
+    const bound=conservative(...d.if_missing_speed_assumption_holds);
+    missing.push('<div class="range-note"><span>'+name+'</span><strong>'+bound+'</strong><small>Omit one ball · '+omitted+'</small></div>');
+    const center=d.equal_specimen_mae_delta,shift=delta*d.cor_perturbation_lipschitz_bound;
+    const floor=Math.floor(d.sign_protected_strictly_below_cor_perturbation*1e6)/1e6;
+    const tag=shift<Math.abs(center)?(center<0?'Stays negative':'Stays positive'):'Sign unresolved';
+    changed.push('<div class="range-note"><span>'+name+'</span><strong>'+conservative(center-shift,center+shift)+
+      '</strong><small>'+tag+'. A sufficient bound is δ &lt; '+format(floor,6)+'.</small></div>');
+  }
+  $('missing-table').innerHTML=missing.join('');
+  $('sensitivity-rows').innerHTML=changed.join('');
+}
+function render(){
+  const held=panel(),row=active();
+  controls(row,held);
+  dial(row);
+  inspectFit(held);
+  plot();
+  comparison();
+}
+function download(){
+  const header=dataset.fields.concat(['inferred_return_m_s','constant_return_m_s','affine_return_m_s','local_return_m_s',
+    'nominal_m_s','stored_impact_literal','stored_cor_literal','source','license','changes']);
+  const records=[header];
+  scores.forEach((q,index)=>{
+    const orig=original.get(q.source_row);
+    const derived=['reported_cor',...Object.keys(rules)].map(k=>(+q.impact_m_s)*(+q[k]));
+    records.push(dataset.scores[index].concat(derived,[orig.nominal_m_s,orig.impact_m_s,orig.cor,
+      'Ian Kiernan, DCU (2025). Dataset for High-Speed Impact Characterisation of the GAA Smart Sliotar, v1. https://doi.org/10.5281/zenodo.17192316',
+      'Creative Commons Attribution 4.0 https://creativecommons.org/licenses/by/4.0/',
+      'Selected Full held rows. Renamed columns. Added empirical forecasts, residuals and speed-ratio illustrations. All outgoing speeds are derived.']));
+  });
+  const csv=records.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n';
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');
+  a.href=url;a.download='sliotar-held-predictions.csv';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1200);
+}
+for(const id of ['ball','fit-ball']){
+  for(const ball of specimens)$(id).add(new Option(ball,ball));
+  $(id).addEventListener('change',e=>setBall(e.target.value));
+}
+$('impact').addEventListener('change',e=>pick(e.target.value));
+document.querySelector('.previous').addEventListener('click',()=>advance(-1));
+document.querySelector('.next').addEventListener('click',()=>advance(1));
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{state.mode=b.dataset.mode;render();}));
+document.querySelectorAll('input[name="method"]').forEach(b=>b.addEventListener('change',()=>{state.method=b.value;render();}));
+$('fit-method').addEventListener('change',e=>{state.method=e.target.value;render();});
+$('reset').addEventListener('click',()=>{state.view='all';setBall('401_1','affine','same');});
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{state.view=b.dataset.view;render();}));
+$('exception').addEventListener('click',e=>{e.preventDefault();inspect('409_1','local','same');});
+$('special').addEventListener('click',()=>state.ball==='409_1'?inspect('401_1','affine','same'):inspect('409_1','local','same'));
+document.querySelectorAll('[data-base]').forEach(b=>b.addEventListener('click',()=>{state.base=b.dataset.base;comparison();}));
+document.querySelectorAll('[data-agg]').forEach(b=>b.addEventListener('click',()=>{state.agg=b.dataset.agg;aggregates();}));
+$('delta').addEventListener('input',sensitivities);
+$('csv').addEventListener('click',download);
+const svg=$('fit-plot');
+function nearest(e){
+  const b=svg.getBoundingClientRect();
+  const xx=(e.clientX-b.left)*svg.clientWidth/b.width, yy=(e.clientY-b.top)*svg.clientHeight/b.height;
+  const dist=p=>Math.hypot(p.x-xx,p.y-yy);
+  if(!targets.length)return;
+  const point=targets.reduce((a,b)=>dist(a)<dist(b)?a:b);
+  return dist(point)<26?point:null;
+}
+svg.addEventListener('pointermove',e=>{svg.style.cursor=nearest(e)?'pointer':'default';});
+svg.addEventListener('click',e=>{const point=nearest(e);if(point)pick(point.id);});
+render();aggregates();sensitivities();
+const observer=new ResizeObserver(plot);
+observer.observe(svg);
+})();</script>
+</body>
+</html>

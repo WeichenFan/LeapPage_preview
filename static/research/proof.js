@@ -41,7 +41,12 @@ function render(data){
      el('assumptions').textContent=item.assumptions;
      el('scope').textContent=item.limit;
    }
-   el('open-study').href=r.subject?'./#subject/'+r.subject:id==='uncertainty'?(['order','consistent','fourlevel','contraction','misleading','refinement'].includes(t)?'thermal.html':'realism.html'):
+   el('open-study').href=r.subject?'./#subject/'+r.subject:id==='rebound'?'impact.html':
+       id==='friction'?'friction.html':
+       id==='lattice'?'./#crystal':
+       id==='relaxation'?'memory.html':
+       id==='elastic'?'elastomer.html':
+       id==='uncertainty'?(['order','consistent','fourlevel','contraction','misleading','refinement'].includes(t)?'thermal.html':'realism.html'):
        id==='electricity'?(['series','parallel','parallelheat','feedback','voltage','powerbalance'].includes(t)?'./#subject/electrical':'wires.html'):
        id==='glass'?(['power','analyzer','threefilters','brewster'].includes(t)?'./#subject/optics':'glass.html'):
        id==='viscosity'?(['dilution','brackets','compound','kinematic','shear','slip','viscometer'].includes(t)?'viscosity.html':'./#subject/fluids'):
@@ -85,4 +90,4 @@ function render(data){
  window.addEventListener('hashchange',route);
  route();el('trace-main').hidden=false;el('load-note').hidden=true
 }
-fetch(new URL('theory.json?v=1228f',import.meta.url)).then(r=>r.json()).then(render).catch(()=>{el('load-note').textContent='The statement index could not load. Refresh the page or use the download below.'});
+fetch(new URL('theory.json?v=1228g',import.meta.url)).then(r=>r.json()).then(render).catch(()=>{el('load-note').textContent='The statement index could not load. Refresh the page or use the download below.'});

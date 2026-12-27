@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Follow two relaxation forecasts from an exploratory study of ten elastomers to a separate silicone archive. Inspect measurements, errors and fitted time scales.">
+<title>Memory in rubber · LeapSim</title>
+<style>:root{color-scheme:dark;--bg:#111416;--hi:#f4f0e8;--ink:#cdd0ce;--muted:#aab1b1;--line:#383f41;--soft:#191d1f;--hot:#ffa193;--blue:#9bc3d6;--sand:#e1be83;--menthe:#97c9af;--lilac:#c5acd7;background:var(--bg);color:var(--hi);-webkit-text-size-adjust:100%;scroll-padding:12px}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,button,input,select,ul,ol,table,fieldset{margin:0;padding:0}
+body,button,input,select{font:400 16px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body{background:var(--bg)}
+.wrap{width:min(90%,1170px);margin:auto}
+h1,h2,h3,strong,b{font-weight:500}
+h1,h2,h3{line-height:1.11;letter-spacing:-.024em;text-wrap:balance}
+h1{font-size:clamp(50px,5.45vw,81px);letter-spacing:-.042em;margin:10px 0 12px}
+h2{font-size:clamp(25px,2.25vw,34px)}
+h3{font-size:21px;letter-spacing:-.02em}
+p{color:var(--ink);text-wrap:pretty}
+p+p{margin-top:13px}
+a{color:var(--hi);text-decoration-color:#788082;text-underline-offset:4px}
+a,button,label,select,summary,input{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,select,input{background:transparent;color:inherit;border:0;min-height:42px}
+button:not(:disabled):hover,a:hover,summary:hover,select:hover,.hot,.hero strong{color:var(--hot)}
+button:disabled{cursor:default;color:#697172}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+.sr,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip:focus{display:block;text-align:center;padding:12px}
+[hidden]{display:none!important}
+header,.brand,nav,.tabs,.tabs>div,.charthead,.between,.grouphead,footer,.download{display:flex;align-items:center}
+header,.tabs,.charthead,.between,.grouphead,footer{justify-content:space-between;gap:16px}
+header{height:74px;border-bottom:1px solid var(--line)}
+header a,footer a,.download{text-decoration:none}
+.brand{gap:12px;font-weight:540;font-size:21px;letter-spacing:-.038em}
+nav,footer{gap:26px;font-size:15px}
+nav a,footer a{color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:5%;align-items:center;padding:34px 0 37px}
+.eyebrow,.kicker,.selection label,.read-label,.score-head,.smallcaps{font-size:11px;line-height:1.4;color:var(--muted);font-weight:540;letter-spacing:.104em;text-transform:uppercase}
+.eyebrow{display:flex;align-items:center;gap:11px}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--hot)}
+.hero p:last-child{font-size:clamp(17px,1.36vw,20px);line-height:1.49;max-width:64ch}
+.hero b,.copy strong,p strong{color:var(--hi)}
+svg{display:block}
+#fan{justify-self:end;width:100%;max-width:364px}
+#fan svg{width:100%}
+#fan figcaption{display:flex;align-items:center;letter-spacing:.025em;justify-content:space-between;font-size:12px;gap:14px}
+#fan figcaption span{height:1px;flex:1;background:var(--line)}
+.tabs{border-block:1px solid var(--line)}
+.tabs>div{gap:32px}
+.tabs button{color:var(--muted);padding:14px 0 15px;position:relative;font-size:18px;letter-spacing:-.022em}
+.tabs button span{font-size:12px;letter-spacing:0;margin-right:6px}
+.tabs button[aria-pressed=true]{color:var(--hi)}
+.tabs button[aria-pressed=true] span,.tabs .kicker{color:var(--hot)}
+.tabs button[aria-pressed=true]:after{content:"";position:absolute;left:0;right:0;bottom:-1px;background:var(--hot);height:2px}
+#setup{display:grid;grid-template-columns:1.24fr .86fr 1fr;padding:17px 0;border-bottom:1px solid var(--line)}
+#setup.early{grid-template-columns:1fr 1.12fr}
+.selection,#oldclock{position:relative;padding:1px clamp(15px,2.4vw,32px) 0;min-width:0}
+.selection:not(:first-child),#oldclock{border-left:1px solid var(--line)}
+.selection:first-child{padding-left:0}
+.selection label{display:block;font-size:10.5px;margin-bottom:2px}
+.selection select,#oldclock p{width:100%;display:block;appearance:none;border-radius:0;font-weight:500;font-size:17px;min-height:34px;letter-spacing:-.018em}
+.selection select{padding-right:22px;text-overflow:ellipsis;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M1 2L8 9L15 2' fill='none' stroke='%23adb6b6' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right center/14px 11px}
+.selection:last-of-type,#span{padding-right:0}
+select option,optgroup{background:var(--soft)}
+.small,.note,figcaption,.credits,#pool{color:var(--muted);font-size:14px;line-height:1.45}
+.studio{display:grid;grid-template-columns:minmax(0,2.04fr) minmax(310px,1fr);gap:3.4%;padding:24px 0;border-bottom:1px solid var(--line)}
+.visual,.read,#method figure{min-width:0}
+.charthead h2{font-size:clamp(20px,1.85vw,26px);letter-spacing:-.022em}
+.switch{display:flex;flex:none}
+.switch button{border:1px solid #51595b;min-height:36px;font-size:14px;padding:5px 15px;color:var(--ink)}
+.switch button+button{border-left:none}
+.switch button[aria-pressed=true]{background:var(--hi);border-color:var(--hi);color:var(--bg)}
+#legend,.key{display:flex;align-items:center}
+#legend{flex-wrap:wrap;gap:7px 21px;margin:15px 0 2px;font-size:13px;color:var(--ink)}
+.key{gap:7px;white-space:nowrap}
+.key svg{flex:none}.save{margin-top:15px;min-height:40px;padding:7px 15px;border:1px solid #5c6566;font-size:14px}
+#graph,#bars{width:100%;cursor:crosshair;touch-action:pan-y}
+#graph{height:clamp(265px,21vw,309px)}
+svg text{font:inherit;font-size:12px;fill:var(--muted);letter-spacing:.005em}
+svg .light{fill:var(--hi)}
+svg .focus{fill:var(--hot)}
+.scrub{display:flex;align-items:center;gap:12px}
+.scrub button{font-size:22px;flex:0 0 32px}
+#cursor{flex:1;min-width:50px}
+#cursor-time{flex:0 0 auto;text-align:right;font-size:15px;min-width:58px}
+input[type=range]{width:100%;appearance:none;min-height:38px;border:0;accent-color:var(--hot)}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(to right,var(--hot) var(--progress,100%),#444c4f var(--progress,100%))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;margin-top:-5.5px;background:var(--hi);border:2px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}
+input[type=range]::-moz-range-track{height:3px;background:var(--line)}
+input[type=range]::-moz-range-progress{background:var(--hot)}
+input[type=range]::-moz-range-thumb{background:var(--hi)}
+#graph-caption{font-size:13px;max-width:95%}
+.read{padding:5px 0 4px clamp(18px,2.45vw,32px);border-left:1px solid var(--line)}
+#reading .measure{display:flex;gap:6px;justify-content:space-between;align-items:baseline;margin:10px 0 18px}
+#reading .value{font-size:clamp(35px,3.2vw,48px);line-height:1.1;letter-spacing:-.036em;font-weight:450;white-space:nowrap}
+#reading .value small{font-size:.67em;margin-left:2px}
+#reading .src{font-size:12px;color:var(--muted);text-align:right}
+table{width:100%;text-align:right;border-collapse:collapse;font-size:15px;line-height:1.4}
+table th{font-weight:460}
+th,td{padding:12px 5px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td:last-child,th:last-child{padding-right:0}
+thead th{color:var(--muted);font-size:13px;padding-top:5px}
+table .key{font-size:14px}
+#refnote{margin-top:18px}
+#reading table .key svg{width:19px}
+#reading td{font-size:14px}
+#reading .plus{color:var(--ink)}
+#reading .selected th,#reading .selected td:last-child{color:var(--hot)}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 0;color:var(--ink);font-size:16px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';font-size:22px;line-height:1;color:var(--hot);font-weight:350}
+details[open]>summary:after{content:'−'}
+details[open]>summary{color:var(--hi)}
+details>*:last-child{margin-bottom:24px}
+#comparison,#data{padding-top:53px}
+.kicker{margin-bottom:9px}
+.tabs .kicker{margin:0}
+.grouphead{margin-bottom:24px;align-items:end}
+#pool{max-width:39ch;text-align:right}
+#score table{font-size:16px}
+#score table th,#score td{padding-block:16px}
+#score thead th{background:var(--soft);padding-block:10px;line-height:1.3}
+#score td:last-child,#score th:last-child{padding-right:12px}
+#score td:first-child,#score th:first-child{padding-left:12px}
+#score .key{font-size:16px}
+#score .best{color:var(--hot)}
+.errorbar{display:flex;align-items:center;gap:14px;justify-content:flex-end}
+.errorbar i{display:block;height:5px;width:clamp(60px,11vw,157px);background:var(--line)}
+.errorbar em{display:block;height:100%;background:var(--color)}
+.errorbar span{min-width:52px}
+.passage{font-size:16px;max-width:84ch;margin:17px 0 24px}
+#numbers,#all{max-width:100%}
+#numbers table,#all table{font-size:14px;margin:10px 0 20px}
+#numbers p,#all p{max-width:79ch;font-size:14px;color:var(--muted)}
+#numbers table tr.current,#all table tr.current{color:var(--hot);background:var(--soft)}
+#numbers button,#all button{font-size:inherit;min-height:30px;text-decoration:underline;text-decoration-color:#6d7476;text-underline-offset:4px}
+#numbers .comb{display:none}
+#method{margin-top:52px}
+.methodgrid,.columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7%}
+.methodgrid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);border-bottom:1px solid var(--line);padding-bottom:34px;align-items:center}
+.methodgrid h2{font-size:clamp(34px,3.3vw,48px);margin-bottom:16px}
+.methodgrid .note{margin-top:15px}
+#spectrum{border:1px solid var(--line);padding:19px 24px}
+#spectrum strong{letter-spacing:-.015em}
+#constant{white-space:nowrap}
+#bars{height:144px;margin-top:10px}
+#branch{min-height:42px}
+#mode{display:block}
+.columns{margin:8px 0 28px}
+.columns h3{margin-bottom:13px}
+#laws .eq{color:var(--hot);letter-spacing:.005em;font-size:18px}
+.copy{max-width:85ch;margin-bottom:20px}
+.selection-list{margin:0 0 20px}
+.selection-list table{align-self:start}
+.selection-list tr.hot{background:var(--soft)}
+#data{margin-bottom:36px}
+.download{font-size:16px;gap:22px;color:var(--hi);padding:9px 15px;border:1px solid #646c6e}
+.download span{color:var(--hot)}
+.caution{border-left:2px solid var(--hot);padding:5px 0 5px 22px;margin:36px 0 26px;max-width:90ch}
+.caution h3{margin-bottom:10px}
+.credits{max-width:117ch;font-size:13px}
+footer{border-top:1px solid var(--line);padding:25px 0 44px}
+@media(max-width:970px){
+.studio{grid-template-columns:minmax(0,1fr) 292px;gap:2.5%}
+#score th,#score td{font-size:14px}
+#score thead th{font-size:12px}
+#score .key{font-size:14px}
+#score .errorbar{gap:6px}
+#score .errorbar i{width:65px}
+#fan{align-self:center}
+#legend{gap:5px 13px}
+.selection select{font-size:16px}
+}
+@media(max-width:800px){
+.wrap{width:91%}
+.hero{display:block;padding-block:28px}
+.hero p:last-child{max-width:61ch}
+#fan{display:none}
+.studio{display:block;padding-top:20px}
+.read{padding:20px 0 0;margin-top:18px;border-left:none;border-top:1px solid var(--line)}
+#reading .measure{margin-bottom:12px}
+#reading td,#reading .key{font-size:15px}
+#reading .value{font-size:36px}
+#reading .src{font-size:14px}
+#refnote{margin-top:11px}
+#setup{grid-template-columns:1fr 1fr}
+#setup.early{grid-template-columns:1fr 1fr}
+.selection:first-child{grid-column:1/-1}
+#setup.early .selection:first-child{grid-column:auto}
+#density{padding:0 15px 0 0;border-left:none}
+#span{padding-left:15px}
+#setup{row-gap:12px}
+#oldclock{padding-right:0}
+#oldclock p{font-size:15px}
+.tabs .kicker{display:none}
+#graph{height:285px}
+.grouphead{display:block}
+#pool{max-width:none;text-align:left;margin-top:9px}
+#score .errorbar i{display:none}
+#method,#comparison,#data{margin-top:0;padding-top:37px}
+.methodgrid,.columns{display:grid;grid-template-columns:1fr;gap:22px}
+.methodgrid br{display:none}
+.methodgrid h2{font-size:32px}
+.download{display:inline-flex;margin-top:18px}
+#spectrum{padding:17px}
+}
+@media(max-width:590px){
+header{height:59px}
+.brand{font-size:18px;gap:8px}
+.brand svg{width:27px}
+.wide{display:none}
+nav,footer{font-size:14px;gap:15px}
+h1{font-size:clamp(35px,9.43vw,55px);letter-spacing:-.029em;margin:9px 0 12px}
+.hero{padding-block:23px}
+.hero p:last-child{font-size:16px}
+.eyebrow,.kicker,.read-label{font-size:10px;letter-spacing:.085em}
+.tabs>div{width:100%;gap:0;justify-content:space-between}
+.tabs button{font-size:16px;padding-block:12px}
+.tabs button span{margin-right:3px;font-size:11px}
+#setup{padding-block:13px 10px;gap:9px 0;grid-template-columns:.9fr 1.1fr}
+#setup.early{grid-template-columns:1fr}
+#setup.early #oldclock{padding:0;border-left:0}
+#setup #oldclock p{min-height:0;display:inline;font-size:14px}
+#oldclock span{display:none}
+#density{padding-right:12px}
+#span{padding-left:12px}
+.selection:first-child{padding-right:0}
+.selection select{font-size:15px;min-height:38px;padding-right:19px;background-size:12px}
+.selection label{font-size:10px}
+.studio{padding-block:16px}
+.charthead h2{font-size:19px;letter-spacing:-.028em}
+.switch button{font-size:13px;padding:4px 12px;min-height:38px}
+#legend{font-size:12px;gap:7px 12px;margin:10px 0 4px}
+.key{gap:5px}
+#legend .key svg{width:19px}
+#graph{height:236px}
+#graph-caption{max-width:100%}
+#reading .value{font-size:34px}
+#reading td,#reading .key{font-size:14px}
+.scrub{gap:8px}
+#score table,#score tbody,#score tr{display:block;width:100%}
+#score thead,.stack thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#score tbody tr{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);gap:9px 5px;padding:12px 0 13px}
+#score tbody tr:last-child{border-bottom:1px solid var(--line)}
+#score tbody tr th,#score tbody tr td{border:0;text-align:left;padding:0}
+#score tbody tr th{grid-column:span 2}
+#score tbody tr .merr{grid-column:span 2;text-align:right}
+#score .errorbar i{display:inline-block;width:40%}
+#score .errorbar span{min-width:42px}
+#score td[data-head]::before{content:attr(data-head);display:block;font-size:11px;letter-spacing:0;color:var(--muted);margin-bottom:3px;white-space:nowrap}
+#score .key{font-size:15px}
+#score td.merr{font-size:16px;line-height:1.2}
+#numbers table,#all table{font-size:13px}
+#numbers td,#numbers th,#all td,#all th{padding-inline:3px;padding-block:9px;font-size:12px}
+#numbers td:first-child,#numbers th:first-child,#all td:first-child,#all th:first-child{padding-left:0}
+#numbers .valueonly{display:none}
+#numbers .comb{display:block;font-size:.93em;line-height:1.3;color:var(--muted)}
+#numbers button,#all button{min-height:36px}
+#all .stack,#numbers .stack,.stack tbody,.stack tr{display:block}
+.stack tbody tr{display:grid;grid-template-columns:repeat(3,1fr);padding:12px 0;border-bottom:1px solid var(--line);gap:7px}
+#all .stack td,#numbers .stack td,#numbers .stack th,#all .stack th{border:0;display:block;padding:0;text-align:left;font-size:14px}
+.stack td::before{display:block;content:attr(data-head);font-size:11px;color:var(--muted)}
+.stack tbody tr th{grid-column:1/-1}
+.stack button{text-align:left}
+#spectrum{padding:13px}
+#spec-title{font-size:14px}
+#constant{font-size:12px}
+#bars{height:118px}
+.summary,.copy,p,.columns p{font-size:15px}
+#laws .eq{font-size:16px}
+.caution{padding-left:15px}
+footer{gap:10px;font-size:13px}
+}
+@media(max-width:370px){
+nav{gap:11px;font-size:13px}
+.brand{font-size:17px}
+.tabs button{font-size:15px}
+.tabs button span{font-size:10px}
+#density select,#span select{font-size:13px}
+#legend{column-gap:10px}
+#legend .key svg{width:15px}
+.charthead{gap:6px}
+.charthead h2{font-size:17px}
+.switch button{padding-inline:9px}
+#reading .key,#reading td{font-size:13px}
+#reading .src{font-size:12px}
+#score td[data-head]::before{font-size:10px}
+#numbers td,#numbers th,#all td,#all th{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+@media(forced-colors:active){.switch button[aria-pressed=true],.tabs button[aria-pressed=true]{border-bottom:3px solid Highlight}}
+</style>
+</head>
+<body>
+<a class="skip" href="#experiment">Skip to the comparison</a>
+<header class="wrap">
+<a class="brand" href="./#measurements"><svg viewBox="0 0 37 34" width="34" height="32" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<nav aria-label="Chapter"><a href="./elastomer.html">Elastomers</a><a class="wide" href="#method">Method</a><a href="#data">Data ↓</a></nav>
+</header>
+<main class="wrap">
+<div class="hero">
+<div>
+<p class="eyebrow"><i></i> Materials &nbsp; / &nbsp; Compression holds</p>
+<h1>Memory in rubber</h1>
+<p id="intro">How much will a reading change after the first 30 minutes? On three unaged silicone traces, the smooth spectrum averaged <strong>0.138 percentage points</strong> of absolute error. Holding the last reading fixed gave <b>1.647</b>.</p>
+</div>
+<figure id="fan" aria-label="Seventeen exponential decay shapes, each with twice the time constant of its predecessor">
+<svg id="wire" aria-hidden="true" viewBox="0 0 400 168"></svg>
+<figcaption>17 decay times <span></span> 0.5 to 32,768 s</figcaption>
+</figure>
+</div>
+<noscript>Enable JavaScript to explore the records, or download the <a href="./relaxation-example.zip">Python example</a>.</noscript>
+<section id="experiment" tabindex="-1" aria-label="Interactive relaxation comparison">
+<div class="tabs">
+<div role="group" aria-label="Study">
+<button type="button" id="transfer" aria-pressed="true"><span>01</span> Silicone test</button>
+<button type="button" id="explore" aria-pressed="false"><span>02</span> Earlier study</button>
+</div>
+<span class="kicker" id="role"></span>
+</div>
+<div id="setup">
+<div class="selection"><label for="series" id="sample-label">Silicone trace</label><select id="series"></select></div>
+<div class="selection" id="density"><label for="grid">Early readings</label><select id="grid"><option value="sparse">12 selected</option><option value="dense">175 every 10 s</option></select></div>
+<div class="selection" id="span"><label for="window">Scored window</label><select id="window"><option value="base">45 min to 3 h</option><option value="extended">4 h to 7 h 40 min</option></select></div>
+<div id="oldclock" hidden><span class="small">Early readings &nbsp; / &nbsp; Scored window</span><p>18 selected &nbsp; / &nbsp; 45 min to 3 h</p></div>
+</div>
+<div class="studio">
+<figure class="visual">
+<div class="charthead">
+<h2 id="quantity"></h2>
+<div class="switch" role="group" aria-label="Chart display">
+<button type="button" id="level" aria-pressed="true">Level</button><button type="button" id="difference" aria-pressed="false">Error</button>
+</div>
+</div>
+<div id="legend"></div>
+<svg id="graph" role="img" aria-labelledby="graph-title graph-description"></svg>
+<div class="scrub">
+<button type="button" id="prev" aria-label="Previous measurement">←</button>
+<label class="sr" for="cursor">Scored measurement</label><input id="cursor" type="range" min="0" max="5" step="1" value="5">
+<button type="button" id="next" aria-label="Next measurement">→</button>
+<output for="cursor" id="cursor-time"></output>
+</div>
+<figcaption id="graph-caption"></figcaption>
+</figure>
+<div class="read">
+<div aria-live="polite" aria-atomic="true" id="reading"></div>
+<div class="small" id="refnote"></div>
+</div>
+</div>
+<details id="table">
+<summary>All scored readings for this trace</summary>
+<div id="numbers"></div>
+</details>
+</section>
+<section id="comparison" aria-labelledby="group">
+<div class="grouphead">
+<div><p id="group-tag" class="kicker"></p><h2 id="group"></h2></div>
+<p id="pool"></p>
+</div>
+<div id="score"></div>
+<p class="passage" id="finding"></p>
+<details id="matrix"><summary id="matrix-title"></summary><div id="all"></div></details>
+</section>
+<section id="method">
+<div class="methodgrid">
+<div>
+<p class="kicker">Model anatomy</p>
+<h2>Seventeen decay times</h2>
+<p>A fast component has almost disappeared by the end of fitting. A slow one can keep changing for hours. The smooth spectrum fits a weight to each decay and a constant plateau.</p>
+<p class="note">Each bar is a fitted weight for the selected trace. Choose a time scale to see how much of its initial contribution survives to the selected time.</p>
+</div>
+<figure id="spectrum">
+<div class="between"><strong id="spec-title"></strong><span id="constant" class="small"></span></div>
+<svg id="bars" role="img" aria-label="Fitted smooth spectrum weights"></svg>
+<label class="sr" for="mode">Relaxation time in the smooth spectrum</label>
+<input type="range" id="mode" min="0" max="16" value="13" step="1">
+<figcaption id="branch" aria-live="polite"></figcaption>
+</figure>
+</div>
+<details id="laws"><summary>Equations and frozen settings</summary>
+<div class="columns">
+<div><h3>Smooth spectrum</h3>
+<p class="eq">r(x) = c + Σ wⱼ exp(−x / τⱼ)</p>
+<p>The 17 times τⱼ = 2ʲ seconds run from j = −1 to 15. All weights and the plateau c are nonnegative and sum to one. We minimize mean squared error in fractions plus <strong>0.01</strong> times the mean squared difference of adjacent weights. The plateau is outside this penalty.</p>
+<p>One and two decays in the earlier study use the same time grid with one or two distinct times and no smoothing. <a href="./theory.html#relaxation">Relaxation algebra ↗</a></p></div>
+<div><h3>Power law</h3>
+<p class="eq">r(x) = 1 − w + w (1 + x / b)⁻ᵃ</p>
+<p>The scale b stays at <strong>2 seconds</strong> in both studies. Choose a = 2<sup>−j/8</sup> for j = 0…64 and 0 ≤ w ≤ 1 by least squares. The power tail is a continuous mixture of decays by the <a href="https://dlmf.nist.gov/5.9.E1">gamma integral</a>.</p>
+<p>In both formulas, x is elapsed time since the reference reading and r is the fraction of that reading. The carry forecast stays at the measured 1,800 s value.</p></div>
+</div>
+<p class="note" id="power-details"></p>
+</details>
+<details id="settings"><summary>How the earlier study chose the settings</summary>
+<p class="copy">The earlier ten traces were fit through 60, 120, 300 and 600 seconds in turn. Each fit predicted available readings at 1.5 to 6 times its cutoff, strictly before 1,800 seconds. We averaged absolute errors within each time block, across materials and across cutoffs. Blocks overlap. Lower is better.</p>
+<div class="columns selection-list" id="choices"></div>
+<p class="copy">Omitting any one material or cutoff left both choices unchanged. All later readings in this first archive were already known. In the separate silicone archive the settings stayed fixed and each trace supplied fresh early coefficients. Forecasts were recorded before extracting the later readings.</p>
+<p class="copy">In the earlier comparison, halving the exponent step gave 0.488 pp mean absolute error. Changing the slowest spectrum component to 8,192 or 131,072 s gave 0.195 and 0.088 pp. These sensitivity checks did not change the settings.</p>
+</details>
+</section>
+<section id="data">
+<div class="grouphead">
+<div><p class="kicker">Data and limits</p><h2>Two reference times</h2></div>
+<a class="download" href="./relaxation-example.zip" download>Python example &amp; data <span>↓</span></a>
+</div>
+<div class="columns">
+<div><h3>60 s · Silicone signals</h3>
+<p><a href="https://doi.org/10.5281/zenodo.18507412">Kayanja et al., Zenodo v1 (2026)</a>. The workbook <em>Stress relaxation CSR for aged compared to unaged</em>, sheet Tabelle1, pairs hard, soft and semiconductive silicone rubber. E, I and M are unaged. G, K and O are labelled aged under compression.</p>
+<p>All six first readings equal 100. Only E3 has an N label. We divide each column by its first recorded value, with no conversion to force or stress. The 12-point fit uses exact recorded times. The denser fit uses every 10 s through 1,800 s.</p>
+</div>
+<div><h3>2 s · Elastomer stresses</h3>
+<p><a href="https://doi.org/10.5281/zenodo.14983287">Roels, Costa Cornellà &amp; Brancart, Zenodo v1 (2025)</a>. The 25% compression example samples one trace per material from <em>Stress relaxation.zip</em>. Time zero is the first 24.5% crossing. Samples are within 0.55 s of nominal times.</p>
+<p>The reference is stress at 2 s. This differs from the initial stress in <a href="https://doi.org/10.1002/aisy.202500699">§3.2.1 and Fig. 3B</a>. View the original three controls and loading curves in <a href="./elastomer.html">Soft materials under load</a>.</p></div>
+</div>
+<div class="caution"><h3>What the comparison can tell us</h3>
+<p>The silicone archive tests a forecasting rule on separate source data. We cannot assume independent replicates. The readings in each trace share a denominator. We have no per-reading uncertainty bounds. The 2 pp line is a teaching threshold. These comparisons cannot establish a unique material law, an ageing effect, a calibrated tolerance or accuracy on new specimens.</p></div>
+<p class="credits">Both datasets and their adaptations are shared under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The 2026 creators are Oscar Kayanja, Emre Kantar, Svein M. Hellesø, Julia Glaum, Sverre Hvidsten and Mari-Ann Einarsrud. The 2025 creators are Ellen Roels, Aleix Costa Cornellà and Joost Brancart. Changes include row selection, normalization, model forecasts, errors and graphics. No endorsement is implied.</p>
+</section>
+</main>
+<footer class="wrap"><a href="./#measurements">← Measurements</a><a href="./guide.html#materials">Materials guide ↗</a></footer>
+<script type="application/json" id="payload">{"study":{"E":{"label":"Hard SiR","early":[1.0,0.997331,0.9945345,0.9925191,0.9906889,0.9891509,0.9875482,0.9858454000000001,0.9843671999999999,0.9829872000000001,0.9817865,0.9805993,0.9793867,0.9782924,0.9774295,0.9764413999999999,0.9755406000000001,0.9746814,0.9738215,0.9729981,0.9721458,0.9714261000000001,0.9707515999999999,0.9699624,0.9693227,0.9686847000000001,0.9681003,0.9674599,0.966922,0.9663442000000001,0.9657693,0.9653709,0.9647496,0.9641970000000001,0.9636473,0.963116,0.9626967000000001,0.9622913,0.9617180000000001,0.9612882,0.9607922999999999,0.9603837,0.9600463,0.9596019,0.9591768999999999,0.9587631000000001,0.9583552000000001,0.9580014,0.9576188999999999,0.9571988,0.9568599,0.9565564000000001,0.9561221999999999,0.9559378,0.9556601,0.9554931999999999,0.9549736,0.9544790999999999,0.9540685000000001,0.9537613,0.9534024,0.9531386999999999,0.9528205,0.9526815999999999,0.9522656,0.9518542999999999,0.9515964,0.9515067,0.9510146,0.9507829,0.9504526,0.9501118,0.9497681,0.949626,0.949115,0.9489843,0.9485675,0.9484676000000001,0.9482378,0.9480443,0.9477734,0.9476543,0.9474048,0.9471989000000001,0.947036,0.9468308000000001,0.9466565,0.9464099,0.9462784999999999,0.9460116,0.9458233,0.9456073,0.945366,0.9451935,0.9449441000000001,0.9447833,0.9446148,0.9443797,0.9441825,0.9439987999999999,0.9437666,0.9436029,0.9434393,0.9431783,0.9430609,0.9428657,0.9426242,0.9424975000000001,0.9422427,0.9420727999999999,0.9419573,0.9417586,0.9415921,0.9413959,0.9412695,0.9411217000000001,0.94093,0.9407563,0.9405952000000001,0.9404908000000001,0.940326,0.9401384,0.9400068,0.9398027999999999,0.9397099,0.9395479,0.9394283,0.9392612,0.9391067,0.9389843999999999,0.9388795000000001,0.9387757000000001,0.9386234,0.9385156000000001,0.9383142999999999,0.9382253,0.9380292,0.9379486,0.9378234000000001,0.9376363999999999,0.9375524,0.9374571,0.9372929999999999,0.9371996,0.9370153000000001,0.9369121,0.9368386,0.9367023,0.9366258999999999,0.9364046,0.9362103,0.9361519,0.9359938,0.9358221,0.9357152999999999,0.9356225,0.9354965,0.9353482,0.9352355,0.9351889,0.9350958,0.9349397,0.9348068,0.9346896,0.9345724,0.9344288000000001,0.9343423,0.9341148,0.9340375000000001,0.933965,0.9339752,0.9338116,0.9335918,0.9334444000000001,0.9332559],"late":[0.9250709,0.9190935,0.9106141999999999,0.9049317000000001,0.9001405,0.8960686,0.8898121,0.8860925000000001,0.8817452,0.8789559,0.8770371],"models":{"sparse":{"carry":{"y":[0.9332559,0.9332559,0.9332559,0.9332559,0.9332559,0.9332559,0.9332559,0.9332559,0.9332559,0.9332559,0.9332559],"curve":null},"power":{"y":[0.9432661092906146,0.9410246029412309,0.9378921470439889,0.9356850166866191,0.9339804241166677,0.9325919489725721,0.9304081910024801,0.9287198272315561,0.9273436399701678,0.9261822937669197,0.9254978420953462],"curve":{"kind":"power","reference_s":60.0,"scale_s":2.0,"exponent":0.008519591661447326,"amplitude":0.9553322478240961,"plateau":0.04466775217590391}},"smooth":{"y":[0.925271215173487,0.9197350384202343,0.9121750677838472,0.9070327928123885,0.9032035107352695,0.900197653755946,0.8957208049716557,0.8925115772306967,0.890087352422462,0.8881921391941181,0.8871450305152909],"curve":{"kind":"smooth","reference_s":60.0,"penalty":0.01,"seconds":[0.5,1.0,2.0,4.0,8.0,16.0,32.0,64.0,128.0,256.0,512.0,1024.0,2048.0,4096.0,8192.0,16384.0,32768.0],"amplitudes":[7.48748198530124e-05,6.643511432858979e-05,4.9555703281383775e-05,2.4241853286532944e-05,0.0,0.0,0.0015109675422704486,0.004843307370120425,0.008084080590837815,0.0107962093253806,0.01281709117764794,0.013755180602409286,0.014006521428201892,0.014022078460633023,0.013994779810559622,0.013974377377166395,0.013966005911311495],"plateau":0.8780142929127115}}},"dense":{"carry":{"y":[0.9332559,0.9332559,0.9332559,0.9332559,0.9332559,0.9332559,0.9332559,0.9332559,0.9332559,0.9332559,0.9332559],"curve":null},"power":{"y":[0.9379545734485142,0.9355103436384652,0.932095513069483,0.9296900719385259,0.9278326906200968,0.9263199995478273,0.9239413111981467,0.9221026015081645,0.9206041021780523,0.9193397029317972,0.9185945864548196],"curve":{"kind":"power","reference_s":60.0,"scale_s":2.0,"exponent":0.009290680585958758,"amplitude":0.9606900874730826,"plateau":0.0393099125269174}},"smooth":{"y":[0.9257296391211769,0.9204771998283152,0.9133850396823612,0.90860566041758,0.9050660044856417,0.9022974036636681,0.8981876550183783,0.895250146878918,0.8930351939382757,0.8913057029058589,0.890350879875704],"curve":{"kind":"smooth","reference_s":60.0,"penalty":0.01,"seconds":[0.5,1.0,2.0,4.0,8.0,16.0,32.0,64.0,128.0,256.0,512.0,1024.0,2048.0,4096.0,8192.0,16384.0,32768.0],"amplitudes":[0.0,0.0,0.0,0.0,0.0,0.0002659111804392822,0.0018326894096781273,0.004440401536712014,0.0076459223745887345,0.011168525874134645,0.013507088177168556,0.013997447243005102,0.013621322788595597,0.013173312303868432,0.01288216129454311,0.012737187771379834,0.012685257905402588],"plateau":0.882042772140484}}}}},"G":{"label":"Hard SiR","early":[1.0,0.9982574,0.9968498,0.995399,0.9941812,0.993038,0.9920008,0.9910149,0.9900655999999999,0.9892103,0.9884387,0.9877492999999999,0.9870361,0.9863489,0.9856722000000001,0.9850521999999999,0.9844157,0.9838377,0.9832839,0.9827431,0.9822541,0.9817068,0.9812390000000001,0.9807313999999999,0.9802969,0.9797954,0.9793415,0.9789738,0.9785431,0.9781399999999999,0.9778017,0.9773756,0.9770614999999999,0.9766745,0.9762978,0.9758507000000001,0.9755334000000001,0.9751496000000001,0.9748143,0.974503,0.9742021,0.9739464,0.9736486,0.9733556,0.9730817,0.9728197000000001,0.9726505,0.9722862000000001,0.9719654,0.9716988999999999,0.9713901,0.9711633000000001,0.9709922,0.970689,0.9704627000000001,0.970194,0.9698992,0.9698263,0.9695353,0.9693701,0.9690531,0.9688756,0.9686257,0.9684484999999999,0.9681656,0.9679824,0.9678249999999999,0.9675218999999999,0.967407,0.9673119,0.9672786000000001,0.9669368,0.9665556,0.9663675,0.9661226,0.9659624,0.9657718,0.9655526000000001,0.9655895999999999,0.965278,0.9649876000000001,0.9648118,0.9648095000000001,0.9643841000000001,0.9643436,0.9641626,0.9638938,0.9636134,0.9635075000000001,0.9633263,0.9631196,0.9628583999999999,0.9628348,0.9627456,0.9625821000000001,0.9624801,0.9623644,0.9622088999999999,0.9620403000000001,0.9619502,0.9618232999999999,0.9616616,0.9615567,0.9614117,0.9612148,0.9610912,0.9609641999999999,0.9608503,0.9607195000000001,0.9605598999999999,0.9604088000000001,0.9602554999999999,0.9600666,0.9600512999999999,0.9599391,0.9597217,0.9595769,0.9594406999999999,0.9593352,0.9592438,0.9591526,0.9589557999999999,0.9588453,0.9587571,0.9585872999999999,0.9584834,0.9583722,0.9582308999999999,0.9581214,0.9580166,0.9579415,0.9578276,0.9577002,0.9575410999999999,0.9574449,0.9573738,0.9572482999999999,0.9571957999999999,0.9570350000000001,0.9569682,0.9568398,0.9568065,0.9567236,0.95659,0.9564445,0.9564064999999999,0.9562988,0.9561154999999999,0.9560510999999999,0.9559971,0.9558544000000001,0.9558168,0.9556665,0.9556178,0.955491,0.9554560999999999,0.9553211,0.9552183,0.9551674,0.9550559,0.9549924,0.9549133999999999,0.9548326,0.9547532,0.9546667999999999,0.9544365,0.9544137,0.9543056,0.9542516999999999,0.9541571999999999,0.9541278,0.9540114,0.9539443,0.9538988,0.9538671999999999],"late":[0.9475247,0.942813,0.9360946,0.9313808,0.9279510999999999,0.9245091999999999,0.9192117000000001,0.9159999999999999,0.9123629,0.9096734,0.9081756],"models":{"sparse":{"carry":{"y":[0.9538671999999999,0.9538671999999999,0.9538671999999999,0.9538671999999999,0.9538671999999999,0.9538671999999999,0.9538671999999999,0.9538671999999999,0.9538671999999999,0.9538671999999999,0.9538671999999999],"curve":null},"power":{"y":[0.9617226594946859,0.9601931818619038,0.9580535157915209,0.9565443212438643,0.9553778529655538,0.9544271257038237,0.9529307881169091,0.9517730114594443,0.9508287311969404,0.9500314628155684,0.9495614113065742],"curve":{"kind":"power","reference_s":60.0,"scale_s":2.0,"exponent":0.005524271728019903,"amplitude":0.9834734253921337,"plateau":0.01652657460786633}},"smooth":{"y":[0.9476212838786995,0.9433182690345145,0.9374075943891765,0.9333697818338628,0.9303559811869269,0.9279868480802631,0.9244537731725039,0.9219183402601088,0.920001838789946,0.9185029033524129,0.9176745189034778],"curve":{"kind":"smooth","reference_s":60.0,"penalty":0.01,"seconds":[0.5,1.0,2.0,4.0,8.0,16.0,32.0,64.0,128.0,256.0,512.0,1024.0,2048.0,4096.0,8192.0,16384.0,32768.0],"amplitudes":[0.0,0.0,0.0,0.0,0.0,0.00024411160498616358,0.001022808105621685,0.0024650996301025636,0.0045921320245812984,0.006998621762168756,0.009057180958145264,0.010264429057692369,0.010782454154797597,0.010970935989569589,0.011035740733636872,0.01105734883254302,0.011063409594381448],"plateau":0.9104457275517733}}},"dense":{"carry":{"y":[0.9538671999999999,0.9538671999999999,0.9538671999999999,0.9538671999999999,0.9538671999999999,0.9538671999999999,0.9538671999999999,0.9538671999999999,0.9538671999999999,0.9538671999999999,0.9538671999999999],"curve":null},"power":{"y":[0.9578166190935646,0.9561342342959359,0.9537810725884878,0.952121581784376,0.9508391135394403,0.9497939474326235,0.9481491679940215,0.9468766991032015,0.9458389816371962,0.9449628968828054,0.944446408741167],"curve":{"kind":"power","reference_s":60.0,"scale_s":2.0,"exponent":0.0060242610367497685,"amplitude":0.9956537235139242,"plateau":0.004346276486075773}},"smooth":{"y":[0.9474532207833403,0.9431070634428919,0.9371405344668876,0.9330672647431688,0.9300284167917056,0.9276403903264487,0.9240803177216487,0.9215262823341932,0.9195960962726668,0.9180866613332934,0.9172525450060356],"curve":{"kind":"smooth","reference_s":60.0,"penalty":0.01,"seconds":[0.5,1.0,2.0,4.0,8.0,16.0,32.0,64.0,128.0,256.0,512.0,1024.0,2048.0,4096.0,8192.0,16384.0,32768.0],"amplitudes":[0.0,0.0,0.0,0.0,0.0,0.00018279367522355816,0.001122659407008172,0.002579288890222285,0.004463422894239936,0.006810158398475497,0.009070801988630393,0.010398289400853246,0.010921809232509374,0.01108259487677928,0.011124314319525638,0.011133447641039039,0.011134882776902123],"plateau":0.9099755364985914}}}}},"I":{"label":"Soft SiR","early":[1.0,0.9984432,0.9970762000000001,0.9956291,0.9946170999999999,0.9936022,0.9925601000000001,0.991668,0.990885,0.9901119,0.9894746000000001,0.988776,0.9883339999999999,0.9876607,0.9872101999999999,0.986785,0.9862233,0.9858703,0.9853183,0.9847816,0.9844088000000001,0.9838429,0.9834404999999999,0.9830294,0.9828262999999999,0.9824572,0.981884,0.9817255,0.9814785,0.9810966999999999,0.9807422,0.9804854000000001,0.9803283999999999,0.9800153,0.9796567,0.9794898000000001,0.9792270000000001,0.9789943999999999,0.9787316,0.9784508,0.978225,0.9781331,0.9776218,0.9775667,0.9773932999999999,0.9772032,0.9768823000000001,0.9767267,0.9764889,0.9762377,0.9761405000000001,0.9758751999999999,0.9756516000000001,0.975638,0.9753794,0.9752031,0.974905,0.9747883,0.9744662,0.9743923,0.974133,0.9737690999999999,0.9737984000000001,0.9737220999999999,0.9734728,0.9732425,0.9731117,0.9731399999999999,0.9729533,0.9729137,0.9726488999999999,0.9724991,0.9721569999999999,0.9720179,0.9719493,0.9718353000000001,0.971534,0.9714163,0.9714874,0.9712097,0.9710896,0.970946,0.9709941999999999,0.9706694,0.9705924,0.9703971,0.9701796,0.9701309,0.9701412,0.9700412,0.9697659000000001,0.9698648,0.9697264,0.9698068999999999,0.9694531999999999,0.9694005,0.9692704000000001,0.9690641999999999,0.9687974,0.9689234,0.9687253,0.9687785,0.9685461,0.968446,0.9682502,0.9682908,0.9681098,0.9680481000000001,0.968003,0.9676433,0.9675663,0.9673699,0.9673044000000001,0.9671215,0.9670354,0.9670246,0.9668848,0.9669474,0.9667146,0.9666794,0.9666603,0.9666189,0.9665246999999999,0.9665351,0.9663941,0.9662841,0.9661116,0.9661462000000001,0.9660021000000001,0.9659265,0.9657072999999999,0.9655078,0.9655454,0.9655547,0.9655491,0.9655077,0.965257,0.9652748,0.9650261,0.9650949,0.9649966999999999,0.9647302999999999,0.9647958,0.9646731,0.9645928,0.9646119,0.9644592,0.9643919,0.9642001,0.9642243,0.9641907999999999,0.9639588,0.9638475,0.9639769,0.9638262000000001,0.9637134,0.9636816,0.9635462,0.9635545999999999,0.963472,0.9633634000000001,0.9633404,0.9632744,0.9632438999999999,0.9632039,0.9631218,0.96299,0.9629776,0.9628326,0.9629347,0.9628833,0.9628118999999999,0.9626113,0.9625058,0.9626254],"late":[0.9580847,0.9545542,0.9490940000000001,0.9455994,0.9429251999999999,0.9403303,0.9364169,0.9342834000000001,0.9316705000000001,0.9295451,0.9290513],"models":{"sparse":{"carry":{"y":[0.9626254,0.9626254,0.9626254,0.9626254,0.9626254,0.9626254,0.9626254,0.9626254,0.9626254,0.9626254,0.9626254],"curve":null},"power":{"y":[0.9681049809998078,0.9668263063384808,0.9650369481241116,0.9637744510471998,0.9627984362229747,0.9620027948955782,0.9607502851015646,0.9597809493148849,0.9589902196803821,0.9583224971351936,0.9579287804244934],"curve":{"kind":"power","reference_s":60.0,"scale_s":2.0,"exponent":0.004645340292979379,"amplitude":0.9714893869568367,"plateau":0.02851061304316327}},"smooth":{"y":[0.9578638049860863,0.954629083588256,0.950210158966161,0.9472060067216114,0.9449704177712694,0.9432165678545665,0.940606086866162,0.9387359317415243,0.9373238321378028,0.9362202136307497,0.9356105807297476],"curve":{"kind":"smooth","reference_s":60.0,"penalty":0.01,"seconds":[0.5,1.0,2.0,4.0,8.0,16.0,32.0,64.0,128.0,256.0,512.0,1024.0,2048.0,4096.0,8192.0,16384.0,32768.0],"amplitudes":[0.0,0.0,0.0,0.0,0.0,0.00026820734769084087,0.0014038505901386453,0.002751702126977076,0.003944606225208132,0.00541346903606871,0.007059812274024823,0.007983811805397652,0.008230296198982067,0.008219686262245788,0.008169106790648892,0.008135543435164372,0.008122175369505104],"plateau":0.9302977325379479}}},"dense":{"carry":{"y":[0.9626254,0.9626254,0.9626254,0.9626254,0.9626254,0.9626254,0.9626254,0.9626254,0.9626254,0.9626254,0.9626254],"curve":null},"power":{"y":[0.9652328510933277,0.9638412344203289,0.9618941150256564,0.9605205107326462,0.9594587158274532,0.9585932213710617,0.9572308830919887,0.9561766631205245,0.9553167632847759,0.9545906822605666,0.9541625771017553],"curve":{"kind":"power","reference_s":60.0,"scale_s":2.0,"exponent":0.005065779510355506,"amplitude":0.9725406954002813,"plateau":0.02745930459971868}},"smooth":{"y":[0.9576386701735667,0.9542317552643782,0.9495134222705035,0.946268379809142,0.9438367545368938,0.9419203579484344,0.939055607018862,0.9369955001942789,0.9354362760406658,0.93421570968472,0.9335408009035691],"curve":{"kind":"smooth","reference_s":60.0,"penalty":0.01,"seconds":[0.5,1.0,2.0,4.0,8.0,16.0,32.0,64.0,128.0,256.0,512.0,1024.0,2048.0,4096.0,8192.0,16384.0,32768.0],"amplitudes":[0.0,0.0,0.0,0.0,0.0,0.00013196903138013028,0.0014043594862915868,0.002946297844027226,0.0041880015381423495,0.005320431958634093,0.006595918433911238,0.007677234103741031,0.008368373477455188,0.008744738646701198,0.008930038740393772,0.009011461836380226,0.009038929881063192],"plateau":0.9276422450218788}}}}},"K":{"label":"Soft SiR","early":[1.0,0.9984773,0.9971588,0.9960798,0.9948520000000001,0.9941848,0.9934748,0.9925754000000001,0.9918792999999999,0.9913576000000001,0.9908212000000001,0.9899095,0.9894562,0.9889530999999999,0.9883544000000001,0.987956,0.9875269,0.9872464999999999,0.9869114999999999,0.9866071,0.9859285,0.9854394000000001,0.9851065,0.9849169000000001,0.9844461,0.9841021000000001,0.9838919,0.9837321,0.9834337,0.9828494999999999,0.9826719,0.9822494,0.9821823000000001,0.9818599,0.9816800999999999,0.9814155,0.9812824,0.9810724000000001,0.9806953,0.9805034,0.9802888,0.9800188,0.9799889,0.9797423999999999,0.9796256,0.9793120999999999,0.9791961,0.978874,0.9787653000000001,0.9785383,0.9783503,0.9780377,0.9782347,0.9778384,0.9776785,0.9775469999999999,0.9771816,0.9770597,0.9768022999999999,0.9767232,0.9765727,0.9764345,0.9762951,0.9763379000000001,0.9760612000000001,0.9758644,0.975601,0.9754132,0.9753763,0.9750476,0.9748504,0.9746756000000001,0.9745035,0.974402,0.9744898000000001,0.9742067,0.97419,0.9741692000000001,0.9738661000000001,0.9738878,0.9737702,0.9735021,0.9731647999999999,0.9731467,0.9731591,0.9729011,0.9727852,0.9726927999999999,0.9725181,0.972623,0.972451,0.9725184,0.972241,0.9721048,0.9718214999999999,0.9718082,0.9716598000000001,0.9715303,0.9716065,0.9713678,0.9713200000000001,0.9711286,0.9711381,0.9709404,0.970707,0.9706529,0.9705502,0.9704313,0.9703206,0.9702625,0.9704563,0.9700763000000001,0.9699043,0.9699213,0.9698012,0.9697403,0.9697397999999999,0.9697615,0.9693931,0.9691778,0.9690416999999999,0.9691242,0.9688594,0.968639,0.9687186,0.9686611,0.9684624,0.9685359,0.9684238000000001,0.9684744000000001,0.9684516000000001,0.9682655,0.9685818,0.9683933,0.9681474,0.9681455,0.9680585,0.9678709000000001,0.9677786999999999,0.9678716,0.9677225,0.967529,0.9676475000000001,0.9676246999999999,0.9674710000000001,0.9674108,0.9673626,0.9671673,0.9670504,0.9671559999999999,0.9670366,0.9669530000000001,0.9670228000000001,0.9669517000000001,0.9667946000000001,0.9667413,0.966783,0.9662873000000001,0.9663798,0.9664488,0.9663478000000001,0.9662229999999999,0.9664203,0.9663396,0.9660595999999999,0.9660455,0.9659597,0.9660509,0.965903,0.9658545,0.9657374,0.9657420999999999,0.9656170000000001,0.9655982000000001,0.9657448],"late":[0.9619492,0.9588552,0.9543874,0.9516462,0.9493649000000001,0.9467626,0.9428614000000001,0.9407017000000001,0.9373461000000001,0.9348984,0.9345861],"models":{"sparse":{"carry":{"y":[0.9657448,0.9657448,0.9657448,0.9657448,0.9657448,0.9657448,0.9657448,0.9657448,0.9657448,0.9657448,0.9657448],"curve":null},"power":{"y":[0.9709309466294801,0.9697638751595818,0.9681304711259917,0.9669778530350834,0.9660866952699344,0.9653601717342034,0.9642163639862934,0.9633310667689818,0.9626088344358736,0.9619989139799625,0.9616392627260024],"curve":{"kind":"power","reference_s":60.0,"scale_s":2.0,"exponent":0.004259795830723663,"amplitude":0.9642206293590451,"plateau":0.03577937064095493}},"smooth":{"y":[0.9612273319679165,0.9582027761799625,0.9540809351209341,0.9512853967972751,0.9492082944651741,0.9475805467438045,0.9451603270953352,0.9434281375244085,0.942121015884595,0.9410998745520173,0.9405359512425306],"curve":{"kind":"smooth","reference_s":60.0,"penalty":0.01,"seconds":[0.5,1.0,2.0,4.0,8.0,16.0,32.0,64.0,128.0,256.0,512.0,1024.0,2048.0,4096.0,8192.0,16384.0,32768.0],"amplitudes":[0.0,0.0,0.0,0.0,0.0,0.00022991605890798628,0.001185657546130515,0.00243503073846204,0.0034546346642126704,0.004850740867002579,0.006601818651485058,0.00756761534570026,0.007759875824057587,0.0076800469314326535,0.007582275977469,0.007524623171367633,0.007502517287757221],"plateau":0.9356252469360148}}},"dense":{"carry":{"y":[0.9657448,0.9657448,0.9657448,0.9657448,0.9657448,0.9657448,0.9657448,0.9657448,0.9657448,0.9657448,0.9657448],"curve":null},"power":{"y":[0.968151840777754,0.9668750447298459,0.9650883154190241,0.9638276731876191,0.962853092312624,0.9620586199318872,0.9608079503101846,0.9598400386599735,0.9590504707559304,0.9583837292206668,0.9579905909538182],"curve":{"kind":"power","reference_s":60.0,"scale_s":2.0,"exponent":0.004645340292979379,"amplitude":0.9700620864448192,"plateau":0.02993791355518083}},"smooth":{"y":[0.9609348706183001,0.9578199462265468,0.9535622143981182,0.9506673993319535,0.9485134108419246,0.9468237976183757,0.9443093365257075,0.9425082772278265,0.9411485145545418,0.9400858933845629,0.9394989407620299],"curve":{"kind":"smooth","reference_s":60.0,"penalty":0.01,"seconds":[0.5,1.0,2.0,4.0,8.0,16.0,32.0,64.0,128.0,256.0,512.0,1024.0,2048.0,4096.0,8192.0,16384.0,32768.0],"amplitudes":[0.0,0.0,0.0,0.0,0.0,0.00036301509400693543,0.0012863402093704244,0.0023614052860544688,0.0032811531997595914,0.0047167046840483565,0.0065703279473402374,0.007646930777167645,0.007938821296665477,0.007929073302623922,0.007871375011876612,0.007832799641781065,0.007817401456184977],"plateau":0.9343846520931203}}}}},"M":{"label":"Semicon. SiR","early":[1.0,0.9988041,0.997835,0.9969127,0.9959407,0.9951708,0.9943993,0.9937854,0.9929833000000001,0.9923963,0.9917776,0.9913575,0.9907858,0.9902666999999999,0.9898675,0.9893708999999999,0.9889669000000001,0.9885483,0.9882115,0.9879125999999999,0.9875693,0.9871746,0.9868581000000001,0.9865734,0.986227,0.9859183,0.9855973,0.9853005,0.9850038999999999,0.9847203,0.9844723000000001,0.9842036000000001,0.9839707,0.9837708000000001,0.983477,0.9832105,0.9829882999999999,0.9827261,0.9825546,0.9823293,0.9821492,0.9819456,0.9817146999999999,0.9816142999999999,0.9813723,0.9811955,0.981092,0.9809101,0.9807459000000001,0.9805079999999999,0.9804149,0.9802392999999999,0.9800295,0.9799875,0.9797134,0.9795639,0.9794151999999999,0.9791758,0.9791083999999999,0.9789443,0.9788581999999999,0.9787332999999999,0.9785623,0.9783874,0.9782447999999999,0.9781587,0.9780172,0.9779289,0.9777664,0.9776223,0.9775099,0.9774126,0.9773217,0.9772391,0.9770625,0.9769343,0.9768501,0.9768089000000001,0.9766079000000001,0.9764828,0.9764041,0.9762938,0.9761624999999999,0.9760291,0.9759350999999999,0.9758145,0.9756456,0.9755996,0.9755551,0.9754732,0.9754004999999999,0.9752603999999999,0.9751302,0.9750711,0.9749436,0.9748329,0.9747366,0.9746876,0.9745694,0.9745219,0.9745143,0.9743265999999999,0.9742554,0.9742214,0.9741316999999999,0.9740717999999999,0.9739061999999999,0.9738226,0.9737411,0.9736744,0.9735957000000001,0.9735583,0.9734183000000001,0.9733052999999999,0.9732890999999999,0.9731788,0.9731277,0.9729743999999999,0.9729078,0.9728521000000001,0.9727464,0.9726593,0.9726078,0.9725483,0.972402,0.9724513,0.9724603,0.9724384,0.9723528,0.9722167,0.9721,0.9720343,0.9719678,0.972015,0.9717932,0.9718531,0.9718098999999999,0.9716081,0.9715827,0.9716284000000001,0.9715218,0.9714324000000001,0.9714153,0.9711663,0.9711687000000001,0.9710072,0.9709183,0.9709032999999999,0.9707841,0.9706959999999999,0.9707133,0.9706537000000001,0.9704709,0.9704282000000001,0.9704086,0.9703627,0.9702965,0.9703092999999999,0.9702745,0.9701855,0.9700834999999999,0.9699977,0.9700031,0.9699338000000001,0.9699113,0.9698039,0.9698822,0.9697672,0.9697102,0.9697378000000001,0.9695865,0.9695733,0.9695139,0.9693866,0.9694155000000001],"late":[0.9659776999999999,0.9629456999999999,0.9588433999999999,0.9559726999999999,0.9536771,0.9514714999999999,0.9483555,0.9462797999999999,0.9439942000000001,0.9424667999999999,0.9418788],"models":{"sparse":{"carry":{"y":[0.9694155000000001,0.9694155000000001,0.9694155000000001,0.9694155000000001,0.9694155000000001,0.9694155000000001,0.9694155000000001,0.9694155000000001,0.9694155000000001,0.9694155000000001,0.9694155000000001],"curve":null},"power":{"y":[0.9740808073451949,0.9730388140525706,0.9715802848050358,0.9705509401949979,0.9697550200261208,0.9691060928850083,0.9680843642814938,0.9672934835386376,0.9666482304953916,0.966103286042116,0.9657819351719705],"curve":{"kind":"power","reference_s":60.0,"scale_s":2.0,"exponent":0.00390625,"amplitude":0.9363684143653956,"plateau":0.06363158563460436}},"smooth":{"y":[0.9656804013771708,0.9630346385471493,0.9593824578877533,0.9568750720526538,0.9549974067346713,0.9535180047708999,0.951306857484914,0.949716884567818,0.9485134983099004,0.9475714738295336,0.9470505775937955],"curve":{"kind":"smooth","reference_s":60.0,"penalty":0.01,"seconds":[0.5,1.0,2.0,4.0,8.0,16.0,32.0,64.0,128.0,256.0,512.0,1024.0,2048.0,4096.0,8192.0,16384.0,32768.0],"amplitudes":[0.0,0.0,0.0,0.0,0.0,0.0,0.0004527864168974795,0.0021779239326002154,0.003921810818723137,0.005068987170389567,0.005674450098041196,0.006129997556139505,0.00650266034232505,0.006751663065111385,0.0068899269521359606,0.0069547260033876466,0.006977325894703901],"plateau":0.9424977417495449}}},"dense":{"carry":{"y":[0.9694155000000001,0.9694155000000001,0.9694155000000001,0.9694155000000001,0.9694155000000001,0.9694155000000001,0.9694155000000001,0.9694155000000001,0.9694155000000001,0.9694155000000001,0.9694155000000001],"curve":null},"power":{"y":[0.9716233266866603,0.9704840530607702,0.9688895541942579,0.9677643896901424,0.9668944579297252,0.9661852390650751,0.9650686750551639,0.9642044642533656,0.9634994343815044,0.9629040412909929,0.9625529563756958],"curve":{"kind":"power","reference_s":60.0,"scale_s":2.0,"exponent":0.004259795830723663,"amplitude":0.9412543797883952,"plateau":0.05874562021160479}},"smooth":{"y":[0.9655705267999516,0.9628688678912444,0.9591271106909594,0.9565513897180625,0.9546196080663423,0.953096070441317,0.9508168862635638,0.9491767022292724,0.947934710516295,0.9469621480025256,0.9464242572883643],"curve":{"kind":"smooth","reference_s":60.0,"penalty":0.01,"seconds":[0.5,1.0,2.0,4.0,8.0,16.0,32.0,64.0,128.0,256.0,512.0,1024.0,2048.0,4096.0,8192.0,16384.0,32768.0],"amplitudes":[0.0,0.0,0.0,0.0,0.0,0.0,0.0005843227944297717,0.0021453680877438265,0.003867952668132862,0.0049900149170481484,0.00558411729869241,0.006113992495474994,0.006588381929297009,0.00691412800518564,0.007096631491128602,0.007182455452423709,0.007212431593657254],"plateau":0.9417202032667857}}}}},"O":{"label":"Semicon. SiR","early":[1.0,0.9983835000000001,0.9974685,0.9964651999999999,0.9956264,0.9946646,0.9938845999999999,0.9929313000000001,0.9923877,0.9917735000000001,0.9912095999999999,0.9906887000000001,0.9900175,0.9894035,0.9890637999999999,0.9886032,0.9882143000000001,0.9874857,0.987252,0.9868599,0.9866085,0.9861768,0.9858889000000001,0.9855423999999999,0.985155,0.9847648,0.9845319,0.9841558,0.9839978,0.9836548,0.9833522000000001,0.9830987,0.9827461,0.9826016,0.9824841999999999,0.9821108,0.9819939,0.9817243000000001,0.9814367,0.9812715,0.9810536999999999,0.9808557,0.9806157,0.980529,0.9802793,0.9800968,0.9798354,0.9795803,0.9794451,0.9793968,0.9792063,0.9789814,0.9787363,0.9786100999999999,0.9784636,0.9782975,0.9781425,0.9780133999999999,0.9777812,0.9777539000000001,0.9774661,0.9773232000000001,0.9771391,0.9770047,0.9769129,0.9768486,0.9765943,0.9764999,0.9764089,0.9762264999999999,0.9759999,0.9759055,0.9757863,0.9757119,0.97544,0.9754708999999999,0.9755022,0.9752034,0.9751926000000001,0.9749639000000001,0.9748447,0.9747360999999999,0.9745963000000001,0.9745887999999999,0.9743485,0.9743733,0.9742561000000001,0.9740916,0.9740006999999999,0.9739140999999999,0.9738852,0.9737433,0.9737107,0.9735848,0.9734995000000001,0.9732394999999999,0.9731664999999999,0.973079,0.9729519000000001,0.9728824,0.9727267999999999,0.9726260999999999,0.9726009000000001,0.9726037,0.972527,0.9723618,0.9722311,0.9721858,0.9720326,0.9718834,0.9718378,0.9718357000000001,0.9717161,0.971672,0.9716512,0.971786,0.9715725000000001,0.9713661,0.9713449,0.9712589,0.9711305,0.9711934999999999,0.9709781,0.9710443,0.9708536999999999,0.9707124,0.9708177,0.9706219,0.9706965,0.9705521,0.9705178999999999,0.9703132,0.9701747000000001,0.9700863,0.969859,0.9697724,0.9697255,0.969679,0.9695804,0.9695415,0.9694132999999999,0.9694746999999999,0.9691603000000001,0.9693596999999999,0.9692081,0.9691462,0.9691508,0.9691008,0.9690293,0.9688671,0.9689225,0.9688396,0.9687424,0.9685848,0.9685369,0.9685015,0.9683511,0.9683104,0.9682734000000001,0.968253,0.9681913,0.9680979999999999,0.9680354,0.9678915,0.9678946,0.9678127000000001,0.9677289,0.9676272,0.9675911,0.9675988,0.9674868,0.9674991,0.9674312,0.96729,0.9672902000000001],"late":[0.9636351999999999,0.9603866999999999,0.9557502,0.9526647,0.949963,0.9474788,0.9434381000000001,0.9414652,0.9388312000000001,0.9371993000000001,0.9368133000000001],"models":{"sparse":{"carry":{"y":[0.9672902000000001,0.9672902000000001,0.9672902000000001,0.9672902000000001,0.9672902000000001,0.9672902000000001,0.9672902000000001,0.9672902000000001,0.9672902000000001,0.9672902000000001,0.9672902000000001],"curve":null},"power":{"y":[0.9723194500613614,0.9712066473689186,0.969649002722689,0.9685497082631086,0.9676997007696195,0.9670066753202804,0.9659155144183966,0.9650708888087297,0.9643817871332067,0.9637998105896632,0.9634566220911882],"curve":{"kind":"power","reference_s":60.0,"scale_s":2.0,"exponent":0.00390625,"amplitude":1.0,"plateau":0.0}},"smooth":{"y":[0.963112473938588,0.9601067644858656,0.9559144728818658,0.9530130398551707,0.9508304652799531,0.9491058791385714,0.9465214864243537,0.9446589292848177,0.9432472826738761,0.9421412054226714,0.941529246522524],"curve":{"kind":"smooth","reference_s":60.0,"penalty":0.01,"seconds":[0.5,1.0,2.0,4.0,8.0,16.0,32.0,64.0,128.0,256.0,512.0,1024.0,2048.0,4096.0,8192.0,16384.0,32768.0],"amplitudes":[0.0,0.0,0.0,0.0,0.0,0.0,0.0007427489098226987,0.002567247383112352,0.004099393154479398,0.0049518556746343525,0.005621877854096639,0.006450295145114136,0.007219553466135702,0.007744361543810368,0.008036464423302834,0.008173305335998037,0.008221004582293023],"plateau":0.9361718925272005}}},"dense":{"carry":{"y":[0.9672902000000001,0.9672902000000001,0.9672902000000001,0.9672902000000001,0.9672902000000001,0.9672902000000001,0.9672902000000001,0.9672902000000001,0.9672902000000001,0.9672902000000001,0.9672902000000001],"curve":null},"power":{"y":[0.9698522801883598,0.9686419021541602,0.9669478873365391,0.9657524990033995,0.9648282730140205,0.9640747903425142,0.9628885392780971,0.9619703913041215,0.9612213590690528,0.960588806272172,0.9602158094257977],"curve":{"kind":"power","reference_s":60.0,"scale_s":2.0,"exponent":0.004259795830723663,"amplitude":1.0,"plateau":0.0}},"smooth":{"y":[0.9631192989591693,0.9600924698579004,0.9558592344999608,0.9529226051259383,0.9507104307818929,0.9489608154728636,0.9463365917486756,0.9444438557739216,0.9430086359208211,0.9418837157009855,0.9412612035114185],"curve":{"kind":"smooth","reference_s":60.0,"penalty":0.01,"seconds":[0.5,1.0,2.0,4.0,8.0,16.0,32.0,64.0,128.0,256.0,512.0,1024.0,2048.0,4096.0,8192.0,16384.0,32768.0],"amplitudes":[2.1011506509176153e-05,1.4809567282406212e-05,2.513387626024155e-06,0.0,0.0,0.0,0.0008330345567416853,0.002464339491025241,0.004076232420704981,0.004989936384118003,0.005559245687388327,0.006369168737929942,0.007209852397416755,0.007811378836127889,0.008153331657571613,0.008315116201965275,0.008371779815773563],"plateau":0.935808249351819}}}}}},"development":{"Cheetah":{"label":"Cheetah","early":[1.0,0.9741573042375299,0.9537175897943523,0.9333454280795851,0.921475121877883,0.9096510611040968,0.901513445398984,0.8899452909153538,0.8815942024800739,0.8698723974097672,0.8616206929697698,0.8551711297500512,0.8432738160970605,0.8348647115741531,0.8229354249460457,0.8146070015297256,0.8079361771250375,0.8025259588716792],"late":[0.7909298788235254,0.7823841496030437,0.7688851516813325,0.7601403999583317,0.7532977738921787,0.7476564088260625],"lines":[2926,5926,10926,20926,30926,45926,60926,90926,120926,180926,240926,300926,450925,599983,600283,600583,600883,601183,602083,602983,604783,606583,608383,610183],"models":{"original":{"smooth":{"curve":{"kind":"smooth","reference_s":2.0,"penalty":0.01,"seconds":[0.5,1.0,2.0,4.0,8.0,16.0,32.0,64.0,128.0,256.0,512.0,1024.0,2048.0,4096.0,8192.0,16384.0,32768.0],"amplitudes":[2.947041430654309e-05,0.0024578570647231387,0.006943193695371641,0.012157670587839927,0.016376890653612083,0.018512692629018317,0.018890449606885653,0.018914751336020906,0.01926657056806171,0.019730282031060923,0.02014694933402857,0.020622603930553034,0.021064728902045134,0.021370324185249024,0.021541930800717195,0.021622718374626024,0.02165095094935532],"plateau":0.7186999649365249},"y":[0.7907617777429594,0.782489558039655,0.7710987534855172,0.763295030205627,0.7574585605158286,0.7528638158558476]},"carry":{"curve":null,"y":[0.8025259588716792,0.8025259588716792,0.8025259588716792,0.8025259588716792,0.8025259588716792,0.8025259588716792]},"power":{"curve":{"kind":"power","reference_s":2.0,"scale_s":2.0,"exponent":0.03125,"amplitude":1.0,"plateau":0.0},"y":[0.7983201105065078,0.7911753251728113,0.7812137567444339,0.7742220694272647,0.768842016228462,0.7644739568686797]},"one":{"curve":{"plateau":0.8335642676632586,"amplitudes":[0.16643573233674142],"times_s":[64.0]},"y":[0.8335642676632586,0.8335642676632586,0.8335642676632586,0.8335642676632586,0.8335642676632586,0.8335642676632586]},"two":{"curve":{"plateau":0.8014731309010896,"amplitudes":[0.09469862988778648,0.10382823921112383],"times_s":[16.0,512.0]},"y":[0.8020074333256455,0.801565256192782,0.8014758697138211,0.8014732123238459,0.8014731333217243,0.8014731309730532]}}}},"Dragon Skin 20":{"label":"Dragon Skin 20","early":[1.0,0.9908333335327998,0.9847256876448162,0.9793521392379944,0.976543007196098,0.9740193767773344,0.9723930371741313,0.970343543379499,0.9689721159398073,0.9672030255250376,0.9660151348430742,0.9651535317304054,0.9636852376685793,0.9627726521232083,0.9613961264402463,0.9599074394053393,0.9588570449885278,0.9578633464333348],"late":[0.9567668534262367,0.9551407031565611,0.951862365960871,0.9499403738120408,0.9500627006840202,0.9499964544880133],"lines":[2932,5932,10932,20932,30932,45932,60932,90932,120932,180932,240932,300932,450931,599895,600195,600495,600795,601095,601995,602895,604695,606495,608295,610095],"models":{"original":{"smooth":{"curve":{"kind":"smooth","reference_s":2.0,"penalty":0.01,"seconds":[0.5,1.0,2.0,4.0,8.0,16.0,32.0,64.0,128.0,256.0,512.0,1024.0,2048.0,4096.0,8192.0,16384.0,32768.0],"amplitudes":[0.0003730909299007733,0.0012160189528321044,0.002731218063981109,0.004315591469743367,0.005238596636496126,0.005227891077839674,0.004741911192195477,0.0043095621046706474,0.0034218393204665095,0.001899159335190037,0.0013107965423114023,0.0021917995107477925,0.003492285892601591,0.0044809330197157285,0.005052135111040894,0.005323884385973177,0.005419274194696677],"plateau":0.9392540122595969},"y":[0.9558133930527296,0.9541710279726048,0.9517548272784581,0.9500128046654163,0.948672103904373,0.9475972433405386]},"carry":{"curve":null,"y":[0.9578633464333348,0.9578633464333348,0.9578633464333348,0.9578633464333348,0.9578633464333348,0.9578633464333348]},"power":{"curve":{"kind":"power","reference_s":2.0,"scale_s":2.0,"exponent":0.1927763531759926,"amplitude":0.056700790446607745,"plateau":0.9432992095533923},"y":[0.9574289695514325,0.9566666898047084,0.9556616246065467,0.9549946905172965,0.9545022557676313,0.9541153384874758]},"one":{"curve":{"plateau":0.9633036896750807,"amplitudes":[0.0366963103249193],"times_s":[32.0]},"y":[0.9633036896750807,0.9633036896750807,0.9633036896750807,0.9633036896750807,0.9633036896750807,0.9633036896750807]},"two":{"curve":{"plateau":0.9596407658023983,"amplitudes":[0.023623319289183084,0.01673591490841856],"times_s":[8.0,256.0]},"y":[0.9596412089952744,0.9596407789781752,0.9596407658140436,0.9596407658024088,0.9596407658023984,0.9596407658023984]}}}},"Dragon Skin 30":{"label":"Dragon Skin 30","early":[1.0,0.9960016498768167,0.9929174206925768,0.9897847568584552,0.9880198133855547,0.9865185741199729,0.9856230328749103,0.9846383090992193,0.9840028835684903,0.9830850466907707,0.9823753023845179,0.9818476390782986,0.980796028404636,0.9799822378126499,0.9789715024655254,0.9779460209315517,0.9772250681979247,0.9764037887711763],"late":[0.975025026536594,0.9738324033068354,0.9724091877940462,0.9711271112174422,0.9702167394245524,0.9711568835419478],"lines":[2930,5930,10930,20930,30930,45930,60930,90930,120930,180930,240930,300930,450929,599947,600247,600547,600847,601147,602047,602947,604747,606547,608347,610147],"models":{"original":{"smooth":{"curve":{"kind":"smooth","reference_s":2.0,"penalty":0.01,"seconds":[0.5,1.0,2.0,4.0,8.0,16.0,32.0,64.0,128.0,256.0,512.0,1024.0,2048.0,4096.0,8192.0,16384.0,32768.0],"amplitudes":[0.00020815492543909122,0.000343171015270773,0.0007182961260979534,0.0016366267039232816,0.0030312242724839385,0.0038405813644865404,0.0030834287486808908,0.0016954651669099851,0.0010717935272946746,0.0010864202285699256,0.0013844545776084479,0.001980152419550551,0.0026091629067444555,0.00305896001923013,0.0033144957947106573,0.0034353632595508867,0.0034776916677820013],"plateau":0.9640245572756658},"y":[0.9749567095808453,0.973816329363205,0.9721761519073521,0.9710141074474533,0.9701284675135518,0.9694228214019529]},"carry":{"curve":null,"y":[0.9764037887711763,0.9764037887711763,0.9764037887711763,0.9764037887711763,0.9764037887711763,0.9764037887711763]},"power":{"curve":{"kind":"power","reference_s":2.0,"scale_s":2.0,"exponent":0.125,"amplitude":0.04000117731198938,"plateau":0.9599988226880106},"y":[0.976246117187114,0.9756722404859672,0.9748976574348253,0.974371410179573,0.9739760558334148,0.9736611143898778]},"one":{"curve":{"plateau":0.9805028932967896,"amplitudes":[0.019497106703210348],"times_s":[32.0]},"y":[0.9805028932967895,0.9805028932967895,0.9805028932967895,0.9805028932967895,0.9805028932967895,0.9805028932967895]},"two":{"curve":{"plateau":0.976893183564095,"amplitudes":[0.01415701778025613,0.00894979865564881],"times_s":[16.0,512.0]},"y":[0.9769392394267132,0.9769011245907174,0.9768934196445939,0.9768931905825833,0.9768931837727494,0.9768931835702982]}}}},"Ecoflex 00-20":{"label":"Ecoflex 00-20","early":[1.0,0.9848339841401381,0.9772434646686569,0.9717694826021113,0.9688867097931143,0.966546100082271,0.9650585258798553,0.9631998064035974,0.9620839977774396,0.9607125344474458,0.9597667126205577,0.9591351670336166,0.9578750689667817,0.9572105992023223,0.955893632101592,0.9552865522204153,0.9547664694611615,0.9542136553185623],"late":[0.9527957663078289,0.9520649145265516,0.95080126034304,0.9496316400286087,0.948910749718055,0.9487431032656786],"lines":[2935,5935,10935,20935,30935,45935,60935,90935,120935,180935,240935,300935,450934,599939,600239,600539,600839,601139,602039,602939,604739,606539,608339,610139],"models":{"original":{"smooth":{"curve":{"kind":"smooth","reference_s":2.0,"penalty":0.01,"seconds":[0.5,1.0,2.0,4.0,8.0,16.0,32.0,64.0,128.0,256.0,512.0,1024.0,2048.0,4096.0,8192.0,16384.0,32768.0],"amplitudes":[0.0019951272255058724,0.003045224804460687,0.00476215200783526,0.0059636540728386705,0.006064579839015665,0.00556745282289747,0.004692011675781024,0.00345757582812125,0.002415903632349241,0.00202491727926351,0.001971457963214047,0.0019054264541566693,0.0018171462883755892,0.0017499675417760137,0.0017111672545298286,0.0016927263451447085,0.0016862580694764207],"plateau":0.947477250895258},"y":[0.9532361956759224,0.9525492011341828,0.9516188888287019,0.9509902211165815,0.9505237962983741,0.9501585268982163]},"carry":{"curve":null,"y":[0.9542136553185623,0.9542136553185623,0.9542136553185623,0.9542136553185623,0.9542136553185623,0.9542136553185623]},"power":{"curve":{"kind":"power","reference_s":2.0,"scale_s":2.0,"exponent":0.3855527063519852,"amplitude":0.04830473326346984,"plateau":0.9516952667365302},"y":[0.9546949889011732,0.9543800582356621,0.9539915110962155,0.9537504361817132,0.9535810150011886,0.953453008910634]},"one":{"curve":{"plateau":0.9588664749801273,"amplitudes":[0.04113352501987262],"times_s":[16.0]},"y":[0.9588664749801272,0.9588664749801272,0.9588664749801272,0.9588664749801272,0.9588664749801272,0.9588664749801272]},"two":{"curve":{"plateau":0.9559733001449346,"amplitudes":[0.027451967385304636,0.01657473246976076],"times_s":[4.0,128.0]},"y":[0.955973300156558,0.9559733001449449,0.9559733001449348,0.9559733001449348,0.9559733001449348,0.9559733001449348]}}}},"Ecoflex 00-30":{"label":"Ecoflex 00-30","early":[1.0,0.9942065592648845,0.9906404536181163,0.987671138717904,0.9862966702291499,0.9848019922801513,0.983866037641963,0.9825651791701517,0.9818685445786901,0.9805676861068788,0.9797691627826524,0.9790678537978379,0.9785133249136908,0.9779827149806178,0.9776615901374053,0.977726049282446,0.9776796949024092,0.9777428489010971],"late":[0.9777069648003588,0.9775803876606053,0.9777622764096104,0.9780823586736984,0.9785417877648441,0.9787621244229335],"lines":[2898,5898,10898,20898,30898,45898,60898,90898,120898,180898,240898,300898,450897,599860,600160,600460,600760,601060,601960,602860,604660,606460,608260,610060],"models":{"original":{"smooth":{"curve":{"kind":"smooth","reference_s":2.0,"penalty":0.01,"seconds":[0.5,1.0,2.0,4.0,8.0,16.0,32.0,64.0,128.0,256.0,512.0,1024.0,2048.0,4096.0,8192.0,16384.0,32768.0],"amplitudes":[0.00025606037293280303,0.000861968851470829,0.0019156512685657527,0.0028580175090995746,0.003050503429240475,0.0024749601194461817,0.001858513757678567,0.002261641294579359,0.0032760120888967485,0.0028468835626490473,0.0007615051478734206,0.0,0.0,0.0,0.0,0.0,0.0],"plateau":0.9775782825975673},"y":[0.9775822767121393,0.9775789605113311,0.9775783026867616,0.9775782831947462,0.977578282615321,0.9775782825980951]},"carry":{"curve":null,"y":[0.9777428489010971,0.9777428489010971,0.9777428489010971,0.9777428489010971,0.9777428489010971,0.9777428489010971]},"power":{"curve":{"kind":"power","reference_s":2.0,"scale_s":2.0,"exponent":0.25,"amplitude":0.02834812305321151,"plateau":0.9716518769467885},"y":[0.9763285915422464,0.9760040502739555,0.9755845094852739,0.975311603896166,0.9751130330004051,0.974958813550911]},"one":{"curve":{"plateau":0.9788226277568862,"amplitudes":[0.021177372243113817],"times_s":[32.0]},"y":[0.9788226277568862,0.9788226277568862,0.9788226277568862,0.9788226277568862,0.9788226277568862,0.9788226277568862]},"two":{"curve":{"plateau":0.9777619703673873,"amplitudes":[0.011389827705471582,0.010848201927141114],"times_s":[4.0,128.0]},"y":[0.9777619703749949,0.977761970367394,0.9777619703673873,0.9777619703673873,0.9777619703673873,0.9777619703673873]}}}},"Ecoflex 00-50":{"label":"Ecoflex 00-50","early":[1.0,0.9873391089624447,0.9799046082733329,0.9734842979254739,0.9702584754131665,0.9673740359581433,0.9654527255149746,0.9630999929091888,0.9615342417270186,0.9596706530568205,0.9584139675995721,0.9575217086135933,0.9562271370007379,0.9552260765380741,0.9538772514814261,0.9527701142709583,0.9519934549882806,0.9512509477477415],"late":[0.9497358231740057,0.9487748236502288,0.9470428372908094,0.9453969227035048,0.9443890455588265,0.9434013555436812],"lines":[2891,5891,10891,20891,30891,45891,60891,90891,120891,180891,240891,300891,450890,599905,600205,600505,600805,601105,602005,602905,604705,606505,608305,610105],"models":{"original":{"smooth":{"curve":{"kind":"smooth","reference_s":2.0,"penalty":0.01,"seconds":[0.5,1.0,2.0,4.0,8.0,16.0,32.0,64.0,128.0,256.0,512.0,1024.0,2048.0,4096.0,8192.0,16384.0,32768.0],"amplitudes":[0.0011451183641423646,0.002058681241222276,0.003698532765998858,0.005390308783293965,0.006281307022910797,0.0061676432784242095,0.005637518207512985,0.004966706359285086,0.0037642834242996256,0.002336528440998989,0.0017425819969073093,0.0020627662037203225,0.002644798130950357,0.0030972700930781564,0.003359935912936963,0.0034850647671690544,0.003529007273913476],"plateau":0.9386319477332352},"y":[0.9497233778269919,0.9485637350057106,0.9468995688982728,0.9457213400321202,0.9448234115968864,0.9441079245226286]},"carry":{"curve":null,"y":[0.9512509477477415,0.9512509477477415,0.9512509477477415,0.9512509477477415,0.9512509477477415,0.9512509477477415]},"power":{"curve":{"kind":"power","reference_s":2.0,"scale_s":2.0,"exponent":0.2726269331663144,"amplitude":0.057112678444705044,"plateau":0.942887321555295},"y":[0.9508915455356738,0.9502877620055683,0.9495133050296667,0.9490134864710676,0.9486519112915939,0.9483723825818567]},"one":{"curve":{"plateau":0.95790140723136,"amplitudes":[0.04209859276864004],"times_s":[16.0]},"y":[0.95790140723136,0.95790140723136,0.95790140723136,0.95790140723136,0.95790140723136,0.95790140723136]},"two":{"curve":{"plateau":0.9523381968084453,"amplitudes":[0.030684198287716558,0.016977604903838088],"times_s":[8.0,256.0]},"y":[0.9523386464016458,0.9523382101744989,0.9523381968202586,0.9523381968084558,0.9523381968084453,0.9523381968084453]}}}},"Filaflex 60A":{"label":"Filaflex 60A","early":[1.0,0.9797408498126106,0.9637643938618573,0.9478101166238674,0.9385766327462052,0.9293395289292373,0.9227492132832753,0.9135378818909654,0.9070336494560229,0.8979537539738363,0.8915161410938934,0.8865210777927722,0.8773543362581184,0.8707552437308176,0.8614803410376842,0.8546049645246658,0.8491886878713458,0.8449451665428742],"late":[0.8350973215188695,0.8284819883430204,0.8188124122446303,0.8119148653075401,0.8064766514737198,0.8018816097902166],"lines":[2895,5895,10895,20895,30895,45895,60895,90895,120895,180895,240895,300895,450894,599919,600219,600519,600819,601119,602019,602919,604719,606519,608319,610119],"models":{"original":{"smooth":{"curve":{"kind":"smooth","reference_s":2.0,"penalty":0.01,"seconds":[0.5,1.0,2.0,4.0,8.0,16.0,32.0,64.0,128.0,256.0,512.0,1024.0,2048.0,4096.0,8192.0,16384.0,32768.0],"amplitudes":[2.8434711467112095e-05,0.0019886184125168667,0.005553767941688622,0.009491012810027967,0.012454616106385923,0.014205079462634383,0.015235730326420073,0.015541562724328975,0.015087380758687931,0.014632489134828956,0.015055026297658093,0.0161444033040883,0.017185507706273726,0.017877742489384393,0.01825557077247925,0.018430611076880012,0.01849126836046533],"plateau":0.7743411776037841},"y":[0.8352273134838848,0.8283603218082732,0.8188275843183827,0.8122556306708628,0.8073230743731458,0.8034312293117284]},"carry":{"curve":null,"y":[0.8449451665428742,0.8449451665428742,0.8449451665428742,0.8449451665428742,0.8449451665428742,0.8449451665428742]},"power":{"curve":{"kind":"power","reference_s":2.0,"scale_s":2.0,"exponent":0.024097044146999074,"amplitude":1.0,"plateau":0.0},"y":[0.8405590124050555,0.8347521662048637,0.826635925781236,0.8209252646453445,0.8165229139461166,0.8129434622764047]},"one":{"curve":{"plateau":0.8695295931179202,"amplitudes":[0.13047040688207978],"times_s":[64.0]},"y":[0.8695295931179201,0.8695295931179201,0.8695295931179201,0.8695295931179201,0.8695295931179201,0.8695295931179201]},"two":{"curve":{"plateau":0.844340336931749,"amplitudes":[0.07419467722403818,0.08146498584421277],"times_s":[16.0,512.0]},"y":[0.844759557557888,0.8444126196328776,0.8443424858398119,0.8443404008171019,0.8443403388310107,0.8443403369882125]}}}},"FsCO-BMI689":{"label":"FsCO-BMI689","early":[1.0,0.9736026951458054,0.9614687343122347,0.9535134976094525,0.9501352464069011,0.9475030606064021,0.9459773987729918,0.9442212111131046,0.9432068974766066,0.9420039718002639,0.9412327581262323,0.9407403002275551,0.9396065032049047,0.9388478636668629,0.9376659632524056,0.9365468630885843,0.9354614224482374,0.934656671562673],"late":[0.9326152835946621,0.9307291133743294,0.927627542985436,0.9251462468168128,0.9226398151047301,0.9202255686302625],"lines":[2854,5854,10854,20854,30854,45854,60854,90854,120854,180854,240854,300854,450853,599924,600224,600524,600824,601124,602024,602924,604724,606524,608324,610124],"models":{"original":{"smooth":{"curve":{"kind":"smooth","reference_s":2.0,"penalty":0.01,"seconds":[0.5,1.0,2.0,4.0,8.0,16.0,32.0,64.0,128.0,256.0,512.0,1024.0,2048.0,4096.0,8192.0,16384.0,32768.0],"amplitudes":[0.0035756417900792265,0.005533488049554976,0.00873966945195639,0.010882735512076183,0.010232505194694836,0.007704590753664608,0.005203328152173606,0.003387842398018309,0.001876694012272401,0.0007400390574866459,0.00077651646266975,0.0019222192138604421,0.0032259807643660486,0.0041526745433207776,0.004674237358888887,0.004919483142165401,0.005005093507250313],"plateau":0.9174472606355012},"y":[0.9327470101914662,0.9312340870202339,0.9290020276657547,0.9273911848402717,0.9261513027436313,0.9251573474791472]},"carry":{"curve":null,"y":[0.934656671562673,0.934656671562673,0.934656671562673,0.934656671562673,0.934656671562673,0.934656671562673]},"power":{"curve":{"kind":"power","reference_s":2.0,"scale_s":2.0,"exponent":0.5452538663326288,"amplitude":0.06455660879320142,"plateau":0.9354433912067985},"y":[0.9367113762136726,0.9365272951322523,0.9363123043157419,0.9361861589245208,0.9361010679140224,0.9360388319941899]},"one":{"curve":{"plateau":0.941250777849345,"amplitudes":[0.05874922215065504],"times_s":[8.0]},"y":[0.941250777849345,0.941250777849345,0.941250777849345,0.941250777849345,0.941250777849345,0.941250777849345]},"two":{"curve":{"plateau":0.9372795820710133,"amplitudes":[0.046384818656575164,0.016335599272411606],"times_s":[4.0,128.0]},"y":[0.937279582082469,0.9372795820710234,0.9372795820710133,0.9372795820710133,0.9372795820710133,0.9372795820710133]}}}},"Mold Max 14NV":{"label":"Mold Max 14NV","early":[1.0,0.9948518698397281,0.991637599894035,0.9888118680736456,0.9873371892798799,0.9859684754293788,0.9850942646474459,0.9838580069760254,0.9829131528985828,0.9816327431674687,0.9807761932094132,0.9801315731378869,0.9790895845291183,0.9781270696277982,0.976820168660868,0.9760345413934663,0.9752573211037076,0.9744715411139948],"late":[0.9729701090555875,0.971830985915493,0.9698530525566725,0.9688550313602005,0.968440080914533,0.9682458379013619],"lines":[2849,5849,10849,20849,30849,45849,60849,90849,120849,180849,240849,300849,450848,599924,600224,600524,600824,601124,602024,602924,604724,606524,608324,610124],"models":{"original":{"smooth":{"curve":{"kind":"smooth","reference_s":2.0,"penalty":0.01,"seconds":[0.5,1.0,2.0,4.0,8.0,16.0,32.0,64.0,128.0,256.0,512.0,1024.0,2048.0,4096.0,8192.0,16384.0,32768.0],"amplitudes":[0.0003117768555508364,0.0007535507506517419,0.0015500867294959543,0.0023761368398416307,0.0027556650305542,0.002509660748258752,0.0021866778210491147,0.002250275196931989,0.0021744282524247273,0.0017879196439350123,0.0016457870059998227,0.001976298956335493,0.002461809932802335,0.002837701006440309,0.0030574153224703724,0.0031626043676301974,0.0031996483409886256],"plateau":0.9630025571986389},"y":[0.9731094665756256,0.9720432846042236,0.9705193216490396,0.9694437815259386,0.9686255639853875,0.9679743165079251]},"carry":{"curve":null,"y":[0.9744715411139948,0.9744715411139948,0.9744715411139948,0.9744715411139948,0.9744715411139948,0.9744715411139948]},"power":{"curve":{"kind":"power","reference_s":2.0,"scale_s":2.0,"exponent":0.125,"amplitude":0.04334870016569409,"plateau":0.956651299834306},"y":[0.9742582590558353,0.9736363571338977,0.972796952628988,0.9722266660520948,0.9717982262370078,0.9714569287272082]},"one":{"curve":{"plateau":0.9789111456471953,"amplitudes":[0.021088854352804737],"times_s":[32.0]},"y":[0.9789111456471953,0.9789111456471953,0.9789111456471953,0.9789111456471953,0.9789111456471953,0.9789111456471953]},"two":{"curve":{"plateau":0.9759785403920633,"amplitudes":[0.012280839412598886,0.011740620195337791],"times_s":[8.0,256.0]},"y":[0.9759788513018198,0.9759785496351667,0.9759785404002326,0.9759785403920705,0.9759785403920633,0.9759785403920633]}}}},"Mold Star 30":{"label":"Mold Star 30","early":[1.0,0.9966507206063376,0.9944325525176747,0.9924676866923159,0.9914108026712944,0.9904857083049166,0.9899320021878145,0.9892938896504224,0.9888549762649146,0.9881155760231746,0.9876699101240437,0.9873086506452027,0.9866831619148145,0.9860898219362157,0.9853640368714859,0.9846180410405236,0.9838073688220066,0.9831861909835055],"late":[0.9818356481244225,0.9810794568278042,0.9801442336909914,0.9790908819934914,0.978290617433588,0.9775580215598575],"lines":[2900,5900,10900,20900,30900,45900,60900,90900,120900,180900,240900,300900,450899,599898,600198,600498,600798,601098,601998,602898,604698,606498,608298,610098],"models":{"original":{"smooth":{"curve":{"kind":"smooth","reference_s":2.0,"penalty":0.01,"seconds":[0.5,1.0,2.0,4.0,8.0,16.0,32.0,64.0,128.0,256.0,512.0,1024.0,2048.0,4096.0,8192.0,16384.0,32768.0],"amplitudes":[0.00018605249075270114,0.00043837867890247044,0.0009162870902782579,0.0015137421415993772,0.002016745463572411,0.0020890490399064765,0.0016874028933090322,0.0013444683334018356,0.001013459922437369,0.000452355821480206,0.00040738759151144637,0.0012285074543716436,0.002260276693807137,0.003023083843816182,0.0034602215157441625,0.0036675587111995446,0.003740244322719133],"plateau":0.9705547779911906},"y":[0.9818595314308506,0.980763766469269,0.9791329734323329,0.9779480324624439,0.9770324415516934,0.9762966322648102]},"carry":{"curve":null,"y":[0.9831861909835055,0.9831861909835055,0.9831861909835055,0.9831861909835055,0.9831861909835055,0.9831861909835055]},"power":{"curve":{"kind":"power","reference_s":2.0,"scale_s":2.0,"exponent":0.14865088937534013,"amplitude":0.024984772100219963,"plateau":0.97501522789978},"y":[0.9835727591474372,0.9832145177507685,0.982734922456413,0.9824117551690507,0.9821704332637772,0.9819791153017715]},"one":{"curve":{"plateau":0.9863020881453363,"amplitudes":[0.013697911854663705],"times_s":[32.0]},"y":[0.9863020881453363,0.9863020881453363,0.9863020881453363,0.9863020881453363,0.9863020881453363,0.9863020881453363]},"two":{"curve":{"plateau":0.9834793404770633,"amplitudes":[0.009111774184797064,0.007408885338139571],"times_s":[8.0,512.0]},"y":[0.9835174667655328,0.9834859142736343,0.983479535910884,0.9834793462871576,0.9834793406497928,0.9834793404821983]}}}}},"clock":{"sparse":[60,90,120,180,240,300,450,600,900,1200,1500,1800],"dense":[60,70,80,90,100,110,120,130,140,150,160,170,180,190,200,210,220,230,240,250,260,270,280,290,300,310,320,330,340,350,360,370,380,390,400,410,420,430,440,450,460,470,480,490,500,510,520,530,540,550,560,570,580,590,600,610,620,630,640,650,660,670,680,690,700,710,720,730,740,750,760,770,780,790,800,810,820,830,840,850,860,870,880,890,900,910,920,930,940,950,960,970,980,990,1000,1010,1020,1030,1040,1050,1060,1070,1080,1090,1100,1110,1120,1130,1140,1150,1160,1170,1180,1190,1200,1210,1220,1230,1240,1250,1260,1270,1280,1290,1300,1310,1320,1330,1340,1350,1360,1370,1380,1390,1400,1410,1420,1430,1440,1450,1460,1470,1480,1490,1500,1510,1520,1530,1540,1550,1560,1570,1580,1590,1600,1610,1620,1630,1640,1650,1660,1670,1680,1690,1700,1710,1720,1730,1740,1750,1760,1770,1780,1790,1800],"original":[2,5,10,20,30,45,60,90,120,180,240,300,450,600,900,1200,1500,1800],"base":[2700,3600,5400,7200,9000,10800],"extended":[14400,18000,21600,25200,27600]},"selection":{"power":{"grid":[0.5,1.0,2.0,4.0,8.0,16.0],"errors":[0.46922451672626253,0.31472352133304565,0.1294696360222279,0.25278539789316795,0.4557202677875137,0.5661024551744269]},"smooth":{"grid":[0.0001,0.001,0.01,0.1,1.0,10.0,100.0],"errors":[0.06580743980562405,0.045776280467169785,0.039519203429341995,0.054199675060185803,0.10716753625176698,0.17863454957517777,0.4553377265068729]}}}</script>
+<script>(()=>{
+'use strict';
+const $=id=>document.getElementById(id), data=JSON.parse($('payload').textContent),
+  C=data.clock, groups={unaged:['E','I','M'],aged:['G','K','O']},
+  methods=['smooth','carry','power'], other=[...methods,'one','two'],
+  labels={smooth:'Smooth',carry:'Carry',power:'Power',one:'One decay',two:'Two decays',observed:'Reading'},
+  colors={smooth:'#ffa193',carry:'#9bc3d6',power:'#e1be83',one:'#97c9af',two:'#c5acd7',observed:'#f4f0e8'},
+  patterns={smooth:'',carry:'6 5',power:'2 4',one:'9 3 2 3',two:'3 4 8 4'},
+  state={old:false,key:'E',oldkey:'Cheetah',grid:'sparse',window:'base',error:false,index:5,mode:13};
+const fixed=(x,n=3)=>x.toFixed(n), fmt=x=>Number.isInteger(x)?x.toLocaleString('en-US'):String(x),
+  signed=x=>(x>=.0005?'+':x<=-.0005?'−':'')+fixed(Math.abs(x)), mean=a=>a.reduce((x,y)=>x+y,0)/a.length,
+  time=t=>t<60?t+' s':t%3600?(t>=3600?Math.floor(t/3600)+' h ':'')+fmt(t%3600/60)+' min':t/3600+' h',
+  row=t=>4+(t-60)/10, point=t=>t/60+' min', upper=s=>s.charAt(0).toUpperCase()+s.slice(1),
+  group=k=>groups.unaged.includes(k)?'unaged':'aged',
+  gridTitle=g=>g==='sparse'?'12':'175',
+  windowTitle=h=>h==='base'?'45 min to 3 h':'4 h to 7 h 40 min',
+  color=k=>colors[k], dash=k=>patterns[k]?' stroke-dasharray="'+patterns[k]+'"':'',
+  line=(x1,y1,x2,y2,stroke,w=1,extra='')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+stroke+'" stroke-width="'+w+'"'+extra+'/>',
+  circle=(x,y,r,fill,extra='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"'+extra+'/>',
+  txt=(x,y,text,anchor='start',cl='')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" class="'+cl+'">'+text+'</text>',
+  path=(coords,stroke,width=1,extra='')=>'<path fill="none" stroke="'+stroke+'" stroke-width="'+width+'" d="M'+coords.map(x=>x.map(y=>fixed(y,2)).join(',')).join('L')+'"'+extra+'/>',
+  key=k=>'<span class="key"><svg viewBox="0 0 24 12" width="24" height="12" aria-hidden="true">'+
+    (k==='observed'?circle(12,6,3.6,color(k)):line(1,6,23,6,color(k),2.5,dash(k)))+'</svg>'+labels[k]+'</span>',
+  press=(id,selected)=>$(id).setAttribute('aria-pressed',String(selected));
+function fan(){
+  // One perspective row per octave. The ordinate is exp(−t/τ).
+  const rows=Array.from({length:17},(_,i)=>Array.from({length:101},(_,j)=>{
+    const d=j/100, y=Math.exp(-Math.pow(2,-3+21*d-i));
+    return [9+283*d+5.85*i,152-31*d-84*y-2.52*i];
+  }));
+  let a='';
+  for(let i=16;i>=0;i--){
+    const col=i%4===0?'#ffb4a6':'#bc8e88';
+    a+=path(rows[i],col,i%4===0?1.3:1,' opacity="'+(.95-.018*i)+'"');
+    if(i>0)for(let j=0;j<=100;j+=4)a+=path([rows[i-1][j],rows[i][j]],'#ba8981',.72,' opacity=".53"');
+  }
+  $('wire').innerHTML=a;
+}
+function context(old=state.old,id=old?state.oldkey:state.key,grid=state.grid,window=state.window){
+  const dataset=old?data.development:data.study, trace=dataset[id],g=old?'earlier':group(id);
+  if(old){grid='original';window='base';}
+  const ts=C[window],ids=old?Object.keys(dataset):groups[g],offset=window==='base'?0:6,
+    ref=old?2:60, observed=trace.late.slice(offset,offset+ts.length), models=trace.models[grid],
+    keys=old?other:methods, primary=!old&&grid==='sparse'&&g==='unaged'&&window==='base';
+  const early=C[grid].map((t,i)=>[t,trace.early[old?i:(t-60)/10]]);
+  const forecasts={},errors={};
+  for(const k of keys){
+    forecasts[k]=models[k].y.slice(offset,offset+ts.length);
+    errors[k]=forecasts[k].map((v,i)=>100*(v-observed[i]));
+  }
+  return {old,id,grid,window,dataset,trace,g,ts,ids,ref,observed,models,keys,primary,early,
+    forecasts,errors,short:window==='base',source:i=>old?'Line '+fmt(trace.lines[C.original.length+i]):id+row(ts[i])};
+}
+function summary(c){
+  const stats={};
+  for(const k of c.keys){
+    const trace={},points=[];
+    for(const id of c.ids){
+      const other=context(c.old,id,c.grid,c.window);
+      trace[id]=mean(other.errors[k].map(Math.abs));
+      other.errors[k].forEach((e,i)=>points.push({id,e,t:c.ts[i]}));
+    }
+    stats[k]={trace,mae:mean(Object.values(trace)),bias:mean(points.map(p=>p.e)),
+      worst:points.reduce((a,p)=>Math.abs(p.e)>Math.abs(a.e)?p:a),miss:points.filter(p=>Math.abs(p.e)>2).length,n:points.length};
+  }
+  for(const k of c.keys)stats[k].wins=c.ids.filter(id=>stats[k].trace[id]<stats.carry.trace[id]).length;
+  return stats;
+}
+function curve(c,k,t){
+  if(k==='carry')return c.models[k].y[0];
+  const m=c.models[k].curve,x=t-c.ref;
+  if(k==='power')return m.plateau+m.amplitude*(1+x/m.scale_s)**(-m.exponent);
+  const tau=m.seconds||m.times_s;
+  return m.plateau+m.amplitudes.reduce((s,w,i)=>s+w*Math.exp(-x/tau[i]),0);
+}
+function setSeries(){
+  const option=(id,s)=>'<option value="'+id+'">'+s+'</option>';
+  $('series').innerHTML=state.old?Object.keys(data.development).map(id=>option(id,id)).join(''):
+    Object.entries(groups).map(([g,ids])=>'<optgroup label="'+upper(g)+'">'+
+        ids.map(id=>option(id,upper(g)+' '+data.study[id].label+' · '+id)).join('')+'</optgroup>').join('');
+  $('series').value=state.old?state.oldkey:state.key;
+}
+function save(){
+  const c=context(),ref=c.ref,source=c.old?'https://doi.org/10.5281/zenodo.14983287':'https://doi.org/10.5281/zenodo.18507412';
+  const authors=c.old?'Roels, Costa Cornellà and Brancart (2025)':'Kayanja, Kantar, Hellesø, Glaum, Hvidsten and Einarsrud (2026)';
+  const rows=[['source','authors','license','adaptation','trace','source_locator','study_group','early_grid','score_window','target_s','reference_s','observed_percent','method','forecast_percent','forecast_minus_reading_pp']];
+  c.ts.forEach((t,i)=>c.keys.forEach(k=>{
+    rows.push([source,authors,'https://creativecommons.org/licenses/by/4.0/','Time selection, normalization and forecasts',
+      (c.old?'':upper(c.g)+' ')+c.trace.label,(c.old?'':'Tabelle1 ')+c.source(i),c.g,c.early.length,c.window,
+      t,ref,100*c.observed[i],k,100*c.forecasts[k][i],c.errors[k][i]]);
+  }));
+  const csv=rows.map(r=>r.map(s=>'"'+String(s).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n';
+  const blob=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  const a=document.createElement('a');a.href=blob;a.download='relaxation-'+c.id.replaceAll(' ','-')+'-'+c.grid+'-'+c.window+'.csv';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(blob),1000);
+}
+function makeChart(){
+  const c=context(),i=state.index,e=state.error,el=$('graph'),
+    w=el.clientWidth,h=el.clientHeight,small=w<490,
+    left=small?40:48,top=21,right=w-16,base=h-32;
+  if(w<100)return;
+  const start=!e&&c.short?0:c.ts[0], end=c.ts[c.ts.length-1],x=t=>left+(t-start)/(end-start)*(right-left);
+  let values=c.keys.flatMap(k=>e?c.errors[k]:c.forecasts[k].map(v=>100*v));
+  if(e)values.push(0);else{
+    values.push(...c.observed.map(v=>100*v));
+    if(c.short)values.push(...c.early.map(pair=>100*pair[1]),...c.keys.map(k=>100*curve(c,k,1800)));
+  }
+  const lo=Math.min(...values),hi=Math.max(...values),span=Math.max(hi-lo,.025),
+    step=[.005,.01,.02,.05,.1,.2,.25,.5,1,2,2.5,5,10,20].find(s=>s>=span/5.3)||25,
+    low=Math.floor((lo+step*1e-8)/step)*step-.24*step,high=Math.ceil((hi-step*1e-8)/step)*step+.26*step,
+    y=v=>base-(v-low)/(high-low)*(base-top),label=v=>(Math.abs(v)<1e-9?'0':Number(v.toFixed(3)).toString().replace('-','−')),
+    eligible=e&&Math.max(Math.abs(lo),Math.abs(hi))>2;
+  let out='<title id="graph-title">'+c.trace.label+' · '+(e?'Signed forecast errors':'Normalized readings and forecasts')+'</title>';
+  out+='<desc id="graph-description">Horizontal axis in minutes. Vertical axis in '+(e?'percentage points.':'percent of the reading at '+c.ref+' seconds.')+
+    ' The table below lists all scored values. Selected reading at '+time(c.ts[i])+'.</desc>';
+  if(c.short&&!e){
+    out+='<rect x="'+left+'" y="'+top+'" width="'+(x(1800)-left)+'" height="'+(base-top)+'" fill="#222729"/>';
+    out+=line(x(1800),top,x(1800),base,'#778083',1,' stroke-dasharray="3 3"');
+    out+=txt((left+x(1800))/2,13,'Fit','middle')+txt(x(1800)+9,13,'Forecast →');
+  }
+  for(let yy=Math.ceil(low/step);yy<=Math.floor(high/step);yy++){
+    const v=yy*step,p=y(v);
+    out+=line(left,p,right,p,e&&yy===0?'#81898b':'#353b3e');
+    out+=txt(left-8,p+4,label(v),'end');
+  }
+  if(eligible)for(const v of [-2,2]){
+    if(v>low&&v<high)out+=line(left,y(v),right,y(v),'#adb6b8',1,' stroke-dasharray="3 6"');
+  }
+  const ticks=c.short?(e?[45,60,90,120,150,180]:[0,30,60,90,120,150,180]):[240,300,360,420,460];
+  const axisTicks=small&&c.short?(e?[45,90,120,180]:[0,30,90,135,180]):ticks;
+  for(const t of axisTicks){
+    out+=line(x(t*60),base,x(t*60),base+5,'#778083');
+    out+=txt(x(t*60),base+21,t,'middle');
+  }
+  out+=line(left,base,right,base,'#555e61');
+  const marker=x(c.ts[i]);
+  out+=line(marker,top,marker,base,'#b6b2aa',1,' opacity=".6"');
+  if(!e&&c.short){
+    const pairs=c.early.map(([t,v])=>[x(t),y(100*v)]);
+    out+=path(pairs,'#ede8de',1.45);
+    if(c.grid!=='dense')for(const a of pairs)out+=circle(...a,1.8,'#f4f0e8');
+  }
+  for(const k of [...c.keys].reverse()){
+    const s=k==='smooth';
+    let coords=[];
+    if(e)coords=c.ts.map((t,j)=>[x(t),y(c.errors[k][j])]);
+    else{
+      const L=c.short?1800:start;
+      for(let j=0;j<=180;j++){const t=L+(end-L)*j/180;coords.push([x(t),y(100*curve(c,k,t))]);}
+    }
+    out+=path(coords,color(k),s?2.7:1.85,dash(k)+' stroke-linecap="round" stroke-linejoin="round"');
+    if(e)coords.forEach(([a,b])=>{out+=circle(a,b,2.4,color(k));});
+    const cy=e?y(c.errors[k][i]):y(100*c.forecasts[k][i]);
+    if(e)out+=circle(marker,cy,3.25,color(k),' stroke="#111416" stroke-width="1.2"');
+  }
+  if(!e)c.ts.forEach((t,j)=>{
+    const q=y(100*c.observed[j]);
+    if(j===i)out+=circle(x(t),q,7,'none',' stroke="#f4f0e8" stroke-width="1.2"');
+    out+=circle(x(t),q,j===i?4.2:3.65,'#f4f0e8',' stroke="#111416" stroke-width="1.3"');
+  });
+  el.setAttribute('viewBox','0 0 '+w+' '+h);
+  el.innerHTML=out;
+  el.dataset.pins=JSON.stringify(c.ts.map(x));
+  $('graph-caption').textContent='Time in minutes. '+(e?'Forecast minus reading in percentage points.'+(eligible?' Dashed guide at 2 pp.':''):
+    (c.short?'Shading covers the fit through 30 min. ':'Only the five later times are scored. ')+'Dots are measurements. Lines show fitted forecasts.');
+}
+
+function markRange(el){
+  el.style.setProperty('--progress',((+el.value-+el.min)/(+el.max-+el.min)*100)+'%');
+}
+function pointReadout(){
+  const c=context(),i=state.index,t=c.ts[i],last=c.ts.length-1;
+  $('cursor').max=last;$('cursor').value=i;
+  $('cursor').setAttribute('aria-valuetext',time(t)+' ('+fmt(t)+' seconds)');
+  markRange($('cursor'));
+  $('cursor-time').textContent=time(t);
+  $('prev').disabled=i===0;$('next').disabled=i===last;
+  $('reading').innerHTML='<p class="read-label">Reading at '+time(t)+'</p>'+
+    '<div class="measure"><div class="value">'+fixed(c.observed[i]*100)+'<small>%</small></div>'+
+    '<div class="src">'+fmt(t)+' s<br>'+c.source(i)+'</div></div>'+
+    '<table aria-label="Selected measurement and forecast errors"><thead><tr><th>Model</th><th>Forecast</th><th>Error (pp)</th></tr></thead><tbody>'+
+    c.keys.map(k=>'<tr class="'+(k==='smooth'?'selected':'')+'"><th scope="row">'+key(k)+'</th><td>'+fixed(100*c.forecasts[k][i])+'%</td><td>'+signed(c.errors[k][i])+'</td></tr>').join('')+
+    '</tbody></table>';
+  $('refnote').textContent=(c.old?'Stress is relative to its 2 s value.':'Signal is relative to its 60 s value.')+
+    ' Positive error means the forecast was too high. One pp equals 1% of that reference.';
+  for(const tr of document.querySelectorAll('[data-index]'))tr.closest('tr').classList.toggle('current',+tr.dataset.index===i);
+  makeChart();drawBars();
+}
+function tableRows(c){
+  const head=c.keys.map(k=>'<th>'+labels[k]+'</th>').join('');
+  $('numbers').innerHTML='<p>Each model column gives the forecast as a percentage of the '+c.ref+' s reading, then signed error in pp. Choose a time to inspect it in the chart. '+(c.old?'Line numbers refer to the original trace.':'Cell IDs refer to Tabelle1.')+'</p>'+
+    '<table aria-label="All scored readings" class="stack"><thead><tr><th>Time · source</th><th>Reading</th>'+head+'</tr></thead><tbody>'+
+    c.ts.map((t,i)=>'<tr><th scope="row"><button type="button" data-index="'+i+'">'+fmt(t)+' s · '+c.source(i)+'</button></th><td data-head="Reading">'+fixed(100*c.observed[i])+'%</td>'+
+      c.keys.map(k=>'<td data-head="'+labels[k]+'">'+fixed(100*c.forecasts[k][i])+'% <br><span class="small">'+signed(c.errors[k][i])+'</span></td>').join('')+'</tr>').join('')+
+    '</tbody></table><p>'+c.early.length+' early observations through 1,800 s. All selected source rows are included in the <a href="./relaxation-example.zip">example download</a>.</p><button type="button" id="save" class="save">Selected forecasts · CSV ↓</button>';
+}
+function scoreRows(c){
+  const stats=summary(c),highest=Math.max(...c.keys.map(k=>stats[k].mae)),best=Math.min(...c.keys.map(k=>stats[k].mae));
+  const intro=c.old?'These ten elastomers helped set the rules. Their later readings were already known.':
+    c.primary?'We used the first 30 minutes of three unaged silicone traces to predict 18 later readings.':
+    (c.grid==='dense'?'With 175 early readings per trace, ':'With 12 early readings per trace, ')+'this secondary check covers three '+c.g+' silicone traces from '+windowTitle(c.window)+'.';
+  $('intro').innerHTML=intro+' Mean absolute error was <strong>'+fixed(stats.smooth.mae)+' percentage points</strong> for the smooth spectrum and <b>'+fixed(stats.carry.mae)+'</b> for carry-forward.';
+  $('group-tag').textContent=c.old?'Exploratory · earlier data':c.primary?'Primary · independent archive':
+    (!c.short&&c.grid==='dense'?'Additional check · combined changes':c.grid==='dense'?'Sensitivity · denser fit':c.short?'Secondary · aged':'Secondary · longer horizon');
+  $('group').textContent=c.old?'Ten earlier elastomers':'Three '+c.g+' traces';
+  $('pool').textContent=c.early.length+' early readings per trace. '+stats.carry.n+' scored readings from '+windowTitle(c.window)+'.';
+  $('score').innerHTML='<table aria-label="Errors across the selected group in percentage points"><thead><tr><th>Forecast</th><th>Mean absolute (pp)</th><th>Bias (pp)</th><th>Worst (pp)</th><th>Over 2 pp</th><th>Beat carry</th></tr></thead><tbody>'+
+    c.keys.map(k=>{
+      const v=stats[k];
+      return '<tr data-method="'+k+'"><th scope="row">'+key(k)+'</th><td class="merr"><div class="errorbar"><i aria-hidden="true"><em style="--color:'+color(k)+';width:'+(100*v.mae/highest)+'%"></em></i><span class="'+(best===v.mae?'best':'')+'"><span class="sr">Mean absolute error in percentage points </span>'+fixed(v.mae)+'</span></div></td>'+
+        '<td data-head="Bias (pp)">'+signed(v.bias)+'</td><td data-head="Worst (pp)">'+fixed(Math.abs(v.worst.e))+'</td>'+
+        '<td data-head="Over 2 pp">'+v.miss+' / '+v.n+'</td><td data-head="Beat carry">'+(k==='carry'?'—':v.wins+' / '+c.ids.length)+'</td></tr>';
+    }).join('')+'</tbody></table>';
+  let text='';
+  if(c.old)text='The smooth spectrum beat carry on nine materials. Ecoflex 00-30 rose slightly by the end. Its carry error was 0.040 pp, compared with 0.049 pp for smooth. ';
+  else if(c.short&&c.grid==='sparse')text='On all three traces, the smooth spectrum made smaller errors than carry-forward and the power law made larger ones. ';
+  else if(!c.short)text='All three methods overpredicted every later reading in this group. The smooth spectrum still had the smallest mean absolute error. ';
+  else text='With all 175 early readings, power beat carry on all three traces. Using only 12, it lost on all three. ';
+  const worst=stats.smooth.worst;
+  $('finding').innerHTML=text+'The smooth spectrum’s largest error was <b>'+signed(worst.e)+' pp</b> for '+(c.old?worst.id:c.dataset[worst.id].label+' ('+worst.id+')')+' at '+time(worst.t)+'.';
+  $('matrix-title').textContent=c.old?'Compare all ten materials':'Compare all eight silicone settings';
+  const note='Mean absolute error in pp. Each time counts equally within a trace. Each trace counts equally within a group. “Beat carry” counts traces with lower mean absolute error. Bias is the mean signed error.';
+  if(c.old){
+    $('all').innerHTML='<p>'+note+'</p><table class="stack" aria-label="Earlier mean absolute error by material"><thead><tr><th>Material</th>'+
+      c.keys.map(k=>'<th>'+labels[k]+'</th>').join('')+'</tr></thead><tbody>'+
+      c.ids.map(id=>'<tr class="'+(id===c.id?'current':'')+'"><th scope="row"><button type="button" data-trace="'+id+'">'+id+'</button></th>'+
+        c.keys.map(k=>'<td data-head="'+labels[k]+'">'+fixed(stats[k].trace[id])+'</td>').join('')+'</tr>').join('')+
+      '</tbody></table>';
+    return;
+  }
+  let body='';
+  for(const g of ['unaged','aged'])for(const d of ['sparse','dense'])for(const win of ['base','extended']){
+    const m=summary(context(false,groups[g][0],d,win));
+    body+='<tr class="'+(c.g===g&&c.grid===d&&win===c.window?'current':'')+'"><th scope="row"><button type="button" data-case="'+[g,d,win].join('/')+'">'+upper(g)+' · '+gridTitle(d)+' readings · '+windowTitle(win)+'</button></th>'+
+      methods.map(k=>'<td data-head="'+labels[k]+'">'+fixed(m[k].mae)+'</td>').join('')+'</tr>';
+  }
+  $('all').innerHTML='<p>'+note+'</p><table class="stack" aria-label="Silicone mean absolute error across all designs"><thead><tr><th>Group · fit · score window</th>'+
+    '<th>Smooth</th><th>Carry</th><th>Power</th></tr></thead><tbody>'+body+'</tbody></table>'+
+    '<p>The first row is primary. The 175-reading sensitivity was specified for the six earlier targets. Its combination with the five later targets is an additional check. Changing grids reuses the same observations.</p>'+
+    '<table class="stack" aria-label="Individual trace mean absolute errors for the current silicone comparison"><thead><tr><th>Current group</th><th>Smooth</th><th>Carry</th><th>Power</th></tr></thead><tbody>'+
+    c.ids.map(id=>'<tr class="'+(id===c.id?'current':'')+'"><th scope="row"><button type="button" data-trace="'+id+'">'+c.dataset[id].label+' · '+id+'</button></th>'+
+      c.keys.map(k=>'<td data-head="'+labels[k]+'">'+fixed(stats[k].trace[id])+'</td>').join('')+'</tr>').join('')+
+    '</tbody></table>';
+}
+function drawBars(){
+  const c=context(),s=c.models.smooth.curve,i=state.mode,t=c.ts[state.index],el=$('bars'),w=el.clientWidth,h=el.clientHeight;
+  if(!w)return;
+  const left=3,step=(w-6)/17,base=h-28,max=Math.max(...s.amplitudes,.000001);
+  let out='<title>Fitted weight for each time scale, in seconds</title>';
+  s.amplitudes.forEach((v,j)=>{
+    const x=left+step*j,y=(base-15)*v/max;
+    out+='<rect x="'+(x+step*.105)+'" y="'+(base-y)+'" width="'+(step*.79)+'" height="'+y+'" fill="'+(j===i?'#ffa193':'#72898f')+'"/>';
+    if(j===i)out+=line(x+step*.10,base+2,x+step*.9,base+2,'#ffa193',2);
+    if([0,4,8,12,16].includes(j)&&(w>300||j!==12)){
+      out+=txt(j===0?left:j===16?w-3:x+.5*step,base+22,fmt(s.seconds[j])+(j===16?' s':''),j===0?'start':j===16?'end':'middle');
+    }
+  });
+  out+=line(left,base+.5,w-left,base+.5,'#6a7679');
+  el.setAttribute('viewBox','0 0 '+w+' '+h);el.innerHTML=out;
+  $('spec-title').textContent=c.trace.label+(c.old?'':' · '+c.id);
+  $('constant').textContent='Plateau '+fixed(100*s.plateau,2)+'%';
+  const value=100*s.amplitudes[i],remaining=value*Math.exp(-(t-c.ref)/s.seconds[i]);
+  $('mode').value=i;markRange($('mode'));
+  $('mode').setAttribute('aria-valuetext',fmt(s.seconds[i])+' seconds, initial share '+fixed(value)+' percentage points');
+  $('branch').innerHTML='The <strong>'+fmt(s.seconds[i])+' s</strong> component contributes <b>'+fixed(value)+' pp</b> at the reference and <b>'+
+    (remaining>0&&remaining<.0005?'&lt;0.001':fixed(remaining))+' pp</b> at '+time(t)+'.';
+}
+function choices(){
+  $('choices').innerHTML=Object.entries(data.selection).map(([k,x])=>
+    '<table aria-label="'+labels[k]+' settings and early validation error"><thead><tr><th>'+labels[k]+(k==='power'?' · b (s)':' · λ')+'</th><th>Validation error (pp)</th></tr></thead><tbody>'+
+     x.grid.map((v,i)=>'<tr class="'+(v===(k==='power'?2:.01)?'hot':'')+'"><th scope="row">'+v+(v===(k==='power'?2:.01)?' · chosen':'')+'</th><td>'+fixed(x.errors[i],4)+'</td></tr>').join('')+
+    '</tbody></table>').join('');
+}
+
+function draw(){
+  const c=context();
+  const label=c.old?'Exploratory · 2 s reference':c.primary?'Primary · 60 s reference':c.grid==='dense'?'Sensitivity · 60 s reference':'Secondary · 60 s reference';
+  $('role').textContent=label;
+  $('sample-label').textContent=c.old?'Material':'Silicone trace';
+  $('setup').classList.toggle('early',c.old);
+  $('oldclock').hidden=!c.old;$('span').hidden=c.old;$('density').hidden=c.old;
+  $('series').value=c.id;$('grid').value=state.grid;$('window').value=state.window;
+  $('quantity').textContent=state.error?'Signed error (pp)':(c.old?'Stress':'Signal')+' · '+c.ref+' s = 100%';
+  $('legend').innerHTML=(state.error?'':key('observed'))+c.keys.map(key).join('');
+  press('transfer',!c.old);press('explore',c.old);press('level',!state.error);press('difference',state.error);
+  const p=c.models.power.curve;
+  $('power-details').textContent=c.trace.label+(c.old?'':' · '+c.id)+' at this setting has power exponent '+fixed(p.exponent,5)+' and amplitude '+fixed(p.amplitude,5)+'. A fitted plateau may be weakly determined by 30 minutes of readings.';
+  if(state.index<0||state.index>=c.ts.length)state.index=c.ts.length-1;
+  tableRows(c);scoreRows(c);pointReadout();
+}
+function seek(idx){
+  const i=Math.min(context().ts.length-1,Math.max(0,idx));
+  if(i!==state.index){state.index=i;pointReadout();}
+}
+function inspect(){
+  $('series').focus({preventScroll:true});
+  $('setup').scrollIntoView({block:'start'});
+}
+function setTrace(k){
+  if(state.old)state.oldkey=k;else state.key=k;
+  draw();
+}
+for(const [id,old] of [['transfer',false],['explore',true]]){
+  $(id).onclick=()=>{state.old=old;state.index=-1;setSeries();draw();};
+}
+$('series').onchange=e=>setTrace(e.target.value);
+$('grid').onchange=e=>{state.grid=e.target.value;draw();};
+$('window').onchange=e=>{state.window=e.target.value;state.index=-1;draw();};
+$('level').onclick=()=>{state.error=false;draw();};
+$('difference').onclick=()=>{state.error=true;draw();};
+$('prev').onclick=()=>seek(state.index-1);$('next').onclick=()=>seek(state.index+1);
+$('cursor').oninput=e=>seek(+e.target.value);
+$('mode').oninput=e=>{state.mode=+e.target.value;drawBars();};
+$('bars').onclick=e=>{const r=$('bars').getBoundingClientRect();state.mode=Math.min(16,Math.max(0,Math.floor((e.clientX-r.left-3)/(r.width-6)*17)));drawBars();};
+function pick(e){
+  const el=$('graph'),bounds=el.getBoundingClientRect(),pos=e.clientX-bounds.left;
+  const xs=JSON.parse(el.dataset.pins);
+  seek(xs.reduce((a,x,j)=>Math.abs(x-pos)<Math.abs(xs[a]-pos)?j:a,0));
+}
+$('graph').onclick=pick;
+$('graph').onpointermove=e=>{if(e.buttons===1&&e.pointerType==='mouse')pick(e);};
+$('numbers').onclick=e=>{
+  if(e.target.id==='save'){save();return;}
+  const b=e.target.closest('button[data-index]');
+  if(!b)return;
+  seek(+b.dataset.index);
+  $('cursor').focus({preventScroll:true});
+  $('graph').scrollIntoView({block:'center'});
+};
+$('all').onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  if(b.dataset.trace)setTrace(b.dataset.trace);
+  if(b.dataset.case){
+    const [g,d,w]=b.dataset.case.split('/');
+    const rank=groups[group(state.key)].indexOf(state.key);
+    state.key=groups[g][rank];state.grid=d;state.window=w;state.index=-1;draw();
+  }
+  inspect();
+};
+let pending;
+function resize(){
+  cancelAnimationFrame(pending);pending=requestAnimationFrame(()=>{makeChart();drawBars();});
+}
+window.addEventListener('resize',resize);
+fan();choices();setSeries();draw();
+})();
+</script>
+</body>
+</html>

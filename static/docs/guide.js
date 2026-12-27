@@ -1,7 +1,7 @@
-import {projectPage,wireProject,projectJump} from './projects.js?v=1228f';
+import {projectPage,wireProject,projectJump} from './projects.js?v=1228g';
 import {$,copy,esc,load,uri,sample,table,apiLink,linked,linkButton,details,fresh,unavailable} from './shared.js';
 const doc=$('article'),nav=$('guide-nav'),pick=$('choose-topic');
-const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=1228f'))).catch(err=>{unavailable(err);return []});
+const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=1228g'))).catch(err=>{unavailable(err);return []});
 const basic='python -m pip install -e .';
 const clone='git clone https://github.com/WeichenFan/LeapSim.git\ncd LeapSim';
 const venv='python -m venv .venv\n. .venv/bin/activate\n'+basic;
@@ -145,6 +145,14 @@ function agents(slug){
  return header('For agents',tasks.length+' cases · 50 CPU scripts','Choose a task for an agent','Compare two models, check an output or trace a discrepancy. Each task includes a prompt, a command and a reference result.')+
  `<div class="action-links"><a href="leapsim-examples.zip" download>Download the kit ↓</a><a href="llms.txt">Read llms.txt ↗</a><a href="static/docs/cases.json">Browse cases.json ↗</a><a href="#robotics">Robotics guide ↗</a></div>
  <details><summary>Longer projects for an agent</summary><p>Open a project and choose “Instructions for an agent” in the step menu. Each brief includes checks and a boundary for its claims.</p>${projectDoors()}</details>
+ <details><summary>Research tasks an agent can reproduce</summary>
+<p>Copy a brief into the agent with a clean checkout or the linked archive. Give it a separate output directory and read the generated report before accepting its conclusion.</p>
+${sample('Check a prediction', 'Follow Materials → Account for uncertainty. Generate the 50 ppm Monel study, report each held discrepancy and its units, then list every missing bound and blocker. Save the immutable inputs and result. If the study is ineligible, stop there and explain why.')}
+${sample('Find a numerical failure', 'Run both four-grid examples under Materials → Check the next refinement. Predict the fourth response using only the first three. Compare the signs of the last differences and keep the numerical error bound unset. Return both JSON reports.')}
+${sample('Verify stress relaxation', 'Follow Materials → Transfer the method to silicone. Save the frozen forecasts before opening the late data. Compare smooth, power and last-reading predictions within each time window. Report the normalization time, worst residual and six missing bounds for column E.')}
+${sample('Test transfer across labs', 'Extract ceramics-example.zip from Ceramic strength. Supply the linked NIST file. Run strength.py and test_strength.py in ceramics/. Check that each lab is held out once. Compare the Brier scores with empirical frequencies, report the tie rule and state what changes if a lab is dropped from the evaluation summary.')}
+${sample('Compare policy rewards', 'Open the matched G1 study and download the table archive. Report the confirmation rule, misses, capped mean cost and full training time for each method separately. For Joint versus Smooth report the adjusted p-value and the paired unit. Do not describe a mean cost difference as simulator throughput.')}
+<p><a href="guide.html#materials">Material steps ↗</a> · <a href="ceramics.html">Ceramic strength ↗</a> · <a href="matched.html">G1 comparison ↗</a></p></details>
  <div class="case-search">
  <label>Search cases<input type="search" id="case-search" autocomplete="off" value="${esc(filterText)}" placeholder="Arm motion, crystal, gradients…" aria-controls="case-list"></label>
  <label>Area<select id="case-area" aria-controls="case-list">${options.map(k=>`<option value="${esc(k)}"${k===filterGroup?' selected':''}>${esc(k==='All'?'All areas':k)}</option>`).join('')}</select></label>
@@ -163,7 +171,7 @@ function agents(slug){
  ['<a href="static/docs/recipes.json">recipes.json</a>','14 tutorials with output, dependencies and API identifiers.'],
  ['<a href="static/docs/robotics.json">robotics.json</a>','Robot commands and data requirements with verification status.'],
  ['<a href="static/docs/subjects.json">subjects.json</a>','36 examples with units, input ranges and limits.'],
- ['<a href="static/docs/api.json">api.json</a>','1,181 entries in the web index. The example archive includes the earlier reference at 24557da.'],
+ ['<a href="static/docs/api.json">api.json</a>','1,189 entries in the web index. The example archive includes the earlier reference at 24557da.'],
  ['<a href="static/docs/reach.json">reach.json</a>','The quickstart probability bounds and numerical checks.']
  ]))+details('Read API metadata',`<p><code>contract</code> marks an interface. A <code>declared</code> entry appears in source. Look for examples before assuming a call has been tested. A JSON null denotes a missing default. The string <code>None</code> records an explicit Python default.</p>`+
  sample('Python','import json\nfrom pathlib import Path\n\napi = json.loads(Path("static/docs/api.json").read_text())\nentries = {x["id"]: x for x in api["items"]}\nprint(entries["leapsim.research.subjects.observe"]["signature"])','py'));

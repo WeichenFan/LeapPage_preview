@@ -78,7 +78,7 @@
   <section id="subjects" class="wrap section" aria-labelledby="subjects-title">
     <div class="intro">
       <div><p class="kind">Research experiments</p><h2 id="subjects-title">Subjects</h2></div>
-      <p>Follow a robot’s first steps, a moving plasma boundary or a wave through a crystal. Then change one quantity in a smaller experiment and trace the result back to its equation.</p>
+      <p>Follow a robot’s first steps, a ripple through a crystal or a flake of graphite. Change one quantity, inspect the equation and see how well the prediction holds up.</p>
     </div>
     <div class="study-film"><a href="films.html#control"><span aria-hidden="true">▶</span> Watch the films</a> &nbsp; · &nbsp; <a href="#writing">Ink and graphite ↓</a> &nbsp; · &nbsp; <a href="#measurements">Test a prediction ↓</a></div>
     <div class="study-features">
@@ -88,10 +88,25 @@
         <span>Fusion physics <i aria-hidden="true">↗</i></span><p>How much delay can feedback tolerate?</p></a>
       <a href="#crystal"><img loading="lazy" width="1600" height="900" src="static/research/seven.webp" alt="Rows of nine sites show successive instants of a one-dimensional wave, with displacements magnified four times.">
         <span>Molecular dynamics <i aria-hidden="true">↘</i></span><p>What sets the frequency of a crystal?</p></a>
+      <a href="impact.html"><img loading="lazy" width="1600" height="900" src="static/research/impact.webp" alt="An illustrated sliotar just above a steel impact plate.">
+        <span>Impact mechanics <i aria-hidden="true">↗</i></span><p>Can slow impacts predict fast ones?</p></a>
+      <a href="fragments.html"><img loading="lazy" width="1600" height="900" src="static/films/hb-open.jpg" alt="A close view of a graphite flake separating in the split version of the film.">
+        <span>Graphite on paper <i aria-hidden="true">↗</i></span><p>Did the flake break?</p></a>
+      <a href="elastomer.html"><img loading="lazy" width="1600" height="900" src="static/research/hold.webp" alt="A rubber cylinder bulges between the platens of an illustrated compression test.">
+        <span>Soft materials <i aria-hidden="true">↗</i></span><p>What happens when the plates stop?</p></a>
     </div>
     <section class="measures" id="measurements" aria-labelledby="measure-title">
       <div class="measure-head"><h3 id="measure-title">Put a prediction to the test</h3><a href="realism.html">Inspect prediction errors ↗</a></div>
-      <div class="measure-filter" role="group" aria-label="Filter experiments" hidden><button type="button" aria-pressed="true" data-scope="All">All <span>13</span></button><button type="button" aria-pressed="false" data-scope="Materials">Materials <span>6</span></button><button type="button" aria-pressed="false" data-scope="Control">Control <span>4</span></button><button type="button" aria-pressed="false" data-scope="Physics">Physics <span>3</span></button></div>
+      <div class="measure-filter" role="group" aria-label="Filter experiments" hidden><button type="button" aria-pressed="true" data-scope="All">All <span>22</span></button><button type="button" aria-pressed="false" data-scope="Materials">Materials <span>10</span></button><button type="button" aria-pressed="false" data-scope="Control">Control <span>7</span></button><button type="button" aria-pressed="false" data-scope="Physics">Physics <span>5</span></button></div>
+      <a class="measure-card" data-scope="Materials" href="memory.html"><span>Rubber</span><b>How much stress remains hours later?</b><em>2 datasets</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Control" href="tracking.html"><span>G1 tracking</span><b>How much time does a correction need?</b><em>96 training runs</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Physics" href="impact.html"><span>Impact mechanics</span><b>Can a slow bounce predict a faster one?</b><em>41 held impacts</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Materials" href="ceramics.html"><span>Ceramic strength</span><b>Can seven labs predict the eighth?</b><em>480 readings</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Control" href="matched.html"><span>G1 reward shape</span><b>Does a probability score beat a smooth one?</b><em>24 matched groups</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Materials" href="sapphire.html"><span>Sapphire</span><b>How much heat does a crystal store?</b><em>5 held temperatures</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Control" href="horizon.html"><span>Training windows</span><b>Do faster updates help a humanoid learn?</b><em>96 training runs</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Physics" href="friction.html"><span>Sliding contact</span><b>Can a friction step add energy?</b><em>3 step sizes</em><i aria-hidden="true">↗</i></a>
+      <a class="measure-card" data-scope="Materials" href="elastomer.html"><span>Soft solids</span><b>What changes when strain stays fixed?</b><em>10 materials</em><i aria-hidden="true">↗</i></a>
       <a class="measure-card" data-scope="Materials" href="fragments.html"><span>Graphite</span><b>Can wear alone tell us if a flake broke?</b><em>2 matched films</em><i aria-hidden="true">↗</i></a>
       <a class="measure-card" data-scope="Control" href="g1-reward.html"><span>G1 rewards</span><b>Can a tighter reward hurt tracking?</b><em>96 training runs</em><i aria-hidden="true">↗</i></a>
       <a class="measure-card" data-scope="Physics" href="glass.html"><span>Optics</span><b>When does light turn back?</b><em>5 historical glasses</em><i aria-hidden="true">↗</i></a>
@@ -437,7 +452,7 @@
     <div role="group" class="g1-runs" aria-label="Select a policy update"></div>
     <p class="g1-result" role="status"></p>
   </div>
-<div class="measure-links"><a class="measure-next" href="g1.html">Compare 288 G1 training runs ↗</a><a class="measure-next" href="g1-reward.html">Test a tracking reward ↗</a><a class="measure-next" href="guide.html#rl">Train a policy with PPO ↗</a></div>
+<div class="measure-links"><a class="measure-next" href="g1.html">Compare 288 G1 training runs ↗</a><a class="measure-next" href="g1-reward.html">Test a tracking reward ↗</a><a class="measure-next" href="matched.html">Test the reward shape ↗</a><a class="measure-next" href="horizon.html">Shorten the training window ↗</a><a class="measure-next" href="guide.html#rl">Train a policy with PPO ↗</a></div>
 <section class="gt-history" aria-labelledby="gt-title">
   <div class="gt-head">
     <h3 id="gt-title">Training with NablaPO</h3>
