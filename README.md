@@ -11,7 +11,7 @@ Change a physical parameter in one of 36 interactive experiments, then inspect t
 
 ## Documentation
 
-Use the [guide](https://weichenfan.github.io/LeapPage_preview/guide.html) for installation, a CPU quickstart and 13 short tutorials. Search the [API reference](https://weichenfan.github.io/LeapPage_preview/api.html) by name, argument or subject. The [agent guide](https://weichenfan.github.io/LeapPage_preview/guide.html#agents) links to structured documentation and a [downloadable kit](https://weichenfan.github.io/LeapPage_preview/leapsim-examples.zip) with 49 scripts and expected results. Running the scripts requires a LeapSim checkout.
+Use the [guide](https://weichenfan.github.io/LeapPage_preview/guide.html) for installation, a CPU quickstart and 14 short tutorials, including a [robotics guide](https://weichenfan.github.io/LeapPage_preview/guide.html#robotics). Search the [API reference](https://weichenfan.github.io/LeapPage_preview/api.html) by name, argument or subject. The [agent guide](https://weichenfan.github.io/LeapPage_preview/guide.html#agents) provides 57 tasks, structured documentation and a [downloadable kit](https://weichenfan.github.io/LeapPage_preview/leapsim-examples.zip) with 50 scripts and expected results. Running the scripts requires a LeapSim checkout.
 
 ## Run locally
 

@@ -6,10 +6,24 @@
 
 - [Guide](https://weichenfan.github.io/LeapPage_preview/guide.html) gives installation steps, short walkthroughs and their assumptions.
 - [API reference](https://weichenfan.github.io/LeapPage_preview/api.html) lists 1,153 entries with signatures, aliases and source locations.
-- [Agent instructions](https://weichenfan.github.io/LeapPage_preview/guide.html#agents) describe how to reproduce and report one example.
-- [Example kit](https://weichenfan.github.io/LeapPage_preview/leapsim-examples.zip) contains 49 Python scripts, their expected output, a local checker and four JSON files. Install the package separately from a checkout you can access.
+- [Agent instructions](https://weichenfan.github.io/LeapPage_preview/guide.html#agents) cover 57 cases. The [robotics guide](https://weichenfan.github.io/LeapPage_preview/guide.html#robotics) separates tested CPU commands from source-reviewed CUDA examples.
+- [Example kit](https://weichenfan.github.io/LeapPage_preview/leapsim-examples.zip) contains 50 Python scripts, expected output, a checker, an agent runner and six JSON references. Install the package separately from a checkout you can access.
+
+## Give an agent a task
+
+Extract the kit. In its directory, use python agent.py list to see every ID. Read the prompt with python agent.py show arm-motion and inspect the two scripts. Use python agent.py run arm-motion to compare the planar reach and Franka command examples against their own references. Only use trusted local files and dependencies.
+
+The run command returns a JSON record with the expected and observed stdout, errors and environment. Exit 0 means matching output, 1 means an example failed and 2 means the request or catalog is invalid. Report the installed revision separately from the example revision. Verify the arithmetic in each brief independently.
+
+- [Arm motion](https://weichenfan.github.io/LeapPage_preview/guide.html#agents/arm-motion) compares kinematics with command response.
+- [Crystal modes](https://weichenfan.github.io/LeapPage_preview/guide.html#agents/mode-fit) checks a fitted frequency against a harmonic model.
+- [Uncertainty](https://weichenfan.github.io/LeapPage_preview/guide.html#agents/reach-risk) distinguishes interval widths and path crossing probabilities.
+- [Action gradients](https://weichenfan.github.io/LeapPage_preview/guide.html#agents/gradient-step) separates control sensitivity and an optimizer step.
 
 ## Structured references
+
+- [Task catalog](https://weichenfan.github.io/LeapPage_preview/static/docs/cases.json) — choose a case ID and read examples, requires, prompt, check, diagnose and scope.
+- [Robot commands](https://weichenfan.github.io/LeapPage_preview/static/docs/robotics.json) — inspect requirements, verification and scope. Optional data and CUDA are separate.
 
 - [Walkthroughs](https://weichenfan.github.io/LeapPage_preview/static/docs/recipes.json) — select by id, read requires, then compare the complete stdout with expected. Use apis to find related entries.
 - [Subject examples](https://weichenfan.github.io/LeapPage_preview/static/docs/subjects.json) — inspect parameter limits, units and response.limit. The script and checker name is subject- followed by the id.

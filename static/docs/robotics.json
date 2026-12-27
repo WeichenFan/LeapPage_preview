@@ -1,0 +1,79 @@
+{
+  "revision": "24557da806455b2070854ae5be6df8c66eb6572f",
+  "tutorials": [
+    {
+      "id": "robot_franka_tracking",
+      "title": "Track a moving joint target",
+      "requirements": "Base LeapSim install. The CPU point model needs no separate task files.",
+      "command": "python -m leapsim.examples robot_franka_tracking --device cpu --num-worlds 4 --steps 250 --render none",
+      "inputs": "Four worlds use seed 0, seven joint targets and a 2 ms step. Initial states, last-link mass scale and joint damping vary across worlds.",
+      "metrics": "After 0.50 s, q0 has mean error −0.0719 rad and spread 0.0001 rad. For q3 the values are −0.1236 rad and 0.0006 rad. The proof status is unproven.",
+      "check": "For each joint subtract the last commanded angle from the final angle. Compare the mean across worlds and the difference between the largest and smallest errors. Ignore elapsed wall time.",
+      "scope": "The controller has no gravity compensation. Its final errors include sag. This contact-free model checks joint tracking at the final sample.",
+      "verification": "CPU reference"
+    },
+    {
+      "id": "robot_go2_recovery",
+      "title": "Inspect a quadruped rising from a crouch",
+      "requirements": "Base LeapSim install. The CPU point model needs no separate task files.",
+      "command": "python -m leapsim.examples robot_go2_recovery --device cpu --num-worlds 4 --steps 500 --render none",
+      "inputs": "The Go2-like model starts crouched with forward velocity centered at 0.42 m/s. Each leg tracks (0, 0.8, −1.5) rad for 500 steps of 0.5 ms.",
+      "metrics": "At 0.25 s, all four final states are finite and no base is below 0.15 m. Mean final base height is 0.3609 m, ranging from 0.3604 to 0.3613 m.",
+      "check": "Check the finite-state count before interpreting the height statistics. Compare the lowest final height with 0.15 m and reconcile it with the printed count.",
+      "scope": "The height count describes the final sample. A longer trajectory is needed to assess sustained recovery. The model uses compliant foot contacts and varied payload, friction and slope.",
+      "verification": "CPU reference"
+    },
+    {
+      "id": "franka-set",
+      "title": "Inspect an arm enclosure",
+      "requirements": "CUDA with a matching CuPy build and successful startup checks. No separate task cache is needed.",
+      "command": "python -m leapsim.examples robot_franka_tracking --device cuda:0 --certify --steps 100 --render none",
+      "inputs": "One set spans the full parameter box for up to 100 steps of 2 ms. Set mode uses the task’s original joint reference sequence. The point example follows a different target loop.",
+      "metrics": "A complete run reports 100 steps, seven joint intervals in radians, their widths, corresponding targets and proof status.",
+      "check": "Require the full step count and inspect proof status. Record any early stop. Compare each reported width with its upper endpoint minus its lower endpoint, allowing for displayed rounding.",
+      "scope": "An early stop leaves later steps unresolved. A bound applies to this model and its declared box. It cannot certify the separate point example’s target loop.",
+      "verification": "CLI and source reviewed"
+    },
+    {
+      "id": "franka_kitchen_rollout",
+      "title": "Replay one kitchen demonstration",
+      "requirements": "CUDA with a matching CuPy build. Set LEAPSIM_FRANKA_KITCHEN_CACHE to the compiled cache root and KITCHEN_DEMO to an authorized reference NPZ for the same suite and task. Both inputs come separately.",
+      "command": "python -m leapsim.examples franka_kitchen_rollout --device cuda:0 --suite kitchen_spatial --task-id 0 --preset parity --num-worlds 1 --cache \"$LEAPSIM_FRANKA_KITCHEN_CACHE\" --demo \"$KITCHEN_DEMO\" --render none",
+      "inputs": "Replay the supplied seven-component action sequence from its recorded initial state in kitchen_spatial task 0 using the parity preset.",
+      "metrics": "Read the number of controls used, final end-effector displacement in metres, whether the goal was ever reached and the first successful step if present.",
+      "check": "For a single world, a reported 1/1 requires a first goal step from 1 through the number of controls used. A 0/1 result should say goal not reached.",
+      "scope": "The printed travel is the straight-line distance from the initial hand position to the final one. Replay outcomes depend on the tape and scene. A single replay cannot establish policy performance.",
+      "verification": "CLI and source reviewed"
+    }
+  ],
+  "related": [
+    {
+      "id": "subject-robotics",
+      "href": "guide.html#subjects/robotics",
+      "action": "Check a two-link arm’s reach",
+      "check": "At 90° the two links form a right triangle. Verify the 1.25 m reach from lengths of 1 m and 0.75 m.",
+      "scope": "Ideal planar geometry only."
+    },
+    {
+      "id": "lift-goal",
+      "href": "guide.html#lift-goal",
+      "action": "Evaluate a lift threshold",
+      "check": "A 5 cm rise from 0.10 m places the threshold at 0.15 m. The sampled heights give margins of −0.02 m and +0.02 m.",
+      "scope": "Sampled positions alone leave grasp stability untested."
+    },
+    {
+      "id": "pose-slack",
+      "href": "guide.html#pose-slack",
+      "action": "Find a limiting point",
+      "check": "With a wall at x = 5, translating the rightmost point from 4 to 6 takes its margin from +1 to −1. Check the slope of −1 per grid unit.",
+      "scope": "Requires lap[g4]. The hard derivative can be ambiguous when two limiting points tie."
+    },
+    {
+      "id": "workcell-names",
+      "href": "guide.html#workcell-names",
+      "action": "Check the workcell description",
+      "check": "Compare the declared left and right arm names with the robot body list, which also includes support.",
+      "scope": "This reads a local dictionary. It performs no scene validation or device control."
+    }
+  ]
+}

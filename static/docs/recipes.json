@@ -212,5 +212,20 @@
       "leapcore.compiler.torch_step.TorchStep"
     ],
     "caveat": "The derivative is for this discrete affine program with a shared control. Independent controls would have separate gradients."
+  },
+  {
+    "id": "franka-step",
+    "title": "How much motion came from the command?",
+    "domain": "Robot dynamics",
+    "goal": "Hold one simulated arm at its initial joint targets and add 0.10 rad to q1 on an identical arm. Compare their motion after 0.20 s.",
+    "code": "import leapsim as ls\narm = ls.make(\"franka\", num_envs=2, device=\"cpu\", T=100)\ntry:\n    start, _ = ls.reset(arm, seed=0)\n    targets = start[:, :7].copy()\n    targets[1, 1] += 0.10\n    for _ in range(100):\n        state, *_ = arm.step(targets)\n    delta = state[1, :7] - state[0, :7]\n    print(f\"Hold drift q1 {state[0, 1] - start[0, 1]:+.5f} rad\")\n    print(f\"Extra motion q1 {delta[1]:+.5f} rad\")\n    print(f\"Extra motion q3 {delta[3]:+.5f} rad\")\nfinally:\n    arm.close()",
+    "expected": "Hold drift q1 +0.03898 rad\nExtra motion q1 +0.08846 rad\nExtra motion q3 +0.00554 rad\n",
+    "interpretation": "The held arm drifts under gravity. Subtracting it isolates 0.08846 rad of extra q1 motion. Joint q3 also moves by an extra 0.00554 rad, even though its target stays fixed.",
+    "requires": [],
+    "apis": [
+      "leapsim.make",
+      "leapsim.reset"
+    ],
+    "caveat": "Both arms start at the same nominal state. The first seven columns are joint angles for this model. The controller lacks gravity compensation and the model omits contacts."
   }
 ]

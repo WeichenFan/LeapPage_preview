@@ -1,16 +1,16 @@
-import {$,esc,load,uri,sample,table,apiLink,linked,linkButton,details,fresh,unavailable} from './shared.js';
+import {$,copy,esc,load,uri,sample,table,apiLink,linked,linkButton,details,fresh,unavailable} from './shared.js';
 const doc=$('article'),nav=$('guide-nav'),pick=$('choose-topic');
-const [recipes,subjects,tube]=await Promise.all(['recipes','subjects','reach'].map(x=>load(x+'.json'))).catch(err=>{unavailable(err);return []});
+const [recipes,subjects,tube,catalog,robots]=await Promise.all(['recipes','subjects','reach','cases','robotics'].map(x=>load(x+'.json?v=1227g2'))).catch(err=>{unavailable(err);return []});
 const basic='python -m pip install -e .';
 const clone='git clone https://github.com/WeichenFan/LeapSim.git\ncd LeapSim';
 const venv='python -m venv .venv\n. .venv/bin/activate\n'+basic;
 const run='python -m leapsim.examples.kernelir_reach_tube';
 const extra={'leapsim[crystal]':"python -m pip install -e '.[crystal]'",'leapsim[first-order]':"python -m pip install -e '.[first-order]'",'lap[g4]':"python -m pip install -e './leap_plus[g4]'"};
-const groupNames={'pendulum':'Pendulum period','shared-heat':'Heat transfer','crystal-modes':'Crystal vibration','flyby':'Gravitational flyby','spring-step':'Two springs','kettle':'Kettle controller','bounded-factor':'Uncertainty bounds','scene-fork':'Branch a scene','lift-goal':'Lift detection','workcell-names':'Workcell names','pose-slack':'Pose constraints','policy-update':'Policy update','held-control':'Action gradients'};
+const groupNames={'pendulum':'Pendulum period','shared-heat':'Heat transfer','crystal-modes':'Crystal vibration','flyby':'Gravitational flyby','spring-step':'Two springs','kettle':'Kettle controller','bounded-factor':'Uncertainty bounds','scene-fork':'Branch a scene','lift-goal':'Lift detection','workcell-names':'Workcell names','pose-slack':'Pose constraints','policy-update':'Policy update','franka-step':'Arm response','held-control':'Action gradients'};
 const groups=[
-  ['Getting started',[['start','Quickstart'],['setup','Installation'],['subjects','Explore by subject'],['agents','For agents']]],
+  ['Getting started',[['start','Quickstart'],['setup','Installation'],['subjects','Explore by subject'],['robotics','Robotics'],['agents','For agents']]],
   ['Physics',['pendulum','shared-heat','crystal-modes','flyby','spring-step','kettle']],
-  ['Simulation',['bounded-factor','scene-fork','lift-goal','workcell-names','pose-slack']],
+  ['Simulation',['bounded-factor','scene-fork','lift-goal','workcell-names','pose-slack','franka-step']],
   ['Learning',['held-control','policy-update']],
   ['Reference',[['help','Troubleshooting']]]
 ];
@@ -27,11 +27,11 @@ function tutorial(r){
  const setup=required(r);
  const req=setup?sample('Additional package',setup):'';
  const hint=r.id==='crystal-modes'?' · Python 3.11+':'';
- const handoff=[r.goal,'Use an existing LeapSim checkout with the listed dependencies. Run this CPU example once and compare its printed values with the reference. If the run fails, report the first exception. Keep simulation results separate from observations.','',setup,r.code,'','Expected output',r.expected.trim(),'','Scope',r.caveat].filter(x=>x!==undefined).join('\n');
- return header(String(index).padStart(2,'0')+' / 13',r.domain,r.title,r.goal)+
+ const handoff=tasks.find(x=>x.id===r.id).prompt;
+ return header(String(index).padStart(2,'0')+' / '+recipes.length,r.domain,r.title,r.goal)+
  `<p class="small">CPU${hint} &nbsp; · &nbsp; <a href="#setup">Base installation</a>${setup?' + '+esc(r.requires.join(', ')):' only'}</p>`+
  req+sample('Python',r.code,'py',r.id)+sample('Expected output',r.expected.trimEnd(),'out')+
- explain(r.interpretation,r.caveat)+links(r.apis)+details('Give this task to an agent',sample('Task and success criteria',handoff));
+ explain(r.interpretation,r.caveat)+links(r.apis)+'<div class="action-links"><a href="#agents/'+r.id+'">Open the agent task ↗</a></div>'+details('Give this task to an agent',sample('Task and success criteria',handoff));
 }
 function start(){
  return header('Quickstart','CPU · Linux · Python 3.10+','Will the servo cross its limit?','Run one feedback controller under 513 different loads. Then bound the probability that its position crosses 0.25 at any of 12 control steps.')+
@@ -46,7 +46,7 @@ function start(){
  `<p class="small">The controller starts at rest. Each world holds its load constant throughout the run. These bounds apply only to this model and load distribution.</p>`+
  details('Full terminal output',sample('Expected output',tube.output.trimEnd(),'out'))+
  details('How the calculation works',`<p>The simulation advances a one-sided springless servo. The action uses the current position and one previous position. Both start at zero.</p><p><code>${esc(tube.method)}</code></p><p>The reachable tube encloses the possible states at each step. The event is a strict crossing at least once. The example checks the probability interval against an independent analytic expression and replays a grid of 513 loads as a separate numerical check.</p>`)+
- `<div class="action-links"><a href="#pendulum">Try a short Python example ↗</a><a href="#subjects">Pick a subject ↗</a><a href="#agents">Use with an agent ↗</a></div>`+
+ `<div class="action-links"><a href="#pendulum">Try a short Python example ↗</a><a href="#subjects">Pick a subject ↗</a><a href="#robotics">Try robotics ↗</a><a href="#agents">Use with an agent ↗</a></div>`+
  links(['leapsim.rollout.session.RolloutSession.reach','leapcore.sets.probabilistic.ProbZonotope','leapcore.sets.reach_tube.ReachTube.probability']);
 }
 function draw(){
@@ -100,34 +100,131 @@ function directory(slug){
  table(['Input','Supported range','Example','Expected '+s.result.label.toLowerCase()],[[esc(p.label),esc(p.min+' to '+p.max+' '+p.unit),esc(p.value+' '+p.unit),'<b>'+result+'</b>']])+
  sample('Python',s.code,'py','subject-'+s.id)+sample('Expected output',s.expected.trimEnd(),'out')+
  details('Command and JSON response',sample('Terminal',s.command)+sample('Reference response',JSON.stringify(s.response,null,2),'out'))+
- explain(v.method,v.limit)+`<div class="action-links"><a href="./#subject/${s.id}">Open experiment ↗</a><a href="theory.html#subject_${s.id}/${s.id}">Checked statement ↗</a><a href="static/docs/subjects.json" download>36 examples ↓</a></div>`+
+ explain(v.method,v.limit)+`<div class="action-links"><a href="./#subject/${s.id}">Open experiment ↗</a><a href="theory.html#subject_${s.id}/${s.id}">Checked statement ↗</a><a href="#agents/subject-${s.id}">Agent task ↗</a><a href="static/docs/subjects.json" download>36 examples ↓</a></div>`+
  links(['leapsim.research.subjects.list_subjects','leapsim.research.subjects.read','leapsim.research.subjects.observe'])+
  details('All subjects',table(['Division','Subject','Identifier'],subjects.map(x=>[esc(x.division),`<a href="#subjects/${x.id}">${esc(x.name)}</a>`,`<code>${esc(x.id)}</code>`]),subjects.indexOf(s)));
 }
-function agents(){
- const brief=`Reproduce the pendulum tutorial in a local LeapSim checkout.
-Use a CPU with the base dependencies. Read the entry for
-leapsim.research.subjects.observe in static/docs/api.json.
-Run the snippet with id "pendulum" in static/docs/recipes.json.
-Compare stdout with the stored example and report any difference.
-Include the software revision, input units and assumptions.
-If imports fail, report the missing package. Keep the checkout
-unchanged. Use simulation only.`;
- return header('For agents','Reusable instructions','Give an agent a checkable task','Start from a named example. The reference files include inputs, expected output, dependencies and a limit on what each result shows.')+
- sample('Copy this task',brief)+
- `<div class="action-links"><a href="llms.txt">Read llms.txt ↗</a><a href="leapsim-examples.zip" download>Download the kit ↓</a></div>`+
- table(['File','Read first','Use'],[
- ['<a href="static/docs/recipes.json">recipes.json</a>','<code>id</code> · <code>requires</code>','13 independent snippets with stdout and related API names.'],
- ['<a href="static/docs/subjects.json">subjects.json</a>','<code>id</code> · <code>parameter</code>','36 subject examples with input ranges, units and JSON results.'],
- ['<a href="static/docs/api.json">api.json</a>','<code>items[].id</code> · <code>status</code>','Resolve aliases, inspect arguments and check for interface-only definitions.'],
- ['<a href="static/docs/reach.json">reach.json</a>','<code>output</code> · <code>low</code> · <code>high</code>','Check the CPU example’s output and probability interval.']
- ])+
- `<h3>Run one example from the kit</h3><p>Install LeapSim from a source checkout first. Extract the kit, then run these commands in the extracted directory using the same Python environment.</p>`+
- sample('Terminal','python examples/pendulum.py\npython check.py pendulum')+
- sample('Expected output','2.0061 s -> 2.3678 s\n18.0% longer\nPASS pendulum','out')+
- `<p class="small">The checker runs a named local example and compares its stdout with the saved value. Read the source before running it. The kit contains examples and metadata. The package and optional task data come separately.</p><h3>What to report</h3><ol class="instructions"><li>Record the checkout revision, Python version and optional dependency versions.</li><li>Preserve arguments, units and any random seed. Return the measured output and the reference side by side.</li><li>Separate an example match, a check of a mathematical statement and a claim about physical behavior.</li></ol>`+
- details('Read API metadata safely',`<p><code>status = contract</code> identifies an interface. <code>declared</code> means a definition exists in the indexed source. Look for a linked tutorial to find an executed example. A JSON null in the default field means no default is recorded. The string <code>None</code> represents an explicit Python default.</p>`+
- sample('Python','import json\nfrom pathlib import Path\n\napi = json.loads(Path("static/docs/api.json").read_text())\nentries = {x["id"]: x for x in api["items"]}\nentry = entries["leapsim.research.subjects.observe"]\nprint(entry["signature"])','py'));
+const tasks=catalog?.cases||[];
+const matched=name=>name.startsWith('subject-')?subjects.find(q=>q.id===name.slice(8)):recipes.find(q=>q.id===name);
+function exampleRoute(name){
+ const row=matched(name);
+ return `<a href="#${name.startsWith('subject-')?'subjects/'+name.slice(8):name}">${esc(row.name||groupNames[name])} ↗</a>`;
+}
+let filterText='',filterGroup='All';
+const selectedTasks=()=>tasks.filter(t=>(filterGroup==='All'||filterGroup===t.group||filterGroup===t.domain)&&filterText.toLowerCase().trim().split(/\s+/).every(term=>[t.action,t.group,t.domain,t.id,t.inputs,...t.examples,...t.requires].join(' ').toLowerCase().includes(term)));
+function taskLinks(selected){
+ const values=selectedTasks();
+ return values.length?values.map(t=>`<a href="#agents/${t.id}" id="pick-${t.id}"${t.id===selected?' aria-current="true"':''}><span>${esc(t.domain)}<small>${t.examples.length>1?'× '+t.examples.length:''}</small></span>${esc(t.action)}</a>`).join(''):'<p>No matches. Try a subject, API package or example name.</p>';
+}
+function taskBody(t){
+ const term='python agent.py run '+t.id;
+ const scope=`<h4>What to report</h4><p>${esc(t.check)}</p><h4>If results differ</h4><p>${esc(t.diagnose)}</p>`;
+ return `<section id="task-notes" aria-labelledby="case-title"><div class="case-head"><div class="eyebrow"><span class="number">${esc(t.domain)}</span> / <span>${esc(t.id)}</span></div><button type="button" id="copy-brief">Copy prompt</button></div><h3 id="case-title" tabindex="-1">${esc(t.action)}</h3>
+ <p>${esc(t.inputs)}</p><p class="small">CPU &nbsp; · &nbsp; <a href="#setup">${esc(t.requires.join(' + ')||'Base installation')}</a></p>
+ <div class="action-links">${t.examples.map(exampleRoute).join('')}</div>
+ ${sample('From the extracted kit',term)}
+ ${scope}
+ ${details('Reference output',t.examples.map(id=>sample(id,matched(id).expected.trimEnd(),'out')).join('')+'<p>'+esc(t.scope)+'</p>')}
+ ${t.requires.length?details('Install dependencies from source',sample('From the checkout',required(t))):''}
+ ${sample('Copy the full task for an agent',t.prompt,'brief')}</section>`;
+}
+const commandText=id=>'python agent.py list\npython agent.py show '+id+'\npython agent.py run '+id;
+function agents(slug){
+ if(!slug){filterGroup='All';filterText=''}
+ const t=tasks.find(t=>t.id===slug)||tasks[0];
+ if(!selectedTasks().includes(t)){filterGroup='All';filterText=''}
+ const options=Array.from(new Set(['All','Comparisons','Robotics','Learning','Walkthroughs',...tasks.map(t=>t.group)]));
+ return header('For agents',tasks.length+' cases · 50 CPU scripts','Choose a task for an agent','Compare two models, check an output or trace a discrepancy. Each task includes a prompt, a command and a reference result.')+
+ `<div class="action-links"><a href="leapsim-examples.zip" download>Download the kit ↓</a><a href="llms.txt">Read llms.txt ↗</a><a href="static/docs/cases.json">Browse cases.json ↗</a><a href="#robotics">Robotics guide ↗</a></div>
+ <div class="case-search">
+ <label>Search cases<input type="search" id="case-search" autocomplete="off" value="${esc(filterText)}" placeholder="Arm motion, crystal, gradients…" aria-controls="case-list"></label>
+ <label>Area<select id="case-area" aria-controls="case-list">${options.map(k=>`<option value="${esc(k)}"${k===filterGroup?' selected':''}>${esc(k==='All'?'All areas':k)}</option>`).join('')}</select></label>
+ <button type="button" id="clear-cases">Reset</button></div>
+ <div class="case-work">
+ <div><div class="case-count"><span id="case-count" role="status">${selectedTasks().length} of ${tasks.length}</span><span>Scripts</span></div>
+ <nav aria-label="Agent cases" id="case-list">${taskLinks(t.id)}</nav></div>
+ ${taskBody(t)}</div>
+ <h3>Run and report</h3>
+ <ol class="instructions"><li>Use an environment with <a href="#setup">LeapSim installed</a>. Extract the kit, enter its directory and inspect the named scripts.</li><li>Read the task, then run it. A match checks the complete printed result. Verify the task’s arithmetic and interpretation separately.</li><li>Record the installed revision and versions. Keep the original inputs, units, observed output and any discrepancy. The reference revision in the kit is <code>${esc(catalog.revision.slice(0,7))}</code>.</li></ol>`+
+ details('Commands and JSON results','<div id="case-commands">'+sample('Terminal',commandText(t.id))+'</div>'+
+ table(['Exit code','Meaning'],[['0','Each named script matched its reference stdout.'],['1','Inspect error, stderr, exit_code and both outputs in examples[].'],['2','Check the case ID, catalog and kit integrity.']])+
+ `<p>The run command emits a JSON object containing <code>passed</code>, <code>environment</code> and <code>examples</code>. Run only trusted local scripts and packages. The command checks file digests. It does not isolate arbitrary code.</p>`)+
+ details('Structured reference files',table(['Reference','Contents'],[
+ ['<a href="static/docs/cases.json">cases.json</a>','57 prompts, inputs, examples, checks and diagnostic steps.'],
+ ['<a href="static/docs/recipes.json">recipes.json</a>','14 tutorials with output, dependencies and API identifiers.'],
+ ['<a href="static/docs/robotics.json">robotics.json</a>','Robot commands and data requirements with verification status.'],
+ ['<a href="static/docs/subjects.json">subjects.json</a>','36 examples with units, input ranges and limits.'],
+ ['<a href="static/docs/api.json">api.json</a>','1,153 entries with call signatures, source locations and aliases.'],
+ ['<a href="static/docs/reach.json">reach.json</a>','The quickstart probability bounds and numerical checks.']
+ ]))+details('Read API metadata',`<p><code>contract</code> marks an interface. A <code>declared</code> entry appears in source. Look for examples before assuming a call has been tested. A JSON null denotes a missing default. The string <code>None</code> records an explicit Python default.</p>`+
+ sample('Python','import json\nfrom pathlib import Path\n\napi = json.loads(Path("static/docs/api.json").read_text())\nentries = {x["id"]: x for x in api["items"]}\nprint(entries["leapsim.research.subjects.observe"]["signature"])','py'));
+}
+function wireTasks(slug){
+ let id=(tasks.find(t=>t.id===slug)||tasks[0]).id;
+ const panel=$('case-list');
+ const copyBrief=async e=>{
+   const button=e.target.closest('#copy-brief');
+   if(!button)return;
+   if(await copy(tasks.find(t=>t.id===id).prompt)){
+      button.textContent='Copied';button.disabled=true;
+      setTimeout(()=>{button.textContent='Copy prompt';button.disabled=false},1500);
+   }
+ };
+ doc.querySelector('.case-work').addEventListener('click',copyBrief);
+ panel.addEventListener('click',e=>{
+   const a=e.target.closest('a');
+   if(a&&a.hash===location.hash&&matchMedia('(max-width:755px)').matches){
+     $('case-title').focus({preventScroll:true});$('task-notes').scrollIntoView({block:'start'});
+   }
+ });
+ const refresh=()=>{
+   filterText=$('case-search').value;filterGroup=$('case-area').value;
+   const rows=selectedTasks();
+   panel.innerHTML=taskLinks(id);panel.scrollTop=0;
+   $('task-notes').hidden=!rows.length;
+   $('case-count').textContent=rows.length+' of '+tasks.length;
+   if(rows.length&&!rows.some(r=>r.id===id)){
+     history.replaceState(null,'','#agents/'+rows[0].id);
+     id=rows[0].id;
+     $('task-notes').outerHTML=taskBody(rows[0]);
+     panel.innerHTML=taskLinks(id);
+     $('case-commands').innerHTML=sample('Terminal',commandText(id));
+   }
+ };
+ $('case-search').oninput=refresh;
+ $('case-area').onchange=refresh;
+ $('case-search').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();panel.querySelector('a')?.focus()}};
+ $('clear-cases').onclick=()=>{$('case-search').value='';$('case-area').value='All';refresh();$('case-search').focus()};
+ const link=$('pick-'+id);
+ if(link)panel.scrollTop=Math.max(0,link.getBoundingClientRect().top-panel.getBoundingClientRect().top+panel.scrollTop-Math.floor(panel.clientHeight/3));
+}
+
+function robotics(){
+ const row=recipes.find(r=>r.id==='franka-step');
+ const runs=robots.tutorials;
+ const lab=(r,i)=>`<div class="robot-route"><div class="eyebrow"><span class="number">${i<2?'CPU · reproduced':'CUDA · source review only'}</span></div>
+ <h3>${esc(r.title)}</h3><p>${esc(r.inputs)}</p><p class="small">${esc(r.requirements)}</p>
+ ${sample('Terminal',r.command)}
+ <p><b>${i<2?'Reference result':'Fields to inspect'}</b> &nbsp;${esc(r.metrics)}</p>
+ <p>${esc(r.check)}</p><p class="small">${esc(r.scope)}</p></div>`;
+ return header('Robotics','Simulation · Research use','How much of the motion did we command?','Run two identical Franka arms. Keep one at its initial targets and ask the other to move joint q1 by 0.10 rad. Both move under gravity.')+
+ `<div class="action-links"><a href="#franka-step">Run the Python example ↗</a><a href="#agents/arm-motion">Give it to an agent ↗</a><a href="./#learning">See G1 policy learning ↗</a></div>
+ <figure class="arm-figure">
+ <div class="arm-sheet" role="img" aria-label="After 0.20 seconds the held arm drifts 0.03898 radians. The second arm moves 0.12744 radians in total. Its motion relative to the first arm is 0.08846 radians. Its tracking error is positive 0.02744 radians.">
+ <div class="arm-label"><span>Joint q1</span><span>Change in angle &nbsp; / &nbsp; rad</span></div>
+ <div class="arm-line"><span>Hold</span><div><i style="width:27.842857%"></i></div><b>+0.03898</b></div>
+ <div class="arm-line"><span>Command</span><div><i style="width:27.842857%"></i><i class="arm-added" style="width:63.185714%"></i></div><b>+0.12744</b></div>
+ <div class="arm-scale"><div><span>0</span><span>Target 0.10</span></div></div>
+ <div class="arm-key"><span>Drift under hold</span><span>Extra motion</span></div></div>
+ <figcaption class="figure-note"><b>Fig. 2</b><span>After 100 steps of 2 ms, subtracting the hold drift gives <strong>+0.08846 rad</strong> of extra motion. The error against the commanded target uses the full motion and equals <strong>+0.02744 rad</strong>.</span></figcaption></figure>`+
+ details('Python and reference output',sample('Python',row.code,'py',row.id)+sample('Expected output',row.expected.trimEnd(),'out')+`<p>${esc(row.caveat)}</p>`)+
+ `<h3>Choose a robot experiment</h3><p>For the two CPU commands, start with the <a href="#setup">base installation</a>. Both run without a separate asset download.</p>`+
+ runs.slice(0,2).map(lab).join('')+
+ `<h3>Optional CUDA examples</h3><p>These commands follow the source interfaces. They have no measured results in this guide. Check the device and data requirements before running them.</p>`+
+ runs.slice(2).map((r,i)=>details(r.title,lab(r,i+2))).join('')+
+ `<h3>From geometry to policy learning</h3>`+
+ table(['Task','Check','Scope'],robots.related.map(r=>[`<a href="${esc(r.href)}">${esc(r.action)}</a>`,esc(r.check),esc(r.scope)]))+
+ `<div class="action-links"><a href="#agents/scene-goal">Scene and goal audit ↗</a><a href="#held-control">Action gradients ↗</a><a href="#policy-update">One policy update ↗</a><a href="static/docs/robotics.json">Robot commands in JSON ↗</a></div>`+links(row.apis);
 }
 function help(){
  return header('Reference','Diagnostics','When an example fails','Check the interpreter, package and input in that order. Use the smallest example that reproduces the issue.')+
@@ -152,7 +249,7 @@ function show(move=false){
  const pager=`<nav class="pager" aria-label="Tutorial pages">${prev?`<a href="#${prev[0]}">← ${esc(prev[1])}</a>`:''}${next?`<a href="#${next[0]}">${esc(next[1])} →</a>`:'<a href="api.html">API reference →</a>'}</nav>`;
  const previousFocus=document.activeElement?.id;
  plot?.disconnect();fresh();
- doc.innerHTML=(r?tutorial(r):({start,setup,subjects:()=>directory(sub),agents,help})[id]())+pager;
+ doc.innerHTML=(r?tutorial(r):({start,setup,subjects:()=>directory(sub),agents:()=>agents(sub),robotics,help})[id]())+pager;
  document.title=pages[pos][1]+' · LeapSim user guide';
  pick.value=id;
  for(const a of nav.querySelectorAll('a')){
@@ -161,12 +258,17 @@ function show(move=false){
  if(id==='start'){
   $('tick').oninput=draw;plot=new ResizeObserver(draw);plot.observe($('figure'));draw();
  }
+ if(id==='agents')wireTasks(sub);
  if(id==='subjects'){
    $('division').onchange=()=>location.hash='subjects/'+subjects.find(s=>s.division===$('division').value).id;
    $('subject').onchange=()=>location.hash='subjects/'+$('subject').value;
  }
  if(move){
-    if(['subject','division'].includes(previousFocus)&&$(previousFocus))$(previousFocus).focus({preventScroll:true});
+    if(id==='agents'&&previousFocus?.startsWith('pick-')){
+      if(matchMedia('(max-width:755px)').matches){$('case-title').focus({preventScroll:true});$('task-notes').scrollIntoView({block:'start'})}
+      else $('pick-'+sub)?.focus({preventScroll:true});
+    }
+    else if(['subject','division'].includes(previousFocus)&&$(previousFocus))$(previousFocus).focus({preventScroll:true});
     else{window.scrollTo({top:0,behavior:'instant'});if(previousFocus!=='choose-topic')doc.focus({preventScroll:true})}
  }
 }
