@@ -9,7 +9,7 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, u) 
 const num = (v, d = 0) => v.toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 const STEPS = [["TASK", 5.2], ["FUTURES", 8], ["SETS", 5.5], ["CHOICE", 5.5], ["ACT", 8.5], ["RESULT", 9]];
 const list = window.MISSIONS, DATA = {}, asked = {};
-const need = (m) => asked[m.id] || (asked[m.id] = fetch("static/data/m_" + m.id + ".json").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { DATA[m.id] = d; }).catch(() => { delete asked[m.id]; }));
+const need = (m) => asked[m.id] || (asked[m.id] = fetch("static/data/m_" + m.id + ".json?v=1227d").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { DATA[m.id] = d; }).catch(() => { delete asked[m.id]; }));
 
 let tube = null, view = null;
 try { tube = new Vision(glass); } catch { gate.classList.add("no-light"); return; }
