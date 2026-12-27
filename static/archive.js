@@ -2,7 +2,7 @@
 (() => {
   const canvas = $("exhibit"), wall = $("wall"), pick = $("groups"); if (!canvas || !window.ARCHIVE) return;
   const list = ARCHIVE, cache = {}; let now = 0, data = null, group = "All", c = 0, was = 0, tour = !still, paused = still, pending = 0; const LOOP = 11;
-  const load = (id) => cache[id] ||= fetch(`static/data/laws/${id}.json?v=1227h`).then((r) => {
+  const load = (id) => cache[id] ||= fetch(`static/data/laws/${id}.json?v=1227k`).then((r) => {
     if (!r.ok) throw new Error("Unavailable recording");
     return r.json();
   }).catch((err) => { delete cache[id]; throw err; });
@@ -15,8 +15,38 @@
   controls();
   cycle.addEventListener("click", () => { paused = !paused; if (!paused) tour = true; controls(); wake(); });
 
-  const poseAt = (d, j, u) => { const x = clamp01(u) * (d.t.length - 1), a = Math.floor(x), b = Math.min(d.t.length - 1, a + 1), n = d.shown.length, P = {}; for (const k in d.poses) P[k] = mix(d.poses[k][a * n + j], d.poses[k][b * n + j], x - a); P.u = clamp01(u); P.v = d.knob.table[d.knob.chosen][0]; P.lo = (k) => d.span[k][0]; P.hi = (k) => d.span[k][1]; P.f = (k) => (P[k] - d.span[k][0]) / ((d.span[k][1] - d.span[k][0]) || 1); return P; };
-  function ready(d) { if (d.span) return d; const n = d.shown.length; d.span = {}; for (const k in d.poses) { d.poses[k] = d.poses[k].flat(); let a = Infinity, b = -Infinity; for (const v of d.poses[k]) { a = Math.min(a, v); b = Math.max(b, v); } d.span[k] = [a, b]; } d.low = Math.min(...d.lo, ...(d.lazy || []), d.goal.line ?? Infinity); d.top = Math.max(...d.hi, ...(d.lazy || []), d.goal.line ?? -Infinity); return d; }
+  // Each recorded world has a full time series. Interpolate only along that row.
+  function poseAt(d, j, u) {
+    const x = clamp01(u) * (d.t.length - 1), a = Math.floor(x), b = Math.min(d.t.length - 1, a + 1);
+    const P = {};
+    for (const k in d.poses) {
+      const row = d.poses[k][j];
+      P[k] = mix(row[a], row[b], x - a);
+    }
+    P.u = clamp01(u);
+    P.v = d.knob.table[d.knob.chosen][0];
+    P.lo = k => d.span[k][0];
+    P.hi = k => d.span[k][1];
+    P.f = k => (P[k] - P.lo(k)) / ((P.hi(k) - P.lo(k)) || 1);
+    return P;
+  }
+  function ready(d) {
+    if (d.span) return d;
+    const span = {};
+    for (const k in d.poses) {
+      const rows = d.poses[k];
+      if (rows.length !== d.shown.length || rows.some(row => !Array.isArray(row) || row.length !== d.t.length || !row.every(Number.isFinite))) {
+        throw new Error("Incomplete trajectory recording");
+      }
+      let a = Infinity, b = -Infinity;
+      for (const row of rows) for (const v of row) { a = Math.min(a, v); b = Math.max(b, v); }
+      span[k] = [a, b];
+    }
+    d.span = span;
+    d.low = Math.min(...d.lo, ...(d.lazy || []), d.goal.line ?? Infinity);
+    d.top = Math.max(...d.hi, ...(d.lazy || []), d.goal.line ?? -Infinity);
+    return d;
+  }
   async function open(i, keep, focus = false) {
     const it = list[i];
     if (!it) return;
