@@ -8,7 +8,14 @@ const related={
   "spectroscopy": "spectra.html",
   "flexure": "lead.html",
   "indentation": "steel.html",
-  "beams": "lead.html"
+  "beams": "lead.html",
+  "argon": "liquid.html",
+  "sliding": "pushing.html",
+  "dielectric": "dielectric.html",
+  "waves": "granite.html",
+  "coverage": "pushing.html",
+  "solar": "solar.html",
+  "acoustic": "acoustic.html"
 };
 const el=id=>document.getElementById(id);
 const tag=(name,text,cls='')=>{const node=document.createElement(name);node.textContent=text;node.className=cls;return node};
@@ -45,7 +52,7 @@ function render(data){
  }
  function draw(){
    const id=key.value,r=data[id],t=target.value,item=r.statements[t],refs=item.references;
-   el('trace-count').textContent=r.title+'  /  '+Object.keys(r.statements).length+(r.subject?' checked statement':' checked statements')+(related[id]?' · Rational numbers':'');
+   el('trace-count').textContent=r.title+'  /  '+Object.keys(r.statements).length+(r.subject?' checked statement':' checked statements')+(id==='coverage'?' · Finite counts and ratios':related[id]?' · Rational numbers':'');
    for(const k of ['question','assumptions','scope'])el(k).textContent=r[k];
    el('relation').textContent=item.equation||r.equation;
    if(item.claim){
@@ -65,6 +72,42 @@ function render(data){
        id==='viscosity'?(['dilution','brackets','compound','kinematic','shear','slip','viscometer'].includes(t)?'viscosity.html':'./#subject/fluids'):
        id==='mechanics'?(['heldout','decision','uncertain'].includes(t)?'realism.html':['bar','seriesbar','parallelbar','compliance','modulus','lateral','volume','energy','work'].includes(t)?'./#subject/materials':'oscillator.html'):id==='heat'?(['residual','uncertainty','reference','expansion'].includes(t)?'monel.html':'thermal.html'):id==='paper_transfer'?'writing.html#balance':id==='vertical_mode'?'fusion.html':id==='monatomic_crystal'?'./#crystal':'./#law/'+id);
    el('context').textContent=r.subject?'This source motivates the exercise. The statement on this page is our mathematical check of one part of it.':refs.length?'The following sources inform this statement. The model adds the assumptions above.':'This target is derived inside the model. These sources provide background for the model as a whole.';
+   if(id==='argon'&&t==='degree'){
+     el('context').textContent='Each unordered pair contributes once to each atom’s neighbor count. The radial distribution function (RDF) measures local density relative to a reference density. A measured curve alone cannot identify a unique pair interaction.';
+   }
+   if(id==='sliding'&&t==='deviation'){
+     el('context').textContent='The bound compares surface means in one Cartesian frame. It cannot predict the scatter of individual pushes or identify a friction law from the endpoints alone.';
+   }
+   if(id==='dielectric'&&t==='circle'){
+     el('context').textContent='The semicircle is a constraint on the fitted Debye mode. The polymer study measures storage and loss at three locations. Held readings can lie outside the fitted arc.';
+   }
+   if(id==='waves'&&t==='variance'){
+     el('context').textContent='The mean of four shear speeds minimizes the sum of squared errors for those same channels. Their spread gives a lower bound in hindsight. It cannot tell us how well a model will predict a new load or how uncertain the readings are.';
+   }
+   if(id==='coverage'&&t==='rank'){
+     el('context').textContent='The rank picks the 451st smallest calibration error. It gives no guarantee for the next 500 pushes. A change in the distribution of errors can substantially change the fraction inside the radius.';
+   }
+   if(id==='coverage'&&t==='bonferroni'){
+     el('context').textContent='This calculation combines two rank fractions. It does not assert that future pushes have uniform ranks. The pushing experiment reports the observed intersection of the two limits separately.';
+   }
+   if(id==='solar'&&t==='loss'){
+     el('context').textContent='Here G means shunt conductance. The solar study uses g for conductance and G for irradiance. The series loss Ri² is evaluated at one operating point. A change in resistance can move the maximum to a different voltage and current.';
+   }
+   if(id==='solar'&&t==='series'){
+     el('context').textContent='The two currents share one terminal voltage and the same light source. Measurements on different dates do not hold all of these conditions fixed.';
+   }
+   if(id==='solar'&&t==='sampling'){
+     el('context').textContent='The solar study takes the largest product of voltage and current at the same sample. Turning its gap to the continuous peak into a numerical bound would require evidence for L and h.';
+   }
+   if(id==='acoustic'&&t==='balance'){
+     el('context').textContent='The two squares in the reflected fraction remove the sign of reactance x. One absorption value alone cannot determine both resistance and reactance. A transmitted wave would also carry away some of the energy missing from the reflection.';
+   }
+   if(id==='acoustic'&&t==='phase'){
+     el('context').textContent='Here a denotes the absorption coefficient of a backed sample and q the imaginary part of the reflected pressure ratio. Opposite reactances change q without changing a.';
+   }
+   if(id==='acoustic'&&['layer','plenum','air'].includes(t)){
+     el('context').textContent='In this short equation a denotes the predicted absorption coefficient at one frequency. The relevant variable appears in parentheses. The setup holds the other model inputs fixed as specified above.';
+   }
    if(id==='indentation'){
      el('context').textContent='The steel scans record residual depth after unloading. They cannot calibrate a Hertz relation between load and approach during contact.';
    }
@@ -116,4 +159,4 @@ function render(data){
  window.addEventListener('hashchange',route);
  route();el('trace-main').hidden=false;el('load-note').hidden=true
 }
-fetch(new URL('theory.json?v=1228h',import.meta.url)).then(r=>r.json()).then(render).catch(()=>{el('load-note').textContent='The statement index could not load. Refresh the page or use the download below.'});
+fetch(new URL('theory.json?v=1228m',import.meta.url)).then(r=>r.json()).then(render).catch(()=>{el('load-note').textContent='The statement index could not load. Refresh the page or use the download below.'});

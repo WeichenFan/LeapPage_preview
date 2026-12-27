@@ -4,11 +4,16 @@
 
 Change a physical parameter in one of 36 interactive experiments, then inspect the equation, assumptions and numerical checks. The [law library](https://weichenfan.github.io/LeapPage_preview/#archive) connects 50 simulated tasks and a Voyager flyby to their models and sources.
 
+- [Prediction radii](https://weichenfan.github.io/LeapPage_preview/guide.html#materials/radius) calibrate a tolerance on nine synthetic observations. Compare [held pushes on four surfaces](https://weichenfan.github.io/LeapPage_preview/pushing.html).
+- [Liquid argon](https://weichenfan.github.io/LeapPage_preview/liquid.html) compares the shape of a neighbour distribution and the number of neighbours. Run the [MDAnalysis check](https://weichenfan.github.io/LeapPage_preview/guide.html#materials/argon).
+- [Rock waves](https://weichenfan.github.io/LeapPage_preview/granite.html), [dielectric response](https://weichenfan.github.io/LeapPage_preview/dielectric.html) and [sound absorption](https://weichenfan.github.io/LeapPage_preview/acoustic.html) test how well an earlier measurement predicts a new condition.
+- [Solar power](https://weichenfan.github.io/LeapPage_preview/solar.html) compares resistance corrections on 400 held scans. [Reproduce the calculations](https://weichenfan.github.io/LeapPage_preview/solar-example.zip).
+- [G1 width](https://weichenfan.github.io/LeapPage_preview/width.html) and [target-fitting rate](https://weichenfan.github.io/LeapPage_preview/rate.html) distinguish a completed training run from a confirmed walking result.
 - [G1 walking](https://weichenfan.github.io/LeapPage_preview/#learning) lets you replay five policies in MuJoCo and follow one NablaPO training run across 16 recorded evaluations.
 - [Ink and graphite](https://weichenfan.github.io/LeapPage_preview/writing.html) compares a rolling ballpoint and a sliding pencil at three loads. Inspect the volume balance and download the frame data.
 - [Crystal vibrations](https://weichenfan.github.io/LeapPage_preview/#crystal) compares two modes of a periodic chain against their analytical frequencies.
 - [Plasma control](https://weichenfan.github.io/LeapPage_preview/fusion.html) separates a dimensionless control experiment from retrospective comparisons with reconstructed plasma boundaries.
-- [Theory](https://weichenfan.github.io/LeapPage_preview/theory.html) traces 601 Lean statements to their sources and assumptions. The proofs address the stated mathematical models. Numerical accuracy and agreement with measurements need separate evidence.
+- [Theory](https://weichenfan.github.io/LeapPage_preview/theory.html) traces 769 Lean statements to their sources and assumptions. The proofs address the stated mathematical models. Numerical accuracy and agreement with measurements need separate evidence.
 - [Thermal expansion](https://weichenfan.github.io/LeapPage_preview/monel.html) compares three predictions with five held measurements of one rod.
 - [Learning experiments](https://weichenfan.github.io/LeapPage_preview/g1.html) compare G1 learning across 288 runs. A [separate study](https://weichenfan.github.io/LeapPage_preview/reward.html) tests when to switch a reachability reward.
 - [Graphite films](https://weichenfan.github.io/LeapPage_preview/fragments.html) compare a single flake with two fragments at the same wear volume.

@@ -1,17 +1,17 @@
 # LeapSim
 
-> Python examples and API metadata for simulation and model analysis. The reference uses LeapSim 0.1.6 at source revision 72ee33282de1029a710f53ef8a873b4a80d308e2.
+> Python examples and API metadata for simulation and model analysis. The reference uses LeapSim 0.1.6 at source revision ae0c8e0dbb63f5a9d4e4d681819066576fbb4e26.
 
 ## Start here
 
 - [Guide](https://weichenfan.github.io/LeapPage_preview/guide.html) gives installation steps, short walkthroughs and their assumptions.
-- [API reference](https://weichenfan.github.io/LeapPage_preview/api.html) lists 1,199 entries with signatures, aliases and source locations.
+- [API reference](https://weichenfan.github.io/LeapPage_preview/api.html) lists 1,200 entries with signatures, aliases and source locations.
 - [Agent instructions](https://weichenfan.github.io/LeapPage_preview/guide.html#agents) cover 57 cases. The [robotics guide](https://weichenfan.github.io/LeapPage_preview/guide.html#robotics) separates tested CPU commands from source-reviewed CUDA examples.
 - [Example kit](https://weichenfan.github.io/LeapPage_preview/leapsim-examples.zip) contains 50 Python scripts, expected output, a checker, an agent runner and six JSON references. Install the package separately from a checkout you can access.
 
 ## Worked projects
 
-Reproduce against source 72ee33282de1029a710f53ef8a873b4a80d308e2. Access to the source repository is required. The archived CPU example kit retains its embedded reference from 24557da806455b2070854ae5be6df8c66eb6572f. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
+Reproduce against source ae0c8e0dbb63f5a9d4e4d681819066576fbb4e26. Access to the source repository is required. The archived CPU example kit retains its embedded reference from 24557da806455b2070854ae5be6df8c66eb6572f. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
 
 - [GPU batches](https://weichenfan.github.io/LeapPage_preview/guide.html#gpu)
 - [Behavior cloning](https://weichenfan.github.io/LeapPage_preview/guide.html#cloning)
@@ -20,6 +20,11 @@ Reproduce against source 72ee33282de1029a710f53ef8a873b4a80d308e2. Access to the
 - [Extend LeapSim](https://weichenfan.github.io/LeapPage_preview/guide.html#extend)
 - [Project instructions and figure data](https://weichenfan.github.io/LeapPage_preview/static/docs/projects.json) include prompts and checks. In each section, replace @@CODEi@@ with the text of the zero-based entry i in codes.
 - [Drawer evaluation](https://weichenfan.github.io/LeapPage_preview/static/docs/drawer.csv) pairs dense and sparse PPO by training seed. Treat each pair as one observation when estimating uncertainty.
+- [Prediction radii](https://weichenfan.github.io/LeapPage_preview/guide.html#materials/radius) calibrate a tolerance on nine synthetic observations. Compare [held pushes on four surfaces](https://weichenfan.github.io/LeapPage_preview/pushing.html).
+- [Liquid argon](https://weichenfan.github.io/LeapPage_preview/liquid.html) compares the shape of a neighbour distribution and the number of neighbours. Run the [MDAnalysis check](https://weichenfan.github.io/LeapPage_preview/guide.html#materials/argon).
+- [Rock waves](https://weichenfan.github.io/LeapPage_preview/granite.html), [dielectric response](https://weichenfan.github.io/LeapPage_preview/dielectric.html) and [sound absorption](https://weichenfan.github.io/LeapPage_preview/acoustic.html) test how well an earlier measurement predicts a new condition.
+- [Solar power](https://weichenfan.github.io/LeapPage_preview/solar.html) compares resistance corrections on 400 held scans. [Reproduce the calculations](https://weichenfan.github.io/LeapPage_preview/solar-example.zip).
+- [G1 width](https://weichenfan.github.io/LeapPage_preview/width.html) and [target-fitting rate](https://weichenfan.github.io/LeapPage_preview/rate.html) distinguish a completed training run from a confirmed walking result.
 - [G1 training](https://weichenfan.github.io/LeapPage_preview/g1.html) compares settings in NablaPO at two batch sizes per study.
 - [Monel expansion](https://weichenfan.github.io/LeapPage_preview/monel.html) shows the five withheld readings for one specimen.
 
@@ -93,3 +98,12 @@ The run command returns a JSON record with the expected and observed stdout, err
 Read [the pendulum example](https://weichenfan.github.io/LeapPage_preview/static/docs/examples/pendulum.py). In an extracted kit, run python check.py pendulum. Success prints PASS pendulum. A missing module calls for checking the environment against the [setup guide](https://weichenfan.github.io/LeapPage_preview/guide.html#setup).
 
 Report the source revision, Python and dependency versions, inputs, units, assumptions and observed output. Preserve differences from the reference. A matching printout checks the example at its displayed precision. It cannot establish a mathematical proof or real-world performance.
+
+## Research briefs
+
+- **Check a prediction radius** — Follow guide.html#materials/radius. Reproduce the synthetic packet. Report rank, coverage, width and worst missed ID. Exercise both exit checks. Explain why the target can fail on a complete packet.
+- **Move one radius** — Follow guide.html#materials/pushing. Keep trial IDs and metres-to-millimetres conversion fixed. Compare local ABS and Delrin counts with the transfer of the Delrin radius to PU. Report what changed and what stayed fixed.
+- **Count liquid neighbours** — Follow guide.html#materials/argon. Use the original reference member and saved shell counts. Compare the ranking by curve error and by coordination number. Distinguish MDAnalysis agreement from measurement agreement.
+- **Test the humidity shift** — Follow guide.html#materials/history. Fit at 10 and 40 percent, calibrate at 70 and keep 100 untouched. For the matched forecast compare pooled band and full-spectrum hits. Identify one narrow miss and give the frequency.
+- **Rebuild solar power** — Use solar-example.zip and its README. Run test_solar and then both independent readers with the original data. Keep all single-point scans unscored. Report errors with and without the resistance correction for each test date.
+- **Keep the stopped learners** — Follow guide.html#rl/stability. Count all 96 starts, including numerical stops. Report passes at the last visit separately from two-visit confirmations. Give the eight adjusted results before drawing a comparison.

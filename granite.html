@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#111416">
+<meta name="description" content="Compare six measured P and S wave speeds in Dakota granite across a repeated stress schedule. Inspect every forecast and reproduce the results offline.">
+<title>Granite under load · Wave speeds · LeapSim</title>
+<style>:root{
+ --bg:#111416;--ink:#f5f1e9;--ash:#c6c8c5;--gray:#afb4b1;--rule:#383e40;--accent:#f4b17b;--tone:#923b3f;--paper:#f3f0e8;
+ color-scheme:dark;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;scroll-padding-top:14px
+}
+*{box-sizing:border-box}
+body,figure,h1,h2,h3,p,button,input,fieldset,legend,ul{margin:0;padding:0}
+body{font:400 16px/1.54 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.wrap{width:min(89vw,1136px);margin:auto}
+p{color:var(--ash);text-wrap:pretty}
+p+p{margin-top:.91em}
+strong,b{font-weight:560;color:var(--ink)}
+h1,h2,h3{font-weight:500;letter-spacing:-.036em;line-height:1.09;text-wrap:balance}
+h1{font-size:clamp(64px,6.55vw,94px);letter-spacing:-.061em;line-height:.985;margin:20px 0 25px}
+h2{font-size:clamp(31px,3.1vw,45px)}
+h3{font-size:clamp(19px,1.5vw,23px);letter-spacing:-.026em;line-height:1.2}
+a,button,input,summary,select,label{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit;accent-color:var(--accent)}
+button,select{border:0;min-height:42px;border-radius:0;background:none}
+option{background:var(--bg);color:var(--ink)}
+a{color:inherit;text-underline-offset:.21em;text-decoration-color:var(--gray)}
+a:hover,button:enabled:hover,summary:hover,.hint,.text{color:var(--accent)}
+button:disabled{opacity:.34;cursor:default}
+.hint,.text{font-size:15px;font-weight:510;text-decoration:underline;text-decoration-color:currentColor;text-underline-offset:.24em}
+.hint{display:inline-block;margin-top:23px;padding-block:6px}
+:focus-visible,.switch input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+.sr,.skip:not(:focus),.switch input{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.skip:focus{position:absolute;top:10px;left:8vw;padding:8px;background:var(--bg);z-index:5}
+[hidden]{display:none!important}
+header,footer,nav,.brand,.row,.eyeline,.horizon,.switch,.key,.fighead,.histkey,.pairnav,.download,.spark-title,.kicker{display:flex;align-items:center}
+header,footer,.row,.eyeline,.fighead,.pairnav,.spark-title{justify-content:space-between}
+header,footer{padding:16px 0;font-size:15px}
+header{border-bottom:1px solid var(--rule)}
+footer{border-top:1px solid var(--rule);padding:24px 0 36px}
+header a,footer a{text-decoration:none;padding:7px 0}
+.brand{gap:8px;letter-spacing:-.034em;font-weight:610;font-size:22px;line-height:1}
+nav{gap:clamp(22px,3.2vw,45px)}
+.kicker,.eyeline{font-size:12px;font-weight:540;line-height:1.38;color:var(--gray);letter-spacing:.108em;text-transform:uppercase}
+.kicker span{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:11px;flex-shrink:0}
+.eyeline{gap:1rem;margin-bottom:20px}
+.eyeline span+span{letter-spacing:.05em}
+.eyeline a{color:var(--accent);padding:8px 0;font-weight:580}
+.hero,.split,.test-area,.inspect,.replay-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5.2vw,74px)}
+.hero{grid-template-columns:42fr 53fr;align-items:center;padding:clamp(32px,3.7vw,58px) 0}
+.hero p:not(.kicker,.sub){max-width:43ch}
+.lead{font-size:clamp(20px,1.6vw,25px);line-height:1.32;letter-spacing:-.015em;color:var(--ink)}
+.lead+p,.prep{font-size:clamp(16px,1.21vw,18px)}
+.sub,.fighead span,.eyeline a,.histkey{font-size:14px;color:var(--gray);font-weight:400;line-height:1.48}
+.eyeline a{letter-spacing:0;text-transform:none;color:var(--accent);font-weight:550}
+.surface{min-width:0}
+.surface .eyeline{padding:0 0 8px;border-bottom:1px solid var(--rule);margin-bottom:0}
+.surface .eyeline span+span{color:var(--ink)}
+svg:not(.brand svg){width:100%;display:block;overflow:visible}
+svg text{font-family:inherit;font-variant-numeric:tabular-nums}
+:root{--ice:#91d5de;--fire:#f3aa74;--pink:#e9b8c0;--pale:#ede6d6;--cool:#22292d;--ink:#f5f2ea}
+.wrap{width:min(90%,1160px)}
+.part,.setup{border-top:1px solid var(--rule)}
+.part{padding:38px 0 42px}
+.part>.eyeline{margin-bottom:23px}
+.prep{max-width:75ch;margin-bottom:34px}
+.switch{border-bottom:1px solid var(--rule);gap:clamp(10px,1.65vw,32px);margin-bottom:20px}
+.switch button{font-size:14px;font-weight:500;line-height:1.2;color:var(--gray);margin-bottom:-1px;border-bottom:2px solid transparent;letter-spacing:-.014em}
+.switch button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--accent)}
+
+.control{display:flex;gap:10px;width:100%;align-items:center;font-size:14px;color:var(--gray);border-bottom:1px solid var(--rule);padding-bottom:3px;justify-content:space-between}
+.control select{min-width:0;padding-inline-end:4px;max-width:100%;text-align:right;flex:1;font-size:16px;font-weight:510;letter-spacing:-.02em;color:var(--ink)}
+
+.fold{border-top:1px solid var(--rule);margin-top:32px}
+.fold[open]{padding-bottom:8px}
+summary{display:flex;justify-content:space-between;align-items:center;gap:18px;padding-top:17px;font-weight:530;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--accent);font-size:25px;line-height:1;font-weight:400}
+details[open] summary::after{content:"−"}
+.fold[open] summary{margin-bottom:15px}
+.fold>p{max-width:83ch}
+.setup{margin-top:0;padding-bottom:18px}
+.setup[open]{padding-bottom:25px}
+.setup h3{margin-bottom:9px}
+.numbers{width:100%;border-collapse:collapse;font-size:15px;text-align:right;line-height:1.33}
+.numbers caption{text-align:left;color:var(--ink);font-weight:540;margin-bottom:8px}
+.numbers th,.numbers td{padding:10px 2px;border-bottom:1px solid var(--rule);font-weight:410}
+.numbers th:first-child,.numbers td:first-child{text-align:left;padding-left:0}
+.numbers th:last-child,.numbers td:last-child{padding-right:0}
+.numbers thead th{color:var(--gray);font-size:14px;vertical-align:bottom}
+.numbers tbody th{color:var(--color,var(--ink));font-weight:500}
+.numbers+.sub{margin-top:15px}
+.fold .numbers{max-width:860px;margin:20px 0}
+.fold .numbers+.numbers{margin-top:30px}
+
+
+input[type=range]{width:100%;min-height:38px;margin:0;appearance:none;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(to right,var(--ink) var(--pos,0%),#4a5153 var(--pos,0%))}
+input[type=range]::-moz-range-track{height:3px;background:#647275}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--accent);border:none;width:15px;height:15px;border-radius:50%;margin-top:-6px}
+input[type=range]::-moz-range-thumb{background:var(--accent);border:0;width:15px;height:15px;border-radius:50%}
+
+.chart-key{display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center;font-size:14px;margin:6px 0 14px;color:var(--ash)}
+.chart-key span{display:inline-flex;gap:8px;align-items:center}
+.key-main::before,.key-run::before,.key-ref::before{content:"";display:block;width:18px;height:0;border-top:2px solid var(--ice)}
+.key-run::before{border-top:2px dashed var(--fire)}
+.key-ref::before{width:8px;height:8px;border:1px solid var(--ink);transform:rotate(45deg);margin:0 3px}
+
+.references{display:grid;grid-template-columns:1.25fr 1.08fr 1fr;gap:4.3%;margin-top:32px;border-top:1px solid var(--rule);padding-top:24px}
+.references p{font-size:14px;color:var(--gray);margin:0}
+.references a{color:var(--ash)}
+.references a:hover{color:var(--accent)}
+footer{flex-wrap:wrap;gap:10px 20px}
+
+.hero>*,.surface,.split>*,.paired-controls>*{min-width:0}
+h1{font-size:clamp(60px,6.9vw,93px);letter-spacing:-.056em}
+.hero{grid-template-columns:39fr 56fr;gap:5%;padding:44px 0 46px}
+.hero .lead{font-size:clamp(20px,1.85vw,25px);max-width:34ch!important}
+.hero p:not(.kicker,.sub){max-width:none}
+.opening p+p{margin-top:16px}
+.hero .kicker{letter-spacing:.095em}
+.part{padding-block:42px 47px}
+.prep{max-width:80ch}
+.eyeline span+span{text-align:right}
+.controls,.paired-controls,.paired-controls label{display:flex;align-items:center;gap:18px}
+.controls{border-bottom:1px solid var(--rule);justify-content:space-between;margin-bottom:16px}
+.controls .switch{margin:0;border:0}
+.controls .switch button{height:50px}
+.controls select,.paired-controls select{color:var(--ink);font-size:16px;font-weight:520;letter-spacing:-.012em;padding:0 7px 0 0;min-height:44px;max-width:100%}
+.paired-controls{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:clamp(18px,4vw,54px);margin-bottom:35px}
+.paired-controls label{color:var(--gray);font-size:14px;justify-content:space-between;border-bottom:1px solid var(--rule);gap:6px}
+.paired-controls select{flex:1;min-width:0;text-align:right}
+.slider{display:grid;grid-template-columns:74px 1fr 103px;gap:13px;align-items:center;font-size:14px;color:var(--gray);border-block:1px solid var(--rule);padding-block:4px;margin-top:10px}
+.slider output{white-space:nowrap;text-align:right;font-size:15px;color:var(--ink);font-weight:500}
+.surface figcaption{margin-top:13px}
+#description{color:var(--ink)}
+#description+.sub{margin-top:6px}
+.control{margin-top:8px}
+.control select{padding-inline-end:5px}
+#pressure,#paths,#heatmap,#spread{touch-action:pan-y;cursor:crosshair}
+.chart-key{font-size:14px}
+.formula{font-size:clamp(19px,1.7vw,24px);line-height:1.45;color:var(--ink);letter-spacing:-.013em}
+.scorebars{margin-bottom:12px}
+.scorebar{display:grid;grid-template-columns:136px 1fr 92px;gap:12px;align-items:center;padding-block:11px;font-size:15px;color:var(--ash)}
+.scorebar span:last-child{color:var(--ink);text-align:right;white-space:nowrap}
+.track{display:block;height:14px;position:relative;background:#252b2e}
+.track i{display:block;position:absolute;inset-block:0;background:#7b8587}
+.track .previous{background:var(--fire)}
+.track .copy{background:var(--ice)}
+.track .pooled{background:var(--pale)}
+.track:before{content:"";display:block;position:absolute;top:-2px;bottom:-2px;border-left:1px solid var(--gray);left:var(--zero)}
+.scoring{margin-bottom:29px}
+#detailed-scores .numbers{max-width:865px}
+.geometry .switch{margin-bottom:15px}
+.bound{color:var(--ice)}
+.bound small{font-weight:430;font-size:.52em;color:var(--ink);letter-spacing:-.015em}
+#gap-note{color:var(--ink)}
+.geometry .control{margin-top:10px}
+#sources .split{gap:clamp(34px,5vw,70px)}
+.download,.csv{display:inline-block;margin-top:20px;padding:8px 0;font-size:16px;font-weight:520;text-decoration:underline;text-decoration-color:currentColor;text-underline-offset:.24em;color:var(--accent)}
+.csv{margin-left:20px;color:var(--ink)}
+.csv+p{margin-top:13px}
+code{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:1080px){
+h1{font-size:6.6vw}
+.hero{grid-template-columns:42fr 54fr;gap:4%}
+.history-grid{grid-template-columns:1.2fr 1fr;gap:26px}
+.paired-controls{gap:22px}
+.paired-controls label{flex-direction:column;align-items:flex-start;gap:0}
+.paired-controls select{width:100%;flex:auto;text-align:left}
+.scorebar{grid-template-columns:125px 1fr 82px;font-size:14px;gap:10px}
+}
+@media(max-width:865px){
+.wrap{width:min(91%,650px)}
+.hero,.split,.references{grid-template-columns:minmax(0,1fr);gap:28px}
+.hero{padding:28px 0}
+.hero .lead{max-width:none!important}
+.hero .hint{margin-top:14px}
+h1{font-size:clamp(57px,12vw,80px)}
+.hero .wide{display:none}
+.chart-key{gap:9px 19px}
+.eyeline{gap:12px}
+.references{gap:16px}
+.scorebar{grid-template-columns:134px 1fr 90px}
+}
+@media(max-width:580px){
+.wide{display:none!important}
+nav{gap:16px;font-size:14px}
+.brand{font-size:19px;gap:6px}
+.brand svg{width:29px;height:29px}
+header{padding:14px 0}
+.kicker,.eyeline{font-size:11px;letter-spacing:.065em}
+h1{font-size:13vw;line-height:1;letter-spacing:-.05em;margin:15px 0 16px}
+h2{font-size:31px}
+.hero{padding:22px 0 24px;gap:17px}
+.hero .lead{font-size:19px}
+.hero .hint{margin-top:6px}
+.part{padding-block:27px 29px}
+.part>.eyeline{margin-bottom:17px}
+.prep{margin-bottom:22px}
+.paired-controls{grid-template-columns:1fr 1fr;gap:9px 20px;margin-bottom:23px}
+.paired-controls label:last-child{grid-column:1/-1;display:flex;flex-direction:row;align-items:center;gap:8px}
+.paired-controls label:last-child select{flex:1;text-align:right}
+
+.controls{gap:8px}
+.chart-key{font-size:13px;gap:9px 13px}
+.slider{grid-template-columns:64px 1fr 92px;gap:12px}
+.slider output{font-size:14px}
+.numbers{font-size:13px}
+.numbers thead th{font-size:12px}
+.numbers caption{font-size:14px}
+.numbers td,.numbers th{padding:10px 2px}
+.scorebar{grid-template-columns:120px 1fr 75px;gap:7px;padding-block:9px}
+.gain{font-size:36px}
+.download,.csv{font-size:15px}
+footer{font-size:14px;gap:10px 16px}
+}
+@media(max-width:380px){
+nav{gap:12px;font-size:13px}
+.brand{font-size:18px;gap:4px}
+.brand svg{width:27px;height:27px}
+.eyeline,.kicker{font-size:10.5px;letter-spacing:.048em}
+.controls select,.switch button{font-size:14px}
+.switch{gap:11px}
+.chart-key{gap:7px 11px;font-size:12px}
+.numbers{font-size:12px}
+.numbers thead th{font-size:11px}
+#detailed-scores .numbers{font-size:11px}
+.scorebar{grid-template-columns:111px 1fr 72px;font-size:13px}
+.scorebar span:first-child{white-space:nowrap}
+.download,.csv{font-size:14px}
+.csv{margin-left:12px}
+footer{font-size:13px;gap:8px}
+}
+
+:root{--rose:#ed907f;--bright:#f6f3e9;--neutral:#777e81}
+h1{font-size:clamp(62px,6.28vw,89px)}
+h2{margin-bottom:11px}
+h3+p{margin-top:10px}
+.surface figcaption+p{margin-top:8px}
+.hero p+.wide{font-size:15px;max-width:43ch}
+.hero .hint{margin-top:15px}
+.eyeline span#trace-id{color:var(--fire)}
+.key-measured::before,.key-initial::before,.key-prev::before{display:block;content:"";width:19px;border-top:2px solid var(--fire)}
+.key-initial::before{border-color:var(--pale);border-top-style:dashed}
+.key-prev::before{border-color:var(--ice)}
+.key-initial{color:var(--pale)}
+.key-prev{color:var(--ice)}
+.key-measured{color:var(--fire)}
+.chart-key .helps:before,.chart-key .hurts:before,.chart-key .ties:before{content:"";display:block;width:11px;height:11px;background:var(--ice)}
+.chart-key .hurts:before{background:var(--rose)}
+.chart-key .ties:before{background:var(--neutral)}
+.chart-key.heat{font-size:13px;margin-top:22px}
+#description{font-size:16px}
+#traces .slider{margin-top:2px}
+.history-grid{grid-template-columns:1.24fr 1fr;align-items:start}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:6%}
+.control{margin-top:0}
+.presets{display:flex;justify-content:space-between;align-items:center;gap:9px 16px;flex-wrap:wrap;margin-top:14px}
+.presets button{text-align:left}
+.eyeline.detail-title{margin-bottom:10px;padding:11px 0 16px;border-bottom:1px solid var(--rule)}
+#readings tr.selected{background:#262b2d}
+#readings tr.selected th{color:var(--fire);padding-left:7px}
+#readings tr.selected td:last-child{color:var(--fire);padding-right:7px}
+#readings tr:nth-child(3) td,#readings tr:nth-child(3) th{border-bottom-color:#62696b}
+#readings td,#readings th{padding-block:8px}
+#current{color:var(--fire)}
+#previous{color:var(--ice)}
+.gain{font-size:clamp(22px,2vw,29px);letter-spacing:-.016em;margin-top:18px}
+.gain+p{margin-top:9px}
+#ids{margin-top:8px}
+.pressure{margin-top:23px}
+#pressure{cursor:default}
+#support{color:var(--ink)}
+#method-explain{margin-top:16px}
+#jump{margin-top:8px}
+#bars .scorebar:last-child{border-top:1px solid var(--rule);margin-top:9px;padding-top:19px}
+.scorebar.selected span:first-child{color:var(--ink);font-weight:580;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+.scorebar span:first-child{letter-spacing:-.012em}
+#bound-rows tr:nth-child(2) th{color:var(--ice)}
+#bound-title{letter-spacing:.05em}
+#physics .numbers{margin-bottom:22px}
+#exercise .eyeline{margin-bottom:10px}
+#clock,#index-out,#pos-out,#press-out,#spread-out{font-variant-numeric:tabular-nums}
+@media(max-width:1100px){
+ h1{font-size:6.5vw}
+ .scorebar{grid-template-columns:128px 1fr 76px}
+ .history-grid{gap:4%}
+ .history-grid .numbers{font-size:13px}
+ .history-grid thead th{font-size:12px}
+ .duo .control{gap:5px}
+ .history-grid .presets{gap:0 15px}
+}
+@media(max-width:865px){
+ h1{font-size:clamp(55px,11vw,80px)}
+ h1 br{display:none}
+ h1{white-space:normal}
+ .history-grid{grid-template-columns:minmax(0,1fr);gap:30px}
+ .history-grid .numbers{font-size:15px}
+ .hero .hint{margin-top:7px}
+}
+@media(max-width:580px){
+ h1{font-size:12vw;margin:14px 0 16px}
+ h2{margin-bottom:8px}
+ .hero .hint{margin-top:5px}
+ .controls .sub{font-size:12px}
+ .controls{gap:6px}
+ .duo{gap:5%}
+ .duo .control,.duo .control select{font-size:14px}
+ .presets .text{font-size:14px}
+ .history-grid .numbers{font-size:13px}
+ .chart-key.heat{gap:10px 14px}
+ .scorebar{grid-template-columns:119px 1fr 72px}
+ .scorebar span:first-child{font-size:13px}
+ #matrix .numbers{font-size:13px}
+ .slider{grid-template-columns:65px 1fr 78px;gap:11px}
+}
+@media(max-width:380px){
+ h1{font-size:12.4vw}
+ .hero .lead{font-size:18px}
+ .history-grid .numbers,.chart-key.heat{font-size:12px}
+ #matrix .numbers{font-size:12px}
+ .chart-key.heat{gap:5px 11px}
+ .chart-key.heat span{gap:5px}
+ .duo .control{flex-direction:column;align-items:flex-start;gap:0}
+ .duo .control select{width:100%;text-align:left}
+ .slider{gap:7px;grid-template-columns:60px 1fr 67px}
+ .slider output{font-size:13px}
+ .scorebar{grid-template-columns:109px 1fr 66px}
+ .scorebar span:first-child{font-size:12.5px}
+}
+
+#spread{cursor:default}
+#measure,#picked,.detail-title span+span,#measure+span,#bound-title+span{text-transform:none;letter-spacing:.015em;font-size:14px}
+#case-rows .selected th{color:var(--accent)}
+#witness{margin-top:15px}
+#witness summary{font-size:15px;padding-top:12px}
+.formula span{display:inline-block;white-space:nowrap}
+.track .copy{background:var(--pale)}
+.track .previous{background:var(--ice)}
+.track .pooled{background:#8d918e}
+.chart-key .hurts:before{background:linear-gradient(110deg,var(--rose) 43%,#934740 43%,#934740 57%,var(--rose) 57%)}
+@media(max-width:390px){
+ #measure,#picked,.detail-title span+span,#measure+span,#bound-title+span{font-size:12px}
+ #case-rows th{font-size:12px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#traces">Skip to measurements</a>
+<header class="wrap"><a class="brand" href="./index.html#subjects" aria-label="LeapSim subjects"><svg viewBox="0 0 37 34" width="36" height="34" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<nav aria-label="Sections"><a href="#history">History</a><a href="#scores">Errors</a><a class="wide" href="#physics">Waves</a><a href="#sources">Data ↓</a></nav>
+</header>
+<main class="wrap">
+<section class="hero" aria-labelledby="title">
+<div class="intro">
+<p class="kicker"><span></span>Wave speeds &ensp;/&ensp; Dakota granite</p>
+<h1 id="title">Granite <br>under load</h1>
+<p class="lead">When a loading path repeats, how well do the first wave speeds predict the next ones?</p>
+<p>Reusing the most recent measurements lowered mean absolute error from <strong>77.9 to 41.0 m/s for P waves</strong> and from <strong>20.7 to 10.9 m/s for S waves</strong> across four later sweeps.</p>
+<p class="wide">This update uses newer observations as they become available. For some readings, the first sweep still comes closer.</p>
+<a class="hint" href="#history">See where the update helps ↓</a>
+</div>
+<figure id="traces" class="surface">
+<div class="eyeline"><span>Measured speeds</span><span id="trace-id"></span></div>
+<div class="controls"><div class="switch" role="group" aria-label="Target sheet" id="tabs"><button data-sheet="50%" aria-pressed="false">50%</button><button data-sheet="67%" aria-pressed="false">67%</button><button data-sheet="75%" aria-pressed="false">75%</button><button data-sheet="80%" aria-pressed="true">80%</button></div><span class="sub">Target sheet</span></div>
+<div class="chart-key"><span class="key-measured" id="meas-label"></span><span class="key-initial">Initial</span><span class="key-prev" id="prev-label"></span></div>
+<svg id="paths" role="img" aria-label="Measured P and S speeds across the matched schedule"></svg>
+<label class="slider">Position <input type="range" min="1" max="46" value="41" id="position" step="1"><output id="pos-out" for="position"></output></label>
+<figcaption><p id="description" role="status"></p><p class="sub">Each sheet contributes its last 46 captures in order. The percentages are sheet labels. Select a position to follow both traces.</p></figcaption>
+</figure>
+</section>
+<details class="fold setup">
+<summary>What does a capture contain?</summary>
+<p>Each capture records two stresses in megapascals and six speeds in metres per second. A P wave compresses the medium along its direction of travel. An S wave displaces it sideways. The two P channels are V1p and V2p. The four S channels are V1s1, V1s2, V2s1 and V2s2. We retain the original labels without assigning additional orientations.</p>
+<p>The opening plot shows V2p and V2s2 because both have their largest Initial-copy error at V80_55. This illustration was chosen after scoring. Every channel enters the full comparison below.</p>
+</details>
+<noscript><p>Interactive figures need JavaScript. The <a href="./granite-example.zip">offline example</a> includes the measurements and calculation.</p></noscript>
+<section class="part" id="history" aria-labelledby="h-history">
+<div class="eyeline"><span>01 &ensp;/&ensp; Updated history</span><span>Six channels</span></div>
+<h2 id="h-history">When does a newer reading help?</h2>
+<p class="prep">At each position, compare two forecasts for the selected sheet. One copies the same channel from Initial. The other copies it from the immediately preceding sheet. They agree on the 50% test because both start from Initial.</p>
+<div class="split history-grid">
+<figure class="surface">
+<div class="duo">
+<label class="control">Sheet<select id="panel"><option>50%</option><option>67%</option><option>75%</option><option selected>80%</option></select></label>
+<label class="control">Channel<select id="channel"><option>V1p</option><option>V1s1</option><option>V1s2</option><option>V2p</option><option>V2s1</option><option>V2s2</option></select></label>
+</div>
+<div class="chart-key heat"><span class="helps">Smaller miss</span><span class="hurts">Larger miss</span><span class="ties">Tie</span></div>
+<svg id="heatmap" role="img" aria-label="Change in absolute forecast error"></svg>
+<label class="slider">Position <input type="range" min="1" max="46" value="41" id="index" step="1"><output for="index" id="index-out"></output></label>
+<figcaption class="sub" id="counts"></figcaption>
+<div class="presets"><button class="text" id="helps">Smaller miss · V80_55</button><button class="text" id="hurts">Larger miss · V67_18</button></div>
+</figure>
+<div>
+<div class="eyeline detail-title"><span id="picked"></span><span>Speeds in m/s</span></div>
+<table class="numbers all-channels"><caption class="sr">Speed readings for all channels at this position</caption><thead><tr><th scope="col">Channel</th><th scope="col">Initial</th><th scope="col" id="previous"></th><th scope="col" id="current"></th></tr></thead><tbody id="readings"></tbody></table>
+<p id="gain" class="gain"></p>
+<p id="reason" role="status"></p>
+<p class="sub" id="ids"></p>
+<details class="fold" id="witness"><summary>Five forecasts for this reading</summary>
+<table class="numbers"><caption id="case-caption"></caption><thead><tr><th scope="col">Forecast</th><th scope="col">Speed</th><th scope="col">Error</th></tr></thead><tbody id="case-rows"></tbody></table>
+<p class="sub">Errors are forecast minus measurement in m/s. A positive error means the forecast was too high.</p>
+</details>
+</div>
+</div>
+<details class="fold">
+<summary>How closely do the stresses match?</summary>
+<p>The alignment uses position in the final 46 rows. It never searches for a more similar stress or speed. The pressure paths almost coincide, but each matched pair has its own measured stress values. The linear model uses the actual target pair.</p>
+<div class="split pressure">
+<figure class="surface">
+<div class="controls"><div class="switch" role="group" aria-label="Stress sheet"><button data-sheet="50%" aria-pressed="false">50%</button><button data-sheet="67%" aria-pressed="false">67%</button><button data-sheet="75%" aria-pressed="false">75%</button><button data-sheet="80%" aria-pressed="true">80%</button></div><span class="sub">Stress path</span></div>
+<svg id="pressure" role="img" aria-label="Pc and Sdiff on the repeated schedule"></svg>
+<label class="slider">Position<input type="range" min="1" max="46" value="41" id="press" step="1"><output for="press" id="press-out"></output></label>
+<figcaption class="sub">The line follows the target sheet. The shaded polygon encloses the Initial stress pairs. A highlighted point can appear on an edge even when its full-precision coordinates are just outside it.</figcaption>
+</figure>
+<div>
+<table class="numbers"><caption id="stress-caption"></caption><thead><tr><th scope="col">Capture</th><th scope="col">Pc</th><th scope="col">Sdiff</th></tr></thead><tbody id="stresses"></tbody></table>
+<p id="support"></p>
+<p>Across all four tests, the largest absolute differences from Initial are 0.008674 MPa for Pc and 0.248068 MPa for Sdiff. Positions 7, 19, 30 and 41 fall strictly outside the Initial convex hull on each later sheet. These small extrapolations remain in the scores.</p>
+</div>
+</div>
+</details>
+</section>
+<section class="part" id="scores" aria-labelledby="h-scores">
+<div class="eyeline"><span>02 &ensp;/&ensp; Prediction errors</span><span>Four held sheets</span></div>
+<h2 id="h-scores">Keep the channels separate</h2>
+<p class="prep">Among the four forecasts using only Initial speeds, the same-channel copy had the lowest mean absolute error for P and S on each target. Averaging the Initial channels at each position beat a channel constant for P waves. For S waves, the constant was better.</p>
+<div class="paired-controls">
+<label>Group<select id="mode"><option value="P">P waves</option><option value="S">S waves</option><option>V1p</option><option>V1s1</option><option>V1s2</option><option>V2p</option><option>V2s1</option><option>V2s2</option></select></label>
+<label>Test set<select id="subset"><option value="all">All four</option><option>50%</option><option>67%</option><option>75%</option><option>80%</option></select></label>
+<label>Measure<select id="metric"><option value="mae">Mean absolute</option><option value="rms">Root mean square</option><option value="bias">Signed bias</option><option value="max_abs">Largest miss</option></select></label>
+</div>
+<div class="split">
+<div>
+<div class="eyeline"><span id="measure"></span><span>m/s</span></div>
+<div id="bars" class="scorebars"></div>
+<p class="sub" role="status" id="score-key"></p>
+</div>
+<div>
+<label class="control">Inspect<select id="method"><option value="copy">Initial copy</option><option value="constant">Channel constant</option><option value="stress">Linear stress</option><option value="pooled">Mode mean</option><option value="previous">Previous sheet</option></select></label>
+<p id="method-explain"></p>
+<p id="worst"></p>
+<a class="hint" id="jump" href="#witness">Inspect this capture ↑</a>
+</div>
+</div>
+<details class="fold" id="details">
+<summary>Compare all sheets and inspect the fitted model</summary>
+<div id="matrix"></div>
+<p>Each error is forecast minus reading. The primary score is the mean of its absolute value. Each position and channel counts equally within its mode. The four targets have equal weight. P contributes 368 held speeds per method and S contributes 736. No score pools P and S.</p>
+<p>Root mean square error (RMS) takes the square root after averaging squared errors. The JSON also records the mean of the four individual sheet RMS values. Largest miss means the largest individual magnitude in the selected group. The preceding sheet supplies new information from the 67% test onward.</p>
+<p class="formula">v = a + b Pc + c Sdiff</p>
+<p>Fit one line in the two stress variables to the 46 Initial readings of each channel by ordinary least squares. The intercept a is in m/s. The slopes b and c are in (m/s)/MPa.</p>
+<table class="numbers"><caption>Initial model coefficients</caption><thead><tr><th>Channel</th><th>a</th><th>b</th><th>c</th></tr></thead><tbody id="coefficients"></tbody></table>
+</details>
+</section>
+<section class="part" id="physics" aria-labelledby="h-physics">
+<div class="eyeline"><span>03 &ensp;/&ensp; Elastic waves</span><span>One speed per mode</span></div>
+<h2 id="h-physics">How much error is unavoidable?</h2>
+<p class="prep">Imagine knowing all the readings at a capture but having to give just one answer for each wave type. The mean of the two P readings or four S readings minimizes the squared error. Their spread sets a lower bound, even with hindsight.</p>
+<div class="split">
+<figure class="surface">
+<div class="eyeline"><span id="bound-title"></span><span>Speed in m/s</span></div>
+<div class="controls"><div class="switch" role="group" aria-label="Channel spread sheet"><button data-sheet="50%" aria-pressed="false">50%</button><button data-sheet="67%" aria-pressed="false">67%</button><button data-sheet="75%" aria-pressed="false">75%</button><button data-sheet="80%" aria-pressed="true">80%</button></div><span class="sub">Target sheet</span></div>
+<svg id="spread" role="img" aria-label="Individual speeds and within-mode means"></svg>
+<label class="slider">Position<input type="range" min="1" max="46" value="41" id="spread-pos"><output for="spread-pos" id="spread-out"></output></label>
+<figcaption id="bound-note" role="status"></figcaption>
+</figure>
+<div>
+<table class="numbers"><caption>RMS across all targets in m/s</caption>
+<thead><tr><th scope="col">Model</th><th scope="col">P waves</th><th scope="col">S waves</th></tr></thead>
+<tbody id="bound-rows"></tbody></table>
+<p>Only a model forced to share one speed across all channels of a mode faces this bound. The channel-specific Initial copy can do better. The target means enter the bound alone.</p>
+<p class="formula">mean[(z − y)²] = (z − μ)² <span>+ mean[(y − μ)²]</span></p>
+<p class="sub">Here y ranges over the readings for one mode and capture, μ is their mean and z is the shared prediction. Set z = μ and combine the resulting variances before taking the square root.</p>
+</div>
+</div>
+<details class="fold" id="exercise">
+<summary>Try a hypothetical isotropic solid</summary>
+<div class="split pressure">
+<div>
+<p>In a homogeneous, isotropic, linearly elastic solid, bulk modulus K, shear modulus G and density ρ determine a single speed for each wave type.</p>
+<p class="formula">p² = (K + 4G/3) / ρ<br>s² = G / ρ</p>
+<p>Take K = 32.5 GPa, G = 22.5 GPa and ρ = 2,500 kg/m³. The P numerator is 62.5 × 10⁹ Pa. Dividing pascals by kg/m³ gives m²/s². The positive roots give 5,000 m/s for P and 3,000 m/s for S.</p>
+<p class="sub">These hypothetical values illustrate the equations. No material parameters were estimated from the granite readings.</p>
+</div>
+<figure class="surface">
+<div class="eyeline"><span>Travel distance</span><span>Illustration</span></div>
+<svg id="waves" role="img" aria-label="Illustrative travel distances"></svg>
+<label class="slider">Time<input type="range" min="0" max="200" step="1" value="120" id="time"><output for="time" id="clock"></output></label>
+<figcaption id="travel" role="status"></figcaption>
+<p class="sub">The leading marks track distance v × t. The dots exaggerate displacement to illustrate longitudinal and transverse motion.</p>
+</figure>
+</div>
+</details>
+</section>
+<section class="part" id="sources" aria-labelledby="h-sources">
+<div class="eyeline"><span>04 &ensp;/&ensp; Source and scope</span><span>Retrospective</span></div>
+<div class="split">
+<div><h2 id="h-sources">Reproduce the study</h2>
+<p>The selected data, calculations and ten tests run offline with Python 3.10 or newer. Openpyxl is optional for checking the selection against the original workbook.</p>
+<a href="./granite-example.zip" class="download" download>Data and Python ↓</a>
+<button class="csv" id="report-save">Results JSON ↓</button>
+<p class="sub">Run <code>python study.py</code> in the example folder. The README includes the original source link, verification procedure and equations.</p></div>
+<div>
+<h3>What these measurements can tell us</h3>
+<p>This comparison concerns one sequence of measurements. Changes across sheets can reflect multiple effects. The speeds alone cannot identify a damage mechanism or separate directional response from measurement differences.</p>
+<p class="sub">The readme gives no uncertainty for individual velocities. Successive captures share a loading path. Treating them as independent specimens would overstate the evidence.</p>
+</div></div>
+<details class="fold"><summary>Which captures entered the test?</summary>
+<table class="numbers"><caption>Source workbook rows, inclusive</caption><thead><tr><th>Sheet</th><th>Rows</th><th>Omitted</th><th>Used for</th></tr></thead>
+<tbody><tr><th>Initial</th><td>1–46</td><td>0</td><td>Calibration</td></tr><tr><th>50%</th><td>10–55</td><td>9</td><td>Test</td></tr><tr><th>67%</th><td>12–57</td><td>11</td><td>Test</td></tr><tr><th>75%</th><td>14–59</td><td>13</td><td>Test</td></tr><tr><th>80%</th><td>15–60</td><td>14</td><td>Test</td></tr></tbody></table>
+<p>The comparison was specified after inspecting the structure, IDs, stresses and first Initial row. The readme describes an initial loading stage on later sheets. The last 46 rows are our fixed alignment rule. The readme does not give an exact cutoff.</p>
+<p>All 277 source records contained six positive numeric speeds and both stresses, with no explicit censoring flags. Excluding 47 leading rows left 230 captures. No speed was filled, smoothed or dropped after alignment. Neither static-modulus workbook entered the comparison.</p>
+</details>
+<div class="references">
+<p><b>Measurements</b> &ensp;Erik Knippel and Jesse Hampton (2024), <a href="https://doi.org/10.5281/zenodo.14262654">Stress and load path dependence of dynamic properties of Dakota granite</a>. Zenodo, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We selected rows, labelled columns, reformatted the data and added the comparisons and graphics.</p>
+<p><b>Source columns</b> &ensp;The <a href="https://zenodo.org/api/records/14262654/files/readme.docx/content">provider’s readme</a> gives the channel order under <i>Velocity Columns</i>. Each sheet of the <a href="https://zenodo.org/api/records/14262654/files/Velocity_Captures.xlsx/content">velocity workbook</a> uses columns A–I without headers.</p>
+<p><b>Wave equations</b> &ensp;University of British Columbia, EOSC 252, <a href="https://www.eoas.ubc.ca/courses/eosc252/lab6/lab6.pdf#page=2">Lab 6, <i>Elastic Properties Part 1: Dry</i>, §1.2, page 2, equations (1) and (2)</a>. The numerical exercise, model choices and scoring here are our own.</p>
+</div>
+</section>
+</main>
+<footer class="wrap"><a href="./theory.html#waves">Wave theory</a><a href="./guide.html#materials">Materials guide</a><a href="./#measurements">Experiments ↗</a></footer>
+<script type="text/csv" id="csv">sheet,row,capture_id,Pc_MPa,Sdiff_MPa,V1p_m_s,V1s1_m_s,V1s2_m_s,V2p_m_s,V2s1_m_s,V2s2_m_s
+Initial,1,V0_1,20.0533339935843,10.1217772198592,6271.06408136511,3627.02488646866,3583.4357717494,6322.47030882133,3596.59343627713,3395.99383551155
+Initial,2,V0_2,33.3903130698868,10.105831709756,6301.24239369129,3657.84922210158,3611.92460048035,6522.14213313123,3638.93904921175,3433.18407274433
+Initial,3,V0_3,46.7195780683909,10.0844954658319,6314.94431001526,3684.21585290609,3642.49172877206,6583.9212120591,3681.00159352376,3483.46774131546
+Initial,4,V0_4,60.0602697111557,10.0840041904227,6337.2967125405,3687.53843260137,3668.63663231699,6626.72719409758,3716.83119966047,3534.96880563984
+Initial,5,V0_5,73.4083307466906,10.1001611018522,6359.33294048457,3697.54222652777,3691.82325118813,6716.79942011665,3745.51304049003,3578.88557632858
+Initial,6,V0_6,86.735975582964,10.0927899763613,6387.65258919927,3699.21480491912,3706.8843353001,6799.28497234469,3785.47985464283,3619.66650910076
+Initial,7,V0_7,100.051007259559,10.1100431166811,6425.23266254288,3710.96535720786,3728.85746702351,6796.75013833977,3821.32710481477,3650.14968995478
+Initial,8,V0_8,86.7383530039032,10.08576719771,6399.90671811395,3709.28213847013,3711.93204180316,6753.3980741853,3793.90213899957,3627.25079901816
+Initial,9,V0_9,73.409945615702,10.0971961650115,6374.96163172495,3700.88889717256,3691.82325118813,6718.94124428581,3747.70323322387,3585.42295301584
+Initial,10,V0_10,60.0661127753814,10.1015837397085,6344.51580162289,3695.87115994598,3676.88405830726,6709.79551666662,3719.03021671955,3543.33295843959
+Initial,11,V0_11,46.7189353443786,10.1094840332992,6335.45145985769,3699.21480491912,3645.73944432946,6638.06284523833,3684.2904630335,3498.79881384308
+Initial,12,V0_12,33.3918313417247,10.1000291677879,6301.27963674141,3682.55680735329,3619.91873200856,6591.55354127241,3642.53131952185,3454.80565863018
+Initial,13,V0_13,20.0537349495327,10.121787856404,6257.88236313959,3620.60163302378,3580.29806326024,6385.30672866404,3582.36270484347,3406.13720944
+Initial,14,V0_14,26.7196881685507,23.1386456019685,6307.06476232287,3662.76417999461,3610.33000927037,6384.69918665087,3612.53869386171,3431.42190607683
+Initial,15,V0_15,33.3894520426897,36.3457983794488,6383.3351517471,3685.87639398109,3644.11486294196,6507.58762043928,3642.39152635521,3447.87188325815
+Initial,16,V0_16,40.0326768738359,49.4787095358483,6428.20081050767,3695.87115994598,3671.93115887741,6544.25544909532,3672.06048226179,3466.55391478431
+Initial,17,V0_17,46.7160520119576,62.8078281235213,6440.22747043101,3702.56450534433,3690.15734870963,6626.68734432123,3678.44286180425,3495.9909122458
+Initial,18,V0_18,53.3870618142095,75.9845069812197,6468.01497313181,3705.92027768647,3706.8843353001,6628.75226125712,3704.57057885326,3519.41349622497
+Initial,19,V0_19,60.0603578558393,89.2216453909487,6496.50531804899,3714.33638176876,3720.37550443868,6741.87326336598,3718.32306847317,3543.85590153214
+Initial,20,V0_20,53.3880626304703,75.9695068232496,6460.57897053635,3709.28213847013,3710.24794621308,6685.78131607004,3707.47121535403,3524.06031814931
+Initial,21,V0_21,46.7187082581035,62.7963783506708,6456.40987211886,3705.92027768647,3696.82999561961,6643.32107264067,3685.70990042833,3500.07889656605
+Initial,22,V0_22,40.034916908344,49.4824703141599,6425.04779055448,3697.54222652777,3673.58064207923,6562.68361962812,3675.23785652156,3479.58649122542
+Initial,23,V0_23,33.3906471998439,36.3408094308773,6394.90209551582,3690.86701058837,3645.73944432946,6508.62418009555,3653.37072206923,3455.35992512849
+Initial,24,V0_24,26.7203939328478,23.1110098385333,6303.88747299574,3669.33804015764,3618.31707605965,6403.13385104654,3620.66360888911,3433.62159771537
+Initial,25,V0_25,20.0523271976037,29.7106195086936,6283.02635359903,3657.84922210158,3607.14504700163,6357.10979688645,3590.78248602213,3415.97813616224
+Initial,26,V0_26,20.0511430557229,49.4570584691943,6346.00895741859,3667.69236386398,3627.94832822702,6341.39650918461,3604.56441079777,3413.57073161506
+Initial,27,V0_27,20.0525585183432,69.250101859483,6361.54723952922,3677.58862365175,3644.11486294196,6298.40055661761,3603.34598609588,3409.37460635794
+Initial,28,V0_28,20.0510714564464,89.1681361561085,6416.13605120596,3682.55680735329,3658.78842836001,6294.95513555344,3599.59215323756,3408.03436257151
+Initial,29,V0_29,20.0509723189866,109.170944225524,6455.47904653914,3685.87639398109,3668.63663231699,6221.62419587715,3605.71313076026,3411.90275231001
+Initial,30,V0_30,20.0509640575316,129.195710879005,6451.06075698799,3685.87639398109,3666.99158497666,6142.73200300837,3604.113298818,3405.84384432246
+Initial,31,V0_31,20.0517874492115,109.181423267563,6446.11025488308,3684.21585290609,3657.15219922962,6290.97486185943,3602.74101413172,3400.40954653904
+Initial,32,V0_32,20.0501732109774,89.151667340092,6404.91918003892,3679.24319474011,3648.99295650633,6263.57789875345,3605.75364365009,3406.18535865209
+Initial,33,V0_33,20.0506028066365,69.2558073801712,6369.99593126082,3669.33804015764,3636.01362566057,6271.0031250631,3597.07020397304,3397.33899719976
+Initial,34,V0_34,20.0506418607873,49.4372811438557,6345.28301795438,3657.84922210158,3623.12630153467,6261.06473398082,3592.81424348165,3404.70773199784
+Initial,35,V0_35,20.0510714564464,29.7205792753627,6296.42801666546,3648.05877184391,3600.79195103965,6289.73441361901,3597.2644407099,3401.20397381806
+Initial,36,V0_36,17.5438081489854,17.3714529509749,6262.6747408589,3620.60163302378,3578.73126868133,6204.67265888799,3574.17381175153,3384.68741741844
+Initial,37,V0_37,15.0636891897686,24.7911971208364,6272.28155051354,3617.39853016431,3575.60178984928,6166.71665735186,3564.40984075261,3382.38493736091
+Initial,38,V0_38,12.5683026309904,32.1973124119767,6272.28155051354,3615.7991031049,3575.60178984928,6131.69020565002,3555.87871264067,3359.64398940103
+Initial,39,V0_39,10.0610154800808,39.6004151234196,6286.74715485097,3609.41551358007,3574.03910200338,6070.47605560669,3546.74472981773,3350.85846944265
+Initial,40,V0_40,7.57007989969849,46.9983945658227,6296.42801666546,3604.64259380914,3567.80198598458,5987.32558596992,3520.49808198529,3322.67317228196
+Initial,41,V0_41,5.0490726231797,54.3095798033109,6286.74715485097,3593.55471932061,3560.03613697463,5876.81939770827,3510.197266464,3277.44898509028
+Initial,42,V0_42,7.56634379804732,47.0085591138707,6286.74715485097,3588.82362701765,3558.48702225205,5976.89617074589,3510.80858528988,3272.45866513931
+Initial,43,V0_43,10.0584933854721,39.603206914234,6286.74715485097,3601.46765387682,3563.1384161987,6013.28586648407,3532.91920768739,3318.07995407953
+Initial,44,V0_44,12.5644553920842,32.2042000178722,6272.28155051354,3612.60448834216,3569.35922325541,6134.67437903603,3543.12613639397,3342.40155255607
+Initial,45,V0_45,15.0600133466567,24.7955802636397,6257.88236313959,3611.00929689494,3566.24610690173,6116.36819756276,3556.32468097329,3354.72613475918
+Initial,46,V0_46,17.5424152176059,17.4042054507239,6267.47446434942,3611.00929689494,3570.91782049343,6173.01682721605,3572.15151884169,3382.73988252601
+50%,10,V50_10,20.0507761094307,10.275636667389,6218.22789395242,3636.32737904186,3584.42016133447,6320.08400614748,3594.10209781808,3426.48232925253
+50%,11,V50_11,33.3877688222722,10.2694417110698,6245.33602867346,3677.45951179808,3616.73300394307,6426.71696704974,3638.75010665458,3453.80339471053
+50%,12,V50_12,46.716435715877,10.2509241514964,6283.02783053475,3695.36741463103,3644.49322758825,6529.56108854183,3676.99738115012,3485.84072162658
+50%,13,V50_13,60.0607566837236,10.2544867291935,6320.00989353295,3698.33953958462,3675.4972762907,6696.89166412155,3706.58270159553,3538.72735069797
+50%,14,V50_14,73.4080263922206,10.2632858108131,6330.71848491324,3703.52394049779,3701.30380725921,6693.279828325,3751.75967834726,3582.49134975849
+50%,15,V50_15,86.7375509674387,10.2443228459296,6359.98175117713,3711.92582011268,3712.15510348652,6702.03928154479,3794.40613526771,3627.84372188572
+50%,16,V50_16,100.051839601149,10.227854483175,6410.88830232217,3722.70487510363,3725.095800469,6679.33512289451,3847.77382410146,3661.67460953898
+50%,17,V50_17,86.7376369028184,10.260639970314,6368.25543507782,3714.9236226269,3721.48558570269,6669.49835056466,3806.50849837886,3635.80933738119
+50%,18,V50_18,73.4080263922206,10.2659210147675,6343.64367019666,3706.99345325968,3710.16423664145,6640.53074851112,3762.54999435917,3593.05735120713
+50%,19,V50_19,60.0636558145629,10.2453812770984,6318.23706001075,3708.08925137388,3683.26905747575,6616.55718861991,3724.07139165709,3553.16618008353
+50%,20,V50_20,46.7159845876291,10.2307645753319,6304.81322030681,3708.29907403986,3651.65578307606,6531.9399134378,3685.57105541664,3501.4451196774
+50%,21,V50_21,33.3869732062456,10.2217030574263,6287.00568495854,3685.94911922397,3616.50126989787,6427.92119287307,3651.4927276386,3457.46675505057
+50%,22,V50_22,20.0479722306201,10.2340875458654,6215.83068236487,3639.25374025321,3579.46135724185,6199.52414389833,3597.45523554149,3421.55688741883
+50%,23,V50_23,26.7160366054484,23.197017439885,6281.73386255227,3675.36430763058,3615.58870793964,6328.6627322724,3616.65259242752,3436.871502396
+50%,24,V50_24,33.3841960075422,36.3944667080106,6334.72871199331,3695.5583318562,3658.44759358425,6416.65317296194,3646.77721286624,3450.78567752668
+50%,25,V50_25,40.0289639399252,49.5333376899,6347.7529864032,3709.00364552719,3686.59804976058,6498.85757176272,3669.32501365759,3470.65675099899
+50%,26,V50_26,46.7130893438576,62.8511340555953,6390.47237754829,3709.64676454567,3708.2089079656,6594.16887109367,3688.97937333646,3500.31925484946
+50%,27,V50_27,53.3834716219157,76.0146359438303,6409.01010299776,3720.97886731312,3722.34052511622,6678.97671599523,3705.64200372202,3525.06832211727
+50%,28,V50_28,60.0583159159164,89.2552423346784,6405.41327806645,3729.80402579966,3733.11467650832,6693.50809488668,3728.53153053177,3554.70522064489
+50%,29,V50_29,53.384208071617,76.0061514000332,6419.96647754198,3724.75891524458,3727.79766387634,6662.67262821863,3714.35850984336,3528.58311452887
+50%,30,V50_30,46.7123694384922,62.8633736795552,6391.19316488906,3718.62206339452,3719.13720961268,6578.42983952062,3701.94805870604,3506.45417956241
+50%,31,V50_31,40.0301205436227,49.5412237088971,6374.19665442014,3713.82683978281,3685.00827776236,6519.86565999715,3669.97506072088,3473.13964040608
+50%,32,V50_32,33.3846672520996,36.4067127971779,6317.76673281245,3705.19911332135,3657.90928076867,6452.43018694635,3654.55461884407,3458.95147922925
+50%,33,V50_33,26.715073555839,23.2031865627694,6280.41246054155,3689.24109505629,3624.76306977739,6290.74984442825,3628.32067693088,3444.05563009281
+50%,34,V50_34,20.0455197586981,29.8191429471774,6285.00935550322,3663.3762197151,3602.31867642305,6226.00672922881,3594.39868302311,3425.33085758399
+50%,35,V50_35,20.0483148843005,49.5141800382605,6309.70905888864,3671.47961090755,3633.08289071223,6203.68640411377,3606.21089546352,3424.40545366557
+50%,36,V50_36,20.0477127994753,69.3169469644403,6333.46577620644,3683.47740175532,3650.02371210853,6192.98138959534,3606.54270065176,3418.88348186101
+50%,37,V50_37,20.0479210882797,89.2538201716679,6354.54898099245,3686.54246066806,3668.53678320878,6193.03119859864,3606.33051949789,3413.0364159046
+50%,38,V50_38,20.0463101045581,109.24623971195,6367.72029872311,3684.84785319573,3682.04654048445,6181.0789729579,3605.97515174879,3405.4393233178
+50%,39,V50_39,20.0482074853858,129.249538443128,6383.6471200447,3689.19203420781,3678.86600698119,6185.81143082822,3609.63022526771,3396.54974961752
+50%,40,V50_40,20.0474003662687,109.230942426725,6355.60800656202,3687.72013994424,3672.64229463421,6184.13442584705,3610.46014483455,3387.34471449886
+50%,41,V50_41,20.0473840937058,89.2516396800003,6341.16784631441,3679.65627107936,3665.29750851683,6126.62676307401,3602.88689751812,3393.62777466519
+50%,42,V50_42,20.0454086045765,69.3361290058841,6328.22387709551,3676.54207139909,3654.2238473806,6227.12997864373,3599.79301098333,3401.2392863432
+50%,43,V50_43,20.0449399547666,49.5265701019864,6312.91792066389,3666.97488938207,3636.51087230732,6216.51008763044,3597.25228061928,3397.5694838585
+50%,44,V50_44,20.0485329366426,29.8020866340722,6261.24939018711,3656.99020443815,3601.8352607283,6223.78441474888,3594.52183555202,3409.1140602294
+50%,45,V50_45,17.5392388133387,17.5272408614756,6224.76014095738,3628.0970035534,3564.60430908781,6263.51298145001,3579.75012711532,3404.32996070453
+50%,46,V50_46,15.0605531828156,24.9243600128894,6238.42890956387,3627.1564626954,3565.50862873914,6166.76491112303,3565.9458873269,3384.97453351108
+50%,47,V50_47,12.563767649079,32.2954566964861,6250.19076934636,3620.91479523192,3565.56001474528,6087.72479260242,3553.57981267538,3355.64629570277
+50%,48,V50_48,10.0556808826486,39.6926816089979,6256.08834668412,3612.45670444481,3561.59516768769,5994.96773508331,3540.70880099284,3340.48995154888
+50%,49,V50_49,7.5653725993064,47.0873808961256,6273.84804655186,3605.57735876541,3551.82349161876,5875.42358509674,3530.46143637972,3303.5824238837
+50%,50,V50_50,5.04569023436204,54.3958189135479,6283.75571250519,3578.6388890843,3544.46128529403,5739.68223519351,3517.99107328552,3239.94171067454
+50%,51,V50_51,7.56357101242207,47.0697023242345,6256.214910821,3573.48890287288,3536.95497959698,5800.48551098544,3518.81582409498,3240.54534378059
+50%,52,V50_52,10.0555199377293,39.7146599235121,6246.20514882606,3596.0192638399,3547.44057994915,5862.39861053336,3529.56335707626,3289.35550782685
+50%,53,V50_53,12.5602238098503,32.312302878173,6230.53809824982,3610.71784566467,3551.48949992784,5992.67759872425,3545.3511401227,3316.2720085692
+50%,54,V50_54,15.0571279742628,24.9254315239,6227.2631909092,3620.14344460801,3556.87106359043,6007.11343855065,3560.13053355737,3349.96203979035
+50%,55,V50_55,17.5376610256453,17.5061438793728,6225.76823431025,3629.67197512841,3562.09644761559,6112.615734053,3562.62060330037,3377.86305446559
+67%,12,V67_12,20.0492519924784,10.2601808782735,6176.85264823962,3644.7388240602,3585.35485317915,6230.4783133950295,3593.52770442958,3394.97158270608
+67%,13,V67_13,33.3851902084492,10.2483441246178,6221.17812020474,3683.76762374862,3618.47218210391,6347.79330859151,3634.01157311685,3436.14352136523
+67%,14,V67_14,46.7109041640179,10.2286746604905,6280.79220740543,3709.65446953409,3654.57961837009,6521.57926442792,3673.24053893833,3485.57034645815
+67%,15,V67_15,60.0579783576108,10.2319827920944,6280.19365026056,3721.2331652161,3679.99712884976,6671.58532861708,3716.95108542122,3539.99567046804
+67%,16,V67_16,73.4040339929349,10.2418548351626,6296.44977237629,3709.32834961789,3710.73716956808,6658.04185179298,3753.8641234611,3587.94932240829
+67%,17,V67_17,86.732690049499,10.2393868243955,6347.24811047796,3721.83501101372,3718.80456314169,6777.26721196079,3806.50628254228,3628.43502067881
+67%,18,V67_18,100.049258447231,10.2290095454532,6346.89113520565,3729.11563786288,3728.59609293452,6791.82498799965,3846.88665196783,3663.75045102826
+67%,19,V67_19,86.735671222401,10.255867651851,6335.04493316401,3721.10953369897,3722.55495940794,6790.3440551284,3808.99878194645,3632.95602489892
+67%,20,V67_20,73.4055915618766,10.257137887965,6321.50700837763,3715.82843907816,3717.14304922966,6758.85476866442,3769.56623791619,3600.8661365232
+67%,21,V67_21,60.0621602570145,10.2588849404352,6310.86977621454,3717.48037975314,3688.80668118247,6724.77620649475,3720.71927967639,3550.05471601741
+67%,22,V67_22,46.7162669954779,10.2519911298886,6285.38900984645,3718.24268985985,3659.03159493447,6596.67730025098,3684.25205374693,3496.81777822207
+67%,23,V67_23,33.3870063520528,10.2429935335258,6237.63930320045,3691.99166473822,3627.04246381605,6458.30247694565,3648.67804058756,3444.00727145036
+67%,24,V67_24,20.0489541635551,10.2661168411533,6186.12518630761,3642.98582123757,3598.38773836984,6205.11574903604,3587.50199318083,3396.90740838542
+67%,25,V67_25,26.7153247040705,23.2373973724695,6236.21813538763,3676.69370859187,3620.91743750715,6285.67182474638,3613.21961591409,3414.61314633496
+67%,26,V67_26,33.3847479908451,36.4229119223943,6295.55281252546,3696.36111598232,3668.78552026971,6412.88021600498,3637.29330639715,3435.41888515515
+67%,27,V67_27,40.0285957150745,49.5408620955979,6328.66230698107,3711.83847637546,3685.07063495431,6507.86329526216,3663.30205431308,3460.59401912987
+67%,28,V67_28,46.7132286298104,62.8652569177855,6356.4230143984,3720.06791614583,3709.92251866863,6597.09530586167,3686.12226377005,3495.41525061235
+67%,29,V67_29,53.3837997196993,76.0283310065296,6356.02035308503,3723.11525053586,3727.01095822877,6573.86838159726,3709.58482868382,3521.28577632662
+67%,30,V67_30,60.0589367605981,89.2530702441279,6376.98084656116,3734.80201314697,3729.21051762163,6651.11194025902,3731.7497442581,3548.80289296008
+67%,31,V67_31,53.3843614986381,76.0287474097226,6366.10294791079,3728.61609799095,3728.80353242262,6603.83348037956,3716.50850398437,3530.68700091843
+67%,32,V67_32,46.7138164018898,62.8714212191592,6352.46333321503,3719.12905679358,3717.82268253812,6575.21982582301,3694.57259859624,3500.57981674871
+67%,33,V67_33,40.029639018818,49.5502782867495,6332.68048687301,3712.25807199522,3692.39470516239,6520.17063376695,3672.30431913845,3473.15032781118
+67%,34,V67_34,33.3859351008921,36.4249444996119,6316.06737386415,3700.98108684294,3671.07576651674,6472.86255829213,3654.06316038192,3444.30045503619
+67%,35,V67_35,26.7158666555173,23.2457767196705,6285.67150292541,3684.32924353858,3624.13059556968,6351.96000621324,3621.79123476103,3426.04393973512
+67%,36,V67_36,20.0469544980467,29.8459324657598,6272.70231644629,3662.28573401812,3598.31783327543,6182.42918391924,3589.25367004869,3397.12398302782
+67%,37,V67_37,20.0463459041964,49.5317536044899,6288.53558857575,3667.89388165948,3620.72434148729,6191.71155011077,3589.0169671662,3391.70949287461
+67%,38,V67_38,20.0465607020259,69.3329180989468,6302.52349536722,3669.6457841183,3644.06434245293,6164.80345222988,3590.34753572213,3382.01856430689
+67%,39,V67_39,20.048100086471,89.2659092695261,6325.63223648645,3675.73396642329,3645.50468552088,6142.15054793594,3593.34226568234,3374.69235798494
+67%,40,V67_40,20.0481814492852,109.259726367175,6331.20628268765,3673.7156972472,3656.46233937488,6164.60855588703,3598.61403549545,3362.32322035972
+67%,41,V67_41,20.0489234781509,129.252839095911,6339.74715102124,3675.08298887317,3656.35824551241,6109.18077438011,3598.9911600649,3343.35635682438
+67%,42,V67_42,20.0478852886414,109.249530392972,6349.79591563493,3669.367612986,3649.20034027817,6104.5047649716,3599.80165503393,3339.05734739053
+67%,43,V67_43,20.0472050955145,89.2559284436142,6319.19844411775,3667.38795194595,3640.46423407981,6143.25385502396,3604.0430856411,3342.04214025672
+67%,44,V67_44,20.0477127994753,69.3672807862326,6293.67431886098,3661.9874946322,3631.91545121591,6099.02090194361,3592.39931691668,3350.56624252187
+67%,45,V67_45,20.0485329366426,49.5253734907054,6268.63960838878,3657.21535526851,3613.91369352101,6124.51180110118,3592.74169260774,3357.83608119951
+67%,46,V67_46,20.0472832038162,29.8440441768974,6247.18977429877,3644.4919166194,3592.93433811342,6200.04038508478,3585.27472636582,3368.02691136928
+67%,47,V67_47,17.540195640034,17.5931534743179,6192.09449573509,3627.06512241407,3574.23672067866,6169.81905851046,3569.85939029595,3371.82009803931
+67%,48,V67_48,15.0599399912892,24.9374375237527,6198.54541113129,3623.3556419069,3561.57786729787,6100.60515746965,3562.42892083317,3349.5070274434
+67%,49,V67_49,12.5654863566742,32.3370428164075,6209.62982488471,3607.77424571156,3553.14373096619,5994.4998430165,3539.42958334324,3329.55188021501
+67%,50,V67_50,10.0587838790297,39.7483639206067,6213.89138528694,3595.33963770382,3543.42541297361,5910.70146318843,3534.89458073073,3297.35594950707
+67%,51,V67_51,7.56682224093667,47.1219978633086,6222.97756151385,3567.00420768955,3542.70652325326,5843.25556453541,3509.65337766559,3262.71879375319
+67%,52,V67_52,5.04590454475324,54.4106469216715,6230.01923770028,3542.61191229848,3519.49681062881,5680.85777586505,3496.22576574762,3206.91454821987
+67%,53,V67_53,7.5652731386732,47.1029204606002,6208.21438583936,3545.79826675399,3526.08245006591,5786.22578763631,3502.42201501435,3211.0416062463
+67%,54,V67_54,10.0561644936973,39.726197250613,6231.55218448789,3565.52241845816,3534.38409480671,5831.29754270904,3516.48495552226,3251.07220537608
+67%,55,V67_55,12.5636066319465,32.3403235256696,6226.58845133987,3583.48120035641,3539.06554223631,6058.32742752206,3526.33622894652,3282.7059822023
+67%,56,V67_56,15.0576744869509,24.9545069465852,6202.03638540206,3606.8774968373,3544.76308831422,5968.87856428296,3544.62496825697,3320.99901385936
+67%,57,V67_57,17.5395942061112,17.5536134488897,6195.92073575057,3614.69741094383,3555.75871008988,6120.54504705013,3560.40318323572,3352.44265246554
+75%,14,V75_14,20.050668710516,10.2723484793065,6233.0495908517,3648.0651708959,3599.20739047316,6178.5076335644,3586.8574137874,3382.36650697129
+75%,15,V75_15,33.3867948988002,10.3019735830957,6229.23192295059,3688.90536548437,3633.75060941418,6362.14402836161,3637.47745741969,3423.1393259463
+75%,16,V75_16,46.714179973088,10.2913097822299,6260.64159819884,3717.1218609664,3658.56544560073,6571.30448481628,3677.8282493417,3480.91603910217
+75%,17,V75_17,60.0607978736175,10.2707131105558,6302.8244513156,3732.65802908822,3683.31486894348,6646.19353435606,3718.87874224472,3542.14442334033
+75%,18,V75_18,73.4067463131262,10.2591732905148,6322.15968111594,3726.89990981023,3709.19790747954,6744.56792143967,3759.88593983202,3587.06249316039
+75%,19,V75_19,86.737866107159,10.25889557698,6335.2807024985,3728.0663720646,3723.24802089901,6836.67266851034,3811.62090810799,3634.22924344971
+75%,20,V75_20,100.052489961244,10.2698871163799,6441.32873382811,3736.68467986162,3733.06129650374,6751.11184050677,3848.63571448499,3668.18741679283
+75%,21,V75_21,86.7394414862177,10.2518568435115,6359.02077075384,3726.33357447665,3728.67490903392,6792.95882693903,3820.75189303166,3640.56946229542
+75%,22,V75_22,73.4097737449424,10.2694417110698,6328.09479298425,3727.95800042309,3715.60060625555,6719.09005359151,3773.04197034193,3602.3562739514
+75%,23,V75_23,60.0635064209007,10.2791050119478,6313.25109957517,3741.3768415337,3685.44211947102,6713.18507632308,3729.21142490546,3554.45955328835
+75%,24,V75_24,46.7170446035444,10.2729491116911,6302.41362606771,3732.51517106352,3666.50396196369,6584.84319841229,3688.57893635284,3495.27919662924
+75%,25,V75_25,33.3893174525716,10.2698804685395,6237.24830362014,3702.37281323393,3634.20879278831,6451.4324841317,3642.97099017853,3433.61396558566
+75%,26,V75_26,20.0483793236494,10.2588849404352,6190.38375900676,3645.02730383086,3613.09428717157,6259.40577980697,3584.50677962858,3379.65986244084
+75%,27,V75_27,26.717785673489,23.2610617850883,6257.68602820931,3682.10054133568,3629.42937142152,6321.2750397496,3609.76906737713,3401.56792262138
+75%,28,V75_28,33.3872728402189,36.4443362502044,6301.06253410302,3697.84175594127,3664.32410206844,6415.9400490738,3640.25875191441,3426.18562124903
+75%,29,V75_29,40.0310505474122,49.5587428870252,6312.19250338103,3709.89135410184,3686.94214292767,6523.12264629902,3662.58462011866,3454.18285032735
+75%,30,V75_30,46.7150699861771,62.8586584612932,6349.34461723263,3724.85885365056,3704.32786171199,6604.61839189757,3694.38794572016,3489.07678205746
+75%,31,V75_31,53.3852206899563,76.0598222650601,6366.96182847155,3730.96920878129,3722.465027577,6650.93017411499,3713.51678119264,3522.64796531806
+75%,32,V75_32,60.0618120968877,89.2895760929003,6382.25883598359,3741.50713143407,3730.25183286492,6662.9017870916,3729.84442525685,3548.33303151652
+75%,33,V75_33,53.3855275439985,76.0353401680659,6406.86838601678,3731.93161723224,3727.30863569609,6689.34150744013,3718.3159441905,3526.90952598188
+75%,34,V75_34,46.7164604924304,62.8724490775672,6377.70291821071,3723.46454221064,3712.95810268911,6662.48222081959,3702.61896769232,3496.83738015509
+75%,35,V75_35,40.0305831851017,49.5675890441216,6365.62713954936,3715.16360977375,3690.95353554614,6570.89432922947,3675.00788842702,3466.267217977
+75%,36,V75_36,33.3868235385108,36.4530755012599,6316.16585953985,3706.61452943636,3668.09949386826,6543.75865033931,3647.79729692484,3432.78002083658
+75%,37,V75_37,26.7166267093757,23.2194083162119,6301.61821492367,3688.38062195626,3633.15353562887,6366.46947838091,3617.36652870446,3413.60049543053
+75%,38,V75_38,20.0476704908119,29.8481362248689,6240.56235730683,3657.03014198346,3597.68028509549,6231.4041360867,3582.6569113918,3379.8055653236
+75%,39,V75_39,20.047469462074,49.5310893318173,6287.83210721924,3665.465104556,3622.77273909814,6214.35545800534,3584.54372984795,3377.21818725389
+75%,40,V75_40,20.0458089096225,69.3109536341001,6289.56303877304,3666.77032662005,3638.70903920208,6186.25424228996,3585.06322443979,3364.07607947997
+75%,41,V75_41,20.0469544980467,89.2351364160833,6318.73737047333,3670.68087006549,3644.61693808408,6154.12070890127,3588.75802870875,3357.2943864135
+75%,42,V75_42,20.0469544980467,109.257221944373,6326.23737834948,3662.91856068388,3639.49508622236,6120.04765555915,3587.65122294254,3333.73507412416
+75%,43,V75_43,20.0472050955145,129.255018309148,6330.08447209267,3659.42715426287,3636.90603473326,6108.63994650771,3589.96483983155,3316.58131795625
+75%,44,V75_44,20.0466681009407,109.217687237217,6332.57839272925,3657.50753733273,3629.49081748894,6088.29448719957,3586.02229998576,3313.2016659612
+75%,45,V75_45,20.0459163085373,89.229665243393,6315.05627469691,3654.00486638365,3628.56928872773,6088.45558995132,3595.33375286236,3319.88775915515
+75%,46,V75_46,20.0470879330621,69.3624725845398,6304.15409365132,3650.72654189241,3627.80511230465,6114.43181600511,3590.74070539843,3329.4043812475
+75%,47,V75_47,20.0460953067285,49.526259164358,6284.31700363719,3654.27733506472,3614.87624558033,6144.09857550203,3590.54750043015,3341.51050239961
+75%,48,V75_48,20.0448227923141,29.8140781295456,6251.2728691632,3648.13224938137,3603.30848544208,6203.07263790741,3587.66464335557,3348.00608414257
+75%,49,V75_49,17.5402815591658,17.5944657580227,6178.48099693853,3622.51157280249,3601.04586054701,6181.76599322276,3574.64621752539,3358.29415272841
+75%,50,V75_50,15.057717721482,24.9336058293872,6211.25809814391,3607.40748995525,3559.29457282784,6147.98672556857,3554.85513106755,3336.70760627272
+75%,51,V75_51,12.5628548395431,32.3452595472036,6221.24499212975,3596.84214386018,3547.20710645028,6029.75075101094,3537.81868214816,3310.25606324158
+75%,52,V75_52,10.0567013257918,39.72290158371,6218.68084065392,3573.54072080873,3532.77466571853,5974.86855572011,3524.81042131559,3276.8285575149
+75%,53,V75_53,7.56483544225309,47.1565799293292,6226.02850023243,3532.75066413021,3515.302726623,5729.51744439681,3503.97119705926,3237.70139981789
+75%,54,V75_54,5.04665666211555,54.4534856055311,6204.5665046648,3502.43354412802,3496.99719927893,5592.32712025768,3482.51787075799,3166.28032889337
+75%,55,V75_55,7.56398370177814,47.1368016542992,6197.87155103599,3502.31647252771,3496.40781595815,5728.18236669401,3483.22647361005,3188.26902052907
+75%,56,V75_56,10.0557353854766,39.7113692424894,6198.81274011825,3531.55758268608,3509.33232713601,5806.77302424946,3492.04588143592,3231.65625100673
+75%,57,V75_57,12.5621723794411,32.3283039927131,6216.91665248231,3561.7736762293,3525.88423801214,5948.60357819058,3521.25982385501,3269.53262101461
+75%,58,V75_58,15.0571496644485,24.9596932848809,6213.55147127875,3580.62907350424,3545.91320033266,5934.78598689821,3546.38152584572,3307.2441725714
+75%,59,V75_59,17.5386920552271,17.5741109569437,6205.03207794356,3615.72566288275,3564.1024330428,6107.52693382529,3561.56744150238,3338.12696978185
+80%,15,V80_15,20.0501048662134,10.3160322698832,6205.34374076225,3642.63007270598,3609.9813512584,6208.98812673871,3586.74742917894,3363.17857343555
+80%,16,V80_16,33.3860880265481,10.2837855348139,6252.14287519544,3684.28652689983,3623.12919568835,6425.56225052086,3632.48824252282,3408.74222382586
+80%,17,V80_17,46.7141799324682,10.2723459863663,6265.25895490123,3710.37518552334,3656.78785291327,6557.19246012989,3685.76031848207,3473.92896988557
+80%,18,V80_18,60.0600459491996,10.290484619034,6302.60818781652,3729.09208653906,3679.37634170233,6648.52487843512,3721.11825487175,3534.20105927402
+80%,19,V80_19,73.4048933365775,10.2962557755247,6363.07616982138,3723.31300107581,3705.14679604342,6717.29487537881,3766.86758087985,3584.66349047745
+80%,20,V80_20,86.734256810377,10.2887816085068,6406.57655309744,3728.22494482955,3717.45618310014,6757.467180066,3805.31705601783,3629.20223145053
+80%,21,V80_21,100.050489954787,10.2949321904911,6394.46304059084,3735.66973706235,3735.55244227524,6821.49457636722,3840.23960071875,3659.33487400368
+80%,22,V80_22,86.7375509620227,10.315157580276,6399.57806242845,3730.54827689482,3730.04488089614,6764.97094725878,3815.90525491595,3637.0186750357
+80%,23,V80_23,73.4086913683735,10.3084939749473,6367.93277382726,3722.76075365439,3717.07241369874,6738.15494791008,3779.81984138702,3596.91452134622
+80%,24,V80_24,60.0633918728903,10.3045954913691,6334.72732817806,3734.74141140201,3691.33562751515,6697.0487194897,3734.49044547464,3548.66983573598
+80%,25,V80_25,46.7164143132718,10.2958097054305,6318.66674649519,3724.7829026648,3660.91878924214,6621.39197499145,3694.14145497223,3492.41568913672
+80%,26,V80_26,33.3887250346513,10.3089114739381,6282.44263795053,3703.67507440148,3631.49118191056,6485.35525038882,3641.10136039886,3429.07056427693
+80%,27,V80_27,20.0491075905762,10.31132025683,6220.36235096162,3641.35360576623,3625.20656305563,6238.86218513625,3587.74354940192,3365.93271865295
+80%,28,V80_28,26.7157297514062,23.280831512895,6258.20625515003,3672.26260029371,3624.81462288649,6265.7511243455,3603.71696469844,3386.8220492618
+80%,29,V80_29,33.3860335572476,36.4677641896415,6312.14031826276,3693.47871118804,3662.01403174464,6430.78897976333,3634.16615095571,3408.226621205
+80%,30,V80_30,40.0320324803472,49.5898262895862,6358.69286104154,3707.4328838352,3678.13528121137,6501.03495589172,3662.7766180575,3446.67688976284
+80%,31,V80_31,46.7142106555908,62.9085913406042,6385.87526912674,3714.62835941145,3703.98060358628,6539.66162810652,3688.86772941678,3484.0094904454
+80%,32,V80_32,53.3860491958702,76.0513491175609,6413.22927294651,3727.61503423982,3714.29355028156,6624.60809281087,3707.27200817761,3514.50814122408
+80%,33,V80_33,60.0597960394052,89.2824639263635,6431.07682344925,3735.2048581076,3726.06196460326,6664.40955944835,3730.37480596846,3541.25761154066
+80%,34,V80_34,53.386570847742,76.0852559529301,6419.70961786811,3729.70442912262,3722.95382980481,6640.45870284316,3717.27353495089,3523.76445589054
+80%,35,V80_35,46.7150722680313,62.9049017891545,6380.0304231836,3721.50239412915,3712.75859029017,6611.64387363998,3695.4050854364,3496.60426089069
+80%,36,V80_36,40.0332240968778,49.5811869460757,6366.60854924077,3713.05792871762,3690.62299284124,6546.34784089456,3678.77729108689,3461.4562324502
+80%,37,V80_37,33.3870394478664,36.4674814737894,6334.27958872394,3706.18058957895,3665.87190642968,6481.94403737388,3647.16471721265,3425.39085903691
+80%,38,V80_38,26.7177172214334,23.2995107026551,6298.73682742182,3682.55598903303,3631.91674783324,6357.09425857191,3614.96753924192,3398.01680117364
+80%,39,V80_39,20.048243285024,29.8591184572923,6248.68620145456,3654.18451923266,3598.67535454286,6206.45885347379,3579.53005968861,3364.03265938541
+80%,40,V80_40,20.0485296821301,49.5416489149997,6271.85720496779,3654.91005587952,3614.04545952765,6238.56726637098,3579.0411102961,3355.15163011339
+80%,41,V80_41,20.0484938824918,69.3680785270866,6299.85979475654,3659.28697460404,3629.84113294483,6196.21533693561,3575.75793315623,3346.14461887771
+80%,42,V80_42,20.0472766947911,89.2637121582574,6318.61197360267,3656.16793749505,3629.05236181827,6136.68058422038,3577.78650119111,3332.62405852182
+80%,43,V80_43,20.0484222832153,109.252827721836,6336.15271522602,3651.90214462034,3625.07720618921,6115.74348031547,3573.45338617627,3314.26003892997
+80%,44,V80_44,20.0486891532459,129.275403377271,6365.1425373058,3644.45142312772,3618.3014423447,6013.80807572893,3566.27722380116,3289.1109781968
+80%,45,V80_45,20.0480973326527,109.269299536354,6334.1798606469,3648.09075209853,3612.94356308435,6025.63118029627,3571.01930710547,3282.63427585191
+80%,46,V80_46,20.0483767200393,89.2607076365486,6317.41448860338,3641.899961814,3610.6713911055,6019.15598352988,3567.25370951453,3290.30885919095
+80%,47,V80_47,20.0474784745703,69.3636800741052,6306.7730101855,3636.7022481009,3606.44666685712,6091.56245788465,3571.38814324645,3299.94263882571
+80%,48,V80_48,20.0484157741902,49.5625155796484,6281.37349156679,3637.32740796414,3604.70718368641,6146.64085239715,3577.38370278671,3313.19998155768
+80%,49,V80_49,20.0471621359486,29.8773654497593,6243.7673206453,3638.22866995148,3589.33883465267,6176.93759120453,3577.98833247481,3326.77999366219
+80%,50,V80_50,17.5419335497457,17.6195213478088,6207.00188052104,3616.12980423726,3590.59225900823,6194.63633761713,3564.80872601805,3338.21780690597
+80%,51,V80_51,15.0595885630152,24.9734265145522,6196.9306337188,3594.15860724722,3550.79139668593,6094.54429556172,3550.85735028574,3316.4660748698
+80%,52,V80_52,12.5646746454612,32.3862617651388,6193.51356256158,3572.69431288045,3531.74787840371,5980.96567349724,3534.15190064115,3285.63199525419
+80%,53,V80_53,10.0564870154006,39.7509072735655,6190.4745294065,3542.06294258257,3516.06877842844,5849.13877962654,3516.14366256302,3246.03696389759
+80%,54,V80_54,7.56553345395939,47.1269139413213,6184.75024598438,3512.21202169613,3494.69534027287,5678.93760849451,3476.02268395981,3209.91313819497
+80%,55,V80_55,5.04558251048837,54.4254898874361,6170.52150410518,3469.65402726331,3476.93366165392,5463.36455704599,3445.98175525846,3133.27546019937
+80%,56,V80_56,7.56472070855183,47.1556226403045,6180.2140343618,3478.82793760845,3478.1161249282,5566.41658831679,3450.92612237612,3140.11490741129
+80%,57,V80_57,10.0549451550782,39.7410145747073,6187.47443192384,3499.7121218496,3492.01569320257,5711.8483036089,3472.59466763958,3197.24006171372
+80%,58,V80_58,12.5602086992617,32.3509142477749,6191.7068886739,3514.97500087174,3500.93184867723,5877.67802231686,3505.67995803687,3242.8910836757
+80%,59,V80_59,15.056337989342,24.9391647535714,6200.17095888369,3556.17563895756,3519.17349141044,6050.26651439288,3530.63371840662,3281.93622529915
+80%,60,V80_60,17.5392171165882,17.5931370763114,6201.44203329024,3588.68525738608,3538.13502977727,6071.59685920878,3546.20099201522,3316.39728296784
+</script>
+<script type="application/json" id="report">{"schema":"granite.wave_speeds.v1","source":"https://doi.org/10.5281/zenodo.14262654","units":{"speed":"m/s","stress":"MPa"},"channels":["V1p","V1s1","V1s2","V2p","V2s1","V2s2"],"sheets":["Initial","50%","67%","75%","80%"],"n_positions":46,"alignment":{"Initial":{"omitted":0,"n":46,"first":"V0_1","last":"V0_46","pc":{"low":5.0490726231797,"high":100.051007259559,"mae":0.0,"max_abs":0.0,"outside":0},"sdiff":{"low":10.0840041904227,"high":129.195710879005,"mae":0.0,"max_abs":0.0,"outside":0},"outside_hull":[]},"50%":{"omitted":9,"n":46,"first":"V50_10","last":"V50_55","pc":{"low":5.04569023436204,"high":100.051839601149,"mae":0.003620785597219089,"max_abs":0.006807438905600094,"outside":2,"at":"V50_34"},"sdiff":{"low":10.2217030574263,"high":129.249538443128,"mae":0.09855771415962812,"max_abs":0.17487277260399914,"outside":1,"at":"V50_17"},"outside_hull":["V50_16","V50_28","V50_39","V50_50"]},"67%":{"omitted":11,"n":46,"first":"V67_12","last":"V67_57","pc":{"low":5.04590454475324,"high":100.049258447231,"mae":0.0035739271303195314,"max_abs":0.00867390437300486,"outside":1,"at":"V67_14"},"sdiff":{"low":10.2286746604905,"high":129.252839095911,"mae":0.11441675501980914,"max_abs":0.22170052334300294,"outside":1,"at":"V67_47"},"outside_hull":["V67_18","V67_30","V67_41","V67_52"]},"75%":{"omitted":13,"n":46,"first":"V75_14","last":"V75_59","pc":{"low":5.04665666211555,"high":100.052489961244,"mae":0.0032381647578571897,"max_abs":0.00674960872069974,"outside":2,"at":"V75_40"},"sdiff":{"low":10.2518568435115,"high":129.255018309148,"mae":0.12337133752485234,"max_abs":0.2230128070478017,"outside":1,"at":"V75_49"},"outside_hull":["V75_20","V75_32","V75_43","V75_54"]},"80%":{"omitted":14,"n":46,"first":"V80_15","last":"V80_60","pc":{"low":5.04558251048837,"high":100.050489954787,"mae":0.0028458968661483775,"max_abs":0.005398135922703773,"outside":1,"at":"V80_17"},"sdiff":{"low":10.2723459863663,"high":129.275403377271,"mae":0.1475458306837262,"max_abs":0.2480683968339008,"outside":1,"at":"V80_50"},"outside_hull":["V80_21","V80_33","V80_44","V80_55"]}},"parameters":{"V1p":{"mean":6352.157079369359,"intercept":6196.047590790497,"pc":2.263335620981998,"sdiff":1.9149365069069024},"V1s1":{"mean":3665.1200034452254,"intercept":3593.4230431234664,"pc":1.448246048674093,"sdiff":0.5480808606345428},"V1s2":{"mean":3635.8439191696834,"intercept":3527.381384089005,"pc":2.1576104970133505,"sdiff":0.8561165139710071},"V2p":{"mean":6397.544950575143,"intercept":6069.006806562599,"pc":9.700868956691103,"sdiff":0.026897530552563106},"V2s1":{"mean":3632.984205524136,"intercept":3513.869215779718,"pc":3.2861508614835704,"sdiff":0.1970369618853932},"V2s2":{"mean":3442.011588423704,"intercept":3310.0989603463036,"pc":3.7227842306768433,"sdiff":0.15045094812038082}},"scores":{"50%":{"P":{"copy":{"n":92,"mae":62.14149574038191,"bias":57.26454072257082,"rms":74.30170054660897,"max_abs":185.78258476570954,"worst":[{"capture":"V50_22","channel":"V2p","position":13,"residual":185.78258476570954}]},"constant":{"n":92,"mae":147.95573626443002,"bias":57.26454072257085,"rms":201.36747287699706,"max_abs":657.8627153816333,"worst":[{"capture":"V50_50","channel":"V2p","position":41,"residual":657.8627153816333}]},"stress":{"n":92,"mae":73.01305982184807,"bias":57.33932506099829,"rms":106.20297181435652,"max_abs":379.7352643298509,"worst":[{"capture":"V50_50","channel":"V2p","position":41,"residual":379.7352643298509}]},"pooled":{"n":92,"mae":108.45931378059574,"bias":57.26454072257079,"rms":133.63429218912395,"max_abs":342.10104108611085,"worst":[{"capture":"V50_50","channel":"V2p","position":41,"residual":342.10104108611085}]},"previous":{"n":92,"mae":62.14149574038191,"bias":57.26454072257082,"rms":74.30170054660897,"max_abs":185.78258476570954,"worst":[{"capture":"V50_22","channel":"V2p","position":13,"residual":185.78258476570954}]}},"S":{"copy":{"n":184,"mae":9.197408991650432,"bias":-4.011417279229338,"rms":11.271907686602155,"max_abs":37.507274415740085,"worst":[{"capture":"V50_50","channel":"V2s2","position":41,"residual":37.507274415740085}]},"constant":{"n":184,"mae":57.09567531431286,"bias":-4.011417279229198,"rms":72.01154762713469,"max_abs":219.66302111527602,"worst":[{"capture":"V50_16","channel":"V2s2","position":7,"residual":-219.66302111527602}]},"stress":{"n":184,"mae":17.421450674643488,"bias":-3.9775312409736356,"rms":22.98762906758765,"max_abs":104.79284080078833,"worst":[{"capture":"V50_51","channel":"V2s2","position":42,"residual":104.79284080078833}]},"pooled":{"n":184,"mae":79.73887990698539,"bias":-4.011417279229341,"rms":95.24590374959534,"max_abs":245.36756628783996,"worst":[{"capture":"V50_50","channel":"V2s2","position":41,"residual":245.36756628783996}]},"previous":{"n":184,"mae":9.197408991650432,"bias":-4.011417279229338,"rms":11.271907686602155,"max_abs":37.507274415740085,"worst":[{"capture":"V50_50","channel":"V2s2","position":41,"residual":37.507274415740085}]}},"V1p":{"copy":{"n":46,"mae":41.26608189357095,"bias":41.17986441947573,"rms":46.459203309937735,"max_abs":91.09203998253997,"worst":[{"capture":"V50_28","channel":"V1p","position":19,"residual":91.09203998253997}]},"constant":{"n":46,"mae":59.13029566127617,"bias":41.17986441947561,"rms":71.66425420031074,"max_abs":136.32639700448908,"worst":[{"capture":"V50_22","channel":"V1p","position":13,"residual":136.32639700448908}]},"stress":{"n":46,"mae":41.36068598675363,"bias":41.36068598675363,"rms":46.70678056731069,"max_abs":105.2809525499215,"worst":[{"capture":"V50_39","channel":"V1p","position":30,"residual":105.2809525499215}]},"pooled":{"n":46,"mae":103.68495805693443,"bias":63.87380002236755,"rms":126.58244214815845,"max_abs":233.48702959485036,"worst":[{"capture":"V50_15","channel":"V1p","position":6,"residual":233.48702959485036}]},"previous":{"n":46,"mae":41.26608189357095,"bias":41.17986441947573,"rms":46.459203309937735,"max_abs":91.09203998253997,"worst":[{"capture":"V50_28","channel":"V1p","position":19,"residual":91.09203998253997}]}},"V1s1":{"copy":{"n":46,"mae":9.403274149610663,"bias":-7.724399024356315,"rms":10.79605854242237,"max_abs":19.90305489864977,"worst":[{"capture":"V50_33","channel":"V1s1","position":24,"residual":-19.90305489864977}]},"constant":{"n":46,"mae":37.20134956091922,"bias":-7.724399024356118,"rms":42.46657221312457,"max_abs":91.63110057234553,"worst":[{"capture":"V50_51","channel":"V1s1","position":42,"residual":91.63110057234553}]},"stress":{"n":46,"mae":19.48772871211141,"bias":-7.6754429448673385,"rms":24.16655339306598,"max_abs":56.686055042870976,"worst":[{"capture":"V50_51","channel":"V1s1","position":42,"residual":56.686055042870976}]},"pooled":{"n":46,"mae":79.07708331352924,"bias":-78.85447332889446,"rms":83.48752497289578,"max_abs":103.75601435084718,"worst":[{"capture":"V50_33","channel":"V1s1","position":24,"residual":-103.75601435084718}]},"previous":{"n":46,"mae":9.403274149610663,"bias":-7.724399024356315,"rms":10.79605854242237,"max_abs":19.90305489864977,"worst":[{"capture":"V50_33","channel":"V1s1","position":24,"residual":-19.90305489864977}]}},"V1s2":{"copy":{"n":46,"mae":10.759000267787611,"bias":-3.6112872306889288,"rms":12.151258949025749,"max_abs":22.307213993070036,"worst":[{"capture":"V50_30","channel":"V1s2","position":21,"residual":-22.307213993070036}]},"constant":{"n":46,"mae":52.90557060212806,"bias":-3.6112872306889385,"rms":60.453439157451825,"max_abs":98.8889395727033,"worst":[{"capture":"V50_51","channel":"V1s2","position":42,"residual":98.8889395727033}]},"stress":{"n":46,"mae":18.329886573039342,"bias":-3.534451039805548,"rms":21.319791553761902,"max_abs":47.04279417080943,"worst":[{"capture":"V50_51","channel":"V1s2","position":42,"residual":47.04279417080943}]},"pooled":{"n":46,"mae":45.583933967564874,"bias":-45.465277259685315,"rms":50.730113580624206,"max_abs":89.01431314236243,"worst":[{"capture":"V50_38","channel":"V1s2","position":29,"residual":-89.01431314236243}]},"previous":{"n":46,"mae":10.759000267787611,"bias":-3.6112872306889288,"rms":12.151258949025749,"max_abs":22.307213993070036,"worst":[{"capture":"V50_30","channel":"V1s2","position":21,"residual":-22.307213993070036}]}},"V2p":{"copy":{"n":46,"mae":83.01690958719287,"bias":73.34921702566591,"rms":94.249816106143,"max_abs":185.78258476570954,"worst":[{"capture":"V50_22","channel":"V2p","position":13,"residual":185.78258476570954}]},"constant":{"n":46,"mae":236.78117686758387,"bias":73.34921702566609,"rms":275.6119607993266,"max_abs":657.8627153816333,"worst":[{"capture":"V50_50","channel":"V2p","position":41,"residual":657.8627153816333}]},"stress":{"n":46,"mae":104.66543365694251,"bias":73.31796413524296,"rms":142.7466955604896,"max_abs":379.7352643298509,"worst":[{"capture":"V50_50","channel":"V2p","position":41,"residual":379.7352643298509}]},"pooled":{"n":46,"mae":113.23366950425704,"bias":50.65528142277403,"rms":140.33222522850707,"max_abs":342.10104108611085,"worst":[{"capture":"V50_50","channel":"V2p","position":41,"residual":342.10104108611085}]},"previous":{"n":46,"mae":83.01690958719287,"bias":73.34921702566591,"rms":94.249816106143,"max_abs":185.78258476570954,"worst":[{"capture":"V50_22","channel":"V2p","position":13,"residual":185.78258476570954}]}},"V2s1":{"copy":{"n":46,"mae":6.26646457988979,"bias":-4.015934054143688,"rms":7.99996805228475,"max_abs":26.44671928669004,"worst":[{"capture":"V50_16","channel":"V2s1","position":7,"residual":-26.44671928669004}]},"constant":{"n":46,"mae":64.10888187249684,"bias":-4.0159340541434805,"rms":78.71657194536422,"max_abs":214.78961857732384,"worst":[{"capture":"V50_16","channel":"V2s1","position":7,"residual":-214.78961857732384}]},"stress":{"n":46,"mae":11.60920803593216,"bias":-4.007999405962842,"rms":13.535781733647692,"max_abs":29.182898225918052,"worst":[{"capture":"V50_51","channel":"V2s1","position":42,"residual":29.182898225918052}]},"pooled":{"n":46,"mae":43.01021043759251,"bias":-43.01021043759251,"rms":48.179677982962644,"max_abs":119.94891935122996,"worst":[{"capture":"V50_16","channel":"V2s1","position":7,"residual":-119.94891935122996}]},"previous":{"n":46,"mae":6.26646457988979,"bias":-4.015934054143688,"rms":7.99996805228475,"max_abs":26.44671928669004,"worst":[{"capture":"V50_16","channel":"V2s1","position":7,"residual":-26.44671928669004}]}},"V2s2":{"copy":{"n":46,"mae":10.36089696931366,"bias":-0.6940488077284203,"rms":13.417009675999228,"max_abs":37.507274415740085,"worst":[{"capture":"V50_50","channel":"V2s2","position":41,"residual":37.507274415740085}]},"constant":{"n":46,"mae":74.1668992217073,"bias":-0.6940488077282522,"rms":95.33270795636928,"max_abs":219.66302111527602,"worst":[{"capture":"V50_16","channel":"V2s2","position":7,"residual":-219.66302111527602}]},"stress":{"n":46,"mae":20.258979377491038,"bias":-0.6922315732588132,"rms":29.865551370421496,"max_abs":104.79284080078833,"worst":[{"capture":"V50_51","channel":"V2s2","position":42,"residual":104.79284080078833}]},"pooled":{"n":46,"mae":151.28429190925493,"bias":151.28429190925493,"rms":156.2758333964782,"max_abs":245.36756628783996,"worst":[{"capture":"V50_50","channel":"V2s2","position":41,"residual":245.36756628783996}]},"previous":{"n":46,"mae":10.36089696931366,"bias":-0.6940488077284203,"rms":13.417009675999228,"max_abs":37.507274415740085,"worst":[{"capture":"V50_50","channel":"V2s2","position":41,"residual":37.507274415740085}]}}},"67%":{"P":{"copy":{"n":92,"mae":83.52112581450342,"bias":80.54942299560471,"rms":94.99104194595708,"max_abs":195.9616218432202,"worst":[{"capture":"V67_52","channel":"V2p","position":41,"residual":195.9616218432202}]},"constant":{"n":92,"mae":170.9409474939799,"bias":80.54942299560474,"rms":226.8648195173041,"max_abs":716.6871747100931,"worst":[{"capture":"V67_52","channel":"V2p","position":41,"residual":716.6871747100931}]},"stress":{"n":92,"mae":93.75415533050636,"bias":80.63913257261507,"rms":120.18132250384652,"max_abs":438.5622014921337,"worst":[{"capture":"V67_52","channel":"V2p","position":41,"residual":438.5622014921337}]},"pooled":{"n":92,"mae":129.4299201068708,"bias":80.54942299560469,"rms":158.1765138426807,"max_abs":400.9255004145707,"worst":[{"capture":"V67_52","channel":"V2p","position":41,"residual":400.9255004145707}]},"previous":{"n":92,"mae":41.22318130419149,"bias":23.284882273033894,"rms":51.20206243063302,"max_abs":128.10907670012057,"worst":[{"capture":"V67_44","channel":"V2p","position":33,"residual":128.10907670012057}]}},"S":{"copy":{"n":184,"mae":16.06940026157223,"bias":5.0497246450067905,"rms":21.87087225010628,"max_abs":70.53443687040999,"worst":[{"capture":"V67_52","channel":"V2s2","position":41,"residual":70.53443687040999}]},"constant":{"n":184,"mae":65.03641606873747,"bias":5.049724645006932,"rms":81.41603472508694,"max_abs":235.09704020383379,"worst":[{"capture":"V67_52","channel":"V2s2","position":41,"residual":235.09704020383379}]},"stress":{"n":184,"mae":21.438407945237422,"bias":5.09034605857298,"rms":31.193143959426475,"max_abs":134.30791268395524,"worst":[{"capture":"V67_53","channel":"V2s2","position":42,"residual":134.30791268395524}]},"pooled":{"n":184,"mae":81.57350930769978,"bias":5.049724645006788,"rms":103.72704869926744,"max_abs":278.39472874250987,"worst":[{"capture":"V67_52","channel":"V2s2","position":41,"residual":278.39472874250987}]},"previous":{"n":184,"mae":12.884497083795148,"bias":9.061141924236129,"rms":17.65780644113353,"max_abs":53.19339279313999,"worst":[{"capture":"V67_41","channel":"V2s2","position":30,"residual":53.19339279313999}]}},"V1p":{"copy":{"n":46,"mae":71.73666271792872,"bias":71.73666271792872,"rms":75.77221458307582,"max_abs":124.2727638514898,"worst":[{"capture":"V67_40","channel":"V1p","position":29,"residual":124.2727638514898}]},"constant":{"n":46,"mae":73.7890582972162,"bias":71.7366627179286,"rms":91.88737690261725,"max_abs":175.304431129739,"worst":[{"capture":"V67_12","channel":"V1p","position":1,"residual":175.304431129739}]},"stress":{"n":46,"mae":71.94767454253743,"bias":71.94767454253743,"rms":76.4191349858106,"max_abs":149.18886264582216,"worst":[{"capture":"V67_41","channel":"V1p","position":30,"residual":149.18886264582216}]},"pooled":{"n":46,"mae":116.65065084161131,"bias":94.43059832082054,"rms":143.21779310814568,"max_abs":264.10026523567467,"worst":[{"capture":"V67_18","channel":"V1p","position":7,"residual":264.10026523567467}]},"previous":{"n":46,"mae":30.78545231514256,"bias":30.556798298452993,"rms":34.4858882538911,"max_abs":63.99716711651945,"worst":[{"capture":"V67_18","channel":"V1p","position":7,"residual":63.99716711651945}]}},"V1s1":{"copy":{"n":46,"mae":16.13225476572652,"bias":-3.1373789944417516,"rms":19.44750518352816,"max_abs":50.94280702212973,"worst":[{"capture":"V67_52","channel":"V1s1","position":41,"residual":50.94280702212973}]},"constant":{"n":46,"mae":42.86813341438771,"bias":-3.137378994441554,"rms":52.458073504579346,"max_abs":122.5080911467453,"worst":[{"capture":"V67_52","channel":"V1s1","position":41,"residual":122.5080911467453}]},"stress":{"n":46,"mae":25.225089920690785,"bias":-3.0798452867240247,"rms":32.68552667878691,"max_abs":87.94027633642372,"worst":[{"capture":"V67_52","channel":"V1s1","position":41,"residual":87.94027633642372}]},"pooled":{"n":46,"mae":74.2674532989799,"bias":-74.2674532989799,"rms":77.62232171325685,"max_abs":98.84416283313749,"worst":[{"capture":"V67_35","channel":"V1s1","position":24,"residual":-98.84416283313749}]},"previous":{"n":46,"mae":10.893175774416308,"bias":4.587020029914564,"rms":14.199962663879667,"max_abs":38.57315107585964,"worst":[{"capture":"V67_51","channel":"V1s1","position":40,"residual":38.57315107585964}]}},"V1s2":{"copy":{"n":46,"mae":15.025647722916721,"bias":0.4275330677062851,"rms":17.531979287565772,"max_abs":40.53932634581997,"worst":[{"capture":"V67_52","channel":"V1s2","position":41,"residual":40.53932634581997}]},"constant":{"n":46,"mae":54.43396007415309,"bias":0.4275330677062752,"rms":64.24887195404793,"max_abs":116.34710854087325,"worst":[{"capture":"V67_52","channel":"V1s2","position":41,"residual":116.34710854087325}]},"stress":{"n":46,"mae":21.380218922733796,"bias":0.5177759984617988,"rms":26.40517628072342,"max_abs":65.35352343837076,"worst":[{"capture":"V67_52","channel":"V1s2","position":41,"residual":65.35352343837076}]},"pooled":{"n":46,"mae":41.42645696129011,"bias":-41.42645696129011,"rms":44.91581287944201,"max_abs":70.68791496300491,"worst":[{"capture":"V67_32","channel":"V1s2","position":21,"residual":-70.68791496300491}]},"previous":{"n":46,"mae":10.148138473809121,"bias":4.038820298395214,"rms":12.651293239739243,"max_abs":25.58420110957013,"worst":[{"capture":"V67_40","channel":"V1s2","position":29,"residual":25.58420110957013}]}},"V2p":{"copy":{"n":46,"mae":95.30558891107812,"bias":89.3621832732807,"rms":110.92865994472963,"max_abs":195.9616218432202,"worst":[{"capture":"V67_52","channel":"V2p","position":41,"residual":195.9616218432202}]},"constant":{"n":46,"mae":268.0928366907436,"bias":89.36218327328088,"rms":307.3955149887426,"max_abs":716.6871747100931,"worst":[{"capture":"V67_52","channel":"V2p","position":41,"residual":716.6871747100931}]},"stress":{"n":46,"mae":115.5606361184753,"bias":89.33059060269271,"rms":151.81309681831667,"max_abs":438.5622014921337,"worst":[{"capture":"V67_52","channel":"V2p","position":41,"residual":438.5622014921337}]},"pooled":{"n":46,"mae":142.2091893721303,"bias":66.66824767038882,"rms":171.83795506255274,"max_abs":400.9255004145707,"worst":[{"capture":"V67_52","channel":"V2p","position":41,"residual":400.9255004145707}]},"previous":{"n":46,"mae":51.66091029324043,"bias":16.01296624761479,"rms":63.67123295210341,"max_abs":128.10907670012057,"worst":[{"capture":"V67_44","channel":"V2p","position":33,"residual":128.10907670012057}]}},"V2s1":{"copy":{"n":46,"mae":8.228137509635882,"bias":1.640617318332844,"rms":10.341539888764968,"max_abs":25.559547153060066,"worst":[{"capture":"V67_18","channel":"V2s1","position":7,"residual":-25.559547153060066}]},"constant":{"n":46,"mae":69.87937029057599,"bias":1.6406173183330517,"rms":84.57207256623657,"max_abs":213.90244644369386,"worst":[{"capture":"V67_18","channel":"V2s1","position":7,"residual":-213.90244644369386}]},"stress":{"n":46,"mae":12.087760422430739,"bias":1.651417184412584,"rms":16.91306341801852,"max_abs":45.58884595086374,"worst":[{"capture":"V67_53","channel":"V2s1","position":42,"residual":45.58884595086374}]},"pooled":{"n":46,"mae":37.353659065115984,"bias":-37.353659065115984,"rms":46.059085008468415,"max_abs":119.06174721759999,"worst":[{"capture":"V67_18","channel":"V2s1","position":7,"residual":-119.06174721759999}]},"previous":{"n":46,"mae":7.694637577189556,"bias":5.656551372476533,"rms":9.605678440471138,"max_abs":21.7653075379003,"worst":[{"capture":"V67_52","channel":"V2s1","position":41,"residual":21.7653075379003}]}},"V2s2":{"copy":{"n":46,"mae":24.8915610480098,"bias":21.268127188429784,"rms":33.47860524346809,"max_abs":70.53443687040999,"worst":[{"capture":"V67_52","channel":"V2s2","position":41,"residual":70.53443687040999}]},"constant":{"n":46,"mae":92.96420049583305,"bias":21.268127188429954,"rms":111.72323106721349,"max_abs":235.09704020383379,"worst":[{"capture":"V67_52","channel":"V2s2","position":41,"residual":235.09704020383379}]},"stress":{"n":46,"mae":27.06056251509437,"bias":21.27203633814156,"rms":42.900119084057714,"max_abs":134.30791268395524,"worst":[{"capture":"V67_53","channel":"V2s2","position":42,"residual":134.30791268395524}]},"pooled":{"n":46,"mae":173.24646790541314,"bias":173.24646790541314,"rms":181.30942650851355,"max_abs":278.39472874250987,"worst":[{"capture":"V67_52","channel":"V2s2","position":41,"residual":278.39472874250987}]},"previous":{"n":46,"mae":22.802036509765607,"bias":21.962175996158205,"rms":28.164326632372504,"max_abs":53.19339279313999,"worst":[{"capture":"V67_41","channel":"V2s2","position":30,"residual":53.19339279313999}]}}},"75%":{"P":{"copy":{"n":92,"mae":79.63852698041973,"bias":74.5936973499793,"rms":98.40697495507851,"max_abs":284.49227745059034,"worst":[{"capture":"V75_54","channel":"V2p","position":41,"residual":284.49227745059034}]},"constant":{"n":92,"mae":179.3038026028689,"bias":74.59369734997932,"rms":240.06830962825995,"max_abs":805.2178303174633,"worst":[{"capture":"V75_54","channel":"V2p","position":41,"residual":805.2178303174633}]},"stress":{"n":92,"mae":96.61320610131898,"bias":74.69578570645612,"rms":132.32718431282623,"max_abs":527.1013055462827,"worst":[{"capture":"V75_54","channel":"V2p","position":41,"residual":527.1013055462827}]},"pooled":{"n":92,"mae":132.6957356852991,"bias":74.59369734997927,"rms":163.9334385672236,"max_abs":489.45615602194084,"worst":[{"capture":"V75_54","channel":"V2p","position":41,"residual":489.45615602194084}]},"previous":{"n":92,"mae":27.314087682732566,"bias":-5.9557256456254155,"rms":38.06347216064446,"max_abs":113.7381201385997,"worst":[{"capture":"V75_53","channel":"V2p","position":40,"residual":113.7381201385997}]}},"S":{"copy":{"n":184,"mae":24.457611777574407,"bias":9.960216575567761,"rms":32.94155201706562,"max_abs":111.16865619690998,"worst":[{"capture":"V75_54","channel":"V2s2","position":41,"residual":111.16865619690998}]},"constant":{"n":184,"mae":71.2834505357895,"bias":9.960216575567902,"rms":89.7879237956773,"max_abs":275.7312595303338,"worst":[{"capture":"V75_54","channel":"V2s2","position":41,"residual":275.7312595303338}]},"stress":{"n":184,"mae":28.502103200672902,"bias":10.006393913456439,"rms":41.47335370007826,"max_abs":170.7988238301091,"worst":[{"capture":"V75_54","channel":"V2s2","position":41,"residual":170.7988238301091}]},"pooled":{"n":184,"mae":82.87046438371867,"bias":9.960216575567758,"rms":109.65524208695922,"max_abs":319.02894806900986,"worst":[{"capture":"V75_54","channel":"V2s2","position":41,"residual":319.02894806900986}]},"previous":{"n":184,"mae":9.744712184708053,"bias":4.910491930560971,"rms":13.014103483904012,"max_abs":43.48179422627982,"worst":[{"capture":"V75_55","channel":"V1s1","position":42,"residual":43.48179422627982}]}},"V1p":{"copy":{"n":46,"mae":66.65565459690592,"bias":65.95582541059157,"rms":72.12905303056183,"max_abs":129.24166818965932,"worst":[{"capture":"V75_42","channel":"V1p","position":29,"residual":129.24166818965932}]},"constant":{"n":46,"mae":76.15882789878393,"bias":65.95582541059144,"rms":91.59571926847524,"max_abs":173.6760824308294,"worst":[{"capture":"V75_49","channel":"V1p","position":36,"residual":173.6760824308294}]},"stress":{"n":46,"mae":66.21312827696967,"bias":66.1853787736709,"rms":73.4545024126017,"max_abs":158.85182535274544,"worst":[{"capture":"V75_43","channel":"V1p","position":30,"residual":158.85182535274544}]},"pooled":{"n":46,"mae":108.39595080439028,"bias":88.64976101348338,"rms":132.91372604282375,"max_abs":258.18807827347973,"worst":[{"capture":"V75_19","channel":"V1p","position":6,"residual":258.18807827347973}]},"previous":{"n":46,"mae":16.06638365913321,"bias":-5.780837307337151,"rms":22.88798072536756,"max_abs":94.43759862245952,"worst":[{"capture":"V75_20","channel":"V1p","position":7,"residual":-94.43759862245952}]}},"V1s1":{"copy":{"n":46,"mae":26.415253486867858,"bias":0.312652351124321,"rms":33.203356999571426,"max_abs":91.12117519258982,"worst":[{"capture":"V75_54","channel":"V1s1","position":41,"residual":91.12117519258982}]},"constant":{"n":46,"mae":51.987982741176516,"bias":0.31265235112451867,"rms":65.661038778176,"max_abs":162.80353091751522,"worst":[{"capture":"V75_55","channel":"V1s1","position":42,"residual":162.80353091751522}]},"stress":{"n":46,"mae":34.823778789896174,"bias":0.37598592845354334,"rms":45.9131976007225,"max_abs":128.14321282060018,"worst":[{"capture":"V75_54","channel":"V1s1","position":41,"residual":128.14321282060018}]},"pooled":{"n":46,"mae":70.81742195341383,"bias":-70.81742195341383,"rms":75.38786954407895,"max_abs":103.43112934986766,"worst":[{"capture":"V75_15","channel":"V1s1","position":2,"residual":-103.43112934986766}]},"previous":{"n":46,"mae":11.18137561524308,"bias":3.4500313455660727,"rms":15.252446526360245,"max_abs":43.48179422627982,"worst":[{"capture":"V75_55","channel":"V1s1","position":42,"residual":43.48179422627982}]}},"V1s2":{"copy":{"n":46,"mae":21.212147202174325,"bias":2.5270479543704054,"rms":25.561327848277895,"max_abs":63.03893769570004,"worst":[{"capture":"V75_54","channel":"V1s2","position":41,"residual":63.03893769570004}]},"constant":{"n":46,"mae":53.93577611128536,"bias":2.527047954370395,"rms":67.88234759208909,"max_abs":139.43610321153346,"worst":[{"capture":"V75_55","channel":"V1s2","position":42,"residual":139.43610321153346}]},"stress":{"n":46,"mae":27.027207145986516,"bias":2.6262860121582197,"rms":34.062267555290774,"max_abs":87.8914324692555,"worst":[{"capture":"V75_54","channel":"V1s2","position":41,"residual":87.8914324692555}]},"pooled":{"n":46,"mae":39.32694207462598,"bias":-39.32694207462598,"rms":43.303177371931724,"max_abs":65.8233351139952,"worst":[{"capture":"V75_34","channel":"V1s2","position":21,"residual":-65.8233351139952}]},"previous":{"n":46,"mae":8.662304308973678,"bias":2.09951488666412,"rms":11.771823464576041,"max_abs":29.674634107760085,"worst":[{"capture":"V75_55","channel":"V1s2","position":42,"residual":29.674634107760085}]}},"V2p":{"copy":{"n":46,"mae":92.62139936393352,"bias":83.23156928936703,"rms":119.01791944296998,"max_abs":284.49227745059034,"worst":[{"capture":"V75_54","channel":"V2p","position":41,"residual":284.49227745059034}]},"constant":{"n":46,"mae":282.44877730695384,"bias":83.2315692893672,"rms":326.9186608121825,"max_abs":805.2178303174633,"worst":[{"capture":"V75_54","channel":"V2p","position":41,"residual":805.2178303174633}]},"stress":{"n":46,"mae":127.01328392566829,"bias":83.20619263924134,"rms":172.1203169054672,"max_abs":527.1013055462827,"worst":[{"capture":"V75_54","channel":"V2p","position":41,"residual":527.1013055462827}]},"pooled":{"n":46,"mae":156.99552056620792,"bias":60.53763368647515,"rms":189.9533784652448,"max_abs":489.45615602194084,"worst":[{"capture":"V75_54","channel":"V2p","position":41,"residual":489.45615602194084}]},"previous":{"n":46,"mae":38.56179170633192,"bias":-6.130613983913681,"rms":48.72161906344569,"max_abs":113.7381201385997,"worst":[{"capture":"V75_53","channel":"V2p","position":40,"residual":113.7381201385997}]}},"V2s1":{"copy":{"n":46,"mae":12.630717994788721,"bias":3.771984600349598,"rms":15.659476565845344,"max_abs":40.87332625147019,"worst":[{"capture":"V75_56","channel":"V2s1","position":43,"residual":40.87332625147019}]},"constant":{"n":46,"mae":74.79506013061975,"bias":3.7719846003498056,"rms":89.73628206352609,"max_abs":215.6515089608538,"worst":[{"capture":"V75_20","channel":"V2s1","position":7,"residual":-215.6515089608538}]},"stress":{"n":46,"mae":15.63705042450457,"bias":3.7865729256762912,"rms":21.98630311797161,"max_abs":64.78682591847155,"worst":[{"capture":"V75_55","channel":"V2s1","position":42,"residual":64.78682591847155}]},"pooled":{"n":46,"mae":36.129971393424796,"bias":-35.22229178309923,"rms":47.59405000009857,"max_abs":120.81080973475991,"worst":[{"capture":"V75_20","channel":"V2s1","position":7,"residual":-120.81080973475991}]},"previous":{"n":46,"mae":5.989308411190717,"bias":2.131367282016754,"rms":7.612859111945656,"max_abs":24.439074086340042,"worst":[{"capture":"V75_56","channel":"V2s1","position":43,"residual":24.439074086340042}]}},"V2s2":{"copy":{"n":46,"mae":37.57232842646672,"bias":33.22918139642672,"rms":48.36858271076139,"max_abs":111.16865619690998,"worst":[{"capture":"V75_54","channel":"V2s2","position":41,"residual":111.16865619690998}]},"constant":{"n":46,"mae":104.41498316007639,"bias":33.22918139642689,"rms":123.59409205753468,"max_abs":275.7312595303338,"worst":[{"capture":"V75_54","channel":"V2s2","position":41,"residual":275.7312595303338}]},"stress":{"n":46,"mae":36.52037644230435,"bias":33.2367307875377,"rms":55.932986321138344,"max_abs":170.7988238301091,"worst":[{"capture":"V75_54","channel":"V2s2","position":41,"residual":170.7988238301091}]},"pooled":{"n":46,"mae":185.20752211341008,"bias":185.20752211341008,"rms":195.63588328393794,"max_abs":319.02894806900986,"worst":[{"capture":"V75_54","channel":"V2s2","position":41,"residual":319.02894806900986}]},"previous":{"n":46,"mae":13.145860403424738,"bias":11.961054207996936,"rms":15.757505557038348,"max_abs":40.63421932649999,"worst":[{"capture":"V75_54","channel":"V2s2","position":41,"residual":40.63421932649999}]}}},"80%":{"P":{"copy":{"n":92,"mae":86.24614036072744,"bias":84.06154584855612,"rms":117.87516115076399,"max_abs":413.4548406622798,"worst":[{"capture":"V80_55","channel":"V2p","position":41,"residual":413.4548406622798}]},"constant":{"n":92,"mae":188.3747337253444,"bias":84.06154584855615,"rms":260.362495584922,"max_abs":934.1803935291528,"worst":[{"capture":"V80_55","channel":"V2p","position":41,"residual":934.1803935291528}]},"stress":{"n":92,"mae":101.31200989867015,"bias":84.187776160453,"rms":153.62856929800049,"max_abs":656.0526955381147,"worst":[{"capture":"V80_55","channel":"V2p","position":41,"residual":656.0526955381147}]},"pooled":{"n":92,"mae":132.61018924052777,"bias":84.0615458485561,"rms":176.9149134102503,"max_abs":618.4187192336303,"worst":[{"capture":"V80_55","channel":"V2p","position":41,"residual":618.4187192336303}]},"previous":{"n":92,"mae":33.23050058143864,"bias":9.467848498576824,"rms":45.420776073017365,"max_abs":161.76577837722016,"worst":[{"capture":"V80_56","channel":"V2p","position":42,"residual":161.76577837722016}]}},"S":{"copy":{"n":184,"mae":33.2584653860336,"bias":20.92229697467487,"rms":45.51578849937471,"max_abs":144.1735248909099,"worst":[{"capture":"V80_55","channel":"V2s2","position":41,"residual":144.1735248909099}]},"constant":{"n":184,"mae":79.57694212825352,"bias":20.922296974675014,"rms":99.75272761407645,"max_abs":308.7361282243337,"worst":[{"capture":"V80_55","channel":"V2s2","position":41,"residual":308.7361282243337}]},"stress":{"n":184,"mae":36.86109688270731,"bias":20.979358289214446,"rms":53.55006506921731,"max_abs":205.2404840337258,"worst":[{"capture":"V80_56","channel":"V2s2","position":42,"residual":205.2404840337258}]},"pooled":{"n":184,"mae":83.61170650893244,"bias":20.92229697467487,"rms":116.64859846704047,"max_abs":352.0338167630098,"worst":[{"capture":"V80_55","channel":"V2s2","position":41,"residual":352.0338167630098}]},"previous":{"n":184,"mae":11.86734626563896,"bias":10.962080399107112,"rms":15.451963596019553,"max_abs":48.15411311778007,"worst":[{"capture":"V80_56","channel":"V2s2","position":42,"residual":48.15411311778007}]}},"V1p":{"copy":{"n":46,"mae":59.66903275276095,"bias":58.683502612109606,"rms":67.45817565346198,"max_abs":119.32633131312014,"worst":[{"capture":"V80_43","channel":"V1p","position":29,"residual":119.32633131312014}]},"constant":{"n":46,"mae":79.2900209654148,"bias":58.683502612109486,"rms":96.72886479168176,"max_abs":181.63557526417935,"worst":[{"capture":"V80_55","channel":"V1p","position":41,"residual":181.63557526417935}]},"stress":{"n":46,"mae":58.95960228997724,"bias":58.95960228997724,"rms":69.82883845432994,"max_abs":141.16729080165442,"worst":[{"capture":"V80_55","channel":"V1p","position":41,"residual":141.16729080165442}]},"pooled":{"n":46,"mae":94.8825132293381,"bias":81.37743821500143,"rms":115.91176392497873,"max_abs":216.52835985048478,"worst":[{"capture":"V80_21","channel":"V1p","position":7,"residual":216.52835985048478}]},"previous":{"n":46,"mae":21.228112355517645,"bias":-7.272322798481958,"rms":27.332955056832294,"max_abs":71.29585059893998,"worst":[{"capture":"V80_20","channel":"V1p","position":6,"residual":-71.29585059893998}]}},"V1s1":{"copy":{"n":46,"mae":32.95782862066501,"bias":11.130500737712362,"rms":43.435243476353975,"max_abs":123.9006920572997,"worst":[{"capture":"V80_55","channel":"V1s1","position":41,"residual":123.9006920572997}]},"constant":{"n":46,"mae":58.88935303378523,"bias":11.130500737712559,"rms":75.48014709875754,"max_abs":195.46597618191527,"worst":[{"capture":"V80_55","channel":"V1s1","position":41,"residual":195.46597618191527}]},"stress":{"n":46,"mae":40.2329896845837,"bias":11.207246224685457,"rms":55.63001382437395,"max_abs":160.90583013219293,"worst":[{"capture":"V80_55","channel":"V1s1","position":41,"residual":160.90583013219293}]},"pooled":{"n":46,"mae":61.11082671428294,"bias":-59.99957356682578,"rms":67.60935665660152,"max_abs":103.72194502301,"worst":[{"capture":"V80_26","channel":"V1s1","position":12,"residual":-103.72194502301}]},"previous":{"n":46,"mae":11.064610836617168,"bias":10.81784838658804,"rms":15.13158014709101,"max_abs":46.79867535755966,"worst":[{"capture":"V80_58","channel":"V1s1","position":44,"residual":46.79867535755966}]}},"V1s2":{"copy":{"n":46,"mae":27.453228281218504,"bias":10.947705256321905,"rms":34.68884082971547,"max_abs":83.10247532071025,"worst":[{"capture":"V80_55","channel":"V1s2","position":41,"residual":83.10247532071025}]},"constant":{"n":46,"mae":59.869163218290545,"bias":10.947705256321896,"rms":74.7336929061671,"max_abs":158.91025751576353,"worst":[{"capture":"V80_55","channel":"V1s2","position":41,"residual":158.91025751576353}]},"stress":{"n":46,"mae":32.592807643179235,"bias":11.067881341585975,"rms":42.53797140347204,"max_abs":107.9286848968577,"worst":[{"capture":"V80_55","channel":"V1s2","position":41,"residual":107.9286848968577}]},"pooled":{"n":46,"mae":33.38619514308445,"bias":-30.906284772674486,"rms":38.525327424136755,"max_abs":77.85666041375771,"worst":[{"capture":"V80_27","channel":"V1s2","position":13,"residual":-77.85666041375771}]},"previous":{"n":46,"mae":9.947080747069352,"bias":8.4206573019515,"rms":12.524969063151312,"max_abs":26.73970892221996,"worst":[{"capture":"V80_59","channel":"V1s2","position":45,"residual":26.73970892221996}]}},"V2p":{"copy":{"n":46,"mae":112.82324796869392,"bias":109.43958908500262,"rms":152.4417979759614,"max_abs":413.4548406622798,"worst":[{"capture":"V80_55","channel":"V2p","position":41,"residual":413.4548406622798}]},"constant":{"n":46,"mae":297.45944648527404,"bias":109.43958908500281,"rms":355.2756464078696,"max_abs":934.1803935291528,"worst":[{"capture":"V80_55","channel":"V2p","position":41,"residual":934.1803935291528}]},"stress":{"n":46,"mae":143.66441750736303,"bias":109.41595003092876,"rms":205.73625817832928,"max_abs":656.0526955381147,"worst":[{"capture":"V80_55","channel":"V2p","position":41,"residual":656.0526955381147}]},"pooled":{"n":46,"mae":170.33786525171743,"bias":86.74565348211075,"rms":221.72558751238594,"max_abs":618.4187192336303,"worst":[{"capture":"V80_55","channel":"V2p","position":41,"residual":618.4187192336303}]},"previous":{"n":46,"mae":45.232888807359636,"bias":26.208019795635604,"rms":58.12919547019001,"max_abs":161.76577837722016,"worst":[{"capture":"V80_56","channel":"V2p","position":42,"residual":161.76577837722016}]}},"V2s1":{"copy":{"n":46,"mae":20.3965920563374,"bias":11.606297240136547,"rms":25.547380322084575,"max_abs":64.21551120554022,"worst":[{"capture":"V80_55","channel":"V2s1","position":41,"residual":64.21551120554022}]},"constant":{"n":46,"mae":82.04713221506084,"bias":11.606297240136755,"rms":97.08773800218252,"max_abs":207.2553951946138,"worst":[{"capture":"V80_21","channel":"V2s1","position":7,"residual":-207.2553951946138}]},"stress":{"n":46,"mae":22.805981184392543,"bias":11.626017175914978,"rms":32.35884361000959,"max_abs":97.09330749774836,"worst":[{"capture":"V80_56","channel":"V2s1","position":42,"residual":97.09330749774836}]},"pooled":{"n":46,"mae":37.966778796850306,"bias":-27.387979143312283,"rms":47.72652048916541,"max_abs":112.41469596851994,"worst":[{"capture":"V80_21","channel":"V2s1","position":7,"residual":-112.41469596851994}]},"previous":{"n":46,"mae":9.682190210767361,"bias":7.8343126397869485,"rms":12.972888609267072,"max_abs":36.53611549952984,"worst":[{"capture":"V80_55","channel":"V2s1","position":41,"residual":36.53611549952984}]}},"V2s2":{"copy":{"n":46,"mae":52.22621258591347,"bias":50.004684664528675,"rms":67.41026120405203,"max_abs":144.1735248909099,"worst":[{"capture":"V80_55","channel":"V2s2","position":41,"residual":144.1735248909099}]},"constant":{"n":46,"mae":117.50212004587748,"bias":50.004684664528845,"rms":138.18111424492395,"max_abs":308.7361282243337,"worst":[{"capture":"V80_55","channel":"V2s2","position":41,"residual":308.7361282243337}]},"stress":{"n":46,"mae":51.81260901867373,"bias":50.01628841467138,"rms":74.29108739727754,"max_abs":205.2404840337258,"worst":[{"capture":"V80_56","channel":"V2s2","position":42,"residual":205.2404840337258}]},"pooled":{"n":46,"mae":201.98302538151202,"bias":201.98302538151202,"rms":214.69637951917153,"max_abs":352.0338167630098,"worst":[{"capture":"V80_55","channel":"V2s2","position":41,"residual":352.0338167630098}]},"previous":{"n":46,"mae":16.775503268101957,"bias":16.775503268101957,"rms":20.022919598341957,"max_abs":48.15411311778007,"worst":[{"capture":"V80_56","channel":"V2s2","position":42,"residual":48.15411311778007}]}}},"all":{"P":{"copy":{"n":368,"mae":77.88682222400813,"bias":74.11730172917774,"rms":97.62495466096841,"mean_tab_rms":96.39371964960213,"max_abs":413.4548406622798,"worst":[{"capture":"V80_55","channel":"V2p","position":41,"residual":413.4548406622798}]},"constant":{"n":368,"mae":171.6438050216558,"bias":74.11730172917777,"rms":233.15119979450338,"mean_tab_rms":232.16577440187078,"max_abs":934.1803935291528,"worst":[{"capture":"V80_55","channel":"V2p","position":41,"residual":934.1803935291528}]},"stress":{"n":368,"mae":91.1731077880859,"bias":74.21550487513062,"rms":129.262177872808,"mean_tab_rms":128.08501198225744,"max_abs":656.0526955381147,"worst":[{"capture":"V80_55","channel":"V2p","position":41,"residual":656.0526955381147}]},"pooled":{"n":368,"mae":125.79878970332335,"bias":74.11730172917771,"rms":158.94259376245085,"mean_tab_rms":158.16478950231965,"max_abs":618.4187192336303,"worst":[{"capture":"V80_55","channel":"V2p","position":41,"residual":618.4187192336303}]},"previous":{"n":368,"mae":40.97731632718615,"bias":21.01538646213903,"rms":53.977469172951544,"mean_tab_rms":52.24700280272595,"max_abs":185.78258476570954,"worst":[{"capture":"V50_22","channel":"V2p","position":13,"residual":185.78258476570954}]}},"S":{"copy":{"n":736,"mae":20.745721604207667,"bias":7.980205229005021,"rms":30.668484670295502,"mean_tab_rms":27.90003011328719,"max_abs":144.1735248909099,"worst":[{"capture":"V80_55","channel":"V2s2","position":41,"residual":144.1735248909099}]},"constant":{"n":736,"mae":68.24812101177334,"bias":7.980205229005162,"rms":86.35205791988709,"mean_tab_rms":85.74205844049385,"max_abs":308.7361282243337,"worst":[{"capture":"V80_55","channel":"V2s2","position":41,"residual":308.7361282243337}]},"stress":{"n":736,"mae":26.05576467581528,"bias":8.024641755067558,"rms":39.016316638913096,"mean_tab_rms":37.30104794907743,"max_abs":205.2404840337258,"worst":[{"capture":"V80_56","channel":"V2s2","position":42,"residual":205.2404840337258}]},"pooled":{"n":736,"mae":81.94864002683407,"bias":7.980205229005019,"rms":106.60939270816134,"mean_tab_rms":106.31919825071562,"max_abs":352.0338167630098,"worst":[{"capture":"V80_55","channel":"V2s2","position":41,"residual":352.0338167630098}]},"previous":{"n":736,"mae":10.923491131448149,"bias":5.230574243668718,"rms":14.551495624765634,"mean_tab_rms":14.348945301914814,"max_abs":53.19339279313999,"worst":[{"capture":"V67_41","channel":"V2s2","position":30,"residual":53.19339279313999}]}},"V1p":{"copy":{"n":184,"mae":59.83185799029164,"bias":59.38896379002641,"rms":66.43246914837042,"mean_tab_rms":65.45466164425935,"max_abs":129.24166818965932,"worst":[{"capture":"V75_42","channel":"V1p","position":29,"residual":129.24166818965932}]},"constant":{"n":184,"mae":72.09205070567278,"bias":59.38896379002628,"rms":88.49478012335977,"mean_tab_rms":87.96905379077124,"max_abs":181.63557526417935,"worst":[{"capture":"V80_55","channel":"V1p","position":41,"residual":181.63557526417935}]},"stress":{"n":184,"mae":59.620272774059494,"bias":59.6133353982348,"rms":67.6258791948509,"mean_tab_rms":66.60231410501324,"max_abs":158.85182535274544,"worst":[{"capture":"V75_43","channel":"V1p","position":30,"residual":158.85182535274544}]},"pooled":{"n":184,"mae":105.90351823306852,"bias":82.08289939291822,"rms":130.03465548628404,"mean_tab_rms":129.65643130602666,"max_abs":264.10026523567467,"worst":[{"capture":"V67_18","channel":"V1p","position":7,"residual":264.10026523567467}]},"previous":{"n":184,"mae":27.33650755584109,"bias":14.670875653027403,"rms":33.980450830873345,"mean_tab_rms":32.79150683650717,"max_abs":94.43759862245952,"worst":[{"capture":"V75_20","channel":"V1p","position":7,"residual":-94.43759862245952}]}},"V1s1":{"copy":{"n":184,"mae":21.227152755717512,"bias":0.14534376750965403,"rms":29.512046819078414,"mean_tab_rms":26.720541050468984,"max_abs":123.9006920572997,"worst":[{"capture":"V80_55","channel":"V1s1","position":41,"residual":123.9006920572997}]},"constant":{"n":184,"mae":47.73670468756717,"bias":0.14534376750985145,"rms":60.34045875451972,"mean_tab_rms":59.01645789865937,"max_abs":195.46597618191527,"worst":[{"capture":"V80_55","channel":"V1s1","position":41,"residual":195.46597618191527}]},"stress":{"n":184,"mae":29.942396776820516,"bias":0.2069859803869094,"rms":41.39772369706041,"mean_tab_rms":39.598822874237335,"max_abs":160.90583013219293,"worst":[{"capture":"V80_55","channel":"V1s1","position":41,"residual":160.90583013219293}]},"pooled":{"n":184,"mae":71.31819632005148,"bias":-70.9847305370285,"rms":76.23933964196381,"mean_tab_rms":76.02676822170828,"max_abs":103.75601435084718,"worst":[{"capture":"V50_33","channel":"V1s1","position":24,"residual":-103.75601435084718}]},"previous":{"n":184,"mae":10.635609093971805,"bias":2.78262518442809,"rms":13.962410809870057,"mean_tab_rms":13.845011969938323,"max_abs":46.79867535755966,"worst":[{"capture":"V80_58","channel":"V1s1","position":44,"residual":46.79867535755966}]}},"V1s2":{"copy":{"n":184,"mae":18.61250586852429,"bias":2.5727497619274167,"rms":24.040177574543804,"mean_tab_rms":22.48335172864622,"max_abs":83.10247532071025,"worst":[{"capture":"V80_55","channel":"V1s2","position":41,"residual":83.10247532071025}]},"constant":{"n":184,"mae":55.28611750146426,"bias":2.572749761927407,"rms":67.0366948456923,"mean_tab_rms":66.82958790243899,"max_abs":158.91025751576353,"worst":[{"capture":"V80_55","channel":"V1s2","position":41,"residual":158.91025751576353}]},"stress":{"n":184,"mae":24.83253007123472,"bias":2.6693730781001115,"rms":32.0993922389613,"mean_tab_rms":31.081301698312036,"max_abs":107.9286848968577,"worst":[{"capture":"V80_55","channel":"V1s2","position":41,"residual":107.9286848968577}]},"pooled":{"n":184,"mae":39.93088203664135,"bias":-39.28124026706897,"rms":44.58234149909021,"mean_tab_rms":44.36860781403367,"max_abs":89.01431314236243,"worst":[{"capture":"V50_38","channel":"V1s2","position":29,"residual":-89.01431314236243}]},"previous":{"n":184,"mae":9.87913094940994,"bias":2.7369263140804763,"rms":12.279647718869938,"mean_tab_rms":12.274836179123087,"max_abs":29.674634107760085,"worst":[{"capture":"V75_55","channel":"V1s2","position":42,"residual":29.674634107760085}]}},"V2p":{"copy":{"n":184,"mae":95.9417864577246,"bias":88.84563966832907,"rms":121.02888327983155,"mean_tab_rms":119.15954836745101,"max_abs":413.4548406622798,"worst":[{"capture":"V80_55","channel":"V2p","position":41,"residual":413.4548406622798}]},"constant":{"n":184,"mae":271.1955593376388,"bias":88.84563966832924,"rms":317.6281439390267,"mean_tab_rms":316.3004457520303,"max_abs":934.1803935291528,"worst":[{"capture":"V80_55","channel":"V2p","position":41,"residual":934.1803935291528}]},"stress":{"n":184,"mae":122.72594280211229,"bias":88.81767435202644,"rms":169.83569035973073,"mean_tab_rms":168.10409186565067,"max_abs":656.0526955381147,"worst":[{"capture":"V80_55","channel":"V2p","position":41,"residual":656.0526955381147}]},"pooled":{"n":184,"mae":145.69406117357818,"bias":66.15170406543719,"rms":183.34798770762222,"mean_tab_rms":180.96228656717264,"max_abs":618.4187192336303,"worst":[{"capture":"V80_55","channel":"V2p","position":41,"residual":618.4187192336303}]},"previous":{"n":184,"mae":54.61812509853121,"bias":27.359897271250656,"rms":68.3554190826482,"mean_tab_rms":66.19296589797052,"max_abs":185.78258476570954,"worst":[{"capture":"V50_22","channel":"V2p","position":13,"residual":185.78258476570954}]}},"V2s1":{"copy":{"n":184,"mae":11.880478035162948,"bias":3.2507412761688252,"rms":16.346519382929714,"mean_tab_rms":14.887091207244909,"max_abs":64.21551120554022,"worst":[{"capture":"V80_55","channel":"V2s1","position":41,"residual":64.21551120554022}]},"constant":{"n":184,"mae":72.70761112718836,"bias":3.250741276169033,"rms":87.78861450373795,"mean_tab_rms":87.52816614432734,"max_abs":215.6515089608538,"worst":[{"capture":"V75_20","channel":"V2s1","position":7,"residual":-215.6515089608538}]},"stress":{"n":184,"mae":15.535000016815003,"bias":3.264001970010253,"rms":22.359345841813294,"mean_tab_rms":21.198497969911855,"max_abs":97.09330749774836,"worst":[{"capture":"V80_56","channel":"V2s1","position":42,"residual":97.09330749774836}]},"pooled":{"n":184,"mae":38.615154923245896,"bias":-35.74353510728,"rms":47.396558513709365,"mean_tab_rms":47.38983337017376,"max_abs":120.81080973475991,"worst":[{"capture":"V75_20","channel":"V2s1","position":7,"residual":-120.81080973475991}]},"previous":{"n":184,"mae":7.408150194759356,"bias":2.9015743100341367,"rms":9.779059385570962,"mean_tab_rms":9.547848553492154,"max_abs":36.53611549952984,"worst":[{"capture":"V80_55","channel":"V2s1","position":41,"residual":36.53611549952984}]}},"V2s2":{"copy":{"n":184,"mae":31.262749757425915,"bias":25.95198611041419,"rms":45.23410291677098,"mean_tab_rms":40.66861470857018,"max_abs":144.1735248909099,"worst":[{"capture":"V80_55","channel":"V2s2","position":41,"residual":144.1735248909099}]},"constant":{"n":184,"mae":97.26205073087355,"bias":25.95198611041436,"rms":118.2581133494521,"mean_tab_rms":117.20778633151035,"max_abs":308.7361282243337,"worst":[{"capture":"V80_55","channel":"V2s2","position":41,"residual":308.7361282243337}]},"stress":{"n":184,"mae":33.913131838390875,"bias":25.958205991772957,"rms":53.33862578272006,"mean_tab_rms":50.74743604322377,"max_abs":205.2404840337258,"worst":[{"capture":"V80_56","channel":"V2s2","position":42,"residual":205.2404840337258}]},"pooled":{"n":184,"mae":177.93032682739755,"bias":177.93032682739755,"rms":188.19084625157555,"mean_tab_rms":186.9793806770253,"max_abs":352.0338167630098,"worst":[{"capture":"V80_55","channel":"V2s2","position":41,"residual":352.0338167630098}]},"previous":{"n":184,"mae":15.77107428765149,"bias":12.501171166132169,"rms":20.139896560822905,"mean_tab_rms":19.340440365938008,"max_abs":53.19339279313999,"worst":[{"capture":"V67_41","channel":"V2s2","position":30,"residual":53.19339279313999}]}}}},"shared_speed_lower_bound":{"50%":{"P":{"rms":117.22412228740855,"rows":[50.92805609752986,90.69046918814001,123.26662900353995,188.4408852943002,181.2806717058802,171.02876518383027,134.2234102861703,150.6214577434198,148.44353915722968,149.16006430458037,113.56334656549507,70.45775395726514,8.153269233269839,23.464434860065012,40.962230484315114,75.55229267975983,101.84824677268989,134.9833064987347,144.0474084101147,121.3530753383252,93.61833731577963,72.83450278850523,67.33172706694995,5.168691943350041,29.50131313720476,53.01132738743536,70.24219330554979,80.7588911969051,93.32066288260512,98.9178446082401,85.736790357485,107.27054162019977,50.546949225889875,48.20391651672526,18.732487719114943,19.376420246314865,35.831999220419675,81.2329883719699,130.56030580040488,199.21223072755993,272.03673865584005,227.86469991777994,191.90326914635034,118.93024976278502,110.07487617927472,56.576250128624906]},"S":{"rms":94.8928526951799,"rows":[79.70522412945262,85.30983316304338,82.76286993786242,67.96759549202503,62.397148105100214,58.89054096867224,67.58222512453658,60.41390450857795,61.87894673653843,67.39473707873627,80.6727312144514,87.45602269913982,82.50454302451259,89.4990285246189,95.3096295843457,95.2902564388081,87.83071002961022,83.07377459103189,76.1325720357124,84.03194788639152,89.80565603730534,95.04680287494013,94.63586105332878,91.7217491008981,88.43177543474627,94.9017742335014,102.34147095118917,108.41943548972769,113.6911672614523,117.78570763120739,120.27667809931756,114.4008633855352,108.56093637337743,105.1415755338142,93.52738177078044,84.08698231375669,90.6720251885531,100.42114451962418,103.41419052829788,115.45747922631747,134.70020794418875,132.47581100326323,118.70295007797128,112.45036414192916,102.34613428468968,93.72421000274322]}},"67%":{"P":{"rms":131.5138494113663,"rows":[26.812832577704743,63.307594193385285,120.39352851124477,195.69583917826003,180.79603970834523,215.00955074141484,222.46692639699995,227.649560982195,218.67388014339485,206.95321514010493,155.644145202265,110.33158687259993,9.495281364214861,24.726844679374608,58.6637017397602,89.60049414054492,120.33614573163504,108.92401425611479,137.0655468489299,118.86526623438476,111.37824630399018,93.74507344697031,78.39759221399027,33.14425164391514,45.136566263524855,48.41201923248991,68.86002156866971,91.74084427525486,83.29886340030998,115.28318832056493,122.64557533166499,87.97229454689523,97.32670845868506,72.06390364380013,23.57469460699531,11.137718612314984,48.970126830819936,107.56499093410503,151.59496104925483,189.86099848922004,274.58073091761526,210.99429910152503,200.1273208894254,84.13051190890474,116.57891055954997,37.687844350220075]},"S":{"rms":102.23526017698784,"rows":[94.9571706983375,93.77294201254969,86.13411522194919,73.67368871486406,61.837892379205236,62.982927311468835,66.08676638773456,62.244079113932834,61.66139674826919,69.93789182575422,85.06295834412377,94.6872587843909,94.42627680346241,99.33888360754864,102.63567097634575,99.42027226016357,91.74456441195254,86.24689816585814,79.31707058763844,84.13289903980434,91.42508036834258,95.94835912821434,101.45732784355846,97.40603717771525,99.12469102994076,105.21042832440054,113.08914775335165,117.84424803287462,124.64971157510587,132.94582032697153,132.5159219352549,129.81094362868149,122.96650369941362,116.42177638201366,106.19451257846482,97.28327506073158,103.9327067485867,105.85757368860743,115.16035758514997,121.68900837371757,136.31968301943473,136.712592340683,125.81810737588945,117.51116618901622,108.84020157569817,99.93928304919665]}},"75%":{"P":{"rms":137.85048981725663,"rows":[27.27097864364987,66.45605270551005,155.33144330871983,171.68454152023014,211.20412016186492,250.69598300591997,154.89155333933013,216.96902809259473,195.4976303036301,199.9669883739548,141.21478617229013,107.09209025578002,34.51101040010508,31.79450577014495,57.43875748538994,105.46507145899477,127.63688733247,141.98417282172022,140.32147555400525,141.23656071167488,142.38965130444012,102.63359484005468,113.79639539973005,32.42563172861992,4.5791106100646175,36.7383246069503,51.65439824154009,82.30833078603018,103.09486139516503,110.7222627924798,122.14195276483997,113.30034237279506,94.8611388231052,70.10921406758007,24.100115627894866,1.6424981421150733,31.635686287669614,95.74712055940518,121.9061424669053,248.25552791781,306.11969220356013,234.84459217098993,196.01985793439508,134.15653714586506,139.38274219027016,48.75257205913476]},"S":{"rms":106.09038237095747,"rows":[101.77127354449591,102.05093744681218,90.6472620091944,75.55997346835845,65.34056068618156,62.75542622481114,64.88725443440569,63.72903220747864,62.85820316710918,74.08827695503554,90.04817951674771,101.41241695571226,103.7947090627623,106.75899508644076,106.46380646366217,101.96595851606658,95.37022802338379,86.6791797237345,80.47512646105602,86.28365467223131,93.89685831413043,99.51723970158871,106.63842984305101,104.15448676192558,104.50807765440372,110.73605103431778,118.90746084000524,123.70621770492436,131.1549610429772,137.48305154950523,137.11333053078107,134.16009384969368,128.95858451243495,122.67262659815978,116.88709487195818,105.76987486149856,104.73419902972535,110.70729212874616,117.03137011352204,121.52089885811733,142.08594542571464,132.55854992949628,121.75834913814458,116.57572103469417,109.33526086682998,107.13778680813456]}},"80%":{"P":{"rms":141.01712929733813,"rows":[1.8221929882301993,86.70968766271017,145.96675261432983,172.95834530930006,177.10935277871477,175.44531348427972,213.5157678881901,182.69644241516517,185.11108704141043,181.16069565581984,151.36261424813028,101.45630621914506,9.249917087315225,3.7724345977349003,59.324330750284844,71.17104742508991,76.89317948988992,105.6894099321803,116.66636799954995,110.37454248752465,115.80672522818986,89.86964582689507,73.83222432496996,29.178715575045317,21.113673990384996,16.644969298404703,51.82222891046513,90.96569469114502,110.20461745527473,175.66723078843506,154.27434017531505,149.12925253674985,107.6052761504252,67.36631958481985,33.41486472038514,6.182771451954977,51.193169078539995,106.27394453217039,170.66787488997988,252.9063187449351,353.5784735295947,306.89872302250524,237.81306415746985,157.01443317852,74.95222224540521,64.92258704072992]},"S":{"rms":109.41853223025386,"rows":[110.03306572313319,105.61119457904022,93.05025587573286,78.37172550490358,67.53458002046231,62.444666508435546,64.35104916852156,63.27526214545671,66.59339577137882,76.3429440871544,89.86182799443979,103.2464107965209,110.91040263734845,109.7027527903203,112.39133252010147,103.48737486772782,95.04756544145772,87.72373845762193,82.02858461230365,86.51799177218115,92.83126495476426,101.50987306474767,109.34900352767667,109.01810749531028,110.31362215022374,116.09773486892352,122.9921928399371,128.00441798504067,134.00781182239078,141.63241759974954,144.64645763075555,139.50342448859678,134.03470820928817,128.75169305562002,121.24123694832247,110.74243676714528,109.17774702569797,113.99228396953889,121.15426654517746,123.81058575532273,143.74632969766435,142.98017026529905,126.33634340960373,114.558620194717,110.5362228369452,106.22600085639112]}},"all":{"P":{"rms":132.21760069216256,"mean_tab_rms":131.9013977033424},"S":{"rms":103.30087892066138,"mean_tab_rms":103.15925686834477}}}}</script>
+<script>(() => {
+'use strict';
+const id=k=>document.getElementById(k), all=k=>Array.from(document.querySelectorAll(k));
+const set=(k,x)=>{id(k).textContent=x},html=(k,x)=>{id(k).innerHTML=x};
+const data=JSON.parse(id('report').textContent);
+const labels=data.sheets, channels=data.channels, pressure=data.alignment;
+const groups={P:[0,3],S:[1,2,4,5]};
+const names={copy:'Initial copy',constant:'Channel constant',stress:'Linear stress',pooled:'Mode mean',previous:'Previous sheet'};
+const values=Object.fromEntries(labels.map(k=>[k,[]]));
+for(const line of id('csv').textContent.trim().split(/\r?\n/).slice(1)){
+ const a=line.split(','),x=values[a[0]];
+ if(!x||a.length!==11||!a.slice(3).every(y=>Number.isFinite(+y)))throw Error('Unexpected capture');
+ x.push({row:+a[1],id:a[2],pc:+a[3],sd:+a[4],v:a.slice(5).map(Number)});
+}
+if(labels.some(k=>values[k].length!==46))throw Error('Incomplete sheet');
+const mean=v=>v.reduce((a,b)=>a+b,0)/v.length;
+const predictions={};
+for(const q of [1,2,3,4]){
+ const k=labels[q];
+ predictions[k]=values[k].map((t,j)=>{
+  const v=values.Initial[j].v,previous=values[labels[q-1]][j].v;
+  const pooled=[];
+  for(const group of Object.values(groups)){
+   const mu=mean(group.map(c=>v[c]));group.forEach(c=>{pooled[c]=mu});
+  }
+  const fit=channels.map(c=>data.parameters[c]);
+  return {copy:v,constant:fit.map(h=>h.mean),stress:fit.map(h=>h.intercept+h.pc*t.pc+h.sdiff*t.sd),pooled,previous};
+ });
+}
+const rule='var(--rule)',warm='var(--fire)',cool='var(--ice)',pale='var(--pale)',dim='var(--gray)',dark='var(--bg)',rose='var(--rose)';
+const num=(x,n=2)=>x.toFixed(n).replace('-','−');
+const sign=(x,n=2)=>(x>0?'+':'')+num(x,n);
+const row=(label,items,style='')=>'<tr class="'+style+'"><th scope="row">'+label+'</th>'+items.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+const text=(x,y,label,a='middle',c=dim,z=12)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="'+a+'" font-size="'+z+'">'+label+'</text>';
+const rect=(x,y,w,h,c,b='none',stroke=1)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" stroke="'+b+'" stroke-width="'+stroke+'"/>';
+const line=(x,y,u,v,c=rule,d=1,dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+d+'" stroke-dasharray="'+dash+'"/>';
+const dot=(x,y,r,c,b=dark)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="'+b+'" stroke-width="1.1"/>';
+const path=(pts,c,d=1,dash='',fill='none')=>'<path d="'+pts.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join('')+'" fill="'+fill+'" stroke="'+c+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+d+'" stroke-dasharray="'+dash+'"/>';
+const width=k=>Math.max(270,Math.round(id(k).clientWidth));
+const axis=(k,w,h,ink,label)=>{
+ const node=id(k);
+ node.setAttribute('viewBox','0 0 '+w+' '+h);
+ node.setAttribute('aria-label',label);
+ node.innerHTML=ink;
+};
+function range(k,v,label){
+ const e=id(k);e.value=v;e.setAttribute('aria-valuetext',label);
+ e.style.setProperty('--pos',(v-e.min)*100/(e.max-e.min)+'%');
+}
+let tab='80%', pos=40, channel=3;
+const before=()=>labels[labels.indexOf(tab)-1];
+const positions=Array.from({length:46},(_,i)=>i);
+const previous=()=>values[before()], observed=()=>values[tab];
+const err=(method,i,j)=>predictions[tab][i][method][j]-observed()[i].v[j];
+const change=(i,j)=>Math.abs(err('copy',i,j))-Math.abs(err('previous',i,j));
+const box={};
+function paths(){
+ const w=width('paths'),small=w<405;
+ const left=42,right=w-10,step=(right-left)/45,ht=small?123:142;
+ const X=i=>left+i*step,ticks=small?[0,9,19,29,39,45]:[0,6,12,18,24,30,36,40,45];
+ const curves=[[values.Initial,pale,1.4,'5 4'],[previous(),cool,1.85,''],[observed(),warm,2.25,'']];
+ let ink='';
+ const ids=before()==='Initial'?[0,2]:[0,1,2];
+ for(const [a,k] of [3,5].entries()){
+  const top=a*(ht+39)+28,base=top+ht;
+  const floor=a?3000:5400,ceiling=a?3900:6900;
+  const Y=s=>base-(s-floor)/(ceiling-floor)*ht;
+  ink+=text(0,top-12,channels[k]+'   /   '+(a?'S wave':'P wave'),'start',pale,13);
+  ink+=text(right,top-12,num(observed()[pos].v[k],1)+' m/s','end',warm,14);
+  for(let j=0;j<4;j++){
+   const v=floor+j*(ceiling-floor)/3,y=Y(v);
+   ink+=line(left,y,right,y)+text(left-7,y+4,v,'end');
+  }
+  for(const i of ticks){
+   ink+=line(X(i),top,X(i),base,rule,.65);
+   if(a)ink+=text(X(i),base+19,i+1,'middle',i===pos?pale:dim);
+  }
+  for(const q of ids){
+   const [source,color,n,dash]=curves[q];
+   ink+=path(source.map((p,i)=>[X(i),Y(p.v[k])]),color,n,dash);
+  }
+  for(const i of positions)ink+=dot(X(i),Y(observed()[i].v[k]),small?1.25:1.65,warm,warm);
+  ink+=line(X(pos),top,X(pos),base,dim,1,'2 3');
+  for(const q of ids){
+   const [source,color]=curves[q],x=X(pos),y=Y(source[pos].v[k]);
+   ink+=q===0?rect(x-3.6,y-3.6,7.2,7.2,color,dark):dot(x,y,q===1?4.2:5.1,color);
+  }
+ }
+ const current=observed()[pos],p=err('copy',pos,3),s=err('copy',pos,5);
+ const label='Initial minus '+current.id+' at position '+(pos+1)+'. V2p '+sign(p,2)+' m/s, V2s2 '+sign(s,2)+' m/s.';
+ axis('paths',w,2*ht+96,ink,'V2p and V2s2 speeds across 46 captures. '+label);
+ set('description',label);
+ set('trace-id',current.id);
+ set('meas-label','Target '+tab);
+ set('prev-label','Previous '+before());id('prev-label').hidden=before()==='Initial';
+ box.paths={left,step};
+}
+function heat(){
+ const w=width('heatmap'),left=43,cell=(w-left-3)/46,dy=w<380?24:29;
+ const top=6,H=top+dy*6+41;
+ const color=x=>x>0?cool:x<0?rose:'var(--neutral)';
+ const tally=[0,0,0];let ink='';
+ channels.forEach((c,j)=>{
+  const y=top+j*dy+(j>=3?9:0);
+  ink+=text(left-7,y+dy/2+4,c,'end',j===channel?pale:dim,w<385?11:12);
+  for(const i of positions){
+   const delta=change(i,j);tally[delta>0?0:delta<0?1:2]++;
+   ink+=rect(left+i*cell+.5,y+1,cell-1,dy-2,color(delta));
+   if(delta<0)ink+=line(left+i*cell+.75,y+dy-3,left+(i+1)*cell-.75,y+3,'#934740',1.2);
+  }
+ });
+ const x=left+pos*cell,sy=top+channel*dy+(channel>=3?9:0);
+ ink+=rect(x-.55,top-1,cell+1.1,dy*6+11,'none',pale,1);
+ ink+=rect(x,sy,cell,dy,'none',dark,2.4)+rect(x-1,sy-1,cell+2,dy+2,'none',pale,1);
+ for(const i of (w<390?[0,9,19,29,39,45]:[0,6,12,18,24,30,36,40,45]))ink+=text(left+(i+.5)*cell,H-9,i+1);
+ const caption=tally[0]+' smaller misses, '+tally[1]+' larger and '+tally[2]+' tied across 276 readings. This counts individual comparisons. The main score averages error magnitudes.';
+ axis('heatmap',w,H,ink,'Each column is one position. '+caption);
+ set('counts',caption);
+ box.heatmap={left,cell,top,dy};
+}
+function explain(){
+ const t=observed()[pos],v=previous()[pos],u=values.Initial[pos];
+ set('picked',t.id+'   /   '+channels[channel]);set('current',tab);set('previous',before()==='Initial'?'Previous':before());
+ html('readings',channels.map((k,j)=>row(k,[u,v,t].map(r=>num(r.v[j],2)),j===channel?'selected':'')).join(''));
+ const delta=change(pos,channel),a=err('copy',pos,channel),b=err('previous',pos,channel);
+ set('gain',delta===0?'Same absolute error':num(Math.abs(delta))+' m/s '+(delta>0?'smaller':'larger')+' miss');
+ id('gain').style.color=delta===0?pale:delta>0?cool:rose;
+ set('reason',channels[channel]+' at '+t.id+'. Initial misses by '+num(Math.abs(a))+' m/s. Copying '+before()+' misses by '+num(Math.abs(b))+' m/s.');
+ set('ids',before()==='Initial'?'Both use '+u.id+'. The target is '+t.id+'.':'In order of comparison, '+u.id+', '+v.id+' and '+t.id+'.');
+}
+function witness(){
+ const reading=observed()[pos],method=id('method').value;
+ set('case-caption',channels[channel]+' at '+reading.id+' · measured '+num(reading.v[channel])+' m/s');
+ html('case-rows',Object.entries(names).map(([k,name])=>row(name,[num(predictions[tab][pos][k][channel]),sign(err(k,pos,channel))],k===method?'selected':'')).join(''));
+}
+function sync(){
+ for(const e of all('[data-sheet]'))e.setAttribute('aria-pressed',String(e.dataset.sheet===tab));
+ id('panel').value=tab;id('channel').value=channels[channel];
+ for(const [k,o] of [['position','pos-out'],['index','index-out'],['press','press-out'],['spread-pos','spread-out']]){
+  range(k,pos+1,'Position '+(pos+1)+' of 46');set(o,(pos+1)+' of 46');
+ }
+ paths();heat();explain();witness();spread();if(id('pressure').clientWidth)stress();
+}
+function select(k,i,c){
+ tab=k;pos=i;channel=c;sync();
+}
+for(const b of all('[data-sheet]'))b.onclick=()=>select(b.dataset.sheet,pos,channel);
+id('panel').onchange=e=>select(e.target.value,pos,channel);
+id('channel').onchange=e=>select(tab,pos,channels.indexOf(e.target.value));
+for(const k of ['position','index','press','spread-pos'])id(k).oninput=e=>select(tab,+e.target.value-1,channel);
+id('helps').onclick=()=>select('80%',40,3);
+id('hurts').onclick=()=>select('67%',6,3);
+function locate(e){
+ const plot=e.currentTarget,screen=plot.getBoundingClientRect(),b=box[plot.id];
+ const x=(e.clientX-screen.left)*plot.viewBox.baseVal.width/screen.width,y=(e.clientY-screen.top)*plot.viewBox.baseVal.height/screen.height;
+ const clamp=(v,h)=>Math.max(0,Math.min(v,h));
+ if(plot.id==='paths')select(tab,clamp(Math.round((x-b.left)/b.step),45),channel);
+ else if(plot.id==='heatmap'){
+  const shift=y-b.top>b.dy*3+4.5?9:0;
+  select(tab,clamp(Math.floor((x-b.left)/b.cell),45),clamp(Math.floor((y-b.top-shift)/b.dy),5));
+ }
+}
+for(const k of ['paths','heatmap']){
+ const el=id(k);
+ el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);locate(e)});
+ el.addEventListener('pointermove',e=>{if(el.hasPointerCapture(e.pointerId))locate(e)});
+}
+function polygon(points){
+ const chain=items=>{
+  const c=[];
+  for(const p of items){
+   while(c.length>=2){
+    const [a,b]=c.slice(-2);
+    if((b.pc-a.pc)*(p.sd-a.sd)-(b.sd-a.sd)*(p.pc-a.pc)>0)break;
+    c.pop();
+   }
+   c.push(p);
+  }
+  return c.slice(0,-1);
+ };
+ const sorted=points.slice().sort((a,b)=>a.pc-b.pc||a.sd-b.sd);
+ return chain(sorted).concat(chain(sorted.reverse()));
+}
+const hull=polygon(values.Initial);
+function stress(){
+ const w=width('pressure'),h=Math.min(355,w*.71+50),left=39,right=w-10,base=h-42,top=24;
+ const X=p=>left+(right-left)*p/110,Y=s=>base-(base-top)*s/140,at=r=>[X(r.pc),Y(r.sd)];
+ let ink=text(0,12,'Sdiff (MPa)','start');
+ for(const x of [0,25,50,75,100])ink+=line(X(x),top,X(x),base)+text(X(x),base+18,x);
+ for(const s of [0,40,80,120])ink+=line(left,Y(s),right,Y(s))+text(left-6,Y(s)+4,s,'end');
+ ink+=text((left+right)/2,h-3,'Pc (MPa)');
+ ink+=path([...hull,hull[0]].map(at),'#738287',1,'3 3','#273338');
+ ink+=path(observed().map(at),pale,1.45);
+ for(const x of observed())ink+=dot(...at(x),2.4,pale);
+ const x=observed()[pos],init=values.Initial[pos];
+ ink+=dot(...at(x),5.5,warm);
+ const sentence=x.id+' at Pc '+num(x.pc,6)+' MPa and Sdiff '+num(x.sd,6)+' MPa.';
+ axis('pressure',w,h,ink,'Recorded stress trajectory. '+sentence);
+ set('stress-caption','Position '+(pos+1)+' · stress in MPa');
+ html('stresses',[init,x].map(r=>row(r.id,[num(r.pc,6),num(r.sd,6)])).join('')+row('Difference',[sign(x.pc-init.pc,6),sign(x.sd-init.sd,6)]));
+ set('support',x.id+(pressure[tab].outside_hull.includes(x.id)?' falls just outside':' lies within')+' the Initial stress polygon. Initial spans 5.0491–100.0510 MPa in Pc and 10.0840–129.1957 MPa in Sdiff.');
+}
+function scores(){
+ const group=id('mode').value,s=id('subset').value,m=id('metric').value,k=id('method').value;
+ const rec=data.scores[s][group],signed=m==='bias',keys=Object.keys(names);
+ const scale=Math.max(...keys.map(key=>Math.abs(rec[key][m])));
+ const mid=signed?50:0,display=(v,n=2)=>signed?sign(v,n):num(v,n);
+ set('measure',id('metric').selectedOptions[0].text+' · '+group);
+ html('bars',keys.map(method=>{
+  const val=rec[method][m],len=(signed?50:100)*Math.abs(val)/scale;
+  return '<div class="scorebar '+(method===k?'selected':'')+'"><span>'+names[method]+'</span><span class="track" style="--zero:'+mid+'%"><i class="'+method+'" style="left:'+(val<0?mid-len:mid)+'%;width:'+len+'%"></i></span><span>'+display(val)+'</span></div>';
+ }).join(''));
+ set('score-key',rec[k].n+' held speeds per method. '+(signed?'Zero is centred. Positive bias means the forecast was high on average.':'Bars share a scale from zero. A shorter bar means a smaller error.'));
+ const info={
+  copy:'Copy each channel’s Initial measurement at this schedule position. This is the primary forecast.',
+  constant:'Average the 46 Initial speeds for each channel. Its forecast stays fixed across positions.',
+  stress:'Predict each channel from the actual target stresses using a separate linear fit to Initial.',
+  pooled:'At each Initial position, use the two P readings to predict one P speed and the four S readings to predict one S speed.',
+  previous:'Copy this channel at the matching position from the immediately preceding sheet. This method updates its information after each test.'
+ };
+ set('method-explain',info[k]);
+ const big=rec[k].worst[0],topic=s==='all'?'all four sheets':'sheet '+s;
+ set('worst','The largest miss for '+group+' across '+topic+' occurred at '+big.capture+' on '+big.channel+'. The signed error was '+sign(big.residual)+' m/s.');
+ id('jump').onclick=()=>{
+  const t=labels.slice(1).find(l=>values[l][big.position-1].id===big.capture);
+  select(t,big.position-1,channels.indexOf(big.channel));id("witness").open=true;
+ };
+ const tags={copy:'Initial',constant:'Constant',stress:'Stress',pooled:'Mode',previous:'Previous'};
+ witness();
+ const title=group+' · '+id('metric').selectedOptions[0].text+' in m/s';
+ const table='<table class="numbers"><caption>'+title+'</caption><thead><tr><th scope="col">Method</th>'+labels.slice(1).map(a=>'<th scope="col">'+a+'</th>').join('')+'</tr></thead><tbody>';
+ html('matrix',table+keys.map(key=>row(tags[key],labels.slice(1).map(t=>display(data.scores[t][group][key][m])))).join('')+'</tbody></table>');
+}
+for(const k of ['mode','metric','subset','method'])id(k).onchange=scores;
+html('coefficients',channels.map(c=>{
+ const p=data.parameters[c];
+ return row(c,[num(p.intercept,2),num(p.pc,5),num(p.sdiff,5)]);
+}).join(''));
+function spread(){
+ const w=width('spread'),left=43,right=w-10,t=observed()[pos],thin=w<400;
+ let ink='',y=12;
+ for(const [mode,jj] of Object.entries(groups)){
+  const mu=mean(jj.map(j=>t.v[j])),isP=mode==='P',lo=isP?5400:3000,hi=isP?6900:3900;
+  const X=v=>left+(v-lo)/(hi-lo)*(right-left),end=y+jj.length*26+13;
+  ink+=text(0,y,mode+' waves','start',pale,13)+text(right,y,'Mean '+num(mu,1),'end',cool,13);
+  for(let z=0;z<=3;z++){
+   const v=lo+z*(hi-lo)/3;
+   ink+=line(X(v),y+12,X(v),end,rule,.85)+text(X(v),end+13,v,z===3?'end':z===0?'start':'middle',dim,thin?11:12);
+  }
+  ink+=line(X(mu),y+11,X(mu),end,cool,1.35,'3 3');
+  jj.forEach((j,i)=>{
+   const Y=y+27+26*i,x=X(t.v[j]);
+   ink+=text(left-5,Y+4,channels[j],'end',dim,12);
+   ink+=line(left,Y,right,Y,rule,.85)+line(X(mu),Y,x,Y,warm,2)+dot(x,Y,4.5,warm);
+  });
+  y=end+45;
+ }
+ set('bound-title',t.id+' · Channel spread');
+ const lineText='At '+t.id+', a single answer per mode must miss by at least '+num(data.shared_speed_lower_bound[tab].P.rows[pos])+' m/s RMS for P and '+num(data.shared_speed_lower_bound[tab].S.rows[pos])+' m/s RMS for S.';
+ axis('spread',w,y-23,ink,'Dots mark the measurements and dashed lines mark their means. '+lineText);
+ set('bound-note',lineText);
+}
+const modes=['P','S'];
+html('bound-rows',row('Initial mode mean',modes.map(g=>num(data.scores.all[g].pooled.rms)))+
+ row('Scalar lower bound',modes.map(g=>num(data.shared_speed_lower_bound.all[g].rms)))+
+ row('Initial channel copy',modes.map(g=>num(data.scores.all[g].copy.rms))));
+function waves(){
+ const w=width('waves'),left=16,right=w-16,t=+id('time').value,X=x=>left+(right-left)*x;
+ const speeds=[5000,3000],colors=[warm,cool];let ink='';
+ for(let k=0;k<2;k++){
+  const y=70+122*k,c=colors[k],distance=speeds[k]*t*1e-6;
+  ink+=text(0,y-48,k?'S wave':'P wave','start',pale,13)+text(right,y-48,num(distance,3)+' m','end',c,14);
+  ink+=line(left,y,right,y,rule);
+  for(let i=0;i<=50;i++){
+   const start=i*.02,u=distance-start;
+   const shift=u>0?Math.sin(2*Math.PI*u/.28)*Math.min(1,u/.08):0;
+   const x=k?start:start-.017*shift,Y=y+(k?shift*9:0);
+   for(const r of [-1,0,1])ink+=dot(X(x),Y+r*11,w<390?1.65:2.12,u>=0?c:'#798487',u>=0?c:'#798487');
+  }
+  ink+=line(X(distance),y-32,X(distance),y+32,pale,1.4);
+ }
+ for(const x of [0,.25,.5,.75,1])ink+=text(X(x),244,num(x,2));
+ ink+=text(w/2,264,'Distance (m)');
+ const msg='At '+t+' µs, the P wave has travelled '+num(speeds[0]*t*1e-6,3)+' m and the S wave '+num(speeds[1]*t*1e-6,3)+' m.';
+ axis('waves',w,268,ink,msg);set('clock',t+' µs');range('time',t,t+' microseconds');set('travel',msg);
+}
+id('time').oninput=waves;
+for(const el of all('details'))el.addEventListener('toggle',()=>{
+ if(el.open&&el.contains(id('pressure')))stress();
+ if(el.open&&el.contains(id('waves')))waves();
+});
+id('report-save').onclick=()=>{
+ const sourceCredit={authors:'Erik Knippel and Jesse Hampton (2024)',doi:data.source,license:'https://creativecommons.org/licenses/by/4.0/',changes:'Last 46 records per sheet, labelled columns, scores and bounds. Bias is prediction minus reading. Previous uses the preceding sheet.'};
+ const url=URL.createObjectURL(new Blob([JSON.stringify({...data,sourceCredit},null,2)+'\n'],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='granite-scores.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+};
+window.addEventListener('resize',()=>{sync();if(id('waves').clientWidth)waves()});
+sync();scores();
+})();
+</script>
+</body>
+</html>

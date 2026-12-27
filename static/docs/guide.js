@@ -1,7 +1,7 @@
-import {projectPage,wireProject,projectJump} from './projects.js?v=1228h';
+import {projectPage,wireProject,projectJump} from './projects.js?v=1228p';
 import {$,copy,esc,load,uri,sample,table,apiLink,linked,linkButton,details,fresh,unavailable} from './shared.js';
 const doc=$('article'),nav=$('guide-nav'),pick=$('choose-topic');
-const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=1228h'))).catch(err=>{unavailable(err);return []});
+const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=1228p'))).catch(err=>{unavailable(err);return []});
 const basic='python -m pip install -e .';
 const clone='git clone https://github.com/WeichenFan/LeapSim.git\ncd LeapSim';
 const venv='python -m venv .venv\n. .venv/bin/activate\n'+basic;
@@ -156,6 +156,13 @@ ${sample('Challenge a baseline', 'Open guide.html#materials/impact. Score every 
 ${sample('Separate repeat variation', 'Open guide.html#materials/repeats. Preserve the 13 held scans. Report the four two-reading sets, the five excluded from that calculation, and mean error above the attainable minimum in micrometres. Return the saved JSON and all assumptions.')}
 ${sample('Replay a broken lead', 'Follow guide.html#materials/lead on CPU. Compare the last two endpoint locations at two integration steps and the sampled energy drift. State which quantity triggers the release, which inputs were measured and which motion came from the solver.')}
 ${sample('Check a GPU split', 'Open guide.html#gpu/compare. Confirm allocation, run the CPU plan, then compare saved one- and two-device summaries if assigned both. Preserve command order, digest, world flags and lengths. If only CPU is available, stop at the plan and record execution as untested.')}
+${sample('Check a prediction radius', 'Follow guide.html#materials/radius. Reproduce the synthetic packet. Report rank, coverage, width and worst missed ID. Exercise both exit checks. Explain why the target can fail on a complete packet.')}
+${sample('Move one radius', 'Follow guide.html#materials/pushing. Keep trial IDs and metres-to-millimetres conversion fixed. Compare local ABS and Delrin counts with the transfer of the Delrin radius to PU. Report what changed and what stayed fixed.')}
+${sample('Count liquid neighbours', 'Follow guide.html#materials/argon. Use the original reference member and saved shell counts. Compare the ranking by curve error and by coordination number. Distinguish MDAnalysis agreement from measurement agreement.')}
+${sample('Test the humidity shift', 'Follow guide.html#materials/history. Fit at 10 and 40 percent, calibrate at 70 and keep 100 untouched. For the matched forecast compare pooled band and full-spectrum hits. Identify one narrow miss and give the frequency.')}
+${sample('Rebuild solar power', 'Use solar-example.zip and its README. Run test_solar and then both independent readers with the original data. Keep all single-point scans unscored. Report errors with and without the resistance correction for each test date.')}
+${sample('Keep the stopped learners', 'Follow guide.html#rl/stability. Count all 96 starts, including numerical stops. Report passes at the last visit separately from two-visit confirmations. Give the eight adjusted results before drawing a comparison.')}
+<p><a href="#materials/radius">Prediction radii ↗</a> · <a href="#materials/argon">Argon ↗</a> · <a href="#materials/history">Sweeps ↗</a> · <a href="solar-example.zip">Solar files ↓</a> · <a href="#rl/stability">G1 stability ↗</a></p>
 <p><a href="#materials/impact">Impact steps ↗</a> · <a href="#materials/repeats">Repeat scans ↗</a> · <a href="#materials/lead">Lead motion ↗</a> · <a href="#gpu/compare">GPU summaries ↗</a></p>
 <p><a href="guide.html#materials">Material steps ↗</a> · <a href="ceramics.html">Ceramic strength ↗</a> · <a href="matched.html">G1 comparison ↗</a></p></details>
  <div class="case-search">
@@ -176,7 +183,7 @@ ${sample('Check a GPU split', 'Open guide.html#gpu/compare. Confirm allocation, 
  ['<a href="static/docs/recipes.json">recipes.json</a>','14 tutorials with output, dependencies and API identifiers.'],
  ['<a href="static/docs/robotics.json">robotics.json</a>','Robot commands and data requirements with verification status.'],
  ['<a href="static/docs/subjects.json">subjects.json</a>','36 examples with units, input ranges and limits.'],
- ['<a href="static/docs/api.json">api.json</a>','1,199 entries in the web index. The example archive includes the earlier reference at 24557da.'],
+ ['<a href="static/docs/api.json">api.json</a>','1,200 entries in the web index. The example archive includes the earlier reference at 24557da.'],
  ['<a href="static/docs/reach.json">reach.json</a>','The quickstart probability bounds and numerical checks.']
  ]))+details('Read API metadata',`<p><code>contract</code> marks an interface. A <code>declared</code> entry appears in source. Look for examples before assuming a call has been tested. A JSON null denotes a missing default. The string <code>None</code> records an explicit Python default.</p>`+
  sample('Python','import json\nfrom pathlib import Path\n\napi = json.loads(Path("static/docs/api.json").read_text())\nentries = {x["id"]: x for x in api["items"]}\nprint(entries["leapsim.research.subjects.observe"]["signature"])','py'));

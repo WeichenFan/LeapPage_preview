@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#111416">
+<meta name="description" content="Compare 128, 256 and 512 parallel learner worlds in a simulated G1 tracking task. Inspect all 96 training outcomes and the separate CPU replay.">
+<title>How many worlds? · G1 learner width · LeapSim</title>
+<style>:root{
+ --bg:#111416;--ink:#f5f1e9;--ash:#c6c8c5;--gray:#afb4b1;--rule:#383e40;--accent:#ef988d;--tone:#923b3f;--paper:#f3f0e8;
+ color-scheme:dark;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;scroll-padding-top:14px
+}
+*{box-sizing:border-box}
+body,figure,h1,h2,h3,p,button,input,fieldset,legend,ul{margin:0;padding:0}
+body{font:400 16px/1.54 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.wrap{width:min(89vw,1136px);margin:auto}
+p{color:var(--ash);text-wrap:pretty}
+p+p{margin-top:.91em}
+strong,b{font-weight:560;color:var(--ink)}
+h1,h2,h3{font-weight:500;letter-spacing:-.036em;line-height:1.09;text-wrap:balance}
+h1{font-size:clamp(64px,6.55vw,94px);letter-spacing:-.061em;line-height:.985;margin:20px 0 25px}
+h2{font-size:clamp(31px,3.1vw,45px)}
+h3{font-size:clamp(19px,1.5vw,23px);letter-spacing:-.026em;line-height:1.2}
+a,button,input,summary,select,label{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit;accent-color:var(--accent)}
+button,select{border:0;min-height:42px;border-radius:0;background:none}
+option{background:var(--bg);color:var(--ink)}
+a{color:inherit;text-underline-offset:.21em;text-decoration-color:var(--gray)}
+a:hover,button:enabled:hover,summary:hover,.hint,.text{color:var(--accent)}
+button:disabled{opacity:.34;cursor:default}
+.hint,.text{font-size:15px;font-weight:510;text-decoration:underline;text-decoration-color:currentColor;text-underline-offset:.24em}
+.hint{display:inline-block;margin-top:23px;padding-block:6px}
+:focus-visible,.switch input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+.sr,.skip:not(:focus),.switch input{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.skip:focus{position:absolute;top:10px;left:8vw;padding:8px;background:var(--bg);z-index:5}
+[hidden]{display:none!important}
+header,footer,nav,.brand,.row,.eyeline,.horizon,.switch,.key,.fighead,.histkey,.pairnav,.download,.spark-title,.kicker{display:flex;align-items:center}
+header,footer,.row,.eyeline,.fighead,.pairnav,.spark-title{justify-content:space-between}
+header,footer{padding:16px 0;font-size:15px}
+header{border-bottom:1px solid var(--rule)}
+footer{border-top:1px solid var(--rule);padding:24px 0 36px}
+header a,footer a{text-decoration:none;padding:7px 0}
+.brand{gap:8px;letter-spacing:-.034em;font-weight:610;font-size:22px;line-height:1}
+nav{gap:clamp(22px,3.2vw,45px)}
+.kicker,.eyeline{font-size:12px;font-weight:540;line-height:1.38;color:var(--gray);letter-spacing:.108em;text-transform:uppercase}
+.kicker span{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:11px;flex-shrink:0}
+.eyeline{gap:1rem;margin-bottom:20px}
+.eyeline span+span{letter-spacing:.05em}
+.eyeline a{color:var(--accent);padding:8px 0;font-weight:580}
+.hero,.split,.test-area,.inspect,.replay-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5.2vw,74px)}
+.hero{grid-template-columns:42fr 53fr;align-items:center;padding:clamp(32px,3.7vw,58px) 0}
+.hero p:not(.kicker,.sub){max-width:43ch}
+.lead{font-size:clamp(20px,1.6vw,25px);line-height:1.32;letter-spacing:-.015em;color:var(--ink)}
+.lead+p,.prep{font-size:clamp(16px,1.21vw,18px)}
+.sub,.fighead span,.eyeline a,.histkey{font-size:14px;color:var(--gray);font-weight:400;line-height:1.48}
+.eyeline a{letter-spacing:0;text-transform:none;color:var(--accent);font-weight:550}
+.surface{min-width:0}
+.surface .eyeline{padding:0 0 8px;border-bottom:1px solid var(--rule);margin-bottom:0}
+.surface .eyeline span+span{color:var(--ink)}
+svg:not(.brand svg){width:100%;display:block;overflow:visible}
+svg text{font-family:inherit;font-variant-numeric:tabular-nums}
+
+.hero>*,.split>*,.comparison>*{min-width:0}
+h1{font-size:clamp(60px,6.45vw,85px)}
+h2+p,h3+p{margin-top:16px}
+.part,.fold{border-top:1px solid var(--rule)}
+.part{padding:42px 0}
+.part>.eyeline{margin-bottom:28px}
+.fold{margin-top:26px}
+.fold+.fold{margin-top:0}
+.fold summary{display:flex;justify-content:space-between;align-items:center;list-style:none;gap:18px;font-size:17px;font-weight:510;padding:16px 0}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::after{content:'+';font-size:22px;font-weight:370;color:var(--accent)}
+.fold[open] summary::after{content:'−'}
+.fold[open] summary{color:var(--ink)}
+.fold[open]>.split{padding-bottom:21px}
+.fold p{font-size:15px}
+.split,.comparison{gap:clamp(30px,4.2vw,62px);align-items:start}
+.split{grid-template-columns:45fr 55fr}
+.eyeline span+span{text-align:right}
+.switch{border-bottom:1px solid var(--rule);gap:clamp(16px,2.1vw,28px);margin:0 0 18px}
+.switch button{display:block;min-height:46px;border-bottom:2px solid transparent;font-size:15px;font-weight:510;letter-spacing:-.014em;color:var(--gray);margin-bottom:-1px}
+.switch button[aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
+#status .switch{margin:2px 0 8px}
+#matrix button{display:grid;width:100%;grid-template-columns:89px minmax(0,1fr) 81px;min-height:57px;gap:12px;text-align:left;align-items:center;border-bottom:1px solid var(--rule);padding:0 5px}
+#matrix button:hover{background:#23292a}
+#matrix button[aria-pressed=true]{background:color-mix(in srgb,var(--color) 6%,transparent);border-color:var(--color)}
+.m0{--color:#ede7dd}.m1{--color:#f59c8f}.m2{--color:#a0c7e2}.m3{--color:#c0cea4}
+.method{font-size:15px;font-weight:520;white-space:nowrap;letter-spacing:-.01em;color:var(--color)}
+.dots{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:5px 4px}
+.dot{display:inline-block;position:relative;width:100%;max-width:12px;justify-self:center;aspect-ratio:1;border:1.25px solid #838986;border-radius:100%}
+.dot.yes{background:var(--color,var(--ink));border-color:var(--color,var(--ink))}
+.dot.stop{border:0;transform:rotate(45deg)}
+.dot.stop::before,.dot.stop::after{content:'';position:absolute;top:calc(50% - 1px);left:-8%;width:116%;height:2px;background:var(--accent)}
+.dot.stop::after{transform:rotate(90deg)}
+.count{font-size:clamp(24px,2.2vw,33px);letter-spacing:-.045em;text-align:right;color:var(--ink);line-height:1}
+.count small{font-size:.65em;color:var(--gray);letter-spacing:-.024em}
+.key{display:flex;gap:19px;color:var(--gray);font-size:14px;line-height:1.3;margin:15px 0}
+.key span{display:flex;align-items:center;gap:7px}
+.key .dot{width:11px}
+.key b{font-weight:520;font-size:16px}
+#status-read{min-height:3.1em}
+#status-read+p{margin-top:.45em}
+.inline{font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:.2em;min-height:0}
+.inline:hover{color:var(--ink)}
+.seednav{display:flex;align-items:center;gap:11px;border-top:1px solid var(--rule);padding-top:14px;margin-top:25px}
+.seednav label{font-weight:510;white-space:nowrap}
+.seednav button{font-size:21px;width:40px;color:var(--accent)}
+.seednav input{width:100%;min-width:0;flex:1}
+.mark-row,.mark-head{display:grid;grid-template-columns:100px repeat(6,minmax(0,1fr));gap:4px;align-items:center;text-align:center}
+.mark-head{font-size:13px;letter-spacing:-.02em;color:var(--gray);padding:12px 0 9px}
+.mark-row span:first-child,.mark-head span:first-child{text-align:left}
+.mark-row+.mark-row{margin-top:4px}
+.mark-row button,.none{display:grid;place-items:center;min-height:40px;font-size:18px;line-height:1;position:relative;background:#212628}
+.mark-row button[aria-pressed=true]{box-shadow:0 0 0 1.5px var(--accent) inset;color:var(--accent);background:#302321}
+.mark-row .miss{font-size:25px;color:var(--gray)}
+.mark-row .pass{background:#39423e}
+.mark-row .none{background:transparent;color:#a6aba7}
+.mark-row button:hover{box-shadow:0 0 0 1px var(--ink) inset}
+.mark-row button:focus-visible{z-index:1;outline-offset:1px}
+#point{border-top:1px solid var(--rule);padding-top:16px}
+#point p:first-child{font-size:16px}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:7px 24px;font-size:14px;margin:12px 0}
+dl>div{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:space-between}
+dt{color:var(--gray)}dd{margin:0;white-space:nowrap}.flag{color:var(--accent)}
+table{width:100%;border-collapse:collapse;text-align:right;line-height:1.4;font-size:15px;color:var(--ink)}
+caption{text-align:left;font-size:16px;font-weight:530;margin:0 0 10px;line-height:1.38}
+tr{border-bottom:1px solid var(--rule)}
+th{font-weight:500}
+th:first-child{text-align:left}
+th,td{padding:10px 0 10px 9px}
+th:first-child{padding-left:0}
+thead th{font-size:13px;color:var(--gray);font-weight:450;vertical-align:bottom}
+thead th small{font-size:inherit}
+td .inline,th .inline{min-height:36px}
+.fold table .inline{margin:-6px 0}
+.comparison{display:grid;grid-template-columns:1fr 1fr;margin:35px 0 15px}
+.bar{display:grid;grid-template-columns:88px 1fr 61px;gap:12px;align-items:center;min-height:43px;font-size:15px}
+.bar span:last-child{text-align:right}
+.track{position:relative;height:1px;background:#495154}
+.track i{position:absolute;top:-1px;height:3px;background:var(--color);left:0}
+.track i::after{content:'';position:absolute;right:-4px;top:-3px;width:9px;height:9px;border-radius:50%;background:var(--color)}
+.track b,.peak{display:inline-block;width:2px;height:15px;background:var(--color,var(--ink))}
+.track b{position:absolute;top:-7px}
+#cohort-read{margin-top:13px;min-height:3em}
+#timing+p,table+.sub,#command-plot .sub{margin-top:12px}
+#replay p+.switch{margin:14px 0}
+.control{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--rule);padding-bottom:5px;margin-bottom:14px}
+.control span{font-size:14px;color:var(--gray)}
+.control select{min-width:0;flex:1;text-align:right;color:var(--ink);font-weight:530;letter-spacing:-.025em}
+#axis-end{margin-left:auto}
+#cmd-bars{margin-bottom:20px}
+#cmd-table td:nth-child(4){word-break:normal}
+.downloads{display:flex;gap:9px 20px;flex-wrap:wrap;margin:20px 0 16px}
+.downloads a{color:var(--accent);text-decoration-color:currentColor;font-size:15px;font-weight:520;padding:6px 0}
+footer{gap:8px;flex-wrap:wrap}
+@media(max-width:1100px){
+.hero{grid-template-columns:43fr 53fr;gap:32px}
+h1{font-size:6.3vw}
+#matrix button{grid-template-columns:84px minmax(0,1fr) 68px}
+.dots{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:4px}
+.dots .dot{max-width:10px}
+th,td{padding-left:6px}
+table,.method,.switch button,.bar{font-size:14px}
+.mark-row,.mark-head{grid-template-columns:85px repeat(6,minmax(0,1fr))}
+}
+@media(max-width:925px){
+.wrap{width:92%}
+.split{grid-template-columns:42fr 54fr}
+.comparison{gap:22px}
+table .method,table{font-size:13px}
+thead th{font-size:12px}
+.hero .lead{font-size:19px}
+}
+@media(max-width:835px){
+.wrap{width:min(90%,635px)}
+.hero,.split,.comparison{grid-template-columns:minmax(0,1fr);gap:27px}
+h1{font-size:clamp(51px,10.8vw,74px);margin:16px 0 20px}
+.hero p:not(.kicker,.sub){max-width:none}
+.hint{margin-top:11px}
+nav{gap:18px}
+.part{padding:32px 0}
+.hero{padding:28px 0}
+.part>.eyeline{margin-bottom:19px}
+.eyeline{letter-spacing:.067em}
+.bar{min-height:39px}
+.seednav{margin-top:20px;padding-top:6px}
+#matrix button{min-height:53px}
+#status-read,#cohort-read{min-height:0}
+.fold summary{font-size:16px}
+.mark-row button,.none{min-height:42px}
+.fold>.split{gap:16px}
+.dots{grid-template-columns:repeat(24,minmax(0,1fr))}
+.switch{gap:22px}
+.comparison{margin-top:24px}
+#width h2 br{display:none}
+
+#replay p+.switch{margin-top:8px}
+#method .split h3{margin-top:2px}
+}
+@media(max-width:570px){
+body{font-size:15px}
+header{font-size:14px;padding:12px 0}
+.brand{font-size:20px;gap:5px}
+.brand svg{width:30px}
+footer{font-size:13px}
+.wide{display:none}
+.dots{grid-template-columns:repeat(12,minmax(0,1fr))}
+#matrix button{grid-template-columns:76px 1fr 57px;gap:10px;padding:0 2px}
+.count{font-size:23px}
+#matrix .method,.mark-row .method{font-size:13.5px}
+#status-read{font-size:15px}
+.mark-row,.mark-head{grid-template-columns:73px repeat(6,minmax(0,1fr));gap:3px}
+.mark-head{font-size:12px}
+.mark-row button{font-size:16px}
+.mark-row .miss{font-size:23px}
+.surface .eyeline,.eyeline{font-size:11px}
+.switch{gap:18px}
+#point dl{gap:8px 18px}
+#point dl>div{flex-direction:column}
+.bar{grid-template-columns:78px 1fr 56px}
+.control{display:block;padding-bottom:0}
+.control select{display:block;width:100%;text-align:left}
+.key{font-size:13px;gap:17px}
+#method .downloads{gap:8px 14px}
+.downloads a{font-size:14px}
+}
+@media(max-width:395px){
+.wrap{width:91%}
+nav{gap:12px}
+header,footer{font-size:13px}
+h1{font-size:50px}
+table .method,table{font-size:12.5px}
+thead th{font-size:11.5px}
+th,td{padding:9px 0 9px 4px}
+.switch{gap:13px;justify-content:space-between}
+.switch button{font-size:13.5px}
+.kicker{font-size:11px;letter-spacing:.058em}
+#checks .eyeline{gap:6px}
+#checks .mark-head{font-size:11px}
+#matrix button{gap:7px;grid-template-columns:72px 1fr 52px}
+#matrix .method,.mark-row .method{font-size:13px}
+.count{font-size:21px}
+.bar{gap:9px}
+footer{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#random td{white-space:nowrap}
+.bar .track{background:#414849}
+@media(max-width:370px) {
+#width .comparison table:nth-child(2) td,#width .comparison table:nth-child(2) th{font-size:12px;padding-left:4px}
+#width .comparison table:nth-child(2) th:first-child{padding-left:0}
+#width .comparison table:nth-child(2) .method{font-size:12px}
+#width .comparison table:nth-child(2) thead th{font-size:11px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#checks">Skip to individual checks</a>
+<header class="wrap">
+<a class="brand" href="./index.html#subjects" aria-label="LeapSim subjects"><svg viewBox="0 0 37 34" width="36" height="34" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<nav aria-label="Study"><a href="#checks">Seeds</a><a href="#width">Work</a><a class="wide" href="#replay">Replay</a><a href="#method">Method</a></nav>
+</header>
+<main class="wrap">
+<section class="hero" aria-labelledby="title">
+<div>
+<p class="kicker"><span></span>Simulated G1 &ensp;/&ensp; 48 controls per update</p>
+<h1 id="title">How many<br>worlds?</h1>
+<p class="lead">With 256 parallel worlds, Joint met the tracking goal on <strong>24 of 24</strong> seeds. Standard NablaPO (Native) met it on <strong>4 of 24</strong>.</p>
+<p>Joint changes the reward and gradient scaling. With 128 worlds, it confirmed on <strong>0 of 19</strong> finished runs. Five more stopped at a nonfinite loss. The planned statistical tests required 24 complete sets, so none was run.</p>
+<a class="hint" href="#checks">Follow a seed through training ↓</a>
+</div>
+<figure id="status" class="surface">
+<div class="eyeline"><span>Training outcomes</span><span>24 seeds</span></div>
+<div class="switch" role="group" aria-label="Outcome to display">
+<button data-goal="confirm" aria-pressed="true">Two consecutive passes</button>
+<button data-goal="pass" aria-pressed="false">Final pass alone</button>
+</div>
+<div id="matrix" aria-label="Choose a method to inspect" role="group"></div>
+<figcaption>
+<div class="key" aria-hidden="true"><span><i class="dot yes"></i>Met</span><span><i class="dot"></i>Missed</span><span><i class="dot stop"></i>Stopped</span></div>
+<p id="status-read" role="status"></p>
+<p class="sub">Each mark is one training seed, in the same order on every row. Counts use completed runs. Choose a row for details.</p>
+</figcaption>
+</figure>
+</section>
+<noscript>Enable JavaScript for the checkpoint tables and downloads.</noscript>
+<section class="part" id="checks" aria-labelledby="check-title">
+<div class="eyeline"><span>01 &ensp;/&ensp; Checkpoint history</span><span>All 96 starts</span></div>
+<div class="split">
+<div>
+<h2 id="check-title">One pass or two?</h2>
+<p>Every 250 updates, the simulator tests the averaged policy. It must stay upright on all 15 nominal commands, average at most 0.10 m/s of planar error and 0.12 rad/s of yaw error, and fall at most 12 times in 240 randomized trials.</p>
+<p>Confirmation takes two successive passes by update 1,500 and within 540 trainer seconds. <button class="inline" data-seed="1">Seed 01</button> shows why a final pass can be too late. <button class="inline" data-seed="18">Seed 18</button> shows a loss of tracking before training stopped.</p>
+<div class="seednav">
+<label for="seed">Seed <output id="which" for="seed"></output></label>
+<button id="prior" aria-label="Previous training seed">←</button>
+<input id="seed" type="range" min="1" max="24" value="1" step="1">
+<button id="next" aria-label="Next training seed">→</button>
+</div>
+</div>
+<figure class="surface" id="timeline">
+<div class="eyeline"><span>Update</span><span id="seed-label"></span></div>
+<div id="marks" role="group" aria-label="Inspect a checkpoint"></div>
+<div class="key"><span><b>✓</b> Pass</span><span><b>·</b> Miss</span><span><b>—</b> No check</span></div>
+<figcaption id="point" role="status"></figcaption>
+</figure>
+</div>
+<details class="fold" id="stops"><summary>Where did the five runs stop?</summary>
+<div class="split">
+<div><p>All five losses became nonfinite in the critic, which estimates future reward. These runs retain every earlier check. They have neither a final actor nor a confirmation cost. Click a seed to inspect its last recorded check.</p>
+<p class="sub">A check happens before the update with the same index. An unavailable tracking window gives no velocity error. Every fall still counts.</p></div>
+<table><caption>Joint 128 &ensp;·&ensp; Stopped runs</caption><thead><tr><th>Seed</th><th>Loss index</th><th>Last check</th><th>Checks</th></tr></thead><tbody id="failures"></tbody></table>
+</div>
+</details>
+</section>
+<section class="part" id="width" aria-labelledby="width-title">
+<div class="eyeline"><span>02 &ensp;/&ensp; Compare budgets</span><span id="cohort-size"></span></div>
+<div class="split">
+<div>
+<h2 id="width-title">Same update, <br>different work</h2>
+<p>Width counts the simulated worlds that each learner advances in parallel. At every update each world supplies 48 control steps. Doubling width doubles the nominal learner transitions at that update.</p>
+<p>Compare the final policies in each group, keep only seeds with all four learners, or align those 19 seeds at the one shared transition count.</p>
+</div>
+<div class="surface">
+<div class="switch" role="group" aria-label="Choose which learners or checkpoints to compare">
+<button data-set="0" aria-pressed="true">All final</button>
+<button data-set="1" aria-pressed="false">Complete sets</button>
+<button data-set="2" aria-pressed="false">Equal steps</button>
+</div>
+<div class="eyeline"><span>Mean nominal planar error</span><span>m/s</span></div>
+<figure>
+<div id="errors"></div>
+<figcaption id="cohort-read" role="status"></figcaption>
+</figure>
+</div>
+</div>
+<div class="comparison">
+<table>
+<caption>One check per policy</caption>
+<thead><tr><th>Method</th><th>Update</th><th>Pass</th><th>Yaw<br>rad/s</th><th>Steps<br><small>millions</small></th></tr></thead>
+<tbody id="single"></tbody>
+</table>
+<table>
+<caption>Randomized trials at the same check</caption>
+<thead><tr><th>Method</th><th>Falls /<br>trials</th><th>Seeds with<br>a fall</th><th>Planar<br>m/s</th><th>Yaw<br>rad/s</th></tr></thead>
+<tbody id="random"></tbody>
+</table>
+</div>
+<p class="sub" id="cohort-note"></p>
+<details class="fold" id="clocks">
+<summary>What did the trainer clock measure?</summary>
+<div class="split">
+<div><p>For a confirmed run, cost is trainer time at the second pass. Every other completed run costs 540 seconds, even when it finished earlier. A stopped run gets no score.</p>
+<p>Trainer time includes checkpoint writes and excludes compilation, warmup and official checks. Full process time includes them. The times in the table cover completed training through update 1,500, except for the cost column.</p></div>
+<div><table><caption id="clock-title"></caption>
+<thead><tr><th>Method</th><th>Confirm</th><th>Cost</th><th>Trainer</th><th>Full</th></tr></thead>
+<tbody id="timing"></tbody></table>
+<p class="sub">All times are means in seconds. The widths process different numbers of transitions. These clocks cannot establish speed at equal work.</p></div>
+</div>
+</details>
+</section>
+<section class="part" id="replay" aria-labelledby="replay-title">
+<div class="eyeline"><span>03 &ensp;/&ensp; Command error</span><span>91 final policies</span></div>
+<div class="split">
+<div>
+<h2 id="replay-title">Upright, but on target?</h2>
+<p>Across 819 separate CPU trials, no policy fell. At +1.10 m/s, Native 256 still missed the requested planar velocity by 0.868 m/s on average. The largest error was 1.274 m/s on seed 17.</p>
+<p>Explore all 15 official commands or the nine CPU commands. The official test uses +1.20 m/s for fast forward motion. CPU replay uses +1.10 m/s and a different solver. Switching panels keeps the command when available and otherwise selects fast forward motion.</p>
+<div class="switch" role="group" aria-label="Test panel">
+<button data-grid="0" aria-pressed="false">Nominal</button><button data-grid="1" aria-pressed="false">Randomized</button><button data-grid="2" aria-pressed="true">CPU replay</button>
+</div>
+<label for="command" class="control"><span>Command</span><select id="command"></select></label>
+<p id="targets" class="sub"></p>
+</div>
+<figure class="surface" id="command-plot">
+<div class="switch" role="group" aria-label="Tracking error">
+<button data-metric="0" aria-pressed="true">Planar velocity · m/s</button><button data-metric="1" aria-pressed="false">Yaw rate · rad/s</button>
+</div>
+<div class="key"><span><i class="dot yes"></i>Mean</span><span><i class="peak"></i>Largest</span><span id="axis-end"></span></div>
+<div id="cmd-bars"></div>
+<table>
+<caption id="cmd-caption"></caption>
+<thead><tr><th>Method</th><th>Mean</th><th>Largest</th><th>Seed</th><th>Falls / trials</th></tr></thead>
+<tbody id="cmd-table"></tbody>
+</table>
+<figcaption class="sub" id="cmd-read" role="status"></figcaption>
+</figure>
+</div>
+<details class="fold" id="worst">
+<summary>Largest errors over the entire selected panel</summary>
+<div class="split">
+<p id="peak-note"></p>
+<div><table>
+<caption id="peak-title"></caption>
+<thead><tr><th>Method</th><th>Command</th><th>Seed</th><th>Error</th></tr></thead>
+<tbody id="peak-table"></tbody>
+</table>
+<p class="sub">Choose a command to inspect the same request above. All tied maxima are retained.</p></div>
+</div>
+</details>
+</section>
+<section class="part" id="method" aria-labelledby="method-title">
+<div class="eyeline"><span>04 &ensp;/&ensp; Methods and data</span><span>Simulation only</span></div>
+<div class="split">
+<div>
+<h2 id="method-title">What the counts support</h2>
+<p>Each of 24 fresh seeds was assigned all four setups. Only 19 sets finished intact. The planned paired tests required all 24, so none was run, including the comparison at 256. A complete-set view selects for learners that survived.</p>
+<p>Only Native 256 and Joint 256 use the same width. Joint changes both the training score and gradient scaling. This study cannot isolate either change, establish a speed record or predict physical behavior.</p>
+</div>
+<div>
+<h3>Inspect the numbers</h3>
+<p>Download the six scheduled checks per run with observed errors and falls, or the final command summaries with the seeds behind the largest errors. Missing checks stay blank.</p>
+<div class="downloads"><a href="#" download="width-checks.csv" id="save-checks">Checkpoints CSV ↓</a><a href="#" download="width-commands.csv" id="save-commands">Command CSV ↓</a></div>
+<p class="sub">The task follows Lu et al. (2026), NablaPO, using NablaEngine’s simulated G1 joystick environment. The public task and reward sources are cited in the <a href="./short.html#source">48-step study</a>. That study used other seeds.</p>
+</div>
+</div>
+<details class="fold"><summary>Training design and limits of the reward</summary>
+<div class="split">
+<p>Native uses the original training rule at width 256. Joint rescales action gradients over the 48 controls and replaces one quarter of each broad planar and yaw tracking term with a common score. Fine tracking and the official tests stay fixed. A separate 4,096-world collector contributes experience outside the learner-step count. The target fit draws with replacement.</p>
+<p>Joint scores how much of a hypothetical velocity error could be corrected within 5, 10, 20 or 30 controls. It combines forward, lateral and yaw probabilities at the same horizon and scales the average by its value at zero error. The disturbances and correction limits are assumptions. The model omits contacts and balance. Its score cannot estimate the chance of a fall.</p>
+</div>
+</details>
+<details class="fold"><summary>Official checks and the separate CPU replay</summary>
+<div class="split">
+<p>Official checks use an exponential moving average of the policy. NablaEngine evaluates 15 nominal commands once each, then 16 randomized trials per command. Each command compares the requested velocity to the mean tracked velocity. Randomized trials pool eligible velocities before computing this error. The reported averages give each learner equal weight.</p>
+<p>MuJoCo replays each final averaged policy from standing for ten seconds per command without randomization. Scoring uses controls 101–500 before any fall. All trials supplied 400 scored controls. A policy’s planar error is the length of its horizontal velocity error vector. Yaw error is the absolute difference in yaw rate. Earlier development included +0.80 m/s forward. No new command set or physical robot was tested.</p>
+</div>
+</details>
+<details class="fold"><summary>Why no statistical tests appear</summary>
+<div class="split">
+<p>The 24 planned blocks used every ordering of the four setups once. Each block shared a training seed. Where a run stopped, the recorded outcomes include the remaining setups without replacing that attempt. Frames, commands and checkpoints within a block are dependent.</p>
+<p>The plan compared each pair of Joint widths and also compared Joint 256 with Native 256. Exact paired sign changes with a Holm correction required all 24 blocks. The values on this page describe only the observed runs.</p>
+</div>
+</details>
+</section>
+</main>
+<footer class="wrap"><a href="./index.html#subjects">LeapSim</a><a href="./short.html">48-step comparison</a><a href="./guide.html#robotics">Robotics guide ↗</a></footer>
+<script id="data" type="application/json">{"methods":["native256","joint256","joint512","joint128"],"runs":[[{"stop":null,"hit":null,"wall":435.039631165,"cost":540.0,"checks":[[0,45.06785297393799,0.43174666666666667,0.2689333333333333,0.42601333333333324,0.24656666666666666,0,137,15,15],[0,86.65730714797974,0.34698666666666667,0.047846666666666676,0.3379666666666667,0.045599999999999995,0,53,15,15],[0,128.1771478652954,0.21928666666666669,0.020373333333333337,0.22791999999999998,0.033853333333333326,0,3,15,15],[0,170.4829216003418,0.10272666666666666,0.022506666666666664,0.12455333333333334,0.026353333333333333,0,1,15,15],[0,212.5744981765747,0.11263333333333334,0.024993333333333333,0.12985333333333332,0.030706666666666667,0,0,15,15],[0,254.93461179733276,0.12874666666666665,0.025639999999999996,0.14251333333333335,0.029606666666666663,0,0,15,15]]},{"stop":null,"hit":null,"wall":432.821210403,"cost":540.0,"checks":[[0,45.5004997253418,0.43226000000000003,0.26233333333333336,0.42257333333333325,0.23948000000000003,0,113,15,15],[0,86.50198245048523,0.3884,0.04958666666666666,0.3792466666666668,0.05195333333333333,0,56,15,15],[0,127.53229808807373,0.23728,0.03022,0.25709333333333334,0.04618666666666667,0,31,15,15],[0,169.40675520896912,0.17934666666666663,0.02579333333333333,0.19256,0.03659333333333334,0,16,15,15],[0,210.95966029167175,0.1534866666666667,0.027206666666666667,0.16592666666666664,0.031006666666666665,0,1,15,15],[0,253.20379829406738,0.14798666666666666,0.029513333333333332,0.1571,0.03248666666666667,0,3,15,15]]},{"stop":null,"hit":null,"wall":428.181104708,"cost":540.0,"checks":[[0,46.83205533027649,0.4315,0.2643733333333333,0.42833333333333334,0.2447,0,106,15,15],[0,88.30777549743652,0.3300666666666667,0.03537333333333333,0.34678,0.039420000000000004,0,61,15,15],[0,129.63884019851685,0.20538666666666663,0.022086666666666664,0.2104933333333333,0.027839999999999997,0,11,15,15],[0,171.30069303512573,0.15839999999999999,0.02348,0.17209999999999995,0.03300666666666666,0,3,15,15],[0,212.86448121070862,0.11858,0.023886666666666667,0.13382666666666668,0.030019999999999998,0,1,15,15],[1,255.05534839630127,0.09429333333333333,0.02274,0.10974666666666663,0.02864,0,1,15,15]]},{"stop":null,"hit":1500,"wall":453.889536767,"cost":255.67891025543213,"checks":[[0,46.577868938446045,0.43143333333333334,0.26888,0.42352,0.23791999999999996,0,175,15,15],[0,88.71543955802917,0.33546,0.06735333333333333,0.32423333333333326,0.04725999999999999,0,15,15,15],[0,130.13103342056274,0.21032666666666663,0.02968,0.22359333333333334,0.04561333333333333,0,6,15,15],[0,171.9474070072174,0.14569333333333334,0.03128666666666667,0.16236,0.04034,0,6,15,15],[1,213.59198832511902,0.06612666666666668,0.030739999999999996,0.08457333333333333,0.03879333333333334,0,1,15,15],[1,255.67891025543213,0.04399333333333334,0.028693333333333338,0.06369333333333334,0.040253333333333335,0,2,15,15]]},{"stop":null,"hit":1500,"wall":425.128274676,"cost":252.26019597053528,"checks":[[0,46.07429838180542,0.4316933333333334,0.2662333333333333,0.43135333333333337,0.24772666666666662,0,88,15,15],[0,86.82147932052612,0.33712666666666663,0.03215333333333333,0.33480000000000004,0.030666666666666665,0,17,15,15],[0,127.75581359863281,0.20761999999999994,0.02729333333333333,0.21546666666666664,0.03554000000000001,0,4,15,15],[0,169.3113877773285,0.1547333333333333,0.02708666666666666,0.16605999999999996,0.03304666666666666,0,2,15,15],[1,210.58878707885742,0.09820666666666664,0.0251,0.11096000000000002,0.030693333333333333,0,1,15,15],[1,252.26019597053528,0.08213999999999998,0.02672,0.09523333333333332,0.038946666666666664,0,5,15,15]]},{"stop":null,"hit":null,"wall":452.409530457,"cost":540.0,"checks":[[0,44.618555784225464,0.43141333333333337,0.2659533333333333,0.4368866666666666,0.24800666666666665,0,117,15,15],[0,85.62895798683167,0.37039333333333335,0.06690666666666667,0.3680199999999999,0.06445333333333333,0,81,15,15],[0,126.3991208076477,0.25869333333333333,0.022573333333333334,0.26156,0.03049333333333333,0,18,15,15],[0,167.81541919708252,0.1788,0.025926666666666664,0.1962333333333334,0.03102,0,7,15,15],[0,208.9211847782135,0.1402,0.03096,0.15953333333333336,0.03068666666666667,0,3,15,15],[0,250.43270111083984,0.16005333333333333,0.024873333333333334,0.1786533333333333,0.028,0,6,15,15]]},{"stop":null,"hit":1500,"wall":484.037002189,"cost":251.81561303138733,"checks":[[0,44.817163944244385,0.43138,0.2673666666666667,0.4314066666666667,0.24057333333333333,0,109,15,15],[0,85.88563084602356,0.30734,0.034866666666666664,0.31974,0.04116666666666667,0,60,15,15],[0,126.87322449684143,0.21502666666666673,0.02777333333333333,0.22457333333333332,0.029220000000000003,0,10,15,15],[0,168.4650456905365,0.14045999999999997,0.02940666666666667,0.1588733333333333,0.03416666666666667,0,2,15,15],[1,209.94866061210632,0.0812933333333333,0.025480000000000003,0.1024,0.027666666666666666,0,2,15,15],[1,251.81561303138733,0.062413333333333335,0.0271,0.08463333333333334,0.02782,0,0,15,15]]},{"stop":null,"hit":null,"wall":429.080705817,"cost":540.0,"checks":[[0,44.31730008125305,0.43127333333333334,0.2698466666666667,0.42315333333333327,0.24858000000000002,0,112,15,15],[0,86.19236946105957,0.3673133333333334,0.05399333333333333,0.36842666666666674,0.051833333333333335,0,56,15,15],[0,127.8508973121643,0.24346000000000007,0.024486666666666664,0.25164000000000003,0.03216,0,8,15,15],[0,169.79917311668396,0.21402666666666662,0.02646,0.22321999999999997,0.028839999999999998,0,2,15,15],[0,211.41644310951233,0.17153333333333334,0.027553333333333332,0.1880266666666667,0.03098,0,0,15,15],[1,253.60690832138062,0.07777999999999999,0.029580000000000002,0.09703999999999999,0.0296,0,0,15,15]]},{"stop":null,"hit":null,"wall":428.649652463,"cost":540.0,"checks":[[0,44.23821520805359,0.43155333333333334,0.26841333333333334,0.42551333333333335,0.23467999999999997,0,101,15,15],[0,85.42080497741699,0.42239333333333334,0.12762,0.4063399999999999,0.07692000000000002,0,55,15,15],[0,126.36586809158325,0.2695466666666667,0.023560000000000005,0.2760466666666666,0.03432666666666666,0,32,15,15],[0,168.14437103271484,0.18892,0.02814,0.2017866666666667,0.030619999999999998,0,3,15,15],[0,209.4127254486084,0.13979333333333333,0.03272666666666667,0.15917333333333336,0.04034,0,3,15,15],[0,251.41649866104126,0.12872,0.029133333333333337,0.14781999999999998,0.032253333333333335,0,2,15,15]]},{"stop":null,"hit":null,"wall":426.677466849,"cost":540.0,"checks":[[0,45.07147455215454,0.43178,0.26686000000000004,0.42992,0.23515333333333335,0,143,15,15],[0,86.27135515213013,0.33464666666666665,0.0451,0.34081333333333336,0.04837333333333333,0,56,15,15],[0,127.4431529045105,0.24599333333333329,0.025326666666666667,0.25460666666666665,0.03432,0,3,15,15],[0,168.936776638031,0.17621999999999993,0.02104,0.18674000000000002,0.02693333333333333,0,1,15,15],[0,209.9534876346588,0.1306,0.02715333333333334,0.14511333333333332,0.029146666666666668,0,0,15,15],[0,251.37963366508484,0.12814000000000003,0.03058,0.14320666666666665,0.02732,0,0,15,15]]},{"stop":null,"hit":null,"wall":402.529844927,"cost":540.0,"checks":[[0,44.67138338088989,0.43150666666666665,0.26650666666666667,0.42904666666666663,0.22372000000000003,0,146,15,15],[0,85.73133945465088,0.36960666666666664,0.032126666666666664,0.36898,0.03352,0,58,15,15],[0,126.72826623916626,0.2065,0.025566666666666668,0.21159999999999998,0.030933333333333334,0,2,15,15],[0,168.20624208450317,0.14642666666666668,0.029146666666666668,0.15925999999999998,0.028980000000000002,0,1,15,15],[0,209.30931973457336,0.1274,0.02298,0.14602,0.02555333333333333,0,2,15,15],[0,250.75371408462524,0.11950666666666665,0.0249,0.12971333333333332,0.026119999999999997,0,1,15,15]]},{"stop":null,"hit":null,"wall":405.414373544,"cost":540.0,"checks":[[0,44.4822678565979,0.43155333333333334,0.26904000000000006,0.42009333333333326,0.2575733333333333,0,75,15,15],[0,85.16446590423584,0.35309333333333337,0.032306666666666664,0.3680866666666667,0.04104,0,49,15,15],[0,125.9431459903717,0.2386533333333333,0.025099999999999997,0.2484133333333333,0.03195333333333334,0,33,15,15],[0,167.2856285572052,0.18092000000000003,0.026780000000000005,0.19500666666666666,0.03644666666666667,0,4,15,15],[0,208.2721083164215,0.14602,0.024780000000000003,0.16172,0.029133333333333337,0,1,15,15],[0,249.74534058570862,0.1343133333333333,0.0245,0.15272,0.03316666666666667,0,1,15,15]]},{"stop":null,"hit":null,"wall":429.73274255,"cost":540.0,"checks":[[0,45.00417709350586,0.4318733333333333,0.26358000000000004,0.4314866666666667,0.24176000000000003,0,126,15,15],[0,86.17914605140686,0.3704,0.046560000000000004,0.36419999999999997,0.055093333333333334,0,54,15,15],[0,127.09759998321533,0.23063333333333336,0.023593333333333338,0.22934,0.035699999999999996,0,28,15,15],[0,168.68279242515564,0.15592666666666666,0.027953333333333334,0.17628666666666665,0.03964,0,5,15,15],[0,210.21294236183167,0.13688000000000003,0.025513333333333332,0.16053333333333336,0.03252666666666667,0,3,15,15],[0,252.12873125076294,0.14303333333333332,0.02647333333333334,0.1625,0.03403333333333333,0,0,15,15]]},{"stop":null,"hit":null,"wall":451.338005336,"cost":540.0,"checks":[[0,48.68547010421753,0.4316466666666667,0.2516,0.4221066666666667,0.23031333333333331,0,122,15,15],[0,89.96201515197754,0.3699933333333334,0.04686,0.36055333333333334,0.04665333333333334,0,46,15,15],[0,131.14342665672302,0.21172666666666673,0.0228,0.22400000000000003,0.033473333333333334,0,3,15,15],[0,173.1568627357483,0.15976666666666667,0.02522666666666667,0.17134666666666665,0.03435333333333333,0,1,15,15],[0,214.66983366012573,0.12894666666666668,0.026,0.14172666666666664,0.03703999999999999,0,3,15,15],[0,256.70978713035583,0.13420666666666667,0.023866666666666665,0.14827333333333337,0.02688,0,0,15,15]]},{"stop":null,"hit":null,"wall":469.755996901,"cost":540.0,"checks":[[0,44.2284951210022,0.43160666666666664,0.26837999999999995,0.42605999999999994,0.19290666666666667,0,101,15,15],[0,85.25641131401062,0.3202066666666667,0.027953333333333334,0.32755999999999996,0.04272666666666667,0,34,15,15],[0,126.48384714126587,0.19297333333333333,0.02893333333333333,0.20112666666666665,0.03553333333333333,0,3,15,15],[0,168.43608140945435,0.14339333333333332,0.024720000000000002,0.15868,0.03558000000000001,0,1,15,15],[0,210.095112323761,0.12288666666666667,0.029619999999999994,0.13692666666666667,0.03115333333333333,0,1,15,15],[0,252.24202489852905,0.10514,0.027800000000000002,0.11852666666666667,0.028886666666666668,0,2,15,15]]},{"stop":null,"hit":null,"wall":435.024836797,"cost":540.0,"checks":[[0,44.48866844177246,0.43149333333333334,0.2737266666666667,0.42566,0.24467333333333335,0,121,15,15],[0,86.08169651031494,0.4099133333333333,0.061500000000000006,0.3981266666666667,0.05523333333333333,0,55,15,15],[0,128.39407515525818,0.29344000000000003,0.021693333333333335,0.30028,0.03562,0,9,15,15],[0,172.22190284729004,0.21711999999999995,0.020546666666666664,0.2330266666666667,0.031613333333333334,0,0,15,15],[0,214.9951958656311,0.13934,0.02730666666666667,0.15936666666666666,0.03336666666666666,0,2,15,15],[0,258.5435872077942,0.14436666666666667,0.026319999999999996,0.15706666666666666,0.03337333333333333,0,4,15,15]]},{"stop":null,"hit":null,"wall":406.387841049,"cost":540.0,"checks":[[0,45.4874165058136,0.4314466666666667,0.27002,0.4287733333333333,0.23856666666666668,0,124,15,15],[0,86.37386083602905,0.42379999999999995,0.17802,0.41456,0.08126666666666668,0,34,15,15],[0,127.12547540664673,0.26904000000000006,0.026493333333333334,0.28415999999999997,0.03176,0,6,15,15],[0,168.60566353797913,0.16253333333333334,0.029559999999999996,0.18143999999999996,0.039453333333333326,0,2,15,15],[0,209.93657636642456,0.1372266666666667,0.029506666666666667,0.15620000000000003,0.034800000000000005,0,2,15,15],[0,251.71674966812134,0.12045333333333332,0.029726666666666665,0.13415333333333332,0.03337333333333334,0,0,15,15]]},{"stop":null,"hit":null,"wall":407.31389253,"cost":540.0,"checks":[[0,43.59837484359741,0.4315533333333334,0.2699266666666667,0.4309466666666667,0.24594666666666667,0,84,15,15],[0,84.50265407562256,0.40107333333333345,0.10578000000000001,0.37982666666666665,0.0611,0,32,15,15],[0,125.17157506942749,0.22691333333333336,0.024053333333333333,0.23652666666666666,0.028760000000000004,0,5,15,15],[0,166.41970491409302,0.16774000000000003,0.029339999999999995,0.1722,0.041473333333333334,0,11,15,15],[1,207.27499151229858,0.09819333333333334,0.024533333333333334,0.11314666666666667,0.03271333333333334,0,2,15,15],[0,248.88840103149414,0.10072,0.024980000000000002,0.11766666666666667,0.029920000000000002,0,1,15,15]]},{"stop":null,"hit":null,"wall":433.248960727,"cost":540.0,"checks":[[0,45.399965047836304,0.4317599999999999,0.26264,0.43534000000000006,0.23564,0,87,15,15],[0,86.63023400306702,0.34508666666666665,0.037246666666666664,0.34415333333333337,0.04298,0,32,15,15],[0,127.64350008964539,0.22445999999999997,0.027073333333333335,0.23538666666666672,0.03521333333333333,0,3,15,15],[0,169.35138297080994,0.16932,0.030059999999999996,0.18164,0.030540000000000008,0,1,15,15],[0,210.77065777778625,0.14187333333333332,0.027413333333333335,0.1555,0.03042666666666667,0,0,15,15],[0,252.65170121192932,0.1364933333333333,0.026760000000000003,0.15168666666666664,0.027906666666666666,0,0,15,15]]},{"stop":null,"hit":null,"wall":432.975233707,"cost":540.0,"checks":[[0,44.14159870147705,0.43162666666666666,0.2744666666666666,0.4270333333333334,0.25676000000000004,0,108,15,15],[0,85.26454710960388,0.36528,0.03763333333333333,0.3638266666666667,0.04786,0,58,15,15],[0,126.50038957595825,0.24117333333333335,0.02499333333333333,0.25418666666666667,0.04238666666666666,0,26,15,15],[0,168.21931505203247,0.17615333333333333,0.023799999999999998,0.19071999999999997,0.030806666666666663,0,1,15,15],[0,209.6973009109497,0.14134666666666665,0.022793333333333336,0.15825999999999998,0.030266666666666667,0,2,15,15],[0,251.61817479133606,0.14015333333333338,0.0242,0.15528666666666663,0.03018,0,0,15,15]]},{"stop":null,"hit":null,"wall":434.153405393,"cost":540.0,"checks":[[0,46.31210732460022,0.43150000000000005,0.26208,0.42829333333333336,0.22663333333333333,0,96,15,15],[0,88.2830708026886,0.3254933333333333,0.032273333333333334,0.3428733333333333,0.047586666666666666,0,70,15,15],[0,130.29449582099915,0.2270466666666666,0.031113333333333333,0.23582666666666668,0.044199999999999996,0,4,15,15],[0,172.77927827835083,0.1539066666666667,0.028333333333333332,0.16271333333333335,0.03538666666666667,0,2,15,15],[0,214.86918926239014,0.13931333333333334,0.02836,0.15664666666666666,0.03896666666666667,0,3,15,15],[0,257.29874563217163,0.13998666666666668,0.027,0.15829333333333334,0.03217999999999999,0,1,15,15]]},{"stop":null,"hit":null,"wall":415.920810273,"cost":540.0,"checks":[[0,44.40324878692627,0.43270000000000003,0.2578333333333333,0.42732666666666663,0.21878,0,103,15,15],[0,85.17949366569519,0.3612533333333333,0.03602,0.35954,0.04139333333333333,0,38,15,15],[0,125.92126893997192,0.23004666666666668,0.02272,0.23327333333333336,0.029586666666666664,0,6,15,15],[0,167.32104110717773,0.18897333333333333,0.0258,0.19799333333333333,0.031146666666666663,0,1,15,15],[0,208.6720151901245,0.12681333333333336,0.028579999999999998,0.14267999999999997,0.032946666666666666,0,0,15,15],[0,250.58167171478271,0.1369666666666667,0.027233333333333335,0.1486,0.03238666666666667,0,1,15,15]]},{"stop":null,"hit":null,"wall":451.778543096,"cost":540.0,"checks":[[0,45.54347634315491,0.43130666666666667,0.26646000000000003,0.43150666666666676,0.22823999999999997,0,137,15,15],[0,86.652498960495,0.3775066666666666,0.08357999999999999,0.37632,0.06114666666666666,0,60,15,15],[0,127.98470044136047,0.2542533333333334,0.020659999999999998,0.25688,0.03109333333333333,0,4,15,15],[0,169.82948565483093,0.18129333333333336,0.024693333333333334,0.19738666666666665,0.031946666666666665,0,6,15,15],[0,211.3095417022705,0.12504,0.0211,0.14763333333333334,0.03231333333333333,0,6,15,15],[0,253.2791404724121,0.14002,0.02229333333333333,0.15542,0.026560000000000004,0,3,15,15]]},{"stop":null,"hit":1500,"wall":408.775018613,"cost":251.85797595977783,"checks":[[0,44.67278981208801,0.43161999999999995,0.2719,0.4246933333333333,0.24606,0,108,15,15],[0,85.9573495388031,0.38929333333333344,0.08477333333333334,0.39211333333333337,0.055853333333333324,0,67,15,15],[0,126.97449517250061,0.23185333333333336,0.02510666666666667,0.23465999999999998,0.03739333333333333,0,5,15,15],[0,168.68465876579285,0.11933999999999999,0.02626,0.13350666666666663,0.029860000000000005,0,1,15,15],[1,210.08414959907532,0.04517999999999999,0.026453333333333336,0.05662666666666667,0.029999999999999995,0,2,15,15],[1,251.85797595977783,0.02758666666666667,0.026013333333333333,0.038786666666666664,0.03090666666666667,0,1,15,15]]}],[{"stop":null,"hit":1250,"wall":437.139551391,"cost":212.92386841773987,"checks":[[0,45.00209665298462,0.4317666666666667,0.26114666666666664,0.4286533333333333,0.1612,0,91,15,15],[0,86.6790509223938,0.31655999999999995,0.0237,0.3221066666666667,0.03319333333333333,0,41,15,15],[0,128.3053798675537,0.17388666666666666,0.02544,0.17763333333333334,0.03053333333333334,0,2,15,15],[1,170.81508040428162,0.06298000000000001,0.021586666666666667,0.0742,0.028906666666666667,0,2,15,15],[1,212.92386841773987,0.040986666666666664,0.023733333333333332,0.05076666666666666,0.03152,0,2,15,15],[1,255.59911370277405,0.02774,0.023013333333333334,0.037026666666666666,0.02996,0,1,15,15]]},{"stop":null,"hit":1500,"wall":482.18714678,"cost":255.12058353424072,"checks":[[0,45.39635419845581,0.4317133333333334,0.26794,0.4377266666666667,0.2271666666666667,0,137,15,15],[0,87.12673020362854,0.4001933333333333,0.04034,0.37348,0.04168666666666667,0,29,15,15],[0,128.66955637931824,0.20767333333333332,0.024486666666666667,0.2124933333333333,0.03266666666666666,0,1,15,15],[0,170.85276436805725,0.10664,0.027493333333333335,0.12080666666666666,0.03150666666666667,0,2,15,15],[1,212.7214732170105,0.05551999999999999,0.027420000000000003,0.06911333333333333,0.03290666666666667,0,3,15,15],[1,255.12058353424072,0.041066666666666675,0.02568666666666667,0.04833333333333333,0.03214666666666667,0,2,15,15]]},{"stop":null,"hit":1250,"wall":432.345045689,"cost":213.63420271873474,"checks":[[0,46.477306604385376,0.4318333333333334,0.25906,0.41870000000000007,0.2066466666666667,0,107,15,15],[0,88.12143635749817,0.33232,0.025853333333333332,0.3385533333333334,0.031933333333333334,0,32,15,15],[0,129.6170916557312,0.2166866666666666,0.027753333333333335,0.22966666666666666,0.039173333333333345,0,23,15,15],[1,171.88286995887756,0.08597999999999999,0.028506666666666666,0.10246666666666668,0.0324,0,1,15,15],[1,213.63420271873474,0.05463333333333334,0.02633333333333333,0.06278,0.033473333333333334,0,2,15,15],[1,256.0081193447113,0.035166666666666666,0.026393333333333335,0.04560666666666667,0.029713333333333335,0,1,15,15]]},{"stop":null,"hit":1250,"wall":418.884263091,"cost":212.41864776611328,"checks":[[0,45.8644232749939,0.43168000000000006,0.25817999999999997,0.42732000000000003,0.24030000000000004,0,87,15,15],[0,87.1703360080719,0.29009999999999997,0.03836666666666666,0.29357333333333335,0.03906666666666667,0,40,15,15],[0,128.56658005714417,0.17506000000000002,0.0216,0.18269333333333335,0.025426666666666667,0,6,15,15],[1,170.60941314697266,0.06776,0.02444,0.07989333333333333,0.02772666666666667,0,1,15,15],[1,212.41864776611328,0.030726666666666666,0.02449333333333333,0.04420666666666665,0.02976,0,1,15,15],[1,254.64260172843933,0.02199333333333333,0.02686,0.03454666666666666,0.030133333333333328,0,0,15,15]]},{"stop":null,"hit":1250,"wall":407.323092945,"cost":210.71408224105835,"checks":[[0,44.846282720565796,0.43184,0.2679266666666667,0.4161200000000001,0.17751333333333333,0,93,15,15],[0,86.14111137390137,0.2766533333333333,0.02443333333333333,0.28780666666666666,0.03737333333333333,0,27,15,15],[0,127.32805275917053,0.18774666666666662,0.020780000000000003,0.19709999999999994,0.024826666666666667,0,2,15,15],[1,169.1202039718628,0.09255333333333332,0.024233333333333332,0.11254000000000003,0.028733333333333333,0,0,15,15],[1,210.71408224105835,0.04290666666666666,0.024426666666666666,0.062153333333333345,0.028913333333333336,0,2,15,15],[1,252.87962174415588,0.03196,0.020280000000000003,0.04294,0.02761333333333333,0,1,15,15]]},{"stop":null,"hit":1250,"wall":407.460006464,"cost":211.8732898235321,"checks":[[0,45.003637075424194,0.43192666666666674,0.26252000000000003,0.4247,0.18478666666666668,0,77,15,15],[0,86.63618755340576,0.2946666666666667,0.025146666666666668,0.30966,0.03574666666666668,0,27,15,15],[0,128.16126322746277,0.18352000000000002,0.022246666666666668,0.19582666666666665,0.03233333333333333,0,3,15,15],[1,170.24791765213013,0.08708,0.023473333333333332,0.10688666666666667,0.026393333333333335,0,0,15,15],[1,211.8732898235321,0.03796,0.023306666666666663,0.057513333333333326,0.027626666666666667,0,0,15,15],[1,253.83686351776123,0.02754,0.025146666666666664,0.03952666666666667,0.0271,0,1,15,15]]},{"stop":null,"hit":1500,"wall":438.867607587,"cost":256.88316011428833,"checks":[[0,45.43846392631531,0.4322066666666667,0.2573333333333333,0.4269866666666667,0.2355866666666667,0,128,15,15],[0,87.44308161735535,0.35055333333333333,0.041173333333333326,0.33963333333333334,0.04000666666666667,0,18,15,15],[0,129.25656127929688,0.19830666666666671,0.023299999999999998,0.21004666666666663,0.027386666666666667,0,2,15,15],[0,171.77625703811646,0.13319333333333336,0.028733333333333333,0.14637333333333333,0.029113333333333335,0,1,15,15],[1,214.03168320655823,0.04692,0.025633333333333338,0.06708666666666668,0.03001333333333333,0,0,15,15],[1,256.88316011428833,0.029820000000000003,0.024700000000000003,0.04693333333333335,0.029306666666666665,0,0,15,15]]},{"stop":null,"hit":1500,"wall":437.619866154,"cost":259.7347025871277,"checks":[[0,46.376670122146606,0.4317066666666667,0.2652933333333333,0.42150666666666675,0.25343333333333334,0,113,15,15],[0,89.08434653282166,0.3532533333333333,0.045533333333333335,0.3495866666666666,0.043806666666666674,0,15,15,15],[0,131.36265921592712,0.24501333333333333,0.01994,0.2605466666666667,0.02998666666666667,0,4,15,15],[0,174.21280813217163,0.13507333333333332,0.025486666666666664,0.15812666666666667,0.031446666666666664,0,1,15,15],[1,216.7654848098755,0.08017999999999999,0.025320000000000002,0.0964133333333333,0.029160000000000002,0,0,15,15],[1,259.7347025871277,0.04566,0.02272,0.05915999999999999,0.0298,0,1,15,15]]},{"stop":null,"hit":1500,"wall":483.194953679,"cost":259.5775785446167,"checks":[[0,45.86279344558716,0.4320666666666667,0.26622,0.4202066666666667,0.22457333333333332,0,59,15,15],[0,88.53145623207092,0.34784666666666664,0.04012,0.34434,0.04122666666666666,0,39,15,15],[0,130.8792209625244,0.17953999999999998,0.02652,0.18849333333333337,0.03579999999999999,0,10,15,15],[0,173.75775122642517,0.11176666666666667,0.023453333333333333,0.12946666666666667,0.03186666666666667,0,5,15,15],[1,216.33461785316467,0.09590000000000003,0.025533333333333335,0.11511333333333332,0.029666666666666668,0,2,15,15],[1,259.5775785446167,0.05346666666666667,0.024966666666666668,0.07157333333333334,0.028586666666666666,0,0,15,15]]},{"stop":null,"hit":1250,"wall":450.33998307,"cost":215.62309646606445,"checks":[[0,46.551326751708984,0.43156666666666665,0.26834,0.4410733333333334,0.22413333333333335,0,96,15,15],[0,88.51125240325928,0.34452,0.036320000000000005,0.3376,0.038033333333333336,0,23,15,15],[0,130.30810141563416,0.16672666666666666,0.02105333333333333,0.18228,0.02410666666666667,0,1,15,15],[1,172.90964460372925,0.06048666666666666,0.026366666666666663,0.08313333333333334,0.02836,0,1,15,15],[1,215.62309646606445,0.030326666666666665,0.027566666666666666,0.04316666666666667,0.02894,0,1,15,15],[1,258.76705026626587,0.02168666666666667,0.02564666666666667,0.036353333333333335,0.03014,0,1,15,15]]},{"stop":null,"hit":1250,"wall":412.261016202,"cost":210.84786820411682,"checks":[[0,45.17310571670532,0.43284666666666666,0.24603333333333335,0.42024000000000006,0.22521333333333335,0,61,15,15],[0,86.34158873558044,0.29638000000000003,0.026706666666666663,0.3017066666666667,0.033859999999999994,0,21,15,15],[0,127.52966618537903,0.18664666666666666,0.02096,0.1923,0.030399999999999996,0,7,15,15],[1,169.33844089508057,0.07731333333333335,0.026733333333333338,0.09480666666666666,0.03334,0,0,15,15],[1,210.84786820411682,0.03004,0.02288666666666667,0.046366666666666674,0.03168,0,0,15,15],[1,252.71834444999695,0.024599999999999997,0.021866666666666666,0.03579333333333333,0.02824,0,0,15,15]]},{"stop":null,"hit":1250,"wall":431.801526495,"cost":211.91236686706543,"checks":[[0,45.53736209869385,0.4347533333333334,0.2351333333333333,0.41191999999999995,0.18922666666666668,0,58,15,15],[0,87.05891180038452,0.29077333333333333,0.025160000000000005,0.2980866666666666,0.03202,0,24,15,15],[0,128.3368661403656,0.14783333333333334,0.02393333333333333,0.15450000000000003,0.029073333333333333,0,1,15,15],[1,170.3255672454834,0.04742,0.028979999999999995,0.05985333333333332,0.032639999999999995,0,0,15,15],[1,211.91236686706543,0.03610666666666666,0.025099999999999997,0.045433333333333326,0.03495333333333333,0,1,15,15],[1,253.90688347816467,0.031400000000000004,0.02538,0.04337333333333334,0.029679999999999995,0,0,15,15]]},{"stop":null,"hit":1500,"wall":431.421171766,"cost":256.49420833587646,"checks":[[0,45.83100175857544,0.43882,0.2407066666666667,0.42757333333333325,0.22832000000000002,0,79,15,15],[0,87.50784611701965,0.42956,0.05478,0.39968,0.04256666666666667,0,24,15,15],[0,128.9572675228119,0.2508866666666667,0.02628,0.25915999999999995,0.03283333333333333,0,8,15,15],[0,171.3735327720642,0.16811333333333334,0.024739999999999998,0.18006,0.027333333333333334,0,2,15,15],[1,213.69422960281372,0.06648666666666667,0.022993333333333327,0.09386666666666667,0.02661333333333333,0,2,15,15],[1,256.49420833587646,0.0346,0.02306,0.04448666666666666,0.027973333333333333,0,1,15,15]]},{"stop":null,"hit":1250,"wall":440.359604255,"cost":214.54146003723145,"checks":[[0,46.086803674697876,0.43239333333333335,0.2604666666666667,0.4211733333333333,0.18078666666666668,0,127,15,15],[0,88.0192482471466,0.2819933333333333,0.03196666666666667,0.29073333333333334,0.03718666666666666,0,31,15,15],[0,129.99816298484802,0.17859333333333333,0.027720000000000005,0.18297333333333335,0.02955333333333333,0,8,15,15],[1,172.41087341308594,0.07972,0.02314666666666667,0.10170666666666665,0.02442,0,0,15,15],[1,214.54146003723145,0.04744,0.021493333333333333,0.05723333333333333,0.027526666666666665,0,0,15,15],[1,257.10478234291077,0.03741333333333333,0.022119999999999997,0.048966666666666665,0.028966666666666672,0,1,15,15]]},{"stop":null,"hit":1500,"wall":444.708250158,"cost":259.5671875476837,"checks":[[0,46.34881639480591,0.43161333333333335,0.26721333333333336,0.4322266666666667,0.21756000000000003,0,84,15,15],[0,88.72459864616394,0.2745866666666667,0.022766666666666664,0.2780066666666667,0.030559999999999993,0,11,15,15],[0,131.09286403656006,0.18974666666666667,0.022673333333333334,0.19505999999999998,0.027113333333333337,0,4,15,15],[0,173.98704147338867,0.10316666666666666,0.022193333333333336,0.12151333333333335,0.032260000000000004,0,0,15,15],[1,216.42618823051453,0.04811999999999999,0.02445333333333333,0.06339333333333334,0.033166666666666664,0,1,15,15],[1,259.5671875476837,0.02976666666666667,0.02446666666666667,0.04174666666666666,0.032406666666666674,0,0,15,15]]},{"stop":null,"hit":1500,"wall":460.453853163,"cost":257.66850757598877,"checks":[[0,46.7020046710968,0.4317266666666667,0.26082,0.43022,0.23095333333333334,0,114,15,15],[0,88.42120504379272,0.33736,0.03934,0.33048666666666665,0.03747999999999999,0,17,15,15],[0,130.14539456367493,0.20944,0.021926666666666664,0.21492000000000006,0.025233333333333333,0,3,15,15],[0,172.64229154586792,0.10433333333333335,0.02772666666666667,0.12019333333333335,0.02846666666666666,0,0,15,15],[1,214.88849806785583,0.037913333333333334,0.02804,0.05331333333333334,0.029826666666666665,0,0,15,15],[1,257.66850757598877,0.025006666666666667,0.022786666666666667,0.03464666666666667,0.026580000000000003,0,0,15,15]]},{"stop":null,"hit":1250,"wall":443.20626671,"cost":213.60874152183533,"checks":[[0,45.58894896507263,0.43175333333333327,0.26348,0.41644666666666663,0.2085,0,136,15,15],[0,87.26238751411438,0.28823333333333334,0.026293333333333335,0.2839,0.03784666666666667,0,35,15,15],[0,129.07118344306946,0.13834,0.026039999999999997,0.13775333333333334,0.03109333333333333,0,5,15,15],[1,171.4828906059265,0.05704000000000001,0.027006666666666665,0.07437999999999999,0.03098,0,0,15,15],[1,213.60874152183533,0.02987333333333333,0.027293333333333336,0.039513333333333324,0.033979999999999996,0,1,15,15],[1,256.18657088279724,0.02256666666666667,0.023839999999999997,0.03466,0.030980000000000004,0,0,15,15]]},{"stop":null,"hit":1250,"wall":416.015450607,"cost":211.63277959823608,"checks":[[0,44.561891317367554,0.43186,0.2709066666666667,0.4323533333333333,0.25522666666666666,0,82,15,15],[0,85.87950277328491,0.30521333333333334,0.031566666666666666,0.2998,0.03816666666666667,0,37,15,15],[0,127.22847390174866,0.14420666666666668,0.027453333333333337,0.15343333333333328,0.03066,0,2,15,15],[1,169.35491228103638,0.07202666666666668,0.019926666666666665,0.09332000000000001,0.028279999999999996,0,0,15,15],[1,211.63277959823608,0.035726666666666664,0.025346666666666667,0.05681999999999999,0.03052,0,2,15,15],[1,254.01247239112854,0.025666666666666667,0.023006666666666665,0.044666666666666674,0.02992666666666667,0,2,15,15]]},{"stop":null,"hit":1250,"wall":490.454710231,"cost":214.02788043022156,"checks":[[0,45.89974546432495,0.43162,0.25639333333333336,0.4230666666666666,0.23406,0,99,15,15],[0,87.38175821304321,0.3559466666666667,0.07547333333333332,0.3480866666666667,0.04486666666666667,0,44,15,15],[0,129.23687839508057,0.18859333333333336,0.02354,0.19838000000000003,0.0308,0,3,15,15],[1,171.76196479797363,0.06582666666666667,0.022860000000000002,0.09084666666666669,0.028179999999999997,0,0,15,15],[1,214.02788043022156,0.03883333333333334,0.0258,0.06211333333333333,0.028599999999999997,0,0,15,15],[1,256.64791083335876,0.026626666666666667,0.027320000000000004,0.03787333333333333,0.02913333333333333,0,3,15,15]]},{"stop":null,"hit":1250,"wall":440.636724867,"cost":214.25565695762634,"checks":[[0,46.337984561920166,0.4326866666666666,0.25254,0.42288666666666663,0.21080666666666667,0,62,15,15],[0,88.17931890487671,0.3108000000000001,0.0294,0.31753333333333333,0.030279999999999998,0,33,15,15],[0,129.80891919136047,0.19482000000000002,0.023280000000000002,0.20259333333333335,0.0334,0,3,15,15],[1,172.1556272506714,0.08307333333333333,0.021393333333333334,0.10498,0.028560000000000006,0,1,15,15],[1,214.25565695762634,0.037513333333333336,0.027466666666666664,0.05164,0.03299333333333333,0,1,15,15],[1,257.09605884552,0.016826666666666663,0.02646,0.035346666666666665,0.0311,0,1,15,15]]},{"stop":null,"hit":1500,"wall":433.089318436,"cost":255.36215710639954,"checks":[[0,45.364017724990845,0.43181999999999987,0.25582666666666665,0.4142866666666667,0.213,0,96,15,15],[0,87.31056809425354,0.29904000000000003,0.022193333333333332,0.30827333333333334,0.03486666666666667,0,16,15,15],[0,129.003098487854,0.2106533333333333,0.018666666666666668,0.21827333333333332,0.026766666666666664,0,8,15,15],[0,171.17575454711914,0.10187333333333332,0.0254,0.1143,0.027586666666666666,0,0,15,15],[1,213.1050500869751,0.043919999999999994,0.029053333333333337,0.060773333333333346,0.033286666666666666,0,2,15,15],[1,255.36215710639954,0.028699999999999996,0.024579999999999998,0.04309999999999999,0.026920000000000003,0,1,15,15]]},{"stop":null,"hit":1250,"wall":437.62794533,"cost":211.7175590991974,"checks":[[0,44.73744988441467,0.4318,0.2537066666666667,0.42797999999999997,0.23218,0,46,15,15],[0,86.51763844490051,0.3256066666666666,0.032299999999999995,0.3248533333333334,0.036046666666666664,0,9,15,15],[0,127.75686240196228,0.20224666666666666,0.024326666666666667,0.21180666666666664,0.03339333333333334,0,1,15,15],[1,169.80988144874573,0.07716666666666666,0.02564,0.09204,0.032119999999999996,0,1,15,15],[1,211.7175590991974,0.04072,0.02632666666666667,0.054113333333333326,0.034640000000000004,0,2,15,15],[1,254.04822063446045,0.02813999999999999,0.02906,0.04254,0.03183333333333334,0,1,15,15]]},{"stop":null,"hit":1250,"wall":421.936190965,"cost":211.46518874168396,"checks":[[0,44.99140787124634,0.4314666666666666,0.2672,0.43060666666666675,0.2333466666666667,0,117,15,15],[0,86.41226148605347,0.30170666666666673,0.02527333333333333,0.30343333333333333,0.03620666666666667,0,16,15,15],[0,127.85123538970947,0.15678666666666669,0.02442,0.1619066666666667,0.027413333333333335,0,4,15,15],[1,169.87131690979004,0.04817333333333333,0.026986666666666666,0.06272,0.03148666666666666,0,1,15,15],[1,211.46518874168396,0.03410666666666667,0.02948666666666666,0.05210666666666667,0.03318,0,0,15,15],[1,253.36947655677795,0.025766666666666667,0.03145333333333333,0.03768666666666667,0.032926666666666674,0,1,15,15]]},{"stop":null,"hit":1250,"wall":426.605632018,"cost":218.72934007644653,"checks":[[0,51.52290940284729,0.43168,0.26559333333333335,0.42243333333333327,0.17445333333333332,0,137,15,15],[0,93.1374716758728,0.2444666666666667,0.03459333333333334,0.26408000000000004,0.04513333333333333,0,62,15,15],[0,134.74890804290771,0.13625333333333334,0.02476,0.14664000000000002,0.026206666666666666,0,0,15,15],[1,176.878737449646,0.05092000000000001,0.02718666666666666,0.06818666666666667,0.0292,0,4,15,15],[1,218.72934007644653,0.028859999999999997,0.02444,0.043653333333333336,0.030573333333333334,0,2,15,15],[1,260.971666097641,0.026193333333333332,0.020506666666666666,0.037853333333333336,0.027053333333333335,0,0,15,15]]}],[{"stop":null,"hit":1000,"wall":501.345790747,"cost":179.04235196113586,"checks":[[0,47.582300424575806,0.43327999999999994,0.23597333333333334,0.42660000000000003,0.15614000000000003,0,114,15,15],[0,91.13747239112854,0.22860000000000005,0.020520000000000004,0.23848000000000003,0.0208,0,8,15,15],[1,134.71048164367676,0.07337333333333335,0.019213333333333336,0.08850000000000001,0.02188,0,0,15,15],[1,179.04235196113586,0.026093333333333333,0.021866666666666663,0.04119333333333333,0.026593333333333333,0,0,15,15],[1,222.89585947990417,0.02224,0.022420000000000002,0.03469333333333333,0.027293333333333336,0,0,15,15],[1,267.3592622280121,0.020126666666666668,0.02172666666666667,0.03287333333333334,0.025639999999999996,0,0,15,15]]},{"stop":null,"hit":1250,"wall":453.151711886,"cost":223.25774598121643,"checks":[[0,48.186142444610596,0.43262,0.2547066666666667,0.43209999999999993,0.23079333333333335,0,80,15,15],[0,91.78813624382019,0.27677999999999997,0.018193333333333336,0.28156666666666663,0.030973333333333335,0,17,15,15],[0,135.29998898506165,0.11851333333333332,0.017739999999999995,0.13291999999999998,0.024873333333333334,0,0,15,15],[1,179.46066570281982,0.05042666666666667,0.02549333333333333,0.06724,0.028826666666666667,0,0,15,15],[1,223.25774598121643,0.0226,0.026613333333333333,0.041426666666666674,0.026746666666666665,0,0,15,15],[1,268.16882967948914,0.01906,0.02445333333333333,0.03302666666666667,0.026633333333333332,0,0,15,15]]},{"stop":null,"hit":1000,"wall":444.421266148,"cost":176.4483630657196,"checks":[[0,47.37449097633362,0.4334533333333333,0.14821333333333336,0.41902,0.09348,0,60,15,15],[0,90.29096221923828,0.27204666666666666,0.018693333333333336,0.28069333333333335,0.030333333333333327,0,9,15,15],[1,132.9080090522766,0.09204666666666667,0.018346666666666667,0.11564,0.02745333333333333,0,3,15,15],[1,176.4483630657196,0.03114666666666667,0.02024,0.05138666666666668,0.03101333333333333,0,1,15,15],[1,219.66637444496155,0.019953333333333333,0.018206666666666663,0.0335,0.028273333333333334,0,1,15,15],[1,263.3606357574463,0.01842,0.016273333333333334,0.028093333333333328,0.023993333333333332,0,1,15,15]]},{"stop":null,"hit":1000,"wall":466.821411591,"cost":181.22806572914124,"checks":[[0,48.74276065826416,0.43356,0.24525333333333332,0.41889333333333334,0.16551999999999997,0,78,15,15],[0,92.22824096679688,0.2042133333333334,0.020086666666666662,0.20767999999999998,0.027273333333333333,0,8,15,15],[1,135.71663975715637,0.06244,0.024486666666666667,0.07945333333333332,0.031086666666666665,0,0,15,15],[1,181.22806572914124,0.027853333333333334,0.01878666666666667,0.04206,0.026219999999999997,0,0,15,15],[1,226.893869638443,0.02134666666666667,0.02116,0.0375,0.027220000000000005,0,0,15,15],[1,272.2193851470947,0.017966666666666666,0.020933333333333335,0.030673333333333334,0.026066666666666665,0,0,15,15]]},{"stop":null,"hit":1250,"wall":467.039821503,"cost":219.60143995285034,"checks":[[0,46.53055787086487,0.43539333333333335,0.21481333333333336,0.42968000000000006,0.11858666666666667,0,53,15,15],[0,89.48745226860046,0.2773866666666666,0.023026666666666664,0.30057333333333336,0.032626666666666665,0,51,15,15],[0,132.61095690727234,0.17698666666666665,0.01783333333333333,0.18303999999999998,0.020673333333333335,0,1,15,15],[1,176.3021674156189,0.06262,0.01874,0.08122666666666666,0.02155333333333333,0,0,15,15],[1,219.60143995285034,0.026986666666666666,0.020413333333333335,0.044273333333333324,0.02229333333333333,0,0,15,15],[1,263.5114698410034,0.01818666666666667,0.021299999999999996,0.03642,0.023306666666666663,0,0,15,15]]},{"stop":null,"hit":1000,"wall":439.157034204,"cost":176.27451348304749,"checks":[[0,46.14410972595215,0.43209333333333333,0.2650666666666666,0.42141333333333336,0.19347999999999999,0,52,15,15],[0,89.35314154624939,0.2722066666666666,0.017746666666666668,0.27509333333333336,0.03188,0,19,15,15],[1,132.50122356414795,0.08925333333333332,0.020806666666666664,0.10218666666666666,0.02582,0,1,15,15],[1,176.27451348304749,0.02879333333333333,0.020633333333333333,0.04804666666666667,0.02836,0,2,15,15],[1,219.66922807693481,0.02007333333333333,0.020313333333333336,0.035039999999999995,0.028606666666666666,0,0,15,15],[1,263.398761510849,0.017,0.02214,0.027839999999999997,0.023893333333333332,0,0,15,15]]},{"stop":null,"hit":1000,"wall":457.942838702,"cost":179.39171957969666,"checks":[[0,47.41135239601135,0.43128666666666665,0.23065333333333332,0.4214066666666667,0.16514666666666666,0,92,15,15],[0,90.92761158943176,0.2487066666666667,0.017986666666666668,0.25236,0.02691333333333333,0,16,15,15],[1,134.7064652442932,0.08134666666666665,0.01878,0.09869333333333333,0.025493333333333333,0,0,15,15],[1,179.39171957969666,0.03357333333333333,0.022313333333333334,0.04389333333333333,0.027033333333333333,0,0,15,15],[1,223.68070125579834,0.024913333333333336,0.02432666666666667,0.03643333333333333,0.025553333333333334,0,1,15,15],[1,268.4465346336365,0.0207,0.020620000000000003,0.03631333333333333,0.023039999999999998,0,0,15,15]]},{"stop":null,"hit":1000,"wall":450.756043554,"cost":179.83647918701172,"checks":[[0,47.6205620765686,0.4320533333333333,0.25494666666666665,0.42413333333333336,0.17087333333333332,0,92,15,15],[0,91.46034812927246,0.23235333333333333,0.0203,0.23519333333333334,0.031619999999999995,0,2,15,15],[1,135.35641765594482,0.09185333333333336,0.022600000000000006,0.11513333333333332,0.03169333333333333,0,2,15,15],[1,179.83647918701172,0.04037333333333333,0.020466666666666668,0.06741333333333334,0.03949333333333334,0,1,15,15],[1,223.91793513298035,0.023560000000000005,0.02148,0.04684666666666667,0.028793333333333337,0,1,15,15],[1,268.97876811027527,0.022093333333333333,0.017433333333333335,0.03878,0.030446666666666667,0,0,15,15]]},{"stop":null,"hit":1250,"wall":452.356696964,"cost":222.23607516288757,"checks":[[0,47.58047366142273,0.4326133333333333,0.27504,0.4263066666666667,0.25259333333333334,0,57,15,15],[0,90.89155530929565,0.26175333333333334,0.024953333333333327,0.27233999999999997,0.02846,0,8,15,15],[0,134.154314994812,0.10780666666666668,0.02248666666666667,0.12852666666666668,0.027613333333333333,0,1,15,15],[1,178.24891996383667,0.03155333333333333,0.030726666666666666,0.046593333333333334,0.0307,0,0,15,15],[1,222.23607516288757,0.01927333333333333,0.024666666666666667,0.035826666666666666,0.027893333333333332,0,0,15,15],[1,266.6548776626587,0.01662,0.02486666666666667,0.031026666666666664,0.025713333333333335,0,0,15,15]]},{"stop":null,"hit":1250,"wall":437.058019291,"cost":222.29319071769714,"checks":[[0,47.3205840587616,0.43133333333333324,0.2565133333333333,0.42341999999999996,0.14585333333333333,0,90,15,15],[0,91.25010800361633,0.2929466666666667,0.022546666666666663,0.28594,0.02722666666666667,0,6,15,15],[0,134.5223913192749,0.10768,0.02264666666666667,0.11384,0.026893333333333335,0,1,15,15],[1,178.71932673454285,0.04202000000000001,0.023399999999999997,0.05197333333333333,0.025946666666666663,0,0,15,15],[1,222.29319071769714,0.03078,0.022933333333333337,0.041133333333333334,0.026706666666666663,0,0,15,15],[1,266.146422624588,0.020913333333333332,0.021033333333333334,0.034166666666666665,0.026193333333333332,0,0,15,15]]},{"stop":null,"hit":1250,"wall":439.636748965,"cost":230.2424750328064,"checks":[[0,56.297648906707764,0.42819999999999997,0.033433333333333336,0.41225333333333336,0.04598,0,61,15,15],[0,99.71150994300842,0.21944666666666673,0.01583333333333333,0.22452000000000003,0.025446666666666666,0,16,15,15],[0,142.94281673431396,0.10256000000000001,0.02054,0.11401333333333334,0.026846666666666665,0,2,15,15],[1,186.7420654296875,0.034506666666666665,0.024066666666666667,0.04934666666666666,0.03050666666666667,0,1,15,15],[1,230.2424750328064,0.020293333333333333,0.02621333333333333,0.03462,0.030726666666666666,0,0,15,15],[1,274.0908989906311,0.01586,0.02364,0.030806666666666663,0.02746666666666667,0,0,15,15]]},{"stop":null,"hit":1250,"wall":470.831611662,"cost":219.41244053840637,"checks":[[0,46.27227854728699,0.43777333333333335,0.15235999999999997,0.41734,0.10336666666666666,0,90,15,15],[0,89.25186467170715,0.2795533333333334,0.02626,0.2809666666666667,0.033446666666666666,0,12,15,15],[0,132.32573819160461,0.11166666666666665,0.021153333333333336,0.12362000000000001,0.026600000000000002,0,1,15,15],[1,176.03394985198975,0.031806666666666664,0.02452,0.049166666666666664,0.02721333333333333,0,0,15,15],[1,219.41244053840637,0.021420000000000005,0.022000000000000002,0.036526666666666666,0.025313333333333334,0,0,15,15],[1,263.43113350868225,0.018046666666666666,0.022899999999999997,0.03087333333333333,0.02584666666666667,0,0,15,15]]},{"stop":null,"hit":1250,"wall":446.587319796,"cost":224.1900396347046,"checks":[[0,48.61645770072937,0.4379933333333334,0.14096666666666666,0.4249266666666667,0.10310666666666665,0,53,15,15],[0,92.45677828788757,0.25464000000000003,0.0206,0.2586333333333333,0.022706666666666667,0,4,15,15],[0,136.02923893928528,0.13829333333333332,0.017013333333333328,0.15666,0.023840000000000004,0,0,15,15],[1,180.2771933078766,0.05515333333333334,0.02293333333333333,0.07582,0.027026666666666664,0,1,15,15],[1,224.1900396347046,0.021546666666666665,0.020826666666666663,0.043086666666666676,0.026406666666666665,0,0,15,15],[1,268.50492811203003,0.0176,0.021226666666666668,0.030579999999999996,0.02655333333333333,0,0,15,15]]},{"stop":null,"hit":1000,"wall":450.017571603,"cost":180.72132110595703,"checks":[[0,47.3525664806366,0.43357999999999997,0.18936,0.4111666666666666,0.11566666666666664,0,66,15,15],[0,91.74605798721313,0.23925333333333337,0.018093333333333333,0.23932666666666663,0.029766666666666667,0,25,15,15],[1,135.930832862854,0.08120666666666668,0.020666666666666667,0.09648,0.02576666666666667,0,1,15,15],[1,180.72132110595703,0.028386666666666668,0.020693333333333334,0.04095333333333333,0.022759999999999996,0,0,15,15],[1,225.10936307907104,0.023346666666666665,0.01966,0.03630666666666667,0.025979999999999996,0,0,15,15],[1,269.78975224494934,0.02006,0.019693333333333337,0.03164666666666667,0.026580000000000003,0,0,15,15]]},{"stop":null,"hit":1000,"wall":436.330072706,"cost":177.94534254074097,"checks":[[0,46.96805143356323,0.43219333333333326,0.24883999999999998,0.43760666666666664,0.15816,0,58,15,15],[0,90.53475761413574,0.24064666666666668,0.017459999999999993,0.24912666666666666,0.025839999999999995,0,17,15,15],[1,133.9997661113739,0.08488,0.02072666666666667,0.10284666666666667,0.02823333333333333,0,4,15,15],[1,177.94534254074097,0.03386,0.020426666666666666,0.04885333333333333,0.02722666666666667,0,1,15,15],[1,221.5249207019806,0.021533333333333335,0.0211,0.03236666666666666,0.025586666666666667,0,0,15,15],[1,265.8435790538788,0.016186666666666665,0.020866666666666665,0.028973333333333334,0.024739999999999998,0,0,15,15]]},{"stop":null,"hit":1250,"wall":449.543129805,"cost":222.93838214874268,"checks":[[0,47.52687621116638,0.4318933333333333,0.26687999999999995,0.42492666666666656,0.23861333333333332,0,85,15,15],[0,91.04117918014526,0.32572000000000007,0.02478666666666667,0.3200866666666667,0.02612666666666667,0,13,15,15],[0,134.42830634117126,0.11594666666666666,0.019540000000000002,0.13111333333333333,0.019093333333333337,0,1,15,15],[1,178.75151920318604,0.03521333333333333,0.024780000000000003,0.04250000000000001,0.025419999999999998,0,0,15,15],[1,222.93838214874268,0.024560000000000002,0.026346666666666664,0.03318666666666666,0.02649333333333333,0,0,15,15],[1,267.98614263534546,0.017573333333333333,0.022799999999999997,0.03023333333333333,0.026273333333333333,0,0,15,15]]},{"stop":null,"hit":1250,"wall":424.262958492,"cost":222.33858823776245,"checks":[[0,47.079893350601196,0.4297933333333334,0.08717333333333334,0.41404,0.07602666666666667,0,78,15,15],[0,90.52654600143433,0.23040000000000002,0.022773333333333333,0.22839333333333336,0.026686666666666668,0,1,15,15],[0,134.10115337371826,0.10054,0.017773333333333332,0.11222666666666666,0.021466666666666665,0,1,15,15],[1,178.3912913799286,0.03321333333333333,0.02188,0.04721333333333333,0.025060000000000002,0,0,15,15],[1,222.33858823776245,0.021133333333333337,0.021693333333333332,0.03678,0.02492,0,1,15,15],[1,266.7899467945099,0.020179999999999997,0.02221333333333333,0.032673333333333325,0.026406666666666665,0,0,15,15]]},{"stop":null,"hit":1000,"wall":422.928714146,"cost":177.02789425849915,"checks":[[0,46.11037278175354,0.4314666666666668,0.27486666666666665,0.4223066666666666,0.24735333333333334,0,100,15,15],[0,89.65932202339172,0.26567999999999997,0.025206666666666665,0.26508666666666664,0.029560000000000006,0,1,15,15],[1,132.86521363258362,0.07495333333333333,0.020999999999999998,0.08548666666666667,0.023586666666666662,0,0,15,15],[1,177.02789425849915,0.03274666666666667,0.018706666666666667,0.03929333333333333,0.024653333333333336,0,0,15,15],[1,220.92127871513367,0.01982,0.020053333333333333,0.030073333333333334,0.025206666666666665,0,0,15,15],[1,265.12697529792786,0.01576666666666667,0.019313333333333335,0.026599999999999995,0.024399999999999998,0,0,15,15]]},{"stop":null,"hit":1000,"wall":455.947146927,"cost":178.10518145561218,"checks":[[0,46.891451597213745,0.43444000000000005,0.18912666666666667,0.42774,0.15092000000000003,0,59,15,15],[0,90.25670266151428,0.24410666666666664,0.022333333333333334,0.24726,0.02788666666666667,0,24,15,15],[1,133.67230105400085,0.08639999999999999,0.017373333333333334,0.10656,0.022893333333333335,0,2,15,15],[1,178.10518145561218,0.02956,0.020393333333333336,0.04834000000000001,0.02734666666666667,0,0,15,15],[1,221.91197633743286,0.019786666666666668,0.02293333333333333,0.03258666666666667,0.02851333333333334,0,1,15,15],[1,265.9148552417755,0.02058666666666666,0.021266666666666666,0.02936,0.02548,0,1,15,15]]},{"stop":null,"hit":1000,"wall":493.613509346,"cost":177.95544481277466,"checks":[[0,47.16016411781311,0.4324933333333333,0.24131333333333335,0.4187533333333333,0.19532,0,74,15,15],[0,90.28492784500122,0.24680666666666665,0.02016,0.25434666666666667,0.02366666666666667,0,6,15,15],[1,133.70382738113403,0.09668666666666666,0.021246666666666667,0.11803999999999998,0.026253333333333337,0,0,15,15],[1,177.95544481277466,0.03434666666666667,0.023146666666666666,0.05035333333333334,0.028660000000000005,0,0,15,15],[1,221.88523387908936,0.021133333333333337,0.020280000000000003,0.03517333333333333,0.024013333333333334,0,0,15,15],[1,266.2624101638794,0.016913333333333336,0.020073333333333335,0.03201333333333334,0.024280000000000003,0,0,15,15]]},{"stop":null,"hit":1250,"wall":486.051862698,"cost":220.60292768478394,"checks":[[0,46.49682331085205,0.4356933333333333,0.17529333333333333,0.4078800000000001,0.11327333333333332,0,113,15,15],[0,89.78647303581238,0.23433333333333334,0.020546666666666664,0.24220000000000003,0.028853333333333335,0,8,15,15],[0,133.17535662651062,0.10191333333333333,0.02146666666666667,0.1111,0.02243333333333333,0,0,15,15],[1,177.08046555519104,0.04064,0.023560000000000005,0.05410000000000001,0.02834666666666667,0,1,15,15],[1,220.60292768478394,0.027946666666666672,0.025140000000000003,0.04047999999999999,0.027473333333333336,0,0,15,15],[1,264.53918170928955,0.021853333333333332,0.025186666666666666,0.03544666666666666,0.027393333333333332,0,0,15,15]]},{"stop":null,"hit":1250,"wall":473.114045533,"cost":223.79743266105652,"checks":[[0,49.057942152023315,0.43185333333333337,0.26311333333333337,0.42877333333333323,0.23422,0,36,15,15],[0,92.58424282073975,0.26860666666666666,0.021453333333333335,0.2664933333333333,0.03261333333333333,0,9,15,15],[0,135.95687747001648,0.10504000000000001,0.020666666666666663,0.11760000000000001,0.025166666666666667,0,2,15,15],[1,180.07999300956726,0.03414,0.02070666666666667,0.05049999999999999,0.027206666666666667,0,0,15,15],[1,223.79743266105652,0.02295333333333333,0.019466666666666667,0.034039999999999994,0.026626666666666667,0,0,15,15],[1,268.07389187812805,0.016746666666666667,0.02144666666666667,0.026253333333333337,0.025886666666666665,0,0,15,15]]},{"stop":null,"hit":1000,"wall":435.375921587,"cost":178.14843463897705,"checks":[[0,48.31098437309265,0.42631333333333327,0.18660666666666667,0.3928533333333332,0.11934,0,63,15,15],[0,91.12574505805969,0.21576666666666663,0.020073333333333332,0.22834666666666664,0.027619999999999992,0,10,15,15],[1,134.27837824821472,0.07555333333333335,0.021266666666666663,0.08677333333333334,0.0259,0,1,15,15],[1,178.14843463897705,0.031140000000000004,0.018546666666666663,0.04579333333333333,0.025226666666666665,0,0,15,15],[1,221.71071600914001,0.02066,0.017666666666666667,0.032639999999999995,0.024946666666666666,0,0,15,15],[1,266.00144147872925,0.018453333333333332,0.017306666666666668,0.029286666666666666,0.024026666666666672,0,0,15,15]]},{"stop":null,"hit":1000,"wall":429.186785434,"cost":180.21858716011047,"checks":[[0,49.35842847824097,0.43388000000000004,0.17013333333333333,0.42042,0.1305,0,106,15,15],[0,92.75511050224304,0.2596866666666667,0.02448,0.25584666666666667,0.028313333333333336,0,18,15,15],[1,136.17055010795593,0.09637333333333334,0.02421333333333333,0.11260666666666669,0.027446666666666668,0,4,15,15],[1,180.21858716011047,0.03288666666666667,0.020720000000000002,0.04244,0.025619999999999997,0,0,15,15],[1,223.92034459114075,0.01944,0.0206,0.03462666666666667,0.027093333333333327,0,1,15,15],[1,268.0351552963257,0.01608666666666667,0.019006666666666668,0.03247333333333333,0.028626666666666665,0,0,15,15]]}],[{"stop":null,"hit":null,"wall":428.233292642,"cost":540.0,"checks":[[0,44.123228788375854,0.43167333333333335,0.26314,0.42425333333333326,0.19848,0,113,15,15],[0,84.1979672908783,0.3758800000000001,0.03935999999999999,0.35983333333333334,0.04826,0,95,15,15],[0,124.0896065235138,0.2641733333333333,0.03150666666666667,0.27497333333333335,0.03956,0,8,15,15],[0,164.21688103675842,0.18834,0.03728666666666666,0.19307333333333337,0.03830666666666667,0,5,15,15],[0,204.22458934783936,0.13974666666666663,0.03672666666666667,0.14702,0.04160666666666667,0,4,15,15],[1,244.74946689605713,0.09261333333333334,0.03484,0.10406,0.037906666666666665,0,2,15,15]]},{"stop":null,"hit":null,"wall":424.387711075,"cost":540.0,"checks":[[0,45.03828048706055,0.4311266666666666,0.26811999999999997,0.42195333333333346,0.23418666666666668,0,118,15,15],[0,85.20328211784363,0.42793999999999993,0.06264666666666667,0.4056933333333333,0.06720666666666666,0,67,15,15],[0,125.27545714378357,0.36904666666666663,0.03589333333333333,0.3573,0.05070666666666668,0,34,15,15],[0,165.21429657936096,0.2423466666666667,0.028480000000000002,0.2526933333333334,0.039973333333333326,0,23,15,15],[0,204.86184692382812,0.18394666666666673,0.028900000000000002,0.196,0.03622,0,19,15,15],[0,245.23285126686096,0.13752666666666663,0.030213333333333335,0.14892666666666665,0.035473333333333336,0,9,15,15]]},{"stop":null,"hit":null,"wall":454.378809884,"cost":540.0,"checks":[[0,43.73466181755066,0.4315666666666667,0.26380666666666663,0.4332866666666667,0.1964933333333333,0,114,15,15],[0,83.53907918930054,0.4398666666666667,0.07952666666666668,0.40639999999999993,0.060239999999999995,0,26,15,15],[0,122.6654806137085,0.36894,0.03575333333333333,0.3588199999999999,0.04546666666666667,0,54,15,15],[0,162.53812384605408,0.2467666666666667,0.026453333333333336,0.26437333333333335,0.04040666666666667,0,47,15,15],[0,202.48480558395386,0.19444,0.030240000000000003,0.21855333333333332,0.05308666666666666,0,33,15,15],[0,242.7122073173523,0.15593333333333337,0.029046666666666665,0.16410000000000002,0.03508,0,12,15,15]]},{"stop":null,"hit":null,"wall":424.19687681,"cost":540.0,"checks":[[0,45.831429958343506,0.4316866666666666,0.25402,0.4276533333333334,0.23163999999999998,0,171,15,15],[0,86.36727547645569,0.43433333333333324,0.24358000000000002,0.39738,0.14997333333333335,0,64,15,15],[0,126.67651724815369,0.37279999999999996,0.049113333333333335,0.36214,0.05121333333333333,0,45,15,15],[0,167.41130375862122,0.25992,0.026346666666666668,0.26655999999999996,0.03799333333333333,0,19,15,15],[0,207.86483693122864,0.17512,0.02396666666666667,0.18402666666666664,0.03202,0,3,15,15],[0,248.64825654029846,0.13599999999999998,0.028413333333333332,0.15140666666666666,0.0359,0,4,15,15]]},{"stop":null,"hit":null,"wall":402.830379849,"cost":540.0,"checks":[[0,44.19156002998352,0.43148666666666663,0.26976666666666665,0.4286933333333333,0.24472000000000002,0,84,15,15],[0,83.60496401786804,0.4343,0.22664,0.41035333333333324,0.12238,0,43,15,15],[0,122.42628240585327,0.36066666666666664,0.028813333333333337,0.35988000000000003,0.04118666666666666,0,35,15,15],[0,162.13047647476196,0.2683533333333334,0.030386666666666673,0.29206,0.056093333333333335,0,41,15,15],[0,201.6599736213684,0.18526,0.025986666666666665,0.205,0.037566666666666665,0,7,15,15],[0,241.92886924743652,0.14978,0.02652,0.1664,0.032940000000000004,0,4,15,15]]},{"stop":null,"hit":null,"wall":401.387242671,"cost":540.0,"checks":[[0,43.478161334991455,0.4311400000000001,0.26780000000000004,0.4234933333333333,0.23498666666666665,0,128,15,15],[0,82.89038109779358,0.41591333333333336,0.11442000000000001,0.3901999999999999,0.06740666666666666,0,46,15,15],[0,122.35987830162048,0.31445333333333336,0.02912,0.33044666666666667,0.041786666666666666,0,47,15,15],[0,162.28947186470032,0.24117333333333332,0.031259999999999996,0.2570533333333333,0.03676,0,22,15,15],[0,201.85326313972473,0.12923333333333334,0.03595333333333333,0.14573333333333333,0.03504666666666667,0,5,15,15],[1,241.80900311470032,0.07384,0.034039999999999994,0.09608666666666665,0.03678,0,4,15,15]]},{"stop":null,"hit":null,"wall":418.834549307,"cost":540.0,"checks":[[0,43.518083572387695,0.4317133333333334,0.25808,0.43303333333333327,0.23096,0,148,15,15],[0,83.09921169281006,0.42375999999999997,0.08022666666666667,0.40074,0.06412666666666667,0,48,15,15],[0,122.4359200000763,0.36510666666666663,0.04504,0.3515333333333333,0.04348666666666666,0,21,15,15],[0,162.43583869934082,0.23860666666666666,0.03129333333333333,0.2795,0.03308666666666667,0,11,15,15],[0,202.4185004234314,0.17228000000000002,0.02990666666666667,0.1969,0.04229333333333333,0,4,15,15],[0,242.7626028060913,0.10024666666666666,0.03098,0.12274000000000002,0.03852666666666666,0,5,15,15]]},{"stop":null,"hit":null,"wall":475.94468987,"cost":540.0,"checks":[[0,44.382498264312744,0.43176,0.26366,0.4326666666666667,0.23823999999999995,0,128,15,15],[0,84.79873847961426,0.43143999999999993,0.24359333333333336,0.4143066666666667,0.13525333333333334,0,48,15,15],[0,125.50121808052063,0.39389333333333343,0.03288666666666667,0.37606,0.051813333333333336,0,57,15,15],[0,166.59809803962708,0.27543999999999996,0.03312,0.2945466666666667,0.04996666666666667,0,44,15,15],[0,207.41107177734375,0.19179333333333334,0.033100000000000004,0.21025999999999997,0.04032,0,21,15,15],[0,248.4637815952301,0.12197333333333332,0.03538666666666667,0.14187333333333332,0.03561333333333334,0,5,15,15]]},{"stop":null,"hit":null,"wall":414.753752337,"cost":540.0,"checks":[[0,44.557318925857544,0.4314466666666667,0.26436000000000004,0.4257266666666667,0.24805333333333335,0,94,15,15],[0,84.74811601638794,0.42821999999999993,0.12698,0.41560000000000014,0.07636666666666667,0,68,15,15],[0,125.12522983551025,0.33046666666666663,0.03872,0.3320733333333333,0.04996,0,51,15,15],[0,165.80889225006104,0.21968000000000001,0.02766666666666667,0.24525333333333335,0.04416,0,52,15,15],[0,206.08688235282898,0.15842000000000003,0.03138666666666667,0.17218666666666665,0.04937333333333333,0,8,15,15],[0,247.09361219406128,0.10388666666666668,0.03199333333333334,0.12056,0.03846666666666666,0,3,15,15]]},{"stop":790,"hit":null,"wall":null,"cost":null,"checks":[[0,47.11181879043579,0.43127333333333334,0.26896,0.4207600000000001,0.24516000000000002,0,84,15,15],[0,88.26027083396912,0.4266066666666666,0.13069333333333336,0.4125466666666666,0.09471333333333333,0,22,15,15],[0,128.18357396125793,0.5601533333333333,0.3431666666666667,0.5967800000000001,0.3434466666666667,8,205,15,15]]},{"stop":null,"hit":null,"wall":426.074828293,"cost":540.0,"checks":[[0,44.44318342208862,0.4321466666666668,0.2517066666666667,0.42534,0.22208000000000003,0,114,15,15],[0,83.87902450561523,0.4266,0.08163999999999999,0.40437999999999996,0.06232,0,30,15,15],[0,123.32591342926025,0.33352000000000004,0.034666666666666665,0.3298133333333333,0.048799999999999996,0,37,15,15],[0,163.4130663871765,0.2374066666666667,0.02555333333333333,0.26315999999999995,0.06177333333333333,0,16,15,15],[0,203.30054664611816,0.18116666666666664,0.028420000000000004,0.2009933333333333,0.0359,0,12,15,15],[0,243.57902598381042,0.1427266666666667,0.02894,0.15334,0.03564666666666667,0,9,15,15]]},{"stop":null,"hit":null,"wall":392.917381199,"cost":540.0,"checks":[[0,43.439181327819824,0.4324799999999999,0.23840666666666666,0.43098000000000003,0.20278666666666664,0,108,15,15],[0,82.5074098110199,0.42315333333333327,0.06079333333333333,0.3871066666666667,0.057913333333333344,0,30,15,15],[0,121.8324716091156,0.25939333333333336,0.02604666666666667,0.2649,0.03407333333333333,0,7,15,15],[0,161.77147936820984,0.19703999999999997,0.025726666666666665,0.20396,0.03294,0,4,15,15],[0,201.44722938537598,0.14489333333333337,0.027386666666666663,0.15076666666666663,0.031893333333333336,0,1,15,15],[0,241.6049690246582,0.10834,0.026959999999999998,0.12384666666666666,0.031146666666666666,0,1,15,15]]},{"stop":null,"hit":null,"wall":478.763170374,"cost":540.0,"checks":[[0,44.792227268218994,0.4316133333333333,0.2612533333333333,0.4442133333333333,0.22838,0,121,15,15],[0,84.81163144111633,0.4254200000000001,0.07310666666666665,0.4086066666666667,0.07310666666666667,0,26,15,15],[0,124.67129302024841,0.35255333333333333,0.038293333333333325,0.3503333333333334,0.04235333333333334,0,13,15,15],[0,165.0203673839569,0.23383333333333337,0.029753333333333336,0.24858000000000005,0.03540666666666667,0,3,15,15],[0,205.14341831207275,0.18706666666666666,0.03382,0.20398,0.040339999999999994,0,29,15,15],[0,245.71090364456177,0.1408333333333333,0.023706666666666664,0.1548133333333333,0.027193333333333333,0,4,15,15]]},{"stop":null,"hit":null,"wall":417.705696382,"cost":540.0,"checks":[[0,46.94790458679199,0.4316266666666667,0.263,0.4278733333333333,0.2251,0,137,15,15],[0,86.71781539916992,0.42221333333333333,0.057920000000000006,0.39123333333333327,0.056840000000000016,0,68,15,15],[0,126.72618460655212,0.3419333333333333,0.037200000000000004,0.34769999999999995,0.04901999999999999,0,63,15,15],[0,167.00282764434814,0.2284333333333333,0.025753333333333333,0.24053333333333332,0.034460000000000005,0,8,15,15],[0,206.82065415382385,0.15394666666666665,0.02584,0.16458666666666666,0.028900000000000002,0,1,15,15],[0,247.2644636631012,0.10339333333333332,0.027313333333333335,0.11972666666666666,0.028480000000000002,0,2,15,15]]},{"stop":null,"hit":null,"wall":423.444681459,"cost":540.0,"checks":[[0,44.3526086807251,0.43179333333333336,0.26584,0.4360866666666667,0.21468666666666666,0,102,15,15],[0,84.48055005073547,0.4096333333333334,0.06494666666666667,0.3869933333333332,0.06461333333333334,0,68,15,15],[0,124.32959175109863,0.3028666666666666,0.03320666666666667,0.30795999999999996,0.04015333333333333,0,44,15,15],[0,164.73506879806519,0.22175999999999998,0.03589333333333333,0.22285999999999997,0.04382,0,10,15,15],[0,204.74055457115173,0.1658666666666667,0.02974,0.17934666666666665,0.03443333333333333,0,10,15,15],[0,245.54674077033997,0.12409333333333333,0.03180666666666667,0.1419133333333333,0.03428,0,7,15,15]]},{"stop":null,"hit":null,"wall":419.396015659,"cost":540.0,"checks":[[0,44.58297109603882,0.43166666666666664,0.2661266666666667,0.4351533333333332,0.24798,0,118,15,15],[0,85.11460995674133,0.38182666666666665,0.0405,0.3642933333333333,0.050366666666666664,0,63,15,15],[0,125.62456202507019,0.2618866666666667,0.03248666666666667,0.27116,0.04166666666666667,0,28,15,15],[0,166.71238589286804,0.22626,0.029853333333333336,0.23229333333333332,0.03632666666666667,0,2,15,15],[0,207.4282786846161,0.15636,0.037966666666666676,0.17132000000000003,0.03844666666666667,0,1,15,15],[0,248.8045461177826,0.11977333333333333,0.03701333333333333,0.13811999999999997,0.03776,0,0,15,15]]},{"stop":680,"hit":null,"wall":null,"cost":null,"checks":[[0,45.16371202468872,0.43198,0.26199333333333336,0.4461266666666666,0.21626,0,115,15,15],[0,84.95548224449158,0.40020666666666666,0.06037333333333334,0.38196,0.06607999999999999,0,46,15,15]]},{"stop":1250,"hit":null,"wall":null,"cost":null,"checks":[[0,43.59964919090271,0.4314466666666667,0.2714066666666667,0.42552000000000006,0.2586666666666667,0,99,15,15],[0,84.07185435295105,0.43123333333333336,0.19001333333333334,0.3869866666666667,0.10323999999999998,0,58,15,15],[0,123.57086825370789,null,null,0.859325,1.0911,15,240,0,8],[0,163.5644452571869,null,null,null,null,15,240,0,0],[0,202.8720998764038,null,null,null,null,15,240,0,0]]},{"stop":null,"hit":null,"wall":432.097937789,"cost":540.0,"checks":[[0,44.451772928237915,0.43116000000000004,0.26154666666666665,0.4323600000000001,0.23285333333333333,0,120,15,15],[0,84.02866744995117,0.41905333333333333,0.059693333333333334,0.3876933333333333,0.04932,0,45,15,15],[0,123.24656653404236,0.2831133333333334,0.029633333333333334,0.29328000000000004,0.04056666666666667,0,60,15,15],[0,163.61743545532227,0.23862666666666668,0.029033333333333335,0.24650666666666668,0.03824666666666666,0,11,15,15],[0,203.6613187789917,0.16438,0.03272666666666667,0.17063333333333336,0.037726666666666665,0,4,15,15],[0,244.0738182067871,0.10811333333333331,0.030966666666666674,0.11716,0.03369333333333333,0,2,15,15]]},{"stop":700,"hit":null,"wall":null,"cost":null,"checks":[[0,43.678398847579956,0.43196666666666667,0.2662466666666667,0.4188733333333333,0.24226666666666666,0,119,15,15],[0,83.63581156730652,0.4036466666666666,0.07488,0.38436,0.06581333333333333,0,15,15,15]]},{"stop":810,"hit":null,"wall":null,"cost":null,"checks":[[0,44.84884572029114,0.4413133333333333,0.23693999999999998,0.43289333333333324,0.21222666666666665,1,89,15,15],[0,84.82971215248108,0.3892666666666666,0.07176,0.3671066666666667,0.05952666666666666,0,48,15,15],[0,125.17540144920349,0.26327333333333336,0.031766666666666665,0.28144,0.04265333333333333,0,55,15,15]]},{"stop":null,"hit":null,"wall":425.80094928,"cost":540.0,"checks":[[0,43.79334831237793,0.4314666666666666,0.26566,0.43049333333333334,0.24286,0,99,15,15],[0,83.60878157615662,0.4139866666666666,0.09824666666666665,0.39275333333333334,0.06122666666666666,0,33,15,15],[0,123.51637506484985,0.31101333333333336,0.026933333333333333,0.3123066666666666,0.03553333333333334,0,57,15,15],[0,164.5121283531189,0.23088,0.029266666666666667,0.24617333333333333,0.03478666666666667,0,26,15,15],[0,205.09875106811523,0.18203333333333335,0.031913333333333335,0.19086666666666663,0.04001999999999999,0,2,15,15],[0,246.16229677200317,0.13940000000000002,0.03369333333333334,0.1546866666666667,0.036739999999999995,0,2,15,15]]},{"stop":null,"hit":null,"wall":404.168359679,"cost":540.0,"checks":[[0,43.35959315299988,0.4319866666666667,0.2594066666666667,0.43576666666666675,0.24864666666666668,0,150,15,15],[0,82.62278985977173,0.4164466666666666,0.13121333333333332,0.3962066666666667,0.0934,0,58,15,15],[0,121.56049489974976,0.3274066666666666,0.04032,0.33236666666666664,0.054426666666666665,0,48,15,15],[0,161.127610206604,0.2294,0.03176,0.24308,0.03502,0,28,15,15],[0,200.74226999282837,0.16256666666666666,0.03551333333333333,0.17554666666666666,0.04351333333333333,0,10,15,15],[0,241.0270392894745,0.12398,0.03417333333333334,0.13784000000000002,0.037033333333333335,0,7,15,15]]},{"stop":null,"hit":null,"wall":418.177416857,"cost":540.0,"checks":[[0,44.062739610672,0.43116,0.26277999999999996,0.4252533333333333,0.22549333333333338,0,132,15,15],[0,84.44355010986328,0.4339866666666667,0.22728666666666666,0.4165933333333333,0.1462466666666667,0,59,15,15],[0,123.84544086456299,0.4040733333333334,0.09452666666666668,0.3879599999999999,0.06841333333333334,0,29,15,15],[0,163.9921326637268,0.26637333333333335,0.026719999999999997,0.2694466666666667,0.04148666666666667,0,4,15,15],[0,203.94562602043152,0.18774666666666665,0.023986666666666667,0.2002,0.03367333333333333,0,2,15,15],[0,244.49598574638367,0.11596666666666668,0.029693333333333335,0.14083333333333334,0.03066666666666667,0,3,15,15]]}]],"groups":[[{"n":24,"update":1500,"steps":18432000,"passed":6,"error":[0.11571722222222221,0.026526666666666667,0.13118055555555555,0.030866666666666667],"falls":34,"affected":15,"hits":4,"cost":492.1505289673805,"trainer":252.8249985476335,"wall":432.5109842057083},{"n":24,"update":1500,"steps":18432000,"passed":24,"error":[0.029973888888888887,0.02463833333333333,0.0426975,0.02950916666666667],"falls":19,"affected":15,"hits":24,"cost":227.93058809638023,"trainer":256.1751600901286,"wall":438.5807990855417},{"n":24,"update":1500,"steps":36864000,"passed":24,"error":[0.018458333333333334,0.021155000000000004,0.031518055555555556,0.025786944444444446],"falls":2,"affected":2,"hits":24,"cost":198.88560153047243,"trainer":267.026468316714,"wall":453.4782513870833},{"n":19,"update":1500,"steps":9216000,"passed":2,"error":[0.12096947368421053,0.030826315789473684,0.13675964912280703,0.034701403508771926],"falls":85,"affected":18,"hits":0,"cost":540.0,"trainer":244.82476001036795,"wall":425.44703902189474}],[{"n":19,"update":1500,"steps":18432000,"passed":6,"error":[0.11303999999999999,0.026323859649122806,0.12840666666666667,0.03093824561403509],"falls":32,"affected":13,"hits":4,"cost":479.55856290616487,"trainer":252.99464528184188,"wall":435.4081990215263},{"n":19,"update":1500,"steps":18432000,"passed":19,"error":[0.03178561403508772,0.024620350877192984,0.04371649122807018,0.02942912280701755],"falls":14,"affected":11,"hits":19,"cost":229.46587803489282,"trainer":256.1462911932092,"wall":439.08691759805265},{"n":19,"update":1500,"steps":36864000,"passed":19,"error":[0.018282807017543857,0.021047368421052634,0.031343859649122806,0.025800701754385966],"falls":2,"affected":2,"hits":19,"cost":197.52823110630638,"trainer":267.3563317374179,"wall":453.661208911421},{"n":19,"update":1500,"steps":9216000,"passed":2,"error":[0.12096947368421053,0.030826315789473684,0.13675964912280703,0.034701403508771926],"falls":85,"affected":18,"hits":0,"cost":540.0,"trainer":244.82476001036795,"wall":425.44703902189474}],[{"n":19,"update":500,"steps":6144000,"passed":0,"error":[0.3616754385964912,0.052875087719298254,0.36027298245614037,0.04867964912280702],"falls":947,"affected":19},{"n":19,"update":500,"steps":6144000,"passed":0,"error":[0.32108035087719294,0.035422456140350875,0.3209417543859649,0.037892982456140346],"falls":527,"affected":19},{"n":19,"update":250,"steps":6144000,"passed":0,"error":[0.4328670175438597,0.2087098245614035,0.42197684210526315,0.15507824561403508],"falls":1355,"affected":19},{"n":19,"update":1000,"steps":6144000,"passed":0,"error":[0.23634947368421053,0.02955824561403509,0.2506161403508772,0.04057964912280702],"falls":376,"affected":19}]],"commands":[[{"v":[0.0,0.0,0.0],"rows":[{"mean":[0.0012625,0.0021],"peak":[0.0028,0.0081],"who":[[11],[20]],"falls":0},{"mean":[0.0011958333333333333,0.0020166666666666666],"peak":[0.0028,0.0074],"who":[[16],[3]],"falls":0},{"mean":[0.0010916666666666668,0.0012958333333333333],"peak":[0.0023,0.0047],"who":[[9],[8]],"falls":0},{"mean":[0.0009842105263157895,0.0012526315789473683],"peak":[0.0044,0.0043],"who":[[8],[2]],"falls":0}]},{"v":[-0.8,0.0,0.0],"rows":[{"mean":[0.028050000000000002,0.009770833333333333],"peak":[0.0648,0.0257],"who":[[6],[19]],"falls":0},{"mean":[0.04688333333333333,0.00795],"peak":[0.0733,0.0203],"who":[[22],[22]],"falls":0},{"mean":[0.026925,0.007545833333333334],"peak":[0.0692,0.0157],"who":[[17],[2]],"falls":0},{"mean":[0.14036315789473686,0.012215789473684211],"peak":[0.2,0.0304],"who":[[23],[22]],"falls":0}]},{"v":[-0.4,0.0,0.0],"rows":[{"mean":[0.018,0.0046791666666666665],"peak":[0.026,0.0115],"who":[[22],[1]],"falls":0},{"mean":[0.024920833333333333,0.0037583333333333336],"peak":[0.0375,0.0111],"who":[[16],[6]],"falls":0},{"mean":[0.016858333333333333,0.0034666666666666665],"peak":[0.0304,0.0073],"who":[[21],[8]],"falls":0},{"mean":[0.05224736842105263,0.00528421052631579],"peak":[0.0676,0.0153],"who":[[15],[22]],"falls":0}]},{"v":[0.2,0.0,0.0],"rows":[{"mean":[0.008520833333333333,0.002829166666666667],"peak":[0.013,0.01],"who":[[2],[18]],"falls":0},{"mean":[0.008345833333333334,0.003345833333333333],"peak":[0.0132,0.0086],"who":[[14,21],[10]],"falls":0},{"mean":[0.008454166666666667,0.0021125000000000002],"peak":[0.0139,0.0056],"who":[[12],[16]],"falls":0},{"mean":[0.006994736842105263,0.0037210526315789474],"peak":[0.0146,0.0094],"who":[[16],[14]],"falls":0}]},{"v":[0.5,0.0,0.0],"rows":[{"mean":[0.03475,0.0059875],"peak":[0.0917,0.0144],"who":[[11],[21]],"falls":0},{"mean":[0.015320833333333332,0.0047875],"peak":[0.0638,0.0156],"who":[[9],[2]],"falls":0},{"mean":[0.013966666666666667,0.005145833333333333],"peak":[0.0303,0.0143],"who":[[2],[5]],"falls":0},{"mean":[0.05674736842105264,0.006142105263157895],"peak":[0.1002,0.0183],"who":[[3],[16]],"falls":0}]},{"v":[0.8,0.0,0.0],"rows":[{"mean":[0.15965,0.004541666666666667],"peak":[0.3304,0.019],"who":[[6],[18]],"falls":0},{"mean":[0.034258333333333335,0.005291666666666667],"peak":[0.0646,0.0131],"who":[[3],[23]],"falls":0},{"mean":[0.0157875,0.004095833333333333],"peak":[0.0401,0.0131],"who":[[3],[21]],"falls":0},{"mean":[0.23969473684210527,0.007142105263157894],"peak":[0.3582,0.0137],"who":[[3],[7]],"falls":0}]},{"v":[1.2,0.0,0.0],"rows":[{"mean":[1.0930041666666666,0.006741666666666667],"peak":[1.465,0.018],"who":[[17],[7]],"falls":0},{"mean":[0.10322916666666666,0.008708333333333334],"peak":[0.4309,0.0211],"who":[[9],[23]],"falls":0},{"mean":[0.022833333333333334,0.006429166666666666],"peak":[0.046,0.0243],"who":[[5],[19]],"falls":0},{"mean":[0.6520105263157895,0.009305263157894738],"peak":[0.814,0.0359],"who":[[3],[15]],"falls":0}]},{"v":[0.0,0.4,0.0],"rows":[{"mean":[0.038712500000000004,0.019720833333333333],"peak":[0.0544,0.0581],"who":[[8],[10]],"falls":0},{"mean":[0.03922083333333334,0.010304166666666668],"peak":[0.0713,0.0352],"who":[[12],[19]],"falls":0},{"mean":[0.032875,0.0113875],"peak":[0.0506,0.0291],"who":[[4],[19]],"falls":0},{"mean":[0.07677894736842106,0.012357894736842106],"peak":[0.107,0.0286],"who":[[2],[5]],"falls":0}]},{"v":[0.0,-0.4,0.0],"rows":[{"mean":[0.04112916666666667,0.020729166666666667],"peak":[0.0596,0.0589],"who":[[16],[10]],"falls":0},{"mean":[0.044804166666666666,0.0131625],"peak":[0.0723,0.0463],"who":[[7],[13]],"falls":0},{"mean":[0.035179166666666664,0.010395833333333333],"peak":[0.0457,0.0238],"who":[[7,8],[11]],"falls":0},{"mean":[0.07997894736842105,0.010410526315789474],"peak":[0.1078,0.0249],"who":[[2],[19]],"falls":0}]},{"v":[0.0,0.0,0.8],"rows":[{"mean":[0.005666666666666667,0.05786666666666667],"peak":[0.0115,0.0685],"who":[[3],[2]],"falls":0},{"mean":[0.007570833333333333,0.052158333333333334],"peak":[0.019,0.0645],"who":[[19],[23]],"falls":0},{"mean":[0.008316666666666667,0.042325],"peak":[0.0145,0.0518],"who":[[10],[9]],"falls":0},{"mean":[0.014131578947368422,0.08446315789473684],"peak":[0.0328,0.1056],"who":[[2],[8]],"falls":0}]},{"v":[0.0,0.0,-0.8],"rows":[{"mean":[0.007508333333333333,0.05505833333333333],"peak":[0.0139,0.0692],"who":[[4],[2,13]],"falls":0},{"mean":[0.007258333333333333,0.050633333333333336],"peak":[0.0148,0.0697],"who":[[22],[23]],"falls":0},{"mean":[0.00905,0.041745833333333336],"peak":[0.0167,0.0594],"who":[[5],[9]],"falls":0},{"mean":[0.011342105263157895,0.08553684210526316],"peak":[0.025,0.1013],"who":[[19],[23]],"falls":0}]},{"v":[0.0,0.0,1.2],"rows":[{"mean":[0.012216666666666667,0.104725],"peak":[0.0249,0.1252],"who":[[3],[17]],"falls":0},{"mean":[0.014533333333333334,0.09455833333333334],"peak":[0.0318,0.1165],"who":[[2],[3]],"falls":0},{"mean":[0.011241666666666665,0.072925],"peak":[0.0219,0.09],"who":[[12],[12]],"falls":0},{"mean":[0.02693684210526316,0.1465736842105263],"peak":[0.0491,0.1766],"who":[[2],[6]],"falls":0}]},{"v":[0.5,0.0,0.5],"rows":[{"mean":[0.033141666666666666,0.04810416666666667],"peak":[0.0768,0.0679],"who":[[11],[21]],"falls":0},{"mean":[0.026816666666666666,0.040775],"peak":[0.0452,0.054],"who":[[9],[15]],"falls":0},{"mean":[0.02735,0.04313333333333333],"peak":[0.0442,0.0581],"who":[[2],[21]],"falls":0},{"mean":[0.07428947368421053,0.033973684210526316],"peak":[0.1248,0.0661],"who":[[3],[16]],"falls":0}]},{"v":[0.8,0.2,-0.4],"rows":[{"mean":[0.22214583333333335,0.022245833333333336],"peak":[0.4217,0.0576],"who":[[6],[17]],"falls":0},{"mean":[0.031233333333333335,0.039766666666666665],"peak":[0.069,0.0701],"who":[[9],[23]],"falls":0},{"mean":[0.013904166666666667,0.034604166666666665],"peak":[0.0336,0.0528],"who":[[3],[17]],"falls":0},{"mean":[0.30023684210526314,0.02076842105263158],"peak":[0.4023,0.0391],"who":[[3],[1]],"falls":0}]},{"v":[-0.4,-0.2,0.4],"rows":[{"mean":[0.032,0.0328],"peak":[0.046,0.0533],"who":[[4],[22]],"falls":0},{"mean":[0.04401666666666667,0.03235833333333333],"peak":[0.0611,0.0443],"who":[[2],[20]],"falls":0},{"mean":[0.03304166666666667,0.030716666666666666],"peak":[0.0474,0.0415],"who":[[17],[12]],"falls":0},{"mean":[0.08180526315789474,0.02324736842105263],"peak":[0.1031,0.0427],"who":[[23],[16]],"falls":0}]}],[{"v":[0.0,0.0,0.0],"rows":[{"mean":[0.010825,0.005350000000000001],"peak":[0.0218,0.0142],"who":[[12],[19]],"falls":1},{"mean":[0.008475,0.0042875000000000005],"peak":[0.0148,0.0172],"who":[[21],[8]],"falls":0},{"mean":[0.008866666666666667,0.0033624999999999996],"peak":[0.0133,0.0257],"who":[[16],[8]],"falls":0},{"mean":[0.00893157894736842,0.0059],"peak":[0.016,0.0107],"who":[[13],[11]],"falls":2}]},{"v":[-0.8,0.0,0.0],"rows":[{"mean":[0.05425833333333333,0.005720833333333334],"peak":[0.0855,0.0145],"who":[[6],[1]],"falls":5},{"mean":[0.07085416666666666,0.006575],"peak":[0.0951,0.0154],"who":[[22],[1,18]],"falls":3},{"mean":[0.046795833333333335,0.008033333333333333],"peak":[0.079,0.0264],"who":[[20],[16]],"falls":0},{"mean":[0.15243684210526318,0.009721052631578948],"peak":[0.2102,0.0297],"who":[[4],[22]],"falls":6}]},{"v":[-0.4,0.0,0.0],"rows":[{"mean":[0.0166375,0.0068125],"peak":[0.0263,0.0158],"who":[[14],[2]],"falls":0},{"mean":[0.010225,0.005],"peak":[0.0185,0.0115],"who":[[17],[10]],"falls":1},{"mean":[0.009570833333333332,0.0048],"peak":[0.0171,0.0206],"who":[[2],[24]],"falls":0},{"mean":[0.016173684210526316,0.0084],"peak":[0.0391,0.0197],"who":[[15],[5]],"falls":0}]},{"v":[0.2,0.0,0.0],"rows":[{"mean":[0.0127375,0.018679166666666667],"peak":[0.033,0.029],"who":[[6],[16]],"falls":2},{"mean":[0.013600000000000001,0.018125],"peak":[0.0205,0.0305],"who":[[2],[8]],"falls":0},{"mean":[0.01115,0.016470833333333334],"peak":[0.017,0.0234],"who":[[21],[11]],"falls":0},{"mean":[0.01615263157894737,0.019757894736842106],"peak":[0.024,0.0314],"who":[[5],[3]],"falls":3}]},{"v":[0.5,0.0,0.0],"rows":[{"mean":[0.015274999999999999,0.007470833333333334],"peak":[0.0337,0.0227],"who":[[22],[12]],"falls":3},{"mean":[0.023458333333333335,0.004741666666666667],"peak":[0.0432,0.0129],"who":[[12],[13]],"falls":1},{"mean":[0.03248333333333333,0.0041958333333333335],"peak":[0.0467,0.0107],"who":[[1],[8]],"falls":2},{"mean":[0.0667421052631579,0.0085],"peak":[0.1094,0.0228],"who":[[13],[3]],"falls":1}]},{"v":[0.8,0.0,0.0],"rows":[{"mean":[0.20254583333333334,0.008666666666666668],"peak":[0.3754,0.0309],"who":[[6],[12]],"falls":5},{"mean":[0.014795833333333334,0.011000000000000001],"peak":[0.065,0.0251],"who":[[9],[2]],"falls":7},{"mean":[0.016749999999999998,0.008641666666666667],"peak":[0.0336,0.0211],"who":[[8],[8]],"falls":0},{"mean":[0.2578526315789474,0.008578947368421052],"peak":[0.3495,0.0258],"who":[[3],[2]],"falls":11}]},{"v":[1.2,0.0,0.0],"rows":[{"mean":[1.1403125,0.009441666666666666],"peak":[1.4741,0.0304],"who":[[17],[21]],"falls":2},{"mean":[0.1766,0.0137875],"peak":[0.5236,0.0323],"who":[[9],[6]],"falls":4},{"mean":[0.07185,0.0083375],"peak":[0.1126,0.0193],"who":[[5],[14]],"falls":0},{"mean":[0.7001526315789474,0.013557894736842106],"peak":[0.8214,0.0338],"who":[[3],[6]],"falls":9}]},{"v":[0.0,0.4,0.0],"rows":[{"mean":[0.073075,0.022783333333333333],"peak":[0.0926,0.0482],"who":[[9],[5]],"falls":7},{"mean":[0.07958749999999999,0.0165875],"peak":[0.1029,0.0336],"who":[[8],[9]],"falls":3},{"mean":[0.0704375,0.01927083333333333],"peak":[0.091,0.0326],"who":[[8],[3]],"falls":0},{"mean":[0.11687894736842104,0.021857894736842104],"peak":[0.1366,0.052],"who":[[15],[9]],"falls":24}]},{"v":[0.0,-0.4,0.0],"rows":[{"mean":[0.08225,0.0062625],"peak":[0.0986,0.024],"who":[[16],[16]],"falls":1},{"mean":[0.09054166666666667,0.004204166666666667],"peak":[0.1202,0.0123],"who":[[7],[17]],"falls":0},{"mean":[0.07548333333333333,0.005733333333333333],"peak":[0.0918,0.0175],"who":[[7],[18]],"falls":0},{"mean":[0.13356842105263156,0.0058000000000000005],"peak":[0.148,0.0141],"who":[[2],[8]],"falls":4}]},{"v":[0.0,0.0,0.8],"rows":[{"mean":[0.009975,0.06174166666666667],"peak":[0.0205,0.0788],"who":[[5],[5]],"falls":2},{"mean":[0.0088125,0.05475833333333333],"peak":[0.0135,0.0684],"who":[[22],[3]],"falls":0},{"mean":[0.0071125,0.04194166666666666],"peak":[0.0177,0.0537],"who":[[19],[24]],"falls":0},{"mean":[0.022978947368421054,0.08363157894736842],"peak":[0.0434,0.1054],"who":[[2],[2]],"falls":4}]},{"v":[0.0,0.0,-0.8],"rows":[{"mean":[0.025308333333333332,0.06952083333333334],"peak":[0.0346,0.0953],"who":[[4],[2]],"falls":0},{"mean":[0.023570833333333333,0.06264583333333333],"peak":[0.0315,0.0735],"who":[[2],[23]],"falls":0},{"mean":[0.020591666666666664,0.04892916666666666],"peak":[0.0282,0.0557],"who":[[13],[21]],"falls":0},{"mean":[0.04255263157894737,0.0911421052631579],"peak":[0.1614,0.1109],"who":[[24],[23]],"falls":9}]},{"v":[0.0,0.0,1.2],"rows":[{"mean":[0.014404166666666668,0.12561666666666668],"peak":[0.0282,0.1565],"who":[[3],[13]],"falls":3},{"mean":[0.014925,0.11093333333333333],"peak":[0.0244,0.1315],"who":[[2],[3]],"falls":0},{"mean":[0.012775,0.08635],"peak":[0.0214,0.0976],"who":[[10],[21]],"falls":0},{"mean":[0.023078947368421053,0.1599684210526316],"peak":[0.0397,0.1827],"who":[[5],[24]],"falls":2}]},{"v":[0.5,0.0,0.5],"rows":[{"mean":[0.03377083333333333,0.039204166666666665],"peak":[0.0607,0.0506],"who":[[19],[18]],"falls":1},{"mean":[0.0357375,0.033008333333333334],"peak":[0.0547,0.0441],"who":[[12],[8]],"falls":0},{"mean":[0.04290833333333333,0.0362],"peak":[0.0537,0.0514],"who":[[7],[24]],"falls":0},{"mean":[0.11374736842105264,0.023673684210526316],"peak":[0.1644,0.0472],"who":[[5],[16]],"falls":3}]},{"v":[0.8,0.2,-0.4],"rows":[{"mean":[0.24642083333333334,0.03235833333333333],"peak":[0.4396,0.0693],"who":[[6],[17]],"falls":0},{"mean":[0.028425000000000002,0.057520833333333334],"peak":[0.113,0.085],"who":[[9],[23]],"falls":0},{"mean":[0.011583333333333333,0.053975],"peak":[0.0249,0.0693],"who":[[8],[17]],"falls":0},{"mean":[0.3002736842105263,0.030521052631578945],"peak":[0.3859,0.05],"who":[[3],[1]],"falls":4}]},{"v":[-0.4,-0.2,0.4],"rows":[{"mean":[0.029912499999999998,0.04337083333333333],"peak":[0.0502,0.1126],"who":[[6],[4]],"falls":2},{"mean":[0.04085416666666667,0.0394625],"peak":[0.0559,0.0473],"who":[[2],[1]],"falls":0},{"mean":[0.0344125,0.0405625],"peak":[0.0528,0.0622],"who":[[7],[8]],"falls":0},{"mean":[0.07987368421052632,0.029510526315789473],"peak":[0.1128,0.0479],"who":[[5],[16]],"falls":3}]}],[{"v":[0.8,0.0,0.0],"rows":[{"mean":[0.15963222634962065,0.004532287029043914],"peak":[0.33040863794350733,0.018990897125468423],"who":[[6],[18]],"falls":0},{"mean":[0.03426639351436587,0.005286813295651599],"peak":[0.0646470548260576,0.01311134820418733],"who":[[3],[23]],"falls":0},{"mean":[0.015786481101380524,0.00409465929696647],"peak":[0.0400724206215798,0.013090137542000913],"who":[[3],[21]],"falls":0},{"mean":[0.23969524636716627,0.007143966693030329],"peak":[0.35825882251921387,0.01374063349844111],"who":[[3],[7]],"falls":0}]},{"v":[0.4,0.0,0.0],"rows":[{"mean":[0.009163708761202021,0.004150029865104532],"peak":[0.025297972902318496,0.010748205584399834],"who":[[16],[21]],"falls":0},{"mean":[0.01892801996563003,0.003889550337621119],"peak":[0.028531938889185326,0.01615389701726786],"who":[[14],[2]],"falls":0},{"mean":[0.01871052682472686,0.003980461500913865],"peak":[0.029095911764508816,0.009709529323958467],"who":[[8],[5]],"falls":0},{"mean":[0.027216109861121194,0.005293650445334243],"peak":[0.04648456686475398,0.019615412882815587],"who":[[13],[16]],"falls":0}]},{"v":[1.1,0.0,0.0],"rows":[{"mean":[0.8680623488120333,0.006879059039098436],"peak":[1.2740628941419216,0.018782766211588517],"who":[[17],[7]],"falls":0},{"mean":[0.05525241878239547,0.007551591377135731],"peak":[0.31242615178045313,0.017884564986064132],"who":[[9],[23]],"falls":0},{"mean":[0.01760529402625428,0.006366740903867422],"peak":[0.055729961196071605,0.023138054789408037],"who":[[19],[19]],"falls":0},{"mean":[0.5529028764870598,0.008104670936523353],"peak":[0.7012265853997095,0.02237940956668774],"who":[[3],[4]],"falls":0}]},{"v":[-0.4,0.0,0.0],"rows":[{"mean":[0.0179309798281154,0.004616666215932136],"peak":[0.02604673807653583,0.011500116082792288],"who":[[22],[1]],"falls":0},{"mean":[0.024894961176916374,0.0037380208139901664],"peak":[0.037510568314763994,0.011125085299202102],"who":[[16],[6]],"falls":0},{"mean":[0.01693876962985181,0.0035008200751723115],"peak":[0.030363514865092655,0.0071015376773379425],"who":[[21],[11]],"falls":0},{"mean":[0.052232591591884425,0.00528549207986456],"peak":[0.06764348865771941,0.015269397786526093],"who":[[15],[22]],"falls":0}]},{"v":[0.0,0.35,0.0],"rows":[{"mean":[0.024379343039569526,0.006263503836950059],"peak":[0.04264152650672248,0.025653804839643902],"who":[[8],[16]],"falls":0},{"mean":[0.026917578373229754,0.007908667606200301],"peak":[0.06141312335201581,0.033436704088499046],"who":[[12],[19]],"falls":0},{"mean":[0.024892516217897398,0.007577347251900825],"peak":[0.04155570313113587,0.020867206147567974],"who":[[11],[19]],"falls":0},{"mean":[0.052252519050363405,0.011710855030402792],"peak":[0.07869185228774785,0.025764525318590314],"who":[[2],[5]],"falls":0}]},{"v":[0.0,-0.35,0.0],"rows":[{"mean":[0.027568541312956014,0.011467947724424306],"peak":[0.041524998421189334,0.04576414154016309],"who":[[14],[24]],"falls":0},{"mean":[0.030952203014552607,0.006934555315979169],"peak":[0.05687416915127087,0.02159368914880214],"who":[[8],[22]],"falls":0},{"mean":[0.02624750916120014,0.0065396403404449155],"peak":[0.041435456436148356,0.024190220698189463],"who":[[14],[2]],"falls":0},{"mean":[0.05658493443551547,0.009065519834797017],"peak":[0.0780750320678203,0.02061653875099033],"who":[[2],[19]],"falls":0}]},{"v":[0.0,0.0,0.65],"rows":[{"mean":[0.003817630960082023,0.04892046746628578],"peak":[0.007860964010554344,0.057912145150054606],"who":[[3],[2]],"falls":0},{"mean":[0.005283602175348734,0.044588070139786516],"peak":[0.014412957431304295,0.05533760516726827],"who":[[19],[23]],"falls":0},{"mean":[0.00600090479097908,0.03711709049526923],"peak":[0.013321519459886884,0.04462796361017385],"who":[[2],[5]],"falls":0},{"mean":[0.011909347586907282,0.07067557730724365],"peak":[0.02548878272278478,0.08726084253219757],"who":[[2],[8]],"falls":0}]},{"v":[0.0,0.0,-0.65],"rows":[{"mean":[0.005544346276104351,0.04657460414271262],"peak":[0.0101563645619038,0.06020816178166788],"who":[[21],[2]],"falls":0},{"mean":[0.005886578037207633,0.04311055537121914],"peak":[0.011261948248515716,0.057448434304124385],"who":[[22],[23]],"falls":0},{"mean":[0.00727658569463269,0.0369720500192172],"peak":[0.01393831035914436,0.052951226313660116],"who":[[16],[9]],"falls":0},{"mean":[0.009323477265247224,0.07195213229461102],"peak":[0.022576201897123963,0.08657512295599967],"who":[[19],[23]],"falls":0}]},{"v":[0.0,0.0,0.0],"rows":[{"mean":[0.001257542879551708,0.0021044130132114062],"peak":[0.002756694683331011,0.008080964902021317],"who":[[11],[20]],"falls":0},{"mean":[0.00120012966225194,0.0020151291964685663],"peak":[0.0028420839317521455,0.007395016499646343],"who":[[16],[3]],"falls":0},{"mean":[0.0010849986741940227,0.0012920546945130857],"peak":[0.002330616930309085,0.004690453131369794],"who":[[9],[8]],"falls":0},{"mean":[0.0009768033209633855,0.0012483887485730347],"peak":[0.004379998852156446,0.004346079097562008],"who":[[8],[2]],"falls":0}]}]]}</script>
+<script>'use strict';
+(() => {
+const el = id => document.getElementById(id);
+const D = JSON.parse(el('data').textContent);
+const names = ['Native 256','Joint 256','Joint 512','Joint 128'];
+const grids = ['Nominal','Randomized','CPU replay'];
+const units = ['m/s','rad/s'];
+const kinds = ['Planar velocity','Yaw rate'];
+const state={mode:'confirm',row:1,seed:0,arm:3,step:5,set:0,grid:2,metric:0,command:2};
+const fmt = (x,d=3)=> x==null ? '—' : x.toFixed(d);
+const num = n => n.toLocaleString('en-US');
+const sid = n => String(n).padStart(2,'0');
+const method = i => '<span class="method m'+i+'">'+names[i]+'</span>';
+const button = (attr,value) => document.querySelector('button[data-'+attr+'="'+value+'"]');
+function selected(attr,value) {
+  for(const b of document.querySelectorAll('button[data-'+attr+']')){
+    b.setAttribute('aria-pressed',b.dataset[attr]===String(value));
+  }
+}
+function handle(attr,fn){
+  for(const b of document.querySelectorAll('button[data-'+attr+']')) b.addEventListener('click',()=>fn(b.dataset[attr]));
+}
+function resultRows(){
+  D.runs.forEach((run,i)=>{
+    const row=document.createElement('button');
+    row.className='m'+i;
+    row.dataset.row=i;
+    row.addEventListener('click',()=>{state.row=i;matrix();});
+    el('matrix').append(row);
+  });
+}
+function matrix(){
+  selected('goal',state.mode);
+  selected('row',state.row);
+  const first = state.mode==='confirm';
+  D.runs.forEach((row,i)=>{
+    const g=D.groups[0][i], count=first?g.hits:g.passed;
+    const dots=row.map((r,j)=>{
+      const ok=first?r.hit:r.checks[5]?.[0];
+      return '<i class="dot '+(r.stop?'stop':ok?'yes':'')+'"></i>';
+    }).join('');
+    const b=button('row',i);
+    b.innerHTML=method(i)+'<span class="dots" aria-hidden="true">'+dots+'</span><span class="count">'+count+'<small> / '+g.n+'</small></span>';
+    b.setAttribute('aria-label',names[i]+', '+count+' of '+g.n+' completed runs met this goal, '+(24-g.n)+' stopped');
+  });
+  const i=state.row, g=D.groups[0][i];
+  const body=first?
+    ['Four seeds passed twice. Two others passed the final check alone.',
+     'All 24 confirmed by update 1,500. Each update used 12,288 learner transitions.',
+     'All 24 confirmed. Each update used twice as many learner transitions as Joint 256.',
+     'No completed run passed twice. Five others stopped before a final policy was available.'][i]:
+    (g.passed+' passed the last check. '+g.affected+' of '+g.n+' had at least one fall in the randomized trials at that check.');
+  el('status-read').innerHTML=method(i)+' &ensp;'+body;
+}
+function chooseSeed(n,example=false){
+  state.seed=Number(n)-1;
+  const r=D.runs[3][state.seed];
+  if(example || r.stop) {state.arm=3; state.step=r.checks.length-1;}
+  else state.step=Math.min(state.step,D.runs[state.arm][state.seed].checks.length-1);
+  el('seed').value=n;
+  el('which').textContent=sid(n);
+  el('prior').disabled=state.seed===0;
+  el('next').disabled=state.seed===23;
+  el('seed-label').textContent='Seed '+sid(n)+(r.stop?' · 3 finished':' · 4 finished');
+  el('seed').setAttribute('aria-valuetext','Seed '+sid(n));
+  timeline();
+}
+function timeline(){
+  const caption='<div class="mark-head" aria-hidden="true"><span>Method</span>'+
+    Array.from({length:6},(_,j)=>'<span>'+((j+1)*250)+'</span>').join('')+'</div>';
+  el('marks').innerHTML=caption+D.runs.map((row,i)=>{
+    const r=row[state.seed];
+    return '<div class="mark-row">'+method(i)+Array.from({length:6},(_,j)=>{
+      const q=r.checks[j], cmd=names[i]+' at update '+(250*(j+1));
+      return q?
+        '<button data-mark="'+(6*i+j)+'" class="'+(q[0]?'pass':'miss')+'" aria-label="'+cmd+(q[0]?', passed':', missed')+'">'+(q[0]?'✓':'·')+'</button>':
+        '<span class="none" aria-label="'+cmd+', unavailable">—</span>';
+    }).join('')+'</div>';
+  }).join('');
+  handle('mark',v=>{state.arm=Math.floor(+v/6);state.step=+v%6;readPoint();});
+  readPoint();
+}
+function readPoint(){
+  const {seed,arm:i,step:j}=state, r=D.runs[i][seed], q=r.checks[j];
+  selected('mark',i*6+j);
+  const when=num(250*(j+1));
+  const status=r.stop?'Training stopped at loss index '+num(r.stop)+'.':r.hit?
+    'Confirmed at '+num(r.hit)+' updates in '+fmt(r.cost,1)+' s.':'No confirmation in 1,500 updates.';
+  const value=(x,max,unit='')=>x==null?'<span>Unavailable</span>':
+    '<span class="'+(x>max?'flag':'')+'">'+(unit?fmt(x,4):x)+(unit?' '+unit:'')+'</span>';
+  el('point').innerHTML=
+    '<p>'+method(i)+' &ensp; '+when+' &ensp; <strong>'+(q[0]?'Pass':'Miss')+'</strong></p>'+
+    '<dl><div><dt>Planar error</dt><dd>'+value(q[2],.10,units[0])+'</dd></div>'+
+    '<div><dt>Yaw error</dt><dd>'+value(q[3],.12,units[1])+'</dd></div>'+
+    '<div><dt>Nominal falls</dt><dd>'+value(q[6],0)+' / 15</dd></div>'+
+    '<div><dt>Randomized falls</dt><dd>'+value(q[7],12)+' / 240</dd></div></dl>'+
+    '<p class="sub">'+(q[8]===0?'No nominal tracking windows. ':'')+status+'</p>';
+}
+function stops(){
+  el('failures').innerHTML=D.runs[3].map((r,j)=>r.stop?
+    '<tr><th scope="row"><button data-fail="'+(j+1)+'" class="inline" aria-label="Show last check for seed '+(j+1)+'">'+sid(j+1)+'</button></th><td>'+num(r.stop)+'</td><td>'+num(r.checks.length*250)+'</td><td>'+r.checks.length+'</td></tr>':'').join('');
+  handle('fail',s=>jumpToSeed(+s));
+}
+function jumpToSeed(s){
+  chooseSeed(s,true);
+  button('mark',6*state.arm+state.step).focus({preventScroll:true});
+  el('timeline').scrollIntoView({block:'center'});
+}
+function rowHTML(rows,fn){
+  return rows.map((r,i)=>'<tr><th scope="row">'+method(i)+'</th>'+fn(r,i).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+}
+function bars(values,high,peaks=null) {
+  return values.map((v,i)=>{
+    const width=100*v/high, end=peaks?100*peaks[i]/high:width;
+    return '<div class="bar m'+i+'">'+method(i)+
+      '<span aria-hidden="true" class="track"><i style="width:'+width+'%"></i>'+
+      (peaks?'<b style="left:'+end+'%"></b>':'')+
+      '</span><span>'+fmt(v,4)+'</span></div>';
+  }).join('');
+}
+function cohort(n){
+  state.set=Number(n);
+  selected('set',n);
+  const group=D.groups[n];
+  el('cohort-size').textContent=n===0?'91 final policies':n===1?'19 complete sets':'6,144,000 steps';
+  el('errors').innerHTML=bars(group.map(q=>q.error[0]),.45);
+  el('cohort-read').textContent=[
+    'At update 1,500 every Joint 256 and Joint 512 policy passed. At width 128 only two of the 19 final policies passed.',
+    'Removing every seed with a stop leaves 19 policies per setup. This also removes five finished runs from each wider setup.',
+    'No policy passed at 6,144,000 learner steps. Each learner had a different number of updates at each width.'
+  ][n];
+  el('single').innerHTML=rowHTML(group,r=>[num(r.update),r.passed+' / '+r.n,fmt(r.error[1],4),fmt(r.steps/1e6,3)]);
+  el('random').innerHTML=rowHTML(group,r=>[r.falls+'/'+num(r.n*240),r.affected+'/'+r.n,fmt(r.error[2],4),fmt(r.error[3],4)]);
+  el('cohort-note').textContent='No nominal falls occurred at the checkpoints shown. '+(n===2?
+    'The shared count aligns nominal learner transitions only. Collector experience and earlier checks differ. Each seed counts at most once in the fall column for seeds.':
+    'Falls pool 240 randomized trials per policy. A policy counts once in the seed column even after multiple falls.');
+  el('clocks').hidden=n===2;
+  if(n!==2){
+    el('clock-title').textContent=(n===0?'All 91 completed learners':'19 complete sets')+' · seconds';
+    el('timing').innerHTML=rowHTML(group,r=>[r.hits+' / '+r.n,fmt(r.cost,1),fmt(r.trainer,1),fmt(r.wall,1)]);
+  }
+}
+function signed(n){return (n<0?'−':'+')+fmt(Math.abs(n),2);}
+function commandName([x,y,w]){
+  const parts=[];
+  if(x)parts.push((x>0?'Forward ':'Reverse ')+fmt(Math.abs(x),2));
+  if(y)parts.push((y>0?'Left ':'Right ')+fmt(Math.abs(y),2));
+  if(w)parts.push('Yaw '+signed(w));
+  return parts.join(' · ')||'Stand still';
+}
+function choosePanel(g){
+  g=Number(g);
+  const last=D.commands[state.grid][state.command].v;
+  const same=D.commands[g].findIndex(c=>c.v.every((v,i)=>v===last[i]));
+  state.grid=g;
+  state.command=same<0?D.commands[g].findIndex(c=>c.v[0]>=1.1):same;
+  selected('grid',g);
+  el('command').replaceChildren(...D.commands[g].map((c,i)=>new Option(commandName(c.v),String(i))));
+  el('command').value=String(state.command);
+  renderCommands();
+}
+function renderCommands(){
+  const {grid:g,command:k,metric:m}=state;
+  selected('metric',m);
+  const source=D.commands[g], c=source[k], v=c.v;
+  const target='Forward '+fmt(v[0],2)+' m/s · Lateral '+fmt(v[1],2)+' m/s · Yaw '+fmt(v[2],2)+' rad/s';
+  el('targets').textContent=target;
+  const label=grids[g]+' · '+units[m];
+  const peak=Math.max(...c.rows.map(q=>q.peak[m]));
+  const high=10**Math.floor(Math.log10(peak));
+  const axis=Math.ceil(peak/high*2)*high/2;
+  el('axis-end').textContent='0 – '+Number(axis.toPrecision(4))+' '+units[m];
+  el('cmd-bars').innerHTML=bars(c.rows.map(q=>q.mean[m]),axis,c.rows.map(q=>q.peak[m]));
+  el('cmd-caption').textContent=label+' · '+commandName(c.v);
+  el('cmd-table').innerHTML=rowHTML(c.rows,(q,i)=>[fmt(q.mean[m],4),fmt(q.peak[m],4),
+    q.who[m].map(sid).join(', '),q.falls+' / '+(D.groups[0][i].n*(g===1?16:1))]);
+  el('cmd-read').textContent=grids[g]+' · '+kinds[m].toLowerCase()+' error. '+(g===1?
+    'Each error uses the mean tracked velocity across randomized trials for one seed and command.':
+    'Each seed supplies one error per command.')+' The scale adapts to the selected command.';
+  el('peak-note').textContent='For each method, this table takes the largest '+kinds[m].toLowerCase()+
+    ' error across all '+source.length+' '+(g===2?'CPU replay':grids[g].toLowerCase())+' commands and all its completed learners. '+
+    'The seed is the training run with that error. The selected command above does not restrict this search.';
+  el('peak-title').textContent=label+' · all commands';
+  el('peak-table').innerHTML=names.map((_,i)=>{
+    const max=Math.max(...source.map(q=>q.rows[i].peak[m]));
+    return source.map((q,j)=>q.rows[i].peak[m]!==max?'':'<tr><th scope="row">'+method(i)+'</th><td><button class="inline" data-jump="'+j+
+      '">'+commandName(q.v)+'</button></td><td>'+q.rows[i].who[m].map(sid).join(', ')+'</td><td>'+fmt(max,4)+'</td></tr>').join('');
+  }).join('');
+  handle('jump',j=>{
+    el('command').value=j; state.command=+j; renderCommands();
+    el('command').focus({preventScroll:true}); el('command').scrollIntoView({block:'center'});
+  });
+}
+function csv(id,header,rows){
+  const escape=x=>x==null?'':typeof x==='number'?String(x):'"'+String(x).replace(/"/g,'""')+'"';
+  const text=[header,...rows].map(row=>row.map(escape).join(',')).join('\r\n')+'\r\n';
+  el(id).href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
+}
+function downloads(){
+  const checks=[],commands=[];
+  D.runs.forEach((set,i)=>set.forEach((r,j)=>{
+    for(let k=0;k<6;k++) {
+      const q=r.checks[k];
+      checks.push([j+1,names[i],r.stop?'stopped':'complete',r.stop,r.hit,r.cost,r.wall,(k+1)*250,
+        ...(q||Array(10).fill(null))]);
+    }
+  }));
+  csv('save-checks',['seed_index','setup','status','nonfinite_loss_index','confirmation_update','cost_s',
+    'completed_process_s','scheduled_update','qualifies','trainer_s','nominal_planar_m_s','nominal_yaw_rad_s',
+    'randomized_planar_m_s','randomized_yaw_rad_s','nominal_falls_of_15','randomized_falls_of_240',
+    'nominal_tracked_commands','randomized_tracked_commands'],checks);
+  D.commands.forEach((panel,g)=>panel.forEach(c=>c.rows.forEach((q,i)=>{
+    const n=D.groups[0][i].n;
+    commands.push([grids[g],names[i],...c.v,n,q.falls,n*(g===1?16:1),...q.mean,...q.peak,
+      ...q.who.map(ids=>ids.join(' '))]);
+  })));
+  csv('save-commands',['test','setup','target_forward_m_s','target_lateral_m_s','target_yaw_rad_s','learners',
+    'falls','trials','mean_planar_m_s','mean_yaw_rad_s','max_planar_m_s','max_yaw_rad_s',
+    'max_planar_seed_indices','max_yaw_seed_indices'],commands);
+}
+resultRows();matrix();chooseSeed(1);stops();cohort(0);choosePanel(2);downloads();
+handle('goal',v=>{state.mode=v;matrix();});
+handle('seed',v=>jumpToSeed(+v));
+handle('set',v=>cohort(+v));
+handle('grid',choosePanel);
+handle('metric',v=>{state.metric=Number(v);renderCommands();});
+el('seed').addEventListener('input',e=>chooseSeed(+e.target.value));
+el('next').addEventListener('click',()=>chooseSeed(state.seed+2));
+el('prior').addEventListener('click',()=>chooseSeed(state.seed));
+el('command').addEventListener('change',e=>{state.command=+e.target.value;renderCommands()});
+})();
+</script>
+</body></html>

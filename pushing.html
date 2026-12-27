@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#111416">
+<meta name="description" content="Explore the endpoint errors of repeated planar pushes across four surfaces. Compare measured coverage when a radius calibrated on one surface is used on another.">
+<title>The 90% circle · Planar pushing · LeapSim</title>
+<style>:root {
+  --bg:#111416; --ink:#f5f2ea; --ash:#c8cbc7; --gray:#aeb3b1; --rule:#393f41;
+  --warm:#f1998b; --red:#9b393f; --paper:#f3f0e8; --fine:#20272a;
+  color-scheme:dark; background:var(--bg); color:var(--ink);
+  -webkit-text-size-adjust:100%; scroll-padding-top:14px;
+}
+*,*::before,*::after { box-sizing:border-box }
+body,figure,h1,h2,h3,p,ul,ol,fieldset,legend,button,input { margin:0; padding:0 }
+body { font:400 16px/1.54 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased }
+.wrap { width:min(90%,1170px); margin-inline:auto }
+h1,h2,h3 { color:var(--ink); font-weight:500; line-height:1.075; letter-spacing:-.031em; text-wrap:balance }
+h1 { font-size:clamp(64px,6.7vw,95px); line-height:.985; letter-spacing:-.046em; margin:21px 0 26px }
+h2 { font-size:clamp(35px,3.4vw,49px); margin:16px 0 }
+h3 { font-size:clamp(21px,1.8vw,25px); letter-spacing:-.024em; line-height:1.17; margin-bottom:10px }
+p,li { color:var(--ash); text-wrap:pretty }
+p+p { margin-top:.91em }
+small,.sub,figcaption { font-size:14px; color:var(--gray); line-height:1.49 }
+b,strong { font-weight:560; color:var(--ink) }
+a,button,input,summary,select,label { cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation }
+button,input,select { color:inherit; font:inherit; accent-color:var(--warm) }
+button,select { border:0; border-radius:0; background:none; min-height:44px }
+option { background:var(--bg); color:var(--ink) }
+button:disabled { opacity:.45; cursor:default }
+a { color:inherit; text-decoration-color:var(--gray); text-underline-offset:.22em }
+a:hover,button:enabled:hover,summary:hover,.hint { color:var(--warm) }
+:focus-visible,.switch input:focus-visible+span { outline:2px solid var(--warm); outline-offset:3px }
+.sr,.skip:not(:focus),.switch input { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap }
+.skip:focus { position:absolute; top:10px; left:5vw; padding:10px; background:var(--bg); z-index:8 }
+[hidden] { display:none!important }
+header,footer,nav,.brand,.row,.eye,.kicker,.switch,.links { display:flex; align-items:center }
+header,footer,.row,.eye { justify-content:space-between }
+header,footer { padding:16px 0; font-size:15px }
+header { border-bottom:1px solid var(--rule) }
+footer { border-top:1px solid var(--rule); padding:21px 0 36px }
+header a, footer a { text-decoration:none; padding:7px 0 }
+.brand { gap:8px; letter-spacing:-.034em; font-size:22px; font-weight:610; line-height:1 }
+nav { gap:clamp(22px,3.2vw,45px) }
+.kicker,.eye,.tag { color:var(--gray); font-size:12px; line-height:1.38; letter-spacing:.1em; text-transform:uppercase; font-weight:500 }
+.kicker span { flex:none; width:8px; height:8px; border-radius:50%; background:var(--warm); margin-right:11px }
+.eye { gap:18px; margin-bottom:20px }
+.eye span:last-child { letter-spacing:.06em; text-align:right }
+.hint { padding-block:7px; display:inline-block; font-size:15px; font-weight:500; margin-top:20px; text-decoration-color:currentColor }
+.hero,.split { display:grid; gap:clamp(32px,5.1vw,76px); grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
+.hero { grid-template-columns:minmax(0,42fr) minmax(0,54fr); align-items:center; padding:clamp(32px,3.6vw,55px) 0 }
+.hero p:not(.kicker) { max-width:43ch }
+.hero .lead { max-width:32ch; font-size:clamp(20px,1.65vw,25px); line-height:1.3; color:var(--ink); letter-spacing:-.017em }
+.hero .lead+p,.prep { font-size:clamp(16px,1.18vw,18px) }
+.prep { max-width:75ch; margin-bottom:31px }
+section.part { border-top:1px solid var(--rule); padding-block:43px 48px }
+.paper { --bg:var(--paper); --ink:#15191c; --ash:#393e40; --gray:#555b5c; --rule:#c8cac3; --warm:var(--red); --fine:#e9e6de;
+  color-scheme:light; background:var(--bg); color:var(--ink) }
+figure { min-width:0 }
+svg:not(.brand svg) { width:100%; display:block; overflow:visible }
+svg text { font-family:inherit; font-variant-numeric:tabular-nums }
+.switch { border:none; border-bottom:1px solid var(--rule); gap:clamp(13px,2vw,32px); min-width:0 }
+.switch label,.switch button { flex:none; min-width:0 }
+.switch span,.switch button { display:flex; justify-content:center; align-items:center; font-weight:500; font-size:15px; line-height:1.1; color:var(--gray); border-bottom:2px solid transparent; min-height:44px; margin-bottom:-1px }
+.switch label:hover span,.switch button:hover { color:var(--warm) }
+.switch input:checked+span,.switch button[aria-pressed=true] { border-bottom-color:var(--warm); color:var(--ink) }
+.control { display:flex; align-items:center; justify-content:space-between; gap:1em; border-bottom:1px solid var(--rule); font-size:14px; color:var(--gray) }
+.control select { min-width:0; max-width:100%; padding-right:4px; font-size:16px; font-weight:500; color:var(--ink); text-align:right }
+input[type=range] { width:100%; min-height:42px; margin:0; appearance:none; background:transparent }
+input[type=range]::-webkit-slider-runnable-track { height:3px; background:linear-gradient(to right,var(--ink) var(--pos,0%),var(--rule) var(--pos,0%)) }
+input[type=range]::-moz-range-track { height:3px; background:var(--gray) }
+input[type=range]::-webkit-slider-thumb { appearance:none; background:var(--warm); border:none; width:16px; height:16px; border-radius:50%; margin-top:-6.5px }
+input[type=range]::-moz-range-thumb { width:16px; height:16px; border:none; border-radius:50%; background:var(--warm) }
+.slider { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:15px; align-items:center; font-size:15px; color:var(--gray) }
+output { text-align:right; color:var(--ink); white-space:nowrap }
+.fold { border-top:1px solid var(--rule); margin-top:30px }
+.fold[open] { padding-bottom:8px }
+summary { display:flex; justify-content:space-between; align-items:center; gap:18px; padding-top:17px; font-weight:500; list-style:none }
+summary::-webkit-details-marker { display:none }
+summary::after { content:"+"; color:var(--warm); font-size:25px; line-height:1; font-weight:420 }
+details[open] summary::after { content:"−" }
+.fold[open] summary { margin-bottom:15px }
+.fold>p { max-width:83ch }
+.numbers { width:100%; border-collapse:collapse; font-size:15px; text-align:right; line-height:1.33 }
+.numbers caption { text-align:left; color:var(--ink); font-weight:500; margin-bottom:8px }
+.numbers th,.numbers td { padding:11px 2px; border-bottom:1px solid var(--rule); font-weight:420 }
+.numbers th:first-child,.numbers td:first-child { text-align:left; padding-left:0 }
+.numbers th:last-child,.numbers td:last-child { padding-right:0 }
+.numbers thead th { color:var(--gray); font-size:14px; vertical-align:bottom }
+.numbers tbody th { color:var(--ink); font-weight:500 }
+.numbers+.sub { margin-top:15px }
+.fold .numbers { max-width:860px; margin:20px 0 }
+.links { flex-wrap:wrap; gap:10px 28px; margin-top:26px }
+.links a { color:var(--ink); padding:7px 0; font-weight:500; font-size:15px }
+.links a:hover { color:var(--warm) }
+.source { font-size:15px; line-height:1.55 }
+.source a { color:var(--ink) }
+@media (max-width:920px) {
+  .wrap { width:91% }
+  h1 { font-size:clamp(50px,6.7vw,64px) }
+  .hero,.split { gap:30px }
+  .hero .lead { font-size:19px }
+}
+@media (max-width:775px) {
+  .wrap { width:min(90%,600px) }
+  .hero,.split { grid-template-columns:minmax(0,1fr); gap:26px }
+  .hero { padding:33px 0 35px }
+  .hero p:not(.kicker) { max-width:none }
+  h1 { font-size:clamp(48px,10.8vw,72px); margin:16px 0 19px }
+  h2 { font-size:clamp(32px,6.3vw,40px) }
+  .hero .lead { font-size:19px }
+  .wide { display:none }
+  .kicker,.eye,.tag { font-size:11px }
+  .kicker span { width:7px; height:7px; margin-right:9px }
+  section.part { padding:31px 0 35px }
+  .prep { margin-bottom:25px }
+  .hint { margin-top:9px }
+  .numbers { font-size:14px }
+  .numbers thead th { font-size:13px }
+}
+@media (max-width:520px) {
+  header { padding-block:12px; gap:11px }
+  .brand { font-size:18px; gap:5px }
+  .brand svg { width:29px; height:28px }
+  nav { gap:16px }
+  nav,footer { font-size:14px }
+  .switch { justify-content:space-between; gap:10px }
+  .switch span,.switch button { font-size:14px }
+  .eye,.row { gap:8px }
+  .slider { gap:10px; font-size:14px }
+  .numbers td,.numbers th { font-size:13px }
+}
+@media (max-width:356px) {
+  h1 { font-size:36px }
+  .switch span,.switch button,nav,footer { font-size:13px }
+  .numbers th,.numbers td,.numbers thead th { font-size:12px }
+  .tag,.eye { font-size:10px }
+}
+@media (prefers-reduced-motion:reduce) {
+ *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; animation:none!important }
+}
+/* Endpoint map */
+.inputs { margin-top:24px; max-width:435px }
+.inputs .switch { justify-content:space-between }
+.inputs .control { min-height:49px }
+.metrics { display:grid; grid-template-columns:1fr 1.09fr 1fr; margin-top:25px; gap:12px; max-width:450px }
+.metrics strong { display:block; font-size:clamp(21px,2.1vw,31px); font-weight:480; line-height:1.08; letter-spacing:-.038em; margin-top:6px; white-space:nowrap }
+.metrics div:first-child strong { color:var(--warm) }
+.map .eye { margin-bottom:3px; padding:0 0 10px; border-bottom:1px solid var(--rule) }
+.map .eye span:first-child { color:var(--ink) }
+.map-controls { border-top:1px solid var(--rule); gap:7px; font-size:14px }
+.hint#scale { margin:0; font-size:14px; padding:7px 0; line-height:1.22; min-height:40px; flex-shrink:0 }
+.density { display:flex; align-items:center; gap:7px; color:var(--gray) }
+.density .strip { display:flex; align-items:center; gap:2px }
+.strip i { display:block; width:clamp(9px,1vw,13px); height:10px; background:var(--ink) }
+#scatter { cursor:crosshair; touch-action:pan-y }
+#map-note { margin-top:6px; min-height:3em }
+#map-note b { font-weight:500 }
+.comparisons { grid-template-columns:minmax(0,54fr) minmax(0,43fr); align-items:start }
+.transfer-choice { margin-bottom:30px }
+.transfer-choice span { font-size:16px }
+.reading .eye { border-bottom:1px solid var(--rule); min-height:44px; margin-bottom:18px }
+.reading .eye a { color:var(--warm); font-size:14px; text-transform:none; letter-spacing:0 }
+#matrix-key { color:var(--gray); margin:17px 0 3px; font-size:14px; font-weight:440 }
+#coverage { width:100%; table-layout:fixed }
+#coverage th,#coverage td { text-align:center }
+#coverage th:first-child { width:16%; text-align:left }
+#coverage th { padding-block:10px }
+#coverage td { padding:3px 1px; vertical-align:middle }
+#coverage button { display:block; width:100%; position:relative; line-height:1.22; font-size:clamp(14px,1.25vw,17px); min-height:48px; color:var(--ink); font-weight:500; letter-spacing:-.022em }
+#coverage button .spark { position:absolute; height:3px; bottom:5px; inset-inline:10%; background:#d8d6cc }
+#coverage button .spark::after { content:''; position:absolute; left:0; height:100%; width:var(--covered); background:var(--ash) }
+#coverage button .spark::before { content:''; position:absolute; z-index:2; left:90%; top:-2px; height:7px; width:1px; background:var(--warm) }
+#coverage button[aria-pressed=true] { color:var(--paper); background:var(--red) }
+#coverage button[aria-pressed=true] .spark { background:#5d242a }
+#coverage button[aria-pressed=true] .spark::after { background:var(--paper) }
+#coverage button[aria-pressed=true] .spark::before { background:#ffd4cc }
+#coverage button:hover:not([aria-pressed=true]) { background:#e6e2d9; color:#7f2d33 }
+#coverage button:focus-visible { outline-color:#171a1c; outline-offset:-1px }
+#comparison { margin-block:11px }
+.blocks { align-items:center }
+.blocks h2 { margin-top:0 }
+#blockplot { margin-top:16px }
+.predictions { align-items:start }
+.stat-select { gap:18px }
+.stat-select .control { min-width:0; flex:1 }
+.stat-select select { text-align:left; font-size:15px }
+#error-note { margin-top:4px }
+.theory { border-top:1px solid var(--rule); margin-top:24px; padding-top:22px }
+.theory p { margin-top:14px }
+.theory .hint { margin-top:10px }
+#source h2 { margin-top:0 }
+@media (max-width:1010px) {
+ .hero { grid-template-columns:minmax(0,44fr) minmax(0,51fr) }
+ .metrics { gap:9px }
+ .metrics strong { font-size:22px }
+ .inputs { margin-top:15px }
+ .inputs .switch { gap:12px }
+ .transfer-choice { gap:25px }
+ .comparisons { gap:33px }
+ #coverage button { font-size:14px }
+}
+@media (max-width:775px) {
+ .hero,.comparisons { grid-template-columns:minmax(0,1fr) }
+ .hero { gap:20px }
+ .inputs,.metrics { max-width:none }
+ .metrics { margin-top:18px }
+ .metrics .tag { font-size:11px }
+ .metrics strong { font-size:25px }
+ .map .eye { margin-bottom:0 }
+ h1 br { display:none }
+ h1 br::after { content:' ' }
+ .transfer-choice { justify-content:flex-start; gap:24px; margin-bottom:22px }
+ .transfer-choice span { font-size:15px }
+ .reading .eye { margin-bottom:15px }
+ #coverage button { font-size:15px }
+ .stat-select .control select { font-size:14px }
+ .comparisons { gap:23px }
+}
+@media(max-width:475px) {
+ h1 { font-size:clamp(37px,10.6vw,50px) }
+ .map-controls, .hint#scale { font-size:13px }
+ .metrics strong { font-size:clamp(19px,5.5vw,25px) }
+ .transfer-choice { gap:19px }
+ .transfer-choice span { font-size:14px }
+ #coverage th { font-size:12px; letter-spacing:-.015em }
+ #coverage th:first-child { width:19% }
+ #coverage button { font-size:13px }
+ #coverage td { padding-inline:1px }
+ #coverage button .spark { inset-inline:9% }
+ #matrix-key { font-size:13px }
+ .stat-select { gap:8px }
+ .stat-select .control select { font-size:13px }
+}
+@media(max-width:356px) {
+ .transfer-choice { gap:10px }
+ .transfer-choice span { font-size:13px }
+ .metrics strong { font-size:18px }
+ .density { gap:4px }
+ .density .strip { gap:1px }
+ .strip i { width:7px }
+ .map-controls,.hint#scale,#coverage button { font-size:12px }
+ #coverage th { font-size:11px }
+}
+.bin-line { border-top:1px solid var(--rule); min-height:39px; color:var(--ash); gap:6px; font-size:13px; padding-left:1px; line-height:1.3 }
+.bin-arrows { display:flex; align-items:center; gap:2px; flex:none }
+.bin-arrows button { font-size:20px; line-height:1; min-height:40px; min-width:38px; color:var(--warm) }
+.map-controls { min-height:37px; border-bottom:0 }
+.prep.finding { margin-top:-14px }
+.inputs>.tag { display:block; margin-bottom:0 }
+.close-look { margin-top:31px; border-top:1px solid var(--rule); padding-top:24px }
+.close-look p { max-width:81ch }
+.close-look .hint { margin-top:8px }
+#block-read { color:var(--ink) }
+.theory .control { margin-bottom:13px }
+#pair-read { min-height:3.2em }
+#fit-name { margin-top:12px }
+@media(max-width:475px) {
+ .bin-line { font-size:12px }
+ .bin-arrows button { min-width:32px }
+ #point-table .numbers { table-layout:auto }
+ :is(#point-table,#recalibrated) .numbers th,:is(#point-table,#recalibrated) .numbers td { font-size:12px; padding-inline:2px }
+ .numbers th:first-child { white-space:normal }
+}
+@media(max-width:355px) {
+ :is(#point-table,#recalibrated) .numbers th,:is(#point-table,#recalibrated) .numbers td { font-size:11px; padding-inline:1px }
+}
+
+@media(max-width:475px) {
+ .hero { padding-top:24px }
+ h1 { margin:12px 0 15px }
+ .hero .lead+p { margin-top:12px; font-size:15px; line-height:1.42 }
+ .inputs { margin-top:18px }
+ .metrics { margin-top:13px }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#trial">Skip to the endpoint errors</a>
+<header class="wrap" id="top">
+<a class="brand" href="./#measurements" aria-label="LeapSim measurements"><svg viewBox="0 0 37 34" width="36" height="34" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<nav aria-label="Study sections"><a href="#transfer">Coverage</a><a class="wide" href="#predictions">Error</a><a href="#source">Source</a></nav>
+</header>
+<main>
+<section class="wrap hero" id="trial" aria-labelledby="heading">
+<div class="opening">
+<p class="kicker"><span></span>Planar pushing &ensp;/&ensp; MIT MCube</p>
+<h1 id="heading">The 90% <br>circle</h1>
+<p class="lead">Each surface had a circle sized to cover 90% of pushes. It caught <strong>3 of 500</strong> held-out endpoints on ABS and <strong>479 of 500</strong> on Delrin.</p>
+<p class="setup">The recorded tip span was about <strong>180 mm on ABS</strong> and 150 mm elsewhere. This span may differ from contact travel. The surface and setup effects cannot be separated.</p>
+<div class="inputs">
+<span class="tag">Test surface</span><fieldset class="switch" id="targets"><legend class="sr">Test surface</legend><label><input type="radio" value="pu" name="target" checked><span>PU</span></label><label><input type="radio" value="abs" name="target"><span>ABS</span></label><label><input type="radio" value="plywood" name="target"><span>Plywood</span></label><label><input type="radio" value="delrin" name="target"><span>Delrin</span></label></fieldset>
+<label class="control"><span id="radius-label">Radius from</span><select id="radius"><option value="own">Same surface</option><option value="pu">PU</option><option value="abs">ABS</option><option value="plywood">Plywood</option><option value="delrin">Delrin</option><option value="pooled">All surfaces</option></select></label>
+</div>
+<div class="metrics" id="hero-read" role="status" aria-atomic="true">
+<div><span class="tag">Inside</span><strong id="inside"></strong></div>
+<div><span class="tag">Held pushes</span><strong id="count"></strong></div>
+<div><span class="tag">Radius</span><strong id="distance"></strong></div>
+</div>
+</div>
+<figure class="map">
+<div class="eye"><span id="map-label">Held translation error</span><span>1 mm bins</span></div>
+<svg id="scatter" role="slider" tabindex="0" aria-label="Inspect occupied error bins" aria-orientation="horizontal" aria-valuemin="1" aria-describedby="map-note"></svg>
+<div class="bin-line row"><span id="bin-read"></span><span class="bin-arrows"><button id="prev" aria-label="Previous occupied bin">←</button><button id="next" aria-label="Next occupied bin">→</button></span></div>
+<div class="map-controls row"><span class="density" id="density"></span><button class="hint" type="button" id="scale" aria-pressed="false">Use shared scale</button></div>
+<figcaption id="map-note"></figcaption>
+</figure>
+</section>
+<noscript><p class="wrap">Enable JavaScript for the measured error map, comparisons and tables. The frozen design and the sources appear below.</p></noscript>
+<section class="paper part" id="transfer" aria-labelledby="transfer-title">
+<div class="wrap">
+<div class="eye"><span>01 &ensp;/&ensp; Radius transfer</span><span>2,000 held pushes</span></div>
+<h2 id="transfer-title">Will the radius transfer?</h2>
+<p class="prep">A rectangle was pushed repeatedly on each surface. We used 1,000 records per surface to predict its displacement. The next 500 set a radius containing at least 90% of those calibration endpoints. The last 500 test the circle.</p>
+<p class="prep finding">With a radius calibrated separately for each surface, translation coverage ranged from <strong>0.6% to 95.8%</strong>. A single pooled radius of <strong>14.86 mm</strong> around each surface’s own prediction covered <strong>73.4% to 100%</strong> across the four surfaces.</p>
+<fieldset class="transfer-choice switch"><legend class="sr">Transfer from a calibration surface</legend>
+<label><input type="radio" name="mode" value="radii" checked><span>Move limits only</span></label>
+<label><input type="radio" name="mode" value="transfer"><span>Move center and limits</span></label>
+</fieldset>
+<div class="split comparisons">
+<div>
+<fieldset class="switch"><legend class="sr">Coverage criterion</legend>
+<label><input type="radio" name="metric" value="xy_hits" checked><span>Translation</span></label>
+<label><input type="radio" name="metric" value="yaw_hits"><span>Yaw</span></label>
+<label><input type="radio" name="metric" value="joint_hits"><span>Together</span></label>
+</fieldset>
+<table id="coverage" class="numbers"><caption id="matrix-key">Held pushes inside the selected limits</caption>
+<thead><tr><th scope="col">Test ↓</th><th scope="col" data-col="pu" aria-label="PU">PU</th><th scope="col" data-col="abs" aria-label="ABS">ABS</th><th scope="col" data-col="plywood" aria-label="Plywood">Ply</th><th scope="col" data-col="delrin" aria-label="Delrin">Delrin</th><th scope="col" data-col="pooled" aria-label="Pooled">All</th></tr></thead>
+<tbody><tr><th scope="row">PU</th><td data-col="pu"><button type="button" data-cell="pu.pu" aria-pressed="false"></button></td><td data-col="abs"><button type="button" data-cell="pu.abs" aria-pressed="false"></button></td><td data-col="plywood"><button type="button" data-cell="pu.plywood" aria-pressed="false"></button></td><td data-col="delrin"><button type="button" data-cell="pu.delrin" aria-pressed="false"></button></td><td data-col="pooled"><button type="button" data-cell="pu.pooled" aria-pressed="false"></button></td></tr><tr><th scope="row">ABS</th><td data-col="pu"><button type="button" data-cell="abs.pu" aria-pressed="false"></button></td><td data-col="abs"><button type="button" data-cell="abs.abs" aria-pressed="false"></button></td><td data-col="plywood"><button type="button" data-cell="abs.plywood" aria-pressed="false"></button></td><td data-col="delrin"><button type="button" data-cell="abs.delrin" aria-pressed="false"></button></td><td data-col="pooled"><button type="button" data-cell="abs.pooled" aria-pressed="false"></button></td></tr><tr><th scope="row">Plywood</th><td data-col="pu"><button type="button" data-cell="plywood.pu" aria-pressed="false"></button></td><td data-col="abs"><button type="button" data-cell="plywood.abs" aria-pressed="false"></button></td><td data-col="plywood"><button type="button" data-cell="plywood.plywood" aria-pressed="false"></button></td><td data-col="delrin"><button type="button" data-cell="plywood.delrin" aria-pressed="false"></button></td><td data-col="pooled"><button type="button" data-cell="plywood.pooled" aria-pressed="false"></button></td></tr><tr><th scope="row">Delrin</th><td data-col="pu"><button type="button" data-cell="delrin.pu" aria-pressed="false"></button></td><td data-col="abs"><button type="button" data-cell="delrin.abs" aria-pressed="false"></button></td><td data-col="plywood"><button type="button" data-cell="delrin.plywood" aria-pressed="false"></button></td><td data-col="delrin"><button type="button" data-cell="delrin.delrin" aria-pressed="false"></button></td><td data-col="pooled"><button type="button" data-cell="delrin.pooled" aria-pressed="false"></button></td></tr></tbody></table>
+<p class="sub" id="matrix-caption">Rows give test surfaces. Columns supply limits. Ply means plywood. <span id="all-note">All pools the local calibration errors. </span> Each tick marks 90%. Select a cell to update the counts and map.</p>
+</div>
+<div class="reading">
+<div class="eye"><span>Selected comparison</span><a href="#trial">View map ↑</a></div>
+<div id="radius-read" aria-live="polite" aria-atomic="true">
+<h3 id="pair"></h3>
+<p id="pair-read"></p>
+<svg role="img" id="comparison"></svg>
+<p id="radius-note" class="sub"></p>
+</div>
+</div>
+</div>
+<div class="close-look"><h3>Among the 150 mm recordings</h3><p>Keep PU’s center fixed. Delrin’s 1.71 mm radius captured <strong>57 of 500</strong> PU endpoints. PU’s own 17.08 mm radius captured <strong>424 of 500</strong>. In the reverse direction, PU’s radius around Delrin’s center covered 500 of 500 Delrin endpoints. The wider circle allows a larger miss.</p><button id="contrast" type="button" class="hint">Try Delrin’s radius on PU ↑</button></div>
+<details class="fold" id="simultaneous">
+<summary>Do two 90% limits cover both errors at once?</summary>
+<p>Translation uses straight-line distance. Yaw uses the absolute shortest angular difference. The two limits are calibrated separately. Their overlap counts pushes that satisfy both conditions in the same trial.</p>
+<p>For a joint 90% target, the <a href="./theory.html#coverage/bonferroni">Bonferroni rule</a> allocates 5% error to each margin. It takes the 476th smallest error of 500 for each limit, up from the 451st. The table uses each surface’s own center and calibration set. It shows the measured intersection at each rank.</p>
+<div id="bonferroni"></div>
+<p class="sub">This construction needs exchangeable calibration and test errors for its usual coverage guarantee. The file split and changes of surface leave that assumption open.</p>
+</details>
+</div>
+</section>
+
+<section class="wrap part" id="blocks" aria-labelledby="block-title">
+<div class="eye"><span>02 &ensp;/&ensp; Repeatability</span><span>Five groups of 100</span></div>
+<div class="split blocks">
+<div>
+<h2 id="block-title">Inside the same surface</h2>
+<p>Keep the fitted center and radius local. Divide the 500 held files into five successive groups by record number. A single coverage value can hide differences between groups.</p>
+<p id="block-read" role="status"></p>
+<p class="sub">Each mark counts translation hits out of 100. The file order is known. The acquisition order and the cause of any change are uncertain.</p>
+</div>
+<figure>
+<fieldset class="switch" id="block-target"><legend class="sr">Highlight a test surface for repeat groups</legend><label><input type="radio" value="pu" name="group" checked><span>PU</span></label><label><input type="radio" value="abs" name="group"><span>ABS</span></label><label><input type="radio" value="plywood" name="group"><span>Plywood</span></label><label><input type="radio" value="delrin" name="group"><span>Delrin</span></label></fieldset>
+<svg id="blockplot" role="img"></svg>
+<figcaption>The solid line follows the selected surface. Dotted lines show the other three. The horizontal guide marks 90 hits.</figcaption>
+</figure>
+</div>
+<details class="fold"><summary>Exact group counts and local limits</summary><div id="group-table"></div></details>
+</section>
+
+<section class="wrap part" id="predictions" aria-labelledby="pred-title">
+<div class="eye"><span>03 &ensp;/&ensp; Point predictions</span><span>Fixed before scoring</span></div>
+<h2 id="pred-title">How close is the prediction?</h2>
+<p class="prep">A wide limit can cover many endpoints even when the center misses the trend. Remove the circle and compare the distance from each prediction to the held observations.</p>
+<div class="split predictions">
+<figure>
+<fieldset class="switch"><legend class="sr">Test surface for point predictions</legend><label><input type="radio" value="pu" name="fit" checked><span>PU</span></label><label><input type="radio" value="abs" name="fit"><span>ABS</span></label><label><input type="radio" value="plywood" name="fit"><span>Plywood</span></label><label><input type="radio" value="delrin" name="fit"><span>Delrin</span></label></fieldset>
+<div class="row stat-select">
+<label class="control"><span class="sr">Error component</span><select id="unit"><option value="xy">Translation · mm</option><option value="yaw">Yaw · degrees</option></select></label>
+<label class="control"><span class="sr">Error statistic</span><select id="score"><option value="mae">Mean absolute</option><option value="rmse">Root mean square</option><option value="max">Worst</option></select></label>
+</div>
+<svg role="img" id="errors"></svg>
+<figcaption id="error-note"></figcaption>
+</figure>
+<div class="text">
+<h3 id="fit-name"></h3><p id="point-center" class="sub"></p>
+<p id="fit-read" role="status" aria-atomic="true"></p>
+<p>Each local fit averages the two displacement coordinates and the signed turn. The pooled fit gives equal weight to four surfaces. The three-surface fit omits the test material. Zero motion predicts no translation or turn.</p>
+<p class="sub" id="contextual"></p>
+<div class="theory">
+<h3>One point for two means</h3>
+<label class="control"><span>Compare fit with</span><select id="bound-other"></select></label>
+<p id="bound"></p>
+<a href="./theory.html#sliding/deviation" class="hint">Check the translation bound ↗</a>
+</div>
+</div>
+</div>
+<details class="fold"><summary>Point errors, signed bias and recalibrated limits</summary>
+<p>Bias is observation minus prediction. The signed coordinates use the object’s initial frame. A positive yaw follows the increasing-angle convention. Each row describes the same 500 held files on the selected surface.</p><div id="point-table"></div>
+<h3>What if every center gets its own limits?</h3>
+<p>Keep each prediction fixed. Recalibrate its translation and yaw limits on the 500 calibration files of the selected test surface. Then count the held hits. A center far from the observations can still give high coverage if the limits become wide.</p>
+<div id="recalibrated"></div>
+</details>
+</section>
+
+<section id="source" class="wrap part" aria-labelledby="source-title">
+<div class="eye"><span>04 &ensp;/&ensp; Evidence and limits</span><span>Measured endpoints</span></div>
+<div class="split">
+<div>
+<h2 id="source-title">What a push can tell us</h2>
+<p>The MIT experiment recorded object poses. The circles, error bins and fitted points here are derived from those records. Repeated endpoints characterize this protocol. They do not identify the friction law, the contact forces or the intervening trajectory.</p>
+<p>The target is marginal coverage of a future observation under exchangeability. Changing the material or splitting files by index can break that assumption. The coverage percentages report observed fractions. They provide no safety guarantee.</p>
+</div>
+<div class="source">
+<h3>Sources</h3>
+<p>K.-T. Yu, M. Bauza, N. Fazeli and A. Rodriguez, <a href="https://mcube.mit.edu/push-dataset/index.html">MIT MCube repeated pushing dataset</a>. See <a href="https://arxiv.org/pdf/1604.04038#page=7">More than a Million Ways to Be Pushed, §VII and Table IV</a>, IROS 2016, <a href="https://doi.org/10.1109/IROS.2016.7758091">DOI 10.1109/IROS.2016.7758091</a>.</p>
+<p>A. N. Angelopoulos and S. Bates, <a href="https://arxiv.org/pdf/2107.07511#page=6">A Gentle Introduction to Conformal Prediction, Theorem 1</a>. The rank calculation follows the finite-sample rule.</p>
+<p class="sub">Derived summaries and visualizations by LeapSim. Original recordings are available directly from MIT. The example contains code and synthetic tests only. Obtain the archive from MIT to reproduce the analysis.</p>
+</div>
+</div>
+<details class="fold"><summary>How the records were split and checked</summary>
+<p>On each surface, records 0000–0999 fit the center, 1000–1499 set the radii and 1500–1999 test them. The 145 extra ABS records were counted separately and excluded from all rankings. The first PU fitting record informed parsing.</p>
+<p>The archive specifies a rectangular object, nominal 20 mm/s, acceleration label zero, side 0, contact fraction 0.700 and angle 0 radians. The archive labels govern this analysis where the paper’s contact description differs.</p>
+<p>Displacement comes from the first and last stored object poses, rotated by the negative initial heading. Yaw takes the principal difference of the two endpoint angles. Object and tip streams were not aligned. The tip distance checks the nominal push label only.</p>
+<p>For a local 90% radius the rank is the ceiling of 0.90 × 501, or <a href="./theory.html#coverage/rank">451</a>. The pooled radius uses rank 1,801 of 2,000 local calibration errors. A held push counts on the boundary. All hit counts use the original distances before rounding or binning.</p>
+<p id="record-audit">Stored timestamps sometimes went backward or repeated. The largest adjacent yaw step was 26.41° on PU. We retained the records in file order. Using endpoint medians over the first and last ten samples, with angles unwrapped, gave the same local translation hit counts on all four surfaces, including 3 on ABS. These counts do not establish that every individual hit stayed the same.</p>
+<div id="audit-table"></div>
+<p>Differences from Table IV compare all 2,000 included files per surface with the printed empirical means. No published mean entered the fit. The recording boundaries, contact definitions and rounding may differ.</p>
+<div id="reference-table"></div>
+</details>
+<div class="links"><a href="./theory.html#sliding">Sliding theory ↗</a><a href="./theory.html#coverage">Coverage arithmetic ↗</a><a href="./guide.html#materials">Materials guide ↗</a><a href="./pushing-example.zip" download>Code and tests ↓</a></div>
+</section>
+</main>
+<footer class="wrap"><a href="./#measurements">← Measurements</a><a href="#top">Back to the map ↑</a></footer>
+<script type="application/json" id="aggregate">{"pu":{"n":500,"center":[40.08718331739949,-85.36753271092475,69.41804705320324],"bins":[[-8,-17,1],[-8,-16,2],[-7,-19,1],[-7,-18,3],[-7,-17,25],[-7,-15,1],[-7,-14,1],[-6,-20,2],[-4,-24,2],[-4,-23,6],[-4,-22,1],[-4,-20,1],[-4,-18,1],[-4,-17,1],[-4,-16,9],[-4,-15,1],[-3,-22,8],[-3,-21,3],[-3,-20,3],[-3,-17,1],[-3,-16,1],[-3,-15,15],[-3,-14,6],[-3,-13,1],[-3,-12,6],[-3,-11,7],[-3,-10,5],[-2,-19,2],[-2,-18,3],[-2,-17,1],[-2,-11,2],[-2,-10,9],[-2,-9,6],[-2,-8,1],[-2,7,1],[-2,8,3],[-1,-17,1],[-1,-16,2],[-1,-14,1],[-1,-10,1],[-1,-7,1],[-1,-5,1],[-1,4,1],[-1,5,1],[-1,6,9],[-1,7,4],[-1,8,1],[-1,12,1],[0,-9,1],[0,-8,3],[0,-7,1],[0,-6,4],[0,-5,8],[0,-4,8],[0,-3,19],[0,-2,38],[0,-1,20],[0,0,8],[0,1,7],[0,2,3],[0,3,1],[0,4,2],[0,6,22],[0,11,13],[0,12,19],[1,-4,1],[1,-2,6],[1,-1,3],[1,8,1],[1,11,2],[1,12,1],[2,9,6],[2,10,22],[2,11,1],[3,10,4],[3,11,7],[3,12,18],[3,13,35],[3,14,5],[3,15,12],[3,16,25],[3,17,3],[4,11,2],[4,12,1],[4,13,2]],"radii":{"pu":{"mm":17.07973424411736,"deg":9.631137925530425,"xy_hits":424,"yaw_hits":480,"joint_hits":423},"abs":{"mm":2.861723944494877,"deg":2.2599203165135577,"xy_hits":102,"yaw_hits":227,"joint_hits":78},"plywood":{"mm":18.79029220327899,"deg":11.55855315730117,"xy_hits":471,"yaw_hits":500,"joint_hits":471},"delrin":{"mm":1.7096625159747285,"deg":0.5821233392313303,"xy_hits":57,"yaw_hits":76,"joint_hits":10},"pooled":{"mm":14.858455994727812,"deg":6.93186473254903,"xy_hits":372,"yaw_hits":458,"joint_hits":365}},"transfer":{"pu":{"mm":17.07973424411736,"deg":9.631137925530425,"xy_hits":424,"yaw_hits":480,"joint_hits":423},"abs":{"mm":2.861723944494877,"deg":2.2599203165135577,"xy_hits":0,"yaw_hits":75,"joint_hits":0},"plywood":{"mm":18.79029220327899,"deg":11.55855315730117,"xy_hits":350,"yaw_hits":485,"joint_hits":335},"delrin":{"mm":1.7096625159747285,"deg":0.5821233392313303,"xy_hits":0,"yaw_hits":2,"joint_hits":0}},"bonferroni":{"mm":18.761083939860224,"deg":11.21795145659263,"xy_hits":471,"yaw_hits":499,"joint_hits":471},"recalibrated":{"own":{"mm":17.07973424411736,"deg":9.631137925530425,"xy_hits":424,"yaw_hits":480,"joint_hits":423},"pooled":{"mm":28.96139259350829,"deg":10.282288953766368,"xy_hits":440,"yaw_hits":465,"joint_hits":436},"other":{"mm":32.94380699165575,"deg":11.677178509545733,"xy_hits":441,"yaw_hits":465,"joint_hits":437},"pu":{"mm":17.07973424411736,"deg":9.631137925530425,"xy_hits":424,"yaw_hits":480,"joint_hits":423},"abs":{"mm":37.60715528285528,"deg":12.091059860885402,"xy_hits":440,"yaw_hits":465,"joint_hits":436},"plywood":{"mm":22.28629960240957,"deg":9.841704497783653,"xy_hits":457,"yaw_hits":469,"joint_hits":426},"delrin":{"mm":51.552301523119546,"deg":15.107194218392586,"xy_hits":444,"yaw_hits":465,"joint_hits":440},"stationary":{"mm":107.6368877224962,"deg":73.58482992523297,"xy_hits":458,"yaw_hits":464,"joint_hits":422},"reference":{"mm":26.98390975507749,"deg":7.324000616558493,"xy_hits":457,"yaw_hits":464,"joint_hits":421}},"performance":{"own":{"xy_mae":10.536112712751603,"xy_rmse":12.165224934170494,"xy_max":23.49765212753087,"yaw_mae":3.0039601139190863,"yaw_rmse":3.9046493425062248,"yaw_max":11.22716095082837,"bias":[0.19368876144307962,0.45613614088705967,-0.3368033035685961]},"pooled":{"xy_mae":13.798548749114286,"xy_rmse":16.957975773479415,"xy_max":35.50030502513708,"yaw_mae":4.766258875123214,"yaw_rmse":6.016947787106341,"yaw_max":15.480652915553996,"bias":[1.4439845988164657,-11.736299613961158,-4.590295268294223]},"other":{"xy_mae":16.892256153099105,"xy_rmse":20.02157761621282,"xy_max":39.5358007005214,"yaw_mae":6.086345384943073,"yaw_rmse":7.157543372673381,"yaw_max":16.89848357046254,"bias":[1.8607498779409348,-15.80044486557724,-6.008125923202764]},"pu":{"xy_mae":10.536112712751603,"xy_rmse":12.165224934170494,"xy_max":23.49765212753087,"yaw_mae":3.0039601139190863,"yaw_rmse":3.9046493425062248,"yaw_max":11.22716095082837,"bias":[0.19368876144307962,0.45613614088705967,-0.3368033035685961]},"abs":{"xy_mae":20.658689481527432,"xy_rmse":23.68499870288372,"xy_max":44.14925777812718,"yaw_mae":6.483177831547009,"yaw_rmse":7.508330537270951,"yaw_max":17.312364921802207,"bias":[0.29738682242953246,-20.325934233137186,-6.422007274542432]},"plywood":{"xy_mae":13.05653268612167,"xy_rmse":14.687865906270897,"xy_max":25.09405673514485,"yaw_mae":3.2638966459621472,"yaw_rmse":4.451599329920908,"yaw_max":13.054586510276046,"bias":[3.7692636025880923,7.333412206549474,-2.1642288630162714]},"delrin":{"xy_mae":34.61306409353538,"xy_rmse":36.52410910114935,"xy_max":58.14256869261084,"yaw_mae":9.438141632049618,"yaw_rmse":10.208396910840985,"yaw_max":20.32849927930939,"bias":[1.5155992088051655,-34.408812570143986,-9.438141632049618]},"stationary":{"xy_mae":94.27062356712305,"xy_rmse":94.76413374842784,"xy_max":114.60562034287243,"yaw_mae":69.08124374963464,"yaw_rmse":69.19068642540753,"yaw_max":78.43004040740291,"bias":[40.28087207884257,-84.91139657003768,69.08124374963464]},"reference":{"xy_mae":15.742954155721003,"xy_rmse":17.95002862347112,"xy_max":29.98783070190738,"yaw_mae":4.162034845558235,"yaw_rmse":4.7820672117319045,"yaw_max":12.130040407402916,"bias":[-0.7191279211574275,13.188603429962305,2.781243749634646]}},"by_block":[84,83,85,86,86],"audit":{"tip":[149.88830029402592,150.14239649882376],"step":26.414875754387968,"reversed":1313,"repeated":6,"multiple":0,"median":424,"differences":[-0.030609719054339735,0.006977575684800286,0.04571065358221915],"mean":[40.16939028094566,-84.9930224243152,69.34571065358222]}},"abs":{"n":500,"center":[39.98348525641304,-64.5854623369005,75.50325102417708],"bins":[[-5,-1,1],[-4,-3,1],[-3,-3,134],[-2,-13,1],[-2,-3,34],[0,-8,1],[1,-9,3],[1,-8,4],[2,-14,2],[2,-13,67],[2,-12,11],[2,-11,1],[2,-10,39],[2,-9,101],[2,-8,24],[3,-20,6],[3,-19,2],[3,-18,1],[3,-17,2],[3,-16,7],[3,-15,16],[3,-14,19],[3,-13,22],[4,-19,1]],"radii":{"pu":{"mm":17.07973424411736,"deg":9.631137925530425,"xy_hits":488,"yaw_hits":487,"joint_hits":487},"abs":{"mm":2.861723944494877,"deg":2.2599203165135577,"xy_hits":3,"yaw_hits":15,"joint_hits":3},"plywood":{"mm":18.79029220327899,"deg":11.55855315730117,"xy_hits":491,"yaw_hits":493,"joint_hits":491},"delrin":{"mm":1.7096625159747285,"deg":0.5821233392313303,"xy_hits":0,"yaw_hits":0,"joint_hits":0},"pooled":{"mm":14.858455994727812,"deg":6.93186473254903,"xy_hits":470,"yaw_hits":357,"joint_hits":357}},"transfer":{"pu":{"mm":17.07973424411736,"deg":9.631137925530425,"xy_hits":330,"yaw_hits":490,"joint_hits":330},"abs":{"mm":2.861723944494877,"deg":2.2599203165135577,"xy_hits":3,"yaw_hits":15,"joint_hits":3},"plywood":{"mm":18.79029220327899,"deg":11.55855315730117,"xy_hits":159,"yaw_hits":500,"joint_hits":159},"delrin":{"mm":1.7096625159747285,"deg":0.5821233392313303,"xy_hits":0,"yaw_hits":133,"joint_hits":0}},"bonferroni":{"mm":2.9158857994444043,"deg":2.3998386327784687,"xy_hits":9,"yaw_hits":28,"joint_hits":8},"recalibrated":{"own":{"mm":2.861723944494877,"deg":2.2599203165135577,"xy_hits":3,"yaw_hits":15,"joint_hits":3},"pooled":{"mm":6.777299034009827,"deg":4.091632322761768,"xy_hits":459,"yaw_hits":179,"joint_hits":179},"other":{"mm":9.658529253188686,"deg":4.702202991511157,"xy_hits":499,"yaw_hits":217,"joint_hits":217},"pu":{"mm":18.95781974083455,"deg":8.345124287487394,"xy_hits":498,"yaw_hits":344,"joint_hits":344},"abs":{"mm":2.861723944494877,"deg":2.2599203165135577,"xy_hits":3,"yaw_hits":15,"joint_hits":3},"plywood":{"mm":25.969589755778028,"deg":6.5176987280397185,"xy_hits":499,"yaw_hits":335,"joint_hits":335},"delrin":{"mm":16.62581992865234,"deg":2.634532833829425,"xy_hits":166,"yaw_hits":170,"joint_hits":166},"stationary":{"mm":77.61718804936633,"deg":77.76317134069063,"xy_hits":170,"yaw_hits":344,"joint_hits":14},"reference":{"mm":31.71689477787742,"deg":11.463171340690636,"xy_hits":499,"yaw_hits":344,"joint_hits":344}},"performance":{"own":{"xy_mae":8.54482654211932,"xy_rmse":9.619837858392344,"xy_max":20.02254757821656,"yaw_mae":5.322547358378054,"yaw_rmse":5.754232040903468,"yaw_max":12.188484786815842,"bias":[1.0760318238795374,-7.976176205379285,-3.3381661554500033]},"pooled":{"xy_mae":5.537685546543324,"xy_rmse":5.751561756769816,"xy_max":12.026439978854718,"yaw_mae":4.738407122853165,"yaw_rmse":4.923132864631579,"yaw_max":10.356772780567631,"bias":[2.2226296002664707,0.6134584137967398,-1.5064541492017929]},"other":{"xy_mae":6.499602875633599,"xy_rmse":6.829086060903353,"xy_max":10.780027698002945,"yaw_mae":4.5460332774721515,"yaw_rmse":4.771838252677447,"yaw_max":9.746202111818242,"bias":[2.604828859062115,3.4766699535220815,-0.8958834804524036]},"pu":{"xy_mae":13.15363570999684,"xy_rmse":13.881657231090788,"xy_max":20.24113372230883,"yaw_mae":3.9172626984828,"yaw_rmse":5.432683486002676,"yaw_max":11.519049372000964,"bias":[0.9723337628930845,12.80589416864496,2.747037815523833]},"abs":{"xy_mae":8.54482654211932,"xy_rmse":9.619837858392344,"xy_max":20.02254757821656,"yaw_mae":5.322547358378054,"yaw_rmse":5.754232040903468,"yaw_max":12.188484786815842,"bias":[1.0760318238795374,-7.976176205379285,-3.3381661554500033]},"plywood":{"xy_mae":20.478925203854466,"xy_rmse":20.877612704040324,"xy_max":26.694370680769545,"yaw_mae":3.991845953003483,"yaw_rmse":4.776350050058488,"yaw_max":9.691623812553289,"bias":[4.547908604038097,19.683170234307372,0.9196122560761575]},"delrin":{"xy_mae":22.285491779423722,"xy_rmse":22.795383148277025,"xy_max":34.1297733073665,"yaw_mae":6.431374103909353,"yaw_rmse":7.895882984703878,"yaw_max":15.204619144323026,"bias":[2.2942442102551706,-22.05905454238609,-6.354300512957187]},"stationary":{"xy_mae":83.37815980888713,"xy_rmse":83.53944804632002,"xy_max":94.81296040339869,"yaw_mae":72.16508486872708,"yaw_rmse":72.31713010905334,"yaw_max":80.9370964252042,"bias":[41.05951708029258,-72.5616385422798,72.16508486872708]},"reference":{"xy_mae":25.650019559063317,"xy_rmse":26.076339798838983,"xy_max":32.934995647129604,"yaw_mae":5.970257321769849,"yaw_rmse":7.507799518936259,"yaw_max":14.637096425204206,"bias":[0.05951708029257742,25.538361457720203,5.865084868727075]}},"by_block":[3,0,0,0,0],"audit":{"tip":[179.89299888992346,180.12837459781284],"step":0.39624933989190825,"reversed":528,"repeated":1,"multiple":0,"median":3,"differences":[-0.14001678975683518,0.47459828474242727,0.3371102733034519],"mean":[39.959983210243166,-67.12540171525757,75.03711027330345]}},"plywood":{"n":500,"center":[36.51160847625448,-92.24480877658716,71.24547261265091],"bins":[[-5,-22,8],[-5,-21,10],[-5,-20,5],[-5,-19,1],[-5,-17,10],[-5,-16,3],[-5,-15,1],[-4,-21,4],[-4,-20,3],[-4,-19,7],[-4,-18,3],[-4,-17,4],[-4,-16,5],[-4,-15,5],[-4,-14,5],[-3,-20,2],[-3,-19,2],[-3,-18,1],[-3,-17,2],[-3,-16,3],[-3,-15,2],[-3,-14,10],[-3,-13,8],[-3,-12,12],[-3,-11,8],[-3,-10,1],[-3,-9,1],[-2,-19,1],[-2,-17,1],[-2,-12,1],[-2,-11,4],[-2,-10,3],[-2,-9,4],[-2,-8,6],[-2,-7,4],[-2,-5,1],[-1,-16,2],[-1,-15,1],[-1,-14,2],[-1,-10,1],[-1,-9,2],[-1,-6,5],[-1,-5,5],[-1,-4,12],[-1,-3,8],[-1,0,1],[0,-14,1],[0,-13,3],[0,-8,2],[0,-7,2],[0,-4,20],[0,-3,79],[0,-2,40],[0,-1,10],[0,0,9],[0,1,5],[0,2,3],[0,3,2],[1,-13,2],[1,-12,2],[1,-6,2],[1,0,2],[1,1,3],[1,2,6],[1,3,5],[1,4,4],[1,5,4],[1,7,1],[2,-11,1],[2,-10,3],[2,5,1],[2,6,1],[2,7,1],[2,8,5],[2,9,2],[2,10,2],[3,-10,1],[3,-3,4],[3,-2,2],[3,11,1],[3,12,5],[3,13,1],[4,-7,1],[4,-2,1],[4,-1,2],[4,14,2],[4,15,3],[4,16,1],[5,-6,1],[5,-5,3],[5,11,1],[5,15,1],[5,16,1],[6,-4,1],[6,0,2],[6,1,2],[6,18,1],[7,-1,1],[7,13,4],[7,14,1],[7,15,1],[7,16,2],[8,1,1],[8,3,3],[8,15,1],[8,16,2],[8,17,1],[8,18,1],[9,5,1],[9,15,1],[9,16,1],[9,17,3],[9,18,2],[10,5,1],[10,18,1],[10,19,1],[11,11,2],[11,13,3],[11,18,1],[11,20,2],[12,14,2],[12,15,1],[12,16,3],[12,17,1],[12,19,2],[12,20,2],[12,22,1],[12,23,1]],"radii":{"pu":{"mm":17.07973424411736,"deg":9.631137925530425,"xy_hits":410,"yaw_hits":411,"joint_hits":375},"abs":{"mm":2.861723944494877,"deg":2.2599203165135577,"xy_hits":153,"yaw_hits":224,"joint_hits":149},"plywood":{"mm":18.79029220327899,"deg":11.55855315730117,"xy_hits":436,"yaw_hits":437,"joint_hits":405},"delrin":{"mm":1.7096625159747285,"deg":0.5821233392313303,"xy_hits":43,"yaw_hits":32,"joint_hits":13},"pooled":{"mm":14.858455994727812,"deg":6.93186473254903,"xy_hits":367,"yaw_hits":323,"joint_hits":299}},"transfer":{"pu":{"mm":17.07973424411736,"deg":9.631137925530425,"xy_hits":349,"yaw_hits":437,"joint_hits":337},"abs":{"mm":2.861723944494877,"deg":2.2599203165135577,"xy_hits":0,"yaw_hits":22,"joint_hits":0},"plywood":{"mm":18.79029220327899,"deg":11.55855315730117,"xy_hits":436,"yaw_hits":437,"joint_hits":405},"delrin":{"mm":1.7096625159747285,"deg":0.5821233392313303,"xy_hits":0,"yaw_hits":0,"joint_hits":0}},"bonferroni":{"mm":21.91422471576968,"deg":14.422876927776898,"xy_hits":489,"yaw_hits":477,"joint_hits":466},"recalibrated":{"own":{"mm":18.79029220327899,"deg":11.55855315730117,"xy_hits":436,"yaw_hits":437,"joint_hits":405},"pooled":{"mm":36.96521014111543,"deg":13.98461956257912,"xy_hits":455,"yaw_hits":437,"joint_hits":428},"other":{"mm":43.36875631386246,"deg":14.79330836433845,"xy_hits":455,"yaw_hits":437,"joint_hits":428},"pu":{"mm":25.221044516733894,"deg":9.731127597853494,"xy_hits":455,"yaw_hits":437,"joint_hits":428},"abs":{"mm":45.629948034122634,"deg":15.81633156882733,"xy_hits":455,"yaw_hits":437,"joint_hits":428},"plywood":{"mm":18.79029220327899,"deg":11.55855315730117,"xy_hits":436,"yaw_hits":437,"joint_hits":405},"delrin":{"mm":59.53958706179865,"deg":18.832465926334514,"xy_hits":455,"yaw_hits":437,"joint_hits":428},"stationary":{"mm":114.59128820028616,"deg":71.17539630331447,"xy_hits":455,"yaw_hits":459,"joint_hits":414},"reference":{"mm":18.227554764327852,"deg":7.8644294593294575,"xy_hits":446,"yaw_hits":446,"joint_hits":394}},"performance":{"own":{"xy_mae":9.04004588689271,"xy_rmse":11.438318695675825,"xy_max":26.7327356794129,"yaw_mae":5.206497828946923,"yaw_rmse":6.8841105958612525,"yaw_max":15.937085188538013,"bias":[0.685113516542325,-3.5977760862791146,-4.927520717919159]},"pooled":{"xy_mae":23.44718277141827,"xy_rmse":25.17790523685904,"xy_max":41.193995062202305,"yaw_mae":7.366926806125953,"yaw_rmse":8.785542774864679,"yaw_max":18.363151593815964,"bias":[-1.6401654872293019,-22.66748790678975,-7.3535871231971095]},"other":{"xy_mae":29.504098500337978,"xy_rmse":31.074928921156427,"xy_max":47.59033502285287,"yaw_mae":8.162275924956441,"yaw_rmse":9.472764461636853,"yaw_max":19.171840395575295,"bias":[-2.4152584884865127,-29.024058513626617,-8.162275924956441]},"pu":{"xy_mae":13.606803981780724,"xy_rmse":15.346114998305435,"xy_max":29.585473384108763,"yaw_mae":4.063695359007711,"yaw_rmse":5.720236731299235,"yaw_max":14.109659629090338,"bias":[-2.890461324602688,-10.47505215194153,-3.1000951584714835]},"abs":{"xy_mae":31.69390079381188,"xy_rmse":33.19933010434057,"xy_max":49.85408993994484,"yaw_mae":9.18529912944532,"yaw_rmse":10.36726764234027,"yaw_max":20.194863600064174,"bias":[-2.7867632636162347,-31.257122525965773,-9.18529912944532]},"plywood":{"xy_mae":9.04004588689271,"xy_rmse":11.438318695675825,"xy_max":26.7327356794129,"yaw_mae":5.206497828946923,"yaw_rmse":6.8841105958612525,"yaw_max":15.937085188538013,"bias":[0.685113516542325,-3.5977760862791146,-4.927520717919159]},"delrin":{"xy_mae":45.56928197394183,"xy_rmse":46.64330382161134,"xy_max":63.64065035501108,"yaw_mae":12.201433486952503,"yaw_rmse":13.114324130775957,"yaw_max":23.210997957571358,"bias":[-1.568550877240602,-45.34000086297258,-12.201433486952503]},"stationary":{"xy_mae":103.06481062273342,"xy_rmse":103.3770717397791,"xy_max":118.10601327197116,"yaw_mae":66.31795189473175,"yaw_rmse":66.49196388874736,"yaw_max":74.26516820969236,"bias":[37.1967219927968,-95.84258486286627,66.31795189473175]},"reference":{"xy_mae":10.079638638165513,"xy_rmse":11.703956937195736,"xy_max":30.66876104953254,"yaw_mae":4.162794508851305,"yaw_rmse":4.807373559549028,"yaw_max":10.991612575887096,"bias":[-3.803278007203195,2.2574151371337163,0.017951894731758258]}},"by_block":[87,92,84,85,88],"audit":{"tip":[149.89560588653026,150.13587097945648],"step":0.39223001628094983,"reversed":1036,"repeated":4,"multiple":0,"median":436,"differences":[0.2643038236301152,-0.6329354053403762,-1.1092229931649342],"mean":[36.664303823630114,-94.23293540534037,69.09077700683507]}},"delrin":{"n":500,"center":[38.76527287003741,-50.5025839998937,78.51938538168426],"bins":[[-2,-6,6],[-2,-5,5],[-1,-4,1],[-1,-3,4],[-1,-2,16],[-1,-1,20],[0,-2,132],[0,-1,297],[0,0,19]],"radii":{"pu":{"mm":17.07973424411736,"deg":9.631137925530425,"xy_hits":500,"yaw_hits":500,"joint_hits":500},"abs":{"mm":2.861723944494877,"deg":2.2599203165135577,"xy_hits":487,"yaw_hits":500,"joint_hits":487},"plywood":{"mm":18.79029220327899,"deg":11.55855315730117,"xy_hits":500,"yaw_hits":500,"joint_hits":500},"delrin":{"mm":1.7096625159747285,"deg":0.5821233392313303,"xy_hits":479,"yaw_hits":484,"joint_hits":478},"pooled":{"mm":14.858455994727812,"deg":6.93186473254903,"xy_hits":500,"yaw_hits":500,"joint_hits":500}},"transfer":{"pu":{"mm":17.07973424411736,"deg":9.631137925530425,"xy_hits":0,"yaw_hits":483,"joint_hits":0},"abs":{"mm":2.861723944494877,"deg":2.2599203165135577,"xy_hits":0,"yaw_hits":0,"joint_hits":0},"plywood":{"mm":18.79029220327899,"deg":11.55855315730117,"xy_hits":0,"yaw_hits":500,"joint_hits":0},"delrin":{"mm":1.7096625159747285,"deg":0.5821233392313303,"xy_hits":479,"yaw_hits":484,"joint_hits":478}},"bonferroni":{"mm":2.0746456859083264,"deg":0.9954052241367464,"xy_hits":484,"yaw_hits":493,"joint_hits":484},"recalibrated":{"own":{"mm":1.7096625159747285,"deg":0.5821233392313303,"xy_hits":479,"yaw_hits":484,"joint_hits":478},"pooled":{"mm":24.142573723262412,"deg":5.429969702986725,"xy_hits":500,"yaw_hits":485,"joint_hits":485},"other":{"mm":31.69992913866707,"deg":7.04591849090518,"xy_hits":500,"yaw_hits":485,"joint_hits":485},"pu":{"mm":36.35327220493312,"deg":9.68346166771235,"xy_hits":500,"yaw_hits":485,"joint_hits":485},"abs":{"mm":15.593507274235238,"deg":3.5982576967385143,"xy_hits":500,"yaw_hits":485,"joint_hits":485},"plywood":{"mm":43.281023190629156,"deg":7.856036108264675,"xy_hits":500,"yaw_hits":485,"joint_hits":485},"delrin":{"mm":1.7096625159747285,"deg":0.5821233392313303,"xy_hits":479,"yaw_hits":484,"joint_hits":478},"stationary":{"mm":64.69277869584343,"deg":79.10150872091559,"xy_hits":406,"yaw_hits":485,"joint_hits":406},"reference":{"mm":49.11123981335644,"deg":12.801508720915592,"xy_hits":500,"yaw_hits":485,"joint_hits":485}},"performance":{"own":{"xy_mae":0.9561691215962452,"xy_rmse":1.2133591976505806,"xy_max":5.769160221237404,"yaw_mae":0.18014061535566248,"yaw_rmse":0.28347427093557565,"yaw_max":2.1426112164075164,"bias":[0.12386444142706379,-0.9055104457170655,-0.0387783717906384]},"pooled":{"xy_mae":21.769068074707448,"xy_rmse":21.781691332650887,"xy_max":22.99409977878256,"yaw_mae":4.809067991964755,"yaw_rmse":4.817259475210325,"yaw_max":6.990457580162911,"bias":[0.05224983143836395,21.767002510465762,4.809067991964755]},"other":{"xy_mae":29.325951733845063,"xy_rmse":29.33537889781541,"xy_max":30.55113151540465,"yaw_mae":6.425016779883212,"yaw_rmse":6.431150326492498,"yaw_max":8.606406368081366,"bias":[0.028378294775468747,29.32450682919337,6.425016779883212]},"pu":{"xy_mae":33.981982118914814,"xy_rmse":33.98993542952647,"xy_max":35.19996564993629,"yaw_mae":9.062559956690382,"yaw_rmse":9.066909444169589,"yaw_max":11.243949544888537,"bias":[-1.1980460059350222,33.959438265313985,9.062559956690382]},"abs":{"xy_mae":13.228000544936895,"xy_rmse":13.246794742215092,"xy_max":14.437876269323736,"yaw_mae":2.9773559857165455,"yaw_rmse":2.9905689368155124,"yaw_max":5.1587455739147,"bias":[-1.0943479449485694,13.177367891289737,2.9773559857165455]},"plywood":{"xy_mae":40.906629224066556,"xy_rmse":40.91365089658216,"xy_max":42.140477293845116,"yaw_mae":7.235134397242707,"yaw_rmse":7.240581720160908,"yaw_max":9.416523985440861,"bias":[2.3775288352099904,40.8367143309764,7.235134397242707]},"delrin":{"xy_mae":0.9561691215962452,"xy_rmse":1.2133591976505806,"xy_max":5.769160221237404,"yaw_mae":0.18014061535566248,"yaw_rmse":0.28347427093557565,"yaw_max":2.1426112164075164,"bias":[0.12386444142706379,-0.9055104457170655,-0.0387783717906384]},"stationary":{"xy_mae":64.46360895448656,"xy_rmse":64.46544907416798,"xy_max":67.48283818560303,"yaw_mae":78.48060700989362,"yaw_rmse":78.48110938653662,"yaw_max":80.66199659809178,"bias":[38.889137311464474,-51.40809444561077,78.48060700989362]},"reference":{"xy_mae":46.74063947551681,"xy_rmse":46.74640878789755,"xy_max":47.95655919430772,"yaw_mae":12.180607009893624,"yaw_rmse":12.183843442429543,"yaw_max":14.361996598091778,"bias":[-2.1108626885355295,46.69190555438922,12.180607009893624]}},"by_block":[100,100,100,100,79],"audit":{"tip":[149.88460489219702,150.10576095623378],"step":0.3992142566792709,"reversed":1045,"repeated":3,"multiple":0,"median":479,"differences":[-0.004102308125098375,-0.02442332976988837,0.049315379956297534],"mean":[38.7958976918749,-50.72442332976989,78.5493153799563]}}}</script>
+<script>'use strict';
+(() => {
+  const byId = id => document.getElementById(id);
+  const all = sel => Array.from(document.querySelectorAll(sel));
+  const d = JSON.parse(byId('aggregate').textContent);
+  const materials = Object.keys(d);
+  const labels = {pu:'PU',abs:'ABS',plywood:'Plywood',delrin:'Delrin',pooled:'All surfaces'};
+  const target = (name, value) => all('input[name="'+name+'"]').forEach(r => { r.checked = r.value===value });
+  const fixed = (x,n=2) => x.toFixed(n).replace('-', '−');
+  const signed = x => (x>0?'+':'')+fixed(x);
+  const percent = n => (n/5).toFixed(1).replace(/\.0$/,'')+'%';
+  const join = a => a.join('');
+  const C = {ink:'var(--ink)', ash:'var(--ash)', gray:'var(--gray)', rule:'var(--rule)', red:'var(--warm)'};
+  const text = (x,y,t,anchor='start',color=C.gray,size=12,weight=420) =>
+    '<text x="'+x+'" y="'+y+'" fill="'+color+'" text-anchor="'+anchor+'" font-size="'+size+'" font-weight="'+weight+'">'+t+'</text>';
+  const line = (x,y,u,v,color=C.rule,width=1,dash='') =>
+    '<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>';
+  const rect = (x,y,w,h,color,extra='') =>
+    '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+color+'" '+extra+'/>';
+  const circle = (x,y,r,fill,stroke='none',sw=0,extra='') =>
+    '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'" '+extra+'/>';
+  const width = id => Math.max(Math.round(byId(id).getBoundingClientRect().width),250);
+  const svg = (id,w,h,html,description) => {
+    const el = byId(id);
+    el.setAttribute('viewBox','0 0 '+w+' '+h);
+    el.setAttribute('aria-label',description);
+    el.innerHTML=html;
+  };
+  const table = (caption,columns,rows) =>
+    '<table class="numbers"><caption>'+caption+'</caption><thead><tr>'+join(columns.map(x=>'<th scope="col">'+x+'</th>'))+
+    '</tr></thead><tbody>'+join(rows.map(row=>'<tr><th scope="row">'+row[0]+'</th>'+join(row.slice(1).map(x=>'<td>'+x+'</td>'))+'</tr>'))+'</tbody></table>';
+  const state = {test:materials[0], source:'own', mode:'radii', metric:'xy_hits', shared:false,
+                 other:'plywood', unit:'xy', score:'mae', bin:null};
+  const selected = () => state.source==='own'?state.test:state.source;
+  const current = () => d[state.test][state.mode][selected()];
+  const moving = () => state.mode==='transfer';
+  const cellOpacity = (n,max) => .31 + .69*Math.log(n)/Math.log(Math.max(max,2));
+  const tickStep = value => {
+    let unit=Math.pow(10,Math.floor(Math.log10(value)));
+    return [1,2,5,10].find(q=>q*unit>=value)*unit;
+  };
+  let projection;
+  /* The endpoint frame stays fixed when a calibration center moves. */
+  function domain(test,src,mode) {
+    const s=d[test],r=s[mode][src].mm;
+    const cx=mode==='transfer'?d[src].center[0]-s.center[0]:0;
+    const cy=mode==='transfer'?d[src].center[1]-s.center[1]:0;
+    const xs=s.bins.map(b=>b[0]), ys=s.bins.map(b=>b[1]);
+    return {cx,cy,r,xmin:Math.min(cx-r,...xs,0),xmax:Math.max(cx+r,Math.max(...xs)+1,0),
+            ymin:Math.min(cy-r,...ys,0),ymax:Math.max(cy+r,Math.max(...ys)+1,0)};
+  }
+  function mapDomain(){
+    const here=domain(state.test,selected(),state.mode);
+    if(!state.shared)return here;
+    const domains=materials.flatMap(t=>Object.keys(d[t][state.mode]).map(a=>domain(t,a,state.mode)));
+    for(const axis of ['x','y']){
+      here[axis+'min']=Math.min(...domains.map(b=>b[axis+'min']));
+      here[axis+'max']=Math.max(...domains.map(b=>b[axis+'max']));
+    }
+    return here;
+  }
+  const cellLabel = ([x,y,n]) => n+' '+(n===1?'push':'pushes')+' · x ['+x+', '+(x+1)+') · y ['+y+', '+(y+1)+') mm';
+  function showBin(index) {
+    const {bins,x,y,scale}=projection;
+    const i=Math.max(0,Math.min(index,bins.length-1));
+    state.bin=i;
+    const [u,v]=bins[i], label=cellLabel(bins[i]).replaceAll('-','−');
+    const el=byId('scatter');
+    el.setAttribute('aria-valuemax',bins.length);
+    el.setAttribute('aria-valuenow',i+1);
+    el.setAttribute('aria-valuetext',label);
+    byId('bin-read').textContent=label;
+    byId('prev').disabled=i===0;
+    byId('next').disabled=i===bins.length-1;
+    byId('cursor').innerHTML=rect(x(u)-.8,y(v+1)-.8,scale+1.6,scale+1.6,'none','stroke="#07090b" stroke-width="3.5"')+
+      rect(x(u)-.8,y(v+1)-.8,scale+1.6,scale+1.6,'none','stroke="#ffb4a4" stroke-width="1.75"');
+  }
+  function drawMap(){
+    const s=d[state.test],z=current(), label=labels[state.test],from=labels[selected()];
+    const bins=[...s.bins].sort((a,b)=>a[1]-b[1] || a[0]-b[0]);
+    const peak=Math.max(...bins.map(b=>b[2]));
+    const w=width('scatter'), h=Math.round(Math.max(290,Math.min(464,w*.79)));
+    const left=37,right=w-13,top=29,bottom=h-35;
+    const {cx,cy,r,xmin,xmax,ymin,ymax}=mapDomain();
+    const scale=.908*Math.min((right-left)/(xmax-xmin),(bottom-top)/(ymax-ymin));
+    const x=v=>(left+right)/2+scale*(v-(xmin+xmax)/2);
+    const y=v=>(top+bottom)/2-scale*(v-(ymin+ymax)/2);
+    projection={x,y,scale,bins};
+    const stride=tickStep(Math.max(42,(right-left)/9)/scale);
+    const chart=[text(left,16,'y error · mm','start',C.gray,12),
+                 text(right,h-6,'x error · mm','end',C.gray,12)];
+    const x0=(left-x(0))/scale, x1=(right-x(0))/scale;
+    const y0=(y(0)-bottom)/scale,y1=(y(0)-top)/scale;
+    for(let a=Math.ceil(x0/stride)*stride;a<=x1;a+=stride){
+      chart.push(line(x(a),top,x(a),bottom,a===0?'#646b6c':'#272d30',1,a===0?'3 3':''),
+                 text(x(a),bottom+15,fixed(a,0),'middle',C.gray,11.5));
+    }
+    for(let a=Math.ceil(y0/stride)*stride;a<=y1;a+=stride){
+      chart.push(line(left,y(a),right,y(a),a===0?'#646b6c':'#272d30',1,a===0?'3 3':''),
+                 text(left-8,y(a)+4,fixed(a,0),'end',C.gray,11.5));
+    }
+    chart.push(circle(x(cx),y(cy),scale*r,'#a75150','none',0,'opacity=".12"'));
+    const gap=Math.min(.9,.1*scale);
+    for(const [i,j,n] of bins){
+      chart.push(rect(x(i)+gap/2,y(j+1)+gap/2,scale-gap,scale-gap,C.ink,
+                 'class="tile" data-count="'+n+'" opacity="'+cellOpacity(n,peak)+'"'));
+    }
+    chart.push('<g id="cursor"></g>');
+    chart.push(circle(x(cx),y(cy),scale*r,'none','#331d20',3.4),
+               circle(x(cx),y(cy),scale*r,'none',C.red,1.8,'id="radius-circle"'));
+    chart.push(circle(x(cx),y(cy),3.7,C.red,'#1d1517',1.4));
+    if(cx!==0||cy!==0)chart.push(circle(x(0),y(0),3.6,'#111416',C.ink,1.4));
+    svg('scatter',w,h,join(chart),label+' held translation errors. '+z.xy_hits+' of 500 inside the '+from+
+        ' radius. Use arrow keys to inspect occupied bins.');
+    showBin(state.bin===null?bins.findIndex(r=>r[2]===peak):state.bin);
+    byId('density').innerHTML='1 <span class="strip" aria-hidden="true">'+join([.31,.48,.66,.83,1].map(n=>'<i style="opacity:'+n+'"></i>'))+'</span> '+peak+' per bin';
+    byId('scale').textContent=state.shared?'Fit to data':'Use shared scale';
+    byId('scale').setAttribute('aria-pressed',String(state.shared));
+    byId('map-label').textContent=label+' · held translation';
+    byId('inside').textContent=percent(z.xy_hits);
+    byId('count').textContent=z.xy_hits+' / 500';
+    byId('distance').textContent=fixed(z.mm)+' mm';
+    const center=moving()&&selected()!==state.test?'The ring moves to '+from+'’s fit. The white dot marks '+label+'’s fit.':'The ring is centered on '+label+'’s fit.';
+    byId('map-note').textContent='Observed minus fitted displacement in the initial object frame. '+center+
+        ' Select a bin to inspect its count. Brightness uses a log scale. Coverage uses exact distances.';
+  }
+  function transfer(){
+    const src=selected(),test=state.test;
+    const s=d[test],z=current();
+    const component={xy_hits:'Translation',yaw_hits:'Yaw',joint_hits:'Both errors'}[state.metric];
+    byId('matrix-key').textContent=component+' within limits · % of 500';
+    byId('all-note').hidden=moving();
+    all('[data-col="pooled"]').forEach(n=>n.hidden=moving());
+    for(const cell of all('[data-cell]')){
+      const [a,b]=cell.dataset.cell.split('.');
+      const value=d[a][state.mode][b];
+      if(!value)continue;
+      const count=value[state.metric];
+      cell.innerHTML=percent(count).replace('%','')+'<span class="spark" style="--covered:'+percent(count)+'" aria-hidden="true"></span>';
+      cell.setAttribute('aria-pressed',String(a===test&&b===src));
+      cell.setAttribute('aria-label',labels[a]+' using '+labels[b]+', '+component.toLowerCase()+' within limits on '+count+' of 500 pushes');
+    }
+    byId('pair').textContent=(src==='pooled'?'Pooled':src===test?'Local':labels[src])+' limits on '+labels[test];
+    const whose=moving()?src:test;
+    byId('pair-read').textContent=labels[whose]+' supplies the center. '+component+' '+(state.metric==='joint_hits'?'meet their limits':'meets its limit')+
+      ' on '+z[state.metric]+' of 500 pushes ('+percent(z[state.metric])+').';
+    const rows=[['Translation',z.xy_hits],['Yaw',z.yaw_hits],['Both',z.joint_hits]];
+    const w=width('comparison'), left=91, right=w-60,at=n=>left+(right-left)*n/500;
+    const items=[];
+    for(let i=0;i<3;i++){
+      const [name,n]=rows[i], y=32+i*33;
+      items.push(text(0,y+4,name,'start',C.ash,13),line(left,y,right,y,C.rule,3),
+                 line(left,y,at(n),y,C.ink,3),circle(at(n),y,4,C.ink),
+                 text(w-1,y+4,percent(n),'end',C.ink,13,540));
+    }
+    items.push(line(at(450),19,at(450),108,C.red,1.4,'3 3'),text(at(450),12,'90%','middle',C.red,12,520));
+    svg('comparison',w,115,join(items),rows.map(([a,b])=>a+' '+b+' of 500').join('. '));
+    byId('radius-note').textContent='Translation ≤ '+fixed(z.mm,3)+' mm. Absolute yaw error ≤ '+fixed(z.deg,3)+'°. The overlap counts pushes meeting both limits.';
+  }
+  function grouped(){
+    const test=state.test,series=d[test].by_block;
+    const count=d[test].radii[test].xy_hits;
+    byId('block-read').textContent=labels[test]+' had '+count+' hits in all. The five groups recorded '+
+      series.slice(0,4).join(', ')+' and '+series[4]+' hits, respectively.';
+    const w=width('blockplot'),left=30,right=w-14,top=21,bottom=206;
+    const x=i=>left+(right-left)*i/4, y=n=>bottom-(bottom-top)*n/100;
+    const marks=[];
+    for(const level of [0,25,50,75,90,100]){
+      const guide=level===90, color=guide?C.red:C.rule;
+      marks.push(line(left,y(level),right,y(level),color,1,guide?'3 4':''),
+                 text(left-7,y(level)+4,level,'end',guide?C.red:C.gray,11.5));
+    }
+    for(let i=0;i<5;i++)marks.push(text(x(i),bottom+18,i+1,'middle'));
+    marks.push(text((left+right)/2,246,'Group in file order','middle'));
+    for(const k of [...materials.filter(k=>k!==test),test]){
+      const active=k===test, color=active?C.red:'#747c80';
+      const values=d[k].by_block;
+      for(let i=1;i<5;i++) marks.push(line(x(i-1),y(values[i-1]),x(i),y(values[i]),color,active?2.3:1.3,active?'':'3 3'));
+      values.forEach((value,i)=>marks.push(circle(x(i),y(value),active?4.6:3,active?C.red:'#111416',active?'#241719':color,active?1.4:1.3)));
+    }
+    svg('blockplot',w,251,join(marks),'Groups of 100 files. Highlighted '+labels[test]+', '+series.join(', ')+
+        ' hits. All values are provided in the table below.');
+  }
+  const pointLabel=(k,test)=>k==='own'?labels[test]+' fit':k==='pooled'?'Four surfaces':k==='other'?'Other three':
+      k==='stationary'?'Zero motion':k==='reference'?'Table IV':labels[k]+' fit';
+  const unitLabel=()=>state.unit==='yaw'?'°':' mm';
+  function point(){
+    const {test,score,unit}=state;
+    const key=unit+'_'+score;
+    const fmt=n=>fixed(n)+unitLabel();
+    const s=d[test],rows=s.performance, own=rows.own[key], cat=['own',...materials.filter(k=>k!==test),'pooled','other'];
+    const xMax=Math.max(...cat.map(k=>rows[k][key]));
+    const w=width('errors'),left=w<350?95:112,right=w-57,dy=34;
+    const columns=[];
+    for(const [i,k] of cat.entries()){
+      const t=rows[k][key], end=left+(right-left)*t/xMax,y=27+dy*i;
+      const emphasis=k==='own', c=emphasis?C.red:C.ash;
+      columns.push(text(0,y+4,pointLabel(k,test),'start',c,w<350?12:14,emphasis?560:430),
+                   line(left,y,right,y,C.rule,1),line(left,y,end,y,c,emphasis?3.5:2),
+                   circle(end,y,emphasis?4.3:3.4,c),text(w-1,y+4,fixed(t),'end',c,13,540));
+    }
+    svg('errors',w,218,join(columns),labels[test]+' held errors. '+cat.map(k=>pointLabel(k,test)+' '+fmt(rows[k][key])).join('. '));
+    byId('error-note').textContent='All marks start at zero. '+(unit==='xy'?'Distances use the Euclidean norm.':'Yaw errors use the shortest angular separation.')+
+      ' The selected surface’s own fit is highlighted.';
+    byId('fit-name').textContent='Predicting '+labels[test]+' motion';
+    byId('point-center').textContent='Fitted displacement ('+fixed(s.center[0])+', '+fixed(s.center[1])+') mm. Fitted turn '+fixed(s.center[2])+'°.';
+    const better=own<rows.pooled[key]?'lower than':own>rows.pooled[key]?'higher than':'equal to';
+    const descriptor={mae:'mean absolute',rmse:'root mean square',max:'maximum'}[score];
+    byId('fit-read').textContent='The local fit gives a '+descriptor+' '+(unit==='xy'?'translation':'yaw')+' error of '+
+      fmt(own)+', '+better+' the pooled fit’s '+fmt(rows.pooled[key])+'. Predicting no motion gives '+fmt(rows.stationary[key])+'.';
+    byId('contextual').textContent='For context, the published simulator point (41.0 mm, −98.1 mm, 66.3°) gives '+
+      fmt(rows.reference[key])+'. The paper considered the full experiment. Its setup may differ, so this comparison cannot independently validate that simulator.';
+    const alternatives=materials.filter(k=>k!==test);
+    if(!alternatives.includes(state.other))state.other=alternatives[0];
+    const choose=byId('bound-other');
+    choose.innerHTML=join(alternatives.map(k=>'<option value="'+k+'">'+labels[k]+'</option>'));
+    choose.value=state.other;
+    const a=s.center,b=d[state.other].center;
+    const gap=Math.hypot(a[0]-b[0],a[1]-b[1]);
+    byId('bound').textContent='The '+labels[test]+' and '+labels[state.other]+' fitted translations are '+fixed(gap)+' mm apart. A single prediction must miss at least one of those two means by '+fixed(gap/2)+' mm or more, up to rounding. This bound concerns the two fits. Individual pushes can be closer.';
+    const index=[...cat,'stationary','reference'];
+    byId('recalibrated').innerHTML=table(labels[test]+' calibration · hits out of 500',
+          ['Fit','Radius<br>mm','Hit','Yaw<br>degrees','Hit','Both'],
+          index.map(k=>{
+            const z=s.recalibrated[k];
+            return [pointLabel(k,test),fixed(z.mm),z.xy_hits,fixed(z.deg),z.yaw_hits,z.joint_hits];
+          }));
+    byId('point-table').innerHTML=[['xy','Translation errors and signed bias · mm'],['yaw','Yaw errors and signed bias · degrees']].map(([prefix,heading])=>{
+      const pos=prefix==='xy';
+      return table(labels[test]+' · '+heading,
+          ['Fit','Mean','RMS','Worst',...(pos?['Δx','Δy']:['Δyaw'])],
+          index.map(k=>[pointLabel(k,test),...['mae','rmse','max'].map(kind=>fixed(rows[k][prefix+'_'+kind])),
+                      ...(pos?rows[k].bias.slice(0,2):rows[k].bias.slice(2)).map(signed)]));
+    }).join('');
+  }
+  function fixedTables(){
+    byId('bonferroni').innerHTML=[451,476].map(rank=>table('Rank '+rank+' of 500 calibration errors',
+      ['Surface','Radius<br>mm','Yaw<br>degrees','Inside<br>both','Fraction'],materials.map(k=>{
+        const z=rank===476?d[k].bonferroni:d[k].radii[k];
+        return [labels[k],fixed(z.mm),fixed(z.deg),z.joint_hits+'/500',percent(z.joint_hits)];
+      }))).join('');
+    byId('group-table').innerHTML=table('Local translation hits by group · 100 pushes each',
+      ['Surface','mm','1','2','3','4','5','Total'],materials.map(k=>{
+        const s=d[k],a=s.radii[k];
+        return [labels[k],fixed(a.mm),...s.by_block,a.xy_hits];
+      }));
+    byId('audit-table').innerHTML=table('Recording checks · 2,000 files per surface',
+      ['Surface','Tip span<br>mm','Time<br>reversal¹','Same<br>time²','Max yaw<br>step °'],materials.map(k=>{
+        const a=d[k].audit;
+        return [labels[k],a.tip.map(v=>fixed(v,1)).join('–'),a.reversed,a.repeated,fixed(a.step)];
+      }))+'<p class="sub">¹ Streams with at least one timestamp reversal. ² Adjacent equal timestamps. Tip span is the straight-line distance between the first and last stored tip positions.</p>';
+    byId('reference-table').innerHTML=table('Computed means minus Table IV · all included files',
+      ['Surface','Δx · mm','Δy · mm','Δyaw · °'],materials.map(k=>[labels[k],...d[k].audit.differences.map(signed)]));
+  }
+  function render(){
+    const src=byId('radius');
+    if(moving()&&state.source==='pooled')state.source='own';
+    const pooled=src.querySelector('[value="pooled"]');
+    pooled.disabled=pooled.hidden=moving();
+    byId('radius-label').textContent=moving()?'Center and radius from':'Radius from';
+    src.value=state.source;
+    for(const k of ['target','group','fit'])target(k,state.test);
+    target('mode',state.mode);target('metric',state.metric);
+    drawMap();transfer();grouped();point();
+  }
+  function testSurface(k){
+    if(k!==state.test)state.bin=null;
+    state.test=k;
+  }
+  for(const group of ['target','group','fit','metric','mode']){
+    for(const input of all('input[name="'+group+'"]')) input.addEventListener('change',()=>{
+      if(group==='metric'||group==='mode')state[group]=input.value;
+      else testSurface(input.value);
+      render();
+    });
+  }
+  byId('radius').addEventListener('change',e=>{state.source=e.target.value;render()});
+  for(const name of ['unit','score']){
+    byId(name).addEventListener('change',e=>{state[name]=e.target.value;point()});
+  }
+  byId('bound-other').addEventListener('change',e=>{state.other=e.target.value;point()});
+  byId('scale').addEventListener('click',()=>{state.shared=!state.shared;drawMap()});
+  byId('contrast').addEventListener('click',()=>{
+    testSurface('pu');
+    Object.assign(state,{source:'delrin',metric:'xy_hits',mode:'radii'});
+    render();byId('radius').focus({preventScroll:true});byId('trial').scrollIntoView({block:'start'});
+  });
+  for(const cell of all('[data-cell]')){
+    cell.addEventListener('click',()=>{
+      const [t,k]=cell.dataset.cell.split('.');
+      testSurface(t);state.source=k===t?'own':k;
+      render();
+    });
+    cell.addEventListener('keydown',event=>{
+      const [name,from]=cell.dataset.cell.split('.');
+      const cols=[...materials,...(moving()?[]:['pooled'])];
+      let x=cols.indexOf(from),y=materials.indexOf(name);
+      switch(event.key){
+        case 'ArrowLeft':x--;break;
+        case 'ArrowRight':x++;break;
+        case 'ArrowUp':y--;break;
+        case 'ArrowDown':y++;break;
+        case 'Home':x=0;break;
+        case 'End':x=cols.length-1;break;
+        default:return;
+      }
+      event.preventDefault();
+      x=Math.max(0,Math.min(cols.length-1,x));y=Math.max(0,Math.min(materials.length-1,y));
+      document.querySelector('[data-cell="'+materials[y]+'.'+cols[x]+'"]').focus();
+    });
+  }
+  byId('prev').addEventListener('click',()=>showBin(state.bin-1));
+  byId('next').addEventListener('click',()=>showBin(state.bin+1));
+  const map=byId('scatter');
+  map.addEventListener('keydown',e=>{
+    const k=e.key,n=projection.bins.length;
+    const jump={ArrowLeft:-1,ArrowDown:-1,ArrowUp:1,ArrowRight:1,PageUp:10,PageDown:-10};
+    if(k==='Home')showBin(0);
+    else if(k==='End')showBin(n-1);
+    else if(Object.hasOwn(jump,k))showBin(state.bin+jump[k]);
+    else return;
+    e.preventDefault();
+  });
+  map.addEventListener('pointerdown',e=>{
+    const box=map.getBoundingClientRect(),u=e.clientX-box.left,v=e.clientY-box.top;
+    let match=-1,dist=Infinity;
+    for(const [index,[a,b]] of projection.bins.entries()){
+      const r=Math.hypot(projection.x(a+.5)-u,projection.y(b+.5)-v);
+      if(r<dist){dist=r;match=index}
+    }
+    if(match>=0)showBin(match);
+  });
+  let lastWidth=window.innerWidth, pending=0;
+  window.addEventListener('resize',()=>{
+    if(lastWidth===window.innerWidth)return;
+    lastWidth=window.innerWidth;
+    cancelAnimationFrame(pending);
+    pending=requestAnimationFrame(render);
+  });
+  fixedTables();
+  render();
+})();
+</script>
+</body>
+</html>
