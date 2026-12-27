@@ -18,15 +18,16 @@
     <div class="stage">
       <picture><source media="(max-aspect-ratio: 4/5)" srcset="static/img/terminal_tall.webp"><img src="static/img/terminal.webp" srcset="static/img/terminal_s.webp 1280w, static/img/terminal.webp 2560w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="An old computer terminal glows in a dark hall" fetchpriority="high" width="2560" height="1440"></picture>
       <video muted loop playsinline autoplay aria-hidden="true"><source src="static/video/terminal_tall.mp4" type="video/mp4" media="(max-aspect-ratio: 4/5)"><source src="static/video/terminal.mp4" type="video/mp4"></video>
-      <canvas id="glass" tabindex="0" role="application" aria-label="Terminal. Press 1 to 6 to replay a recorded simulation, 0 for the menu."></canvas>
+      <canvas id="glass" tabindex="0" role="application" aria-label="Terminal with six missions. Press 1 to 6 to start one, Escape to leave."></canvas>
     </div>
   </div>
+  <canvas id="vision" aria-hidden="true"></canvas>
   <div class="gate-text">
     <h1>LeapSim</h1>
     <p class="creed">One law. Many worlds.</p>
   </div>
-  <div class="programs" role="group" aria-label="Terminal programs">
-    <button type="button" data-run="0">Gravity assist</button><button type="button" data-run="1">Whip crack</button><button type="button" data-run="2">Stone arch</button><button type="button" data-run="3">Wing in a gust</button><button type="button" data-run="4">Chip to joint</button><button type="button" data-run="5">Many worlds</button>
+  <div class="programs" role="group" aria-label="Missions">
+    <button type="button" data-run="0">Reach Saturn</button><button type="button" data-run="1">Break the sound barrier</button><button type="button" data-run="2">Outlast the earthquake</button><button type="button" data-run="3">Cross the storm</button><button type="button" data-run="4">Find the smallest chip</button><button type="button" data-run="5">Lift what you cannot see</button>
   </div>
   <p id="say" class="unseen" aria-live="polite"></p>
   <button type="button" id="back">Step back</button>
@@ -645,7 +646,17 @@
       <p id="verdict"></p>
     </div>
   </div>
-  <p class="note rise">One simulated joint follows a 1 Hz sine of 0.3 rad. Each of 200 hypothetical controllers ran in 500 worlds for 1.25 s, and after 0.25 s we checked the angle every millisecond against 1 mrad, about 0.06 degrees. Sensors are ideal, loads, gains and friction are synthetic, and the bound is numerical. No physical controller was tested. Contact and motor heat come next. Rows and columns are evenly spaced by design, not by value.</p>
+  <p class="note rise">One simulated joint follows a 1 Hz sine of 0.3 rad. Each of 200 hypothetical controllers ran in 500 worlds for 1.25 s, and after 0.25 s we checked the angle every millisecond against 1 mrad, about 0.06 degrees. Sensors are ideal, loads, gains and friction are synthetic, and the bound is numerical. No physical controller was tested. Rows and columns are evenly spaced by design, not by value.</p>
+</section>
+
+<section class="room" id="press">
+  <h3 class="rise">The task changes the choice</h3>
+  <p class="lead rise">Now the arm has to push a peg into a socket while its motor warms up. A chip that is good enough for a free joint is too weak for the press.</p>
+  <div class="presses rise">
+    <figure><svg viewBox="0 0 500 100" role="img" aria-label="340 of 500 presses completed"><defs><pattern id="dot-a" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.6" class="d-ok"/></pattern><pattern id="dot-b" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.1" class="d-no"/></pattern></defs><rect width="340" height="100" fill="url(#dot-a)"/><rect x="340" width="160" height="100" fill="url(#dot-b)"/></svg><figcaption><b>340 of 500</b><span>4.5 MHz, 6 bits. Enough for the free joint.</span></figcaption></figure>
+    <figure><svg viewBox="0 0 500 100" role="img" aria-label="500 of 500 presses completed"><rect width="500" height="100" fill="url(#dot-a)"/></svg><figcaption><b>500 of 500</b><span>5 MHz, 8 bits. Chosen by the press.</span></figcaption></figure>
+  </div>
+  <p class="note rise">Each dot is one simulated press. It counts when the peg ends within 1 mm of its seat and pushes with at least 1 N. We tried 400 controllers in the same 500 worlds and took the slowest clock with at least 475 completed presses. Heat lowered the holding force by about a third. After repeated loads above the motor rating, no press reached 1 N. Controller, loads and scene are synthetic.</p>
 </section>
 
 <section class="room limits" id="limits">
@@ -656,6 +667,18 @@
     <li class="rise">18 of 42 two-arm tasks pass on at least 52 of 64 starts in each of two sets. The check samples surfaces every 1 mm and 4 ms, and some tasks are not fully checked yet.</li>
     <li class="rise">Checked bounds cover supported model programs. Full robot tasks use statistics.</li>
   </ul>
+  <details class="fine rise">
+    <summary>What the six missions assume</summary>
+    <dl>
+      <div><dt>All six</dt><dd>Every world was simulated by LeapSim before you opened this page, and the terminal replays a part of them. The spread of the unknown quantities is our assumption. The choice rule was fixed before the runs, and the chosen action was tested on new worlds.</dd></div>
+      <div><dt>Reach Saturn</dt><dd>Sun, Jupiter and its large moons act on the craft. One perfect kick below 100 m/s is allowed, computed from the exact state in each world. The aim of the real Voyager 1 is one of the 41 choices. The real craft corrected its path several times.</dd></div>
+      <div><dt>Break the sound barrier</dt><dd>A computed leather whip in one plane, not compared with a measured one. Its strength and stiffness are assumed. A crack counts when the tip passes 343.2 m/s before the whip tears. In most worlds it tears after that.</dd></div>
+      <div><dt>Outlast the earthquake</dt><dd>Fifteen rigid stones without mortar on a radius of 1 m, shaken sideways by six sine waves with a peak of 0.30 g. An arch stands when no stone is more than 50 mm out of place.</dd></div>
+      <div><dt>Cross the storm</dt><dd>A uniform wing with a linear law and an assumed load limit. The choice is close: with 4,096 other storms the same rule would have taken 129 m/s. Over 40,000 storms not used for the choice, 99.1% of the flights at 132 m/s stayed below the limit.</dd></div>
+      <div><dt>Find the smallest chip</dt><dd>Smallest means clock rate times word length among 200 hypothetical designs with a computed bound within 1 mrad. Smaller designs also passed all samples, but their bound was too wide or missing. The 200 designs were known from an earlier study.</dd></div>
+      <div><dt>Lift the box</dt><dd>A simple simulated arm follows a fixed plan and does not look again. We raised the force limit of its fingers from 40 to 100 N to allow a grip of 45 N. The obvious grasp is the weakest of three grips that lifts the most likely box. Most of the gain comes from the stronger grip.</dd></div>
+    </dl>
+  </details>
 </section>
 </main>
 
@@ -672,6 +695,8 @@ python -m leapsim.examples.kernelir_reach_tube</code></pre>
 </footer>
 <script src="static/page.js" defer></script>
 <script src="static/data/screen.js" defer></script>
+<script src="static/vision.js" defer></script>
+<script src="static/missions.js" defer></script>
 <script src="static/terminal.js" defer></script>
 </body>
 </html>
