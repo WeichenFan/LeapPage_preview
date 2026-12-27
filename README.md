@@ -9,6 +9,10 @@ Change a physical parameter in one of 36 interactive experiments, then inspect t
 - [Plasma control](https://weichenfan.github.io/LeapPage_preview/fusion.html) separates a dimensionless control experiment from retrospective comparisons with reconstructed plasma boundaries.
 - [Theory](https://weichenfan.github.io/LeapPage_preview/theory.html) traces 129 Lean statements to their sources and assumptions. The proofs address the stated mathematical models. Numerical accuracy and agreement with measurements need separate evidence.
 
+## Documentation
+
+Use the [guide](https://weichenfan.github.io/LeapPage_preview/guide.html) for installation, a CPU quickstart and 13 short tutorials. Search the [API reference](https://weichenfan.github.io/LeapPage_preview/api.html) by name, argument or subject. The [agent guide](https://weichenfan.github.io/LeapPage_preview/guide.html#agents) links to structured documentation and a [downloadable kit](https://weichenfan.github.io/LeapPage_preview/leapsim-examples.zip) with 49 scripts and expected results. Running the scripts requires a LeapSim checkout.
+
 ## Run locally
 
 Serve this directory over HTTP and open [the local preview](http://localhost:8000/). Use a browser with JavaScript and WebGL 2 for the interactive replays. No training or installation of the simulator is required.

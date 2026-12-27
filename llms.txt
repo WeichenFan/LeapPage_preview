@@ -1,0 +1,23 @@
+# LeapSim
+
+> Python examples and API metadata for simulation and model analysis. The reference uses LeapSim 0.1.6 at source revision 24557da806455b2070854ae5be6df8c66eb6572f.
+
+## Start here
+
+- [Guide](https://weichenfan.github.io/LeapPage_preview/guide.html) gives installation steps, short walkthroughs and their assumptions.
+- [API reference](https://weichenfan.github.io/LeapPage_preview/api.html) lists 1,153 entries with signatures, aliases and source locations.
+- [Agent instructions](https://weichenfan.github.io/LeapPage_preview/guide.html#agents) describe how to reproduce and report one example.
+- [Example kit](https://weichenfan.github.io/LeapPage_preview/leapsim-examples.zip) contains 49 Python scripts, their expected output, a local checker and four JSON files. Install the package separately from a checkout you can access.
+
+## Structured references
+
+- [Walkthroughs](https://weichenfan.github.io/LeapPage_preview/static/docs/recipes.json) — select by id, read requires, then compare the complete stdout with expected. Use apis to find related entries.
+- [Subject examples](https://weichenfan.github.io/LeapPage_preview/static/docs/subjects.json) — inspect parameter limits, units and response.limit. The script and checker name is subject- followed by the id.
+- [API index](https://weichenfan.github.io/LeapPage_preview/static/docs/api.json) — resolve items by id or aliases. The status contract denotes an interface. The status declared records a source definition and does not establish that the example ran.
+- [Reach tube](https://weichenfan.github.io/LeapPage_preview/static/docs/reach.json) — compare output from the installed module leapsim.examples.kernelir_reach_tube with output, low and high. The interval applies to the specified load law and horizon.
+
+## Reproduce one result
+
+Read [the pendulum example](https://weichenfan.github.io/LeapPage_preview/static/docs/examples/pendulum.py). In an extracted kit, run python check.py pendulum. Success prints PASS pendulum. A missing module calls for checking the environment against the [setup guide](https://weichenfan.github.io/LeapPage_preview/guide.html#setup).
+
+Report the source revision, Python and dependency versions, inputs, units, assumptions and observed output. Preserve differences from the reference. A matching printout checks the example at its displayed precision. It cannot establish a mathematical proof or real-world performance.

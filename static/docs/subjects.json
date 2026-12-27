@@ -1,0 +1,1271 @@
+[
+ {
+  "id": "mechanics",
+  "name": "Analytical mechanics",
+  "division": "Motion",
+  "title": "Larger swings take longer. For an ideal pendulum the period grows slowly at first, then diverges as the release point approaches the unstable top.",
+  "parameter": {
+   "label": "Release angle",
+   "unit": "°",
+   "min": 0,
+   "max": 165,
+   "step": 5,
+   "value": 60
+  },
+  "result": {
+   "label": "Period",
+   "unit": "s"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"mechanics\", 60)\nprint(f\"{value:.8g}\")",
+  "expected": "2.1528747\n",
+  "command": "python -m leapsim.agentic subjects observe mechanics 60",
+  "response": {
+   "slug": "mechanics",
+   "value": 60.0,
+   "unit": "°",
+   "result": 2.1528746668805154,
+   "result_unit": "s",
+   "method": "L=1 m, g=9.81 m/s². Convert θ to radians. AGM is the arithmetic–geometric mean.",
+   "limit": "The bob starts at rest and loses no energy. The zero-angle result is the limit for small oscillations."
+  },
+  "law_ids": [
+   "flyby",
+   "gear_backlash_load_friction",
+   "damped_pendulum",
+   "tyre_relaxation",
+   "pavement_rolling_drag",
+   "timing_belt_creep_stretch",
+   "threadless_rolling_nut",
+   "zipper_slider_closure",
+   "caster_wheel_shimmy_align",
+   "lead_screw_backlash",
+   "spalled_bearing_defect_drag",
+   "capstan_belt_drive",
+   "screw_cap_torque_uncap",
+   "blade_slice_push_cutting",
+   "joint_dwell_stiction_breakaway",
+   "sticky_push_button",
+   "spring_ball_detent",
+   "gear_flank_archard_wear",
+   "drawer_offcenter_wedging_jam",
+   "bistable_snap_latch",
+   "doorknob_latch_spring_slip",
+   "thermal_spring",
+   "plunger_pump_reflux",
+   "wood_screw_pullout",
+   "cardboard_crease_crush",
+   "dough_roller_springback",
+   "granular_food_scooping"
+  ]
+ },
+ {
+  "id": "astronomy",
+  "name": "Orbital mechanics",
+  "division": "Motion",
+  "title": "An orbiting body speeds up near its closest approach. A line from the focus to the body sweeps out equal areas in equal times even when its angular speed changes.",
+  "parameter": {
+   "label": "Eccentricity",
+   "unit": "",
+   "min": 0,
+   "max": 0.9,
+   "step": 0.05,
+   "value": 0.6
+  },
+  "result": {
+   "label": "Area rate",
+   "unit": "AU²/yr"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"astronomy\", 0.6)\nprint(f\"{value:.8g}\")",
+  "expected": "2.5132741\n",
+  "command": "python -m leapsim.agentic subjects observe astronomy 0.6",
+  "response": {
+   "slug": "astronomy",
+   "value": 0.6,
+   "unit": "",
+   "result": 2.5132741228718345,
+   "result_unit": "AU²/yr",
+   "method": "Semimajor axis a=1 AU and period T=1 yr. Use Kepler’s equation for uniform time.",
+   "limit": "An isolated Kepler ellipse omits perturbations. The annual orbit is an ideal reference."
+  },
+  "law_ids": [
+   "flyby"
+  ]
+ },
+ {
+  "id": "vibrations",
+  "name": "Vibrations",
+  "division": "Motion",
+  "title": "Two nearby tones reinforce each other, then cancel. Their difference frequency determines the interval between successive peaks in the amplitude envelope.",
+  "parameter": {
+   "label": "Tone spacing",
+   "unit": "Hz",
+   "min": 0.1,
+   "max": 2,
+   "step": 0.1,
+   "value": 0.5
+  },
+  "result": {
+   "label": "Beat period",
+   "unit": "s"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"vibrations\", 0.5)\nprint(f\"{value:.8g}\")",
+  "expected": "2\n",
+  "command": "python -m leapsim.agentic subjects observe vibrations 0.5",
+  "response": {
+   "slug": "vibrations",
+   "value": 0.5,
+   "unit": "Hz",
+   "result": 2.0,
+   "result_unit": "s",
+   "method": "Superpose two equal tones at 5 Hz and 5 + Δf Hz.",
+   "limit": "Both modes keep constant amplitude and frequency. Unequal amplitudes would leave a residual at the beat minimum."
+  },
+  "law_ids": [
+   "damped_pendulum",
+   "tank_slosh",
+   "piezo_stack",
+   "caster_wheel_shimmy_align",
+   "bolted_wrist_junker_loosening",
+   "spalled_bearing_defect_drag",
+   "sticky_push_button",
+   "bistable_snap_latch",
+   "thermal_spring",
+   "heave_buoy"
+  ]
+ },
+ {
+  "id": "waves",
+  "name": "Wave mechanics",
+  "division": "Motion",
+  "title": "A string fixed at both ends admits standing waves with an integer number of half wavelengths. Each additional half wavelength adds one internal node.",
+  "parameter": {
+   "label": "Mode index",
+   "unit": "",
+   "min": 1,
+   "max": 8,
+   "step": 1,
+   "value": 3
+  },
+  "result": {
+   "label": "Frequency",
+   "unit": "Hz"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"waves\", 3)\nprint(f\"{value:.8g}\")",
+  "expected": "150\n",
+  "command": "python -m leapsim.agentic subjects observe waves 3",
+  "response": {
+   "slug": "waves",
+   "value": 3.0,
+   "unit": "",
+   "result": 150.0,
+   "result_unit": "Hz",
+   "method": "Fixed ends with length L=1 m, tension T=100 N and line density μ=0.01 kg/m.",
+   "limit": "An ideal flexible string has no bending stiffness, damping or appreciable change in tension."
+  },
+  "law_ids": [
+   "tank_slosh",
+   "heave_buoy"
+  ]
+ },
+ {
+  "id": "acoustics",
+  "name": "Acoustics",
+  "division": "Motion",
+  "title": "Pressure amplitude is greatest at the rigid end of an ideal pipe and vanishes at the opening. These boundary conditions select an odd series of resonances.",
+  "parameter": {
+   "label": "Resonance index",
+   "unit": "",
+   "min": 1,
+   "max": 6,
+   "step": 1,
+   "value": 2
+  },
+  "result": {
+   "label": "Frequency",
+   "unit": "Hz"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"acoustics\", 2)\nprint(f\"{value:.8g}\")",
+  "expected": "514.5\n",
+  "command": "python -m leapsim.agentic subjects observe acoustics 2",
+  "response": {
+   "slug": "acoustics",
+   "value": 2.0,
+   "unit": "",
+   "result": 514.5,
+   "result_unit": "Hz",
+   "method": "A rigid end at x = 0 and open end at L = 0.5 m support a pressure wave at c = 343 m/s.",
+   "limit": "The opening has no end correction. The pressure pattern differs from the particle-displacement pattern."
+  },
+  "law_ids": []
+ },
+ {
+  "id": "chaos",
+  "name": "Nonlinear dynamics",
+  "division": "Motion",
+  "title": "A steady state of the logistic map can lose stability as its parameter grows. The local exponent changes sign when a small displacement first grows instead of shrinking.",
+  "parameter": {
+   "label": "Map parameter",
+   "unit": "",
+   "min": 2.5,
+   "max": 4,
+   "step": 0.01,
+   "value": 3.6
+  },
+  "result": {
+   "label": "Fixed-point exponent",
+   "unit": ""
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"chaos\", 3.6)\nprint(f\"{value:.8g}\")",
+  "expected": "0.47000363\n",
+  "command": "python -m leapsim.agentic subjects observe chaos 3.6",
+  "response": {
+   "slug": "chaos",
+   "value": 3.6,
+   "unit": "",
+   "result": 0.47000362924573563,
+   "result_unit": "",
+   "method": "For x′ = rx(1 − x), use x* = 1 − 1/r. The slope at this fixed point is 2 − r.",
+   "limit": "This local exponent concerns one fixed point. It cannot establish chaos on a different orbit."
+  },
+  "law_ids": []
+ },
+ {
+  "id": "molecular",
+  "name": "Molecular dynamics",
+  "division": "Matter",
+  "title": "The moving sites of a 32-mass standing wave share a frequency. Changing the mode changes the displacement pattern. Some sites can stay at rest.",
+  "parameter": {
+   "label": "Mode index",
+   "unit": "",
+   "min": 1,
+   "max": 16,
+   "step": 1,
+   "value": 3
+  },
+  "result": {
+   "label": "Frequency",
+   "unit": "THz"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"molecular\", 3)\nprint(f\"{value:.8g}\")",
+  "expected": "2.1425979\n",
+  "command": "python -m leapsim.agentic subjects observe molecular 3",
+  "response": {
+   "slug": "molecular",
+   "value": 3.0,
+   "unit": "",
+   "result": 2.142597921812461,
+   "result_unit": "THz",
+   "method": "Periodic harmonic solid, 32 equal masses. k=25 N/m, m=4.64950938648e−26 kg. Multiply Hz by 1e−12.",
+   "limit": "The solid is harmonic and one-dimensional. Only the separate recorded example contains time-integrated trajectories."
+  },
+  "law_ids": []
+ },
+ {
+  "id": "materials",
+  "name": "Continuum mechanics",
+  "division": "Matter",
+  "title": "Pulling a thin elastic sheet along one axis usually makes it narrower along the other. The transverse strain gives the fractional change of a small circular marker across the load.",
+  "parameter": {
+   "label": "Axial stress",
+   "unit": "MPa",
+   "min": 0,
+   "max": 200,
+   "step": 5,
+   "value": 100
+  },
+  "result": {
+   "label": "Transverse strain",
+   "unit": "µε"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"materials\", 100)\nprint(f\"{value:.8g}\")",
+  "expected": "-150\n",
+  "command": "python -m leapsim.agentic subjects observe materials 100",
+  "response": {
+   "slug": "materials",
+   "value": 100.0,
+   "unit": "MPa",
+   "result": -150.0,
+   "result_unit": "µε",
+   "method": "Apply E = 200 GPa and ν = 0.3 under uniaxial stress. Convert the transverse strain to microstrain.",
+   "limit": "Small, uniform strain and isotropic plane stress are assumed. Any magnified deformation in the figure is illustrative."
+  },
+  "law_ids": [
+   "swollen_bushing_interference_drag",
+   "timing_belt_creep_stretch",
+   "cable_drag_bend_set",
+   "carpet_pile_wheel_drag",
+   "dusty_fingertip_grip_loss",
+   "blade_slice_push_cutting",
+   "sticky_push_button",
+   "gear_flank_archard_wear",
+   "psa_gel_adhesion",
+   "bistable_snap_latch",
+   "wet_microhex_pad_friction",
+   "archard_wear",
+   "enthalpy_bar",
+   "wet_cloth_wicking_weight",
+   "hepa_filter_clogging",
+   "foam_plateau_drainage",
+   "wood_screw_pullout",
+   "gripper_pad_glazing_ageing",
+   "cardboard_crease_crush",
+   "dough_roller_springback",
+   "granular_food_scooping"
+  ]
+ },
+ {
+  "id": "contact",
+  "name": "Contact mechanics",
+  "division": "Matter",
+  "title": "Pressing a smooth elastic sphere onto a flat surface enlarges the contact patch. The normal force rises faster than the indentation because the loaded area also grows.",
+  "parameter": {
+   "label": "Indentation",
+   "unit": "µm",
+   "min": 0,
+   "max": 20,
+   "step": 0.5,
+   "value": 10
+  },
+  "result": {
+   "label": "Normal load",
+   "unit": "N"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"contact\", 10)\nprint(f\"{value:.8g}\")",
+  "expected": "4.2163702\n",
+  "command": "python -m leapsim.agentic subjects observe contact 10",
+  "response": {
+   "slug": "contact",
+   "value": 10.0,
+   "unit": "µm",
+   "result": 4.2163702135578385,
+   "result_unit": "N",
+   "method": "Hertz sphere R=0.01 m, E*=1e9 Pa. Convert indentation from μm to m.",
+   "limit": "Hertz theory assumes a small patch, elastic materials, smooth surfaces and negligible adhesion."
+  },
+  "law_ids": [
+   "gear_backlash_load_friction",
+   "tyre_relaxation",
+   "swollen_bushing_interference_drag",
+   "pavement_rolling_drag",
+   "stribeck_joint",
+   "threadless_rolling_nut",
+   "zipper_slider_closure",
+   "carpet_pile_wheel_drag",
+   "lead_screw_backlash",
+   "bolted_wrist_junker_loosening",
+   "spalled_bearing_defect_drag",
+   "dusty_fingertip_grip_loss",
+   "suction_cup",
+   "eccentric_grasp_torsional_slip",
+   "capstan_belt_drive",
+   "screw_cap_torque_uncap",
+   "joint_dwell_stiction_breakaway",
+   "spring_ball_detent",
+   "gear_flank_archard_wear",
+   "psa_gel_adhesion",
+   "drawer_offcenter_wedging_jam",
+   "wet_microhex_pad_friction",
+   "doorknob_latch_spring_slip",
+   "archard_wear",
+   "wood_screw_pullout",
+   "gripper_pad_glazing_ageing"
+  ]
+ },
+ {
+  "id": "thermo",
+  "name": "Heat transfer",
+  "division": "Matter",
+  "title": "Heat diffuses along an insulated rod. The average temperature stays fixed while a cosine-shaped temperature difference decays exponentially.",
+  "parameter": {
+   "label": "Elapsed time",
+   "unit": "s",
+   "min": 0,
+   "max": 6000,
+   "step": 100,
+   "value": 2500
+  },
+  "result": {
+   "label": "Mode amplitude",
+   "unit": "K"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"thermo\", 2500)\nprint(f\"{value:.8g}\")",
+  "expected": "3.7270784\n",
+  "command": "python -m leapsim.agentic subjects observe thermo 2500",
+  "response": {
+   "slug": "thermo",
+   "value": 2500.0,
+   "unit": "s",
+   "result": 3.727078388534379,
+   "result_unit": "K",
+   "method": "Insulated rod L=0.5 m. First cosine mode A₀=10 K and α=1e−5 m²/s.",
+   "limit": "One mode evolves in a uniform rod with insulated ends and no internal heating."
+  },
+  "law_ids": [
+   "pavement_rolling_drag",
+   "threadless_rolling_nut",
+   "supercap_bus",
+   "copper_winding_thermal",
+   "thermoelectric_cooler",
+   "archard_wear",
+   "enthalpy_bar",
+   "thermal_spring"
+  ]
+ },
+ {
+  "id": "fluids",
+  "name": "Fluid dynamics",
+  "division": "Matter",
+  "title": "Viscosity brings fluid to rest at the wall of a straight circular pipe. The speed rises toward the axis. Integrating the parabolic profile gives the volume delivered each second.",
+  "parameter": {
+   "label": "Pressure drop",
+   "unit": "Pa",
+   "min": 0,
+   "max": 2000,
+   "step": 50,
+   "value": 1000
+  },
+  "result": {
+   "label": "Volume flow",
+   "unit": "mL/s"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"fluids\", 1000)\nprint(f\"{value:.8g}\")",
+  "expected": "0.39269908\n",
+  "command": "python -m leapsim.agentic subjects observe fluids 1000",
+  "response": {
+   "slug": "fluids",
+   "value": 1000.0,
+   "unit": "Pa",
+   "result": 0.3926990816987242,
+   "result_unit": "mL/s",
+   "method": "R=0.001 m, μ=0.001 Pa·s, L=1 m. Multiply m³/s by 1e6.",
+   "limit": "The flow is steady, fully developed, Newtonian and laminar. Entrance losses and fittings are excluded."
+  },
+  "law_ids": [
+   "tank_slosh",
+   "suction_cup",
+   "wet_microhex_pad_friction",
+   "heave_buoy",
+   "wet_cloth_wicking_weight",
+   "hepa_filter_clogging",
+   "plunger_pump_reflux",
+   "foam_plateau_drainage"
+  ]
+ },
+ {
+  "id": "granular",
+  "name": "Granular matter",
+  "division": "Matter",
+  "title": "As a lattice of equal disks shears, four neighbors stay in contact. At 60° two more touch. The cell area determines the fraction occupied by disks.",
+  "parameter": {
+   "label": "Lattice angle",
+   "unit": "°",
+   "min": 60,
+   "max": 90,
+   "step": 1,
+   "value": 75
+  },
+  "result": {
+   "label": "Area fraction",
+   "unit": "%"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"granular\", 75)\nprint(f\"{value:.8g}\")",
+  "expected": "81.310401\n",
+  "command": "python -m leapsim.agentic subjects observe granular 75",
+  "response": {
+   "slug": "granular",
+   "value": 75.0,
+   "unit": "°",
+   "result": 81.31040107032045,
+   "result_unit": "%",
+   "method": "Equal disks touching adjacent neighbours on a rhombic lattice. Return 100φ.",
+   "limit": "This family describes infinite periodic arrays of equal disks. Loose, disordered and frictional packings require other models."
+  },
+  "law_ids": [
+   "granular_food_scooping"
+  ]
+ },
+ {
+  "id": "plasma",
+  "name": "Fusion plasma physics",
+  "division": "Fields",
+  "title": "An idealized vertical displacement can grow in an elongated plasma. One dimensionless mode lets you see how proportional feedback changes the sign of the modelled growth rate.",
+  "parameter": {
+   "label": "Feedback gain",
+   "unit": "",
+   "min": 0,
+   "max": 3,
+   "step": 0.1,
+   "value": 1.5
+  },
+  "result": {
+   "label": "Growth rate",
+   "unit": ""
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"plasma\", 1.5)\nprint(f\"{value:.8g}\")",
+  "expected": "-0.5\n",
+  "command": "python -m leapsim.agentic subjects observe plasma 1.5",
+  "response": {
+   "slug": "plasma",
+   "value": 1.5,
+   "unit": "",
+   "result": -0.5,
+   "result_unit": "",
+   "method": "The dimensionless growth rate is 1 − K. Start with x(0) = 1. This is an illustrative unstable mode only.",
+   "limit": "This scalar analogy omits equilibrium geometry, delays and actuator limits. It gives no machine settings or stability guarantee."
+  },
+  "law_ids": []
+ },
+ {
+  "id": "electrical",
+  "name": "Electrical circuits",
+  "division": "Fields",
+  "title": "An initially uncharged capacitor draws current through a resistor. As charge accumulates, the voltage across the resistor falls, so the capacitor approaches the supply voltage more slowly.",
+  "parameter": {
+   "label": "Elapsed time",
+   "unit": "ms",
+   "min": 0,
+   "max": 50,
+   "step": 1,
+   "value": 10
+  },
+  "result": {
+   "label": "Capacitor voltage",
+   "unit": "V"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"electrical\", 10)\nprint(f\"{value:.8g}\")",
+  "expected": "3.1606028\n",
+  "command": "python -m leapsim.agentic subjects observe electrical 10",
+  "response": {
+   "slug": "electrical",
+   "value": 10.0,
+   "unit": "ms",
+   "result": 3.1606027941427883,
+   "result_unit": "V",
+   "method": "R=1 kΩ, C=10 µF, V₀=5 V, RC=10 ms, initially uncharged.",
+   "limit": "A perfect voltage step and ideal components omit source impedance, leakage and parasitic inductance."
+  },
+  "law_ids": [
+   "piezo_stack",
+   "buck_converter_lc",
+   "supercap_bus",
+   "copper_winding_thermal",
+   "thermoelectric_cooler",
+   "erlang_delay_line"
+  ]
+ },
+ {
+  "id": "magnetism",
+  "name": "Electromagnetism",
+  "division": "Fields",
+  "title": "A magnetic field bends the perpendicular component of velocity without changing kinetic energy. Motion parallel to the field continues, so the path forms a helix.",
+  "parameter": {
+   "label": "Field strength",
+   "unit": "T",
+   "min": 0.25,
+   "max": 3,
+   "step": 0.05,
+   "value": 1
+  },
+  "result": {
+   "label": "Orbit radius",
+   "unit": "m"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"magnetism\", 1)\nprint(f\"{value:.8g}\")",
+  "expected": "1\n",
+  "command": "python -m leapsim.agentic subjects observe magnetism 1",
+  "response": {
+   "slug": "magnetism",
+   "value": 1.0,
+   "unit": "T",
+   "result": 1.0,
+   "result_unit": "m",
+   "method": "Ideal positive test charge with q/m=1 C/kg. v⊥=1 m/s and v∥=0.25 m/s.",
+   "limit": "The test particle has an illustrative charge-to-mass ratio. The model omits collisions and electric fields."
+  },
+  "law_ids": []
+ },
+ {
+  "id": "optics",
+  "name": "Geometrical optics",
+  "division": "Fields",
+  "title": "Light approaching a glass–air boundary from inside the glass reflects more strongly at large angles. Above the critical angle the ideal interface reflects all incident power.",
+  "parameter": {
+   "label": "Incidence angle",
+   "unit": "°",
+   "min": 0,
+   "max": 80,
+   "step": 1,
+   "value": 30
+  },
+  "result": {
+   "label": "s reflectance",
+   "unit": "%"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"optics\", 30)\nprint(f\"{value:.8g}\")",
+  "expected": "10.577279\n",
+  "command": "python -m leapsim.agentic subjects observe optics 30",
+  "response": {
+   "slug": "optics",
+   "value": 30.0,
+   "unit": "°",
+   "result": 10.577279114504314,
+   "result_unit": "%",
+   "method": "Glass n=1.5 to air 1. sin φ=1.5 sin θ. Return 100Rₛ below the critical angle, 100 above it.",
+   "limit": "The planar interface is lossless and both refractive indices are positive. The calculation omits scattering, absorption and nearby interfaces."
+  },
+  "law_ids": []
+ },
+ {
+  "id": "photonics",
+  "name": "Wave optics",
+  "division": "Fields",
+  "title": "Light from a slit interferes in the far field. The central maximum is brightest. On either side, the waves cancel at regularly spaced scaled positions.",
+  "parameter": {
+   "label": "Scaled position",
+   "unit": "",
+   "min": -3,
+   "max": 3,
+   "step": 0.05,
+   "value": 0.5
+  },
+  "result": {
+   "label": "Relative intensity",
+   "unit": "%"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"photonics\", 0.5)\nprint(f\"{value:.8g}\")",
+  "expected": "40.528473\n",
+  "command": "python -m leapsim.agentic subjects observe photonics 0.5",
+  "response": {
+   "slug": "photonics",
+   "value": 0.5,
+   "unit": "",
+   "result": 40.52847345693512,
+   "result_unit": "%",
+   "method": "u=a sin θ/λ. Return 100 times relative intensity, taking u=0 by continuity.",
+   "limit": "Uniform illumination and the far-field limit are assumed. A finite detector can smooth the zeros."
+  },
+  "law_ids": []
+ },
+ {
+  "id": "energy",
+  "name": "Energy conversion",
+  "division": "Fields",
+  "title": "A reversible heat engine must reject some heat to a colder reservoir. Raising the hot temperature while keeping the cold bath fixed raises the greatest possible work fraction.",
+  "parameter": {
+   "label": "Hot temperature",
+   "unit": "K",
+   "min": 300,
+   "max": 1000,
+   "step": 10,
+   "value": 600
+  },
+  "result": {
+   "label": "Efficiency",
+   "unit": "%"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"energy\", 600)\nprint(f\"{value:.8g}\")",
+  "expected": "50\n",
+  "command": "python -m leapsim.agentic subjects observe energy 600",
+  "response": {
+   "slug": "energy",
+   "value": 600.0,
+   "unit": "K",
+   "result": 50.0,
+   "result_unit": "%",
+   "method": "Carnot upper bound with cold bath fixed at 300 K. Return 100η.",
+   "limit": "The reversible cycle sets an upper bound. At equal temperatures the displayed zero is a limiting value with no useful work."
+  },
+  "law_ids": [
+   "buck_converter_lc",
+   "supercap_bus",
+   "copper_winding_thermal",
+   "thermoelectric_cooler",
+   "hepa_filter_clogging"
+  ]
+ },
+ {
+  "id": "robotics",
+  "name": "Robotics",
+  "division": "Machines",
+  "title": "Folding the elbow of a planar arm moves the tip closer to the shoulder. Turning the shoulder sweeps each reachable radius around a circle. Unequal link lengths leave a hole at the center.",
+  "parameter": {
+   "label": "Elbow angle",
+   "unit": "°",
+   "min": 0,
+   "max": 180,
+   "step": 5,
+   "value": 90
+  },
+  "result": {
+   "label": "Reach",
+   "unit": "m"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"robotics\", 90)\nprint(f\"{value:.8g}\")",
+  "expected": "1.25\n",
+  "command": "python -m leapsim.agentic subjects observe robotics 90",
+  "response": {
+   "slug": "robotics",
+   "value": 90.0,
+   "unit": "°",
+   "result": 1.25,
+   "result_unit": "m",
+   "method": "Planar links a=1 m and b=0.75 m. Return shoulder-to-tip distance.",
+   "limit": "The ideal joints rotate freely in a plane. Collisions, loads, torque limits and tracking error are outside this construction."
+  },
+  "law_ids": [
+   "gear_backlash_load_friction",
+   "timing_belt_creep_stretch",
+   "cable_drag_bend_set",
+   "stribeck_joint",
+   "piezo_stack",
+   "carpet_pile_wheel_drag",
+   "caster_wheel_shimmy_align",
+   "lead_screw_backlash",
+   "bolted_wrist_junker_loosening",
+   "dusty_fingertip_grip_loss",
+   "suction_cup",
+   "eccentric_grasp_torsional_slip",
+   "screw_cap_torque_uncap",
+   "drawer_offcenter_wedging_jam",
+   "doorknob_latch_spring_slip",
+   "gripper_pad_glazing_ageing",
+   "granular_food_scooping"
+  ]
+ },
+ {
+  "id": "control",
+  "name": "Feedback control",
+  "division": "Machines",
+  "title": "After a unit step, inertia can carry the response beyond its target. Increasing damping suppresses the first overshoot. Beyond critical damping, the ideal response is monotone.",
+  "parameter": {
+   "label": "Damping ratio",
+   "unit": "",
+   "min": 0,
+   "max": 1.5,
+   "step": 0.05,
+   "value": 0.5
+  },
+  "result": {
+   "label": "Overshoot",
+   "unit": "%"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"control\", 0.5)\nprint(f\"{value:.8g}\")",
+  "expected": "16.303353\n",
+  "command": "python -m leapsim.agentic subjects observe control 0.5",
+  "response": {
+   "slug": "control",
+   "value": 0.5,
+   "unit": "",
+   "result": 16.303353482158048,
+   "result_unit": "%",
+   "method": "Unit step at natural rate 2 rad/s. Return 100M for ζ<1 and 0 otherwise.",
+   "limit": "The model has two poles and no zeros, delays or saturation. At zero damping it oscillates indefinitely."
+  },
+  "law_ids": [
+   "damped_pendulum",
+   "stribeck_joint",
+   "buck_converter_lc",
+   "plunger_pump_reflux",
+   "erlang_delay_line"
+  ]
+ },
+ {
+  "id": "dynamics",
+  "name": "Multibody dynamics",
+  "division": "Machines",
+  "title": "Two identical pendulums connected by a torsional spring swing together or in opposition. In-phase motion leaves the coupling relaxed. Opposite motion makes the coupling add restoring torque.",
+  "parameter": {
+   "label": "Coupling",
+   "unit": "N·m/rad",
+   "min": 0,
+   "max": 5,
+   "step": 0.1,
+   "value": 1
+  },
+  "result": {
+   "label": "Antiphase rate",
+   "unit": "rad/s"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"dynamics\", 1)\nprint(f\"{value:.8g}\")",
+  "expected": "3.4365681\n",
+  "command": "python -m leapsim.agentic subjects observe dynamics 1",
+  "response": {
+   "slug": "dynamics",
+   "value": 1.0,
+   "unit": "N·m/rad",
+   "result": 3.4365680554879168,
+   "result_unit": "rad/s",
+   "method": "Two small-angle pendulums with torsional coupling. m=L=1 in SI, g=9.81 m/s².",
+   "limit": "The result assumes small angles, equal pendulums, a linear torsional spring and no damping."
+  },
+  "law_ids": []
+ },
+ {
+  "id": "geometry",
+  "name": "Spatial geometry",
+  "division": "Machines",
+  "title": "Rotating a point around a tilted axis preserves its distance from the axis while changing the coordinates you see. The component parallel to the axis stays fixed.",
+  "parameter": {
+   "label": "Rotation angle",
+   "unit": "°",
+   "min": 0,
+   "max": 360,
+   "step": 5,
+   "value": 90
+  },
+  "result": {
+   "label": "Rotated x",
+   "unit": "mm"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"geometry\", 90)\nprint(f\"{value:.8g}\")",
+  "expected": "0.33333333\n",
+  "command": "python -m leapsim.agentic subjects observe geometry 90",
+  "response": {
+   "slug": "geometry",
+   "value": 90.0,
+   "unit": "°",
+   "result": 0.3333333333333335,
+   "result_unit": "mm",
+   "method": "Rotate (3,0,0) mm about unit axis (1,2,2)/3 through the origin by Rodrigues’ formula.",
+   "limit": "The rotation is active about an axis through the origin. Changing the axis, pivot or convention changes the coordinate formula."
+  },
+  "law_ids": []
+ },
+ {
+  "id": "estimation",
+  "name": "State estimation",
+  "division": "Machines",
+  "title": "One range reading sharpens an uncertain position estimate. A precise reading receives more weight. A noisy one leaves the posterior spread closer to the prior spread.",
+  "parameter": {
+   "label": "Noise variance",
+   "unit": "m²",
+   "min": 0,
+   "max": 16,
+   "step": 0.25,
+   "value": 1
+  },
+  "result": {
+   "label": "Posterior deviation",
+   "unit": "m"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"estimation\", 1)\nprint(f\"{value:.8g}\")",
+  "expected": "0.89442719\n",
+  "command": "python -m leapsim.agentic subjects observe estimation 1",
+  "response": {
+   "slug": "estimation",
+   "value": 1.0,
+   "unit": "m²",
+   "result": 0.8944271909999159,
+   "result_unit": "m",
+   "method": "Prior mean 10 m, variance P=4 m². One reading 12 m with noise variance R. Mean 10+8/(4+R).",
+   "limit": "The prior and measurement noise are independent Gaussians. Zero noise represents an exact observation in the limiting model."
+  },
+  "law_ids": []
+ },
+ {
+  "id": "learning",
+  "name": "Policy learning",
+  "division": "Machines",
+  "title": "A controller moves a point toward a target using a gain times its current error. Raising the gain first improves tracking, then sends the point too far. Noise leaves a residual error.",
+  "parameter": {
+   "label": "Feedback gain",
+   "unit": "s⁻¹",
+   "min": 0,
+   "max": 20,
+   "step": 0.5,
+   "value": 5
+  },
+  "result": {
+   "label": "Expected error²",
+   "unit": "m²"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"learning\", 5)\nprint(f\"{value:.8g}\")",
+  "expected": "0.2504\n",
+  "command": "python -m leapsim.agentic subjects observe learning 5",
+  "response": {
+   "slug": "learning",
+   "value": 5.0,
+   "unit": "s⁻¹",
+   "result": 0.2504,
+   "result_unit": "m²",
+   "method": "One step from x = 0 toward g = 1 m. Use x′ = x + 0.1[k(g − x) + ξ] with zero-mean noise ξ of standard deviation 0.2 m/s.",
+   "limit": "This scalar objective has no training loop. Its optimum does not predict performance on the separate learned controllers."
+  },
+  "law_ids": []
+ },
+ {
+  "id": "probability",
+  "name": "Probability",
+  "division": "Methods",
+  "title": "A particle can cross a barrier and come back. Crossing it by a given time is therefore more likely than finishing beyond the barrier.",
+  "parameter": {
+   "label": "Elapsed time",
+   "unit": "s",
+   "min": 0.1,
+   "max": 5,
+   "step": 0.1,
+   "value": 1
+  },
+  "result": {
+   "label": "Hit probability",
+   "unit": "%"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"probability\", 1)\nprint(f\"{value:.8g}\")",
+  "expected": "31.731051\n",
+  "command": "python -m leapsim.agentic subjects observe probability 1",
+  "response": {
+   "slug": "probability",
+   "value": 1.0,
+   "unit": "s",
+   "result": 31.73105078629141,
+   "result_unit": "%",
+   "method": "From 0, use a = 1 m and D = 0.5 m²/s. Convert the Gaussian crossing probability to percent.",
+   "limit": "The path is continuous, one-dimensional and drift-free. Sampling a path at discrete times can miss a crossing."
+  },
+  "law_ids": []
+ },
+ {
+  "id": "computation",
+  "name": "Numerical analysis",
+  "division": "Methods",
+  "title": "Forward Euler adds energy at every step of a unit harmonic oscillator. A symplectic update uses the new momentum when moving the position, which changes the long-run energy behavior.",
+  "parameter": {
+   "label": "Steps",
+   "unit": "",
+   "min": 0,
+   "max": 80,
+   "step": 1,
+   "value": 30
+  },
+  "result": {
+   "label": "Euler energy ratio",
+   "unit": ""
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"computation\", 30)\nprint(f\"{value:.8g}\")",
+  "expected": "3.2433975\n",
+  "command": "python -m leapsim.agentic subjects observe computation 30",
+  "response": {
+   "slug": "computation",
+   "value": 30.0,
+   "unit": "",
+   "result": 3.2433975100275414,
+   "result_unit": "",
+   "method": "Unit oscillator with q₀ = 1, p₀ = 0 and h = 0.2. Read the explicit energy ratio and compare with the symplectic path.",
+   "limit": "The identity is exact for this linear oscillator in real arithmetic. Nonlinear systems can have different errors."
+  },
+  "law_ids": [
+   "enthalpy_bar",
+   "erlang_delay_line"
+  ]
+ },
+ {
+  "id": "optimization",
+  "name": "Optimization",
+  "division": "Methods",
+  "title": "On a quadratic bowl, each principal direction contracts by a different factor. The largest absolute factor determines whether steps converge from every starting point.",
+  "parameter": {
+   "label": "Step size",
+   "unit": "",
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01,
+   "value": 0.2
+  },
+  "result": {
+   "label": "Spectral radius",
+   "unit": ""
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"optimization\", 0.2)\nprint(f\"{value:.8g}\")",
+  "expected": "0.6\n",
+  "command": "python -m leapsim.agentic subjects observe optimization 0.2",
+  "response": {
+   "slug": "optimization",
+   "value": 0.2,
+   "unit": "",
+   "result": 0.6,
+   "result_unit": "",
+   "method": "Gradient descent on ½[2(x−1)²+5(y−1)²], start (0,0), minimum (1,1).",
+   "limit": "The result assumes a fixed step, exact gradients and the stated positive-definite quadratic."
+  },
+  "law_ids": []
+ },
+ {
+  "id": "differential",
+  "name": "Differential equations",
+  "division": "Methods",
+  "title": "Two independent signals start at the same level and decay at different rates. After the faster mode has faded, the slower one controls the tail of the response.",
+  "parameter": {
+   "label": "Elapsed time",
+   "unit": "s",
+   "min": 0,
+   "max": 30,
+   "step": 0.5,
+   "value": 5
+  },
+  "result": {
+   "label": "Slow component",
+   "unit": ""
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"differential\", 5)\nprint(f\"{value:.8g}\")",
+  "expected": "0.60653066\n",
+  "command": "python -m leapsim.agentic subjects observe differential 5",
+  "response": {
+   "slug": "differential",
+   "value": 5.0,
+   "unit": "s",
+   "result": 0.6065306597126334,
+   "result_unit": "",
+   "method": "Start both at 1, decay rates 1 and 0.1 per second. Return slow component.",
+   "limit": "The system is diagonal and unforced. Coupling can produce transient behavior that the two independent exponentials miss."
+  },
+  "law_ids": []
+ },
+ {
+  "id": "signals",
+  "name": "Signal processing",
+  "division": "Methods",
+  "title": "Sampling at equally spaced times can make different continuous tones indistinguishable. Frequencies above half the sample rate fold back into the band represented by the samples.",
+  "parameter": {
+   "label": "Signal frequency",
+   "unit": "Hz",
+   "min": 0,
+   "max": 1500,
+   "step": 10,
+   "value": 900
+  },
+  "result": {
+   "label": "Alias frequency",
+   "unit": "Hz"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"signals\", 900)\nprint(f\"{value:.8g}\")",
+  "expected": "100\n",
+  "command": "python -m leapsim.agentic subjects observe signals 900",
+  "response": {
+   "slug": "signals",
+   "value": 900.0,
+   "unit": "Hz",
+   "result": 100.0,
+   "result_unit": "Hz",
+   "method": "Sample a cosine at fₛ=1000 Hz. Return abs(f−1000 floor(f/1000+0.5)).",
+   "limit": "This example samples an ideal cosine. Recovering the original frequency also requires information about the input band."
+  },
+  "law_ids": []
+ },
+ {
+  "id": "verification",
+  "name": "Formal verification",
+  "division": "Methods",
+  "title": "An affine update halves the distance between any two starting values. Repeatedly applying it to both endpoints gives the entire reachable interval because the map is increasing.",
+  "parameter": {
+   "label": "Steps",
+   "unit": "",
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "value": 5
+  },
+  "result": {
+   "label": "Reachable width",
+   "unit": ""
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"verification\", 5)\nprint(f\"{value:.8g}\")",
+  "expected": "0.0625\n",
+  "command": "python -m leapsim.agentic subjects observe verification 5",
+  "response": {
+   "slug": "verification",
+   "value": 5.0,
+   "unit": "",
+   "result": 0.0625,
+   "result_unit": "",
+   "method": "x′=x/2+1 from [0,2]. Exact interval [2−wₙ,2]. This is an arithmetic illustration.",
+   "limit": "The result is a closed arithmetic example. The displayed calculation does not run a proof assistant or certify a general simulator."
+  },
+  "law_ids": []
+ },
+ {
+  "id": "quantum",
+  "name": "Quantum mechanics",
+  "division": "Beyond the lab",
+  "title": "A particle confined between two perfectly reflecting walls occupies discrete energy levels. Fitting another half wavelength into the well adds a node and raises the energy quadratically.",
+  "parameter": {
+   "label": "State index",
+   "unit": "",
+   "min": 1,
+   "max": 8,
+   "step": 1,
+   "value": 2
+  },
+  "result": {
+   "label": "Energy ratio",
+   "unit": ""
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"quantum\", 2)\nprint(f\"{value:.8g}\")",
+  "expected": "4\n",
+  "command": "python -m leapsim.agentic subjects observe quantum 2",
+  "response": {
+   "slug": "quantum",
+   "value": 2.0,
+   "unit": "",
+   "result": 4.0,
+   "result_unit": "",
+   "method": "Infinite square well of width L. Plot normalized density 2 sin²(nπx/L) on x/L.",
+   "limit": "The potential walls are infinitely high. There is no tunneling, interaction or time-dependent driving."
+  },
+  "law_ids": []
+ },
+ {
+  "id": "solidstate",
+  "name": "Solid-state physics",
+  "division": "Beyond the lab",
+  "title": "In a chain of equal masses, long waves travel almost without dispersion. Near the edge of the first Brillouin zone, the frequency flattens and the group velocity approaches zero.",
+  "parameter": {
+   "label": "Wave vector",
+   "unit": "π/a",
+   "min": 0,
+   "max": 1,
+   "step": 0.02,
+   "value": 0.5
+  },
+  "result": {
+   "label": "Frequency",
+   "unit": "THz"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"solidstate\", 0.5)\nprint(f\"{value:.8g}\")",
+  "expected": "5.2191715\n",
+  "command": "python -m leapsim.agentic subjects observe solidstate 0.5",
+  "response": {
+   "slug": "solidstate",
+   "value": 0.5,
+   "unit": "π/a",
+   "result": 5.219171518797434,
+   "result_unit": "THz",
+   "method": "Take k = 25 N/m and m = 4.64950938648 × 10⁻²⁶ kg. The slider gives qa/π. Convert Hz to THz.",
+   "limit": "A single atom per cell and nearest-neighbor harmonic springs give only one acoustic branch."
+  },
+  "law_ids": []
+ },
+ {
+  "id": "statmech",
+  "name": "Statistical mechanics",
+  "division": "Beyond the lab",
+  "title": "Heating an ideal gas broadens its speed distribution and moves the peak to higher speed. The most likely speed differs from both the average speed and the root mean square speed.",
+  "parameter": {
+   "label": "Temperature",
+   "unit": "K",
+   "min": 100,
+   "max": 900,
+   "step": 10,
+   "value": 300
+  },
+  "result": {
+   "label": "Most likely speed",
+   "unit": "m/s"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"statmech\", 300)\nprint(f\"{value:.8g}\")",
+  "expected": "353.21019\n",
+  "command": "python -m leapsim.agentic subjects observe statmech 300",
+  "response": {
+   "slug": "statmech",
+   "value": 300.0,
+   "unit": "K",
+   "result": 353.2101920373139,
+   "result_unit": "m/s",
+   "method": "Use the classical Maxwell distribution with m = 6.64 × 10⁻²⁶ kg and kᵦ = 1.380649 × 10⁻²³ J/K.",
+   "limit": "The gas is classical and in thermal equilibrium. Only the speed magnitude is considered."
+  },
+  "law_ids": []
+ },
+ {
+  "id": "relativity",
+  "name": "Special relativity",
+  "division": "Beyond the lab",
+  "title": "A light pulse travels a longer diagonal path in a frame moving across the clock. Because the speed of light is unchanged, that frame records a longer interval between ticks.",
+  "parameter": {
+   "label": "Speed fraction",
+   "unit": "",
+   "min": 0,
+   "max": 0.99,
+   "step": 0.01,
+   "value": 0.6
+  },
+  "result": {
+   "label": "Lorentz factor",
+   "unit": ""
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"relativity\", 0.6)\nprint(f\"{value:.8g}\")",
+  "expected": "1.25\n",
+  "command": "python -m leapsim.agentic subjects observe relativity 0.6",
+  "response": {
+   "slug": "relativity",
+   "value": 0.6,
+   "unit": "",
+   "result": 1.25,
+   "result_unit": "",
+   "method": "β=v/c. For a 1 µs proper tick γ is also the lab duration in µs.",
+   "limit": "The frames are inertial and the ticks occur at one location in the clock frame. Gravitational effects are absent."
+  },
+  "law_ids": []
+ },
+ {
+  "id": "earth",
+  "name": "Geophysics",
+  "division": "Beyond the lab",
+  "title": "Compressional waves travel faster than shear waves in this uniform medium. The farther the receiver lies from the source, the larger the gap between the two arrivals.",
+  "parameter": {
+   "label": "Distance",
+   "unit": "km",
+   "min": 0,
+   "max": 300,
+   "step": 5,
+   "value": 60
+  },
+  "result": {
+   "label": "S minus P time",
+   "unit": "s"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"earth\", 60)\nprint(f\"{value:.8g}\")",
+  "expected": "7.1428571\n",
+  "command": "python -m leapsim.agentic subjects observe earth 60",
+  "response": {
+   "slug": "earth",
+   "value": 60.0,
+   "unit": "km",
+   "result": 7.142857142857142,
+   "result_unit": "s",
+   "method": "Homogeneous elastic medium with vₚ=6 km/s and vₛ=3.5 km/s.",
+   "limit": "Both phases follow one straight path at fixed speeds. The result is an illustrative calculation for a homogeneous medium."
+  },
+  "law_ids": []
+ },
+ {
+  "id": "climate",
+  "name": "Climate physics",
+  "division": "Beyond the lab",
+  "title": "Sunlight is intercepted over a disk and thermal radiation leaves a sphere. Raising the reflected fraction lowers absorbed energy and the effective temperature needed to balance it.",
+  "parameter": {
+   "label": "Albedo",
+   "unit": "",
+   "min": 0,
+   "max": 0.9,
+   "step": 0.01,
+   "value": 0.3
+  },
+  "result": {
+   "label": "Radiating temp.",
+   "unit": "K"
+  },
+  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"climate\", 0.3)\nprint(f\"{value:.8g}\")",
+  "expected": "254.57814\n",
+  "command": "python -m leapsim.agentic subjects observe climate 0.3",
+  "response": {
+   "slug": "climate",
+   "value": 0.3,
+   "unit": "",
+   "result": 254.5781401165717,
+   "result_unit": "K",
+   "method": "Take S = 1361 W/m² and σ = 5.670374419 × 10⁻⁸ W/(m²·K⁴), with unit emissivity and no greenhouse layer.",
+   "limit": "The sphere has unit emissivity and no atmospheric or spatial structure. This temperature is distinct from a measured surface mean."
+  },
+  "law_ids": []
+ }
+]

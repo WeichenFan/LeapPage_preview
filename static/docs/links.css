@@ -1,0 +1,5 @@
+@media(min-width:641px){.mast nav{gap:clamp(14px,2.3vw,40px)}.mast nav a:last-child{padding-left:clamp(16px,2.3vw,40px)}}
+@media(min-width:641px) and (max-width:920px){.mast nav{gap:12px}.mast nav a{font-size:13px}.mast nav a:last-child{padding-left:12px}.wordmark{font-size:20px;gap:6px}.wordmark svg{width:28px}.mast nav span{display:none}}
+@media(min-width:641px) and (max-width:735px){.mast nav{gap:9px}.mast nav a{font-size:12px}.mast nav a:last-child{padding-left:9px}.mast .wordmark{font-size:18px}}
+@media(max-width:890px){.lab-head{flex-wrap:wrap;row-gap:6px}.lab-head nav{flex-wrap:wrap;column-gap:18px;row-gap:0}}
+@media(max-width:480px){.lab-head nav{column-gap:15px}.lab-head nav a{font-size:14px}}
