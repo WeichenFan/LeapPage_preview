@@ -1,0 +1,29 @@
+<!doctype html><html lang="en" class="ls-paper" data-report="argon"><head>
+<script src="static/themes/theme.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How hard does a gas push back? · LeapSim</title><link rel="icon" href="static/img/brand.svg" type="image/svg+xml"><link rel="stylesheet" href="static/paper/edition.css">
+<link rel="stylesheet" href="static/cell/experiment.css"><script type="module" src="static/cell/experiment.js"></script>
+<link rel="stylesheet" href="static/themes/theme.css">
+</head><body><a class="skip" href="#main">Skip to main content</a>
+<header class="bar bound" id="top">
+<a class="mark" href="./" aria-label="LeapSim home"><svg viewBox="0 0 37 34" width="36" height="34" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<nav aria-label="Sections"><a href="./#subjects">Subjects</a><a href="./#archive">Law library</a><a href="materials.html">Materials</a><a href="films.html">Films</a><a class="api" href="api.html">API</a></nav>
+<button type="button" hidden class="ls-theme" aria-label="Switch appearance">
+<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
+<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
+</button>
+<a class="manual" href="guide.html">User manual <i aria-hidden="true">↗</i></a></header>
+<main id="main" class="bound cell"><a class="back" href="./#subjects">← Subjects</a><span>Molecular dynamics</span>
+<h1>How hard does a gas push back?</h1>
+<p class="lead">Compress a model of argon. As the atoms crowd together, short-range repulsion changes the pressure. Compare the simulated gas with an ideal gas at the same temperature.</p>
+<div class="experiment"><div><div id="atoms"><div id="loading">Loading the recorded trajectories…</div></div><p class="note">Drag to rotate. Pick an atom to follow it through the periodic cell. Each density shows one recorded run of 108 atoms.</p></div>
+<section class="readout" aria-label="Pressure comparison"><label for="rho">Reduced density <b id="density">0.35</b></label>
+<input type="range" min="10" max="55" value="35" step="5" id="rho" disabled>
+<div class="scale"><span>0.10</span><span>0.55</span></div>
+<dl aria-live="polite"><div><dt>Simulated P*</dt><dd id="pressure">—</dd></div><div><dt>Ideal gas P*</dt><dd id="ideal">—</dd></div></dl>
+<svg id="plot" viewBox="0 0 380 236" role="img" aria-label="Reduced pressure versus reduced density. The curve crosses above the ideal-gas line as density increases."></svg>
+<p class="key"><span>● Simulated</span><span>○ Held out</span><span>┄ Ideal gas</span></p>
+<p id="compare"></p></section></div>
+<div class="notes"><section><h2>From motion to pressure</h2><p>The pressure calculation combines the atoms’ motion and their pair forces. The red line joins the means at ten densities. Each mean uses six independent runs at reduced temperature T* = 1.8. The dashed line uses P* = ρ*T*.</p>
+<p>Lengths use the Lennard–Jones scale σ. With energy scale ε, reduced density is Nσ³/V and reduced pressure is Pσ³/ε. The images show model coordinates. Dot sizes help you follow the motion.</p></section>
+<section><h2>Nine withheld densities</h2><p>We estimated the pressure halfway between each pair of red points and compared it with separate simulations at those densities. Mean absolute error in P* was <strong>0.00660</strong> for linear interpolation and <strong>0.10700</strong> for the ideal gas.</p><p>This test measures agreement with the same molecular model. Laboratory pressure and the response to rapid compression require separate checks.</p>
+<a href="static/cell/pressure.csv" download>Download the 19 pressure points ↗</a></section></div></main><footer class="bound"><a href="#top">LeapSim <i aria-hidden="true">↑</i></a><nav aria-label="More resources"><a href="guide.html">User manual</a><a href="api.html">API</a><a href="theory.html">Proofs</a><a href="films.html">Films</a><a href="experiments.html#measurements">All experiments</a></nav></footer></body></html>

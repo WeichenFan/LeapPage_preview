@@ -1,6 +1,7 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="ls-classic" data-report="fusion">
 <head>
+<script src="static/themes/theme.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Magnetic confinement · LeapSim</title>
 <meta name="description" content="Watch a delayed controller lose a plasma boundary. Compare a simplified feedback model, reconstructed MAST contours and an independent numerical reference.">
@@ -9,10 +10,16 @@
 <link rel="stylesheet" href="static/style.css?v=1227p">
 <link rel="stylesheet" href="static/research/lab.css?v=1227p">
 <link rel="stylesheet" href="static/fusion/fusion.css?v=1227p">
-<link rel="stylesheet" href="static/docs/links.css"></head>
+<link rel="stylesheet" href="static/docs/links.css">
+<link rel="stylesheet" href="static/themes/theme.css">
+</head>
 <body class="fl">
 <a class="skip" href="#experiment">Skip to experiment</a>
-<header class="lab-head wrap"><a class="lab-brand" href="./"><img src="static/img/brand.svg" width="32" height="32" alt="">LeapSim</a><nav aria-label="Research"><a href="./#subjects">Subjects</a><a href="films.html#control">Film</a><a href="#boundary">Boundaries</a><a href="#diffusion">Diffusion</a><a href="theory.html#vertical_mode">Proofs ↗</a><a href="guide.html">Guide</a></nav></header>
+<header class="lab-head wrap"><a class="lab-brand" href="./"><img src="static/img/brand.svg" width="32" height="32" alt="">LeapSim</a><nav aria-label="Research"><a href="./#subjects">Subjects</a><a href="films.html#control">Film</a><a href="#boundary">Boundaries</a><a href="#diffusion">Diffusion</a><a href="theory.html#vertical_mode">Proofs ↗</a><a href="guide.html">Guide</a></nav><button type="button" hidden class="ls-theme" aria-label="Switch appearance">
+<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
+<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
+</button>
+</header>
 <main class="wrap">
 <section id="experiment" aria-labelledby="fusion-title">
 <div class="lab-intro"><div><p class="lab-eyebrow">Fusion research &nbsp; / &nbsp; Plasma control</p><h1 id="fusion-title">Holding the plasma<br> away from the wall</h1></div>

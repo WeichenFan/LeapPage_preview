@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" class="ls-paper" data-report="tabletop">
+<head>
+<script src="static/themes/theme.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf9f6">
+<title>A cube in the tray · LeapSim</title>
+<meta name="description" content="Replay two Franka simulations side by side. Change the finger command and follow the cube, the contacts and the placement checks at 20 Hz.">
+<link rel="icon" href="static/img/brand.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/tabletop/tabletop.css">
+<script defer src="static/tabletop/tabletop.js"></script>
+
+<link rel="stylesheet" href="static/themes/theme.css">
+</head>
+<body class="tt">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="bar bound" id="top">
+<a class="mark" href="./" aria-label="LeapSim home"><svg viewBox="0 0 37 34" width="36" height="34" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<nav aria-label="Sections"><a href="./#subjects">Subjects</a><a href="./#archive">Law library</a><a href="materials.html">Materials</a><a href="films.html">Films</a><a class="api" href="api.html">API</a></nav>
+<button type="button" hidden class="ls-theme" aria-label="Switch appearance">
+<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
+<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
+</button>
+<a class="manual" href="guide.html">User manual <i aria-hidden="true">↗</i></a></header>
+<main id="main" class="bound">
+<header class="tt-intro">
+  <div>
+    <p class="tt-overline">Tabletop manipulation <span>Franka</span></p>
+    <h1>A cube in the tray</h1>
+  </div>
+  <p>Two arms follow the same joint targets. Only one closes its fingers around the cube. <a href="guide.html#tabletop">Run this experiment <i aria-hidden="true">↗</i></a></p>
+</header>
+<section id="tt-player" aria-label="Synchronized simulation replays" aria-describedby="tt-help">
+  <div class="tt-stage" id="tt-stage">
+    <figure>
+      <video id="tt-lift" src="static/tabletop/lift.mp4" muted playsinline preload="auto" width="1280" height="720" aria-label="Transfer simulation" aria-describedby="tt-text">
+        <track kind="captions" src="static/tabletop/lift.vtt" srclang="en" label="English">
+      </video>
+      <figcaption><b>A</b>Close and release</figcaption>
+      <div class="tt-overlay"><span>Cube rise <strong id="tt-z0">—</strong></span><span id="tt-touch0">—</span></div>
+    </figure>
+    <figure>
+      <video id="tt-open" src="static/tabletop/open.mp4" muted playsinline preload="auto" width="1280" height="720" aria-label="Open-finger comparison" aria-describedby="tt-text"></video>
+      <figcaption><b>B</b>Keep open</figcaption>
+      <div class="tt-overlay"><span>Cube rise <strong id="tt-z1">—</strong></span><span id="tt-touch1">—</span></div>
+    </figure>
+    <div id="tt-cover"><img src="static/tabletop/zoom.webp" width="1280" height="720" alt="Illustration of the two simulated fingers around the red cube."></div>
+  </div>
+  <p id="tt-status" role="status"></p>
+  <noscript><p><a href="static/tabletop/lift.mp4">Watch the transfer</a> or read the comparison below. Enable JavaScript for a shared clock and sensor readings.</p></noscript>
+  <fieldset id="tt-controls" hidden disabled>
+    <legend class="tt-sr">Playback and inspection</legend>
+    <div class="tt-toolbar">
+      <div class="tt-buttons">
+        <button id="tt-start" type="button" aria-label="Go to start" title="Go to start (Home)">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M2 2h2v14H2zm14 0L5 9l11 7z"/></svg>
+        </button>
+        <button id="tt-play" type="button" aria-controls="tt-stage" title="Play or pause (Space)">
+          <svg width="13" height="14" viewBox="0 0 13 14" fill="currentColor" aria-hidden="true"><path id="tt-icon" d="M1 1v12l11-6z"/></svg><span>Play</span>
+        </button>
+        <span class="tt-clock"><strong id="tt-now">—</strong> / 8.15 s</span>
+      </div>
+      <div class="tt-jumps" aria-label="Inspect an event" role="group">
+        <button type="button" data-event="pinch">Pinch</button>
+        <button type="button" data-event="peak">Peak</button>
+        <button type="button" data-event="release">Release</button>
+        <button type="button" data-event="end">End</button>
+      </div>
+    </div>
+    <div class="tt-chart">
+      <div class="tt-chart-head">
+        <h2>Cube rise <span>mm</span></h2>
+        <div class="tt-key"><span>A · Close</span><span>B · Open</span></div>
+      </div>
+      <div class="tt-graph">
+        <div class="tt-scale" aria-hidden="true"><span>200</span><span>100</span><span>0</span></div>
+        <div class="tt-plot" id="tt-plot">
+          <svg viewBox="0 0 1000 115" preserveAspectRatio="none" role="img" aria-label="Above its starting height, A rises 201.3 mm at 5.85 seconds. B stays on the table.">
+            <path class="tt-grid" d="M0 8H1000 M0 58H1000 M0 108H1000"/>
+            <path id="tt-fill"/><path id="tt-line0"/><path id="tt-line1"/>
+          </svg>
+          <div class="tt-band"><span>A · Both</span><div id="tt-band0"></div></div>
+          <div class="tt-band"><span>B · Both</span><div id="tt-band1"></div></div>
+          <div id="tt-cursor" aria-hidden="true"><b></b></div>
+          <input id="tt-seek" type="range" min="0" max="163" step="1" value="117" aria-label="Shared simulation time" aria-describedby="tt-help">
+          <div class="tt-axis" aria-hidden="true"><span>0 s</span><span>2</span><span>4</span><span>6</span><span>8.15 s</span></div>
+        </div>
+      </div>
+    </div>
+  </fieldset>
+  <div class="tt-under">
+    <p id="tt-help">Drag the chart or use ← and → to move by 0.05 s. Space plays or pauses. Home returns to reset.</p>
+    <p>H100 simulation · 20 Hz · Illustrated housing</p>
+  </div>
+</section>
+<section class="tt-read" aria-labelledby="tt-result">
+  <div class="tt-explain">
+    <p class="tt-overline">The outcome</p>
+    <h2 id="tt-result">Only the closed fingers carry the cube.</h2>
+    <p id="tt-text">The 40 mm cube starts 200 mm from the tray. In A, the fingers close, lift the cube <strong>201.3 mm</strong> above its starting height and release it over the tray. At 8.15 s it has moved <strong>199.8 mm</strong> toward the tray and passes all three checks. In B the cube stays on the table.</p>
+    <p>The bars marked <strong>Both</strong> show when both fingers registered a positive normal impulse against the cube in the last contact solve. In A the first such sample is at 2.95 s and the last is at 7.75 s. These readings alone cannot establish an uninterrupted grip.</p>
+    <a class="tt-guide" href="guide.html#tabletop">Build the scene and check the result <i aria-hidden="true">↗</i></a>
+  </div>
+  <div class="tt-data">
+    <table>
+      <caption>At <span id="tt-clock">the selected time</span></caption>
+      <thead><tr><th scope="col">Recorded values</th><th scope="col">A · Close</th><th scope="col">B · Open</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Travel in +Y <small>mm</small></th><td id="tt-y0">—</td><td id="tt-y1">—</td></tr>
+        <tr><th scope="row">Opening target</th><td id="tt-cmd0">—</td><td id="tt-cmd1">—</td></tr>
+        <tr><th scope="row">Finger 1 / 2 <small>mm</small></th><td id="tt-f0">—</td><td id="tt-f1">—</td></tr>
+        <tr><th scope="row">Both loaded</th><td id="tt-pads0">—</td><td id="tt-pads1">—</td></tr>
+      </tbody>
+      <tbody>
+        <tr><th colspan="3" scope="colgroup">Five consecutive samples</th></tr>
+        <tr><th scope="row">Inside region</th><td id="tt-g00">—</td><td id="tt-g10">—</td></tr>
+        <tr><th scope="row">Tray support</th><td id="tt-g01">—</td><td id="tt-g11">—</td></tr>
+        <tr><th scope="row">Finger 1 open</th><td id="tt-g02">—</td><td id="tt-g12">—</td></tr>
+      </tbody>
+    </table>
+    <p>At reset, dashes mark channels that require a completed control. The finger readings are joint positions. The opening target is a fraction of travel.</p>
+  </div>
+</section>
+<details class="tt-details">
+  <summary>How the trial was scored</summary>
+  <div>
+    <p>Both simulated worlds start from one fixed pose. The cube has an assigned mass of 50 g and friction coefficient of 0.8. Seven arm targets match at every shared control. A requests 48% opening for controls 55–154, counted from zero. B requests 100% throughout. The simulation determines the cube’s motion.</p>
+    <p>Placement requires the whole cube inside the tray’s scoring region with 1 mm clearance, at least 0.1 N of tray support within 45° of upward at the final substep, and finger 1 within 1 mm of 39.9 mm. All three conditions must hold for five consecutive controls. The region extends above the tray walls.</p>
+    <p>The shared clock starts at reset. A ends after 163 commands, giving 164 poses. B has 196 poses through 9.75 s. Both views stop at A’s last pose. The trial leaves the subsequent retreat and longer-term stability untested. The robot shell and finishes are illustrations of a simulated scene.</p>
+  </div>
+</details>
+</main>
+<footer class="bound"><a href="#top">LeapSim <i aria-hidden="true">↑</i></a><nav aria-label="More resources"><a href="guide.html">User manual</a><a href="api.html">API</a><a href="theory.html">Proofs</a><a href="films.html">Films</a><a href="experiments.html#measurements">All experiments</a></nav></footer>
+</body>
+</html>

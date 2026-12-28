@@ -1,0 +1,224 @@
+/* Documentation colors for the manual and API. Keep this after the section styles. */
+html.ls-docs,
+html.ls-docs[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111416;
+  --ink: #f4f0e8;
+  --ash: #d4d4ce;
+  --quiet: #b4bcbb;
+  --rule: #3d4345;
+  --accent: #efa09c;
+  --blue: #a4c8e4;
+  --paper: #0d1012;
+  --doc-control: #788281;
+  --doc-fill: #191d1f;
+  --doc-hover: #202628;
+  --doc-current: #352527;
+  --doc-code: #0d1012;
+  --doc-inline: #f3c8be;
+  --doc-output: #211c1d;
+  --doc-string: #e2cc9f;
+  --doc-number: #accfe7;
+  --doc-comment: #a4b5b1;
+  --doc-plot: #171b1d;
+  --doc-grid: #444c4d;
+  --doc-track: #353c3e;
+  --doc-trace: #adb8b7;
+  background: var(--bg);
+  color: var(--ink);
+}
+html.ls-docs[data-theme="light"] {
+  color-scheme: light;
+  --bg: #faf9f6;
+  --ink: #141618;
+  --ash: #383b3b;
+  --quiet: #555d5d;
+  --rule: #d0cfc9;
+  --accent: #a52f36;
+  --blue: #255b7b;
+  --paper: #fffefa;
+  --doc-control: #747b79;
+  --doc-fill: #f1f0eb;
+  --doc-hover: #eeede8;
+  --doc-current: #f4e6e3;
+  --doc-code: #fffefa;
+  --doc-inline: #7e3030;
+  --doc-output: #f7efeb;
+  --doc-string: #754615;
+  --doc-number: #145d82;
+  --doc-comment: #50675f;
+  --doc-plot: #f5f4ef;
+  --doc-grid: #c9ccc7;
+  --doc-track: #dbdcd5;
+  --doc-trace: #565f60;
+}
+html.ls-docs body.manual {
+  --rose: var(--accent);
+  --line: var(--rule);
+  --slate: var(--quiet);
+  --dim: var(--quiet);
+  --sheet: var(--doc-fill);
+  --ivory: var(--ink);
+  color: var(--ink);
+  background: var(--bg);
+  accent-color: var(--rose);
+}
+html.ls-docs .manual ::selection { background: var(--rose); color: var(--bg) }
+html.ls-docs .manual :focus-visible,
+html.ls-docs .search-box:focus-within { outline-color: var(--rose) }
+html.ls-docs #copy-brief,
+html.ls-docs #notice:not(:empty) { background: var(--ink); color: var(--bg) }
+html.ls-docs #copy-brief:is(:hover,:focus-visible) { background: var(--rose); color: var(--bg) }
+
+/* Keep the toggle beside the brand when navigation wraps below it. */
+html.ls-docs .manual-head > .ls-theme {
+  flex: 0 0 36px;
+  min-height: 36px;
+  margin: 0;
+  align-self: center;
+}
+@media (min-width: 761px) {
+  html.ls-docs .manual-head { gap: clamp(16px, 2.8vw, 38px) }
+}
+@media (min-width: 521px) and (max-width: 630px) {
+  html.ls-docs .manual-head nav { gap: 12px; font-size: 13px }
+  html.ls-docs .manual-brand { gap: 7px }
+}
+html.ls-docs :is(.doc-layout, .manual-foot, .case-work, .interpret section) { border-color: var(--line) }
+html.ls-docs :is(.toc, #hits, #case-list) { scrollbar-color: var(--doc-control) transparent }
+html.ls-docs .toc a .rank,
+html.ls-docs .eyebrow .divider,
+html.ls-docs .missing,
+html.ls-docs .hit small,
+html.ls-docs .hit-path,
+html.ls-docs #case-list a > span,
+html.ls-docs #case-list a small { color: var(--dim) }
+html.ls-docs .toc a:hover,
+html.ls-docs .hit:hover,
+html.ls-docs #case-list a:hover,
+html.ls-docs .manual tr:hover td { background: var(--doc-hover) }
+html.ls-docs .toc a[aria-current],
+html.ls-docs .hit[aria-current],
+html.ls-docs #case-list a[aria-current] { background: var(--doc-current); color: var(--ink) }
+html.ls-docs .toc a[aria-current] .rank,
+html.ls-docs .hit[aria-current] small,
+html.ls-docs #case-list a[aria-current] > span,
+html.ls-docs #case-list a[aria-current] small,
+html.ls-docs .manual .status-contract,
+html.ls-docs .manual article .intro + .status-contract,
+html.ls-docs .manual .em td,
+html.ls-docs .manual .em td code,
+html.ls-docs .required { color: var(--rose) }
+html.ls-docs #case-list,
+html.ls-docs .hit { border-color: var(--line) }
+html.ls-docs .manual article > .intro,
+html.ls-docs #task-notes > p:not(.small),
+html.ls-docs .robot-route p:not(.small),
+html.ls-docs .project-body :is(p,li),
+html.ls-docs .import-line code { color: var(--ash) }
+html.ls-docs .manual table th,
+html.ls-docs .manual tr:last-child td,
+html.ls-docs .action-links a { border-color: var(--doc-control) }
+html.ls-docs .manual td code,
+html.ls-docs .manual .equation,
+html.ls-docs .mini-nav a,
+html.ls-docs .hit code,
+html.ls-docs .hit[aria-current] code { color: var(--ink) }
+html.ls-docs .project-body :is(p,li,td) code { color: var(--doc-inline) }
+
+/* Preserve native search and select affordances in each color scheme. */
+html.ls-docs .find-jump,
+html.ls-docs .manual select,
+html.ls-docs .manual input[type=search],
+html.ls-docs .tools .search-box {
+  border-color: var(--doc-control);
+  background: var(--doc-code);
+  color: var(--ink);
+}
+html.ls-docs .tools .search-box input[type=search] { background: transparent; border: 0; outline: 0 }
+html.ls-docs .manual input::placeholder { color: var(--dim); opacity: 1 }
+html.ls-docs .manual kbd { color: var(--ash); background: var(--doc-fill); border-color: var(--line) }
+html.ls-docs .find-jump:hover { border-color: var(--rose) }
+html.ls-docs .manual input[type=range] {
+  accent-color: var(--rose);
+  background: linear-gradient(var(--doc-control),var(--doc-control)) center / 100% 1px no-repeat;
+}
+html.ls-docs .manual input::-webkit-slider-thumb { background: var(--rose) }
+html.ls-docs .manual input::-moz-range-thumb { background: var(--rose) }
+
+/* Executable code and its output are separate surfaces. */
+html.ls-docs .sample { background: var(--doc-code) }
+html.ls-docs .sample-label {
+  background: var(--doc-fill);
+  color: var(--dim);
+  border-color: var(--line);
+}
+html.ls-docs .sample-label :is(button,a),
+html.ls-docs :is(.copy-link,.paste),
+html.ls-docs .manual pre { color: var(--ink) }
+html.ls-docs .sample.out { background: var(--doc-output) }
+html.ls-docs .sample.out .sample-label { background: transparent; color: var(--ash) }
+html.ls-docs .sample.out pre { color: var(--doc-inline) }
+html.ls-docs .t-key { color: var(--rose) }
+html.ls-docs .t-str { color: var(--doc-string) }
+html.ls-docs .t-num { color: var(--doc-number) }
+html.ls-docs .t-comment { color: var(--doc-comment) }
+html.ls-docs .manual a:hover,
+html.ls-docs .manual button:not(.ls-theme):enabled:hover,
+html.ls-docs #task-notes .brief button:enabled:hover { color: var(--rose) }
+html.ls-docs .manual a.skip:hover { background: var(--ink); color: var(--bg) }
+
+/* Recolor only chart marks. Keep samples, opacities, dash patterns and positions. */
+html.ls-docs :is(#figure,.project-sheet,.arm-sheet) {
+  --p-red: var(--rose);
+  background: var(--doc-plot);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+html.ls-docs #figure text,
+html.ls-docs .project-sheet g[fill="#343737"] { fill: var(--dim) }
+html.ls-docs #figure text[fill="#363736"] { fill: var(--ink) }
+html.ls-docs #figure text:is([fill="#943b3d"],[fill="#902f32"]),
+html.ls-docs #figure polygon[fill="#b04a46"] { fill: var(--rose) }
+html.ls-docs #figure polygon[fill="#717b7d"] { fill: var(--doc-trace) }
+html.ls-docs #figure path:is([stroke="#d1d2cd"],[stroke="#d7d7d1"]),
+html.ls-docs .project-sheet g[stroke="#b7b8b4"] { stroke: var(--doc-grid) }
+html.ls-docs #figure polyline[stroke="#575e60"],
+html.ls-docs #figure path[stroke="#575f61"],
+html.ls-docs #read-rule { stroke: var(--doc-trace) }
+html.ls-docs #figure polyline[stroke="#272c2d"],
+html.ls-docs .project-sheet polyline[stroke="#313334"] { stroke: var(--ink) }
+html.ls-docs #figure path:is([stroke="#96383c"],[stroke="#8d3336"]),
+html.ls-docs .project-sheet polyline[stroke="#a03839"] { stroke: var(--rose) }
+html.ls-docs #figure circle,
+html.ls-docs #read-dot { fill: var(--rose); stroke: var(--doc-plot) }
+html.ls-docs #figure rect[fill="#f1f0ec"] { fill: var(--doc-plot) }
+html.ls-docs .project-line,
+html.ls-docs #project-readout,
+html.ls-docs .arm-label { border-color: var(--doc-grid) }
+html.ls-docs .project-line span,
+html.ls-docs #project-readout { color: var(--dim) }
+html.ls-docs #project-readout b,
+html.ls-docs .project-body .project-sheet b,
+html.ls-docs .pair-total,
+html.ls-docs #pair-result { color: var(--ink) }
+html.ls-docs #project-readout div:first-child b { color: var(--p-red) }
+html.ls-docs .run-bar > div,
+html.ls-docs .slab > div,
+html.ls-docs .pair-bars i { background: var(--doc-track) }
+html.ls-docs .slab > div::before { background: var(--ink) }
+html.ls-docs .project-marks i,
+html.ls-docs .pair-bars i::before,
+html.ls-docs #pair-chart i,
+html.ls-docs .arm-line i,
+html.ls-docs .arm-key span::before { background: var(--doc-trace) }
+html.ls-docs .project-marks .red,
+html.ls-docs .pair-bars div:first-child i::before,
+html.ls-docs #pair-chart span.focus i,
+html.ls-docs .arm-line i.arm-added,
+html.ls-docs .arm-key span + span::before { background: var(--rose) }
+html.ls-docs #pair-chart span.focus { background: var(--doc-current) }
+html.ls-docs #pair-chart,
+html.ls-docs .arm-scale > div { border-color: var(--doc-control) }
+html.ls-docs .arm-line > div { background-image: linear-gradient(to right,var(--doc-grid) 1px,transparent 1px) }
+html.ls-docs .arm-line > div::after { border-color: var(--ink) }

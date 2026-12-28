@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en" class="ls-paper" data-report="gait">
+<head>
+<script src="static/themes/theme.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can G1 follow a changing command? · LeapSim</title>
+<meta name="description" content="Follow 24 matched seeds through six training checks, then test what a correction model can predict about a walking Unitree G1 in simulation.">
+<meta name="theme-color" content="#faf9f6">
+<link rel="icon" href="static/img/brand.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/paper/edition.css">
+<style>
+.gait { --space: clamp(3.5rem,7vw,6.3rem); font-variant-numeric: tabular-nums; }
+.gait h1 { margin: .75rem 0 1.1rem; max-width: 16ch; font-size: clamp(2.55rem,6.7vw,5.6rem); line-height: 1; letter-spacing: -.063em; }
+.gait h2 { font-size: clamp(2rem,4vw,3.3rem); line-height: 1.05; }
+.gait h3 { font-size: clamp(1.35rem,2.2vw,1.85rem); line-height: 1.15; }
+.gait p { color: var(--text); }
+.gait a { text-decoration: underline; text-decoration-color: var(--rule); }
+.gait a:hover { text-decoration-color: currentColor; }
+.gait .eyebrow, .gait .smallcap { font: 500 .76rem/1.5 var(--mono); letter-spacing: .07em; text-transform: uppercase; }
+.gait .eyebrow { color: var(--scarlet); }
+.gait .eyebrow span { color: var(--muted); margin-inline: .5em; }
+.gait .intro { margin: clamp(2.3rem,5vw,4.5rem) 0 2rem; }
+.gait .intro > p:last-child { font-size: clamp(1.07rem,1.7vw,1.31rem); line-height: 1.42; letter-spacing: -.021em; max-width: 66ch; }
+.gait .plate { position: relative; background: #0b0c0e; color: var(--white); container-type: inline-size; }
+.gait .plate img { width: 100%; height: auto; }
+.gait .splash { position: absolute; inset: 0 auto 0 5.3%; width: 39%; display: flex; flex-direction: column; justify-content: center; }
+.gait .splash p { color: var(--fog); font-size: clamp(.91rem,1.68cqw,1.16rem); line-height: 1.38; }
+.gait .splash .smallcap { margin-bottom: 2.2cqw; color: var(--coral); font-size: clamp(.7rem,1.17cqw,.84rem); }
+.gait .splash strong { font-size: 9.5cqw; font-weight: 500; line-height: 1.03; letter-spacing: -.075em; }
+.gait .splash strong small { font-size: .54em; color: var(--fog); letter-spacing: -.055em; }
+.gait .splash strong:first-of-type { color: var(--coral); }
+.gait .splash strong + p { margin: .4em 0 0; }
+.gait .splash strong + p + strong { margin-top: 2.6cqw; }
+.gait .caption { display: flex; gap: .6rem 1.75rem; align-items: baseline; justify-content: space-between; padding-top: .9rem; }
+.gait .caption a { flex: none; color: var(--ink); font-weight: 500; }
+.gait .caption a:hover { color: var(--scarlet); }
+.gait .phone-film { display: none; }
+.gait .fine, .gait .caption, .gait .sources { color: var(--text); font-size: .92rem; line-height: 1.52; }
+.gait section { border-top: 1px solid var(--ink); margin-top: var(--space); padding-top: 1.15rem; }
+.gait .split, .gait .cols { display: grid; grid-template-columns: .95fr 1.05fr; gap: clamp(1.3rem,5vw,5rem); align-items: start; }
+.gait .split { margin: 1.1rem 0 2rem; }
+.gait .split p { font-size: clamp(1.03rem,1.45vw,1.16rem); line-height: 1.48; }
+.gait .cols { margin-top: 1.4rem; }
+.gait .cols h3 { margin-bottom: .65rem; }
+.gait .cols p + p { margin-top: .9rem; }
+.gait .cols strong, .gait p strong { color: var(--ink); }
+.gait details { margin-top: 1.45rem; border-block: 1px solid var(--rule); }
+.gait details[open] { padding-bottom: 1.25rem; }
+.gait summary { padding: 1rem 0; }
+.gait details .cols { margin: .25rem 0; }
+.gait table { border-collapse: collapse; text-align: right; width: 100%; }
+.gait caption { text-align: left; color: var(--text); font-size: .92rem; padding: 0 0 .75rem; }
+.gait th, .gait td { padding: .84em .46em; line-height: 1.24; border-bottom: 1px solid var(--rule); }
+.gait th { font-weight: 500; }
+.gait thead th { font-size: .86em; color: var(--text); border-bottom-color: var(--ink); vertical-align: bottom; }
+.gait tr > :first-child { padding-left: 0; text-align: left; }
+.gait tr > :last-child { padding-right: 0; }
+.gait tr.emphasis > * { color: var(--scarlet); font-weight: 600; }
+.gait tbody tr:last-child > * { border-bottom-color: var(--ink); }
+.gait .words { margin: .85rem 0; max-width: 85ch; }
+.gait .board { --focus: var(--coral); padding: clamp(1.1rem,3.8vw,2.75rem); background: var(--night); color: var(--white); }
+.gait .board p { color: var(--fog); }
+.gait .board .board-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.gait .board-head > div, .gait .list-key, .gait .list-key span { display: flex; align-items: center; }
+.gait .board button { color: var(--fog); font-variant-numeric: tabular-nums; min-height: 44px; line-height: 1.3; padding-inline: .92rem; text-align: center; border: 1px solid var(--dark-rule); }
+.gait .board button:hover { color: var(--white); background-color: #262b2e; }
+.gait .board button[aria-pressed="true"] { color: var(--night); background: var(--white); border-color: var(--white); font-weight: 500; }
+.gait .board .ticks { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); margin-top: 1.65rem; }
+.gait .board .ticks button { border-width: 0 0 2px; padding-inline: 0; }
+.gait .board .ticks button[aria-pressed="true"] { color: var(--coral); border-bottom-color: currentColor; background-color: #282122; }
+.gait .list-key { flex-wrap: wrap; gap: .45rem 1rem; margin-top: 1.65rem; font-size: .88rem; color: var(--fog); }
+.gait .list-key span { gap: .5rem; }
+.gait .matrix { margin: .9rem 0; }
+.gait .matrix > div { display: grid; grid-template-columns: 5rem 1fr 4.7rem; align-items: center; gap: 1.2rem; min-height: 3.55rem; border-block-start: 1px solid var(--dark-rule); }
+.gait .matrix > div:last-child { border-block-end: 1px solid var(--dark-rule); }
+.gait .matrix b { font-weight: 500; font-size: 1.12rem; }
+.gait .matrix .seeds { display: grid; grid-template-columns: repeat(24,minmax(0,1fr)); gap: min(.6vw,8px); justify-items: center; }
+.gait .dot { display: block; border: 1.5px solid #92989b; border-radius: 50%; width: min(100%,16px); aspect-ratio: 1; }
+.gait .dot.on { border-color: var(--coral); background: var(--coral); }
+.gait .list-key .dot { width: .79rem; }
+.gait .matrix .tally { text-align: right; white-space: nowrap; font-size: 1.4rem; letter-spacing: -.04em; }
+.gait .tally small { color: var(--fog); font-size: .72em; }
+.gait .status { min-height: 1.5em; font-size: .95rem; }
+.gait .board + .cols { margin: 1.6rem 0 2.25rem; }
+.gait .methods { font-size: .96rem; }
+.gait .methods dt { font-weight: 600; float: left; margin-right: .55rem; }
+.gait .methods dd { color: var(--text); }
+.gait .methods dd + dt, .gait .methods dd + dt + dd { margin-top: .42rem; }
+.gait .flag { color: var(--scarlet); }
+.gait .filters { display: flex; gap: 1rem; margin-bottom: 1.7rem; }
+.gait .filters label { display: grid; gap: .45rem; flex: 1; color: var(--text); font-size: .9rem; }
+.gait .filters select { width: 100%; min-height: 44px; padding: .6rem .65rem; background: var(--paper); color: var(--ink); font: 500 1rem/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif; border: 1px solid #8b8a86; border-radius: 0; }
+.gait select:focus-visible { outline: 2px solid var(--scarlet); outline-offset: 3px; }
+.gait .forecast { background-color: #edeae4; padding: clamp(1rem,3.8vw,2.6rem); }
+.gait .forecast .smallcap { color: var(--text); }
+.gait .measure { display: grid; align-items: baseline; grid-template-columns: 1fr auto; gap: .75rem; margin-top: 1.3rem; font-weight: 500; }
+.gait .measure strong { font-size: clamp(2rem,4.2vw,3.15rem); letter-spacing: -.05em; font-weight: 500; line-height: 1; }
+.gait .rail { background: #d8d5cd; height: .9rem; margin-top: .6rem; }
+.gait .rail i { display: block; height: 100%; background: currentColor; }
+.gait .forecast p { margin-top: 1.4rem; }
+.gait .inspect { margin: 1.5rem 0 0; display: grid; grid-template-columns: 1.12fr .88fr; gap: clamp(1.6rem,4vw,3.6rem); align-items: center; }
+.gait .inspect h3 { margin-bottom: .65rem; }
+.gait .inspect table { margin-top: 1rem; font-size: .96rem; }
+.gait .sources { margin-top: 1.6rem; }
+.gait .sources p + p { margin-top: .9rem; }
+@media (max-width: 760px) {
+  .gait .split, .gait .cols, .gait .inspect { grid-template-columns: 1fr; gap: 1rem; }
+  .gait .split { margin-bottom: 1.35rem; }
+  .gait .board .board-head > div { width: 100%; }
+  .gait .board .board-head button { flex: 1; }
+  .gait .board .ticks { font-size: .9rem; }
+  .gait .matrix > div { grid-template-columns: 1fr auto; padding-block: .7rem; row-gap: .42rem; }
+  .gait .matrix .seeds { grid-column: 1 / -1; grid-row: 2; gap: .85vw; }
+  .gait .matrix .tally { font-size: 1.12rem; }
+  .gait .matrix b { font-size: 1rem; }
+  .gait .caption { display: block; }
+  .gait .caption a { display: inline-block; padding-top: .5rem; }
+  .gait .caption .wide-film { display: none; }
+  .gait .phone-film { display: inline; }
+  .gait section .filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem; margin: 1.2rem 0; }
+  .gait .filters label:last-child { grid-column: 1 / -1; }
+  .gait .filters label { min-width: 0; }
+  .gait table { font-size: .87rem; }
+  .gait th, .gait td { padding-inline: .24em; }
+  .gait .inspect { gap: 1.8rem; }
+}
+@media (max-width: 600px) {
+  .gait .intro { margin-bottom: 1.4rem; }
+  .gait .plate img { aspect-ratio: 1.44; object-fit: cover; object-position: 70% center; }
+  .gait .splash { position: static; width: auto; padding: 1rem 1.2rem 1.5rem; display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: .4rem 1rem; }
+  .gait .splash .smallcap { grid-column: 1 / -1; }
+  .gait .splash strong { font-size: 13cqw; grid-row: 2; }
+  .gait .splash strong + p + strong, .gait .splash strong + p { margin-top: 0; }
+  .gait .splash p { font-size: .86rem; }
+  .gait .board { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
+  .gait .board button { padding-inline: .3rem; }
+  .gait .board .ticks { font-size: .82rem; }
+  .gait .list-key { font-size: .82rem; }
+  .gait .status { min-height: 3em; }
+  .gait .measure { font-size: .93rem; }
+  .gait .data th { overflow-wrap: anywhere; }
+}
+@media (max-width: 380px) {
+  .gait table { font-size: .79rem; }
+  .gait .board .ticks { font-size: .76rem; }
+  .gait .filters select { padding-inline: .32rem; }
+}
+@media print {
+  .gait .board, .gait .plate, .gait .filters { display: none; }
+  .gait details > :not(summary) { display: block; }
+  .gait .forecast, .gait table, .gait .cols { break-inside: avoid; }
+}
+</style>
+
+<link rel="stylesheet" href="static/themes/theme.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="bar bound" id="top">
+<a class="mark" href="./" aria-label="LeapSim home"><svg viewBox="0 0 37 34" width="36" height="34" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<nav aria-label="Sections"><a href="./#subjects">Subjects</a><a href="./#archive">Law library</a><a href="materials.html">Materials</a><a href="films.html">Films</a><a class="api" href="api.html">API</a></nav>
+<button type="button" hidden class="ls-theme" aria-label="Switch appearance">
+<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
+<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
+</button>
+<a class="manual" href="guide.html">User manual <i aria-hidden="true">↗</i></a></header>
+<main class="gait bound" id="main">
+<div class="intro">
+  <p class="eyebrow">Robot learning <span>/</span> Unitree G1</p>
+  <h1>Can G1 follow a changing command?</h1>
+  <p>Walk forward. Brake. Turn the other way. We changed how a simulated humanoid learns to correct a mistake, then measured how closely it followed a sequence of commands.</p>
+</div>
+<figure>
+  <div class="plate">
+    <img src="static/films/control-g1-wide.webp" alt="A simulated Unitree G1 midway through a step." width="1920" height="1080" fetchpriority="high">
+    <div class="splash">
+      <p class="smallcap">Target confirmed by 1,500 updates</p>
+      <strong>24<small> / 24</small></strong><p>Joint · Reward and gradient changes</p>
+      <strong>6<small> / 24</small></strong><p>Native · Original NablaPO</p>
+    </div>
+  </div>
+  <figcaption class="caption">
+    <span>The film follows an earlier G1 training run at a steady 0.80 m/s target. The comparisons below use separate runs.</span>
+    <a class="wide-film" href="static/films/two-tests-wide.mp4#t=0,18.25">Watch G1 · 18 s <i aria-hidden="true">↗</i></a>
+    <a class="phone-film" href="static/films/two-tests-portrait.mp4#t=0,18.25">Watch G1 · 18 s <i aria-hidden="true">↗</i></a>
+  </figcaption>
+</figure>
+<section id="training" aria-labelledby="training-title">
+  <p class="eyebrow">01 <span>/</span> Training · 24 matched seeds</p>
+  <div class="split">
+    <h2 id="training-title">More runs reached the target in about the same time.</h2>
+    <p>All 96 runs finished. Joint took <strong>253.54 seconds</strong> of trainer time on average, compared with <strong>251.81 seconds</strong> for Native. The difference was in how reliably G1 learned to track a command.</p>
+  </div>
+  <figure class="board" id="checkpoint-board" hidden aria-labelledby="check-title">
+    <div class="board-head">
+      <h3 id="check-title">Training updates</h3>
+      <div role="group" aria-label="Count a run when it meets this condition">
+        <button type="button" data-criterion="2" aria-pressed="true">Confirmed by then</button>
+        <button type="button" data-criterion="1" aria-pressed="false">Passed this check</button>
+      </div>
+    </div>
+    <div class="ticks" role="group" aria-label="Training updates">
+      <button type="button" data-index="0" aria-pressed="false">250</button>
+      <button type="button" data-index="1" aria-pressed="false">500</button>
+      <button type="button" data-index="2" aria-pressed="false">750</button>
+      <button type="button" data-index="3" aria-pressed="false">1,000</button>
+      <button type="button" data-index="4" aria-pressed="false">1,250</button>
+      <button type="button" data-index="5" aria-pressed="true">1,500</button>
+    </div>
+    <div class="list-key" aria-hidden="true"><span><i class="dot on"></i><span id="key-on">Confirmed</span></span><span><i class="dot"></i><span id="key-off">Unconfirmed</span></span></div>
+    <div class="matrix" aria-hidden="true">
+      <div data-method="native"><b>Native</b><span class="seeds"></span><span class="tally"></span></div>
+      <div data-method="time"><b>Time</b><span class="seeds"></span><span class="tally"></span></div>
+      <div data-method="score"><b>Score</b><span class="seeds"></span><span class="tally"></span></div>
+      <div data-method="joint"><b>Joint</b><span class="seeds"></span><span class="tally"></span></div>
+    </div>
+    <figcaption>
+      <p class="status" id="checkpoint-status" role="status" aria-atomic="true"></p>
+      <p class="fine">Each column follows one seed across the four methods. A run confirms the target on its second consecutive pass. Once confirmed, it stays in the cumulative count.</p>
+    </figcaption>
+  </figure>
+  <div class="cols">
+    <dl class="methods">
+      <dt>Native</dt><dd>Original NablaPO training.</dd>
+      <dt>Time</dt><dd>Rescales action gradients across time.</dd>
+      <dt>Score</dt><dd>Replaces 25% of each broad speed and turning reward with a score for correcting both errors together.</dd>
+      <dt>Joint</dt><dd>Combines the reward and gradient changes.</dd>
+    </dl>
+    <div><p>At 1,250 updates, <strong>20 Joint runs</strong> had confirmed the target, compared with <strong>five Score runs</strong>. Both reached 24 by the end.</p>
+    <p>Native passed the last check 10 times. Only six runs had passed two in a row. The same unmodified evaluation applied to every method.</p></div>
+  </div>
+  <table class="data">
+    <caption>Mean time per run in seconds across 24 seeds. Each run completed 1,500 updates.</caption>
+    <thead><tr><th scope="col">Method</th><th scope="col">Confirmed</th><th scope="col">Trainer<br>time</th><th scope="col">Full<br>process</th><th scope="col">Penalized<br>cost</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Native</th><td>6/24</td><td>251.81</td><td>428.07</td><td>466.65</td></tr>
+      <tr><th scope="row">Time</th><td>10/24</td><td>251.57</td><td>429.29</td><td>414.74</td></tr>
+      <tr><th scope="row">Score</th><td>24/24</td><td>254.86</td><td>435.47</td><td>246.07</td></tr>
+      <tr class="emphasis"><th scope="row">Joint</th><td>24/24</td><td>253.54</td><td>431.86</td><td>218.36</td></tr>
+    </tbody>
+  </table>
+  <p class="fine words">The trainer clock includes checkpoint writes and excludes warm-up, compilation and evaluation. Full process time includes overhead. <strong>Penalized cost</strong> assigns 540 seconds to any run that missed the target and uses time to confirmation otherwise. That artificial penalty explains the large cost gap. Neither measured clock shows a speed advantage for Joint over Native.</p>
+  <details>
+    <summary>Checkpoints and training conditions</summary>
+    <table>
+      <caption>Runs confirmed by each update / runs passing that check. Each column covers 24 runs.</caption>
+      <thead><tr><th scope="col">Update</th><th scope="col">Native</th><th scope="col">Time</th><th scope="col">Score</th><th scope="col">Joint</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">250</th><td>0 / 0</td><td>0 / 0</td><td>0 / 0</td><td>0 / 0</td></tr>
+        <tr><th scope="row">500</th><td>0 / 0</td><td>0 / 0</td><td>0 / 0</td><td>0 / 0</td></tr>
+        <tr><th scope="row">750</th><td>0 / 0</td><td>0 / 0</td><td>0 / 0</td><td>0 / 0</td></tr>
+        <tr><th scope="row">1,000</th><td>0 / 1</td><td>0 / 3</td><td>0 / 5</td><td>0 / 20</td></tr>
+        <tr><th scope="row">1,250</th><td>1 / 6</td><td>3 / 11</td><td>5 / 24</td><td>20 / 24</td></tr>
+        <tr><th scope="row">1,500</th><td>6 / 10</td><td>10 / 12</td><td>24 / 24</td><td>24 / 24</td></tr>
+      </tbody>
+    </table>
+    <div class="cols fine" style="margin-top:1.25rem">
+      <p>Each check required zero falls in 15 nominal commands, mean planar velocity error ≤ 0.10 m/s, mean turning rate error ≤ 0.12 rad/s and at most 12 falls in 240 randomized trials. A run had to finish and confirm by 540 trainer seconds. All runs finished within that time.</p>
+      <p>Each matched group used one H100. The 24 groups covered all orders of the four methods. Each update used 256 parallel worlds and 48 control steps. A separate 4,096-world collector supplied additional experience. We used the early joystick task in NablaEngine with a target fitting rate of 0.0006.</p>
+    </div>
+  </details>
+</section>
+
+<section id="switches" aria-labelledby="switch-title">
+  <p class="eyebrow">02 <span>/</span> Changing commands · MuJoCo replay</p>
+  <div class="split">
+    <h2 id="switch-title">What happens when G1 has to brake?</h2>
+    <p>We replayed each final policy on four difficult sequences. G1 had to brake or weave, then do each with left and right reversed. Joint passed <strong>90 of 96</strong> trials. Native passed <strong>31 of 96</strong>.</p>
+  </div>
+  <table>
+    <caption>First study · 24 policies per method, four difficult and eight ordinary scripts per policy.</caption>
+    <thead><tr><th scope="col">Scripts passed</th><th scope="col">Native</th><th scope="col">Time</th><th scope="col">Score</th><th scope="col">Joint</th></tr></thead>
+    <tbody>
+      <tr class="emphasis"><th scope="row">Difficult</th><td>31/96</td><td>58/96</td><td>77/96</td><td>90/96</td></tr>
+      <tr><th scope="row">Ordinary</th><td>192/192</td><td>192/192</td><td>192/192</td><td>192/192</td></tr>
+    </tbody>
+  </table>
+  <div class="cols">
+    <p>Each command lasted two seconds. After each of four changes we allowed one second to settle and scored the next second. A pass required no falls and average errors within the same speed and turning limits across the four changes.</p>
+    <p>The 59 extra passes amount to <strong>2.46 more difficult sequences per seed</strong>, out of four. A two-sided paired sign-flip test gave <i>p</i> = 0.000019 after Holm correction across 12 tests. The 24 seed pairs are the units of comparison.</p>
+  </div>
+</section>
+
+<section id="shaping" aria-labelledby="shape-title">
+  <p class="eyebrow">03 <span>/</span> Second study · 96 new policies</p>
+  <div class="split">
+    <h2 id="shape-title">How much does the reward model matter?</h2>
+    <p>A fresh set of 24 matched seeds kept the gradient change and varied the reward. All 96 runs confirmed the target. Neither of the two new reachability rewards showed a statistically significant advantage over a smooth reward.</p>
+  </div>
+  <table class="data">
+    <caption>Second study · 24 runs per reward. Lower confirmation time and lower tracking loss are better.</caption>
+    <thead><tr><th scope="col">Reward</th><th scope="col">Mean time to<br>confirm (s)</th><th scope="col">Difficult<br>passes</th><th scope="col">Mean difficult<br>loss</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Smooth</th><td>230.34</td><td>90/96</td><td>0.692</td></tr>
+      <tr><th scope="row">Joint</th><td>217.61</td><td>94/96</td><td>0.646</td></tr>
+      <tr><th scope="row">Terminal</th><td>221.46</td><td>94/96</td><td>0.645</td></tr>
+      <tr><th scope="row">Last three</th><td>218.75</td><td>93/96</td><td>0.636</td></tr>
+    </tbody>
+  </table>
+  <p class="fine words">All four methods passed all 192 ordinary trials each. None of the 1,152 replay trials ended in a fall. The two studies used different seeds, so their Joint rows describe different policies.</p>
+  <details>
+    <summary>How the four rewards and statistical tests differ</summary>
+    <div class="cols">
+      <div><p><strong>Smooth</strong> uses a Gaussian curve matched to Joint’s peak. <strong>Joint</strong> estimates whether a bounded correction can bring the velocity errors inside a target after one random disturbance.</p>
+      <p><strong>Terminal</strong> adds repeated disturbances and tests the last sample. <strong>Last three</strong> requires the final three samples to meet the target. Training uses each score scaled by its peak.</p></div>
+      <div><p>For each difficult trial we divided each settled mean error by its limit and kept the larger ratio, capped at four. A fall also scored four. We averaged over four trials per policy.</p>
+      <p>Five paired comparisons tested each of two outcomes, penalized cost and difficult loss. All ten exact sign-flip tests had Holm-adjusted <i>p</i> ≥ 0.309. The planned comparisons with Smooth covered Terminal and Last three. A direct Joint versus Smooth test was outside this set.</p></div>
+    </div>
+  </details>
+</section>
+
+<section id="forecast" aria-labelledby="forecast-title">
+  <p class="eyebrow">04 <span>/</span> Forecasts · 12 held-out seeds per policy type</p>
+  <div class="split">
+    <h2 id="forecast-title">Would you trust the forecast?</h2>
+    <p>On the difficult scripts, a model of repeated corrections predicted a terminal hit <strong>64.864%</strong> of the time for the Joint policies. The simulated G1 hit the target in <strong>26.507%</strong> of those checks.</p>
+  </div>
+  <p class="words">A script pass averages tracking after the robot settles. A terminal hit asks whether forward speed, sideways speed and turning rate all meet their limits at a particular instant, including times soon after a command change.</p>
+  <div class="filters" id="forecast-filters" hidden>
+    <label>Training reward<select id="g-reward"><option value="joint">Joint</option><option value="smooth">Smooth</option><option value="terminal">Terminal</option><option value="last3">Last three</option></select></label>
+    <label>Scripts<select id="g-group"><option value="stress">Difficult</option><option value="ordinary">Ordinary</option></select></label>
+    <label>Event to predict<select id="g-event"><option value="terminal">Terminal hit</option><option value="last3">Final three hits</option></select></label>
+  </div>
+  <div class="inspect" id="forecast-output" aria-live="polite" aria-atomic="true">
+    <figure class="forecast">
+      <figcaption class="smallcap" id="g-heading">Joint · Difficult · Terminal hit</figcaption>
+      <div class="measure flag">Mean forecast <strong id="g-estimate">64.864%</strong></div>
+      <div class="rail flag" aria-hidden="true"><i id="g-estimate-line" style="width:64.864%"></i></div>
+      <div class="measure">Observed <strong id="g-actual">26.507%</strong></div>
+      <div class="rail" aria-hidden="true"><i id="g-actual-line" style="width:26.507%"></i></div>
+      <p class="fine" id="g-count">2,850 hits in 10,752 checks across 12 held-out policies. Both bars run from 0 to 100%.</p>
+    </figure>
+    <div>
+      <h3>How far off was it?</h3>
+      <p>The Brier score averages the squared difference between a forecast and the outcome, 1 for a hit or 0 for a miss. A perfect forecast scores zero.</p>
+      <table>
+        <thead><tr><th scope="col">Forecast source</th><th scope="col">Brier score</th></tr></thead>
+        <tbody>
+          <tr class="emphasis"><th scope="row">Correction model</th><td id="g-raw">0.33145</td></tr>
+          <tr><th scope="row">Overall hit rate</th><td id="g-pooled">0.19492</td></tr>
+          <tr><th scope="row">Rate by script and timing</th><td id="g-schedule">0.12385</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="cols">
+    <p>Both reference forecasts learned from the first 12 seeds. One always predicts the overall hit rate for the selected reward, script group and event. The other uses the script, command change and time since that change. We evaluated both on the other 12 seeds.</p>
+    <p><strong>The forecast model stays separate from the training reward.</strong> We apply the same repeated-disturbance model to each policy’s replay and report its raw probabilities. This allows a direct check of what those numbers predict in simulation.</p>
+  </div>
+  <details>
+    <summary>Forecast model, sample and limits</summary>
+    <div class="cols">
+      <div><p>Each control step lasts 20 ms. We sampled 14 starting points after each command change, from step 5 to 70 in steps of five. At each starting point we averaged predictions for 5, 10, 20 and 30 steps ahead. We scored that single average against four binary outcomes with equal weights.</p>
+      <p>For each reward, 12 held-out policies × 4 difficult scripts × 4 changes × 14 starting points give 2,688 forecasts and 10,752 checks. Ordinary scripts double those counts. Windows overlap and the same scripts recur, so the checks are dependent.</p></div>
+      <div><p>At each step, each velocity error moves toward zero by at most 0.04 in its own units. Independent Gaussian noise follows, with standard deviations 0.12/√10 m/s on each planar axis and 0.16/√10 rad/s for yaw. The command stays fixed over the forecast.</p>
+      <p>A hit requires both absolute planar components ≤ 0.10/√2 m/s and absolute yaw rate error ≤ 0.12 rad/s. The two reference rates add one hit and one miss before division. This simplified model omits balance and contact. These results describe known simulator scripts and give no physical safety guarantee.</p></div>
+    </div>
+  </details>
+  <div class="sources">
+    <p><strong>Source and credit.</strong> Both studies trained the early joystick task in upstream NablaEngine with <a href="https://github.com/sailab-ai/NablaPO/tree/7519cca7154688844a46f1864e962f509298730f">NablaPO 7519cca</a>. LeapSim tested changes to the training signal within that setup. The Unitree Robotics G1 model comes from <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/f3b6013629c7b94f8ee93fd977b161fa8350f9bc/unitree_g1">MuJoCo Menagerie</a>. See the <a href="static/humanoid/LICENSE-G1.txt">model license and disclaimer</a>.</p>
+    <p><a href="reliability.html">Earlier single-disturbance experiment</a> &nbsp;·&nbsp; <a href="experiments.html#learning">Replay the walk</a> &nbsp;·&nbsp; <a href="films.html#control">Full film with captions</a></p>
+  </div>
+</section>
+</main>
+<footer class="bound"><a href="#top">LeapSim <i aria-hidden="true">↑</i></a><nav aria-label="More resources"><a href="guide.html">User manual</a><a href="api.html">API</a><a href="theory.html">Proofs</a><a href="films.html">Films</a><a href="experiments.html#measurements">All experiments</a></nav></footer>
+<script>
+(() => {
+  "use strict";
+  const page = document.querySelector("main.gait");
+  const find = selector => page.querySelector(selector);
+  const all = selector => Array.from(page.querySelectorAll(selector));
+  // Each digit is one matched seed in fixed order. Bit 0 is the current pass,
+  // bit 1 is confirmation by that checkpoint. Rows advance by 250 updates.
+  const checks = {
+  "native": [
+    "000000000000000000000000",
+    "000000000000000000000000",
+    "000000000000000000000000",
+    "000000001000000000000000",
+    "000010003110001000001000",
+    "001030113330103000003000"
+  ],
+  "time": [
+    "000000000000000000000000",
+    "000000000000000000000000",
+    "000000000000000000000000",
+    "000000000000100010010000",
+    "010011011000311130030000",
+    "131033003000233330030010"
+  ],
+  "score": [
+    "000000000000000000000000",
+    "000000000000000000000000",
+    "000000000000000000000000",
+    "000011000000001010000001",
+    "111133111111113131111113",
+    "333333333333333333333333"
+  ],
+  "joint": [
+    "000000000000000000000000",
+    "000000000000000000000000",
+    "000000000000000000000000",
+    "110111101101111111111101",
+    "331333313313333333333313",
+    "333333333333333333333333"
+  ]
+};
+  const rows = all("[data-method]");
+  const modes = all("[data-criterion]");
+  const points = all("[data-index]");
+  let index = 5, criterion = 2;
+  const render = () => {
+    for (const b of modes) b.setAttribute("aria-pressed", String(Number(b.dataset.criterion) === criterion));
+    for (const b of points) b.setAttribute("aria-pressed", String(Number(b.dataset.index) === index));
+    const confirmed = criterion === 2;
+    find("#key-on").textContent = confirmed ? "Confirmed" : "Passed";
+    find("#key-off").textContent = confirmed ? "Unconfirmed" : "Missed";
+    const summary = [];
+    for (const row of rows) {
+      const flags = checks[row.dataset.method][index];
+      const dots = row.querySelector(".seeds");
+      let count = 0;
+      dots.replaceChildren();
+      for (const value of flags) {
+        const reached = (Number(value) & criterion) !== 0;
+        if (reached) count++;
+        const dot = document.createElement("i");
+        dot.className = reached ? "dot on" : "dot";
+        dots.append(dot);
+      }
+      const total = document.createElement("small");
+      total.textContent = " / 24";
+      row.querySelector(".tally").replaceChildren(String(count), total);
+      summary.push(row.querySelector("b").textContent + " " + count);
+    }
+    find("#checkpoint-status").textContent = (confirmed ? "Confirmed by " : "Passed at ") +
+      points[index].textContent + " updates · " + summary.join(", ") + " out of 24.";
+  };
+  for (const b of modes) b.addEventListener("click", () => { criterion = Number(b.dataset.criterion); render(); });
+  for (const b of points) b.addEventListener("click", () => { index = Number(b.dataset.index); render(); });
+  render();
+  find("#checkpoint-board").hidden = false;
+
+  // Per-policy, per-script-group, per-event held-out summaries.
+  const forecasts = {"joint/ordinary/terminal":{"count":21504,"hits":18024,"observed":"83.817","forecast":"77.057","raw":"0.13097","pooled":"0.13578","schedule":"0.09504"},
+    "joint/ordinary/last3":{"count":21504,"hits":16711,"observed":"77.711","forecast":"53.654","raw":"0.21853","pooled":"0.17353","schedule":"0.12197"},
+    "joint/stress/terminal":{"count":10752,"hits":2850,"observed":"26.507","forecast":"64.864","raw":"0.33145","pooled":"0.19492","schedule":"0.12385"},
+    "joint/stress/last3":{"count":10752,"hits":2130,"observed":"19.810","forecast":"43.245","raw":"0.20234","pooled":"0.15905","schedule":"0.08881"},
+    "smooth/ordinary/terminal":{"count":21504,"hits":18069,"observed":"84.026","forecast":"77.086","raw":"0.13028","pooled":"0.13441","schedule":"0.09306"},
+    "smooth/ordinary/last3":{"count":21504,"hits":16721,"observed":"77.758","forecast":"53.693","raw":"0.21892","pooled":"0.17318","schedule":"0.12220"},
+    "smooth/stress/terminal":{"count":10752,"hits":2789,"observed":"25.939","forecast":"64.679","raw":"0.33199","pooled":"0.19213","schedule":"0.12039"},
+    "smooth/stress/last3":{"count":10752,"hits":2080,"observed":"19.345","forecast":"43.052","raw":"0.20102","pooled":"0.15604","schedule":"0.08694"},
+    "terminal/ordinary/terminal":{"count":21504,"hits":17918,"observed":"83.324","forecast":"77.026","raw":"0.13362","pooled":"0.13899","schedule":"0.09717"},
+    "terminal/ordinary/last3":{"count":21504,"hits":16514,"observed":"76.795","forecast":"53.616","raw":"0.21923","pooled":"0.17822","schedule":"0.12403"},
+    "terminal/stress/terminal":{"count":10752,"hits":2670,"observed":"24.833","forecast":"64.691","raw":"0.33843","pooled":"0.18678","schedule":"0.11740"},
+    "terminal/stress/last3":{"count":10752,"hits":1964,"observed":"18.266","forecast":"43.049","raw":"0.20082","pooled":"0.14947","schedule":"0.08052"},
+    "last3/ordinary/terminal":{"count":21504,"hits":17994,"observed":"83.677","forecast":"77.041","raw":"0.13212","pooled":"0.13689","schedule":"0.09715"},
+    "last3/ordinary/last3":{"count":21504,"hits":16614,"observed":"77.260","forecast":"53.655","raw":"0.21923","pooled":"0.17593","schedule":"0.12562"},
+    "last3/stress/terminal":{"count":10752,"hits":2690,"observed":"25.019","forecast":"64.649","raw":"0.33743","pooled":"0.18769","schedule":"0.11699"},
+    "last3/stress/last3":{"count":10752,"hits":2040,"observed":"18.973","forecast":"43.034","raw":"0.20116","pooled":"0.15373","schedule":"0.08477"}};
+  const fields = all("#forecast-filters select");
+  const updateForecast = () => {
+    const row = forecasts[fields.map(s => s.value).join("/")];
+    find("#g-heading").textContent = fields.map(s => s.selectedOptions[0].textContent).join(" · ");
+    for (const [key,value] of [["estimate",row.forecast],["actual",row.observed]]) {
+      find("#g-" + key).textContent = value + "%";
+      find("#g-" + key + "-line").style.width = value + "%";
+    }
+    find("#g-count").textContent = row.hits.toLocaleString("en-US") + " hits in " +
+      row.count.toLocaleString("en-US") + " checks across 12 held-out policies. Both bars run from 0 to 100%.";
+    for (const key of ["raw","pooled","schedule"]) find("#g-" + key).textContent = row[key];
+  };
+  for (const select of fields) select.addEventListener("change", updateForecast);
+  updateForecast();
+  find("#forecast-filters").hidden = false;
+})();
+</script>
+</body>
+</html>

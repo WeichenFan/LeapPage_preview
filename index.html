@@ -1,162 +1,87 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="ls-paper" data-report="index">
 <head>
+<script src="static/themes/theme.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LeapSim · Agentic Physics for Robot Learning</title>
-<meta name="description" content="Explore how LeapSim tests robot actions across simulated worlds. Replay six decisions, explore physics by subject and see what Lean verifies.">
+<meta name="description" content="Simulate robot actions and physical systems in parallel. Run experiments across 36 subjects, inspect 100 materials and build your first task with LeapSim.">
 <meta property="og:title" content="LeapSim · Agentic Physics for Robot Learning">
-<meta property="og:image" content="https://weichenfan.github.io/LeapPage_preview/static/img/worlds-wide.jpg">
-<meta name="theme-color" content="#111416">
-<link rel="stylesheet" href="static/style.css?v=1227p">
+<meta property="og:image" content="https://weichenfan.github.io/LeapPage_preview/static/lab/first.webp">
+<meta name="theme-color" content="#faf9f6">
 <link rel="icon" href="static/img/brand.svg" type="image/svg+xml">
-<link rel="stylesheet" href="static/solid.css?v=1227p">
-<link rel="stylesheet" href="static/learn.css?v=1227p">
-<link rel="stylesheet" href="static/speed.css?v=1227p">
-<link rel="stylesheet" href="static/player.css?v=1227p">
-<link rel="stylesheet" href="static/research/training.css?v=1227p">
-<link rel="stylesheet" href="static/research/subjects.css?v=1227p">
-<link rel="stylesheet" href="static/docs/links.css"><link rel="stylesheet" href="static/writing/player.css">
-<link rel="stylesheet" href="static/writing/essay.css">
-<script type="module" src="static/writing/player.js?v=1228d"></script>
-<link rel="stylesheet" href="static/research/evidence.css?v=1228h">
-</head>
-<body>
-<a class="skip" href="#subjects">Skip to subjects</a>
+<link rel="stylesheet" href="static/paper/edition.css">
 
-<header class="mast wrap" id="top">
-  <a class="wordmark" href="#top" aria-label="LeapSim home">
-    <svg viewBox="0 0 37 34" width="36" height="34" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>
-    LeapSim
-  </a>
-  <nav aria-label="Explore LeapSim" id="mainnav">
-    <a href="#subjects">Subjects</a><a href="#archive">Law library</a><a href="#learning">Learning</a><a href="fusion.html">Fusion</a><a href="theory.html">Theory</a><a href="films.html">Films</a><a href="guide.html">Guide</a><a href="api.html">API <span aria-hidden="true">↗</span></a>
-  </nav>
-  <button type="button" id="nav-toggle" aria-expanded="false" aria-controls="mainnav" hidden>Menu <span aria-hidden="true">+</span></button>
-</header>
-<main>
-  <section id="cinema" class="wrap" aria-label="Four views of LeapSim">
-    <div class="feature" data-scene="worlds">
-      <picture class="hero-image">
-        <source media="(max-width:640px)" srcset="static/img/worlds-portrait.jpg">
-        <img id="hero-still" src="static/img/worlds-wide.jpg" fetchpriority="high" width="1600" height="900" alt="A backlit robot arm stands in a hall filled with other arms.">
-      </picture>
-      <div class="feature-copy" aria-live="polite" aria-atomic="true">
-        <h1 id="headline">One law.<br>Many worlds.</h1>
-        <p id="hero-line">Test a robot’s next move across thousands of simulated worlds with LeapSim.</p>
-        <a class="action" id="hero-action" href="#subjects">Explore subjects <span aria-hidden="true">↓</span></a>
-      </div>
-      <button type="button" id="enlarge" aria-label="View both compositions of Worlds" title="View both compositions" hidden>
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg>
-      </button>
+<link rel="stylesheet" href="static/themes/theme.css">
+<link rel="stylesheet" href="static/lab/film.css">
+<script defer src="static/lab/film.js"></script>
+</head><body><a class="skip" href="#main">Skip to main content</a>
+<header class="bar bound" id="top">
+<a class="mark" href="./" aria-label="LeapSim home"><svg viewBox="0 0 37 34" width="36" height="34" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<nav aria-label="Sections"><a href="#subjects">Subjects</a><a href="#archive">Law library</a><a href="materials.html">Materials</a><a href="films.html">Films</a><a class="api" href="api.html">API</a></nav>
+<button type="button" hidden class="ls-theme" aria-label="Switch appearance">
+<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
+<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
+</button>
+<a class="manual" href="guide.html">User manual <i aria-hidden="true">↗</i></a></header><main id="main"><section id="overview" aria-labelledby="name">
+<div class="prologue">
+  <div class="panorama">
+    <video id="lab-loop" muted autoplay playsinline loop preload="none" aria-label="Studio film of a laboratory with 1,024 robot workstations, pendulums, copper coils, falling grains and material samples" aria-describedby="film-summary"></video>
+    <picture id="lab-cover">
+      <source media="(max-width: 700px)" srcset="static/lab/first-mobile.webp">
+      <img src="static/lab/first.webp" alt="" width="1920" height="1080" fetchpriority="high">
+    </picture>
+    <div class="prose">
+      <h1 id="name">From molecular dynamics<br>to a robot’s grasp.</h1>
+      <p>Run thousands of physics experiments in parallel with LeapSim.</p>
+      <a class="start" href="#subjects">Explore subjects <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg></a>
     </div>
-    <div class="reel" role="group" aria-label="Select a scene" hidden>
-      <button type="button" aria-pressed="false" aria-label="Show Gate">
-        <span class="take">Gate<small aria-hidden="true">01</small></span>
-        <span class="thumbnails"><img src="static/img/gate-wide.jpg" width="1600" height="900" alt="" loading="lazy"><img src="static/img/gate-portrait.jpg" width="739" height="1600" alt="" loading="lazy"></span>
+    <div class="lab-controls">
+      <button hidden type="button" id="transport" aria-controls="lab-loop" aria-label="Play film">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M7 4.8v14.4L19 12z"/><path class="pause" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
       </button>
-      <button type="button" aria-pressed="true" aria-label="Show Worlds">
-        <span class="take">Worlds<small aria-hidden="true">02</small></span>
-        <span class="thumbnails"><img src="static/img/worlds-wide.jpg" width="1600" height="900" alt="" loading="lazy"><img src="static/img/worlds-portrait.jpg" width="739" height="1600" alt="" loading="lazy"></span>
-      </button>
-      <button type="button" aria-pressed="false" aria-label="Show Grains">
-        <span class="take">Grains<small aria-hidden="true">03</small></span>
-        <span class="thumbnails"><img src="static/img/grains-wide.jpg" width="1600" height="900" alt="" loading="lazy"><img src="static/img/grains-portrait.jpg" width="739" height="1600" alt="" loading="lazy"></span>
-      </button>
-      <button type="button" aria-pressed="false" aria-label="Show Dawn">
-        <span class="take">Dawn<small aria-hidden="true">04</small></span>
-        <span class="thumbnails"><img src="static/img/dawn-wide.jpg" width="1600" height="900" alt="" loading="lazy"><img src="static/img/dawn-portrait.jpg" width="739" height="1600" alt="" loading="lazy"></span>
-      </button>
+      <a id="expand" aria-label="Watch film full screen" href="films.html#worlds">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="square" stroke-width="1.7" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg>
+      </a>
     </div>
-  </section>
-  <dialog id="stills" aria-labelledby="frame-title">
-    <div class="lightbar"><h2 id="frame-title">Worlds</h2><button type="button" class="close" aria-label="Close stills">Close <span aria-hidden="true">×</span></button></div>
-    <div class="frames"><img id="wide-shot" alt=""><img id="tall-shot" alt=""></div>
-    <div class="lightbar"><p id="frame-description"></p><div><button type="button" aria-label="Previous scene" id="prev-shot">←</button><button type="button" aria-label="Next scene" id="next-shot">→</button></div></div>
-  </dialog>
-
-  <section id="subjects" class="wrap section" aria-labelledby="subjects-title">
-    <div class="intro">
-      <div><p class="kind">Research experiments</p><h2 id="subjects-title">Subjects</h2></div>
-      <p>Follow a robot’s first steps, a ripple through a crystal or a flake of graphite. Change one quantity, inspect the equation and see how well the prediction holds up.</p>
+    <p id="film-summary" class="unseen">A 24-second studio illustration, with scene descriptions in the film gallery. The experiments below report simulation results.</p>
+  </div>
+  <div class="reel">
+    <div class="chapters" role="group" aria-label="Film chapters" hidden>
+      <button type="button" data-at="0" aria-current="true">Robot lab</button>
+      <button type="button" data-at="4.8">Pendulums</button>
+      <button type="button" data-at="7.8">Coils</button>
+      <button type="button" data-at="9.6">Grains</button>
+      <button type="button" data-at="14.4">Materials</button>
+      <button type="button" data-at="18">1,024 stations</button>
     </div>
-    <div class="study-film"><a href="films.html#control"><span aria-hidden="true">▶</span> Watch the films</a> &nbsp; · &nbsp; <a href="#writing">Ink and graphite ↓</a> &nbsp; · &nbsp; <a href="#measurements">Test a prediction ↓</a></div>
-    <div class="study-features">
-      <a href="#learning"><img loading="lazy" width="1600" height="900" src="static/humanoid/g1-1000-05.webp" alt="A simulated G1 lifts its trailing foot at 4.185 s, after 1,000 updates.">
-        <span>Humanoid control <i aria-hidden="true">↘</i></span><p>Can a learned gait hold 0.8 m/s?</p></a>
-      <a href="fusion.html"><img loading="lazy" width="1600" height="900" src="static/fusion/torus.png" alt="A luminous plasma ring inside a cutaway vessel.">
-        <span>Fusion physics <i aria-hidden="true">↗</i></span><p>How much delay can feedback tolerate?</p></a>
-      <a href="#crystal"><img loading="lazy" width="1600" height="900" src="static/research/seven.webp" alt="Rows of nine sites show successive instants of a one-dimensional wave, with displacements magnified four times.">
-        <span>Molecular dynamics <i aria-hidden="true">↘</i></span><p>What sets the frequency of a crystal?</p></a>
-      <a href="impact.html"><img loading="lazy" width="1600" height="900" src="static/research/impact.webp" alt="An illustrated sliotar just above a steel impact plate.">
-        <span>Impact mechanics <i aria-hidden="true">↗</i></span><p>Can slow impacts predict fast ones?</p></a>
-      <a href="lead.html#motion"><img loading="lazy" width="1920" height="1080" src="static/films/lead-break.jpg" alt="A thin 2H lead presses against a plate in the simulated break test.">
-        <span>Pencil fracture <i aria-hidden="true">↗</i></span><p>What happens after the lead snaps?</p></a>
-      <a href="elastomer.html"><img loading="lazy" width="1600" height="900" src="static/research/hold.webp" alt="A rubber cylinder bulges between the platens of an illustrated compression test.">
-        <span>Soft materials <i aria-hidden="true">↗</i></span><p>What happens when the plates stop?</p></a>
-    </div>
-    <section class="measures" id="measurements" aria-labelledby="measure-title">
-      <div class="measure-head"><h3 id="measure-title">Put a prediction to the test</h3><a href="evidence.html">Audit a prediction ↗</a></div>
-      <div class="catalog-tools">
-      <div class="measure-filter" role="group" aria-label="Filter experiments" hidden><button type="button" aria-pressed="true" data-scope="All">All <span>50</span></button><button type="button" aria-pressed="false" data-scope="Materials">Materials <span>24</span></button><button type="button" aria-pressed="false" data-scope="Control">Control <span>16</span></button><button type="button" aria-pressed="false" data-scope="Physics">Physics <span>10</span></button></div>
-        <label class="catalog-search" hidden><svg aria-hidden="true" viewBox="0 0 20 20" width="19" height="19"><circle cx="8.25" cy="8.25" r="6.25"/><path d="m13 13 5 5"/></svg><input id="find-experiment" type="search" placeholder="Find an experiment" aria-label="Search experiments" autocomplete="off"></label>
-      </div>
-      <div id="catalog-list">
-      <a class="measure-card" data-scope="Control" data-keywords="robot humanoid NablaPO RL learning walking reward tracking probability Brier calibration" href="reliability.html"><span>G1 forecasts</span><b>Can a good reward make a bad prediction?</b><em>96 policies</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" data-keywords="recoil graphite rupture 2H writing beam" href="lead.html"><span>Pencil fracture</span><b>How much force snaps a pencil lead?</b><em>11 break loads</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" data-keywords="drying water retention wet hydrology capillary geoscience soils Brooks Corey van Genuchten" href="retention.html"><span>Soil and water</span><b>How much water does dry soil hold?</b><em>493 samples</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" data-keywords="alloy dynamic modulus steel IN718 titanium resonance flexural vibration bending temperature" href="bendingmodes.html"><span>Hot metal</span><b>Can you hear a metal bar soften?</b><em>Three alloys</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Physics" data-keywords="accuracy uncertainty calibration robotics contact MIT coverage robot sliding friction ABS Delrin" href="pushing.html"><span>Planar pushing</span><b>Can a 90% radius miss 497 of 500 pushes?</b><em>Four surfaces</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Physics" data-keywords="mechanics wood pivot rigid impact motion release rocking energy" href="rocking.html"><span>Rocking blocks</span><b>When does a bigger block predict a smaller one?</b><em>Six test blocks</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Physics" data-keywords="ice freezing water convection temperature moving phase front heat transfer" href="freezing.html"><span>Ice growth</span><b>Why does the model make too much ice?</b><em>64 late readings</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" data-keywords="argon molecular dynamics Lennard-Jones liquid matter MDAnalysis g(r) RDF neutrons scattering radial distribution" href="liquid.html"><span>Liquid argon</span><b>How far away is the next atom?</b><em>28 simulations</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" data-keywords="rheology ink stress shear viscosity rate fluid loading sweep" href="rheology.html"><span>The return sweep</span><b>Does a fluid follow the same curve back?</b><em>1,479 readings</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Physics" data-keywords="uncertainty realism agentic steel impact repeats evidence validation" href="evidence.html"><span>Measurement</span><b>When can the same readings reverse a result?</b><em>2 tests + 1 illustration</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" data-keywords="impact fracture wear abrasion brick mechanics erosion rock" href="abrasion.html"><span>Brick wear</span><b>How much brick does a harder hit remove?</b><em>Two test heights</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" data-keywords="steel 316L dynamic modulus elastic stiffness high temperature thermomechanics BAM" href="stiffness.html"><span>Steel beyond 400 °C</span><b>Will a trend carry over to a new wall?</b><em>18 specimens</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Control" data-keywords="NablaPO control robot stress transfer humanoid G1 reinforcement learning walk" href="commands.html"><span>G1 command changes</span><b>Can a walking policy brake and turn?</b><em>864 trials</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Control" data-keywords="NablaPO robot tracking blend time gradients learning humanoid G1 policy" href="blend.html"><span>G1 rewards</span><b>How much of the reward should change?</b><em>24 matched groups</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Control" data-keywords="NablaPO G1 learning training parallelism width batch 256 GPU walking" href="width.html"><span>G1 learning</span><b>How many parallel worlds help a humanoid learn?</b><em>96 training runs</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Physics" data-keywords="IV cell photovoltaic diode energy electricity current voltage resistance heat solar" href="solar.html"><span>Solar power</span><b>Where did the missing watts go?</b><em>400 held scans</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" data-keywords="acoustics sound absorption insulation frequencies humidity soundproof prediction interval" href="acoustic.html"><span>Sound absorption</span><b>What happens to the prediction at 100% humidity?</b><em>648 spectra</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" data-keywords="earth rock geology geophysics ultrasound compression loading acoustics seismic Dakota P waves S waves" href="granite.html"><span>Granite under load</span><b>How well do wave speeds repeat?</b><em>Six channels</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Control" data-keywords="joint native target learning rate G1 NablaPO humanoid accuracy numerical stability half step walking" href="rate.html"><span>G1 stability</span><b>Does a smaller step keep a learner on its feet?</b><em>24 matched groups</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" data-keywords="polymer electromagnetic complex permittivity electric response materials Debye" href="dielectric.html"><span>Dielectric response</span><b>Can one sweep predict another location?</b><em>761 frequencies</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Control" data-keywords="humanoid reachability reward nabla nablaPO reinforcement learning RL training" href="factorial.html"><span>G1 learning</span><b>Which change doubled the success count?</b><em>24 matched seeds</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" data-keywords="steel rail plastic indentation mechanics" href="steel.html"><span>Steel contact</span><b>How deep is the mark after the load lifts?</b><em>18 scans</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Control" data-keywords="walking tracking reachability g1 humanoid joint smooth 48 NablaPO" href="short.html"><span>G1 rewards</span><b>Can a smooth reward match a probability?</b><em>96 training runs</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" data-keywords="viscoelastic loss modulus storage relaxation rubber" href="spectra.html"><span>Polymer spectra</span><b>How much energy returns on each cycle?</b><em>12 curves</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" data-keywords="capillary paper transport liquid flow" href="wetting.html"><span>Wetting</span><b>How far does water spread uphill?</b><em>15 published fits</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Control" data-keywords="NablaPO joystick walking stress" href="switches.html"><span>G1 commands</span><b>Can the gait adapt when the command changes?</b><em>12 sequences</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" data-keywords="heat capacity cryogenic Debye" href="chrysoberyl.html"><span>Crystal heat</span><b>Can one model cover the coldest readings?</b><em>92 readings</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Control" data-keywords="batch window horizon training command speed NablaPO" href="compact.html"><span>G1 tuning</span><b>What do three seconds buy in tracking accuracy?</b><em>24 matched seeds</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" href="memory.html"><span>Rubber</span><b>How much stress remains hours later?</b><em>2 datasets</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Control" href="tracking.html"><span>G1 tracking</span><b>How much time does a correction need?</b><em>96 training runs</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Physics" href="impact.html"><span>Impact mechanics</span><b>Can a slow bounce predict a faster one?</b><em>41 held impacts</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" href="ceramics.html"><span>Ceramic strength</span><b>Can seven labs predict the eighth?</b><em>480 readings</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Control" href="matched.html"><span>G1 reward shape</span><b>Does a probability score beat a smooth one?</b><em>24 matched groups</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" href="sapphire.html"><span>Sapphire</span><b>How much heat does a crystal store?</b><em>5 held temperatures</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Control" href="horizon.html"><span>Training windows</span><b>Do faster updates help a humanoid learn?</b><em>96 training runs</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Physics" href="friction.html"><span>Sliding contact</span><b>Can a friction step add energy?</b><em>3 step sizes</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" href="elastomer.html"><span>Soft solids</span><b>What changes when strain stays fixed?</b><em>10 materials</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" href="fragments.html"><span>Graphite</span><b>Can wear alone tell us if a flake broke?</b><em>2 matched films</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Control" href="g1-reward.html"><span>G1 rewards</span><b>Can a tighter reward hurt tracking?</b><em>96 training runs</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Physics" href="glass.html"><span>Optics</span><b>When does light turn back?</b><em>5 historical glasses</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" href="viscosity.html"><span>Fluid mechanics</span><b>Can two tables in one paper disagree?</b><em>110 readings</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" href="wires.html"><span>Electrical resistance</span><b>Can one wire predict another?</b><em>5 target wires</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" href="monel.html"><span>Thermal expansion</span><b>How far off is a 300 mm rod?</b><em>5 held temperatures</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Control" href="g1.html"><span>Humanoid control</span><b>Can a smaller batch learn to walk sooner?</b><em>288 training runs</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Control" href="reward.html"><span>Reachable sets</span><b>When should the reward change?</b><em>16 control steps</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Control" href="guide.html#rl"><span>Drawer control</span><b>Does dense reward help on a fresh start?</b><em>24 pairs of policies</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" href="transfer.html"><span>New specimen</span><b>Does the same law fit a second rod?</b><em>2 heating cycles</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Physics" href="thermal.html"><span>Heat flow</span><b>When does a finer grid get worse?</b><em>31 material curves</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Materials" href="graphite.html"><span>Tribology</span><b>How much lead comes off the pencil?</b><em>11 paper wear rates</em><i aria-hidden="true">↗</i></a>
-      <a class="measure-card" data-scope="Physics" href="oscillator.html"><span>Mechanics</span><b>Can a spring gain energy without a drive?</b><em>3 solutions</em><i aria-hidden="true">↗</i></a>
-      </div>
-      <div class="catalog-end" hidden><span id="catalog-count" role="status"></span><button type="button" id="catalog-more" aria-controls="catalog-list" aria-expanded="false">Show all experiments ↓</button></div>
-    </section>
+    <a href="films.html#worlds" class="whole"><span>Studio film</span> 0:24 <i aria-hidden="true">↗</i></a>
+  </div>
+</div>
+<div class="bound">
+<div class="ways" aria-label="What you can do with LeapSim">
+<a href="guide.html#tabletop"><h3>Build a scene <i>↗</i></h3><p>Set up a robot, choose a material and define a successful lift.</p></a>
+<a href="guide.html#own-task"><h3>Train a policy <i>↗</i></h3><p>Import an object, train an actor and replay it in new worlds.</p></a>
+<a href="theory.html"><h3>Check a law <i>↗</i></h3><p>Trace an equation to its assumptions, proof and numerical tests.</p></a>
+</div>
+<details id="grasp"><summary>Which grasp holds? <span>76.19% → <strong>98.82%</strong> across 32,768 simulated test worlds</span></summary>
+<figure class="teaser">
+<div class="photo-stage">
+<img src="static/img/worlds-wide.jpg" alt="Studio illustration of parallel robot arms, each representing a possible world." width="1920" height="1080" loading="lazy">
+<div class="test"><h2>Which grasp holds?</h2>
+<p>32,768 new simulated worlds per grasp</p>
+<div class="split"><div class="trial naive"><h3>Nominal</h3><span>10 N · 45 mm in</span><strong>76.19%</strong></div><div class="trial chosen"><h3>Selected</h3><span>45 N · 25 mm in</span><strong>98.82%</strong></div></div>
+<div class="axis"><strong>Box rise (mm)</strong><span>48 traces each</span></div>
+<div class="plots" role="img" aria-label="Example lifts from zero to two hundred millimetres. Several nominal grasps drop the box. Most selected grasps finish together near the target."><div class="ticks" aria-hidden="true"><span>200</span><span>100</span><span>0</span></div><div class="plot naive"><svg viewBox="0 0 152 92" aria-hidden="true"><path d="M0 6H152M0 46H152M0 86H152" class="graticule"/><g class="curves"><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,85.20 81.30,84.00 84.84,82.80 88.37,80.80 91.91,78.40 95.44,75.60 98.98,72.40 102.51,69.60 106.05,76.80 109.58,79.20 113.12,83.20 116.65,86.00 120.19,86.00 123.72,86.00 127.26,86.00 130.79,86.00 134.33,86.00 137.86,86.00 141.40,86.00 144.93,86.00 148.47,86.00 152.00,86.00"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.60 88.37,72.00 91.91,65.20 95.44,57.60 98.98,49.20 102.51,40.80 106.05,32.80 109.58,25.60 113.12,19.60 116.65,15.20 120.19,12.00 123.72,10.00 127.26,9.20 130.79,8.40 134.33,8.40 137.86,8.00 141.40,8.00 144.93,8.00 148.47,8.00 152.00,8.00"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.20 77.77,83.60 81.30,80.80 84.84,76.80 88.37,70.80 91.91,64.00 95.44,56.40 98.98,48.00 102.51,39.60 106.05,31.60 109.58,24.40 113.12,18.40 116.65,13.60 120.19,10.80 123.72,8.80 127.26,8.00 130.79,7.60 134.33,7.20 137.86,6.80 141.40,6.80 144.93,6.80 148.47,6.80 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.00 81.30,81.20 84.84,76.80 88.37,71.20 91.91,64.40 95.44,56.40 98.98,48.00 102.51,39.60 106.05,31.60 109.58,24.00 113.12,18.00 116.65,13.60 120.19,10.40 123.72,8.80 127.26,7.60 130.79,7.20 134.33,6.80 137.86,6.80 141.40,6.80 144.93,6.80 148.47,6.80 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.80 81.30,83.20 84.84,81.20 88.37,78.40 91.91,75.60 95.44,72.40 98.98,69.60 102.51,68.00 106.05,66.00 109.58,62.80 113.12,59.20 116.65,63.60 120.19,72.40 123.72,72.80 127.26,72.80 130.79,72.80 134.33,72.80 137.86,72.80 141.40,72.80 144.93,72.80 148.47,72.80 152.00,72.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.00 81.30,81.20 84.84,76.80 88.37,71.20 91.91,64.40 95.44,56.40 98.98,48.00 102.51,39.60 106.05,31.60 109.58,24.00 113.12,18.00 116.65,13.60 120.19,10.40 123.72,8.80 127.26,8.00 130.79,7.20 134.33,7.20 137.86,6.80 141.40,6.80 144.93,6.80 148.47,6.80 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,84.40 81.30,81.60 84.84,77.60 88.37,72.00 91.91,65.20 95.44,57.20 98.98,48.80 102.51,40.40 106.05,32.40 109.58,25.20 113.12,19.20 116.65,14.40 120.19,11.20 123.72,9.60 127.26,8.80 130.79,8.00 134.33,8.00 137.86,7.60 141.40,7.60 144.93,7.60 148.47,7.60 152.00,7.60"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,85.20 81.30,84.00 84.84,81.60 88.37,79.20 91.91,76.00 95.44,72.40 98.98,68.00 102.51,62.00 106.05,54.80 109.58,47.60 113.12,41.60 116.65,37.20 120.19,34.00 123.72,32.40 127.26,31.20 130.79,30.80 134.33,30.40 137.86,30.40 141.40,30.40 144.93,30.40 148.47,30.40 152.00,30.40"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,85.20 81.30,82.40 84.84,78.40 88.37,72.80 91.91,66.00 95.44,58.40 98.98,50.00 102.51,41.60 106.05,33.60 109.58,26.40 113.12,20.40 116.65,15.60 120.19,12.40 123.72,10.80 127.26,9.60 130.79,9.20 134.33,8.80 137.86,8.80 141.40,8.80 144.93,8.80 148.47,8.80 152.00,8.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,85.20 81.30,83.60 84.84,81.20 88.37,78.40 91.91,74.80 95.44,70.80 98.98,66.80 102.51,62.40 106.05,57.20 109.58,51.20 113.12,45.20 116.65,40.80 120.19,37.60 123.72,36.00 127.26,34.80 130.79,34.40 134.33,34.00 137.86,34.00 141.40,34.00 144.93,34.00 148.47,34.00 152.00,34.00"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,82.80 84.84,80.00 88.37,76.80 91.91,72.80 95.44,68.00 98.98,62.00 102.51,54.80 106.05,47.20 109.58,40.00 113.12,34.00 116.65,29.60 120.19,26.40 123.72,24.80 127.26,23.60 130.79,23.20 134.33,23.20 137.86,22.80 141.40,22.80 144.93,22.80 148.47,22.80 152.00,22.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,86.00 81.30,86.00 84.84,86.00 88.37,86.00 91.91,86.00 95.44,86.00 98.98,86.00 102.51,86.00 106.05,86.00 109.58,86.00 113.12,86.00 116.65,86.00 120.19,86.00 123.72,86.00 127.26,86.00 130.79,86.00 134.33,86.00 137.86,86.00 141.40,86.00 144.93,86.00 148.47,86.00 152.00,86.00"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.00 81.30,81.20 84.84,77.20 88.37,71.60 91.91,64.80 95.44,57.20 98.98,48.80 102.51,40.40 106.05,32.40 109.58,25.20 113.12,19.20 116.65,14.40 120.19,11.60 123.72,9.60 127.26,8.80 130.79,8.00 134.33,8.00 137.86,7.60 141.40,7.60 144.93,7.60 148.47,7.60 152.00,7.60"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.00 81.30,81.20 84.84,77.20 88.37,71.20 91.91,64.40 95.44,56.40 98.98,48.00 102.51,39.60 106.05,31.60 109.58,24.40 113.12,18.40 116.65,13.60 120.19,10.80 123.72,8.80 127.26,8.00 130.79,7.60 134.33,7.20 137.86,7.20 141.40,6.80 144.93,6.80 148.47,6.80 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.20 77.77,84.00 81.30,80.80 84.84,76.80 88.37,71.20 91.91,64.00 95.44,56.40 98.98,48.00 102.51,39.60 106.05,31.20 109.58,24.00 113.12,18.00 116.65,13.60 120.19,10.40 123.72,8.80 127.26,8.00 130.79,7.20 134.33,7.20 137.86,6.80 141.40,6.80 144.93,6.80 148.47,6.80 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.00 81.30,81.20 84.84,76.80 88.37,71.20 91.91,64.40 95.44,56.40 98.98,48.00 102.51,39.60 106.05,31.20 109.58,24.00 113.12,18.00 116.65,13.60 120.19,10.40 123.72,8.80 127.26,7.60 130.79,7.20 134.33,6.80 137.86,6.80 141.40,6.80 144.93,6.80 148.47,6.80 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,84.40 81.30,82.00 84.84,77.60 88.37,72.00 91.91,65.20 95.44,57.60 98.98,49.20 102.51,40.80 106.05,32.40 109.58,25.20 113.12,19.20 116.65,14.40 120.19,11.20 123.72,9.60 127.26,8.40 130.79,8.00 134.33,7.60 137.86,7.60 141.40,7.60 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.80 81.30,83.20 84.84,80.80 88.37,77.60 91.91,74.00 95.44,70.00 98.98,65.60 102.51,60.00 106.05,53.20 109.58,46.00 113.12,40.00 116.65,35.60 120.19,32.40 123.72,30.80 127.26,29.60 130.79,29.20 134.33,28.80 137.86,28.80 141.40,28.80 144.93,28.80 148.47,28.80 152.00,28.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,86.00 81.30,86.00 84.84,86.00 88.37,86.00 91.91,86.00 95.44,86.00 98.98,86.00 102.51,86.00 106.05,86.00 109.58,86.00 113.12,86.00 116.65,86.00 120.19,86.00 123.72,86.00 127.26,86.00 130.79,86.00 134.33,86.00 137.86,86.00 141.40,86.00 144.93,86.00 148.47,86.00 152.00,86.00"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.60 88.37,72.40 91.91,65.60 95.44,58.00 98.98,50.00 102.51,41.60 106.05,33.60 109.58,26.40 113.12,20.40 116.65,15.60 120.19,12.40 123.72,10.80 127.26,9.60 130.79,9.20 134.33,8.80 137.86,8.80 141.40,8.80 144.93,8.40 148.47,8.40 152.00,8.40"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.20 77.77,84.00 81.30,81.20 84.84,76.80 88.37,71.20 91.91,64.40 95.44,56.40 98.98,48.00 102.51,39.60 106.05,31.20 109.58,24.00 113.12,18.00 116.65,13.60 120.19,10.40 123.72,8.40 127.26,7.60 130.79,7.20 134.33,6.80 137.86,6.80 141.40,6.40 144.93,6.40 148.47,6.40 152.00,6.40"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.20 88.37,71.60 91.91,64.80 95.44,56.80 98.98,48.80 102.51,40.40 106.05,32.00 109.58,24.80 113.12,18.80 116.65,14.40 120.19,11.60 123.72,9.60 127.26,8.80 130.79,8.40 134.33,8.00 137.86,7.60 141.40,7.60 144.93,7.60 148.47,7.60 152.00,7.60"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,86.00 81.30,86.00 84.84,86.00 88.37,86.00 91.91,86.00 95.44,86.00 98.98,86.00 102.51,86.00 106.05,86.00 109.58,86.00 113.12,86.00 116.65,86.00 120.19,86.00 123.72,86.00 127.26,86.00 130.79,86.00 134.33,86.00 137.86,86.00 141.40,86.00 144.93,86.00 148.47,86.00 152.00,86.00"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,86.00 81.30,86.00 84.84,86.00 88.37,86.00 91.91,86.00 95.44,86.00 98.98,86.00 102.51,86.00 106.05,86.00 109.58,86.00 113.12,86.00 116.65,86.00 120.19,86.00 123.72,86.00 127.26,86.00 130.79,86.00 134.33,86.00 137.86,86.00 141.40,86.00 144.93,86.00 148.47,86.00 152.00,86.00"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.00 81.30,81.20 84.84,77.20 88.37,71.20 91.91,64.40 95.44,56.40 98.98,48.00 102.51,39.60 106.05,31.60 109.58,24.40 113.12,18.40 116.65,13.60 120.19,10.80 123.72,8.80 127.26,8.00 130.79,7.60 134.33,7.20 137.86,7.20 141.40,7.20 144.93,6.80 148.47,6.80 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,85.20 81.30,83.60 84.84,81.20 88.37,78.40 91.91,74.80 95.44,70.40 98.98,64.80 102.51,58.40 106.05,50.80 109.58,43.60 113.12,37.60 116.65,32.80 120.19,29.60 123.72,28.00 127.26,26.80 130.79,26.40 134.33,26.00 137.86,26.00 141.40,26.00 144.93,26.00 148.47,26.00 152.00,26.00"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.20 88.37,71.60 91.91,64.40 95.44,56.80 98.98,48.40 102.51,39.60 106.05,31.60 109.58,24.40 113.12,18.40 116.65,14.00 120.19,10.80 123.72,9.20 127.26,8.00 130.79,7.60 134.33,7.20 137.86,7.20 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.60 88.37,71.60 91.91,64.80 95.44,57.20 98.98,48.80 102.51,40.00 106.05,32.00 109.58,24.80 113.12,18.80 116.65,14.00 120.19,10.80 123.72,9.20 127.26,8.00 130.79,7.60 134.33,7.20 137.86,7.20 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.60 88.37,72.00 91.91,65.20 95.44,57.60 98.98,49.20 102.51,40.80 106.05,32.40 109.58,25.20 113.12,19.20 116.65,14.40 120.19,11.20 123.72,9.20 127.26,8.40 130.79,7.60 134.33,7.60 137.86,7.20 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.00 81.30,81.20 84.84,76.80 88.37,71.20 91.91,64.00 95.44,56.40 98.98,48.00 102.51,39.20 106.05,31.20 109.58,24.00 113.12,18.00 116.65,13.60 120.19,10.40 123.72,8.80 127.26,7.60 130.79,7.20 134.33,6.80 137.86,6.80 141.40,6.80 144.93,6.80 148.47,6.80 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.00 81.30,81.20 84.84,76.80 88.37,71.20 91.91,64.40 95.44,56.40 98.98,48.00 102.51,39.20 106.05,31.20 109.58,24.00 113.12,18.00 116.65,13.60 120.19,10.80 123.72,8.80 127.26,8.00 130.79,7.60 134.33,7.20 137.86,7.20 141.40,6.80 144.93,6.80 148.47,6.80 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,85.60 81.30,84.00 84.84,81.60 88.37,78.80 91.91,75.20 95.44,71.60 98.98,68.00 102.51,64.00 106.05,59.60 109.58,54.00 113.12,48.40 116.65,44.00 120.19,40.80 123.72,39.20 127.26,38.00 130.79,37.60 134.33,37.20 137.86,37.20 141.40,37.20 144.93,37.20 148.47,37.20 152.00,37.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.80 81.30,83.20 84.84,81.20 88.37,78.80 91.91,75.60 95.44,72.40 98.98,68.80 102.51,63.60 106.05,57.20 109.58,50.00 113.12,44.00 116.65,39.60 120.19,36.40 123.72,34.80 127.26,33.60 130.79,33.20 134.33,33.20 137.86,32.80 141.40,32.80 144.93,32.80 148.47,32.80 152.00,32.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,85.60 81.30,84.80 84.84,83.60 88.37,82.40 91.91,80.80 95.44,79.20 98.98,77.20 102.51,75.20 106.05,74.40 109.58,76.80 113.12,85.20 116.65,86.00 120.19,86.00 123.72,86.00 127.26,86.00 130.79,86.00 134.33,86.00 137.86,86.00 141.40,86.00 144.93,86.00 148.47,86.00 152.00,86.00"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.00 81.30,81.20 84.84,77.20 88.37,71.60 91.91,64.40 95.44,56.80 98.98,48.40 102.51,39.60 106.05,31.60 109.58,24.40 113.12,18.40 116.65,13.60 120.19,10.80 123.72,8.80 127.26,8.00 130.79,7.20 134.33,7.20 137.86,6.80 141.40,6.80 144.93,6.80 148.47,6.80 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.20 88.37,71.60 91.91,64.40 95.44,56.80 98.98,48.40 102.51,40.00 106.05,31.60 109.58,24.40 113.12,18.40 116.65,14.00 120.19,10.80 123.72,9.20 127.26,8.00 130.79,7.60 134.33,7.20 137.86,7.20 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.40 35.35,86.40 38.88,86.40 42.42,86.40 45.95,86.40 49.49,86.40 53.02,86.40 56.56,86.40 60.09,86.40 63.63,86.40 67.16,86.40 70.70,86.40 74.23,86.40 77.77,86.40 81.30,86.40 84.84,86.00 88.37,86.00 91.91,86.00 95.44,86.00 98.98,86.00 102.51,86.00 106.05,86.00 109.58,86.00 113.12,86.00 116.65,86.00 120.19,86.00 123.72,86.00 127.26,86.00 130.79,86.00 134.33,86.00 137.86,86.00 141.40,86.00 144.93,86.00 148.47,86.00 152.00,86.00"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,82.00 84.84,78.40 88.37,73.60 91.91,67.60 95.44,60.80 98.98,52.80 102.51,44.80 106.05,36.80 109.58,30.00 113.12,24.00 116.65,19.20 120.19,16.40 123.72,14.40 127.26,13.60 130.79,13.20 134.33,12.80 137.86,12.40 141.40,12.40 144.93,12.40 148.47,12.40 152.00,12.40"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.20 77.77,84.00 81.30,81.20 84.84,76.80 88.37,71.20 91.91,64.40 95.44,56.40 98.98,48.00 102.51,39.60 106.05,31.60 109.58,24.00 113.12,18.00 116.65,13.60 120.19,10.40 123.72,8.80 127.26,7.60 130.79,7.20 134.33,6.80 137.86,6.80 141.40,6.80 144.93,6.80 148.47,6.80 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.00 81.30,81.20 84.84,77.20 88.37,71.20 91.91,64.40 95.44,56.80 98.98,48.40 102.51,39.60 106.05,31.60 109.58,24.40 113.12,18.40 116.65,13.60 120.19,10.80 123.72,8.80 127.26,8.00 130.79,7.20 134.33,7.20 137.86,6.80 141.40,6.80 144.93,6.80 148.47,6.80 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.00 81.30,81.20 84.84,76.80 88.37,71.20 91.91,64.40 95.44,56.80 98.98,48.40 102.51,40.00 106.05,32.00 109.58,24.80 113.12,18.80 116.65,14.00 120.19,11.20 123.72,9.20 127.26,8.40 130.79,7.60 134.33,7.60 137.86,7.20 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,85.60 81.30,84.40 84.84,82.40 88.37,80.40 91.91,77.60 95.44,74.80 98.98,72.40 102.51,70.40 106.05,69.60 109.58,70.00 113.12,69.60 116.65,70.00 120.19,70.00 123.72,71.20 127.26,73.20 130.79,72.00 134.33,72.80 137.86,72.80 141.40,73.20 144.93,73.60 148.47,73.60 152.00,73.60"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.00 81.30,81.20 84.84,77.20 88.37,72.00 91.91,65.20 95.44,57.60 98.98,49.60 102.51,41.20 106.05,33.20 109.58,26.00 113.12,20.00 116.65,15.20 120.19,12.40 123.72,10.40 127.26,9.60 130.79,8.80 134.33,8.80 137.86,8.40 141.40,8.40 144.93,8.40 148.47,8.40 152.00,8.40"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.20 77.77,83.60 81.30,80.80 84.84,76.80 88.37,71.20 91.91,64.40 95.44,56.40 98.98,48.00 102.51,39.60 106.05,31.60 109.58,24.40 113.12,18.40 116.65,14.00 120.19,10.80 123.72,9.20 127.26,8.00 130.79,7.60 134.33,7.20 137.86,7.20 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.00 81.30,81.20 84.84,76.80 88.37,71.20 91.91,64.00 95.44,56.40 98.98,47.60 102.51,39.20 106.05,31.20 109.58,24.00 113.12,18.00 116.65,13.60 120.19,10.40 123.72,8.80 127.26,7.60 130.79,7.20 134.33,6.80 137.86,6.80 141.40,6.80 144.93,6.80 148.47,6.80 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.00 81.30,81.20 84.84,76.80 88.37,71.20 91.91,64.00 95.44,56.40 98.98,48.00 102.51,39.20 106.05,31.20 109.58,24.00 113.12,18.00 116.65,13.60 120.19,10.40 123.72,8.80 127.26,8.00 130.79,7.20 134.33,7.20 137.86,6.80 141.40,6.80 144.93,6.80 148.47,6.80 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.00 81.30,81.20 84.84,76.80 88.37,71.20 91.91,64.40 95.44,56.40 98.98,48.00 102.51,39.60 106.05,31.20 109.58,24.00 113.12,18.00 116.65,13.60 120.19,10.40 123.72,8.80 127.26,8.00 130.79,7.20 134.33,7.20 137.86,6.80 141.40,6.80 144.93,6.80 148.47,6.80 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.20 77.77,83.60 81.30,80.80 84.84,76.80 88.37,70.80 91.91,64.00 95.44,56.00 98.98,47.60 102.51,39.20 106.05,30.80 109.58,23.60 113.12,17.60 116.65,13.20 120.19,10.40 123.72,8.40 127.26,7.60 130.79,7.20 134.33,6.80 137.86,6.80 141.40,6.40 144.93,6.40 148.47,6.40 152.00,6.40"/></g></svg><div class="time"><span>0</span><span>2.58 s</span></div></div><div class="plot chosen"><svg viewBox="0 0 152 92" aria-hidden="true"><path d="M0 6H152M0 46H152M0 86H152" class="graticule"/><g class="curves"><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,84.40 81.30,82.00 84.84,77.60 88.37,72.00 91.91,65.20 95.44,57.20 98.98,48.80 102.51,40.40 106.05,32.40 109.58,25.20 113.12,19.20 116.65,14.40 120.19,11.20 123.72,9.60 127.26,8.40 130.79,8.00 134.33,7.60 137.86,7.60 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,84.80 81.30,82.00 84.84,78.00 88.37,72.40 91.91,65.60 95.44,58.00 98.98,49.60 102.51,40.80 106.05,32.80 109.58,25.60 113.12,19.60 116.65,14.80 120.19,11.60 123.72,9.60 127.26,8.80 130.79,8.00 134.33,8.00 137.86,7.60 141.40,7.60 144.93,7.60 148.47,7.60 152.00,7.60"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.00 81.30,81.20 84.84,77.20 88.37,71.60 91.91,64.80 95.44,56.80 98.98,48.40 102.51,40.00 106.05,31.60 109.58,24.40 113.12,18.40 116.65,14.00 120.19,10.80 123.72,8.80 127.26,8.00 130.79,7.60 134.33,7.20 137.86,7.20 141.40,6.80 144.93,6.80 148.47,6.80 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.20 88.37,71.60 91.91,64.80 95.44,57.20 98.98,48.80 102.51,40.40 106.05,32.00 109.58,24.80 113.12,18.80 116.65,14.00 120.19,10.80 123.72,9.20 127.26,8.00 130.79,7.60 134.33,7.20 137.86,7.20 141.40,7.20 144.93,6.80 148.47,6.80 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.60 88.37,72.00 91.91,65.20 95.44,57.60 98.98,49.20 102.51,40.80 106.05,32.80 109.58,25.20 113.12,19.20 116.65,14.40 120.19,11.20 123.72,9.20 127.26,8.40 130.79,7.60 134.33,7.20 137.86,7.20 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,84.40 81.30,81.60 84.84,77.60 88.37,72.00 91.91,64.80 95.44,57.20 98.98,48.80 102.51,40.40 106.05,32.00 109.58,24.80 113.12,18.80 116.65,14.40 120.19,11.20 123.72,9.20 127.26,8.40 130.79,7.60 134.33,7.60 137.86,7.20 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,84.80 81.30,82.00 84.84,78.00 88.37,72.40 91.91,65.60 95.44,57.60 98.98,49.20 102.51,40.80 106.05,32.80 109.58,25.60 113.12,19.60 116.65,14.80 120.19,11.60 123.72,9.60 127.26,8.80 130.79,8.40 134.33,8.00 137.86,7.60 141.40,7.60 144.93,7.60 148.47,7.60 152.00,7.60"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,84.80 81.30,82.00 84.84,78.00 88.37,72.40 91.91,65.60 95.44,58.00 98.98,49.60 102.51,41.20 106.05,32.80 109.58,25.60 113.12,19.60 116.65,14.80 120.19,11.60 123.72,9.60 127.26,8.80 130.79,8.00 134.33,8.00 137.86,7.60 141.40,7.60 144.93,7.60 148.47,7.60 152.00,7.60"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,84.80 81.30,82.40 84.84,78.40 88.37,72.80 91.91,66.00 95.44,58.00 98.98,49.60 102.51,41.20 106.05,33.20 109.58,26.00 113.12,20.00 116.65,15.20 120.19,12.00 123.72,10.00 127.26,9.20 130.79,8.40 134.33,8.40 137.86,8.00 141.40,8.00 144.93,8.00 148.47,8.00 152.00,8.00"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,84.80 81.30,82.40 84.84,78.00 88.37,72.80 91.91,66.00 95.44,58.40 98.98,50.00 102.51,41.60 106.05,33.20 109.58,26.00 113.12,19.60 116.65,15.20 120.19,11.60 123.72,10.00 127.26,8.80 130.79,8.00 134.33,8.00 137.86,7.60 141.40,7.60 144.93,7.60 148.47,7.60 152.00,7.60"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.60 88.37,72.00 91.91,65.20 95.44,57.20 98.98,48.80 102.51,40.40 106.05,32.40 109.58,25.20 113.12,18.80 116.65,14.40 120.19,11.20 123.72,9.20 127.26,8.00 130.79,7.60 134.33,7.20 137.86,7.20 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,85.20 81.30,83.60 84.84,81.60 88.37,78.80 91.91,75.20 95.44,71.20 98.98,65.60 102.51,59.20 106.05,52.00 109.58,44.40 113.12,38.40 116.65,33.60 120.19,30.80 123.72,28.80 127.26,27.60 130.79,27.20 134.33,26.80 137.86,26.80 141.40,26.80 144.93,26.80 148.47,26.80 152.00,26.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.60 88.37,72.00 91.91,65.20 95.44,57.20 98.98,48.80 102.51,40.40 106.05,32.40 109.58,25.20 113.12,18.80 116.65,14.40 120.19,11.20 123.72,9.20 127.26,8.40 130.79,8.00 134.33,7.60 137.86,7.20 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,84.40 81.30,82.00 84.84,77.60 88.37,72.00 91.91,65.20 95.44,57.20 98.98,48.80 102.51,40.40 106.05,32.40 109.58,24.80 113.12,18.80 116.65,14.40 120.19,11.20 123.72,9.60 127.26,8.40 130.79,8.00 134.33,7.60 137.86,7.60 141.40,7.60 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.00 81.30,81.20 84.84,77.20 88.37,71.60 91.91,64.40 95.44,56.80 98.98,48.40 102.51,40.00 106.05,31.60 109.58,24.40 113.12,18.40 116.65,14.00 120.19,10.80 123.72,8.80 127.26,8.00 130.79,7.20 134.33,7.20 137.86,6.80 141.40,6.80 144.93,6.80 148.47,6.80 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.20 88.37,71.60 91.91,64.80 95.44,56.80 98.98,48.80 102.51,40.00 106.05,32.00 109.58,24.80 113.12,18.80 116.65,14.00 120.19,10.80 123.72,9.20 127.26,8.00 130.79,7.60 134.33,7.20 137.86,7.20 141.40,7.20 144.93,7.20 148.47,6.80 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,82.00 84.84,78.00 88.37,72.40 91.91,65.60 95.44,58.00 98.98,49.60 102.51,41.20 106.05,32.80 109.58,25.60 113.12,19.60 116.65,14.80 120.19,11.60 123.72,9.60 127.26,8.40 130.79,8.00 134.33,7.60 137.86,7.60 141.40,7.60 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.60 88.37,72.00 91.91,65.20 95.44,57.60 98.98,49.20 102.51,40.80 106.05,32.40 109.58,25.20 113.12,19.20 116.65,14.40 120.19,11.20 123.72,9.20 127.26,8.40 130.79,7.60 134.33,7.20 137.86,7.20 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,84.80 81.30,82.00 84.84,78.00 88.37,72.40 91.91,66.00 95.44,58.00 98.98,50.00 102.51,41.60 106.05,33.20 109.58,26.00 113.12,20.00 116.65,15.20 120.19,12.00 123.72,10.00 127.26,9.20 130.79,8.40 134.33,8.40 137.86,8.00 141.40,8.00 144.93,8.00 148.47,8.00 152.00,8.00"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,82.00 84.84,78.00 88.37,72.40 91.91,65.60 95.44,57.60 98.98,49.60 102.51,40.80 106.05,32.80 109.58,25.60 113.12,19.60 116.65,14.80 120.19,11.60 123.72,9.60 127.26,8.40 130.79,8.00 134.33,7.60 137.86,7.60 141.40,7.60 144.93,7.60 148.47,7.60 152.00,7.60"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.60 88.37,72.00 91.91,64.80 95.44,57.20 98.98,48.80 102.51,40.40 106.05,32.40 109.58,24.80 113.12,18.80 116.65,14.40 120.19,11.20 123.72,9.20 127.26,8.00 130.79,7.60 134.33,7.20 137.86,7.20 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,84.40 81.30,81.60 84.84,77.60 88.37,72.00 91.91,65.20 95.44,57.20 98.98,48.80 102.51,40.40 106.05,32.40 109.58,24.80 113.12,18.80 116.65,14.40 120.19,11.20 123.72,9.60 127.26,8.40 130.79,8.00 134.33,7.60 137.86,7.60 141.40,7.60 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,82.00 84.84,78.00 88.37,72.40 91.91,65.60 95.44,57.60 98.98,49.20 102.51,40.80 106.05,32.80 109.58,25.60 113.12,19.20 116.65,14.80 120.19,11.60 123.72,9.60 127.26,8.40 130.79,8.00 134.33,7.60 137.86,7.60 141.40,7.60 144.93,7.60 148.47,7.60 152.00,7.60"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.60 88.37,72.40 91.91,65.60 95.44,57.60 98.98,49.60 102.51,40.80 106.05,32.80 109.58,25.60 113.12,19.60 116.65,14.80 120.19,11.60 123.72,9.60 127.26,8.40 130.79,8.00 134.33,7.60 137.86,7.60 141.40,7.60 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.60 88.37,71.60 91.91,64.80 95.44,57.20 98.98,48.80 102.51,40.00 106.05,32.00 109.58,24.80 113.12,18.80 116.65,14.00 120.19,11.20 123.72,9.20 127.26,8.40 130.79,7.60 134.33,7.60 137.86,7.20 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,84.80 81.30,82.00 84.84,78.00 88.37,72.40 91.91,65.60 95.44,58.00 98.98,49.60 102.51,40.80 106.05,32.80 109.58,25.60 113.12,19.60 116.65,14.80 120.19,11.60 123.72,9.60 127.26,8.80 130.79,8.00 134.33,8.00 137.86,7.60 141.40,7.60 144.93,7.60 148.47,7.60 152.00,7.60"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,84.40 81.30,81.60 84.84,77.60 88.37,72.00 91.91,65.20 95.44,57.20 98.98,48.80 102.51,40.40 106.05,32.40 109.58,24.80 113.12,18.80 116.65,14.40 120.19,11.20 123.72,9.20 127.26,8.40 130.79,8.00 134.33,7.60 137.86,7.60 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.60 88.37,72.00 91.91,65.20 95.44,57.60 98.98,49.20 102.51,40.40 106.05,32.40 109.58,25.20 113.12,19.20 116.65,14.40 120.19,11.20 123.72,9.20 127.26,8.40 130.79,7.60 134.33,7.60 137.86,7.20 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,82.00 84.84,78.00 88.37,72.40 91.91,65.60 95.44,58.00 98.98,49.60 102.51,41.20 106.05,32.80 109.58,25.60 113.12,19.60 116.65,14.80 120.19,11.60 123.72,9.60 127.26,8.40 130.79,8.00 134.33,7.60 137.86,7.60 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.60 88.37,71.60 91.91,64.80 95.44,57.20 98.98,48.80 102.51,40.00 106.05,32.00 109.58,24.80 113.12,18.80 116.65,14.00 120.19,11.20 123.72,9.20 127.26,8.40 130.79,7.60 134.33,7.60 137.86,7.20 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.60 88.37,71.60 91.91,64.80 95.44,56.80 98.98,48.40 102.51,40.00 106.05,32.00 109.58,24.80 113.12,18.80 116.65,14.00 120.19,11.20 123.72,9.20 127.26,8.40 130.79,8.00 134.33,7.60 137.86,7.60 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,84.80 81.30,82.40 84.84,78.40 88.37,72.80 91.91,66.40 95.44,58.40 98.98,50.00 102.51,41.60 106.05,33.60 109.58,26.40 113.12,20.00 116.65,15.20 120.19,12.00 123.72,10.00 127.26,9.20 130.79,8.40 134.33,8.00 137.86,8.00 141.40,8.00 144.93,8.00 148.47,8.00 152.00,8.00"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,82.00 84.84,78.00 88.37,72.40 91.91,65.60 95.44,57.60 98.98,49.20 102.51,40.80 106.05,32.80 109.58,25.60 113.12,19.20 116.65,14.80 120.19,11.60 123.72,9.60 127.26,8.40 130.79,8.00 134.33,7.60 137.86,7.60 141.40,7.60 144.93,7.60 148.47,7.60 152.00,7.60"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,84.80 81.30,82.00 84.84,78.00 88.37,72.40 91.91,65.60 95.44,58.00 98.98,49.60 102.51,41.20 106.05,33.20 109.58,25.60 113.12,19.60 116.65,14.80 120.19,11.60 123.72,9.60 127.26,8.80 130.79,8.00 134.33,8.00 137.86,7.60 141.40,7.60 144.93,7.60 148.47,7.60 152.00,7.60"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.60 88.37,72.00 91.91,65.20 95.44,57.20 98.98,48.80 102.51,40.40 106.05,32.40 109.58,25.20 113.12,18.80 116.65,14.40 120.19,11.20 123.72,9.20 127.26,8.40 130.79,7.60 134.33,7.60 137.86,7.20 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.40 60.09,86.40 63.63,86.40 67.16,86.40 70.70,86.00 74.23,86.00 77.77,84.40 81.30,82.00 84.84,77.60 88.37,72.00 91.91,65.20 95.44,57.20 98.98,48.80 102.51,40.40 106.05,32.40 109.58,25.20 113.12,18.80 116.65,14.40 120.19,11.20 123.72,9.60 127.26,8.40 130.79,8.00 134.33,7.60 137.86,7.60 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.40 35.35,86.40 38.88,86.40 42.42,86.40 45.95,86.40 49.49,86.40 53.02,86.40 56.56,86.40 60.09,86.40 63.63,86.40 67.16,86.40 70.70,86.40 74.23,86.40 77.77,86.80 81.30,86.40 84.84,86.00 88.37,85.60 91.91,84.40 95.44,83.60 98.98,84.40 102.51,85.60 106.05,86.00 109.58,86.00 113.12,86.00 116.65,86.00 120.19,86.00 123.72,86.00 127.26,86.00 130.79,86.00 134.33,86.00 137.86,86.00 141.40,86.00 144.93,86.00 148.47,86.00 152.00,86.00"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,84.40 81.30,82.00 84.84,77.60 88.37,72.00 91.91,65.20 95.44,57.20 98.98,48.80 102.51,40.40 106.05,32.40 109.58,25.20 113.12,19.20 116.65,14.40 120.19,11.20 123.72,9.60 127.26,8.40 130.79,8.00 134.33,7.60 137.86,7.60 141.40,7.60 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.00 81.30,81.60 84.84,77.20 88.37,71.60 91.91,64.80 95.44,57.20 98.98,48.80 102.51,40.00 106.05,32.00 109.58,24.80 113.12,18.80 116.65,14.00 120.19,10.80 123.72,9.20 127.26,8.00 130.79,7.60 134.33,7.20 137.86,7.20 141.40,6.80 144.93,6.80 148.47,6.80 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.20 88.37,72.00 91.91,64.80 95.44,57.20 98.98,48.80 102.51,40.40 106.05,32.00 109.58,24.80 113.12,18.80 116.65,14.00 120.19,10.80 123.72,9.20 127.26,8.00 130.79,7.60 134.33,7.20 137.86,7.20 141.40,7.20 144.93,7.20 148.47,6.80 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.20 88.37,71.60 91.91,64.80 95.44,56.80 98.98,48.40 102.51,40.00 106.05,32.00 109.58,24.80 113.12,18.80 116.65,14.00 120.19,11.20 123.72,9.20 127.26,8.00 130.79,7.60 134.33,7.20 137.86,7.20 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,86.00 77.77,84.80 81.30,82.40 84.84,78.40 88.37,72.80 91.91,66.00 95.44,58.40 98.98,50.00 102.51,41.60 106.05,33.20 109.58,26.00 113.12,20.00 116.65,15.20 120.19,12.00 123.72,10.00 127.26,8.80 130.79,8.40 134.33,8.00 137.86,8.00 141.40,8.00 144.93,8.00 148.47,8.00 152.00,8.00"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.20 88.37,71.60 91.91,64.80 95.44,57.20 98.98,48.80 102.51,40.40 106.05,32.00 109.58,24.80 113.12,18.80 116.65,14.00 120.19,10.80 123.72,9.20 127.26,8.00 130.79,7.60 134.33,7.20 137.86,7.20 141.40,7.20 144.93,7.20 148.47,7.20 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.00 81.30,81.20 84.84,77.20 88.37,71.60 91.91,64.40 95.44,56.80 98.98,48.40 102.51,40.00 106.05,31.60 109.58,24.40 113.12,18.40 116.65,14.00 120.19,10.80 123.72,8.80 127.26,8.00 130.79,7.20 134.33,7.20 137.86,6.80 141.40,6.80 144.93,6.80 148.47,6.80 152.00,6.80"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.20 88.37,71.60 91.91,64.80 95.44,56.80 98.98,48.40 102.51,40.00 106.05,32.00 109.58,24.80 113.12,18.80 116.65,14.00 120.19,10.80 123.72,9.20 127.26,8.00 130.79,7.60 134.33,7.20 137.86,7.20 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.40 81.30,81.60 84.84,77.20 88.37,71.60 91.91,64.80 95.44,56.80 98.98,48.40 102.51,40.00 106.05,32.00 109.58,24.80 113.12,18.80 116.65,14.00 120.19,11.20 123.72,9.20 127.26,8.40 130.79,7.60 134.33,7.60 137.86,7.20 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.40 56.56,86.40 60.09,86.40 63.63,86.40 67.16,86.40 70.70,86.00 74.23,86.00 77.77,84.40 81.30,81.60 84.84,77.60 88.37,71.60 91.91,64.80 95.44,56.80 98.98,48.40 102.51,40.00 106.05,32.00 109.58,24.80 113.12,18.80 116.65,14.00 120.19,11.20 123.72,9.20 127.26,8.40 130.79,7.60 134.33,7.60 137.86,7.20 141.40,7.20 144.93,7.20 148.47,7.20 152.00,7.20"/><polyline points="0.00,86.00 3.53,86.00 7.07,86.00 10.60,86.00 14.14,86.00 17.67,86.00 21.21,86.00 24.74,86.00 28.28,86.00 31.81,86.00 35.35,86.00 38.88,86.00 42.42,86.00 45.95,86.00 49.49,86.00 53.02,86.00 56.56,86.00 60.09,86.00 63.63,86.00 67.16,86.00 70.70,86.00 74.23,85.60 77.77,84.00 81.30,81.20 84.84,77.20 88.37,71.60 91.91,64.40 95.44,56.80 98.98,48.40 102.51,39.60 106.05,31.60 109.58,24.40 113.12,18.40 116.65,14.00 120.19,10.80 123.72,8.80 127.26,8.00 130.79,7.60 134.33,7.20 137.86,7.20 141.40,6.80 144.93,6.80 148.47,6.80 152.00,6.80"/></g></svg><div class="time"><span>0</span><span>2.58 s</span></div></div></div>
+</div></div>
+<figcaption><p><b>Fig. 1</b> The robot moved its grip 20 mm closer to the end of the box and increased the force. Failed lifts fell from 7,802 to 388.</p><a href="experiments.html#reward">See the experiment <i>↗</i></a></figcaption>
+</figure>
+</details></div>
+</section><section id="subjects" class="bound major" aria-labelledby="subjects-title">
+<div class="heading"><h2 id="subjects-title">Subjects</h2><nav aria-label="Explore subjects"><a href="#explore">All 36 subjects ↓</a><a href="materials.html">100 materials ↗</a><a href="experiments.html#measurements">Research index ↗</a></nav></div>
+<div class="features"><a class="feature" href="tabletop.html"><div class="photo"><img src="static/tabletop/lift.webp" alt="A white arm lifts a red cube above a wooden tray." width="960" height="540" loading="lazy" decoding="async"></div><h3>Manipulation<i aria-hidden="true">↗</i></h3><p>Will the cube reach the tray?</p></a><a class="feature" href="gait.html"><div class="photo"><img src="static/films/control-g1-wide.webp" alt="A Unitree G1 humanoid strides forward." width="960" height="540" loading="lazy" decoding="async"></div><h3>Humanoid control<i aria-hidden="true">↗</i></h3><p>Can G1 follow a changing command?</p></a><a class="feature" href="argon.html"><div class="photo"><img src="static/paper/cell.webp" alt="An illuminated cell of moving argon particles." width="960" height="540" loading="lazy" decoding="async"></div><h3>Molecular dynamics<i aria-hidden="true">↗</i></h3><p>How hard does a gas push back?</p></a><a class="feature" href="erasure.html"><div class="photo"><img src="static/writing/pencil-medium.jpg" alt="A magnified graphite tip leaves a line on paper." width="960" height="540" loading="lazy" decoding="async"></div><h3>Tribology<i aria-hidden="true">↗</i></h3><p>What stays on the paper?</p></a><a class="feature" href="fusion.html"><div class="photo"><img src="static/fusion/torus.png" alt="A glowing plasma ring in a vessel." width="960" height="540" loading="lazy" decoding="async"></div><h3>Plasma control<i aria-hidden="true">↗</i></h3><p>How much delay can feedback tolerate?</p></a><a class="feature" href="experiments.html#voyager"><div class="photo"><img src="static/films/gravity-cover.jpg" alt="Jupiter and the trajectory of Voyager 1." width="960" height="540" loading="lazy" decoding="async"></div><h3>Orbital mechanics<i aria-hidden="true">↗</i></h3><p>How did Jupiter speed up Voyager 1?</p></a></div>
     <div id="explore" tabindex="-1" aria-labelledby="explore-title">
-      <div class="study-heading"><h3 id="explore-title">Explore 36 subjects</h3><a href="theory.html">Theory and proofs ↗</a></div>
+      <div class="study-heading"><h3 id="explore-title">All 36 subjects</h3><a href="theory.html">Theory &amp; proofs ↗</a></div>
       <div id="study-families" role="group" aria-label="Choose a division"></div>
       <div id="study-areas" role="group" aria-label="Choose an experiment"></div>
       <div class="study-experiment">
@@ -183,695 +108,29 @@
       <details class="study-dive" id="study-how"><summary>Further experiments and related laws</summary><div class="study-columns" id="study-tasks"></div></details>
       <noscript><p>The 36 controls need JavaScript. <a href="static/research/subjects.json">Read the full catalog and references</a>.</p></noscript>
     </div>
-    <div class="study-tail"><a href="#missions">Six interactive missions ↓</a><a href="#archive">Explore the law library ↓</a><a href="#pipeline">How the checks work ↓</a></div>
-  </section>
-
-<section class="wrap section" id="writing" aria-labelledby="writing-title">
-  <div class="iw-heading"><div><p class="iw-over">Material transfer &nbsp; / &nbsp; 6 mm</p><h2 id="writing-title">Ink and graphite.</h2></div>
-    <p>Watch a ballpoint roll and a pencil slide across the same paper. Change the load to see how much ink and graphite each stroke leaves behind.</p></div>
-<figure class="iw-player" data-writing-player data-view="pair" data-state="idle" aria-label="Writing simulation">
-  <div class="iw-bar">
-    <div class="iw-choice" role="group" aria-label="Camera view">
-      <button type="button" data-view="pair" aria-pressed="true">Compare</button>
-      <button type="button" data-view="ball" aria-pressed="false">Ballpoint</button>
-      <button type="button" data-view="pencil" aria-pressed="false">Pencil</button>
-    </div>
-    <div class="iw-choice iw-force" role="group" aria-label="Normal load">
-      <span>Load</span>
-      <button type="button" data-load="light" aria-pressed="false">0.2 N</button>
-      <button type="button" data-load="medium" aria-pressed="true">0.5 N</button>
-      <button type="button" data-load="firm" aria-pressed="false">0.8 N</button>
-    </div>
-  </div>
-  <div class="iw-stage" aria-busy="true">
-    <canvas class="iw-frame" role="img" aria-label="A rolling ballpoint and sliding pencil leave marks on textured paper."></canvas>
-    <div class="iw-labels">
-      <div class="iw-ink"><span>Ink retained</span><strong>—</strong> nL</div>
-      <div class="iw-graphite"><span>Graphite retained</span><strong>—</strong> nL</div>
-    </div>
-    <div class="iw-notice"><span role="status"></span><button type="button" hidden>Try again</button></div>
-    <noscript><a href="static/writing/pair-medium.mp4">Watch both tools at 0.5 N</a></noscript>
-  </div>
-  <div class="iw-transport">
-    <button type="button" class="iw-play" aria-label="Play from start" aria-keyshortcuts="K">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path class="iw-go" d="M6.5 3.6 21 12 6.5 20.4Z"/>
-        <path class="iw-pause" d="M5.8 4.5h4.3v15H5.8zm8.1 0h4.3v15h-4.3z"/>
-        <path class="iw-again" fill="none" stroke="currentColor" stroke-width="2" d="M3.8 3.5v6h6M4 9a8.3 8.3 0 1 1 .5 7"/>
-      </svg>
-    </button>
-    <div class="iw-time"><b>—</b> s</div>
-    <div class="iw-seek">
-      <input type="range" min="0" max="143" step="1" value="72" aria-label="Stroke frame">
-    </div>
-    <div class="iw-travel"><b>—</b> mm</div>
-    <div class="iw-choice iw-rate" role="group" aria-label="Playback speed">
-      <button type="button" data-rate="1" aria-label="Normal speed" aria-pressed="true">1×</button>
-      <button type="button" data-rate="0.5" aria-label="Half speed" aria-pressed="false">½×</button>
-      <button type="button" data-rate="0.25" aria-label="Quarter speed" aria-pressed="false">¼×</button>
-    </div>
-  </div>
-  <details class="iw-details">
-    <summary><span>Frame details</span><span class="iw-index">—</span></summary>
-    <div class="iw-info">
-      <dl>
-        <div><dt>Ink on the surface</dt><dd data-read="surface">—</dd></div>
-        <div><dt>Ink absorbed</dt><dd data-read="absorbed">—</dd></div>
-        <div><dt>Ink retained</dt><dd data-read="ink">—</dd></div>
-        <div><dt>Graphite retained</dt><dd data-read="graphite">—</dd></div>
-      </dl>
-      <div>
-        <p>Each tool travels 6 mm in this simulation. Retained ink includes both surface and absorbed ink. Graphite stays on the surface. Values in nanolitres are rounded independently.</p>
-        <p>The six-second film samples 24 frames per second. Frame 0 starts at 0 s. Frame 143 starts at 5.958 s and stays on screen until 6 s. The preview shows frame 72.</p>
-        <p>Press K to play or pause. On the slider, use the arrow keys to step one frame or Home and End to jump to either end.</p>
-      </div>
-    </div>
-  </details>
-</figure>
-<div class="iw-under" style="flex-wrap:wrap;gap:12px"><span>Simulated close-up &nbsp; / &nbsp; Illustrative material properties</span><a href="lead.html#motion">Watch the 2H lead break ↗</a><a href="fragments.html">Compare HB flakes ↗</a><a href="writing.html#balance">Where did the material go? ↗</a><a href="theory.html#paper_transfer/conservation">Eight checked statements ↗</a></div>
 </section>
-
-  <section id="missions" class="gate wrap section" aria-labelledby="missions-title">
-    <div class="terminal-copy">
-      <p class="kind">Interactive replays</p>
-      <h2 id="missions-title">Six missions</h2>
-      <p>Choose a mission, then try a different decision. Each replay follows simulations run in LeapSim.</p>
-      <div class="programs" role="group" aria-label="Missions">
-    <button type="button" data-run="0">Reach Saturn</button><button type="button" data-run="1">Break the sound barrier</button><button type="button" data-run="2">Outlast the earthquake</button><button type="button" data-run="3">Cross the storm</button><button type="button" data-run="4">Find the smallest chip</button><button type="button" data-run="5">Lift what you cannot see</button>
-  </div>
-      <p class="footnote">Click or press Space to advance. Use the arrow keys to compare choices and Esc to return.</p>
-    </div>
-    <div class="plate">
-      <div class="stage">
-        <picture><img src="static/img/terminal_s.webp" width="1280" height="720" loading="lazy" alt="A glowing terminal in a dark hall."></picture>
-        <video muted loop playsinline preload="none" aria-hidden="true"><source src="static/video/terminal.mp4" type="video/mp4"></video>
-        <canvas id="glass" tabindex="0" role="application" aria-label="Interactive terminal. Choose a mission using keys 1 through 6. Press Escape to leave."></canvas>
-      </div>
-    </div>
-    <div id="projection" role="dialog" aria-modal="true" aria-label="Mission replay" aria-hidden="true" inert>
-      <span id="mission-label"></span>
-      <canvas id="vision" tabindex="-1" role="application" aria-label="Mission playback. Press Space to advance, arrow keys to compare choices, or Escape to leave."></canvas>
-      <p id="say" class="unseen" aria-live="polite"></p>
-      <button type="button" id="back" aria-label="Exit mission">Close <span aria-hidden="true">×</span></button>
-    </div>
-    <p class="no-webgl" role="status" hidden>This replay needs WebGL 2. The <a href="#archive">law library</a> is available without it.</p>
-    <noscript>Turn on JavaScript to use the interactive replays.</noscript>
-  </section>
-
-<section class="archive" id="archive">
-  <div class="intro">
-    <div><p class="kind rise">Recorded simulations</p><h2 class="rise">Law library</h2></div>
-    <p class="rise"><span id="archive-count"></span> We choose the first setting whose lower confidence bound reaches 95% success. We then test it on 4,096 fresh trials. The blue band has a separate goal of covering 99% of complete curves.</p>
-  </div>
-  <div class="show" id="example" role="region" aria-labelledby="x-title" tabindex="-1"><div class="archive-tools"><button type="button" id="cycle">Pause tour</button><a href="#groups">Choose a task ↓</a></div>
+<section id="archive" class="bound major" aria-labelledby="archive-title">
+<div class="heading"><h2 id="archive-title">Law library</h2><a href="theory.html">Proofs &amp; references ↗</a></div>
+<div class="library-copy"><p><span id="archive-count">50 tasks, plus the Voyager flyby.</span> Choose a drawing to see the equation and replay the simulation.</p>
+<details><summary>How to read a replay</summary><p>For each task we try settings in order. We choose the first whose lower confidence bound reaches 95% success, then test it in 4,096 new simulations. The chart shows a sample of paths. The shaded band and the success test answer different questions. Voyager uses a separate flight reconstruction.</p></details></div>
+<div class="board">  <p role="status" class="unseen" id="archive-status"></p><div id="groups" tabindex="-1" role="group" aria-label="Law families"></div>
+  <div id="wall" role="group" aria-label="Choose a recorded task"></div>
+  <div class="show" id="example" role="region" aria-labelledby="x-title" tabindex="-1"><div class="archive-tools"><button type="button" id="cycle">Pause replay</button><a href="#groups">Choose another law ↑</a></div>
     <div class="label"><h3 id="x-title"></h3><p id="x-task"></p></div>
     <canvas id="exhibit" role="img" aria-label="Recorded motion, sampled curves and settings tested"></canvas>
-    <div class="result"><p id="x-say"></p><dl><div><dt id="x-test"></dt><dd>new trials reached the goal</dd></div><div><dt id="x-set"></dt><dd>curves stayed in the blue band</dd></div></dl><p class="small"><span id="x-law"></span> <span id="x-vary"></span></p></div>
+    <div class="result"><p id="x-say"></p><dl><div><dt id="x-test"></dt><dd>new trials reached the goal</dd></div><div><dt id="x-set"></dt><dd>traces inside the shaded band</dd></div></dl><p class="small"><span id="x-law"></span> <span id="x-vary"></span></p></div>
   </div>
-  <div id="law-abstract" class="law-summary" hidden></div>
-  <p role="status" class="unseen" id="archive-status"></p><div id="groups" tabindex="-1" role="group" aria-label="Law families"></div>
-  <div id="wall" role="group" aria-label="Choose a recorded task"></div>
+</div>  <div id="law-abstract" class="law-summary" hidden></div>
+
+<div id="voyager-abstract" hidden inert></div>
 </section>
-
-<section class="voyage" id="voyager" tabindex="-1">
-  <div class="intro">
-    <div><p class="kind rise">Flight reconstruction</p><h2 class="rise">Voyager 1 at Jupiter</h2></div>
-    <p class="rise">A small error in Voyager’s starting position can grow as the spacecraft swings past Jupiter. Follow 524,288 simulated flybys, hour by hour, against the flight reconstructed by NASA.</p>
-  </div>
-  <canvas id="flight" role="img" aria-label="The path of Voyager 1 past Jupiter. A magnifying glass shows the simulated futures around it, a band targeting 99 percent of simulated flights, and the real flight inside that set."></canvas>
-  <label class="time" for="hour"><span id="hour-now">2 March 1979, 12:00</span><input id="hour" type="range" min="0" max="144" step="0.25" value="0" aria-label="Hours of the flyby"></label>
-  <ol class="beats">
-    <li><button><b>Speed gained</b><span>Seen from Jupiter it leaves as fast as it came. Seen from the Sun it has gone from 14 to 26 km/s.</span></button></li>
-    <li><button><b>Starting uncertainty</b><span>The start is uncertain by about 100 km and 1 m/s along each axis. Jupiter pulls the futures apart.</span></button></li>
-    <li><button><b>The probability band</b><span>We targeted 99% coverage of whole flights. In a fresh test, 98.97% stayed inside the blue region for every recorded hour.</span></button></li>
-    <li><button><b>The real flight</b><span>Gold is the track that NASA reconstructed. After the start it stays inside at all 144 hours.</span></button></li>
-  </ol>
-  <p class="note rise">The simulation includes the Sun, Jupiter and its large moons. We chose the size of the starting error after a first look at the data, so this is a comparison and no forecast. Set drawn in the plane of the flyby.</p>
-  <div id="voyager-abstract" class="law-summary" hidden></div>
-</section>
-
-<section class="idea" id="pipeline">
-  <div class="say">
-    <p class="kind rise">Agentic physics</p>
-    <h2 class="rise">From a sentence to a law</h2>
-    <p class="lead rise">Describe the motion you want to simulate. Agents write an equation and a program. Tests search for counterexamples, Lean checks a proof of the step, and a separate check reads back the GPU instructions.</p>
-    <p class="study-next"><a href="theory.html">Read the equations and their Lean statements ↗</a></p>
-    <dl class="nums rise"><div><dt>51</dt><dd>laws in this collection</dd></div><div><dt>1 of 244</dt><dd>submissions cleared the full review in an early trial that included repeat attempts</dd></div></dl>
-  </div>
-  <figure class="rise"><canvas id="loop" role="img" aria-label="A law travels from request to program, tests, proof and GPU code. Twice it is refused and sent back."></canvas><figcaption>A failed check sends the proposal back to its author with a reason. The animation illustrates two revisions.</figcaption></figure>
-</section>
-
-<section class="idea flip" id="proof">
-  <div class="say">
-    <p class="kind rise">Proof and measurement</p>
-    <h2 class="rise">What Lean verifies</h2>
-    <p class="lead rise">For 14 laws, Lean connects the written step to a model of the GPU instructions. For one of them, the pendulum, the proof also connects the step to our interpretation of the published equation.</p>
-    <p class="study-next"><a href="theory.html#damped_pendulum">Inspect the pendulum proof ↗</a></p>
-    <dl class="nums rise"><div><dt>14 of 14</dt><dd>step rules match the GPU instructions in exact arithmetic under our instruction model</dd></div><div><dt>182</dt><dd>proved statements, accepted by a second, independent checker</dd></div></dl>
-  </div>
-  <figure class="rise"><canvas id="board" role="img" aria-label="Table of 14 laws. Step and GPU code are proved for all, a rounding bound for one step exists for 11, the published equation is tied for one, and all are tested on a real GPU."></canvas><figcaption><i class="k k-blue"></i>proved <i class="k k-amber"></i>tested <i class="k k-dim"></i>not yet. A proof can match the step even when the step is too coarse or the source was misread. We planted 85 wrong laws. The first check let 58 pass, a second one still let 17 pass. Their equations were right, but a label, description or source was wrong.</figcaption></figure>
-</section>
-
-<section id="crystal" class="solid wrap section" aria-labelledby="solid-title">
-  <div class="sd-heading">
-    <div>
-      <p class="sd-kicker">Molecular dynamics</p>
-      <h2 id="solid-title">How a crystal rings</h2>
-      <p class="sd-lead">Springs link 32 identical atoms. At the same amplitude, shorter waves stretch the springs more and the chain vibrates faster.</p>
-    </div>
-    <div class="sd-modes" role="group" aria-label="Waves along the chain" hidden>
-      <button type="button" data-mode="3" aria-pressed="true">Mode 3</button>
-      <button type="button" data-mode="7" aria-pressed="false">Mode 7</button>
-    </div>
-  </div>
-  <p class="sd-status" role="status">The recorded frequencies are 2.143 THz for mode 3 and 4.683 THz for mode 7. Enable JavaScript to explore the 513 frames.</p>
-  <div class="sd-work" hidden>
-    <figure class="sd-lattice">
-      <svg viewBox="0 0 464 464" role="img" aria-labelledby="sd-ring-title sd-ring-desc">
-        <title id="sd-ring-title">A periodic chain of 32 atoms</title>
-        <desc id="sd-ring-desc">The two ends are neighbors. Each atom moves along the ring. The inner profile extends outward for positive displacement and inward for negative displacement.</desc>
-        <defs>
-          <radialGradient id="sd-bead" cx=".3" cy=".23" r=".77">
-            <stop stop-color="#fffaf0"/><stop offset=".27" stop-color="#e0dbd1"/>
-            <stop offset=".56" stop-color="#a6a6a2"/><stop offset=".84" stop-color="#494c4c"/>
-            <stop offset=".96" stop-color="#2a2c2c"/><stop offset="1" stop-color="#505354"/>
-          </radialGradient>
-          <radialGradient id="sd-halo">
-            <stop stop-color="#111416" stop-opacity="0"/><stop offset=".73" stop-color="#9d9587" stop-opacity=".045"/>
-            <stop offset=".87" stop-color="#cec5ab" stop-opacity=".09"/><stop offset="1" stop-color="#111416" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <circle cx="232" cy="232" r="232" fill="url(#sd-halo)"/>
-        <circle cx="232" cy="232" r="201" fill="none" stroke="#858788" stroke-width="1.3"/>
-        <circle cx="232" cy="232" r="145" fill="none" stroke="#777c7c" stroke-width="1.35" stroke-dasharray="2 5"/>
-        <g class="sd-dashes" stroke="#888985" stroke-width="1.1"></g>
-        <path class="sd-area" fill="#e6cfad" fill-opacity=".105" fill-rule="evenodd"/>
-        <path class="sd-wave" fill="none" stroke="#e6cfad" stroke-width="1.9" stroke-linejoin="round"/>
-        <g class="sd-points" fill="#e6cfad"></g>
-        <g class="sd-atoms" fill="url(#sd-bead)"></g>
-        <g text-anchor="middle" fill="#f4f0e8">
-          <text x="232" y="196" class="sd-wave-count"></text>
-          <text x="232" y="249" class="sd-rate"></text>
-          <text x="232" y="280" class="sd-rate-label">THz · fitted</text>
-        </g>
-      </svg>
-      <figcaption>Atoms slide along the chain at <strong>12×</strong> displacement. The inner line plots each atom’s shift.</figcaption>
-    </figure>
-    <div class="sd-panel">
-      <div class="sd-chart-head">
-        <div class="sd-views" role="group" aria-label="Quantity plotted over time">
-          <button type="button" data-view="signal" aria-pressed="true">Amplitude</button>
-          <button type="button" data-view="error" aria-pressed="false">Difference</button>
-        </div>
-        <span class="sd-value"></span>
-      </div>
-      <svg class="sd-plot" role="img" aria-label="Signed amplitude over time">
-        <g class="sd-grid"></g>
-        <path class="sd-trace" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-        <g class="sd-marker" stroke="#e6cfad">
-          <line stroke-width="1.2"/><circle r="4.8" stroke-width="2" fill="#111416"/>
-        </g>
-      </svg>
-      <div class="sd-transport">
-        <button class="sd-play" type="button">Play</button>
-        <input class="sd-seek" type="range" aria-label="Simulation time" min="0" max="512" step="1" value="0">
-        <span class="sd-clock">0.000 ps</span>
-      </div>
-      <p class="sd-chart-note"></p>
-      <p class="sd-insight" aria-live="polite"></p>
-    </div>
-  </div>
-  <div class="sd-foot">
-    <p>LeapCore integrated the motion. <a href="https://www.mdanalysis.org/citations/">MDAnalysis 2.11.0</a> read the positions and measured all 32 bonds at every step.
-      <span class="sd-cites"><a href="https://doi.org/10.1002/jcc.21787">Michaud-Agrawal et al. (2011)</a> <a href="https://doi.org/10.25080/majora-629e541a-00e">Gowers et al. (2016)</a></span></p>
-    <details>
-      <summary>Model and data</summary>
-      <div class="sd-detail">
-        <p>This illustrative <a href="https://solidstate.quantumtinkerer.tudelft.nl/7_tight_binding/">harmonic chain</a> has a spacing of 3 Å, a mass of 28 u per atom and a spring constant of 25 N/m. The ring shows how the ends connect. The model is one-dimensional.</p>
-        <p>LeapCore used <a href="https://doi.org/10.1063/1.442716">velocity Verlet</a> in double precision for 512 steps. A sinusoidal fit to the signed mode amplitude gives the displayed frequency. The predicted shift compares the discrete and continuous solutions.</p>
-        <p><a href="static/data/solid.json" download="solid.json">Download the 513 frames (JSON)</a>. Site displacements are stored by symmetry and rounded to a millionth of an angstrom. The file retains both amplitude traces at full precision.</p>
-      </div>
-    </details>
-  </div>
-</section>
-
-
-<section class="idea" id="worlds">
-  <div class="say">
-    <p class="kind rise">Throughput</p>
-    <h2 class="rise">Parallel worlds</h2>
-    <p class="lead rise">One GPU can run thousands of independent worlds. In these tests, distributing them across 32 GPUs preserved the final positions byte for byte.</p>
-    <dl class="nums rise"><div><dt>27.9–30.0×</dt><dd>the throughput of one H100 on 32 cards for 262,144 independent worlds across three scenes.</dd></div><div><dt>1.34 to 9.70×</dt><dd>the speed of MuJoCo Warp, another GPU simulator, for the same simulated time in 36 of 36 comparisons</dd></div></dl>
-  </div>
-  <figure class="rise"><canvas id="race" role="img" aria-label="The same 262,144 lifts take 12 seconds on one GPU and 0.43 seconds on 32 GPUs. In 36 comparisons LeapSim is 1.34 to 9.70 times as fast as MuJoCo Warp."></canvas><figcaption>Setup and compilation are not included. The upper plot uses H100s. The lower one compares several builds of optional kernels on three box scenes on an RTX 5090. LeapSim leads in 28 of 36 per step. In cold-start training, Warp led in 9 of 10 pairs on each of two tasks. Both missed the accuracy targets.</figcaption></figure>
-</section>
-
-<section class="idea flip" id="reward">
-  <div class="say">
-    <p class="kind rise">Robot learning</p>
-    <h2 class="rise">Which grasp holds?</h2>
-    <p class="lead rise">One grasp can succeed by chance. Try it in thousands of worlds and a pattern emerges. A small shift in the grip can make success much more likely.</p>
-    <dl class="nums rise"><div><dt>+46 points</dt><dd>higher mean checkpoint success with rewards for progress compared with success alone, across four simulated tasks</dd></div><div><dt>2.07×</dt><dd>as fast to 80% success on H100 with search, imitation and brief policy training compared with dense PPO from scratch</dd></div></dl>
-  </div>
-  <figure class="rise"><canvas id="hill" role="img" aria-label="In one world every grasp succeeds. In 2,048 worlds the success rate forms a hill, and a grasp can climb it."></canvas><figcaption>45 grips at 45 N, each in 2,048 simulated worlds. Training was a separate experiment. Using this hill as a reward has yet to show a gain. Searching from one start already gave 1.97× on H100. Multiple starts added about 5%.</figcaption></figure>
-</section>
-
-<section id="learning" class="wrap section" aria-labelledby="g1-title" data-g1-start="3.74" data-g1-src="static/humanoid/observations.json">
-  <div class="g1-heading">
-    <div><p class="g1-kind">Policy learning</p><h2 id="g1-title">Can G1 keep pace?</h2></div>
-    <p>A joystick sets a forward speed. The policy chooses 29 joint targets every 20 milliseconds. Watch the knees and feet as the simulated humanoid tries to stay upright and match the command.</p>
-  </div>
-  <div class="g1-deck">
-    <div class="g1-stage">
-      <div class="g1-image">
-        <canvas class="g1-model" aria-label="Unitree G1 in MuJoCo. Drag to orbit the recorded pose." role="img"></canvas>
-        <p class="g1-notice" role="status">The 3D replay needs JavaScript and WebGL 2.</p>
-      </div>
-      <div class="g1-cap">
-        <p class="g1-source">Unitree G1 <span>MuJoCo replay</span></p>
-        <div class="g1-views" role="group" aria-label="Camera view">
-          <button type="button" data-g1-view="track" disabled aria-pressed="true">Track</button>
-          <button type="button" data-g1-view="profile" disabled aria-pressed="false">Profile</button>
-          <button type="button" data-g1-view="knees" disabled aria-pressed="false">Knees</button>
-          <button type="button" data-g1-view="feet" disabled aria-pressed="false">Feet</button>
-        </div>
-      </div>
-      <div class="g1-live" hidden>
-        <div class="g1-velocity">
-          <span>Forward speed</span>
-          <b><span class="g1-actual"></span> <small>m/s</small></b>
-          <span class="g1-target"></span>
-        </div>
-        <div class="g1-joints">
-          <div><span></span><span>Left</span><span>Right</span></div>
-          <div><span>Knee</span><b class="g1-left"></b><b class="g1-right"></b></div>
-          <div><span>Contact</span><b class="g1-lsole"></b><b class="g1-rsole"></b></div>
-        </div>
-      </div>
-      <p class="g1-fall" hidden></p>
-    </div>
-    <div class="g1-transport">
-      <button class="g1-play" type="button" disabled aria-label="Play G1 replay">
-        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M7 3.6 21 12 7 20.4Z"/></svg>
-      </button>
-      <div class="g1-timeline">
-        <canvas class="g1-chart" aria-hidden="true"></canvas>
-        <input class="g1-scrub" aria-label="G1 replay time in seconds" aria-describedby="g1-keys" type="range" min="0" max="10" step="0.005" value="0" disabled>
-      </div>
-      <p class="g1-clock"><b></b><span></span></p>
-      <button class="g1-rate" type="button" aria-label="Playback speed, real time" title="Change playback speed" disabled>1×</button>
-    </div>
-  </div>
-  <div class="g1-below" hidden>
-    <div role="group" class="g1-runs" aria-label="Select a policy update"></div>
-    <p class="g1-result" role="status"></p>
-  </div>
-<div class="measure-links"><a class="measure-next" href="g1.html">Compare 288 G1 training runs ↗</a><a class="measure-next" href="g1-reward.html">Test a tracking reward ↗</a><a class="measure-next" href="factorial.html">Separate reward and timing ↗</a><a class="measure-next" href="short.html">Test the reward at 48 steps ↗</a><a class="measure-next" href="horizon.html">Shorten the training window ↗</a><a class="measure-next" href="guide.html#rl">Train a policy with PPO ↗</a></div>
-<section class="gt-history" aria-labelledby="gt-title">
-  <div class="gt-head">
-    <h3 id="gt-title">Training with NablaPO</h3>
-    <p>The first checkpoint with no falls in either test came at <strong>13 min 29 s</strong>. Both tests recorded their lowest planar velocity error at <strong>16 min 48 s</strong>.</p>
-  </div>
-  <div class="gt-main">
-    <figure class="gt-plot" hidden>
-      <figcaption>Planar velocity error <span>m/s · log scale</span></figcaption>
-      <div class="gt-brush">
-        <svg class="gt-graph" aria-hidden="true"></svg>
-        <input class="gt-select" type="range" min="0" max="15" step="1" value="7" aria-label="G1 training checkpoint" aria-describedby="gt-help">
-      </div>
-      <div class="gt-units"><span>Randomized falls</span><span>Training time (min)</span></div>
-    </figure>
-    <div class="gt-measure">
-      <div class="gt-top">
-        <div class="gt-when">
-          <span class="gt-index">Update 2,000</span>
-          <strong class="gt-clock">13 min 29 s</strong>
-        </div>
-        <div class="gt-controls" hidden>
-          <button type="button" data-gt-step="-1" aria-label="Previous training checkpoint"><svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg></button>
-          <button type="button" data-gt-step="1" aria-label="Next training checkpoint"><svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></button>
-        </div>
-      </div>
-      <table class="gt-data">
-        <caption class="unseen">Mean errors and fall counts at the selected checkpoint</caption>
-        <thead>
-          <tr><th scope="col">Test</th><th scope="col">Planar<span>m/s</span></th><th scope="col">Yaw<span>rad/s</span></th><th scope="col">Falls</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row"><i class="gt-standard" aria-hidden="true"></i>Standard</th><td>0.0103</td><td>0.0177</td><td>0 / 15</td></tr>
-          <tr><th scope="row"><i class="gt-random" aria-hidden="true"></i>Randomized</th><td>0.0224</td><td>0.0226</td><td>0 / 240</td></tr>
-        </tbody>
-      </table>
-      <p class="gt-prompt" id="gt-help" hidden>Drag on the chart or use the arrow keys to compare checkpoints.</p>
-      <span class="gt-live unseen" role="status" aria-atomic="true"></span>
-    </div>
-  </div>
-  <p class="gt-summary">The standard grid recorded no falls across 16 checks. The randomized grid started with 102 falls in 240 trials and recorded none from update 2,000 onward.</p>
-  <details class="gt-notes">
-    <summary>Training clock and test conditions</summary>
-    <div>
-      <p>One run of the unmodified <a href="https://github.com/sailab-ai/NablaPO/tree/7519cca7154688844a46f1864e962f509298730f">NablaPO trainer</a> used 4,096 environments on one H100. The upstream trainer clock excludes JIT, warmup and evaluations and includes checkpoint writes. It read 39 min 45 s at update 6,000. The exact time of a change between checkpoints is unknown.</p>
-      <p>Each grid used a deterministic policy with exponentially averaged weights (EMA). The <a href="https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/configs/eval/joystick_grid.toml">standard grid</a> ran each of 15 commands once without noise or randomization. The <a href="https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/configs/eval/joystick_grid_dr.toml">randomized grid</a> ran each 16 times with pushes, gain and friction changes, action delay, encoder bias, torso center-of-mass offsets, observation noise and reset noise.</p>
-      <p>From standing, each command lasted 10 seconds in <a href="https://arxiv.org/abs/2612.14423">NablaEngine</a> with 10 solver iterations, FP32 matrix products and evaluation seed 1. The <a href="https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/src/nablapo/tasks/joystick/evaluate.py">scorer</a> averages each episode’s heading-frame velocity and yaw rate over controls 101–500 before a fall. It averages eligible episodes per command, then measures planar distance and absolute yaw-rate error from the command. Both errors are averaged across commands. Falls count all terminated episodes.</p>
-      <p>Across 600 training log entries, the forward solver reported 1,487,958 instances of reaching its iteration limit. The same entries reported no nonfinite rows, nonfinite cotangents or replay mismatches. These counters describe solver behavior and do not measure falls.</p>
-      <p>The replays above test the EMA policies separately in CPU MuJoCo with one command. For the 0.80 m/s forward target, update 3,000 came closer at 0.8082 m/s than update 6,000 at 0.7778 m/s. These observations describe one run. <a href="https://arxiv.org/abs/2611.39503">Policy method</a> · <a href="https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/CITATION.cff">NablaPO authors and citations</a>.</p>
-    </div>
-  </details>
-</section>
-
-  <div class="g1-foot">
-    <details class="g1-info">
-      <summary>How to read the replay</summary>
-      <div>
-        <p class="g1-protocol"></p>
-        <p class="g1-timing"></p>
-        <p id="g1-keys">Drag the model to orbit it. Double-click to reset. On the timeline, use the arrows for one recorded frame, Home or End to jump and Space to pause or play. Keys 1–4 select cameras. The speed button changes playback only.</p>
-        <p>The <a href="https://github.com/sailab-ai/NablaPO/tree/7519cca7154688844a46f1864e962f509298730f/src/nablapo/tasks/joystick">NablaPO joystick task</a> supplies the controller interface. Each recording uses CPU MuJoCo for one command from a standing start. This checks a simulated case. Training uses a different solver, and a replay cannot establish performance on a robot.</p>
-        <p>The model uses the <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/f3b6013629c7b94f8ee93fd977b161fa8350f9bc/unitree_g1">Unitree G1 mesh from MuJoCo Menagerie</a>, simplified for display under the <a href="static/humanoid/LICENSE-G1.txt">Unitree Robotics license</a>.</p>
-      </div>
-    </details>
-    <nav aria-label="Servo learning experiments"><a href="films.html#control">Watch the film ↗</a><a href="reward.html">Reachable sets ↗</a><a href="#servo">Servo braking</a><a href="#policy-speed">Servo training time</a></nav>
-  </div>
-</section>
-
-<section id="servo" class="wrap section" aria-labelledby="lp-title">
-  <div class="lp-head">
-    <div>
-      <p class="lp-kicker">Policy learning</p>
-      <h2 id="lp-title">Learning to brake</h2>
-      <p class="lp-lead">A hidden load pushes a simulated carriage along a rail. Its controller has 16 commands to stop at the mark. It sees position, velocity and time left.</p>
-    </div>
-    <div class="lp-choices">
-      <p class="lp-label">Trained policies · 8,192 shared test cases</p>
-      <div class="lp-policies" role="group" aria-label="Choose a trained policy to compare with its initial controller">
-        <button type="button" data-lp-policy="0" aria-pressed="true" disabled><span>Policy 1</span><strong>76.28%</strong><small>6,249 stops</small></button>
-        <button type="button" data-lp-policy="1" aria-pressed="false" disabled><span>Policy 2</span><strong>100%</strong><small>8,192 stops</small></button>
-        <button type="button" data-lp-policy="2" aria-pressed="false" disabled><span>Policy 3</span><strong>100%</strong><small>8,192 stops</small></button>
-      </div>
-    </div>
-  </div>
-  <div class="lp-status" role="status"><p>Before training, each policy made zero stops. Enable JavaScript to replay individual cases.</p></div>
-  <div class="lp-work" hidden>
-    <div class="lp-scene">
-      <div class="lp-bar">
-        <div class="lp-tabs" role="group" aria-label="Training stage">
-          <button type="button" data-lp-stage="before" aria-pressed="false">Before</button>
-          <button type="button" data-lp-stage="after" aria-pressed="true">Trained</button>
-        </div>
-        <label class="lp-load">Load
-          <select id="lp-load" aria-label="Test case by signed hidden load"></select>
-          <svg viewBox="0 0 12 7" width="12" height="7" aria-hidden="true"><path d="m1 1 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-        </label>
-      </div>
-      <figure>
-        <svg id="lp-machine" class="lp-machine" viewBox="0 0 1000 374" role="img" aria-labelledby="lp-art-title lp-art-desc">
-          <title id="lp-art-title">Servo carriage on a graduated rail</title>
-          <desc id="lp-art-desc">A light index on the carriage moves over the scale. A gold band marks the allowed stopping positions around one.</desc>
-          <defs>
-            <radialGradient id="lp-night" cx=".4" cy=".1" r=".76">
-              <stop stop-color="#3a3832"/><stop offset=".39" stop-color="#242524"/><stop offset=".79" stop-color="#111416"/><stop offset="1" stop-color="#0a0c0d"/>
-            </radialGradient>
-            <linearGradient id="lp-sun" x1="0" y1="0" x2=".35" y2="1">
-              <stop stop-color="#fae1b4" stop-opacity=".12"/><stop offset=".9" stop-color="#d5c5a8" stop-opacity="0"/>
-            </linearGradient>
-            <linearGradient id="lp-lathe" x1=".06" y1="0" x2=".95" y2=".1">
-              <stop stop-color="#292c2b"/><stop offset=".17" stop-color="#918e81"/><stop offset=".31" stop-color="#ebdfc4"/><stop offset=".43" stop-color="#b3ac9b"/><stop offset=".66" stop-color="#77776f"/><stop offset=".92" stop-color="#484a47"/><stop offset="1" stop-color="#282b2c"/>
-            </linearGradient>
-            <linearGradient id="lp-beam" x1="0" y1="0" x2="0" y2="1">
-              <stop stop-color="#e1d8c0"/><stop offset=".08" stop-color="#b0ac9d"/><stop offset=".2" stop-color="#666960"/><stop offset=".35" stop-color="#272b2b"/><stop offset=".48" stop-color="#101315"/><stop offset=".66" stop-color="#303434"/><stop offset=".79" stop-color="#74756e"/><stop offset=".86" stop-color="#c5bca9"/><stop offset=".95" stop-color="#797974"/><stop offset="1" stop-color="#222527"/>
-            </linearGradient>
-            <linearGradient id="lp-deck" x1="0" y1="0" x2="0" y2="1">
-              <stop stop-color="#6e6e66"/><stop offset=".09" stop-color="#454843"/><stop offset=".29" stop-color="#232725"/><stop offset=".82" stop-color="#151918"/><stop offset="1" stop-color="#111415"/>
-            </linearGradient>
-            <linearGradient id="lp-steel" x1="0" y1="0" x2="1" y2=".65">
-              <stop stop-color="#cfc7b2"/><stop offset=".17" stop-color="#888980"/><stop offset=".43" stop-color="#5b5e59"/><stop offset=".83" stop-color="#323736"/><stop offset="1" stop-color="#202426"/>
-            </linearGradient>
-            <linearGradient id="lp-edge" x1=".08" y1="0" x2=".77" y2="1">
-              <stop stop-color="#f0e8d0"/><stop offset=".43" stop-color="#898a7c"/><stop offset=".62" stop-color="#3b403e"/><stop offset="1" stop-color="#121516"/>
-            </linearGradient>
-            <linearGradient id="lp-front" x1="0" y1="0" x2=".73" y2="1">
-              <stop stop-color="#71736d"/><stop offset=".34" stop-color="#3a3e3c"/><stop offset=".67" stop-color="#282c2d"/><stop offset="1" stop-color="#181c1d"/>
-            </linearGradient>
-            <linearGradient id="lp-vignette">
-              <stop stop-color="#07090a" stop-opacity=".9"/><stop offset=".11" stop-color="#07090a" stop-opacity="0"/><stop offset=".82" stop-color="#07090a" stop-opacity="0"/><stop offset="1" stop-color="#07090a" stop-opacity=".93"/>
-            </linearGradient>
-            <radialGradient id="lp-penumbra">
-              <stop stop-color="#040505"/><stop offset=".52" stop-color="#040505" stop-opacity=".9"/><stop offset="1" stop-color="#040505" stop-opacity="0"/>
-            </radialGradient>
-            <radialGradient id="lp-fastener" cx=".27" cy=".2" r=".86">
-              <stop stop-color="#f1e6cb"/><stop offset=".31" stop-color="#939186"/><stop offset=".71" stop-color="#353a39"/><stop offset="1" stop-color="#101415"/>
-            </radialGradient>
-            <pattern id="lp-brush" width="23" height="4" patternUnits="userSpaceOnUse">
-              <path d="M0 .5H23M4 2.7H16M19 2.7H23" stroke="#fff5de" opacity=".125" stroke-width=".58"/>
-            </pattern>
-            <g id="lp-screw">
-              <circle cy=".8" r="10.8" fill="#111516" stroke="#aaa898" stroke-opacity=".44"/>
-              <circle cy=".3" r="8.8" fill="url(#lp-fastener)"/>
-              <path d="M-2.6-4.4H2.6L5 0 2.6 4.4H-2.6L-5 0Z" fill="#101314"/>
-              <path d="M-5 0-2.6 4.4H2.6L5 0" fill="none" stroke="#b0afa1" stroke-opacity=".64"/>
-            </g>
-            <g id="lp-groove">
-              <rect x="-2.6" y="-16" width="5.2" height="32" rx="2.6" fill="#0c1011"/>
-              <path d="M2.8-14V14Q2.8 17 .5 17H-.5" stroke="#98998d" stroke-opacity=".66" stroke-width="1.1" fill="none"/>
-            </g>
-            <g id="lp-bore">
-              <ellipse cy="1.3" rx="9" ry="3.3" fill="#eee4cd" opacity=".5"/>
-              <ellipse rx="9" ry="3.3" fill="#101313"/><ellipse cy="-1.2" rx="5" ry="1.4" fill="#736f60"/>
-            </g>
-            <pattern id="lp-fixtures" width="106" height="20" y="204" patternUnits="userSpaceOnUse">
-              <use href="#lp-bore" x="53" y="10"/>
-            </pattern>
-          </defs>
-          <rect width="1000" height="374" fill="url(#lp-night)"/>
-          <path d="M78 0H352L799 295H355Z" fill="url(#lp-sun)" opacity=".36"/>
-          <path d="M-56 0H65L379 300H156Z" fill="url(#lp-sun)" opacity=".21"/>
-          <rect y="189" width="1000" height="154" fill="#090b0c"/>
-          <path d="M0 189H1000V197H0Z" fill="url(#lp-lathe)" opacity=".51"/>
-          <path d="M0 191H1000M0 199H1000" stroke="#9b998e" stroke-opacity=".29"/>
-          <rect y="204" width="1000" height="20" fill="url(#lp-lathe)"/>
-          <rect y="204" width="1000" height="20" fill="url(#lp-fixtures)"/>
-          <rect y="224" width="1000" height="34" fill="url(#lp-beam)"/>
-          <rect y="224" width="1000" height="34" fill="url(#lp-brush)"/>
-          <path d="M0 224H1000" stroke="#fff5d8" stroke-width="1.6" opacity=".79"/>
-          <rect y="262" width="1000" height="68" fill="url(#lp-deck)"/>
-          <rect y="262" width="1000" height="68" fill="url(#lp-brush)" opacity=".27"/>
-          <path d="M0 261H1000M0 331H1000" stroke="url(#lp-lathe)" opacity=".7"/>
-          <rect width="1000" height="374" fill="url(#lp-vignette)"/>
-          <g id="lp-ruler" fill="#ccc9bc" text-anchor="middle"></g>
-          <g id="lp-push" fill="#dedacb">
-            <text x="314" y="43" text-anchor="middle">Load</text>
-            <path d="M314 56V80" stroke="#c1beaf" stroke-width="2" opacity=".7"/>
-            <path id="lp-vector" d="M314 68H451" stroke="#e8dfcb" stroke-width="3"/>
-            <path id="lp-tip" d="M0 0-20-8-17 0-20 8Z"/>
-          </g>
-          <g transform="translate(703 0)">
-            <rect x="-11.2" y="66" width="22.4" height="230" fill="#eed6a9" opacity=".11"/>
-            <path d="M0 67V296" stroke="#efd2a7" stroke-width="1.3" stroke-dasharray="5 5"/>
-            <path d="M-9 54H9L0 65Z" fill="#efd7b0"/>
-            <text id="lp-target" y="43" fill="#e6cfad" text-anchor="middle">Target</text>
-          </g>
-          <g id="lp-carriage" transform="translate(383 0)">
-            <ellipse cx="51" cy="228" rx="164" ry="60" fill="url(#lp-penumbra)" opacity=".88"/>
-            <ellipse cx="3" cy="241" rx="99" ry="39" fill="url(#lp-penumbra)"/>
-            <path d="M-71 207H77V248L65 258H-68L-78 248V215Z" fill="#101415" stroke="#090b0b" stroke-width="2"/>
-            <path d="M-75 231H72V244H-75Z" fill="url(#lp-beam)" opacity=".59"/>
-            <path d="M-55 208H55V254H-55Z" fill="#252828" stroke="#62665d"/>
-            <path d="M-71 142L-59 117H59L71 142V227H-71Z" fill="url(#lp-steel)" stroke="#121415" stroke-width="2"/>
-            <path d="M-86 140-72 104-63 96H63L72 104 86 140Z" fill="url(#lp-steel)"/>
-            <path d="M-86 140-72 104-63 96H63L72 104 86 140Z" fill="url(#lp-brush)" opacity=".62"/>
-            <path d="M-69 101H69M-78 123H78" stroke="#ffd" opacity=".39"/>
-            <path d="M-66 130-54 105H54L66 130Z" fill="#0b0e0e" stroke="#88897e"/>
-            <path d="M-59 128-50 109H50L59 128Z" fill="url(#lp-steel)"/>
-            <path d="M-56 119H56M-53 112H53" stroke="#080b0a" opacity=".5"/>
-            <use href="#lp-bore" transform="translate(-35 115) scale(.78)"/>
-            <use href="#lp-bore" transform="translate(35 115) scale(.78)"/>
-            <path d="M-76 131H76L86 141V212L76 222H-76L-86 212V141Z" fill="url(#lp-edge)" stroke="#181919" stroke-width="1.5"/>
-            <path d="M-75 135H75L82 142V209L74 217H-74L-82 209V142Z" fill="url(#lp-front)"/>
-            <path d="M-75 135H75L82 142V209L74 217H-74L-82 209V142Z" fill="url(#lp-brush)" opacity=".39"/>
-            <path d="M-85 204V141L-76 132H39" stroke="#fff2d9" stroke-opacity=".87" stroke-width="1.4" fill="none"/>
-            <path d="M-48 136V216M48 136V216" stroke="#131615" stroke-width="2.2"/>
-            <path d="M-46.8 136V216M49.4 136V216" stroke="#b2b0a2" stroke-opacity=".39"/>
-            <use href="#lp-screw" x="-65" y="153"/><use href="#lp-screw" x="65" y="153"/>
-            <use href="#lp-screw" x="-65" y="198"/><use href="#lp-screw" x="65" y="198"/>
-            <g transform="translate(0 174)">
-              <use href="#lp-groove" x="-31"/><use href="#lp-groove" x="-22"/><use href="#lp-groove" x="-13"/>
-              <use href="#lp-groove" x="13"/><use href="#lp-groove" x="22"/><use href="#lp-groove" x="31"/>
-              <path d="M0-32V33" stroke="#101311" stroke-width="6"/><path d="M0-32V33" stroke="#ebe4d1" stroke-width="2"/>
-            </g>
-            <path d="M-31 215H31V241L0 271-31 241Z" fill="url(#lp-edge)" stroke="#111312" stroke-width="2"/>
-            <path d="M-27 219H27V239L0 265-27 239Z" fill="url(#lp-front)"/>
-            <path d="M-10 232H10L0 262Z" fill="#f6ecd4"/>
-            <path d="M0 261V295" stroke="#fff6df" stroke-width="2"/>
-          </g>
-        </svg>
-      </figure>
-      <div class="lp-transport">
-        <button type="button" id="lp-play">Replay</button>
-        <input type="range" id="lp-seek" min="0" max="64" step="1" value="64" aria-label="Simulation tick"/>
-        <span id="lp-count">64 / 64</span>
-      </div>
-    </div>
-    <div class="lp-measures">
-      <div class="lp-bar">
-        <div class="lp-tabs" role="group" aria-label="Quantity plotted over time">
-          <button type="button" data-lp-plot="q" aria-pressed="true">Position</button>
-          <button type="button" data-lp-plot="v" aria-pressed="false">Velocity</button>
-          <button type="button" data-lp-plot="u" aria-pressed="false">Drive</button>
-        </div>
-        <span id="lp-value"></span>
-      </div>
-      <svg class="lp-chart" id="lp-chart" role="img" aria-label="Position by simulation tick">
-        <g id="lp-grid"></g>
-        <path id="lp-full" stroke="#777e7c" stroke-width="1.4" fill="none"/>
-        <path id="lp-trace" stroke="#eee9df" stroke-width="2" stroke-linejoin="round" fill="none"/>
-        <g id="lp-cursor" stroke="#ebd1a9">
-          <line stroke-width="1.2"/>
-          <circle r="4.5" fill="#111416" stroke-width="2"/>
-        </g>
-      </svg>
-      <p id="lp-outcome"></p>
-      <p id="lp-insight"></p>
-    </div>
-  </div>
-  <p id="lp-live" class="lp-live" aria-live="polite" aria-atomic="true"></p>
-  <div class="lp-foot">
-    <p>A stop counts at tick 64 if the carriage is within 0.035 of position 1 and its speed is at most 0.125. <a href="#policy-speed">Policy speed ↓</a></p>
-    <details>
-      <summary>Model and data</summary>
-      <div class="lp-details">
-        <div><h3>One hidden load</h3><p>Position starts uniformly within ±0.15, velocity within ±0.1. The constant load has an equally likely sign and uniform magnitude from 0.3 to 0.9. Its arrow shows direction and strength.</p><p>The 13 load ranks also vary the starting state. Change the policy or training stage to hold the case fixed.</p><p id="lp-case" hidden></p></div>
-        <div><h3>Sixteen decisions</h3><p>At decision <i>t</i>, the controller sees [<i>q</i> − 1, <i>v</i> / 2, 1 − <i>t</i> / 16]. Its raw action <i>a</i> gives a drive of 4 tanh(<i>a</i>). LeapCore holds the drive for four ticks.</p>
-        <p>Each tick updates velocity to 0.96<i>v</i> + (drive + load) / 32, then adds the new velocity divided by 32 to position. The only reward is −½ [(<i>q</i> − 1)² + 0.16<i>v</i>²] at the end. Replay shows 12 solver ticks per second. The chart band applies only at the final tick.</p></div>
-        <div><h3>One test panel</h3><p>Each policy began with zero stops in 8,192 cases. Three independent <a href="https://github.com/sailab-ai/NablaPO/tree/7519cca7154688844a46f1864e962f509298730f">NablaPO</a> runs used 2,000 updates each. Policy 1 missed the speed limit in all 1,943 failures. These results apply to the sampled simulations. No hardware was involved.</p>
-        <p><a href="https://arxiv.org/abs/2611.39503">Lu et al., ∇PO (2026)</a> · <a href="static/data/learn.json?v=1227p" download="learn.json">Replay data</a></p></div>
-      </div>
-    </details>
-  </div>
-</section>
-
-<section id="policy-speed" class="wrap section" aria-labelledby="ps-title">
-  <div class="ps-row">
-    <div class="ps-lead">
-      <p class="ps-kicker">Training time · 120 paired trials</p>
-      <h2 id="ps-title">How fast can it learn?</h2>
-      <p>Give two learners the same starting policy, hidden loads and reward. One uses the simulator’s gradients to improve each command. The other learns from sampled actions using proximal policy optimization (PPO).</p>
-      <p>Within 200 milliseconds of training, <strong>all 120</strong> action-target learners sustained an 80% stop rate. <strong>73 PPO learners</strong> did so. Another 19 got there later.</p>
-    </div>
-    <figure class="ps-chart">
-      <div class="ps-top">
-        <h3>Policies that passed twice</h3>
-        <div class="ps-tabs" role="group" aria-label="Required stop rate" hidden>
-          <button type="button" aria-pressed="true" data-pass="80">80%</button>
-          <button type="button" aria-pressed="false" data-pass="95">95%</button>
-        </div>
-      </div>
-      <div class="ps-readout" role="status" aria-live="polite" aria-atomic="true">
-        <span><i class="ps-a"></i>Action targets <b id="ps-a">120</b></span>
-        <span><i class="ps-b"></i>PPO <b id="ps-b">73</b></span>
-        <strong id="ps-time">200 ms</strong>
-      </div>
-      <div class="ps-plot">
-        <div class="ps-y" aria-hidden="true"><span>120</span><span>90</span><span>60</span><span>30</span><span>0</span></div>
-        <div class="ps-lines">
-          <svg viewBox="0 0 1000 240" preserveAspectRatio="none" role="img" aria-labelledby="ps-chart-title">
-            <title id="ps-chart-title">Policies with at least 80% success on two consecutive tests, by elapsed training time</title>
-            <path class="ps-grid" d="M0,0H1000M0,60H1000M0,120H1000M0,180H1000M0,240H1000"/>
-            <path class="ps-curve ps-a" d="M0 240H357.214V238H391.576V236H391.778V234H392.570V232H392.865V230H393.235V228H393.256V226H393.298V224H393.845V222H393.905V220H394.565V218H394.578V216H394.681V214H394.753V212H394.820V210H395.301V208H395.531V206H396.287V204H396.391V202H396.436V200H396.595V198H396.671V196H397.103V194H397.166V192H397.494V190H397.566V188H397.650V186H397.659V184H397.778V182H398.204V180H398.497V178H398.743V176H398.890V174H399.239V172H400.042V170H400.094V168H400.140V166H400.329V164H400.651V162H400.847V160H400.849V158H401.760V156H404.122V154H405.938V152H406.703V150H406.883V148H407.019V146H407.567V144H410.757V142H411.143V140H412.999V138H415.923V136H432.836V134H434.840V132H435.432V130H436.087V128H436.998V126H437.224V124H437.315V122H437.371V120H437.465V118H437.586V116H437.640V114H437.818V112H438.026V110H438.211V108H438.264V106H438.626V104H438.740V102H438.879V100H439.208V98H439.734V96H439.924V94H440.040V92H440.576V90H440.633V88H440.638V86H440.690V84H440.921V82H441.405V80H441.920V78H441.997V76H442.102V74H442.373V72H442.516V70H442.627V68H442.939V66H443.037V64H443.085V62H443.459V60H443.627V58H444.108V56H444.896V54H445.394V52H445.903V50H445.995V48H446.425V46H447.733V44H448.045V42H448.499V40H449.154V38H449.756V36H451.968V34H452.091V32H455.081V30H455.569V28H457.521V26H460.460V24H461.917V22H471.148V20H480.341V18H482.145V16H482.962V14H484.043V12H489.909V10H490.156V8H502.241V6H503.391V4H618.834V2H817.199V0H1000"/>
-            <path class="ps-curve ps-b" d="M0 240H709.458V238H751.219V236H763.749V234H808.190V232H808.851V230H808.891V228H809.404V226H809.727V224H809.739V222H809.910V220H810.020V218H810.295V216H810.346V214H810.472V212H810.559V210H810.798V208H810.930V206H811.045V204H811.212V202H811.324V200H811.357V198H811.381V196H811.424V194H811.496V192H811.873V190H811.959V188H812.365V186H812.511V184H812.685V182H813.476V180H813.536V178H814.771V176H815.668V174H816.146V172H816.564V170H816.663V168H816.886V166H817.311V164H817.711V162H817.721V160H817.878V158H818.874V156H820.810V154H822.161V152H823.630V150H824.788V148H826.060V146H828.910V144H829.535V142H829.586V140H829.608V138H838.285V136H840.261V134H847.044V132H862.522V130H896.380V128H906.848V126H910.730V124H911.027V122H912.010V120H912.022V118H913.167V116H914.120V114H915.175V112H916.737V110H917.653V108H919.887V106H920.620V104H921.818V102H922.085V100H930.360V98H940.796V96H958.486V94H1000"/>
-            <path class="ps-marker" d="M1000 0V240"/>
-          </svg>
-          <span class="ps-dot ps-a" style="top:0%"></span>
-          <span class="ps-dot ps-b" style="top:39.16667%"></span>
-        </div>
-        <input id="ps-clock" type="range" aria-label="Training time in milliseconds" min="0" max="200" step="1" value="200" hidden>
-        <div class="ps-x" aria-hidden="true"><span>0</span><span>50</span><span>100</span><span>150</span><span>200 ms</span></div>
-      </div>
-      <figcaption>120 policies per method. Each check uses 8,192 simulated starts. A policy counts once it meets the selected rate on two consecutive checks.</figcaption>
-    </figure>
-  </div>
-  <details>
-    <summary>How we timed the learners</summary>
-    <div class="ps-notes">
-      <div><h3>Same servo, separate experiment</h3>
-      <p>These PyTorch learners use the same task as the NablaPO replay above. We timed our own action-target method and a PPO baseline on an NVIDIA H100. Each pair starts from identical weights and uses the same training starts. Every update sees 1,024 trajectories of 16 commands. We check every four updates through 128.</p>
-      <p>The smooth objective rewards position and velocity. We use the hard stop rule only for evaluation. The gradient follows the effect of a command through the later decisions of the policy. It cannot differentiate a discrete pass or a proof verdict.</p></div>
-      <div><h3>What the clock counts</h3>
-      <p>Training includes sampling and synchronized optimizer updates. Setup, graph capture and evaluation are separate. For the main 80% comparison, we charged 200 ms to any learner that finished late or missed the target. The mean was 86.3 ms for action targets and 180.5 ms for PPO.</p>
-      <p>The mean saving was 94.2 ms. A 95% paired bootstrap interval spans 90.4 to 97.8 ms. The 95% stop-rate view is a second, exploratory test. These timings apply to this simulated servo.</p>
-      <p><a href="static/data/policy-times.json?v=1227p" download="policy-times.json">Download the 120 pairs</a> · <a href="https://arxiv.org/abs/2611.39503">Lu et al., ∇PO</a></p></div>
-    </div>
-  </details>
-  <script id="ps-data" type="application/json">[[89.608942,172.504327,89.608942,519.793297],[78.936135,183.53051,87.809576,183.53051],[87.463021,164.161973,104.984438,656.79299],[87.841623,null,105.483559,null],[83.184679,182.145922,92.101314,243.026651],[82.151444,null,100.210351,null],[86.968095,null,104.3374,null],[79.433264,163.575543,88.273666,634.033152],[80.169741,162.502222,89.087524,223.083215],[78.355669,null,87.075381,null],[88.280957,162.242349,97.178549,202.824752],[80.16932,181.369559,115.891616,null],[79.847731,162.472987,97.514004,null],[88.399306,204.612506,88.399306,204.612506],[88.18412,null,88.18412,null],[92.091992,null,101.271733,null],[80.065724,163.229247,98.130587,183.482785],[82.228674,168.052176,91.347666,null],[88.587865,165.921669,97.344881,555.563425],[88.979155,null,97.746318,null],[79.106254,202.09147,87.865348,202.09147],[87.652797,204.078142,87.652797,null],[79.420585,null,88.410984,null],[98.031191,161.778225,106.854597,161.778225],[87.086312,162.094397,96.16243,182.416908],[78.963912,162.954113,87.699042,183.2513],[89.546626,164.957588,107.534302,185.585358],[78.913042,182.633464,87.681871,202.879632],[88.821537,null,88.821537,null],[96.068277,610.147907,96.068277,null],[88.384074,269.887183,88.384074,620.137309],[100.448227,165.90699,100.448227,null],[81.513388,null,101.627529,null],[89.951166,163.544251,89.951166,530.312953],[79.555674,null,88.487455,null],[79.640876,183.347377,88.432757,203.589994],[100.678232,184.363634,109.43292,643.119105],[91.01618,186.072058,99.895637,227.87372],[90.393506,null,90.393506,null],[96.808604,null,96.808604,null],[90.418132,164.725908,99.320391,226.191623],[94.22967,165.782074,103.012975,186.233076],[89.19896,619.474138,98.104972,null],[81.340654,null,99.073989,null],[88.607322,162.707161,88.607322,203.371115],[89.699888,218.967005,89.699888,239.678111],[92.383496,169.408779,101.549745,209.388497],[81.187555,null,89.470689,null],[81.376549,null,90.300813,null],[88.503226,152.749843,97.319223,478.092644],[82.599739,183.977343,110.021798,204.468071],[80.018898,164.432157,88.842563,null],[89.180507,191.697298,98.128966,null],[80.027959,184.124079,97.838004,566.800538],[81.40374,null,90.156805,null],[80.824449,165.212062,89.997875,206.73025],[123.766731,163.377178,132.803553,285.46612],[97.981899,165.917249,97.981899,186.696919],[79.319074,150.243818,105.712895,null],[91.113795,204.674087,100.241255,204.674087],[79.748549,162.271352,97.703861,null],[88.115133,188.159188,96.828969,null],[78.781044,141.891606,87.535489,162.118908],[88.69181,485.985819,88.69181,546.613792],[89.830782,182.402037,89.830782,568.723263],[78.315174,244.360272,87.015942,610.91109],[78.915626,162.058989,87.736016,202.5188],[79.28716,163.133621,88.095265,223.875955],[88.137992,null,88.137992,null],[87.517243,162.374577,87.517243,587.819088],[80.130178,162.299192,88.965058,182.575103],[79.699365,null,97.421877,null],[79.49884,161.981937,114.803886,null],[87.605294,222.635945,96.35856,222.635945],[78.514049,162.209036,87.242588,182.434376],[88.725429,null,97.505275,null],[79.513151,203.667788,97.296087,244.175866],[88.474521,163.774721,97.283259,184.384244],[87.642223,162.111746,96.42159,223.005159],[87.775845,183.035092,87.775845,null],[87.527994,null,96.28365,null],[78.572977,null,87.306611,null],[79.531718,182.404434,88.36161,null],[88.420371,163.542267,97.225983,null],[87.725269,162.159625,105.271896,162.159625],[87.444834,202.495746,96.181178,null],[89.284988,162.276251,89.284988,182.535669],[91.50424,162.264816,100.560842,182.527654],[87.49295,207.498102,87.49295,null],[86.567273,567.505954,86.567273,607.958136],[79.060227,184.417024,87.796606,184.417024],[88.008016,null,88.008016,null],[96.429072,163.312867,105.162553,183.592156],[89.078873,179.276027,97.880676,440.874904],[87.946825,162.185967,105.522454,182.40197],[78.659624,167.657085,96.073069,208.088957],[87.217361,161.94775,87.217361,null],[79.257421,202.554442,96.879423,324.052021],[88.126577,162.284896,88.126577,null],[78.769065,161.77015,96.280135,null],[79.334162,null,79.334162,null],[88.525429,588.488981,106.596179,null],[163.439795,163.462132,172.276862,183.741376],[80.352098,182.823971,80.352098,628.408737],[79.778008,null,88.684723,null],[79.278201,162.391841,96.895799,587.605432],[87.984778,162.003964,87.984778,202.535152],[96.592307,587.436095,105.374902,627.852201],[78.651272,162.069283,96.117005,222.860828],[87.748006,161.945306,96.518517,202.430211],[78.647055,162.537046,104.922242,243.746199],[87.474287,null,96.222259,null],[80.008306,161.638074,88.815324,181.884728],[78.950584,null,87.733455,null],[88.617094,161.880888,88.617094,202.291369],[87.399505,162.695184,87.399505,203.124546],[88.127621,202.400811,96.944861,606.807038],[79.530038,null,88.366292,null],[87.563522,163.332686,96.400768,null],[71.442857,182.205409,97.460121,null]]</script>
-</section>
-
-<section class="pair" id="systems">
-  <article>
-    <p class="kind rise">Hardware, software, physics</p><h2 class="rise">From silicon to motion</h2>
-    <canvas id="press" role="img" aria-label="With 4.5 MHz and 6 bits 340 of 500 presses work, with 5 MHz and 8 bits all 500"></canvas>
-    <p class="rise">LeapSim follows one command from the clock tick to the angle of a joint. A chip that suits a freely moving joint can be too weak for pressing a peg into a socket. Each dot is one simulated press. Controllers, loads and scene are synthetic.</p>
-  </article>
-  <article>
-    <p class="kind rise">LeapHarness</p><h2 class="rise">When to look again</h2>
-    <canvas id="doubt" role="img" aria-label="A gripper reaches for a box whose position is uncertain. After a second look the estimates move together."></canvas>
-    <p class="rise">LeapHarness considers 128 variations of a camera estimate before the agent acts, looks again or stops. This illustration uses assumed errors. Calibration and physical robot tests remain open.</p>
-  </article>
-</section>
-
-<section class="room limits" id="limits">
-  <details class="fine rise">
-    <summary>Methods and assumptions</summary>
-    <dl>
-      <div><dt>All six</dt><dd>Every world was simulated by LeapSim before you opened this page, and the terminal replays a part of them. The spread of the unknown quantities is our assumption. The choice rule was fixed before the runs, except for the chip. Every chosen action was tested on new worlds.</dd></div>
-      <div><dt>Reach Saturn</dt><dd>Sun and Jupiter pull on the craft, its large moons until 8 March 1979. Saturn is a moving target without a pull of its own. One perfect kick below 100 m/s is allowed, computed from the exact state in each world. The aim of the real Voyager 1 is one of the 41 choices. The real craft corrected its path several times.</dd></div>
-      <div><dt>Break the sound barrier</dt><dd>A computed leather whip in one plane, not compared with a measured one. Its strength and stiffness are assumed. A crack counts when the tip passes 343.2 m/s, the speed of sound in dry air at 20 °C, before the whip tears. In most worlds it tears just after that. Real whips last much longer, so our assumed strength or hand path is probably too harsh.</dd></div>
-      <div><dt>Outlast the earthquake</dt><dd>Fifteen rigid stones without mortar on a radius of 1 m, shaken sideways by six sine waves with a peak of 0.30 g. An arch stands when no stone is more than 50 mm out of place. We tried ten thicknesses from 120 to 300 mm. The thinnest that passed is 220 mm.</dd></div>
-      <div><dt>Cross the storm</dt><dd>A uniform wing with a linear law and an assumed load limit. The choice is close: with 4,096 other storms the same rule would have taken 129 m/s. At 132 m/s, 9,904 of 10,000 new flights stayed below the load limit. We refined the band definition after inspecting early flights.</dd></div>
-      <div><dt>Find the smallest chip</dt><dd>Smallest means clock rate times word length among 200 hypothetical designs of one joint whose computed error bound stays within 1 mrad, about 0.06°, at 1 ms intervals after the initial 0.25 seconds. No chip was measured. Smaller designs also passed all samples, but their bound was too wide or missing. The 200 designs were known from an earlier study.</dd></div>
-      <div><dt>Lift what you cannot see</dt><dd>A simple simulated arm follows a fixed plan and does not look again. We raised the force limit of its fingers from 40 to 100 N to allow a grip of 45 N. The obvious grasp is the weakest of three grips that lifts the most likely box. Most of the gain comes from the stronger grip.</dd></div>
-      <div><dt>Speed</dt><dd>The 36 comparisons cover simulation after startup. Two early runs lost and four failed the accuracy test. The results include later builds and revised settings. In whole training runs from a cold start, MuJoCo Warp was faster in 9 of 10 pairs on each of two tasks, and both engines missed our accuracy check there.</dd></div>
-      <div><dt>Training</dt><dd>Cold starts include compilation. A miss counts as 420 seconds. Relative to dense PPO, the geometric mean speedup was 2.07× on H100 (95% interval 1.79–2.40) and 1.41× on RTX 5090 (1.26–1.57). On RTX 5090 the additional benefit of multiple starts was inconclusive.</dd></div><div><dt>Robot tasks</dt><dd>So far 18 of 42 two-arm tasks pass our strict check of every contact, with ideal motors. Proved bounds cover the supported model programs. Whole robot scenes rely on statistics from many worlds.</dd></div>
-      <div><dt>Archive</dt><dd>We assume the sizes, loads and variations. For each setting we simulate 4,096 trials. The one-sided 95% Wilson lower bound on success must reach 95%. We fit and calibrate the band on two other batches and test it at all 121 recorded times on a fresh batch. A refused step counts against task success. Coverage describes the recorded curves under these assumptions. These are illustrative simulations. The time step has not been validated for every task.</dd></div>
-    </dl>
-  </details>
-
-</section>
-</main>
-<footer class="end wrap" id="begin">
-  <div class="end-image">
-    <div class="plate"><picture><img src="static/img/dawn-wide.jpg" width="1600" height="900" loading="lazy" alt="A small quadruped at a threshold filled with light."></picture></div>
-    <div class="end-text">
-      <h2>Run LeapSim</h2>
-      <p>With access to the <a href="https://github.com/WeichenFan/LeapSim">LeapSim repository ↗</a>, try the reachable tube example on a CPU. Use Linux and Python 3.10 or newer.</p>
-      <pre tabindex="0"><code>git clone https://github.com/WeichenFan/LeapSim.git
-cd LeapSim
-python -m pip install -e .
-python -m leapsim.examples.kernelir_reach_tube</code></pre>
-      <p><a href="guide.html">User guide</a> &nbsp; / &nbsp; <a href="guide.html#gpu">GPU</a> &nbsp; / &nbsp; <a href="guide.html#cloning">Cloning</a> &nbsp; / &nbsp; <a href="guide.html#rl">PPO</a> &nbsp; / &nbsp; <a href="guide.html#robotics">Robotics</a> &nbsp; / &nbsp; <a href="api.html">API reference</a> &nbsp; / &nbsp; <a href="guide.html#agents">For agents</a></p>
-    </div>
-  </div>
-  <div class="base">
-    <p class="credit">LeapSim Team · Simulated in LeapSim and rendered in Blender. The halls and terminal are illustrations. Flight data from <a href="https://ssd.jpl.nasa.gov/horizons/">NASA/JPL Horizons</a>.</p>
-    <a href="#top" class="return">Back to top ↑</a>
-  </div>
-</footer>
-<script src="static/scenes.js?v=1227p" defer></script>
-<script src="static/solid.js?v=1227p" defer></script>
-<script src="static/learn.js?v=1227p" defer></script>
-<script src="static/speed.js?v=1227p" defer></script>
-<script src="static/page.js?v=1227p" defer></script>
-<script src="static/scope.js?v=1227p" defer></script>
-<script src="static/voyage.js?v=1227p" defer></script>
-<script src="static/ideas.js?v=1227p" defer></script>
-<script src="static/data/archive.js?v=1227p" defer></script>
-<script src="static/art.js?v=1227p" defer></script>
-<script src="static/archive.js?v=1227p" defer></script>
-<script src="static/data/screen.js?v=1227p" defer></script>
-<script src="static/vision.js?v=1227p" defer></script>
-<script src="static/missions.js?v=1227p" defer></script>
-<script src="static/terminal.js?v=1227p" defer></script>
-<script defer src="static/research/measures.js?v=1228h"></script>
-<script type="module" src="static/research/subjects.js?v=1227p"></script>
-<script type="module" src="static/player.js?v=1227p"></script>
-<script type="module" src="static/research/training.js?v=1227p"></script>
-</body>
-</html>
+<section id="manual" class="bound major help"><div><h2>User manual</h2><p>Start with a scene or go straight to the Python API.</p></div>
+<nav aria-label="Manual chapters"><a href="guide.html#setup">Installation</a><a href="guide.html#tabletop">Tabletop manipulation</a><a href="guide.html#robotics">Supported robots</a>
+<a href="guide.html#gpu">GPU setup</a><a href="guide.html#cloning">Behavior cloning</a><a href="guide.html#rl">Reinforcement learning</a>
+<a href="guide.html#agents">For agents</a><a href="guide.html#extend">Add a law</a><a href="api.html">API reference</a></nav></section></main><footer class="bound"><a href="#top">LeapSim <i aria-hidden="true">↑</i></a><nav aria-label="More resources"><a href="guide.html">User manual</a><a href="api.html">API</a><a href="materials.html">Materials</a><a href="theory.html">Proofs</a><a href="films.html">Films</a><a href="experiments.html#measurements">All experiments</a></nav></footer><script defer src="static/paper/router.js"></script>
+<script defer src="static/paper/scope.js"></script>
+<script defer src="static/data/archive.js?v=1227p"></script>
+<script defer src="static/art.js?v=1227p"></script>
+<script defer src="static/paper/library.js"></script>
+<script type="module" src="static/research/laboratory.js"></script>
+</body></html>

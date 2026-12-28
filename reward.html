@@ -1,6 +1,7 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="ls-research" data-report="reward">
 <head>
+<script src="static/themes/theme.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
@@ -194,6 +195,9 @@ aside p+p{margin-top:10px}
 @media(max-width:1070px){dl,.misses dl{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
 @media(min-width:1071px){.misses dl{gap:17px}}
 </style>
+
+<link rel="stylesheet" href="static/themes/theme.css">
+<link rel="stylesheet" href="static/themes/research.css">
 </head>
 <body id="top">
 <a href="#curves" class="skip">Skip to results</a>
@@ -201,7 +205,10 @@ aside p+p{margin-top:10px}
 <nav class="wrap" aria-label="Study">
   <a class="brand" href="./"><svg viewBox="0 0 28 25" width="25" aria-hidden="true"><path d="M1 22 10 3h4L5 22Zm8 0L18 3h4l-9 19Zm8 0 6-13 3 6-4 7Z" fill="currentColor"/></svg>LeapSim</a>
   <a href="#switch">Design</a><a href="#curves">Curves</a><a href="#decision">Decision</a><a class="navmethod" href="#method">Method</a>
-</nav>
+<button type="button" hidden class="ls-theme" aria-label="Switch appearance">
+<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
+<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
+</button></nav>
 <div class="wrap hero">
  <div class="intro">
   <div class="kicker"><span class="beacon"></span> Control study &nbsp; / &nbsp; simulated servo</div>

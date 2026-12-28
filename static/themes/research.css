@@ -1,0 +1,455 @@
+/* Research sheets share the paper palette. Individual plots keep their
+   own series names, paired symbols, source scales and accessible text. */
+html.ls-research[data-theme=light] {
+  color-scheme: light;
+  --bg: #faf9f6;
+  --fg: #141516;
+  --hi: #141516;
+  --ink: #141516;
+  --text: #383b3b;
+  --ash: #3e4242;
+  --quiet: #5b5e5d;
+  --muted: #565b5b;
+  --soft: #535859;
+  --gray: #565b5b;
+  --rule: #c9c8c2;
+  --line: #c9c8c2;
+  --hair: #c9c8c2;
+  --guide: #777c7b;
+  --paper: #f2f0e9;
+  --panel: #efeee9;
+  --wash: #efeee9;
+  --shade: #efeee9;
+  --fine: #e5e3dc;
+  --accent: #a32c30;
+  --red: #a32c30;
+  --hot: #a32c30;
+  --warm: #a32c30;
+  --tone: #a32c30;
+  --mark: #a32c30;
+  --rust: #a32c30;
+  --wine: #a32c30;
+  --cool: #235a72;
+  --blue: #235a72;
+  --ice: #216177;
+  --menthe: #26664f;
+  --lilac: #73518c;
+  --dust: #805214;
+  --sand: #805214;
+  --pale: #363d3f;
+  --fire: #a32c30;
+  --pink: #933651;
+  --rose: #a32c30;
+  --bright: #151719;
+  --neutral: #616665;
+  --ink2: #424748;
+  --low: #545857;
+  --other: #735f49;
+  --band: #e9e8e0;
+  --rs-selected: #f0e3df;
+  --rs-hover: #eae9e3;
+  --rs-track: #d7d7d1;
+  --rs-axis: #6b706e;
+  color: var(--ink);
+  background: var(--bg);
+  accent-color: var(--red);
+}
+html.ls-research[data-theme=light] body { color: var(--fg); background: var(--bg) }
+html.ls-research[data-theme=light] :is(a,button,select,input,summary,[tabindex]):focus-visible,
+html.ls-research[data-theme=light] input:focus-visible + span {
+  outline-color: var(--red);
+  outline-offset: 3px;
+}
+html.ls-research[data-theme=light] :is(pre,code,kbd,samp) { color: var(--ink) }
+html.ls-research[data-theme=light] pre { background-color: var(--panel); overflow-x: auto }
+html.ls-research[data-theme=light] option { background-color: var(--bg); color: var(--ink) }
+html.ls-research[data-theme=light] .skip:focus { color: var(--ink); background: var(--bg) }
+html.ls-research[data-theme=light] ::selection { color: #141516; background: #eed2cb }
+
+/* Reserve a square for the switch even in the fixed-height study headers.
+   Navigation wraps before a long label can displace the control. */
+html.ls-research[data-theme] header > nav .ls-theme {
+  align-self: center;
+  flex: 0 0 36px;
+  box-sizing: border-box;
+  min-width: 36px;
+  min-height: 36px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+}
+html.ls-research[data-theme] header > nav .ls-theme svg { max-width: 21px; max-height: 21px }
+@media screen and (max-width: 760px) {
+  html.ls-research[data-theme] header > nav {
+    min-width: 0;
+    column-gap: clamp(9px, 2.4vw, 16px);
+    row-gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  html.ls-research[data-theme] header > nav > a { white-space: nowrap }
+  html.ls-research[data-theme] header > nav.wrap {
+    min-height: 58px;
+    height: auto;
+    padding-block: 9px;
+  }
+  html.ls-research[data-theme] header > nav.wrap > .brand { margin-right: auto }
+  html.ls-research[data-theme] header.wrap {
+    height: auto;
+    min-height: 62px;
+    padding-block: 11px;
+    gap: 10px;
+  }
+  html.ls-research[data-theme] header > :is(.brand,.lab-brand) { flex: none }
+  html.ls-research[data-theme] .lab-head > nav { justify-content: flex-start }
+}
+@media screen and (max-width: 480px) {
+  html.ls-research[data-theme] header > nav { font-size: 13px }
+  html.ls-research[data-theme] header > nav > a { padding-block: 4px }
+  html.ls-research[data-theme] header .brand { gap: 5px; font-size: 18px }
+  html.ls-research[data-theme] header .brand svg { width: 26px; height: auto }
+  html.ls-research[data-theme] header.top { flex-wrap: wrap }
+  html.ls-research[data-theme] header.top > nav { margin-left: auto }
+  html.ls-research[data-theme] header > nav.wrap .links { gap: 10px; flex-wrap: wrap }
+  html.ls-research[data-theme] .lab-head > nav { gap: 2px 12px }
+}
+@media print {
+  html.ls-research[data-theme] .ls-theme { display: none }
+}
+
+/* Within these templates --soft is a surface. Elsewhere it is body copy. */
+html.ls-research[data-theme=light]:is(
+  [data-report=abrasion],[data-report=retention],[data-report=rocking],
+  [data-report=ceramics],[data-report=chrysoberyl],[data-report=elastomer],
+  [data-report=memory],[data-report=spectra],[data-report=wetting]
+) { --soft: var(--panel) }
+html.ls-research[data-theme=light]:is(
+  [data-report=acoustic],[data-report=dielectric],[data-report=granite],
+  [data-report=liquid],[data-report=rheology],[data-report=solar]
+) { --cool: var(--panel) }
+html.ls-research[data-theme=light][data-report=acoustic] { --base: #944c1d }
+html.ls-research[data-theme=light][data-report=rheology] { --soft: #73518c; --light: #944c1d }
+html.ls-research[data-theme=light][data-report=solar] {
+  --base: #216177;
+  --positive: #875513;
+  --negative: #73518c;
+  --warn: #a32c30;
+}
+html.ls-research[data-theme=light] :is(
+  .scores tr.active,.matrix tr.active,.flat tr.selected,
+  #readings tr.selected,#values .active,#ledger .on,tr[aria-current=true],
+  .group-pick[aria-pressed=true],.pair-pick[aria-pressed=true],
+  .pairmap button[aria-current=true],.maprow button[aria-pressed=true],
+  #sets button[aria-pressed=true],#choices button[aria-pressed=true],
+  .modes button[aria-pressed=true],button.held[aria-pressed=true],
+  button.bar-row[data-current=true],#pair-plot button[aria-pressed=true]
+) { background: var(--rs-selected); color: var(--ink) }
+html.ls-research[data-theme=light] :is(
+  .pairmap button,.maprow button,.seed-board button,#matrix button,
+  #pair-plot button,button.bar-row,#choices button
+):hover { background-color: var(--rs-hover); color: var(--ink) }
+html.ls-research[data-theme=light] :is(
+  #choices button,.maprow button,.modes button,button.held,#sets button,
+  .group-pick,.pair-pick,.mark-row button,#pair-plot button
+)[aria-pressed=true] { box-shadow: inset 3px 0 0 var(--red) }
+html.ls-research[data-theme=light]:is(
+  [data-report=ceramics],[data-report=chrysoberyl],[data-report=spectra],[data-report=wetting]
+) .switch button[aria-pressed=true] { background: var(--ink); color: var(--bg) }
+html.ls-research[data-theme=light]:is(
+  [data-report=granite],[data-report=dielectric],[data-report=ceramics],
+  [data-report=liquid],[data-report=short],[data-report=factorial],
+  [data-report=rate],[data-report=abrasion]
+) :is(.track,.pair-line,.missrow>div) {
+  background-color: var(--rs-track);
+}
+html.ls-research[data-theme=light][data-report=rate] .pair-line::before { background: var(--rs-axis) }
+html.ls-research[data-theme=light][data-report=spectra] select { background: var(--bg) }
+html.ls-research[data-theme=light][data-report=ceramics] .rule { background: var(--rs-track) }
+html.ls-research[data-theme=light][data-report=elastomer] .bar i b { background: var(--rs-axis) }
+html.ls-research[data-theme=light][data-report=elastomer] .active .bar i b { background: var(--red) }
+html.ls-research[data-theme=light][data-report=realism] .command { background: var(--panel) }
+html.ls-research[data-theme=light][data-report=steel] #floor-share { background: var(--rs-track) }
+html.ls-research[data-theme=light][data-report=liquid] .controlbar { --tone: var(--rs-axis) }
+html.ls-research[data-theme=light][data-report=liquid] #blocks button:hover {
+  background-color: var(--ink);
+  color: var(--bg);
+}
+html.ls-research[data-theme=light]:is([data-report=acoustic],[data-report=rheology],[data-report=solar]) .download {
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+html.ls-research[data-theme=light]:is([data-report=acoustic],[data-report=rheology],[data-report=solar]) .download:hover {
+  color: var(--bg);
+  background: var(--red);
+  box-shadow: none;
+}
+
+/* Comparison grids use redundant shapes, counts and selection edges. */
+html.ls-research[data-theme=light]:is([data-report=short],[data-report=factorial]) {
+  --native: #2c3436;
+  --score: #a32c30;
+  --smooth: #376545;
+  --time: #245f77;
+  --joint: #376545;
+}
+html.ls-research[data-theme=light][data-report=short] { --joint: var(--red) }
+html.ls-research[data-theme=light] .tile { color: var(--quiet); background: var(--panel) }
+html.ls-research[data-theme=light] .tile[data-falls="1"] { color: #6e2026; background: #efd0c6 }
+html.ls-research[data-theme=light] .tile[data-falls="2"] { color: #fff; background: #ae5145 }
+html.ls-research[data-theme=light] .tile[data-falls="3"] { color: #fff; background: #791e26 }
+html.ls-research[data-theme=light]:is([data-report=short],[data-report=factorial]) code { background: var(--panel) }
+html.ls-research[data-theme=light] .m0 { --color: #222729 }
+html.ls-research[data-theme=light] .m1 { --color: #a32c30 }
+html.ls-research[data-theme=light] .m2 { --color: #245f77 }
+html.ls-research[data-theme=light] .m3 { --color: #386047 }
+html.ls-research[data-theme=light][data-report=rate] .m0 { --color: #526976 }
+html.ls-research[data-theme=light][data-report=rate] .m1 { --color: #105676 }
+html.ls-research[data-theme=light][data-report=rate] .m2 { --color: #8b5c44 }
+html.ls-research[data-theme=light][data-report=rate] .m3 { --color: #a32c30 }
+html.ls-research[data-theme=light] .mark-row :is(button,.none) { background: var(--panel); color: var(--ink) }
+html.ls-research[data-theme=light] .mark-row .none { color: var(--quiet) }
+html.ls-research[data-theme=light] .mark-row .pass { background: #d9e5dc; color: #18452b }
+html.ls-research[data-theme=light] .mark-row button[aria-pressed=true] {
+  background-color: var(--rs-selected);
+  color: var(--ink);
+}
+html.ls-research[data-theme=light] :is(i.pass,.measure:first-child i,.axis-key i:first-child) {
+  background: var(--ink);
+}
+
+/* Contact and material studies. */
+html.ls-research[data-theme=light]:is(
+  [data-report=abrasion],[data-report=retention],[data-report=rocking]
+) :is(.lead,.laws p,.twocol p,details p,.why p:first-child,.modes button span,.modes strong i) { color: var(--ash) }
+html.ls-research[data-theme=light][data-report=abrasion] #choices button,
+html.ls-research[data-theme=light][data-report=retention] :is(.plot-title,.axis,.step,#explain,.axis #metric),
+html.ls-research[data-theme=light][data-report=rocking] thead th { color: var(--ink) }
+html.ls-research[data-theme=light][data-report=abrasion] #bars .selected .halo { fill: var(--rs-selected) }
+html.ls-research[data-theme=light][data-report=abrasion] .score tbody tr:nth-last-child(-n+2) {
+  background: var(--panel);
+}
+html.ls-research[data-theme=light][data-report=retention] .w { background: var(--ink) }
+html.ls-research[data-theme=light][data-report=retention] .d { background: #805214 }
+html.ls-research[data-theme=light][data-report=chrysoberyl] :is(.marker,.zero) { stroke: var(--rs-axis) }
+html.ls-research[data-theme=light][data-report=chrysoberyl] .target { stroke: var(--ink) }
+
+/* The landing stills and film controls keep their original dark surrounds.
+   Only the surrounding document, tables and controls switch to paper. */
+html.ls-research[data-theme=light][data-report=g1] header,
+html.ls-research[data-theme=light][data-report=g1-reward] :is(header,footer,.hero) {
+  background: var(--bg);
+}
+html.ls-research[data-theme=light][data-report=g1-reward] .plot circle[fill="#111416"] {
+  fill: var(--bg);
+}
+html.ls-research[data-theme=light][data-report=g1] .hero {
+  --ink: #f5f1e9;
+  --ash: #d5d7d4;
+  --quiet: #c6c9c7;
+  --red: #ed9889;
+  color: var(--ink);
+}
+html.ls-research[data-theme=light][data-report=g1] :is(.studies button,.inspect,.chooser select) {
+  border-color: var(--rule);
+  background: var(--panel);
+  color: var(--ink);
+}
+html.ls-research[data-theme=light][data-report=g1] .studies button[aria-pressed=true] {
+  border-color: var(--red);
+  background: var(--rs-selected);
+}
+html.ls-research[data-theme=light][data-report=g1] .studies button[aria-pressed=true]::after {
+  box-shadow: inset 0 0 0 2px var(--rs-selected);
+}
+html.ls-research[data-theme=light][data-report=g1] :is(.symbol.on,.train) { background: var(--ink) }
+html.ls-research[data-theme=light][data-report=g1] .symbol.miss::before,
+html.ls-research[data-theme=light][data-report=g1] .symbol.miss::after { background: var(--rs-axis) }
+html.ls-research[data-theme=light][data-report=g1] .table :is(.line,.head) { border-color: var(--rule) }
+html.ls-research[data-theme=light][data-report=g1] .seeds > span:hover { background: var(--rs-hover) }
+html.ls-research[data-theme=light][data-report=g1] .seeds .picked { background: var(--rs-selected) }
+html.ls-research[data-theme=light][data-report=g1] .bar { background: var(--rs-track) }
+html.ls-research[data-theme=light][data-report=g1] :is(.spark polyline,.distribution .zero) { stroke: var(--rs-axis) }
+html.ls-research[data-theme=light][data-report=g1] .distribution .negative.chosen { stroke: var(--ink) }
+html.ls-research[data-theme=light][data-report=fragments] .result > div + div p:first-child { color: var(--ash) }
+html.ls-research[data-theme=light][data-report=fragments] :is(.part-bar,.pool-bar) { background: var(--rs-track) }
+html.ls-research[data-theme=light][data-report=fragments] :is(.part-bar,.pool-bar) i:first-child,
+html.ls-research[data-theme=light][data-report=fragments] .metrics > div:first-child i { --color: #23282a }
+html.ls-research[data-theme=light][data-report=fragments] :is(.part-bar,.pool-bar) i:nth-child(2),
+html.ls-research[data-theme=light][data-report=fragments] .metrics > div:nth-child(2) i { --color: #717776 }
+html.ls-research[data-theme=light][data-report=fragments] .pool-bar i:nth-child(3),
+html.ls-research[data-theme=light][data-report=fragments] .metrics > div:nth-child(3) i { --color: #c77b6a }
+html.ls-research[data-theme=light][data-report=fragments] .pool-bar i:nth-child(4),
+html.ls-research[data-theme=light][data-report=fragments] .metrics > div:nth-child(4) i { --color: var(--red) }
+@media screen and (min-width: 781px) {
+  html.ls-research[data-theme=light][data-report=fragments] .cinema {
+    --ink: #f7f4ee;
+    --red: #ffafa2;
+    --ash: #d8d9d5;
+    --quiet: #c9ccca;
+  }
+}
+@media screen and (max-width: 780px) {
+  html.ls-research[data-theme=light][data-report=fragments] .cinema { color: var(--ink) }
+  html.ls-research[data-theme=light][data-report=fragments] :is(.vtime,.frame > span:last-child) { color: var(--quiet) }
+  html.ls-research[data-theme=light][data-report=fragments] #timeline::-webkit-slider-runnable-track {
+    background: linear-gradient(90deg,var(--ink) var(--progress),var(--rs-track) var(--progress));
+  }
+  html.ls-research[data-theme=light][data-report=fragments] #timeline::-webkit-slider-thumb { background: var(--ink) }
+  html.ls-research[data-theme=light][data-report=fragments] #timeline::-moz-range-track { background: var(--rs-track) }
+  html.ls-research[data-theme=light][data-report=fragments] #timeline::-moz-range-progress { background: var(--ink) }
+  html.ls-research[data-theme=light][data-report=fragments] #timeline::-moz-range-thumb { background: var(--ink) }
+}
+html.ls-research[data-theme=light] .iw-player .iw-play { color: var(--bg) }
+html.ls-research[data-theme=light] .iw-stage {
+  --iw-fg: #fbf9f4;
+  --iw-muted: #c2c7c6;
+  --iw-accent: #ffb2a2;
+  color: var(--iw-fg);
+}
+html.ls-research[data-theme=light] :is(.iw-table tbody tr:nth-child(2),.iw-formula span) { color: var(--red) }
+html.ls-research[data-theme=light] .iw-eq { background: var(--panel); border-inline-start: 2px solid var(--red) }
+
+/* Scenes whose light is baked into the artwork need an opaque backing.
+   Plot data are untouched. Avoid filters on photos, canvases or SVGs. */
+html.ls-research[data-theme=light][data-report=liquid] #space,
+html.ls-research[data-theme=light][data-report=abrasion] .sketch,
+html.ls-research[data-theme=light][data-report=lead] #drawing,
+html.ls-research[data-theme=light][data-report=rocking] .drawing,
+html.ls-research[data-theme=light][data-report=graphite] .drawing > svg,
+html.ls-research[data-theme=light][data-report=ceramics] #array,
+html.ls-research[data-theme=light][data-report=tracking] #terrain,
+html.ls-research[data-theme=light][data-report=matched] :is(#map0,#map1),
+html.ls-research[data-theme=light][data-report=steel] canvas {
+  background-color: #111416;
+  color: #f5f1e9;
+}
+html.ls-research[data-theme=light][data-report=abrasion] .sketch { background-color: #101416 }
+html.ls-research[data-theme=light][data-report=liquid] #space:focus-visible {
+  outline: 2px solid #ffb4a7;
+  outline-offset: -3px;
+}
+
+/* Only remap literal presentation attributes on the dark-source plots.
+   Keep paper plots, gradient artwork and the existing inline media intact.
+   Matching the stroke and fill to their CSS legend token also handles
+   elements that are regenerated by a threshold or sample change. */
+html.ls-research[data-theme=light]:is(
+  [data-report=acoustic],[data-report=bendingmodes],[data-report=compact],
+  [data-report=elastomer],[data-report=factorial],[data-report=freezing],
+  [data-report=horizon],[data-report=matched],[data-report=memory],
+  [data-report=retention],[data-report=rheology],[data-report=rocking],
+  [data-report=short],[data-report=solar],[data-report=spectra],
+  [data-report=stiffness],[data-report=tracking],[data-report=wetting]
+) svg[id]:not(:where(.paper *,#map0,#map1,#terrain,#wire)) {
+  & :is([fill="#f5f1e9" i],[fill="#f4f2e9" i],[fill="#f4f0e8" i],[fill="#f3f1e8" i],
+      [fill="#f6f4ed" i],[fill="#f3f0e8" i],[fill="#fffef8" i],[fill="#ede8de" i],
+      [fill="#e1e5df" i],[fill="#e0e3de" i],[fill="#d7d7d0" i],[fill="#d7d8d6" i],
+      [fill="#d0d7d6" i],[fill="#dbdfd9" i],[fill="#e5e8df" i],[fill="#e1e6de" i],
+      [fill="#d8ddd9" i]) { fill: var(--ink) }
+  & :is([stroke="#f5f1e9" i],[stroke="#f4f2e9" i],[stroke="#f4f0e8" i],[stroke="#f3f1e8" i],
+      [stroke="#f6f4ed" i],[stroke="#f3f0e8" i],[stroke="#fffef8" i],[stroke="#ede8de" i],
+      [stroke="#e1e5df" i],[stroke="#e0e3de" i],[stroke="#d7d7d0" i],[stroke="#d7d8d6" i],
+      [stroke="#d0d7d6" i],[stroke="#dbdfd9" i],[stroke="#e5e8df" i],[stroke="#e1e6de" i],
+      [stroke="#d8ddd9" i]) { stroke: var(--ink) }
+  & :is([fill="#afb8b7" i],[fill="#b5bdbe" i],[fill="#bcc1c0" i],[fill="#aeb6b7" i],
+      [fill="#9da7a8" i],[fill="#c3c9c7" i],[fill="#c7ccca" i],[fill="#bec5c2" i],
+      [fill="#c6cac3" i],[fill="#b8bdbb" i],[fill="#b1babc" i],[fill="#b3bbbc" i],
+      [fill="#b7c1c3" i],[fill="#b8bcb6" i],[fill="#c1cbc6" i],[fill="#aab1b1" i],
+      [fill="#cad1d2" i],[fill="#adb6b8" i]) { fill: var(--quiet) }
+  & :is([stroke="#afb8b7" i],[stroke="#b5bdbe" i],[stroke="#bcc1c0" i],[stroke="#aeb6b7" i],
+      [stroke="#9da7a8" i],[stroke="#c3c9c7" i],[stroke="#c7ccca" i],[stroke="#bec5c2" i],
+      [stroke="#c6cac3" i],[stroke="#b8bdbb" i],[stroke="#b1babc" i],[stroke="#b3bbbc" i],
+      [stroke="#b7c1c3" i],[stroke="#b8bcb6" i],[stroke="#c1cbc6" i],[stroke="#aab1b1" i],
+      [stroke="#cad1d2" i],[stroke="#adb6b8" i]) { stroke: var(--quiet) }
+  & :is([fill="#f09e90" i],[fill="#ef988d" i],[fill="#f19a8a" i],[fill="#ed958c" i],
+      [fill="#f4a398" i],[fill="#f29885" i],[fill="#f39b8f" i],[fill="#f69f91" i],
+      [fill="#ffa193" i],[fill="#ffb4a6" i],[fill="#dfaaa3" i],[fill="#f49b8d" i]) { fill: var(--red) }
+  & :is([stroke="#f09e90" i],[stroke="#ef988d" i],[stroke="#f19a8a" i],[stroke="#ed958c" i],
+      [stroke="#f4a398" i],[stroke="#f29885" i],[stroke="#f39b8f" i],[stroke="#f69f91" i],
+      [stroke="#ffa193" i],[stroke="#ffb4a6" i],[stroke="#dfaaa3" i],[stroke="#f49b8d" i]) { stroke: var(--red) }
+  & :is([fill="#afd1df" i],[fill="#d4e5e8" i],[fill="#c2d6da" i],[fill="#91b6bf" i],
+      [fill="#b6d1dc" i],[fill="#9bc3d6" i],[fill="#96d5dc" i],[fill="#96ccd6" i],
+      [fill="#afc8d3" i],[fill="#b6e0f0" i],[fill="#aad7e7" i],[fill="#9bc5df" i]) { fill: var(--blue) }
+  & :is([stroke="#afd1df" i],[stroke="#d4e5e8" i],[stroke="#c2d6da" i],[stroke="#91b6bf" i],
+      [stroke="#b6d1dc" i],[stroke="#9bc3d6" i],[stroke="#96d5dc" i],[stroke="#96ccd6" i],
+      [stroke="#afc8d3" i],[stroke="#b6e0f0" i],[stroke="#aad7e7" i],[stroke="#9bc5df" i]) { stroke: var(--blue) }
+  & :is([fill="#bfaff0" i],[fill="#c5acd7" i],[fill="#ccbbeb" i],[fill="#ab9ba6" i]) { fill: var(--lilac) }
+  & :is([stroke="#bfaff0" i],[stroke="#c5acd7" i],[stroke="#ccbbeb" i],[stroke="#ab9ba6" i]) { stroke: var(--lilac) }
+  & :is([fill="#8addc8" i],[fill="#97c9af" i],[fill="#bece9f" i]) { fill: var(--menthe) }
+  & :is([stroke="#8addc8" i],[stroke="#97c9af" i],[stroke="#bece9f" i]) { stroke: var(--menthe) }
+  & :is([fill="#fff6d6" i],[fill="#e1be83" i],[fill="#f3b07a" i],[fill="#ffd17c" i],
+      [fill="#ffc268" i],[fill="#efad81" i],[fill="#c7bba9" i]) { fill: var(--sand) }
+  & :is([stroke="#fff6d6" i],[stroke="#e1be83" i],[stroke="#f3b07a" i],[stroke="#ffd17c" i],
+      [stroke="#ffc268" i],[stroke="#efad81" i],[stroke="#c7bba9" i]) { stroke: var(--sand) }
+  & :is([fill="#111416" i],[fill="#101416" i]) { fill: var(--bg) }
+  & :is([stroke="#111416" i],[stroke="#101416" i]) { stroke: var(--bg) }
+  & :is([fill="#151a1b" i],[fill="#1b2022" i],[fill="#202828" i],[fill="#222729" i],
+      [fill="#24292b" i],[fill="#23292b" i],[fill="#202728" i],[fill="#21292b" i],
+      [fill="#244143" i]) { fill: var(--panel) }
+  & :is([stroke="#151a1b" i],[stroke="#1b2022" i],[stroke="#202828" i],[stroke="#222729" i],
+      [stroke="#24292b" i],[stroke="#23292b" i],[stroke="#202728" i],[stroke="#21292b" i],
+      [stroke="#244143" i]) { stroke: var(--panel) }
+  & :is([fill="#342529" i],[fill="#392b2a" i],[fill="#493723" i]) { fill: var(--rs-selected) }
+  & :is([stroke="#342529" i],[stroke="#392b2a" i],[stroke="#493723" i]) { stroke: var(--rs-selected) }
+  & :is([fill="#384043" i],[fill="#394143" i],[fill="#404649" i],[fill="#353b3d" i],
+      [fill="#353b3e" i],[fill="#3a4245" i],[fill="#384044" i],[fill="#333c3d" i],
+      [fill="#303b3e" i],[fill="#424a4b" i]) { fill: var(--rule) }
+  & :is([stroke="#384043" i],[stroke="#394143" i],[stroke="#404649" i],[stroke="#353b3d" i],
+      [stroke="#353b3e" i],[stroke="#3a4245" i],[stroke="#384044" i],[stroke="#333c3d" i],
+      [stroke="#303b3e" i],[stroke="#424a4b" i]) { stroke: var(--rule) }
+  & text { fill: var(--quiet) }
+  & text:is(.annotation,.light,.ink) { fill: var(--ink) }
+  & text:is(.focus,.hot,.hi) { fill: var(--red) }
+  & text.blue { fill: var(--blue) }
+  & path[style*="fill:#ed958c"] { fill: var(--red) !important }
+}
+html.ls-research[data-theme=light] #reading-list button[data-method=model] { color: var(--red) }
+html.ls-research[data-theme=light] #reading-list button[data-method=comparator] { color: var(--blue) }
+html.ls-research[data-theme=light] #reading-list button[data-method=cold] { color: var(--other) }
+html.ls-research[data-theme=light][data-report=memory] em[style*="#ffa193"] { background: var(--hot) }
+html.ls-research[data-theme=light][data-report=memory] em[style*="#9bc3d6"] { background: var(--blue) }
+html.ls-research[data-theme=light][data-report=memory] em[style*="#97c9af"] { background: var(--menthe) }
+html.ls-research[data-theme=light][data-report=memory] em[style*="#c5acd7"] { background: var(--lilac) }
+html.ls-research[data-theme=light][data-report=memory] em[style*="#e1be83"] { background: var(--sand) }
+html.ls-research[data-theme=light][data-report=memory] #wire { background: #111416; --muted: #b6bdbd }
+html.ls-research[data-theme=light][data-report=commands] svg[data-el=change] {
+  & [fill="#f39b8f"] { fill: var(--red) }
+  & [fill="#91b6bf"] { fill: var(--blue) }
+  & [fill="#f4f0e8"] { fill: var(--ink) }
+}
+
+/* The original servo report starts on warm paper. Its chart is a fixed
+   print plate, with the line labels also available in the adjoining table. */
+html.ls-research[data-theme=light][data-report=reward] { --paper: #faf9f6 }
+html.ls-research[data-theme=dark][data-report=reward] {
+  color-scheme: dark;
+  --paper: #111416;
+  --ink: #f5f1e9;
+  --muted: #bcc1bf;
+  --red: #f29a8e;
+  --shade: #1c2123;
+  --rule: #404547;
+  background: var(--paper);
+  color: var(--ink);
+}
+html.ls-research[data-theme=dark][data-report=reward] :is(header,footer) {
+  color: #f5f1e9;
+  --paper: #f5f1e9;
+  --ink: #0b0e10;
+}
+html.ls-research[data-theme=dark][data-report=reward] .skip:focus { color: #141516 }
+html.ls-research[data-theme=dark][data-report=reward] .chart-section {
+  color-scheme: light;
+  --ink: #171b1d;
+  --muted: #565c5e;
+  --paper: #faf9f6;
+  --shade: #eeece5;
+  --rule: #cecdc6;
+  --red: #a32c30;
+  color: var(--ink);
+  background: var(--shade);
+}
+html.ls-research[data-theme=dark][data-report=reward] :is(details,details:last-child,.misses) {
+  border-color: var(--rule);
+}

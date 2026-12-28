@@ -1,0 +1,8 @@
+const $ = id => document.getElementById(id);
+const prior = new Set(["back", "begin", "board", "catalog-count", "catalog-list", "catalog-more", "cinema", "crystal", "doubt", "enlarge", "find-experiment", "flight", "frame-description", "frame-title", "g1-keys", "g1-title", "glass", "gt-help", "gt-title", "headline", "hero-action", "hero-line", "hero-still", "hill", "hour", "hour-now", "learning", "limits", "loop", "lp-art-desc", "lp-art-title", "lp-beam", "lp-bore", "lp-brush", "lp-carriage", "lp-case", "lp-chart", "lp-count", "lp-cursor", "lp-deck", "lp-edge", "lp-fastener", "lp-fixtures", "lp-front", "lp-full", "lp-grid", "lp-groove", "lp-insight", "lp-lathe", "lp-live", "lp-load", "lp-machine", "lp-night", "lp-outcome", "lp-penumbra", "lp-play", "lp-push", "lp-ruler", "lp-screw", "lp-seek", "lp-steel", "lp-sun", "lp-target", "lp-tip", "lp-title", "lp-trace", "lp-value", "lp-vector", "lp-vignette", "mainnav", "measure-title", "measurements", "mission-label", "missions", "missions-title", "nav-toggle", "next-shot", "pipeline", "policy-speed", "press", "prev-shot", "projection", "proof", "ps-a", "ps-b", "ps-chart-title", "ps-clock", "ps-data", "ps-time", "ps-title", "race", "reward", "say", "sd-bead", "sd-halo", "sd-ring-desc", "sd-ring-title", "servo", "solid-title", "stills", "systems", "tall-shot", "vision", "voyager", "wide-shot", "worlds", "writing", "writing-title"]);
+function restoreSection() {
+  const key=location.hash.slice(1);
+  if (prior.has(key)) location.replace('experiments.html'+location.search+location.hash);
+}
+restoreSection();
+window.addEventListener('hashchange',restoreSection);

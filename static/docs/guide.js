@@ -1,4 +1,6 @@
+import {ownTask} from './own-task.js';
 import {projectPage,wireProject,projectJump} from './projects.js?v=1228v';
+import {tabletop,coverage,wireCoverage} from './tabletop.js';
 import {$,copy,esc,load,uri,sample,table,apiLink,linked,linkButton,details,fresh,unavailable} from './shared.js';
 const doc=$('article'),nav=$('guide-nav'),pick=$('choose-topic');
 const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=1228v'))).catch(err=>{unavailable(err);return []});
@@ -9,8 +11,8 @@ const run='python -m leapsim.examples.kernelir_reach_tube';
 const extra={'leapsim[crystal]':"python -m pip install -e '.[crystal]'",'leapsim[first-order]':"python -m pip install -e '.[first-order]'",'lap[g4]':"python -m pip install -e './leap_plus[g4]'"};
 const groupNames={'pendulum':'Pendulum period','shared-heat':'Heat transfer','crystal-modes':'Crystal vibration','flyby':'Gravitational flyby','spring-step':'Two springs','kettle':'Kettle controller','bounded-factor':'Uncertainty bounds','scene-fork':'Branch a scene','lift-goal':'Lift detection','workcell-names':'Workcell names','pose-slack':'Pose constraints','policy-update':'Policy update','franka-step':'Arm response','held-control':'Action gradients'};
 const groups=[
-  ['Getting started',[['start','Quickstart'],['setup','Installation'],['subjects','Explore by subject'],['robotics','Robotics'],['agents','For agents']]],
-  ['Worked projects',[["gpu", "GPU batches"], ["cloning", "Behavior cloning"], ["rl", "Train with PPO"], ["materials", "Material accuracy"], ["extend", "Extend LeapSim"]]],
+  ['Getting started',[['start','Quickstart'],['setup','Installation'],['subjects','Explore by subject'],['robotics','Robotics'],['coverage','Task coverage'],['agents','For agents']]],
+  ['Worked projects',[["gpu", "GPU batches"], ["own-task", "Train on your own object"], ["tabletop", "Tabletop transfer"], ["cloning", "Behavior cloning"], ["rl", "Train with PPO"], ["materials", "Material accuracy"], ["extend", "Extend LeapSim"]]],
   ['Physics',['pendulum','shared-heat','crystal-modes','flyby','spring-step','kettle']],
   ['Simulation',['bounded-factor','scene-fork','lift-goal','workcell-names','pose-slack','franka-step']],
   ['Learning',['held-control','policy-update']],
@@ -242,7 +244,7 @@ function robotics(){
  <p><b>${i<2?'Reference result':'Fields to inspect'}</b> &nbsp;${esc(r.metrics)}</p>
  <p>${esc(r.check)}</p><p class="small">${esc(r.scope)}</p></div>`;
  return header('Robotics','Simulation · Research use','How much of the motion did we command?','Run two identical Franka arms. Keep one at its initial targets and ask the other to move joint q1 by 0.10 rad. Both move under gravity.')+
- `<div class="action-links"><a href="#franka-step">Run the Python example ↗</a><a href="#agents/arm-motion">Give it to an agent ↗</a><a href="./#learning">See G1 policy learning ↗</a></div>
+ `<div class="action-links"><a href="#franka-step">Run the Python example ↗</a><a href="#tabletop">Carry a cube to a tray ↗</a><a href="#coverage">Find a task layout ↗</a><a href="#agents/arm-motion">Give it to an agent ↗</a><a href="./#learning">See G1 policy learning ↗</a></div>
  <figure class="arm-figure">
  <div class="arm-sheet" role="img" aria-label="After 0.20 seconds the held arm drifts 0.03898 radians. The second arm moves 0.12744 radians in total. Its motion relative to the first arm is 0.08846 radians. Its tracking error is positive 0.02744 radians.">
  <div class="arm-label"><span>Joint q1</span><span>Change in angle &nbsp; / &nbsp; rad</span></div>
@@ -289,7 +291,7 @@ function show(move=false){
  const previousFocus=document.activeElement?.id;
  plot?.disconnect();fresh();
  const p=workbook.projects.find(x=>x.id===id);
- doc.innerHTML=(p?projectPage(p,header):r?tutorial(r):({start,setup,subjects:()=>directory(sub),agents:()=>agents(sub),robotics,help})[id]())+pager;
+ doc.innerHTML=(p?projectPage(p,header):r?tutorial(r):({start,setup,subjects:()=>directory(sub),agents:()=>agents(sub),robotics,'own-task':()=>ownTask(header),tabletop:()=>tabletop(header),coverage:()=>coverage(header,sub),help})[id]())+pager;
  document.title=pages[pos][1]+' · LeapSim user guide';
  pick.value=id;
  for(const a of nav.querySelectorAll('a')){
@@ -300,6 +302,7 @@ function show(move=false){
  }
  if(p){wireProject(p);projectJump(p)}
  if(id==='agents')wireTasks(sub);
+ if(id==='coverage')wireCoverage(sub);
  if(id==='subjects'){
    $('division').onchange=()=>location.hash='subjects/'+subjects.find(s=>s.division===$('division').value).id;
    $('subject').onchange=()=>location.hash='subjects/'+$('subject').value;

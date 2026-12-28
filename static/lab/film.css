@@ -1,0 +1,150 @@
+/* The opening film always uses the studio palette. */
+.ls-paper[data-report=index] .bar, .prologue {
+  width: min(92%, 1640px); margin-inline: auto;
+}
+.ls-paper[data-report=index] .bar { border: 0; }
+.panorama {
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  align-items: center;
+  aspect-ratio: 2.14;
+  min-height: 398px;
+  max-height: max(445px, 79svh);
+  width: 100%;
+  background: #090a0b;
+  color: #f5f0e8;
+  --focus: #fff;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+#lab-loop, #lab-cover, #lab-cover img, .panorama::after {
+  position: absolute; display: block; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 76%; pointer-events: none;
+}
+#lab-loop { z-index: -3; }
+#lab-cover { z-index: -2; }
+.panorama::after {
+  content: ""; z-index: -1;
+  background: linear-gradient(90deg,rgba(6,7,8,.81),rgba(6,7,8,.64) 32%,rgba(6,7,8,.54) 47%,rgba(6,7,8,0) 63%);
+}
+#lab-loop:fullscreen {
+  position: fixed; z-index: auto; object-fit: contain; object-position: center;
+  cursor: auto; pointer-events: auto; background: #080909;
+}
+.panorama .prose { padding: clamp(30px,4.1%,70px); width: fit-content; }
+.panorama h1 {
+  margin-left: -.046em;
+  font-size: clamp(37px,min(3.99vw,7.9svh),84px);
+  font-weight: 500;
+  line-height: 1.055;
+  letter-spacing: -.043em;
+  white-space: nowrap;
+  text-wrap: initial;
+}
+.panorama .prose p {
+  margin: clamp(18px,1.95vw,32px) 0 clamp(24px,2.55vw,43px);
+  max-width: 22.5em;
+  color: #e2dfd9;
+  font-weight: 400;
+  font-size: clamp(16px,1.41vw,24px);
+  line-height: 1.47;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.prose .start {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 1.34em; min-height: max(46px,3.23em); gap: 1.38em;
+  color: #111416; background: #f5f0e8; border-radius: 99px;
+  font-size: clamp(.9rem,1.18vw,1.17rem); font-weight: 500; letter-spacing: -.015em;
+}
+.prose .start:hover { background: #fff; color: #111416; }
+.prose .start svg { width: 1.13em; }
+.lab-controls {
+  position: absolute; right: clamp(18px,2%,38px); bottom: clamp(18px,2.8vw,35px);
+  display: flex; gap: .5rem;
+}
+.lab-controls > * {
+  display: grid; place-items: center; width: clamp(42px,3.4vw,52px); aspect-ratio: 1;
+  color: #faf6ee; background: #090a0b75; border: 1px solid #ffffff78; border-radius: 50%;
+}
+.lab-controls > *:hover { background: #111416; color: white; border-color: white; }
+.lab-controls svg { width: 48%; height: 48%; }
+#transport svg { fill: currentColor; }
+#transport.playing .play, #transport:not(.playing) .pause { display: none; }
+.reel, .chapters, .whole {
+  display: flex; align-items: center; color: var(--muted);
+  font-size: clamp(.8rem,1.02vw,.95rem); font-weight: 500; letter-spacing: -.018em;
+}
+.reel { justify-content: space-between; gap: clamp(18px,4vw,64px); min-height: 54px; }
+.chapters { flex: 1; align-self: stretch; gap: clamp(8px,1.3vw,24px); }
+.chapters button {
+  position: relative; flex: 1; min-height: 48px; padding: .95em 0 .9em;
+  align-self: stretch; letter-spacing: inherit; white-space: nowrap;
+}
+.chapters button::before, .chapters button::after {
+  content: ""; position: absolute; width: 100%; top: 0; left: 0; height: 2px; background: var(--rule);
+}
+.chapters button::after { transform: scaleX(var(--progress,0)); transform-origin: 0 50%; background: var(--scarlet); }
+.chapters button[aria-current] { color: var(--ink); }
+.chapters button[aria-current]::before { background: color-mix(in srgb, var(--scarlet) 37%, var(--rule)); }
+.chapters button:hover, .whole i { color: var(--scarlet); }
+.whole { margin-left: auto; color: var(--ink); gap: .6em; white-space: nowrap; font-variant-numeric: tabular-nums; padding: .75em 0; }
+.whole span { color: var(--muted); }
+.whole i { font-size: 1.18em; }
+#overview .ways { margin-top: clamp(23px,3vw,48px); }
+#grasp { border-block: 1px solid var(--rule); margin-top: 2.4rem; }
+#grasp summary {
+  display: flex; align-items: center; gap: .5rem 1rem; flex-wrap: wrap; list-style: none;
+  padding: 1.2rem 0; font-weight: 500; letter-spacing: -.025em; font-size: 1.1rem;
+}
+#grasp summary::-webkit-details-marker { display: none; }
+#grasp summary strong { color: var(--scarlet); }
+#grasp summary span { font-size: .93rem; color: var(--text); margin-left: auto; font-variant-numeric: tabular-nums; }
+#grasp summary::after { content: "+"; color: var(--scarlet); font: 400 1.5rem/1 system-ui; }
+#grasp[open] summary::after { content: "−"; }
+#grasp .teaser { margin-bottom: 2rem; }
+@media (max-width: 920px) {
+  .panorama h1 { font-size: 3.99vw; }
+  .panorama .prose p { max-width: 40vw; }
+  .reel { gap: 1rem; }
+  .chapters { gap: 10px; }
+  .chapters button { flex: 1 1 auto; }
+  .whole span { display: none; }
+}
+@media (max-width: 700px) {
+  .ls-paper[data-report=index] .bar { width: calc(100% - var(--gutter)*2); }
+  .prologue { width: 100%; max-width: none; }
+  .panorama {
+    min-height: min(640px, max(530px, 77svh)); max-height: none;
+    aspect-ratio: auto; align-items: end;
+  }
+  .panorama .prose { padding: 0 var(--gutter) 30px; }
+  #lab-loop, #lab-cover { height: 70%; }
+  #lab-loop, #lab-cover img { object-position: 50% 60%; }
+  .panorama::after {
+    background: linear-gradient(180deg,transparent 25%,rgba(9,10,11,.15) 34%,rgba(9,10,11,.82) 55%,#090a0b 76%);
+  }
+  .panorama h1 { font-size: clamp(23px,7.35vw,50px); letter-spacing: -.045em; }
+  .panorama .prose p { max-width: min(90vw,25em); font-size: 1rem; margin: 17px 0 23px; text-wrap: pretty; }
+  .lab-controls { bottom: 31px; right: var(--gutter); gap: 7px; }
+  .lab-controls > * { width: 43px; }
+  .prose .start { gap: .8em; }
+  .reel { gap: 0; margin: auto var(--gutter); position: relative; }
+  .chapters { display: grid; grid-template-columns: repeat(3,1fr); gap: 0 .8rem; }
+  .chapters button { font-size: .84rem; min-height: 44px; padding: .72em 0; }
+  .chapters button::after, .chapters button::before { height: 1.5px; }
+  .whole { width: 3.4rem; justify-content: end; align-self: stretch; margin-left: .43rem; }
+  #grasp { margin-top: 1.6rem; }
+  #grasp summary span { order: 3; width: 100%; }
+  #grasp summary::after { margin-left: auto; }
+}
+@media (max-width: 375px) {
+  .prose .start { padding-inline: 1.08em; font-size: .84rem; gap: .6em; }
+  .chapters { column-gap: 6px; }
+  .chapters button { font-size: .755rem; }
+  .whole { width: 2.8rem; gap: .26em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chapters button::after { display: none; }
+}
