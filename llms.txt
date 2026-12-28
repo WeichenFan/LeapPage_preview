@@ -1,6 +1,6 @@
 # LeapSim
 
-> Python examples and API metadata for simulation and model analysis. The reference uses LeapSim 0.1.6 at source revision a6d9db48ebe9d82e826f81f9cb5bf42b76f481eb.
+> Python examples and API metadata for simulation and model analysis. The reference uses LeapSim 0.1.6 at source revision ee67eccbd83c84ac496c79a1dcc71c7f3fc0feae.
 
 ## Start here
 
@@ -21,7 +21,7 @@
 
 ## Worked projects
 
-Reproduce against source a6d9db48ebe9d82e826f81f9cb5bf42b76f481eb. Access to the source repository is required. The archived CPU example kit retains its embedded reference from 24557da806455b2070854ae5be6df8c66eb6572f. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
+Reproduce against source ee67eccbd83c84ac496c79a1dcc71c7f3fc0feae. Access to the source repository is required. The CPU kit includes the same API revision. The LEAP planner is inside LeapHarness. From the source root run `python -m pip install -e './leapharness/leap[g4]'` and import `lap`. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
 
 - [GPU batches](https://weichenfan.github.io/LeapPage_preview/guide.html#gpu)
 - [Behavior cloning](https://weichenfan.github.io/LeapPage_preview/guide.html#cloning)

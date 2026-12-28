@@ -1,9 +1,9 @@
 import {$,esc,load,uri,sample,table,apiLink,linkButton,details,fresh,unavailable,number} from './shared.js';
-const [api,recipes]=await Promise.all(['api.json?v=aira6d9db48e','recipes.json'].map(load)).catch(e=>{unavailable(e);return []});
+const [api,recipes]=await Promise.all(['api.json?v=leapee67eccbd','recipes.json'].map(load)).catch(e=>{unavailable(e);return []});
 const article=$('article'),results=$('hits'),input=$('query'),pack=$('pkg'),scope=$('area'),kind=$('kind');
 const narrow=matchMedia('(max-width:760px)');
 const featured=['leapcore.refinement.Budget','leapsim.examples.observe_plate.run','leapsim.examples.wing_wake.trace','leapsim.examples.seat_pulse.run','leapsim.research.subjects.observe','leapsim.make','leapsim.Goal.lifted','leapsim.rollout.session.RolloutSession.reach','leapcore.sets.reach_tube.ReachTube.probability','leapcore.compiler.torch_step.TorchStep','leapsim.rl.first_order.action_window','leapsim.agentic.crystal.simulate','leapcore.thermal.Body','lap.differentiable.graph.Problem.variable','leapharness.adapters.isaac.setups.workcell_arm_names'];
-const hints={'leapsim[crystal]':"Crystal extra · MDAnalysis 2.11.0",'leapsim[first-order]':"First-order extra · PyTorch",'lap[g4]':"LEAP++ · separate lap[g4] package"};
+const hints={'leapsim[crystal]':"Crystal extra · MDAnalysis 2.11.0",'leapsim[first-order]':"First-order extra · PyTorch",'lap[g4]':"LEAP · separate lap[g4] package"};
 const kinds={class:'Class',constant:'Constant',function:'Function',method:'Method',module:'Module',property:'Property',type:'Type'};
 const paramTypes={keyword_only:'keyword only',var_positional:'extra positional',var_keyword:'extra keywords',positional_only:'positional only'};
 const normalize=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[_./-]+/g,' ').replace(/\s+/g,' ').trim();
@@ -139,7 +139,7 @@ function detail(x){
    ${params(x)}${result(x)}${examplesFor(x)}${members(x)}
    ${x.aliases.length?details('Also exported as',`<div class="mini-nav">${x.aliases.map(a=>'<code>'+esc(a)+'</code>').join('')}</div>`):''}
    <p class="definition small">Source &nbsp; <a href="${esc(url)}"><code>${esc(path)}#L${line}${end>line?'–'+end:''}</code> ↗</a> &nbsp; · &nbsp; Repository access required.</p>
-   ${details('About this reference',`<p>Indexed from <a href="https://github.com/WeichenFan/LeapSim/tree/${api.revision}">LeapSim ${esc(api.revision?.slice(0,7))}</a>. Includes declared exports and selected public entry points used by the guides. An entry records a definition. Linked tutorials specify the tested paths.</p><p>Signatures omit implicit receivers. A dash means that the source does not specify a value. Exceptions include documented and explicit branches and can vary by backend. Member and result descriptions may use the implementation to clarify an unannotated return.</p><p>${api.items.filter(r=>r.status==='contract').length} interface-only definitions have a separate label. The LEAP++ distribution installs independently as <code>lap</code>. <a href="guide.html#setup">Installation guide</a></p>`)}`;
+   ${details('About this reference',`<p>Indexed from <a href="https://github.com/WeichenFan/LeapSim/tree/${api.revision}">LeapSim ${esc(api.revision?.slice(0,7))}</a>. Includes declared exports and selected public entry points used by the guides. An entry records a definition. Linked tutorials specify the tested paths.</p><p>Signatures omit implicit receivers. A dash means that the source does not specify a value. Exceptions include documented and explicit branches and can vary by backend. Member and result descriptions may use the implementation to clarify an unannotated return.</p><p>${api.items.filter(r=>r.status==='contract').length} interface-only definitions have a separate label. The LEAP planner lives inside LeapHarness and installs as <code>lap</code>. <a href="guide.html#setup">Installation guide</a></p>`)}`;
  article.querySelector('[data-import]').onclick=async e=>{const b=e.currentTarget;const {copy}=await import('./shared.js');if(await copy(imp)){b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}};
 }
 function render(preferred=null,update=true){

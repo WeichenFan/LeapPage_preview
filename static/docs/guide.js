@@ -10,7 +10,7 @@ const basic='python -m pip install -e .';
 const clone='git clone https://github.com/WeichenFan/LeapSim.git\ncd LeapSim';
 const venv='python -m venv .venv\n. .venv/bin/activate\n'+basic;
 const run='python -m leapsim.examples.kernelir_reach_tube';
-const extra={'leapsim[crystal]':"python -m pip install -e '.[crystal]'",'leapsim[first-order]':"python -m pip install -e '.[first-order]'",'lap[g4]':"python -m pip install -e './leap_plus[g4]'"};
+const extra={'leapsim[crystal]':"python -m pip install -e '.[crystal]'",'leapsim[first-order]':"python -m pip install -e '.[first-order]'",'lap[g4]':"python -m pip install -e './leapharness/leap[g4]'"};
 const groupNames={'pendulum':'Pendulum period','shared-heat':'Heat transfer','crystal-modes':'Crystal vibration','flyby':'Gravitational flyby','spring-step':'Two springs','kettle':'Kettle controller','bounded-factor':'Uncertainty bounds','scene-fork':'Branch a scene','lift-goal':'Lift detection','workcell-names':'Workcell names','pose-slack':'Pose constraints','policy-update':'Policy update','franka-step':'Arm response','held-control':'Action gradients'};
 const groups=[
   ['Getting started',[['start','Quickstart'],['setup','Installation'],['subjects','Explore by subject'],['robotics','Robotics'],['coverage','Task coverage'],['agents','For agents']]],
@@ -97,9 +97,18 @@ function setup(){
  table(['Task','Install from the root of the checkout'],[
   ['<a href="#crystal-modes">Crystal modes</a> · Python 3.11+','<code>'+esc(extra['leapsim[crystal]'])+'</code>'],
   ['<a href="#held-control">Tensor gradients</a>','<code>'+esc(extra['leapsim[first-order]'])+'</code>'],
-  ['<a href="#pose-slack">LEAP++ pose constraints</a>','<code>'+esc(extra['lap[g4]'])+'</code>']
+  ['<a href="#pose-slack">LEAP pose constraints</a>','<code>'+esc(extra['lap[g4]'])+'</code>']
  ])+
- `<p class="small">LEAP++ installs separately and imports as <code>lap</code>. CUDA examples require a compatible NVIDIA setup. Select the matching CuPy extra, <code>cuda12</code> or <code>cuda13</code>. The tutorials here run on the CPU.</p><p class="small">The catalog includes preview tasks that require separate data. Installing the package does not supply those assets.</p>`+
+ `<p class="small">LeapHarness includes LEAP. Install the planner separately and import it as <code>lap</code>. CUDA examples require a compatible NVIDIA setup. Select the matching CuPy extra, <code>cuda12</code> or <code>cuda13</code>. The tutorials here run on the CPU.</p><p class="small">The catalog includes preview tasks that require separate data. Installing the package does not supply those assets.</p>`+
+ details('LEAP inside LeapHarness',`<p>Run these commands at the repository root. The pose examples only need the Python planner. For motion checks, install Lean 4.19.0 with Lake and build the checker in the same checkout.</p>`+
+ sample('Terminal',extra['lap[g4]']+'\npython -c "import lap; print(lap.__file__)"')+
+ sample('Lean motion checks','(cd leapharness/leap/lean && lake build leaplib-check)\nexport LEAPLIB_CHECK="$PWD/leapharness/leap/lean/.lake/build/bin/leaplib-check"\ntest -x "$LEAPLIB_CHECK"')+
+ `<p>After updating an editable installation, run the install line again. Check that the printed path ends in <code>leapharness/leap/python/lap/__init__.py</code>. Prepare a fresh <a href="https://github.com/WeichenFan/LeapSim/tree/main/leapharness#prepare-the-bundle">observer bundle</a> to keep the planner, checker and source aligned.</p><p>Keep older traces intact. When reading mixed runs, accept both sets of labels.</p>`+
+ table(['Field','Earlier traces','Current traces'],[
+   ['Plan event','<code>leap_plus_plan</code>','<code>leap_plan</code>'],
+   ['Controller','<code>leap_plus</code>','<code>leap</code>'],
+   ['Timing mode','<code>leap_plus</code>','<code>leap</code>']
+ ])+`<p>Use the <a href="#pose-slack">pose tutorial</a> or open the <a href="api.html#lap.differentiable.graph.Problem">LEAP API</a>.</p>`)+
  details('More installation checks',sample('Terminal','python -m pip check\npython -c "import leapsim, leapcore; print(leapsim.__file__)"'))+
  `<div class="action-links"><a href="#start">Run the quickstart ↗</a><a href="#help">Troubleshooting ↗</a></div>`;
 }
@@ -194,7 +203,7 @@ ${sample('Audit a walking reward', 'Follow guide.html#rl/tracking. Read all four
  ['<a href="static/docs/recipes.json">recipes.json</a>','14 tutorials with output, dependencies and API identifiers.'],
  ['<a href="static/docs/robotics.json">robotics.json</a>','Robot commands and data requirements with verification status.'],
  ['<a href="static/docs/subjects.json">subjects.json</a>','36 examples with units, input ranges and limits.'],
- ['<a href="static/docs/api.json">api.json</a>','1,318 entries in the web index. The example archive includes the earlier reference at 24557da.'],
+ ['<a href="static/docs/api.json">api.json</a>','1,318 entries in the web index. The example kit includes the same API reference.'],
  ['<a href="static/docs/reach.json">reach.json</a>','The quickstart probability bounds and numerical checks.']
  ]))+details('Read API metadata',`<p><code>contract</code> marks an interface. A <code>declared</code> entry appears in source. Look for examples before assuming a call has been tested. A JSON null denotes a missing default. The string <code>None</code> records an explicit Python default.</p>`+
  sample('Python','import json\nfrom pathlib import Path\n\napi = json.loads(Path("static/docs/api.json").read_text())\nentries = {x["id"]: x for x in api["items"]}\nprint(entries["leapsim.research.subjects.observe"]["signature"])','py'));
@@ -276,7 +285,7 @@ function help(){
  sample('Terminal','python --version\npython -m pip check\npython -c "import leapsim; print(leapsim.__file__)"')+
  table(['Symptom','What to check'],[
  ['<code>ModuleNotFoundError</code>','From the repository root, install with the same Python interpreter that runs the example. See <a href="#setup">installation</a>.'],
- ['Missing <code>lap</code>','Install the separate <code>./leap_plus[g4]</code> package for the pose tutorial.'],
+ ['Missing <code>lap</code>','Install the separate <code>./leapharness/leap[g4]</code> package for the pose tutorial.'],
  ['Missing MDAnalysis','Use Python 3.11 or later and the <code>crystal</code> extra.'],
  ['Missing PyTorch','Install the <code>first-order</code> extra. Check that the tensor and its inputs share a device and dtype.'],
  ['Unknown subject or input rejected','Check the slug and allowed parameter grid. Use the displayed units in <a href="#subjects">subject examples</a>.'],
