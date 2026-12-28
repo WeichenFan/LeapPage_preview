@@ -1,158 +1,132 @@
 (() => {
   const video = document.getElementById('lab-loop');
-  const still = document.getElementById('lab-cover');
+  const poster = document.getElementById('lab-cover');
   const toggle = document.getElementById('transport');
-  const expand = document.getElementById('expand');
-  const reel = document.querySelector('.chapters');
-  const chapters = [...reel.querySelectorAll('button')];
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const phone = matchMedia('(max-width: 700px)');
-  const dataSaver = !!navigator.connection?.saveData;
-  let automatic = !reduced.matches && !dataSaver;
-  let intent = null;
-  let inView = false;
-  let current = 0;
-  let nextTime;
-  let streaming = false;
-  let failed = false;
-  let waitingForPlay = false;
-  video.muted = true;
-  video.autoplay = false;
-  const fullscreen = () => document.fullscreenElement === video || video.webkitDisplayingFullscreen;
-  const wantPlay = () => (intent ?? automatic) && (fullscreen() || inView) && !document.hidden;
-  const title = (el, value) => {
-    el.title = value;
-    el.setAttribute('aria-label', value);
-  };
-  function draw() {
-    const time = video.currentTime || 0;
-    let i = 0;
-    while (i + 1 < chapters.length && time >= Number(chapters[i + 1].dataset.at)) i++;
-    if (i !== current) {
-      chapters[current].removeAttribute('aria-current');
-      chapters[current].style.removeProperty('--progress');
-      current = i;
-      chapters[i].setAttribute('aria-current', 'true');
+  const header = document.getElementById('top');
+  const hero = video.closest('.panorama');
+  const mobile = matchMedia(poster.querySelector('source').media);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const data = matchMedia('(prefers-reduced-data: reduce)');
+  const network = navigator.connection;
+  const limited = () => motion.matches || data.matches || network?.saveData === true;
+
+  // Reserve the actual banner height, including translated or zoomed labels.
+  function measure() {
+    hero.style.setProperty('--film-head',header.offsetHeight + 'px');
+  }
+  measure();
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(header);
+  else window.addEventListener('resize',measure);
+
+  let restricted = limited();
+  let choice = null; // Explicit pause survives scroll, tab changes and navigation history.
+  let pending = false, suspended = false, generation = 0;
+  let visible = false;
+  const desired = () => visible && !suspended && !document.hidden && (choice ?? !restricted);
+
+  function paint() {
+    const playing = pending || (!video.paused && !video.ended);
+    const label = playing ? 'Pause background film' : 'Play background film';
+    toggle.classList.toggle('playing',playing);
+    toggle.title = label;
+    toggle.setAttribute('aria-label',label);
+  }
+  function pause() {
+    ++generation;
+    pending = false;
+    video.pause();
+    paint();
+  }
+  function reset() {
+    poster.classList.remove('revealed');
+    pause();
+    if (video.hasAttribute('src')) {
+      video.removeAttribute('src');
+      video.load();
     }
-    const start = Number(chapters[i].dataset.at);
-    const end = i + 1 === chapters.length ? 24 : Number(chapters[i + 1].dataset.at);
-    chapters[i].style.setProperty('--progress', Math.max(0, Math.min(1, (time-start)/(end-start))).toFixed(3));
   }
-  function status() {
-    const playing = !video.paused && !video.ended;
-    toggle.classList.toggle('playing', playing);
-    title(toggle, playing ? 'Pause film' : 'Play film');
-    draw();
-  }
-  function prepare() {
-    if (streaming || failed) return;
-    streaming = true;
-    video.src = phone.matches ? 'static/lab/loop-mobile.mp4' : 'static/lab/loop.mp4';
-    video.load();
-  }
-  function update() {
-    if (failed) return;
-    if (!wantPlay()) {
-      video.pause();
-      status();
+  function sync() {
+    if (!desired()) {
+      pause();
       return;
     }
-    prepare();
-    if (!video.paused || waitingForPlay) return;
-    waitingForPlay = true;
-    video.play().catch(error => {
-      if (error.name !== 'AbortError') intent = false;
-    }).finally(() => {
-      waitingForPlay = false;
-      status();
-    });
-  }
-  function reveal() {
-    if (video.readyState >= 2) still.hidden = true;
-  }
-  function seek() {
-    if (nextTime === undefined || video.readyState < 1) return;
-    video.currentTime = nextTime;
-    nextTime = undefined;
-    draw();
-  }
-  video.addEventListener('timeupdate', draw);
-  video.addEventListener('loadedmetadata', seek);
-  video.addEventListener('loadeddata', reveal);
-  video.addEventListener('playing', reveal);
-  video.addEventListener('seeked', reveal);
-  video.addEventListener('play', status);
-  video.addEventListener('pause', () => {
-    if (fullscreen() && !document.hidden) intent = false;
-    status();
-  });
-  video.addEventListener('error', () => {
-    failed = true;
-    still.hidden = false;
-    toggle.hidden = reel.hidden = true;
-    title(expand, 'Open the full film');
-  });
-  toggle.addEventListener('click', () => {
-    intent = video.paused;
-    inView = true;
-    update();
-  });
-  for (const button of chapters) {
-    button.setAttribute('aria-controls', video.id);
-    button.addEventListener('click', () => {
-      prepare();
-      nextTime = Number(button.dataset.at);
-      seek();
-      if (!reduced.matches) intent = true;
-      inView = video.getBoundingClientRect().bottom > 0;
-      if (!inView) video.closest('.panorama').scrollIntoView({block:'center'});
-      update();
-    });
-  }
-  expand.addEventListener('click', async event => {
-    if (failed || event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return;
-    if (!video.requestFullscreen && !video.webkitEnterFullscreen) return;
-    event.preventDefault();
-    prepare();
-    video.controls = true;
-    intent = true;
-    inView = true;
-    update();
-    try {
-      if (video.requestFullscreen) await video.requestFullscreen();
-      else video.webkitEnterFullscreen();
-    } catch {
-      video.controls = false;
-      location.assign(expand.href);
+    if (pending || !video.paused) return;
+    const ticket = ++generation;
+    video.muted = true;
+    if (!video.hasAttribute('src')) {
+      video.src = mobile.matches ? 'static/lab/loop-mobile.mp4?v=orbit8' : 'static/lab/loop.mp4?v=orbit8';
     }
-  });
-  function exitScreen() {
-    if (fullscreen()) return;
-    video.controls = false;
-    intent = !video.paused;
-    update();
+    pending = true;
+    paint();
+    video.play().then(() => {
+      if (ticket !== generation) return;
+      pending = false;
+      paint();
+    }).catch(() => {
+      if (ticket !== generation) return;
+      choice = false;
+      reset();
+    });
   }
-  document.addEventListener('fullscreenchange', exitScreen);
-  video.addEventListener('webkitendfullscreen', exitScreen);
-  const changeMotion = () => {
-    automatic = !reduced.matches && !dataSaver;
-    if (!automatic) intent = null;
-    update();
+
+  // No MP4 URL is attached until a visible, permitted play request.
+  video.autoplay = false;
+  video.defaultMuted = video.muted = true;
+  video.playsInline = true;
+  video.addEventListener('playing',() => {
+    if (!desired()) { pause(); return; }
+    poster.classList.add('revealed');
+    paint();
+  });
+  video.addEventListener('pause',paint);
+  video.addEventListener('error',() => {
+    if (!video.error || !video.hasAttribute('src')) return;
+    choice = false;
+    reset();
+  });
+  toggle.addEventListener('click',() => {
+    choice = video.paused && !pending;
+    visible = true;
+    sync();
+  });
+  toggle.hidden = false;
+  paint();
+
+  const watch = (query,fn) => {
+    if (query.addEventListener) query.addEventListener('change',fn);
+    else query.addListener(fn);
   };
-  if (reduced.addEventListener) reduced.addEventListener('change', changeMotion);
-  else reduced.addListener(changeMotion);
-  document.addEventListener('visibilitychange', update);
-  window.addEventListener('pageshow', update);
-  window.addEventListener('pagehide', () => video.pause());
+  function preferences() {
+    if (restricted === limited()) return;
+    restricted = limited();
+    if (restricted) {
+      if (choice === true) choice = null;
+      reset();
+    }
+    sync();
+  }
+  watch(motion,preferences);
+  watch(data,preferences);
+  network?.addEventListener?.('change',preferences);
+  watch(mobile,() => { reset(); sync(); });
+  document.addEventListener('visibilitychange',sync);
+  window.addEventListener('pagehide',() => { suspended = true; pause(); });
+  window.addEventListener('pageshow',() => { suspended = false; inspect(); });
+
+  function inspect() {
+    const box = hero.getBoundingClientRect();
+    visible = box.bottom > 0 && box.top < window.innerHeight;
+    sync();
+  }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting && entry.intersectionRatio >= .08;
-      update();
-    }, {threshold: [0,.08]}).observe(video.closest('.panorama'));
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(hero);
   } else {
-    inView = true;
-    update();
+    window.addEventListener('scroll',inspect,{passive:true});
+    window.addEventListener('resize',inspect);
   }
-  toggle.hidden = reel.hidden = false;
-  status();
+  // Start ordinary landings immediately. Let fragment navigation settle first.
+  if (!location.hash || ['#top','#overview','#main','#name'].includes(location.hash)) inspect();
 })();

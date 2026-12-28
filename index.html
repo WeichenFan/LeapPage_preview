@@ -7,14 +7,14 @@
 <title>LeapSim · Agentic Physics for Robot Learning</title>
 <meta name="description" content="Simulate robot actions and physical systems in parallel. Run experiments across 36 subjects, inspect 100 materials and build your first task with LeapSim.">
 <meta property="og:title" content="LeapSim · Agentic Physics for Robot Learning">
-<meta property="og:image" content="https://weichenfan.github.io/LeapPage_preview/static/lab/first.webp">
+<meta property="og:image" content="https://weichenfan.github.io/LeapPage_preview/static/lab/first.webp?v=orbit8">
 <meta name="theme-color" content="#faf9f6">
 <link rel="icon" href="static/img/brand.svg" type="image/svg+xml">
 <link rel="stylesheet" href="static/paper/edition.css">
 
 <link rel="stylesheet" href="static/themes/theme.css">
-<link rel="stylesheet" href="static/lab/film.css">
-<script defer src="static/lab/film.js"></script>
+<link rel="stylesheet" href="static/lab/film.css?v=orbit8">
+<script defer src="static/lab/film.js?v=orbit8"></script>
 </head><body><a class="skip" href="#main">Skip to main content</a>
 <header class="bar bound" id="top">
 <a class="mark" href="./" aria-label="LeapSim home"><svg viewBox="0 0 37 34" width="36" height="34" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
@@ -23,39 +23,24 @@
 <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
 <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
 </button>
-<a class="manual" href="guide.html">User manual <i aria-hidden="true">↗</i></a></header><main id="main"><section id="overview" aria-labelledby="name">
-<div class="prologue">
-  <div class="panorama">
-    <video id="lab-loop" muted autoplay playsinline loop preload="none" aria-label="Studio film of a laboratory with 1,024 robot workstations, pendulums, copper coils, falling grains and material samples" aria-describedby="film-summary"></video>
-    <picture id="lab-cover">
-      <source media="(max-width: 700px)" srcset="static/lab/first-mobile.webp">
-      <img src="static/lab/first.webp" alt="" width="1920" height="1080" fetchpriority="high">
-    </picture>
-    <div class="prose">
-      <h1 id="name">From molecular dynamics<br>to a robot’s grasp.</h1>
-      <p>Run thousands of physics experiments in parallel with LeapSim.</p>
-      <a class="start" href="#subjects">Explore subjects <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg></a>
-    </div>
-    <div class="lab-controls">
-      <button hidden type="button" id="transport" aria-controls="lab-loop" aria-label="Play film">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M7 4.8v14.4L19 12z"/><path class="pause" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+<a class="manual" href="guide.html">User manual <i aria-hidden="true">↗</i></a></header>
+<main id="main" tabindex="-1"><section id="overview" aria-labelledby="name">
+<div class="panorama">
+  <video id="lab-loop" muted autoplay playsinline loop preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+  <picture id="lab-cover" aria-hidden="true">
+    <source media="(orientation: portrait) and (max-width: 1024px)" srcset="static/lab/first-mobile.webp?v=orbit8">
+    <img src="static/lab/first.webp?v=orbit8" alt="" width="1920" height="1080" fetchpriority="high">
+  </picture>
+  <div class="prose">
+    <h1 id="name">From molecular dynamics <br>to a robot’s grasp.</h1>
+    <p>Run thousands of physics experiments in parallel with LeapSim.</p>
+    <div class="film-actions">
+      <a class="start" href="#subjects">Explore subjects <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg></a>
+      <button hidden type="button" id="transport" aria-controls="lab-loop" aria-label="Play background film">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M7 4.8v14.4L19 12z"/><path class="pause" d="M6.5 5h3.4v14H6.5zm7.6 0h3.4v14h-3.4z"/></svg>
       </button>
-      <a id="expand" aria-label="Watch film full screen" href="films.html#worlds">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="square" stroke-width="1.7" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg>
-      </a>
     </div>
-    <p id="film-summary" class="unseen">A 24-second studio illustration, with scene descriptions in the film gallery. The experiments below report simulation results.</p>
-  </div>
-  <div class="reel">
-    <div class="chapters" role="group" aria-label="Film chapters" hidden>
-      <button type="button" data-at="0" aria-current="true">Robot lab</button>
-      <button type="button" data-at="4.8">Pendulums</button>
-      <button type="button" data-at="7.8">Coils</button>
-      <button type="button" data-at="9.6">Grains</button>
-      <button type="button" data-at="14.4">Materials</button>
-      <button type="button" data-at="18">1,024 stations</button>
-    </div>
-    <a href="films.html#worlds" class="whole"><span>Studio film</span> 0:24 <i aria-hidden="true">↗</i></a>
+    <span id="film-summary" class="unseen">The background film is a studio illustration. The experiments below report simulation results.</span>
   </div>
 </div>
 <div class="bound">
