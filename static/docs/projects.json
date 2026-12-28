@@ -1,5 +1,6 @@
 {
   "revision": "7267f547d997fbc187c43870f112ceade98c4391",
+  "command_revision": "a411ff19a5fdedc1efc97f1293bbd2020795549d",
   "projects": [
     {
       "id": "gpu",
@@ -22,7 +23,7 @@
           "Train with PPO"
         ]
       ],
-      "src": "https://github.com/WeichenFan/LeanSim/tree/7267f547d997fbc187c43870f112ceade98c4391/examples/gpu_batch",
+      "src": "https://github.com/WeichenFan/LeanSim/tree/a411ff19a5fdedc1efc97f1293bbd2020795549d/examples/gpu_batch",
       "intro": "Push a cube with a sliding pad in 37 simulated worlds. Give each world its own command sequence, then check that the world order and outcomes survive a change of GPU count. The CPU can prepare the inputs. One NVIDIA GPU is enough to run the example. A second GPU lets you check the split.",
       "sections": [
         {
@@ -31,7 +32,7 @@
         },
         {
           "title": "1. Choose one environment",
-          "html": "<p>Start in a LeanSim source checkout on Linux, using Python 3.10 or newer. For an existing managed environment, keep its interpreter and skip the first two lines. A fresh environment isolates the example from other CuPy builds.</p>\n@@CODE0@@<p>For a GPU run, check the driver with <code>nvidia-smi</code>. The CUDA version printed by the driver is an upper compatibility limit. Check the installed toolkit and headers separately. Pick <strong>one</strong> installation row. If pip lists multiple CuPy distributions, use a clean environment.</p>\n<div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Data table\"><table>\n<thead>\n<tr>\n<th>Environment</th>\n<th>Command</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>CPU planning or one compatible CuPy already installed</td>\n<td><code>python -m pip install -e .</code></td>\n</tr>\n<tr>\n<td>CUDA 12 toolkit, no CuPy</td>\n<td><code>python -m pip install -e &quot;.[cuda12]&quot;</code></td>\n</tr>\n<tr>\n<td>CUDA 13 toolkit, no CuPy</td>\n<td><code>python -m pip install -e &quot;.[cuda13]&quot;</code></td>\n</tr>\n</tbody></table></div>\n<p>Run <code>leapsim-check --packages-only</code> and check the interpreter and packages before continuing. This scene uses the example URDF and mesh supplied with the repository. It does not require PyTorch, a scene download or a renderer.</p>\n",
+          "html": "<p>Start in a LeanSim source checkout on Linux, using Python 3.10 or newer. For an existing managed environment, keep its interpreter and skip the first two lines. A fresh environment isolates the example from other CuPy builds.</p>\n@@CODE0@@<p>For a GPU run, check the driver with <code>nvidia-smi</code>. The CUDA version printed by the driver is an upper compatibility limit. Check the installed toolkit and headers separately. Pick <strong>one</strong> installation row. If pip lists multiple CuPy distributions, use a clean environment.</p>\n<div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Data table\"><table>\n<thead>\n<tr>\n<th>Environment</th>\n<th>Command</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>CPU planning or one compatible CuPy already installed</td>\n<td><code>python -m pip install -e .</code></td>\n</tr>\n<tr>\n<td>CUDA 12 toolkit, no CuPy</td>\n<td><code>python -m pip install -e &quot;.[cuda12]&quot;</code></td>\n</tr>\n<tr>\n<td>CUDA 13 toolkit, no CuPy</td>\n<td><code>python -m pip install -e &quot;.[cuda13]&quot;</code></td>\n</tr>\n</tbody></table></div>\n<p>Run <code>leansim-check --packages-only</code> and check the interpreter and packages before continuing. This scene uses the example URDF and mesh supplied with the repository. It does not require PyTorch, a scene download or a renderer.</p>\n",
           "slug": "choose-one-environment"
         },
         {
@@ -41,7 +42,7 @@
         },
         {
           "title": "3. Check the visible devices",
-          "html": "<p>On a managed cluster, request one or two GPUs through the scheduler. Keep the assigned <code>CUDA_VISIBLE_DEVICES</code> value. On your own workstation, set it <strong>before starting Python</strong>. For example, run <code>export CUDA_VISIBLE_DEVICES=0</code> for device 0 or <code>export CUDA_VISIBLE_DEVICES=0,1</code> if you own both devices. The script expects an explicit, nonempty assignment.</p>\n@@CODE2@@<p>Use the device count seen by Python. For example, if the assigned list is <code>3,5</code>, positions 0 and 1 refer to physical GPUs 3 and 5. The scheduler may also supply device UUIDs. A normal <code>leapsim-check</code> reports a device name and a finite step. Contact scenes compile additional kernels on first use. Keep your cache writable.</p>\n",
+          "html": "<p>On a managed cluster, request one or two GPUs through the scheduler. Keep the assigned <code>CUDA_VISIBLE_DEVICES</code> value. On your own workstation, set it <strong>before starting Python</strong>. For example, run <code>export CUDA_VISIBLE_DEVICES=0</code> for device 0 or <code>export CUDA_VISIBLE_DEVICES=0,1</code> if you own both devices. The script expects an explicit, nonempty assignment.</p>\n@@CODE2@@<p>Use the device count seen by Python. For example, if the assigned list is <code>3,5</code>, positions 0 and 1 refer to physical GPUs 3 and 5. The scheduler may also supply device UUIDs. A normal <code>leansim-check</code> reports a device name and a finite step. Contact scenes compile additional kernels on first use. Keep your cache writable.</p>\n",
           "slug": "check-the-visible-devices"
         },
         {
@@ -76,7 +77,7 @@
         },
         {
           "lang": "sh",
-          "text": "printf 'Assigned devices %s\\n' \"$CUDA_VISIBLE_DEVICES\"\nnvidia-smi --query-gpu=index,name,memory.free --format=csv\npython - <<'PY'\nimport cupy as cp\nprint(\"CuPy\", cp.__version__, \"runtime\", cp.cuda.runtime.runtimeGetVersion())\nfor i in range(cp.cuda.runtime.getDeviceCount()):\n    with cp.cuda.Device(i):\n        free, total = cp.cuda.runtime.memGetInfo()\n        print(\"logical GPU\", i, \"free GiB\", round(free / 2**30, 2))\nPY\nleapsim-check"
+          "text": "printf 'Assigned devices %s\\n' \"$CUDA_VISIBLE_DEVICES\"\nnvidia-smi --query-gpu=index,name,memory.free --format=csv\npython - <<'PY'\nimport cupy as cp\nprint(\"CuPy\", cp.__version__, \"runtime\", cp.cuda.runtime.runtimeGetVersion())\nfor i in range(cp.cuda.runtime.getDeviceCount()):\n    with cp.cuda.Device(i):\n        free, total = cp.cuda.runtime.memGetInfo()\n        print(\"logical GPU\", i, \"free GiB\", round(free / 2**30, 2))\nPY\nleansim-check"
         },
         {
           "lang": "sh",
@@ -136,7 +137,7 @@
           "Explore robot tasks"
         ]
       ],
-      "src": "https://github.com/WeichenFan/LeanSim/tree/7267f547d997fbc187c43870f112ceade98c4391/examples/bc_slide",
+      "src": "https://github.com/WeichenFan/LeanSim/tree/a411ff19a5fdedc1efc97f1293bbd2020795549d/examples/bc_slide",
       "intro": "Learn one feedback law from simulated pushes, save it, then give it control of a fresh simulation. Can the clone steer the cube into a 25 mm target region? Compare that result with the error it makes predicting a teacher's next command.",
       "sections": [
         {
@@ -177,7 +178,7 @@
       "codes": [
         {
           "lang": "sh",
-          "text": "python -m pip install -e '.[cuda12]'\nleapsim-check\ncd examples/bc_slide\npython clone_demo.py inspect"
+          "text": "python -m pip install -e '.[cuda12]'\nleansim-check\ncd examples/bc_slide\npython clone_demo.py inspect"
         },
         {
           "lang": "sh",
@@ -287,7 +288,7 @@
           "Test reward shape"
         ]
       ],
-      "src": "https://github.com/WeichenFan/LeanSim/tree/7267f547d997fbc187c43870f112ceade98c4391/examples/rl_drawer",
+      "src": "https://github.com/WeichenFan/LeanSim/tree/a411ff19a5fdedc1efc97f1293bbd2020795549d/examples/rl_drawer",
       "intro": "Train a gripper to reach a handle, pull to a target and hold it still. Score the saved policy on fresh starts alongside an idle action, a scripted controller and an earlier checkpoint.",
       "sections": [
         {
@@ -2007,7 +2008,7 @@
           "Resonance under heat"
         ]
       ],
-      "src": "https://github.com/WeichenFan/LeanSim/tree/7267f547d997fbc187c43870f112ceade98c4391/examples/material_check",
+      "src": "https://github.com/WeichenFan/LeanSim/tree/a411ff19a5fdedc1efc97f1293bbd2020795549d/examples/material_check",
       "intro": "Predict thermal expansion from six measured temperatures. Compare three models on the same five hotter readings and locate the largest miss.",
       "sections": [
         {
@@ -2041,7 +2042,7 @@
         },
         {
           "title": "Audit each held prediction",
-          "html": "<p>Return to the checkout root. Print the original data and model predictions as a JSON packet. Pipe the packet to the <a href=\"api.html#leapsim.agentic.realism.audit\">assessment tool</a>. Use a new output file for each experiment.</p>\n@@CODE2@@<p>The largest signed error is +97.14 ppm at 457.9 °C. Positive means the predicted strain is too large. The mean absolute error is 22.06 ppm. <a href=\"realism.html\">Move the 50 ppm limit</a> and check which points change sides. The source gives no individual uncertainty. The interval decision is unresolved.</p>",
+          "html": "<p>Return to the checkout root. Print the original data and model predictions as a JSON packet. Pipe the packet to the <a href=\"api.html#leansim.agentic.realism.audit\">assessment tool</a>. Use a new output file for each experiment.</p>\n@@CODE2@@<p>The largest signed error is +97.14 ppm at 457.9 °C. Positive means the predicted strain is too large. The mean absolute error is 22.06 ppm. <a href=\"realism.html\">Move the 50 ppm limit</a> and check which points change sides. The source gives no individual uncertainty. The interval decision is unresolved.</p>",
           "slug": "audit-each-held-prediction"
         },
         {
@@ -2051,7 +2052,7 @@
         },
         {
           "title": "Evaluate a temperature-dependent material",
-          "html": "<p>Use SI units and kelvin. Run a steady heat-flow calculation and a change in sensible heat through the same temperature interval. These functions use <a href=\"thermal.html\">published fits</a> within the documented limits.</p>\n@@CODE4@@<p>Expect 143.42 W from hot to cold and 16886.24 J to warm the sample. Reverse the endpoints to check the signs. Use <a href=\"api.html#leapsim.research.thermal_materials.read\">read</a> to inspect a material range before changing temperatures.</p>",
+          "html": "<p>Use SI units and kelvin. Run a steady heat-flow calculation and a change in sensible heat through the same temperature interval. These functions use <a href=\"thermal.html\">published fits</a> within the documented limits.</p>\n@@CODE4@@<p>Expect 143.42 W from hot to cold and 16886.24 J to warm the sample. Reverse the endpoints to check the signs. Use <a href=\"api.html#leansim.research.thermal_materials.read\">read</a> to inspect a material range before changing temperatures.</p>",
           "slug": "evaluate-a-temperature-dependent-material"
         },
         {
@@ -2066,32 +2067,32 @@
         },
         {
           "title": "Predict the resistance of another wire",
-          "html": "<p>From the repository root, open <a href=\"wires.html\">the wire comparison</a> and select platinum. Pick one wire as the source, then use a cold reading and the warm reference from Pt-26 to rescale its curve. Leave those two anchors out of the score. The <a href=\"api.html#leapsim.research.metal_wires.Transfer.estimate\">estimator</a> takes kelvin.</p>\n@@CODE7@@<p>Expect 26 held readings. Direct transfer gives a mean absolute error of 0.00205518 in the dimensionless resistance ratio. Rescaling reduces it to 0.00037717. The improvement is conditional on reading two points from the second wire. Neither number describes the error on a completely unseen specimen.</p>",
+          "html": "<p>From the repository root, open <a href=\"wires.html\">the wire comparison</a> and select platinum. Pick one wire as the source, then use a cold reading and the warm reference from Pt-26 to rescale its curve. Leave those two anchors out of the score. The <a href=\"api.html#leansim.research.metal_wires.Transfer.estimate\">estimator</a> takes kelvin.</p>\n@@CODE7@@<p>Expect 26 held readings. Direct transfer gives a mean absolute error of 0.00205518 in the dimensionless resistance ratio. Rescaling reduces it to 0.00037717. The improvement is conditional on reading two points from the second wire. Neither number describes the error on a completely unseen specimen.</p>",
           "slug": "predict-the-resistance-of-another-wire"
         },
         {
           "title": "Check the glass table before using its formula",
-          "html": "<p>The NBS paper prints calculated indices. The <a href=\"glass.html\">optics experiment</a> traces a ray through one interface. Use <a href=\"api.html#leapsim.research.optical_glass.lookup\">lookup</a> to inspect the printed value first. Then evaluate the dispersion formula, with an explicit wavelength unit.</p>\n@@CODE8@@<p>The printed F value is 1.61252. The formula gives about 1.61252971. The row carries a conflict flag. Keep both in the report. The formula is still continuous, and the table alone cannot tell us how a new glass sample would behave. Inspect <code>arithmetic.csv</code> for every printed position, including blanks.</p>",
+          "html": "<p>The NBS paper prints calculated indices. The <a href=\"glass.html\">optics experiment</a> traces a ray through one interface. Use <a href=\"api.html#leansim.research.optical_glass.lookup\">lookup</a> to inspect the printed value first. Then evaluate the dispersion formula, with an explicit wavelength unit.</p>\n@@CODE8@@<p>The printed F value is 1.61252. The formula gives about 1.61252971. The row carries a conflict flag. Keep both in the report. The formula is still continuous, and the table alone cannot tell us how a new glass sample would behave. Inspect <code>arithmetic.csv</code> for every printed position, including blanks.</p>",
           "slug": "check-the-glass-table-before-using-its-formula"
         },
         {
           "title": "Handle conflicting viscosity data",
-          "html": "<p>In <a href=\"viscosity.html\">the liquid study</a>, the published recipe uses mole fractions and the <a href=\"api.html#leapsim.research.liquid_viscosity.viscosity\">model</a> takes mass fractions. Convert once. Use °C for the model and Pa·s for its output. Run these commands with a fresh output directory.</p>\n@@CODE9@@<p>The example gives approximately 0.550863 by mass and 0.005494 Pa·s. Across the five temperatures the sign checks both count 100 interior mixtures. Equation (5) applied to Table 4 gives a negative deviation for each, while Table 5 gives a positive one. Keep the residuals as diagnostics. Resolve the discrepancy with an independent source before adopting a coefficient.</p>",
+          "html": "<p>In <a href=\"viscosity.html\">the liquid study</a>, the published recipe uses mole fractions and the <a href=\"api.html#leansim.research.liquid_viscosity.viscosity\">model</a> takes mass fractions. Convert once. Use °C for the model and Pa·s for its output. Run these commands with a fresh output directory.</p>\n@@CODE9@@<p>The example gives approximately 0.550863 by mass and 0.005494 Pa·s. Across the five temperatures the sign checks both count 100 interior mixtures. Equation (5) applied to Table 4 gives a negative deviation for each, while Table 5 gives a positive one. Keep the residuals as diagnostics. Resolve the discrepancy with an independent source before adopting a coefficient.</p>",
           "slug": "handle-conflicting-viscosity-data"
         },
         {
           "title": "Account for uncertainty",
-          "html": "<p>Return to the checkout root in your active environment. Use a new output directory. Here the question is whether the absolute strain error stays within <strong>50 ppm</strong> on five held temperatures. Over 300 mm that means 15 µm. Keep the original packet and the generated budget together.</p>@@CODE10@@<p>Expect <code>ineligible</code> and five unknown intervals. This limit is illustrative, chosen after measurement. The source review starts unchecked and defensible bounds are missing. Leave those fields unknown.</p>\n<p>To assess a new specimen, choose the observable, units, fit rows, independent groups and acceptable error <em>before</em> opening the held measurements. Save predictions and the split. Use <code>design=\"prospective\"</code> only if this was the actual design. A calculation printed by a reference is a check on the formula. Select <code>evidence=\"measurement\"</code> only for readings.</p>\n<div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Error budget inputs\"><table><thead><tr><th>Budget field</th><th>Record in the same output units</th></tr></thead><tbody>\n<tr><td>review</td><td>Document the source, units, signs and discrepancies. Choose checked, conflict or unchecked.</td></tr>\n<tr><td>reading</td><td>Use absolute_bound only for justified measurement half-widths. A standard deviation is an estimate.</td></tr>\n<tr><td>rows[].inputs</td><td>Bound the response to uncertain inputs, including the fit and any shared calibration.</td></tr>\n<tr><td>rows[].numerical</td><td>Supply a calculation error bound over that same range. Keep a grid diagnostic separate.</td></tr>\n</tbody></table></div>\n<p>With absolute discrepancy <i>e</i> and summed bounds <i>b</i>, the error can lie between max(0, <i>e</i> − <i>b</i>) and <i>e</i> + <i>b</i>. For a 40 ppm discrepancy and three 5 ppm bounds, that is 25–55 ppm. A 50 ppm decision is unresolved. Review <code>holdouts</code> and <code>blocked_by</code> for each split.</p>\n<p>An eligible test is <code>within</code> when every upper endpoint meets the limit. A single lower endpoint above it yields <code>exceeded</code>. Otherwise report <code>unresolved</code>. Append <code>--require-within</code> to the assessment command to return exit 1 on a nonpassing result and 2 on invalid input. A successful test covers only those points and assumptions. <a href=\"api.html#leapsim.agentic.agreement.assess\">Read the API ↗</a></p>",
+          "html": "<p>Return to the checkout root in your active environment. Use a new output directory. Here the question is whether the absolute strain error stays within <strong>50 ppm</strong> on five held temperatures. Over 300 mm that means 15 µm. Keep the original packet and the generated budget together.</p>@@CODE10@@<p>Expect <code>ineligible</code> and five unknown intervals. This limit is illustrative, chosen after measurement. The source review starts unchecked and defensible bounds are missing. Leave those fields unknown.</p>\n<p>To assess a new specimen, choose the observable, units, fit rows, independent groups and acceptable error <em>before</em> opening the held measurements. Save predictions and the split. Use <code>design=\"prospective\"</code> only if this was the actual design. A calculation printed by a reference is a check on the formula. Select <code>evidence=\"measurement\"</code> only for readings.</p>\n<div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Error budget inputs\"><table><thead><tr><th>Budget field</th><th>Record in the same output units</th></tr></thead><tbody>\n<tr><td>review</td><td>Document the source, units, signs and discrepancies. Choose checked, conflict or unchecked.</td></tr>\n<tr><td>reading</td><td>Use absolute_bound only for justified measurement half-widths. A standard deviation is an estimate.</td></tr>\n<tr><td>rows[].inputs</td><td>Bound the response to uncertain inputs, including the fit and any shared calibration.</td></tr>\n<tr><td>rows[].numerical</td><td>Supply a calculation error bound over that same range. Keep a grid diagnostic separate.</td></tr>\n</tbody></table></div>\n<p>With absolute discrepancy <i>e</i> and summed bounds <i>b</i>, the error can lie between max(0, <i>e</i> − <i>b</i>) and <i>e</i> + <i>b</i>. For a 40 ppm discrepancy and three 5 ppm bounds, that is 25–55 ppm. A 50 ppm decision is unresolved. Review <code>holdouts</code> and <code>blocked_by</code> for each split.</p>\n<p>An eligible test is <code>within</code> when every upper endpoint meets the limit. A single lower endpoint above it yields <code>exceeded</code>. Otherwise report <code>unresolved</code>. Append <code>--require-within</code> to the assessment command to return exit 1 on a nonpassing result and 2 on invalid input. A successful test covers only those points and assumptions. <a href=\"api.html#leansim.agentic.agreement.assess\">Read the API ↗</a></p>",
           "slug": "account-for-uncertainty"
         },
         {
           "title": "Check the next refinement",
-          "html": "<p>Run the same observable on successively finer grids. Halve the spacing each time while holding the physical problem fixed. Reserve the last answer. Here are two manufactured sequences with the same first three values.</p>@@CODE11@@<p>The first changes are −12 and −3. A single leading power of the spacing predicts order 2 and another −0.75 change. The first fourth value matches 1.25. The second reverses direction. Inspect <code>pattern</code> and <code>predicted_minus_fourth</code>. Even an exact match cannot rule out a shared bias. The program leaves <code>numerical_bound</code> empty. <a href=\"api.html#leapsim.agentic.agreement.grid_check\">Check your own series ↗</a> · <a href=\"friction.html\">Try a step that adds energy ↗</a></p>",
+          "html": "<p>Run the same observable on successively finer grids. Halve the spacing each time while holding the physical problem fixed. Reserve the last answer. Here are two manufactured sequences with the same first three values.</p>@@CODE11@@<p>The first changes are −12 and −3. A single leading power of the spacing predicts order 2 and another −0.75 change. The first fourth value matches 1.25. The second reverses direction. Inspect <code>pattern</code> and <code>predicted_minus_fourth</code>. Even an exact match cannot rule out a shared bias. The program leaves <code>numerical_bound</code> empty. <a href=\"api.html#leansim.agentic.agreement.grid_check\">Check your own series ↗</a> · <a href=\"friction.html\">Try a step that adds energy ↗</a></p>",
           "slug": "check-the-next-refinement"
         },
         {
           "title": "Hold strain and follow stress",
-          "html": "<p>Work in a Python shell using the installed checkout. An ideal strain step of 1% loads a 1 MPa spring and one relaxing 2 MPa branch. The branch time is 3 seconds. Keep its state when the strain stops changing.</p>@@CODE12@@<p>Expect <code>30000.0 17357.59</code> in pascals. At 3 s the branch has 1/<i>e</i> of its initial stress left. The parallel spring still carries 10,000 Pa. A zero duration applies the step. A zero strain increment maintains the hold. Passing this check tests the update equation. These illustrative moduli have no experimental calibration.</p>\n<p><a href=\"api.html#leapsim.research.relaxation.MaxwellSolid.advance\">Inspect advance ↗</a> · <a href=\"theory.html#relaxation\">See the assumptions ↗</a></p>",
+          "html": "<p>Work in a Python shell using the installed checkout. An ideal strain step of 1% loads a 1 MPa spring and one relaxing 2 MPa branch. The branch time is 3 seconds. Keep its state when the strain stops changing.</p>@@CODE12@@<p>Expect <code>30000.0 17357.59</code> in pascals. At 3 s the branch has 1/<i>e</i> of its initial stress left. The parallel spring still carries 10,000 Pa. A zero duration applies the step. A zero strain increment maintains the hold. Passing this check tests the update equation. These illustrative moduli have no experimental calibration.</p>\n<p><a href=\"api.html#leansim.research.relaxation.MaxwellSolid.advance\">Inspect advance ↗</a> · <a href=\"theory.html#relaxation\">See the assumptions ↗</a></p>",
           "slug": "hold-strain-and-follow-stress"
         },
         {
@@ -2132,7 +2133,7 @@
         {
           "slug": "radius",
           "title": "How often does the prediction hold?",
-          "html": "<p>Start with a synthetic check on CPU. Run this once in a fresh directory with LeanSim installed, or from the <code>pushing</code> folder in the <a href=\"pushing-example.zip\">standalone ZIP</a>. It creates <code>positions.json</code>. Use a fresh name if you repeat the exercise.</p>\n<ol><li>Predict zero displacement. Keep the nine calibration readings separate from the three test readings.</li><li>Choose 90% coverage and a maximum useful radius of 1.5 mm. Report these choices before reading the test set.</li><li>Use the ninth smallest calibration error as the radius. Include values exactly on the boundary.</li></ol>\n@@CODE21@@\n<p><b>Expected result</b> &nbsp; The radius is 1 mm. It meets the size limit. Two of three held readings fall inside, and <code>holdout-2</code> misses with an error of 2 mm. The packet is complete and the observed coverage is below target.</p>\n<p>Run <code>python -m leapsim.agentic coverage positions.json --require-target</code> to make that distinction visible to a script. Expect exit code 1 here. Invalid inputs give code 2. Use <code>--require-complete</code> when you want to inspect low coverage without stopping at a missed target.</p>\n<p>For your own study, freeze the predictor on separate training cases. Replace each scalar with a value in one common unit. Give every run a stable ID and declare counts before joining the rows. Use <code>null</code> for a missing prediction. Keep repeated observations together when independence would otherwise be in doubt. Treat an unavailable radius as a request for more evidence. No command establishes that future conditions will resemble calibration.</p>\n<p><a href=\"api.html#leapsim.agentic.coverage.audit\">Python API ↗</a> · <a href=\"theory.html#coverage\">Rank assumptions ↗</a> · <a href=\"https://github.com/WeichenFan/LeanSim/blob/7267f547d997fbc187c43870f112ceade98c4391/docs/coverage.md\">Packet schema ↗</a></p>"
+          "html": "<p>Start with a synthetic check on CPU. Run this once in a fresh directory with LeanSim installed, or from the <code>pushing</code> folder in the <a href=\"pushing-example.zip\">standalone ZIP</a>. It creates <code>positions.json</code>. Use a fresh name if you repeat the exercise.</p>\n<ol><li>Predict zero displacement. Keep the nine calibration readings separate from the three test readings.</li><li>Choose 90% coverage and a maximum useful radius of 1.5 mm. Report these choices before reading the test set.</li><li>Use the ninth smallest calibration error as the radius. Include values exactly on the boundary.</li></ol>\n@@CODE21@@\n<p><b>Expected result</b> &nbsp; The radius is 1 mm. It meets the size limit. Two of three held readings fall inside, and <code>holdout-2</code> misses with an error of 2 mm. The packet is complete and the observed coverage is below target.</p>\n<p>Run <code>python -m leansim.agentic coverage positions.json --require-target</code> to make that distinction visible to a script. Expect exit code 1 here. Invalid inputs give code 2. Use <code>--require-complete</code> when you want to inspect low coverage without stopping at a missed target.</p>\n<p>For your own study, freeze the predictor on separate training cases. Replace each scalar with a value in one common unit. Give every run a stable ID and declare counts before joining the rows. Use <code>null</code> for a missing prediction. Keep repeated observations together when independence would otherwise be in doubt. Treat an unavailable radius as a request for more evidence. No command establishes that future conditions will resemble calibration.</p>\n<p><a href=\"api.html#leansim.agentic.coverage.audit\">Python API ↗</a> · <a href=\"theory.html#coverage\">Rank assumptions ↗</a> · <a href=\"https://github.com/WeichenFan/LeanSim/blob/7267f547d997fbc187c43870f112ceade98c4391/docs/coverage.md\">Packet schema ↗</a></p>"
         },
         {
           "slug": "pushing",
@@ -2152,7 +2153,7 @@
         {
           "slug": "forecast",
           "title": "Freeze a forecast and find the first miss",
-          "html": "<p><strong>Can one forecast work on every new bar?</strong> Extract the <a href=\"bendingmodes-example.zip\">alloy example</a> into a fresh directory. From there, verify the saved results with Python 3.10 or later and its standard library.</p>\n@@CODE26@@\n<p>This retrospective <a href=\"bendingmodes.html\">bending study</a> expresses frequency as a percentage of each bar’s 24 °C reading. The illustrative limit is one percentage point.</p>\n<h4>1. Freeze the recorded plan</h4>\n<p>Continue in the same shell and folder with <a href=\"#setup\">LeanSim installed</a>. Use fresh output names. Recover the public plan with predictions but no held responses.</p>\n@@CODE27@@\n<h4>2. Check the digest and score all bars</h4>\n<p>Stop if the printed SHA-256 differs from the value below. For a new study, save your own digest separately before obtaining outcomes. Never recompute it from the file under test. It verifies bytes but cannot establish when readings became known.</p>\n@@CODE28@@\n<h4>3. Compare eight new IN718 bars</h4>\n<p>Keep the full score. Each new bar supplied only its cold reference before prediction. The profile rechecks both packets and lists six excluded groups.</p>\n@@CODE29@@\n@@CODE30@@\n<p><strong>Check your result.</strong> Expect 108 scored readings and 80 in the profile. All eight bars meet the point limit at the seven sampled temperatures from 100 to 650 °C. The counts fall to 4, 2 and 0 at 700, 750 and 800 °C. The largest miss at 800 °C is 2.664 points on <code>IN_A_V_2!H14</code>. Unknown reading uncertainty leaves every bounded result <code>unresolved</code>. Between samples the cutoff remains unknown.</p>\n<h4>4. Adapt the test</h4>\n<p>Use <code>from leapsim.agentic import forecast</code>.</p>\n<div class=\"table-wrap\"><table style=\"min-width:0\"><thead><tr><th scope=\"col\" style=\"width:clamp(92px,19vw,158px)\">Python API</th><th scope=\"col\">What to preserve</th></tr></thead><tbody>\n<tr><td><code>forecast.<wbr>freeze</code></td><td>Retain fit and reference values. Held observations contain only <code>id</code>, <code>group</code>, <code>role</code> and <code>at</code>. Fix units, assumptions, baseline and limit before scoring.</td></tr>\n<tr><td><code>forecast.<wbr>score</code></td><td>Match IDs and types. Supply frozen bytes, readings and <code>expected_<wbr>sha256</code>. Keep missing and invalid forecasts distinct.</td></tr>\n<tr><td><code>forecast.<wbr>profile</code></td><td>Add optional <code>groups</code>. Inspect absent groups and worst IDs. Complete coverage can still include misses.</td></tr>\n</tbody></table></div>\n<p>Extract each example separately and run <code>python3 readback.py</code> in the indicated folder.</p>\n<ul><li><a href=\"stiffness.html\">316L steel</a> · <a href=\"stiffness-example.zip\">Download</a> · <code>examples/stiffness</code>. A line improves on a flat forecast for every specimen. It meets the illustrative 5 GPa limit on 72 of 75 readings from familiar bars and none of 40 from new walls.</li>\n<li><a href=\"rocking.html\">Rocking blocks</a> · <a href=\"rocking-example.zip\">Download</a> · <code>examples/rocking</code>. Weight blocks equally. Transfer has lower mean absolute error than the ideal pivot on all six through 0.5 s and on two afterwards. Only rotation was measured.</li></ul>\n<p><strong>Agent handoff.</strong> Return the saved digest, score and profile. Identify the first sampled miss, excluded groups and unresolved bounds. Test revised fits on fresh readings.</p>"
+          "html": "<p><strong>Can one forecast work on every new bar?</strong> Extract the <a href=\"bendingmodes-example.zip\">alloy example</a> into a fresh directory. From there, verify the saved results with Python 3.10 or later and its standard library.</p>\n@@CODE26@@\n<p>This retrospective <a href=\"bendingmodes.html\">bending study</a> expresses frequency as a percentage of each bar’s 24 °C reading. The illustrative limit is one percentage point.</p>\n<h4>1. Freeze the recorded plan</h4>\n<p>Continue in the same shell and folder with <a href=\"#setup\">LeanSim installed</a>. Use fresh output names. Recover the public plan with predictions but no held responses.</p>\n@@CODE27@@\n<h4>2. Check the digest and score all bars</h4>\n<p>Stop if the printed SHA-256 differs from the value below. For a new study, save your own digest separately before obtaining outcomes. Never recompute it from the file under test. It verifies bytes but cannot establish when readings became known.</p>\n@@CODE28@@\n<h4>3. Compare eight new IN718 bars</h4>\n<p>Keep the full score. Each new bar supplied only its cold reference before prediction. The profile rechecks both packets and lists six excluded groups.</p>\n@@CODE29@@\n@@CODE30@@\n<p><strong>Check your result.</strong> Expect 108 scored readings and 80 in the profile. All eight bars meet the point limit at the seven sampled temperatures from 100 to 650 °C. The counts fall to 4, 2 and 0 at 700, 750 and 800 °C. The largest miss at 800 °C is 2.664 points on <code>IN_A_V_2!H14</code>. Unknown reading uncertainty leaves every bounded result <code>unresolved</code>. Between samples the cutoff remains unknown.</p>\n<h4>4. Adapt the test</h4>\n<p>Use <code>from leansim.agentic import forecast</code>.</p>\n<div class=\"table-wrap\"><table style=\"min-width:0\"><thead><tr><th scope=\"col\" style=\"width:clamp(92px,19vw,158px)\">Python API</th><th scope=\"col\">What to preserve</th></tr></thead><tbody>\n<tr><td><code>forecast.<wbr>freeze</code></td><td>Retain fit and reference values. Held observations contain only <code>id</code>, <code>group</code>, <code>role</code> and <code>at</code>. Fix units, assumptions, baseline and limit before scoring.</td></tr>\n<tr><td><code>forecast.<wbr>score</code></td><td>Match IDs and types. Supply frozen bytes, readings and <code>expected_<wbr>sha256</code>. Keep missing and invalid forecasts distinct.</td></tr>\n<tr><td><code>forecast.<wbr>profile</code></td><td>Add optional <code>groups</code>. Inspect absent groups and worst IDs. Complete coverage can still include misses.</td></tr>\n</tbody></table></div>\n<p>Extract each example separately and run <code>python3 readback.py</code> in the indicated folder.</p>\n<ul><li><a href=\"stiffness.html\">316L steel</a> · <a href=\"stiffness-example.zip\">Download</a> · <code>examples/stiffness</code>. A line improves on a flat forecast for every specimen. It meets the illustrative 5 GPa limit on 72 of 75 readings from familiar bars and none of 40 from new walls.</li>\n<li><a href=\"rocking.html\">Rocking blocks</a> · <a href=\"rocking-example.zip\">Download</a> · <code>examples/rocking</code>. Weight blocks equally. Transfer has lower mean absolute error than the ideal pivot on all six through 0.5 s and on two afterwards. Only rotation was measured.</li></ul>\n<p><strong>Agent handoff.</strong> Return the saved digest, score and profile. Identify the first sampled miss, excluded groups and unresolved bounds. Test revised fits on fresh readings.</p>"
         },
         {
           "slug": "rocking",
@@ -2181,47 +2182,47 @@
         },
         {
           "lang": "sh",
-          "text": "cd ../..\npython examples/material_check/assessment.py --packet --absolute-ppm 50 |\n  python -m leapsim.agentic realism - --details --require-complete > same-rod.json\npython -c \"import json; d=json.load(open('same-rod.json')); print(d['holdouts']['holdout_same_group']['worst'])\""
+          "text": "cd ../..\npython examples/material_check/assessment.py --packet --absolute-ppm 50 |\n  python -m leansim.agentic realism - --details --require-complete > same-rod.json\npython -c \"import json; d=json.load(open('same-rod.json')); print(d['holdouts']['holdout_same_group']['worst'])\""
         },
         {
           "lang": "sh",
-          "text": "python examples/material_check/transfer_assessment.py --test 1 --packet |\n  python -m leapsim.agentic realism - --require-complete > first.json\npython examples/material_check/transfer_assessment.py --test 2 --packet |\n  python -m leapsim.agentic realism - --require-complete > second.json\npython -c \"import json; print([json.load(open(p))['holdouts']['holdout_reference_only']['model']['mae'] for p in ('first.json','second.json')])\""
+          "text": "python examples/material_check/transfer_assessment.py --test 1 --packet |\n  python -m leansim.agentic realism - --require-complete > first.json\npython examples/material_check/transfer_assessment.py --test 2 --packet |\n  python -m leansim.agentic realism - --require-complete > second.json\npython -c \"import json; print([json.load(open(p))['holdouts']['holdout_reference_only']['model']['mae'] for p in ('first.json','second.json')])\""
         },
         {
           "lang": "python",
-          "text": "from leapsim.research.thermal_transport import slab, enthalpy\nwall = slab(\"al6061.k\", 300, 77, area_m2=1e-4, length_m=0.02)\nsample = enthalpy(\"al6061.cp\", 77, 300, mass_kg=0.1)\nprint(round(wall[\"power_W\"], 2))\nprint(round(sample[\"delta_h_J\"], 2))"
+          "text": "from leansim.research.thermal_transport import slab, enthalpy\nwall = slab(\"al6061.k\", 300, 77, area_m2=1e-4, length_m=0.02)\nsample = enthalpy(\"al6061.cp\", 77, 300, mass_kg=0.1)\nprint(round(wall[\"power_W\"], 2))\nprint(round(sample[\"delta_h_J\"], 2))"
         },
         {
           "lang": "sh",
-          "text": "python examples/material_check/thermal_assessment.py > tables.json\npython examples/material_check/thermal_assessment.py --series al6061.cp |\n  python -m leapsim.agentic realism - --require-complete > column.json\npython -c \"import json; d=json.load(open('column.json')); print(d['evidence'], d['n_valid'], d['measurement_rows'])\""
+          "text": "python examples/material_check/thermal_assessment.py > tables.json\npython examples/material_check/thermal_assessment.py --series al6061.cp |\n  python -m leansim.agentic realism - --require-complete > column.json\npython -c \"import json; d=json.load(open('column.json')); print(d['evidence'], d['n_valid'], d['measurement_rows'])\""
         },
         {
           "lang": "python",
-          "text": "from leapsim.research.graphite import stroke\nlong = stroke(\"HB\", 229, 0.5, 4000)\nshort = stroke(\"HB\", 229, 0.5, 6, allow_short=True)\nprint(round(long[\"loss_nL\"], 4))\nprint(round(short[\"loss_nL\"], 5), short[\"retained_nL\"])"
+          "text": "from leansim.research.graphite import stroke\nlong = stroke(\"HB\", 229, 0.5, 4000)\nshort = stroke(\"HB\", 229, 0.5, 6, allow_short=True)\nprint(round(long[\"loss_nL\"], 4))\nprint(round(short[\"loss_nL\"], 5), short[\"retained_nL\"])"
         },
         {
           "lang": "sh",
-          "text": "python examples/material_check/wire_assessment.py --target pt_cath_pt26 --packet |\n  python -m leapsim.agentic realism - --details --require-complete > platinum.json\npython - <<'PY'\nimport json\nstudy = json.load(open(\"platinum.json\"))\nprint(study[\"n_valid\"])\nprint(study[\"holdouts\"][\"holdout_same_group\"][\"paired\"])\nPY"
+          "text": "python examples/material_check/wire_assessment.py --target pt_cath_pt26 --packet |\n  python -m leansim.agentic realism - --details --require-complete > platinum.json\npython - <<'PY'\nimport json\nstudy = json.load(open(\"platinum.json\"))\nprint(study[\"n_valid\"])\nprint(study[\"holdouts\"][\"holdout_same_group\"][\"paired\"])\nPY"
         },
         {
           "lang": "sh",
-          "text": "python - <<'PY'\nfrom leapsim.research import optical_glass as glass\nrow = glass.lookup(\"F\", 708.1, unit=\"nm\")\nprint(row[\"printed_n\"], row[\"diagnostic\"])\nprint(round(glass.refractive_index(\"F\", 708.1, unit=\"nm\"), 8))\nPY\npython -m examples.optical_glass.audit --compare-api --csv arithmetic.csv"
+          "text": "python - <<'PY'\nfrom leansim.research import optical_glass as glass\nrow = glass.lookup(\"F\", 708.1, unit=\"nm\")\nprint(row[\"printed_n\"], row[\"diagnostic\"])\nprint(round(glass.refractive_index(\"F\", 708.1, unit=\"nm\"), 8))\nPY\npython -m examples.optical_glass.audit --compare-api --csv arithmetic.csv"
         },
         {
           "lang": "sh",
-          "text": "python - <<'PY'\nfrom leapsim.research import liquid_viscosity as lv\nw = lv.mass_fraction(0.1935)\nprint(round(w, 6), round(lv.viscosity(w, 30), 6))\nPY\npython examples/liquid_viscosity/compare.py --output liquid-results\npython examples/liquid_viscosity/source_check.py > liquid-check.json\npython - <<'PY'\nimport json\nsummary = json.load(open(\"liquid-results/summary.json\"))\nchecks = json.load(open(\"liquid-check.json\"))\nprint(summary[\"reported_means\"])\nfor key in (\"equation5_negative\", \"table5_positive\"):\n    print(key, sum(row[key] for row in checks.values()))\nPY"
+          "text": "python - <<'PY'\nfrom leansim.research import liquid_viscosity as lv\nw = lv.mass_fraction(0.1935)\nprint(round(w, 6), round(lv.viscosity(w, 30), 6))\nPY\npython examples/liquid_viscosity/compare.py --output liquid-results\npython examples/liquid_viscosity/source_check.py > liquid-check.json\npython - <<'PY'\nimport json\nsummary = json.load(open(\"liquid-results/summary.json\"))\nchecks = json.load(open(\"liquid-check.json\"))\nprint(summary[\"reported_means\"])\nfor key in (\"equation5_negative\", \"table5_positive\"):\n    print(key, sum(row[key] for row in checks.values()))\nPY"
         },
         {
           "lang": "sh",
-          "text": "mkdir -p runs/strain\npython examples/material_check/assessment.py --packet --absolute-ppm 50 > runs/strain/study.json\npython -m leapsim.agentic agreement runs/strain/study.json --template > runs/strain/budget.json\npython -m leapsim.agentic agreement runs/strain/study.json --budget runs/strain/budget.json > runs/strain/result.json\npython -c \"import json; d=json.load(open('runs/strain/result.json')); print(d['result'], d['blocked_by'], d['n_unknown'])\"\n"
+          "text": "mkdir -p runs/strain\npython examples/material_check/assessment.py --packet --absolute-ppm 50 > runs/strain/study.json\npython -m leansim.agentic agreement runs/strain/study.json --template > runs/strain/budget.json\npython -m leansim.agentic agreement runs/strain/study.json --budget runs/strain/budget.json > runs/strain/result.json\npython -c \"import json; d=json.load(open('runs/strain/result.json')); print(d['result'], d['blocked_by'], d['n_unknown'])\"\n"
         },
         {
           "lang": "sh",
-          "text": "python -m leapsim.agentic agreement --grid 17 5 2 1.25 --ratio 2\npython -m leapsim.agentic agreement --grid 17 5 2 2.25 --ratio 2\n"
+          "text": "python -m leansim.agentic agreement --grid 17 5 2 1.25 --ratio 2\npython -m leansim.agentic agreement --grid 17 5 2 2.25 --ratio 2\n"
         },
         {
           "lang": "python",
-          "text": "from math import exp, isclose\nfrom leapsim.research.relaxation import MaxwellSolid\n\nsolid = MaxwellSolid(1e6, (2e6,), (3.0,))\nafter_step = solid.advance((0.0,), 0.01, 0.0)\nafter_hold = solid.advance(after_step, 0.0, 3.0)\ns0 = solid.stress(0.01, after_step)\ns3 = solid.stress(0.01, after_hold)\nassert isclose(s3, 1e4 + 2e4 * exp(-1))\nprint(round(s0, 2), round(s3, 2))\n"
+          "text": "from math import exp, isclose\nfrom leansim.research.relaxation import MaxwellSolid\n\nsolid = MaxwellSolid(1e6, (2e6,), (3.0,))\nafter_step = solid.advance((0.0,), 0.01, 0.0)\nafter_hold = solid.advance(after_step, 0.0, 3.0)\ns0 = solid.stress(0.01, after_step)\ns3 = solid.stress(0.01, after_hold)\nassert isclose(s3, 1e4 + 2e4 * exp(-1))\nprint(round(s0, 2), round(s3, 2))\n"
         },
         {
           "lang": "sh",
@@ -2233,7 +2234,7 @@
         },
         {
           "lang": "sh",
-          "text": "python examples/relaxation/silicone.py packet --predictions runs/silicone/frozen.json --column E --model smooth --design sparse --horizon base > runs/silicone/E.json\nstudy=runs/silicone/E.json\npython -m leapsim.agentic realism \"$study\" --details --require-complete > runs/silicone/residuals.json\npython -m leapsim.agentic agreement \"$study\" --template > runs/silicone/budget.json\npython -m leapsim.agentic agreement \"$study\" --budget runs/silicone/budget.json > runs/silicone/verdict.json\npython -c \"import json; d=json.load(open('runs/silicone/verdict.json')); print(d['result'], d['n_unknown'], d['blocked_by'])\"\n"
+          "text": "python examples/relaxation/silicone.py packet --predictions runs/silicone/frozen.json --column E --model smooth --design sparse --horizon base > runs/silicone/E.json\nstudy=runs/silicone/E.json\npython -m leansim.agentic realism \"$study\" --details --require-complete > runs/silicone/residuals.json\npython -m leansim.agentic agreement \"$study\" --template > runs/silicone/budget.json\npython -m leansim.agentic agreement \"$study\" --budget runs/silicone/budget.json > runs/silicone/verdict.json\npython -c \"import json; d=json.load(open('runs/silicone/verdict.json')); print(d['result'], d['n_unknown'], d['blocked_by'])\"\n"
         },
         {
           "lang": "sh",
@@ -2241,11 +2242,11 @@
         },
         {
           "lang": "sh",
-          "text": "(\nset -e\nexport AUDIT=$(mktemp -d)\necho \"$AUDIT\"\nfor base in local constant\ndo\n  python examples/sliotar/study.py --baseline \"$base\" > \"$AUDIT/$base.json\"\n  python -m leapsim.agentic realism \"$AUDIT/$base.json\" --groups --details --require-complete > \"$AUDIT/$base-report.json\"\ndone\npython - <<'PY'\nimport json, os\nfrom pathlib import Path\nfor base in (\"local\", \"constant\"):\n    path = Path(os.environ[\"AUDIT\"]) / (base + \"-report.json\")\n    report = json.loads(path.read_text())\n    assert report[\"n_valid\"] == report[\"n_expected\"] == 41\n    h = report[\"group_analysis\"][\"holdout_same_group\"]\n    assert h[\"n_groups\"] == 9\n    print(base, h[\"equal_group\"])\n    print(\"Winner changes when a ball is omitted\", h[\"comparison\"][\"omit_one_group\"][\"changed\"])\nPY\n)\n"
+          "text": "(\nset -e\nexport AUDIT=$(mktemp -d)\necho \"$AUDIT\"\nfor base in local constant\ndo\n  python examples/sliotar/study.py --baseline \"$base\" > \"$AUDIT/$base.json\"\n  python -m leansim.agentic realism \"$AUDIT/$base.json\" --groups --details --require-complete > \"$AUDIT/$base-report.json\"\ndone\npython - <<'PY'\nimport json, os\nfrom pathlib import Path\nfor base in (\"local\", \"constant\"):\n    path = Path(os.environ[\"AUDIT\"]) / (base + \"-report.json\")\n    report = json.loads(path.read_text())\n    assert report[\"n_valid\"] == report[\"n_expected\"] == 41\n    h = report[\"group_analysis\"][\"holdout_same_group\"]\n    assert h[\"n_groups\"] == 9\n    print(base, h[\"equal_group\"])\n    print(\"Winner changes when a ball is omitted\", h[\"comparison\"][\"omit_one_group\"][\"changed\"])\nPY\n)\n"
         },
         {
           "lang": "sh",
-          "text": "(\nset -e\nexport DEPTH=$(mktemp -d)\necho \"$DEPTH\"\npython examples/indentation/study.py > \"$DEPTH/steel.json\"\npython -m leapsim.agentic realism \"$DEPTH/steel.json\" --groups --details --require-complete > \"$DEPTH/score.json\"\npython - <<'PY'\nfrom pathlib import Path\nimport json, os\nreport = json.loads((Path(os.environ[\"DEPTH\"]) / \"score.json\").read_text())\nassert report[\"n_expected\"] == report[\"n_valid\"] == 13\nrepeats = report[\"repeat_analysis\"]\nassert len(repeats[\"unlisted_holdout_ids\"]) == 5\npairs = repeats[\"splits\"][\"holdout_same_group\"]\nassert (pairs[\"n_sets\"], pairs[\"n_readings\"]) == (4, 8)\nprint(pairs[\"equal_set\"])\nPY\n)\n"
+          "text": "(\nset -e\nexport DEPTH=$(mktemp -d)\necho \"$DEPTH\"\npython examples/indentation/study.py > \"$DEPTH/steel.json\"\npython -m leansim.agentic realism \"$DEPTH/steel.json\" --groups --details --require-complete > \"$DEPTH/score.json\"\npython - <<'PY'\nfrom pathlib import Path\nimport json, os\nreport = json.loads((Path(os.environ[\"DEPTH\"]) / \"score.json\").read_text())\nassert report[\"n_expected\"] == report[\"n_valid\"] == 13\nrepeats = report[\"repeat_analysis\"]\nassert len(repeats[\"unlisted_holdout_ids\"]) == 5\npairs = repeats[\"splits\"][\"holdout_same_group\"]\nassert (pairs[\"n_sets\"], pairs[\"n_readings\"]) == (4, 8)\nprint(pairs[\"equal_set\"])\nPY\n)\n"
         },
         {
           "lang": "sh",
@@ -2257,15 +2258,15 @@
         },
         {
           "lang": "sh",
-          "text": "(\nset -e\npython - <<'PY'\nimport json\nrows = []\nfor role, values in [('calibration', [1]*9), ('holdout', [1, 1, 2])]:\n    for i, value in enumerate(values):\n        rows.append(dict(id=f'{role}-{i}', group='A', split=role,\n                         predicted=0, observed=value))\npacket = dict(schema='leapsim.agentic.coverage/1',\n              observable='displacement', unit='mm', model='zero displacement',\n              source='constructed example', context='one scalar per run',\n              evidence='synthetic', design='prospective',\n              metric=dict(name='absolute'), target_percent=90, max_radius=1.5,\n              expected={'A': dict(calibration=9, holdout=3)}, rows=rows)\nwith open('positions.json', 'x') as f:\n    json.dump(packet, f)\nPY\npython -m leapsim.agentic coverage positions.json --details --require-complete\n\npython - <<'PY'\nimport json\nfrom leapsim.agentic.coverage import audit\nwith open(\"positions.json\") as f:\n    result = audit(json.load(f), details=True)\ngroup = result[\"held\"][\"A\"]\nprint(group[\"local\"][\"hits\"], \"of\", group[\"n\"])\nprint(group[\"worst\"])\nassert result[\"complete\"] and result[\"all_local_budgets_met\"]\nassert result[\"all_local_targets_met\"] is False\nPY\n)\n"
+          "text": "(\nset -e\npython - <<'PY'\nimport json\nrows = []\nfor role, values in [('calibration', [1]*9), ('holdout', [1, 1, 2])]:\n    for i, value in enumerate(values):\n        rows.append(dict(id=f'{role}-{i}', group='A', split=role,\n                         predicted=0, observed=value))\npacket = dict(schema='leansim.agentic.coverage/1',\n              observable='displacement', unit='mm', model='zero displacement',\n              source='constructed example', context='one scalar per run',\n              evidence='synthetic', design='prospective',\n              metric=dict(name='absolute'), target_percent=90, max_radius=1.5,\n              expected={'A': dict(calibration=9, holdout=3)}, rows=rows)\nwith open('positions.json', 'x') as f:\n    json.dump(packet, f)\nPY\npython -m leansim.agentic coverage positions.json --details --require-complete\n\npython - <<'PY'\nimport json\nfrom leansim.agentic.coverage import audit\nwith open(\"positions.json\") as f:\n    result = audit(json.load(f), details=True)\ngroup = result[\"held\"][\"A\"]\nprint(group[\"local\"][\"hits\"], \"of\", group[\"n\"])\nprint(group[\"worst\"])\nassert result[\"complete\"] and result[\"all_local_budgets_met\"]\nassert result[\"all_local_targets_met\"] is False\nPY\n)\n"
         },
         {
           "lang": "sh",
-          "text": "(\nset -e\npython -m unittest -v test_pushing\npython -m pip install numpy h5py==3.15.1\npython source.py repeated.zip endpoints.csv\npython study.py endpoints.csv report.json\npython packet.py endpoints.csv | python -m leapsim.agentic coverage - --transfer --require-complete > position.json\npython packet.py endpoints.csv --yaw | python -m leapsim.agentic coverage - --transfer --require-complete > yaw.json\npython - <<'PY'\nimport json\nfor filename in [\"position.json\", \"yaw.json\"]:\n    with open(filename) as stream:\n        report = json.load(stream)\n    for surface, group in report[\"held\"].items():\n        local = group[\"local\"]\n        print(surface, local[\"hits\"], group[\"n\"], local[\"radius\"], report[\"unit\"])\nPY\n)\n"
+          "text": "(\nset -e\npython -m unittest -v test_pushing\npython -m pip install numpy h5py==3.15.1\npython source.py repeated.zip endpoints.csv\npython study.py endpoints.csv report.json\npython packet.py endpoints.csv | python -m leansim.agentic coverage - --transfer --require-complete > position.json\npython packet.py endpoints.csv --yaw | python -m leansim.agentic coverage - --transfer --require-complete > yaw.json\npython - <<'PY'\nimport json\nfor filename in [\"position.json\", \"yaw.json\"]:\n    with open(filename) as stream:\n        report = json.load(stream)\n    for surface, group in report[\"held\"].items():\n        local = group[\"local\"]\n        print(surface, local[\"hits\"], group[\"n\"], local[\"radius\"], report[\"unit\"])\nPY\n)\n"
         },
         {
           "lang": "sh",
-          "text": "(\nset -e\npython -m pip install numpy\npython -m unittest -v test_argon\npython -m pip download --only-binary=:all: --no-deps --platform manylinux_2_34_x86_64 \\\n  --implementation cp --python-version 3.10 --abi cp310 jscatter==1.9.0.5\nref=jscatter-1.9.0.5-cp310-cp310-manylinux_2_34_x86_64.whl\npython score.py \"$ref\" > result.json\npython score.py \"$ref\" --packet | python -m leapsim.agentic realism - --groups --require-complete\n)\n"
+          "text": "(\nset -e\npython -m pip install numpy\npython -m unittest -v test_argon\npython -m pip download --only-binary=:all: --no-deps --platform manylinux_2_34_x86_64 \\\n  --implementation cp --python-version 3.10 --abi cp310 jscatter==1.9.0.5\nref=jscatter-1.9.0.5-cp310-cp310-manylinux_2_34_x86_64.whl\npython score.py \"$ref\" > result.json\npython score.py \"$ref\" --packet | python -m leansim.agentic realism - --groups --require-complete\n)\n"
         },
         {
           "lang": "sh",
@@ -2281,15 +2282,15 @@
         },
         {
           "lang": "sh",
-          "text": "python3 - <<'PY'\nimport json\nfrom pathlib import Path\npacket = json.loads(Path(\"reference/forecast.json\").read_bytes())\nwith open(\"plan.json\", \"x\") as f:\n    json.dump(packet[\"plan\"], f)\nPY\npython3 -m leapsim.agentic forecast freeze plan.json -o forecast.json\n"
+          "text": "python3 - <<'PY'\nimport json\nfrom pathlib import Path\npacket = json.loads(Path(\"reference/forecast.json\").read_bytes())\nwith open(\"plan.json\", \"x\") as f:\n    json.dump(packet[\"plan\"], f)\nPY\npython3 -m leansim.agentic forecast freeze plan.json -o forecast.json\n"
         },
         {
           "lang": "sh",
-          "text": "expected=cb537406947b2dca62a3ffe1c7322fec2b5ee5fcdcc0cbfde9e137a374fc196d\npython3 -m leapsim.agentic forecast score \\\n  forecast.json reference/readings.json \\\n  --expected-sha256 \"$expected\" -o score.json\n"
+          "text": "expected=cb537406947b2dca62a3ffe1c7322fec2b5ee5fcdcc0cbfde9e137a374fc196d\npython3 -m leansim.agentic forecast score \\\n  forecast.json reference/readings.json \\\n  --expected-sha256 \"$expected\" -o score.json\n"
         },
         {
           "lang": "sh",
-          "text": "python3 -m leapsim.agentic forecast profile \\\n  forecast.json reference/readings.json \\\n  --expected-sha256 \"$expected\" -o profile.json \\\n  --group IN_C_3 --group IN_C_4 \\\n  --group IN_A_V_1 --group IN_A_V_2 \\\n  --group IN_A_D_1 --group IN_A_D_2 \\\n  --group IN_A_H_1 --group IN_A_H_2\n"
+          "text": "python3 -m leansim.agentic forecast profile \\\n  forecast.json reference/readings.json \\\n  --expected-sha256 \"$expected\" -o profile.json \\\n  --group IN_C_3 --group IN_C_4 \\\n  --group IN_A_V_1 --group IN_A_V_2 \\\n  --group IN_A_D_1 --group IN_A_D_2 \\\n  --group IN_A_H_1 --group IN_A_H_2\n"
         },
         {
           "lang": "sh",
@@ -2297,7 +2298,7 @@
         },
         {
           "lang": "sh",
-          "text": "(\nset -e\npython3 - <<'PY'\nfrom leapsim.research.rocking import Block, free_rock, peak_ratio\n\nblock = Block(half_width_m=0.03, half_height_m=0.12)\ntimes = [k / 200 for k in range(401)]\nideal = free_rock(block, -0.12, times)\nassert len(ideal.angle_rad) == len(times)\nassert len(ideal.impacts_s) == len(ideal.retained) > 0\n\n# Example signed peaks from a separate calibration trace.\ne = peak_ratio(block, -0.12, 0.09)\npredicted = free_rock(block, -0.12, times, angular_ratio=e)\nprint(e, predicted.impacts_s[0], predicted.retained[0])\nPY\n)\n"
+          "text": "(\nset -e\npython3 - <<'PY'\nfrom leansim.research.rocking import Block, free_rock, peak_ratio\n\nblock = Block(half_width_m=0.03, half_height_m=0.12)\ntimes = [k / 200 for k in range(401)]\nideal = free_rock(block, -0.12, times)\nassert len(ideal.angle_rad) == len(times)\nassert len(ideal.impacts_s) == len(ideal.retained) > 0\n\n# Example signed peaks from a separate calibration trace.\ne = peak_ratio(block, -0.12, 0.09)\npredicted = free_rock(block, -0.12, times, angular_ratio=e)\nprint(e, predicted.impacts_s[0], predicted.retained[0])\nPY\n)\n"
         },
         {
           "lang": "sh",
@@ -2309,11 +2310,11 @@
         },
         {
           "lang": "sh",
-          "text": "(\nset -e\ncd examples/retention\npython3 -m unittest -q test_retention.py\npython3 retention.py prepare DataFiles_v2/RetMeas.csv -o plan.json\npython3 -m leapsim.agentic forecast freeze plan.json -o forecast.json\n)\n"
+          "text": "(\nset -e\ncd examples/retention\npython3 -m unittest -q test_retention.py\npython3 retention.py prepare DataFiles_v2/RetMeas.csv -o plan.json\npython3 -m leansim.agentic forecast freeze plan.json -o forecast.json\n)\n"
         },
         {
           "lang": "sh",
-          "text": "(\nset -e\ncd examples/retention\nforecast=db32949ec1f9c9a29325974d230d3375a38559b9e7503d4a0f7e407c0a704f28\nfit=a8959311945eaa3dc4d227b26a8756dc18f7b9ea442d2948f138edd6a0f67f73\npython3 retention.py reveal DataFiles_v2/RetMeas.csv -o readings.json\npython3 -m leapsim.agentic forecast score \\\n  forecast.json readings.json --expected-sha256 \"$forecast\" -o score.json\npython3 summary.py score.json plan.fit.json --expected-fit-sha256 \"$fit\" > reproduced.json\npython3 -c \"import json; print(json.load(open('reproduced.json')) == json.load(open('summary.json')))\"\n)\n"
+          "text": "(\nset -e\ncd examples/retention\nforecast=db32949ec1f9c9a29325974d230d3375a38559b9e7503d4a0f7e407c0a704f28\nfit=a8959311945eaa3dc4d227b26a8756dc18f7b9ea442d2948f138edd6a0f67f73\npython3 retention.py reveal DataFiles_v2/RetMeas.csv -o readings.json\npython3 -m leansim.agentic forecast score \\\n  forecast.json readings.json --expected-sha256 \"$forecast\" -o score.json\npython3 summary.py score.json plan.fit.json --expected-fit-sha256 \"$fit\" > reproduced.json\npython3 -c \"import json; print(json.load(open('reproduced.json')) == json.load(open('summary.json')))\"\n)\n"
         }
       ],
       "data": [

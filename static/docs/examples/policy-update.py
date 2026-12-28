@@ -1,5 +1,5 @@
 import torch
-from leapsim.rl.first_order import action_window, regress_actions
+from leansim.rl.first_order import action_window, regress_actions
 
 actor = torch.nn.Linear(1, 1, bias=False)
 torch.nn.init.zeros_(actor.weight)

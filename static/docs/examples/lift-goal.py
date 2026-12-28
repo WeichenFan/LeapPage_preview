@@ -1,5 +1,5 @@
 import numpy as np
-from leapsim import Goal
+from leansim import Goal
 
 goal = Goal.lifted("cube", by=.05)
 xyz = np.array([[0, 0, .13], [0, 0, .17]])

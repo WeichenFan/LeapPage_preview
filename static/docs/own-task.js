@@ -7,20 +7,20 @@ DATA="$PWD/robot-inputs"
 export LEAPSIM_FRANKA_SPEC="$DATA/tasks42/franka_spec.json"
 export LEAPSIM_BAKED="$DATA/baked"`;
 
-const prepare = String.raw`python -m leapsim.examples.prepare_object --demo --out NEW --name cube \
+const prepare = String.raw`python -m leansim.examples.prepare_object --demo --out NEW --name cube \
   --scale-m .001 --mass .05 --friction .8 --xy .4 0 --expect-m .04 .04 .04`;
 
 const proxy = String.raw`D="$(mktemp -d)"
 printf '%s\n' 'v 0 0 0' 'v 40 0 0' 'v 40 30 0' 'v 0 30 0' 'f 1 2 3 4' > "$D/panel.obj"
-python -m leapsim.examples.prepare_object "$D/panel.obj" --out BOX --name panel \
+python -m leansim.examples.prepare_object "$D/panel.obj" --out BOX --name panel \
   --scale-m .001 --mass .012 --friction .5 --xy .4 0 \
   --box-m .04 .03 .005 --expect-m .04 .03 .005 \
   --provenance "Assumed 5 mm thickness for a planar example"`;
 
 const inspect = `import json
 from pathlib import Path
-import leapsim as ls
-from leapsim.examples.own_table import build_world
+import leansim as ls
+from leansim.examples.own_table import build_world
 
 w = build_world("NEW/object.json", robot="panda", lift_m=.03, hold_steps=3)
 scene = ls.validate(w)
@@ -30,13 +30,18 @@ if body["sha256"] != report.get("object_sha256"):
     raise ValueError("The loaded mesh differs from the prepared object")
 print(scene["profile"], body["position"], body["mass_kg"])
 print(scene["action_spec"]["names"], scene["action_spec"]["units"])
-print(scene["goal_check"])`;
+print(scene["goal_check"])
+spec = scene["action_spec"]
+print("Seconds per control", spec["control_dt_s"])
+for values in zip(spec["names"], spec["units"], spec["limits"],
+                  spec["suggested_max_delta"]):
+    print(*values)`;
 
-const train = String.raw`python -m leapsim.examples.own_table --object NEW/object.json --robot panda \
+const train = String.raw`python -m leansim.examples.own_table --object NEW/object.json --robot panda \
   --lift-m .03 --hold-steps 3 --num-envs 4 --horizon 16 --seed 7 \
   --updates 2 --learn-gripper --output learned.npz`;
 
-const replay = String.raw`python -m leapsim.examples.own_table --object NEW/object.json --robot panda \
+const replay = String.raw`python -m leansim.examples.own_table --object NEW/object.json --robot panda \
   --lift-m .03 --hold-steps 3 --num-envs 4 --horizon 16 --seed 9 \
   --actor learned.npz --output replay.npz`;
 
@@ -65,8 +70,8 @@ for path in ("learned.npz", "replay.npz"):
                 print(m["action_names"][j], m["action_units"][j], a.min(), a.max())`;
 
 const custom = `import numpy as np
-import leapsim as ls
-from leapsim.examples import own_table, policy_batch
+import leansim as ls
+from leansim.examples import own_table, policy_batch
 
 world = own_table.build_world("NEW/object.json", robot="panda")
 world.set_goal(ls.Goal.lifted("cube", by=.04, hold_steps=4))
@@ -85,10 +90,10 @@ batch = policy_batch.run(world, num_envs=4, horizon=16, seed=7,
                          reward=reward, policy=policy, output="custom.npz")
 print(batch.lengths, batch.returns)`;
 
-const native = String.raw`python -m leapsim.examples.policy_batch --task kitchen/put_middle_bowl_on_plate \
+const native = String.raw`python -m leansim.examples.policy_batch --task kitchen/put_middle_bowl_on_plate \
   --num-envs 4 --horizon 16 --seed 7 --reward dense --updates 2 --output kitchen.npz
 
-python -m leapsim.examples.policy_batch --task table/put_banana_in_bowl \
+python -m leansim.examples.policy_batch --task table/put_banana_in_bowl \
   --num-envs 4 --horizon 16 --seed 7 --reward dense --updates 2 --output bowl.npz`;
 
 const tests = String.raw`python -m unittest -v tests.sim.test_prepare_object \
@@ -117,13 +122,13 @@ function nativeTasks() {
     ]) +
     details('Run the two native examples',
       sample('Shell · separate licensed inputs', native) +
-      `<p>For RoboDojo, replace the task name in either command with <code>table/push_t_block_onto_target</code> and choose a fresh output. The optional <code>dense</code> reward adds progress toward a small auxiliary target on one arm coordinate to native success. A positive return alone says little about object placement.</p>`);
+      `<p>For RoboDojo, replace the task name in either command with <code>table/push_t_block_onto_target</code> and choose a fresh output. These commands leave the gripper at hold. Add <code>--learn-gripper</code> to explore finger commands. The optional <code>dense</code> reward adds progress toward a small auxiliary target on one arm coordinate to native success. A positive return alone says little about object placement.</p>`);
 }
 
 export function ownTask(header) {
   return header('Worked project', 'Custom World · CUDA', 'Build your own lift task',
     'Put a mesh on a table, give the robot a height goal and train a small policy. Compare finger targets with measured slide positions, then check the lift separately.') +
-    `<p class="small">Use a matching <a href="https://github.com/WeichenFan/LeanSim">LeanSim checkout</a> on Linux with Python 3.10+, a compatible NVIDIA GPU and licensed robot files. The importer and scene inspection run on CPU. Training uses CUDA physics and a CPU PyTorch learner.</p>` +
+    `<p class="small">Use a matching <a href="https://github.com/WeichenFan/LeanSim">LeanSim checkout</a> on Linux with Python 3.10+, a compatible NVIDIA GPU and licensed robot files. The importer and scene inspection run on CPU. Training uses CUDA physics and a CPU PyTorch learner. Without robot files, start with the <a href="#tabletop">included slide</a>.</p>` +
     assets() +
     `<h3>1. Give the object a scale</h3>
     <p>Start with a 40 mm cube at (0.40, 0) m. Assign a mass of 50 g and a friction coefficient of 0.8. Use a new directory for each import.</p>` +
@@ -138,19 +143,26 @@ export function ownTask(header) {
     sample('Python · check the scene on CPU', inspect, 'py') +
     `<p>For the cube, expect an initial origin near (0.40, 0, 0.0202) m and mass 0.05 kg. For Panda check seven angles and one opening fraction. A consistent scene can still put the object out of reach.</p>
     <p>The goal requires the origin to rise 30 mm for three consecutive controls. A dip resets the count. The reward pays the rise divided by 30 mm, clipped to [−1, 1], plus one on success. A 15 mm rise earns 0.5. Tilting or bouncing can raise the origin without a secure grasp.</p>` +
+details('Check a Panda trajectory before training',
+      `<p>After the cube inspection, save this code as <code>path_demo.py</code> in a writable directory beside <code>NEW</code> and run <code>python path_demo.py</code>. The first run writes <code>panda-targets.npz</code> if absent. Further runs read the file. Use a different file name to try your own targets.</p>
+      <p>Supply <code>action</code> as a numeric array with one row per 0.05 s and eight columns. Include the matching <code>names</code> and <code>units</code> as string arrays, plus <code>dt_s</code> as a scalar. Give seven absolute angles in radians and one opening fraction. The first row is the first command after reset.</p>` +
+      sample('Python · read and check joint commands', "\"\"\"Run this file after preparing NEW/object.json and the Panda inputs.\"\"\"\nfrom pathlib import Path\nimport numpy as np\nimport leansim as ls\nfrom leansim.examples.own_table import build_world\n\n\ndef read_targets(path, spec, start):\n    with np.load(path, allow_pickle=False) as z:\n        rows = z[\"action\"]\n        if (z[\"names\"].tolist() != spec[\"names\"] or z[\"units\"].tolist() != spec[\"units\"]\n                or z[\"dt_s\"].item() != spec[\"control_dt_s\"]):\n            raise ValueError(\"Check command names, units and time step\")\n    if (rows.ndim != 2 or rows.shape[1] != 8 or len(rows) < 3\n            or rows.dtype.kind not in \"iuf\" or not np.isfinite(rows).all()):\n        raise ValueError(\"Supply at least three finite rows of eight absolute commands\")\n    lo, hi = np.asarray(spec[\"limits\"]).T\n    if np.any((rows < lo) | (rows > hi)):\n        raise ValueError(\"Command outside joint range\")\n    steps = np.diff(np.vstack([start, rows]), axis=0)\n    if np.any(np.abs(steps) > np.asarray(spec[\"suggested_max_delta\"]) + 1e-12):\n        raise ValueError(\"Reduce command increments or add intermediate samples\")\n    return rows\n\n\ndef run(path):\n    world = build_world(\"NEW/object.json\", robot=\"panda\")\n    scene = ls.validate(world)\n    spec = scene[\"action_spec\"]\n    start = np.r_[scene[\"q0\"][:7], 1.0]  # This Panda resets fully open.\n    if not path.exists():\n        rows = np.tile(start, (64, 1))\n        rows[:, 7] = np.linspace(1.0, .48, len(rows))\n        with path.open(\"xb\") as out:\n            np.savez(out, action=rows, names=spec[\"names\"],\n                     units=spec[\"units\"], dt_s=spec[\"control_dt_s\"])\n    rows = read_targets(path, spec, start)\n    world = build_world(\"NEW/object.json\", robot=\"panda\", horizon=len(rows))\n    with ls.make(world, num_envs=1, device=\"cuda\", auto_reset=False) as env:\n        env.reset(seed=7)\n        for k, row in enumerate(rows):\n            sent = env.limit_action(row[None, :])\n            np.testing.assert_allclose(sent[0], row, rtol=0, atol=1e-9)\n            obs, reward, success, timeout, info = env.step(sent)\n            if success[0] or timeout[0]:\n                break\n        print(k + 1, success[0], timeout[0], sent[0, 7], obs[0, 7:9])\n\n\nif __name__ == \"__main__\":\n    run(Path(\"panda-targets.npz\"))", 'py') +
+      `<p>The file fixes the horizon. The example takes up to 64 controls, or 3.2 s, to go from fully open to 48% open at the initial arm pose. It tests the command path only. The final line gives the number of controls, success, timeout, last requested opening and both measured finger slides in metres.</p>
+      <p>The reader checks the reset-to-first step and every later change against <code>suggested_max_delta</code>. These increments are exploration settings. They give no guarantee of collision clearance or actual joint speed. Recheck with the intended scene and compare against the <a href="#tabletop">paired lift</a> for a moving arm.</p>`) +
     details('Write your own goal, reward and policy',
       `<p>Here the goal changes to 40 mm for four controls. The reward reads the signed height margin after each action. The policy receives the flat pre-action state, current hold targets, active rows and a seeded generator. This probe nudges joint one and leaves the fingers at hold.</p>` +
       sample('Python · custom callbacks', custom, 'py') +
-      `<p>Return one finite reward per world and one absolute action row per world. To learn with this reward, replace <code>policy=policy</code> with <code>updates=2, learn_gripper=True</code> and choose a new output.</p>`) +
+      `<p>Return one finite reward per world and one absolute action row per world. A supplied policy collects transitions with zero updates. To learn with this reward, replace <code>policy=policy</code> with <code>updates=2, learn_gripper=True</code> and choose a new output. This trains the built-in actor. A custom callback has no trainable weights here.</p>`) +
     `<h3>3. Train and replay</h3>
-    <p>Run four worlds for up to 16 controls each. At 20 Hz that is 0.8 seconds per rollout. The first two batches update the actor at seeds 7 and 8. The archive holds the weights and a fresh sampled batch at seed 9.</p>` +
+    <p>Run four worlds for up to 16 controls each. At 20 Hz that is 0.8 seconds per rollout. The two batches at seeds 7 and 8 each make one TD(0) actor–critic update. The archive holds the weights and a fresh sampled batch at seed 9.</p>
+    <p><b>How much can the fingers close?</b> In this Panda World the opening starts at 1. The learner changes the target by at most 0.01 per control. Even at this rate, 16 controls can only reach 0.84. Reaching the scripted lift’s 0.48 requires at least 52 closing commands. Allow extra time for approach, lift and hold. Increase <code>--horizon</code> in both commands and choose fresh outputs for longer trials.</p>` +
     sample('Shell · learn arm and finger commands', train) +
     `<p>Run the same scene at seed 9 using the saved actor’s mean output. Removing policy noise changes the commands, so the trajectories may differ.</p>` +
     sample('Shell · evaluate the saved actor', replay) +
     details('Choose a controller',
       `<p>With no updates, the sampler explores around hold. Add <code>--probe</code> alone to test a small joint command. The sampler and learner leave fingers at hold unless you opt in with <code>--learn-gripper</code>.</p>
       <p>A positive output from the learner requests closure before conversion to native units. Continuous commands limit target changes to at most five percentage points or 1 mm per step and obey tighter World limits. In the kitchen a residual magnitude of 0.02 or less requests hold. The adapter applies its own rate limiter. These are command bounds. Actual finger motion depends on the mechanism and contact.</p>
-      <p>For Python replay, pass <code>policy=policy_batch.load_actor("learned.npz")</code> to <code>own_table.run</code> or <code>policy_batch.run</code>. The archive carries the gripper convention. The loader checks the live layout during collection. A World with the same names and dimensions can still use different geometry, mass or goals. Keep the inspected inputs and goal fixed for a matched comparison.</p>`) +
+      <p>For Python replay, pass <code>policy=policy_batch.load_actor("learned.npz")</code> to <code>own_table.run</code> or <code>policy_batch.run</code>. The archive carries the gripper convention. The loader checks the live layout during collection. The actor archive supports inference. It omits the critic and optimizer needed to resume training. A World with the same names and dimensions can still use different geometry, mass or goals. Keep the inspected inputs and goal fixed for a matched comparison.</p>`) +
     `<h3>4. Read the result</h3>
     <p>After a zero exit, an agent can parse the last line of standard output as JSON. Open the numeric archive to check each world. For each transition array the first two axes are control step and world.</p>` +
     sample('Python · verify the masks and inspect finger targets', read, 'py') +

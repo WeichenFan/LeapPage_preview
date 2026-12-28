@@ -1,20 +1,20 @@
-import {resolution} from './resolution.js?v=aira6d9db48e';
-import {motion} from './motion.js?v=flight48';
-import {ownTask} from './own-task.js';
+import {resolution} from './resolution.js?v=leana411ff19a';
+import {motion} from './motion.js?v=leana411ff19a';
+import {ownTask} from './own-task.js?v=leana411ff19a-paths1';
 import {projectPage,wireProject,projectJump} from './projects.js?v=1228v';
-import {tabletop,coverage,wireCoverage} from './tabletop.js';
+import {tabletop,coverage,wireCoverage} from './tabletop.js?v=leana411ff19a-paths1';
 import {$,copy,esc,load,uri,sample,table,apiLink,linked,linkButton,details,fresh,unavailable} from './shared.js';
 const doc=$('article'),nav=$('guide-nav'),pick=$('choose-topic');
-const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=1228v'))).catch(err=>{unavailable(err);return []});
+const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=leana411ff19a'))).catch(err=>{unavailable(err);return []});
 const basic='python -m pip install -e .';
-const clone='git clone https://github.com/WeichenFan/LeanSim.git\ncd LeanSim';
+const clone='git clone https://github.com/WeichenFan/LeanSim.git\ncd LeanSim\ngit checkout --detach a411ff19a5fdedc1efc97f1293bbd2020795549d';
 const venv='python -m venv .venv\n. .venv/bin/activate\n'+basic;
-const run='python -m leapsim.examples.kernelir_reach_tube';
-const extra={'leapsim[crystal]':"python -m pip install -e '.[crystal]'",'leapsim[first-order]':"python -m pip install -e '.[first-order]'",'lap[g4]':"python -m pip install -e './leapharness/leap[g4]'"};
+const run='python -m leansim.examples.kernelir_reach_tube';
+const extra={'leansim[crystal]':"python -m pip install -e '.[crystal]'",'leansim[first-order]':"python -m pip install -e '.[first-order]'",'lap[g4]':"python -m pip install -e './leapharness/leap[g4]'"};
 const groupNames={'pendulum':'Pendulum period','shared-heat':'Heat transfer','crystal-modes':'Crystal vibration','flyby':'Gravitational flyby','spring-step':'Two springs','kettle':'Kettle controller','bounded-factor':'Uncertainty bounds','scene-fork':'Branch a scene','lift-goal':'Lift detection','workcell-names':'Workcell names','pose-slack':'Pose constraints','policy-update':'Policy update','franka-step':'Arm response','held-control':'Action gradients'};
 const groups=[
   ['Getting started',[['start','Quickstart'],['setup','Installation'],['subjects','Explore by subject'],['robotics','Robotics'],['coverage','Task coverage'],['agents','For agents']]],
-  ['Worked projects',[["gpu", "GPU batches"], ["own-task", "Train on your own object"], ["resolution", "Adaptive resolution"], ["motion", "Air and inertia"], ["tabletop", "Tabletop transfer"], ["cloning", "Behavior cloning"], ["rl", "Train with PPO"], ["materials", "Material accuracy"], ["extend", "Extend LeanSim"]]],
+  ['Worked projects',[["gpu", "GPU batches"], ["own-task", "Train on your own object"], ["resolution", "Adaptive resolution"], ["motion", "Air and inertia"], ["tabletop", "Tabletop manipulation"], ["cloning", "Behavior cloning"], ["rl", "Train with PPO"], ["materials", "Material accuracy"], ["extend", "Extend LeanSim"]]],
   ['Physics',['pendulum','shared-heat','crystal-modes','flyby','spring-step','kettle']],
   ['Simulation',['bounded-factor','scene-fork','lift-goal','workcell-names','pose-slack','franka-step']],
   ['Learning',['held-control','policy-update']],
@@ -61,7 +61,7 @@ function start(){
  details('Full terminal output',sample('Expected output',tube.output.trimEnd(),'out'))+
  details('How the calculation works',`<p>The simulation advances a one-sided springless servo. The action uses the current position and one previous position. Both start at zero.</p><p><code>${esc(tube.method)}</code></p><p>The reachable tube encloses the possible states at each step. The event is a strict crossing at least once. The example checks the probability interval against an independent analytic expression and replays a grid of 513 loads as a separate numerical check.</p>`)+
  `<div class="action-links"><a href="#pendulum">Try a short Python example ↗</a><a href="#subjects">Pick a subject ↗</a><a href="#robotics">Try robotics ↗</a><a href="#agents">Use with an agent ↗</a></div>`+
- links(['leapsim.rollout.session.RolloutSession.reach','leapcore.sets.probabilistic.ProbZonotope','leapcore.sets.reach_tube.ReachTube.probability']);
+ links(['leansim.rollout.session.RolloutSession.reach','leapcore.sets.probabilistic.ProbZonotope','leapcore.sets.reach_tube.ReachTube.probability']);
 }
 function draw(){
  const f=$('figure');if(!f)return;
@@ -88,28 +88,28 @@ function draw(){
  $('value').textContent=t+' / 12';
 }
 function setup(){
- return header('Installation','Local checkout','Choose the smallest install for your task','The core package supports Python 3.10 and later. Python 3.11 or 3.12 is a convenient choice for the optional examples here.')+
+ return header('Installation','Local checkout','Choose the smallest install for your task','This guide targets LeanSim 0.1.6 at a411ff1. The core package supports Python 3.10 and later. Python 3.11 or 3.12 is a convenient choice for the optional examples here.')+
  `<h3>1. Open the repository</h3><p>Use an existing checkout if you have one. Cloning requires access to the <a href="https://github.com/WeichenFan/LeanSim">LeanSim repository</a>. You can explore the <a href="./#subjects">web experiments</a> without an account.</p>`+
- sample('Linux shell',clone)+`<h3>2. Create a clean environment</h3>`+sample('Terminal',venv)+
+ sample('Linux shell',clone)+`<h3>2. Create a clean environment</h3><p>Use a fresh environment when switching from the earlier distribution. Install <code>leansim</code> alone. Both <code>import leansim</code> and the compatibility import <code>import leapsim</code> load the same modules. Source paths and <code>LEAPSIM_*</code> variables keep their original names.</p>`+sample('Terminal',venv)+
  `<h3>3. Run a small check</h3>`+
- sample('Terminal','python -m leapsim.agentic subjects observe mechanics 60')+
+ sample('Terminal','leansim-check --packages-only\npython -m leansim.agentic subjects observe mechanics 60')+
  `<p>Check the JSON result. A one-metre pendulum released at 60° has a period of about <b>2.152875 s</b> in this ideal model.</p><h3>Optional packages</h3>`+
  table(['Task','Install from the root of the checkout'],[
-  ['<a href="#crystal-modes">Crystal modes</a> · Python 3.11+','<code>'+esc(extra['leapsim[crystal]'])+'</code>'],
-  ['<a href="#held-control">Tensor gradients</a>','<code>'+esc(extra['leapsim[first-order]'])+'</code>'],
+  ['<a href="#crystal-modes">Crystal modes</a> · Python 3.11+','<code>'+esc(extra['leansim[crystal]'])+'</code>'],
+  ['<a href="#held-control">Tensor gradients</a>','<code>'+esc(extra['leansim[first-order]'])+'</code>'],
   ['<a href="#pose-slack">LEAP pose constraints</a>','<code>'+esc(extra['lap[g4]'])+'</code>']
  ])+
  `<p class="small">LeapHarness includes LEAP. Install the planner separately and import it as <code>lap</code>. CUDA examples require a compatible NVIDIA setup. Select the matching CuPy extra, <code>cuda12</code> or <code>cuda13</code>. The tutorials here run on the CPU.</p><p class="small">The catalog includes preview tasks that require separate data. Installing the package does not supply those assets.</p>`+
  details('LEAP inside LeapHarness',`<p>Run these commands at the repository root. The pose examples only need the Python planner. For motion checks, install Lean 4.19.0 with Lake and build the checker in the same checkout.</p>`+
  sample('Terminal',extra['lap[g4]']+'\npython -c "import lap; print(lap.__file__)"')+
  sample('Lean motion checks','(cd leapharness/leap/lean && lake build leaplib-check)\nexport LEAPLIB_CHECK="$PWD/leapharness/leap/lean/.lake/build/bin/leaplib-check"\ntest -x "$LEAPLIB_CHECK"')+
- `<p>After updating an editable installation, run the install line again. Check that the printed path ends in <code>leapharness/leap/python/lap/__init__.py</code>. Prepare a fresh <a href="https://github.com/WeichenFan/LeanSim/tree/main/leapharness#prepare-the-bundle">observer bundle</a> to keep the planner, checker and source aligned.</p><p>Keep older traces intact. When reading mixed runs, accept both sets of labels.</p>`+
+ `<p>After updating an editable installation, run the install line again. Check that the printed path ends in <code>leapharness/leap/python/lap/__init__.py</code>. Prepare a fresh <a href="https://github.com/WeichenFan/LeanSim/tree/a411ff19a5fdedc1efc97f1293bbd2020795549d/leapharness#prepare-the-bundle">observer bundle</a> to keep the planner, checker and source aligned.</p><p>Keep older traces intact. When reading mixed runs, accept both sets of labels.</p>`+
  table(['Field','Earlier traces','Current traces'],[
    ['Plan event','<code>leap_plus_plan</code>','<code>leap_plan</code>'],
    ['Controller','<code>leap_plus</code>','<code>leap</code>'],
    ['Timing mode','<code>leap_plus</code>','<code>leap</code>']
  ])+`<p>Use the <a href="#pose-slack">pose tutorial</a> or open the <a href="api.html#lap.differentiable.graph.Problem">LEAP API</a>.</p>`)+
- details('More installation checks',sample('Terminal','python -m pip check\npython -c "import leapsim, leapcore; print(leapsim.__file__)"'))+
+ details('More installation checks',sample('Terminal','python -m pip check\npython -c "import leansim, leapcore; print(leansim.__file__)"'))+
  `<div class="action-links"><a href="#start">Run the quickstart ↗</a><a href="#help">Troubleshooting ↗</a></div>`;
 }
 function directory(slug){
@@ -124,7 +124,7 @@ function directory(slug){
  sample('Python',s.code,'py','subject-'+s.id)+sample('Expected output',s.expected.trimEnd(),'out')+
  details('Command and JSON response',sample('Terminal',s.command)+sample('Reference response',JSON.stringify(s.response,null,2),'out'))+
  explain(v.method,v.limit)+`<div class="action-links"><a href="./#subject/${s.id}">Open experiment ↗</a><a href="theory.html#subject_${s.id}/${s.id}">Checked statement ↗</a><a href="#agents/subject-${s.id}">Agent task ↗</a><a href="static/docs/subjects.json" download>36 examples ↓</a></div>`+
- links(['leapsim.research.subjects.list_subjects','leapsim.research.subjects.read','leapsim.research.subjects.observe'])+
+ links(['leansim.research.subjects.list_subjects','leansim.research.subjects.read','leansim.research.subjects.observe'])+
  details('All subjects',table(['Division','Subject','Identifier'],subjects.map(x=>[esc(x.division),`<a href="#subjects/${x.id}">${esc(x.name)}</a>`,`<code>${esc(x.id)}</code>`]),subjects.indexOf(s)));
 }
 const tasks=catalog?.cases||[];
@@ -206,7 +206,7 @@ ${sample('Audit a walking reward', 'Follow guide.html#rl/tracking. Read all four
  ['<a href="static/docs/api.json">api.json</a>','1,318 entries in the web index. The example kit includes the same API reference.'],
  ['<a href="static/docs/reach.json">reach.json</a>','The quickstart probability bounds and numerical checks.']
  ]))+details('Read API metadata',`<p><code>contract</code> marks an interface. A <code>declared</code> entry appears in source. Look for examples before assuming a call has been tested. A JSON null denotes a missing default. The string <code>None</code> records an explicit Python default.</p>`+
- sample('Python','import json\nfrom pathlib import Path\n\napi = json.loads(Path("static/docs/api.json").read_text())\nentries = {x["id"]: x for x in api["items"]}\nprint(entries["leapsim.research.subjects.observe"]["signature"])','py'));
+ sample('Python','import json\nfrom pathlib import Path\n\napi = json.loads(Path("static/docs/api.json").read_text())\nentries = {key: x for x in api["items"] for key in [x["id"], *x["aliases"]]}\nprint(entries["leansim.research.subjects.observe"]["signature"])','py'));
 }
 function wireTasks(slug){
  let id=(tasks.find(t=>t.id===slug)||tasks[0]).id;
@@ -271,9 +271,9 @@ function robotics(){
  runs.slice(0,2).map(lab).join('')+
  `<h3>Check the robot settings first</h3>
  <p>For native DualX5 tasks, compare the default pitch drives with the same contacts and no pitch drives. These two commands read configuration on a CPU before loading any task assets.</p>`+
- sample('Terminal','python -m leapsim.hub.physics_report table/push_t_block_onto_target\npython -m leapsim.hub.physics_report table/push_t_block_onto_target --profile physical')+
+ sample('Terminal','python -m leansim.hub.physics_report table/push_t_block_onto_target\npython -m leansim.hub.physics_report table/push_t_block_onto_target --profile physical')+
  table(['Requested profile','Pitch drives','Contact and solver'],[['Default','realistic-v13','physical · float64 PGS'],['physical','Off','physical · float64 PGS'],['physical-v0','Off','physical-v0 · float32 TGS']])+
- `<p>The first two configurations use four substeps and 16 sweeps on this task. The third changes both contact settings and solver. Check <a href="api.html#leapsim.hub.physics_report.describe_physics">describe_physics</a> before attributing a result to the drive. A profile cannot establish object friction, compliance or observed hardware motion.</p>`+
+ `<p>The first two configurations use four substeps and 16 sweeps on this task. The third changes both contact settings and solver. Check <a href="api.html#leansim.hub.physics_report.describe_physics">describe_physics</a> before attributing a result to the drive. A profile cannot establish object friction, compliance or observed hardware motion.</p>`+
  `<h3>From demonstrations to a policy</h3><p>Run a push on the GPU, record expert actions and reload a learned policy. The drawer project compares two reward signals on matching starts.</p>${projectDoors()}<h3>Other CUDA examples</h3><p>These commands follow the source interfaces. They have no measured results in this guide. Check the device and data requirements before running them.</p>`+
  runs.slice(2).map((r,i)=>details(r.title,lab(r,i+2))).join('')+
  `<h3>From geometry to policy learning</h3>`+
@@ -282,7 +282,7 @@ function robotics(){
 }
 function help(){
  return header('Reference','Diagnostics','When an example fails','Check the interpreter, package and input in that order. Use the smallest example that reproduces the issue.')+
- sample('Terminal','python --version\npython -m pip check\npython -c "import leapsim; print(leapsim.__file__)"')+
+ sample('Terminal','python --version\npython -m pip check\npython -c "import leansim; print(leansim.__file__)"')+
  table(['Symptom','What to check'],[
  ['<code>ModuleNotFoundError</code>','From the repository root, install with the same Python interpreter that runs the example. See <a href="#setup">installation</a>.'],
  ['Missing <code>lap</code>','Install the separate <code>./leapharness/leap[g4]</code> package for the pose tutorial.'],
@@ -292,7 +292,7 @@ function help(){
  ['Missing task assets','Some preview tasks have separate data. The <a href="#start">CPU quickstart</a> works without those assets.'],
  ['Output differs','Compare the revision, dependency versions, units and precision before changing the expected value. Preserve the observed output.'],
  ['<code>NotImplementedError</code>','Look up the symbol in the <a href="api.html">API reference</a>. Check for an interface-only entry or an unsupported operation.']
- ])+`<h3>Inspect a subject definition</h3>`+sample('Terminal','python -m leapsim.agentic subjects list\npython -m leapsim.agentic subjects read mechanics')+
+ ])+`<h3>Inspect a subject definition</h3>`+sample('Terminal','python -m leansim.agentic subjects list\npython -m leansim.agentic subjects read mechanics')+
  `<p class="small">A successful replay tests this example under its stated assumptions. Read the <a href="theory.html">formal statements</a> for their exact mathematical scope.</p>`;
 }
 let plot;

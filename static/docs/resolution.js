@@ -1,13 +1,13 @@
 import {sample, table, details} from './shared.js';
 
-const stack = `python -m leapsim.examples.observe_stack
-python -m leapsim.examples.observe_stack --records 1027
-python -m leapsim.examples.observe_stack --full --records 32768`;
+const stack = `python -m leansim.examples.observe_stack
+python -m leansim.examples.observe_stack --records 1027
+python -m leansim.examples.observe_stack --full --records 32768`;
 
 const device = `python -m pip install -e '.[cuda12]'
 python -c 'import cupy as cp; print(cp.cuda.runtime.getDeviceCount(), cp.cuda.runtime.memGetInfo())'
-python -m leapsim.examples.observe_stack --device cuda:0 --full --records 32768
-python -m leapsim.examples.observe_stack --device cuda:0 --span kilometre --max-mib 32 --reserve-mib 512`;
+python -m leansim.examples.observe_stack --device cuda:0 --full --records 32768
+python -m leansim.examples.observe_stack --device cuda:0 --span kilometre --max-mib 32 --reserve-mib 512`;
 
 const plan = `from leapcore.assets.parts import PartBounds
 from leapcore.refinement import Budget, Camera, Focus, Level, demands, select
@@ -33,7 +33,7 @@ except ValueError as error:
 else:
     raise AssertionError("Expected a 101-unit minimum")`;
 
-const prepare = String.raw`python -m leapsim.examples.prepare_object --demo --out NEW --name cube \
+const prepare = String.raw`python -m leansim.examples.prepare_object --demo --out NEW --name cube \
   --scale-m .001 --mass .05 --friction .8 --xy .4 0 --expect-m .04 .04 .04`;
 
 function comparisons() {
@@ -45,12 +45,12 @@ function comparisons() {
     ['<a href="resolution.html#plates">06 · Plates</a>', 'At step 21 the offscreen force was positive in Full and Adaptive. Camera only predicted a negative force.', 'All four runs retain the same physical state size. The adaptive run evaluates 12,132 bonds over 36 intervals.']
   ], -1, 'Recorded comparisons under the example settings') +
     details('Run the five comparisons',
-      sample('Shell · CPU', `python -m leapsim.examples.observe_plate --device cpu --history
-python -m leapsim.examples.observe_chain --steps 24 --budget 306 --history
-python -m leapsim.examples.observe_drawer --mode adaptive --work 400 --history`) +
+      sample('Shell · CPU', `python -m leansim.examples.observe_plate --device cpu --history
+python -m leansim.examples.observe_chain --steps 24 --budget 306 --history
+python -m leansim.examples.observe_drawer --mode adaptive --work 400 --history`) +
       `<p>For the drawer, repeat with <code>--mode camera</code>, then <code>--mode full --work 20000</code>.</p>` +
-      sample('Shell · CUDA', `python -m leapsim.examples.observe_gap --device cuda --worlds 2 --steps 100 --slots 88
-python -m leapsim.examples.observe_contact --device cuda --work 24`));
+      sample('Shell · CUDA', `python -m leansim.examples.observe_gap --device cuda --worlds 2 --steps 100 --slots 88
+python -m leansim.examples.observe_contact --device cuda --work 24`));
 }
 
 export function resolution(header) {

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" class="ls-paper" data-report="project"><head>
+<meta charset="utf-8"><script src="static/themes/theme.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From table to tray · LeanSim</title>
+<meta name="description" content="A Franka arm follows the same seven joint targets twice. One run closes the fingers around the cube. The other leaves them open. Watch the cube paths separate.">
+<link rel="canonical" href="https://leansim.org/project-tray.html">
+<meta property="og:title" content="From table to tray · LeanSim">
+<meta property="og:description" content="A Franka arm follows the same seven joint targets twice. One run closes the fingers around the cube. The other leaves them open. Watch the cube paths separate.">
+<meta property="og:image" content="https://leansim.org/static/tabletop/lift.webp">
+<link rel="icon" href="static/img/brand.svg?v=29" type="image/svg+xml">
+<link rel="stylesheet" href="static/paper/edition.css">
+<link rel="stylesheet" href="static/themes/theme.css?v=29">
+<link rel="stylesheet" href="static/bench/edition.css?v=3">
+
+</head><body><a class="skip" href="#main">Skip to main content</a>
+<header class="bar bound" id="top">
+<a class="mark" href="./" aria-label="LeanSim home"><svg class="ls-boundary" viewBox="-9 -4 121 121" width="36" height="36" fill="none" focusable="false" aria-hidden="true"><g><path d="M66 21H8V100H87V42" stroke="currentColor" stroke-width="4.25" fill="none"/><circle cx="87" cy="21" r="15.55" fill="#dd3127"/></g></svg>LeanSim</a>
+<nav aria-label="Sections"><a href="./#projects">Projects</a><a href="./#subjects">Subjects</a><a href="./#archive">Law library</a><a href="materials.html">Materials</a><a href="films.html">Films</a></nav>
+<button type="button" hidden class="ls-theme" aria-label="Switch appearance">
+<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
+<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
+</button>
+<a class="manual" href="guide.html">User manual <i aria-hidden="true">↗</i></a></header><main id="main" class="bound ed-page"><div class="ed-intro">
+<div class="ed-hgroup"><div class="ed-crumb"><a href="./#projects">Projects / 03</a></div>
+<h1>From table to tray</h1><p>Will the same arm motion carry the cube if the fingers stay open?</p><nav class="ed-links ed-actions"><a href="tabletop.html#tt-player">Start the experiment<span aria-hidden="true" class="ed-go">↗</span></a><a href="#models">See the models<span aria-hidden="true" class="ed-go">↗</span></a></nav></div>
+<figure class="ed-hero"><img src="static/tabletop/lift.webp" alt="A robot gripper lifting a cube above a tabletop." width="1536" height="864" decoding="async" fetchpriority="high"></figure></div><div class="ed-brief"><p>A Franka arm follows the same seven joint targets twice. One run closes the fingers around the cube. The other leaves them open. Watch the cube paths separate.</p><nav class="ed-links "><a href="subject-robotics.html">Robotics<span aria-hidden="true" class="ed-go">↗</span></a><a href="subject-contact.html">Contact mechanics<span aria-hidden="true" class="ed-go">↗</span></a><a href="subject-dynamics.html">Multibody dynamics<span aria-hidden="true" class="ed-go">↗</span></a></nav></div><section class="ed-block ed-split ed-finding"><div><h2>Cube rise at 5.85 s</h2>
+    <p class="ed-metric">201.3 <small>mm</small></p></div>
+    <div><p>The closing fingers lift the cube 201.3 mm above its starting height at 5.85 s. By 8.15 s it has moved 199.8 mm toward the tray. With the fingers open, it stays on the table.</p><a href="tabletop.html#tt-result">Inspect the result<span aria-hidden="true" class="ed-go">↗</span></a></div></section><section class="ed-block"><h2>Experiments</h2><ol class="ed-steps"><li><a href="tabletop.html#tt-player"><span class="ed-no">01</span><h3>Compare the grips</h3><p>Pause at the lift. Run A requests 48% opening during the grasp. Run B requests 100% throughout.</p><span aria-hidden="true" class="ed-go">↗</span></a></li><li><a href="tabletop.html#tt-result"><span class="ed-no">02</span><h3>Inspect the placement</h3><p>At the end of the replay, inspect the last five commands. Each must show the cube inside the scoring region, tray support and the first finger open.</p><span aria-hidden="true" class="ed-go">↗</span></a></li></ol></section><section class="ed-block" id="models"><h2>What the models cover</h2><dl class="ed-notes "><div><dt>System</dt><dd>A simulated Franka gripper, a 40 mm cube and a tray</dd></div><div><dt>Time scale</dt><dd>20 commands per second over 8.15 s of shared playback.</dd></div><div><dt>Assumptions</dt><dd>Both runs start at one fixed pose. The cube has an assigned mass of 50 g and friction coefficient of 0.8.</dd></div></dl><p class="ed-limit">The scoring region extends above the tray walls. The comparison ends before the arm retreats and leaves longer-term stability open.</p><nav class="ed-links "><a href="static/tabletop/traces.json">Pose and contact traces · JSON<span aria-hidden="true" class="ed-go">↗</span></a><a href="guide.html#tabletop">Tabletop transfer guide<span aria-hidden="true" class="ed-go">↗</span></a></nav></section><nav class="ed-turn"><a href="./#projects">All projects</a><a href="project-g1.html">Next · G1 changes course<span aria-hidden="true" class="ed-go">↗</span></a></nav></main><footer class="bound"><a href="#top">LeanSim <i aria-hidden="true">↑</i></a><nav aria-label="More resources"><a href="guide.html">User manual</a><a href="api.html">API</a><a href="materials.html">Materials</a><a href="theory.html">Proofs</a><a href="films.html">Films</a><a href="experiments.html#measurements">All experiments</a></nav></footer></body></html>

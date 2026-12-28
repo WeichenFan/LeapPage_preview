@@ -1,6 +1,6 @@
 import {sample, table, details} from './shared.js';
 
-const wing = `from leapsim.examples import wing_wake
+const wing = `from leansim.examples import wing_wake
 
 wake = wing_wake.trace(0., 65, 171, 59.)
 print(wake.xyz.shape)
@@ -8,7 +8,7 @@ print(f"{wake.distance_m[-1]:.1f} m in {wake.age_s[-1]:.4f} s")
 print("Port tip core in metres", wake.spine[0, 0])
 print("First starboard filament", wake.xyz[1, 0, 0])`;
 
-const run = 'python -m leapsim.examples.seat_pulse --hz 1200 --brake-m-s2 8.4 --out stop.npz';
+const run = 'python -m leansim.examples.seat_pulse --hz 1200 --brake-m-s2 8.4 --out stop.npz';
 
 const read = `import numpy as np
 
@@ -46,7 +46,7 @@ export function motion(header) {
     ]) +
     `<p>Positive displacement points forwards. The car has stopped while the head is still displaced. The <a href="motion.html#seat">seat diagram</a> uses selected samples from this run and a separate film clock.</p>` +
     details('Compare a second run',
-      sample('Shell · coast after the pulse', 'python -m leapsim.examples.seat_pulse --out coast.npz') +
+      sample('Shell · coast after the pulse', 'python -m leansim.examples.seat_pulse --out coast.npz') +
       `<p>Inspect the summary. The unbraked record ends at 1.2 s with speed 20.4 m/s. Both runs prescribe vehicle motion. The wake uses an idealized circulation and the fixture uses illustrative masses and springs. These checks establish internal consistency under those assumptions.</p>`) +
     `<div class="action-links"><a href="motion.html#film">Watch the film ↗</a><a href="motion.html#wake">Wake model and sources ↗</a><a href="motion.html#seat">Seat model and sources ↗</a></div>`;
 }

@@ -1,75 +1,64 @@
 import {esc,load,sample,details} from './shared.js';
 
-const install = `python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -e '.[cuda12]'
-SCRIPT=examples/franka_tabletop/transfer.py
-python "$SCRIPT" --help`;
-
-const paths = `DATA="$HOME/leapsim-data"
-export LEAPSIM_FRANKA_SPEC="$DATA/tasks42/franka_spec.json"
-export LEAPSIM_BAKED="$DATA/baked"
-export LEAPSIM_HUB_CACHE="$HOME/.cache/leapsim/hub/v1"
-RECEIVER=tray
-python "$SCRIPT" inspect --receiver "$RECEIVER"`;
-
-const execute = `OUT="$(mktemp -d)/transfer"
-echo "$OUT"
-python "$SCRIPT" run --receiver "$RECEIVER" --out "$OUT"`;
-
-const read = `python - "$OUT" <<'PY'
-import json, sys
-from pathlib import Path
-import numpy as np
-
-out = Path(sys.argv[1])
-report = json.loads((out / "metrics.json").read_text())
-assert report["passed"]
-with np.load(out / "episode.npz", allow_pickle=False) as z:
-    x = z["state"][:-1, :18].copy()
-    y = z["action"].copy()
-    assert len(x) == len(y) and z["terminated"][-1]
-    assert np.isfinite(x).all() and np.isfinite(y).all()
-    print(x.shape, y.shape)
-    print(z["terms"][-1].tolist())
-PY`;
-
-const sourceLink = '<a href="https://github.com/WeichenFan/LeanSim">LeanSim source</a>';
 const dojoLink = '<a href="https://robodojo-benchmark.com/doc/usage/install-and-download/">RoboDojo installation</a>';
 const labLink = '<a href="https://github.com/NVlabs/RoboLab">RoboLab</a>';
 
+const setupSlide = `python3 -m venv .venv-slide
+. .venv-slide/bin/activate
+python -m pip install -e .
+python -m leansim.examples.custom_task create tile_push
+python -m leansim.examples.custom_task inspect tile_push`;
+
+const runSlide = `python -m pip install -e '.[cuda12]'
+python -m leansim.examples.custom_task run tile_push`;
+
+const robotPaths = `DATA="$HOME/leapsim-data"
+export LEAPSIM_FRANKA_SPEC="$DATA/tasks42/franka_spec.json"
+export LEAPSIM_BAKED="$DATA/baked"
+export LEAPSIM_HUB_CACHE="$HOME/.cache/leapsim/hub/v1"`;
+
+const pairedLift = "import numpy as np\nimport leansim as ls\n\nworld = ls.World(horizon=98).add_robot(\"franka\", tcp=[0, 0, .1])\nworld.add_object(\"cube\", mesh=ls.example_assets()[\"mesh\"],\n                 xy=[.4, 0], mass=.05, friction=.8)\nworld.set_goal(ls.Goal.lifted(\"cube\", by=.08, hold_steps=5))\n\nwith ls.make(world, 2, device=\"cuda\", realism=\"ideal\") as env:\n    env.reset()\n    up = env.solve_ik([.4, 0, .22], [0, 1, 0, 0])\n    down = env.solve_ik([.4, 0, .018], [0, 1, 0, 0])\n    targets = np.vstack([np.linspace(env.zero_action(), up, 25),\n                         np.linspace(up, down, 25),\n                         np.repeat(down[None], 18, 0),\n                         np.linspace(down, up, 30)])\n    targets[55:, 1, 7] = .48\n    result = env.rollout(targets, views=(\"joint\", \"joint_velocity\"))\n    print(targets.shape, result.lengths, result.success.tolist())";
+
 export function tabletop(header) {
-  return header('Worked project','Franka · CUDA · 20 Hz','Carry a cube to a tray',
-    'Give two simulated arms the same joint targets. Close the fingers on just one arm. Can you tell from the saved positions and contact impulses which cube actually travelled?') +
+  return header('Worked project', 'Tabletop · 20 Hz', 'Push a tile and lift a cube',
+    'What moves when the robot does nothing? Start with an idle slide. Then compare two simulated arms that differ in one gripper command.') +
+    `<p>Start with the <a href="#setup">pinned checkout</a> on Linux. Use its root for all commands and keep one shell open. The slide needs no separate robot files.</p>
+    <h3>1. Inspect a tabletop on CPU</h3>
+    <p>Use a fresh <code>tile_push</code> folder. The example generates a robot description, a mesh and a scene. The second command reloads the saved scene.</p>` +
+    sample('Shell · inspect the slide', setupSlide) +
+    `<p>Check the joint <code>x</code> in <code>slide.urdf</code>. It travels from 0 to 0.30 m. The tile in <code>tile.obj</code> measures 40 × 60 × 40 mm. Edit the mass or friction in <code>task.json</code> and repeat the inspection after trying the original settings.</p>
+    <h3>2. Compare a hold with a push</h3>
+    <p>Use a compatible NVIDIA GPU. For CUDA 13, select <code>cuda13</code> in place of <code>cuda12</code>.</p>` +
+    sample('Shell · run both trials', runSlide) +
+    `<p>The slide holds at zero for the first trial. After reset, its absolute target advances 5 mm per control up to 150 mm. The tile must stay within 15 mm of (80, 0, 20) mm for three consecutive controls. Each trial has at most 48 controls, or 2.4 s.</p>
+    <p>Check for a timeout on hold, success on push and <code>reset verified</code>. A positive final margin alone cannot establish the full hold. <a href="https://github.com/WeichenFan/LeanSim/blob/a411ff19a5fdedc1efc97f1293bbd2020795549d/docs/custom_task.md">See the scene and step loop ↗</a></p>
+    <h3>3. Compare two gripper commands</h3>
+    <p>This optional test needs an authorized Panda specification and collision files. A URDF alone is insufficient. If you have only the checkout, you can <a href="#cloning">fit a slide policy</a> or <a href="#rl">train on a drawer</a> without external robot data.</p>` +
+    details('Prepare the Panda and run the lift',
+      `<p>Set <code>DATA</code> to your local installation. Set the two robot paths before importing LeanSim and use a writable cache. See the <a href="https://github.com/WeichenFan/LeanSim/blob/a411ff19a5fdedc1efc97f1293bbd2020795549d/docs/quickstart.md#lift-a-mesh-with-franka">Franka lift instructions ↗</a>.</p>` +
+      sample('Shell · local robot inputs', robotPaths) +
+      `<p>Under <code>Robots/franka/</code> in the bake directory, check for both <code>.sdf.npz</code> and <code>.samples.npz</code> for each of the eight links from <code>panda_link0</code> to <code>panda_link7</code>, the hand and both fingers.</p>
+      <p>The cube has a 40 mm edge and mass of 50 g. The tool offset is 100 mm along the hand’s local z axis. Both arms receive the same approach, descent, pause and lift.</p>` +
+      sample('Python · open fingers versus a closing command', pairedLift, 'py') +
+      `<p>The array has 98 controls, two worlds and eight commands. Each row contains seven joint angles in radians followed by one opening fraction. World 0 stays open. Starting at index 55, world 1 requests 48% opening. The target changes in one step. The simulated fingers take time to move.</p>
+      <p>The goal requires an 80 mm rise for five consecutive controls. Compare your two success flags with the reference pattern <code>[False, True]</code>. Inverse kinematics checks the tool endpoints. The simulation tests the intervening motion. This position controller does not model motor heating.</p>`) +
+    `<p><a href="#own-task">Import a different object, check a trajectory or train an actor ↗</a></p>
+    <h3>Recorded comparison · Transfer to a tray</h3>
+    <p>The separate recording below tests a longer motion and a placement goal. The source revision used in this guide omits the original transfer script.</p>` +
     `<div class="fg-pair">
       <a href="tabletop.html" class="fg-image"><img src="static/tabletop/zoom.webp" alt="Watch the paired tray experiment with an illustrated Franka gripper and cube." width="1280" height="720"></a>
       <div><div class="fg-label">One fixed start · H100 simulation</div>
         <p><strong>201.3 mm</strong> of lift at 5.85 s. The cube moved <strong>199.8 mm</strong> toward the tray by 8.15 s. With open fingers it stayed on the table.</p>
         <a href="tabletop.html">Compare both recordings ↗</a></div>
     </div>
-    <h3>1. Open the project</h3>
-    <p><strong>Source access is required.</strong> Use a matching ${sourceLink} checkout containing <code>examples/franka_tabletop/transfer.py</code> and its README. The browser replay and CPU example kit supply neither the simulator nor the prepared robot files.</p>
-    <p>Start at the checkout root on Linux with Python 3.10+ and a compatible NVIDIA GPU. Keep one shell open. Choose one CuPy build in a clean environment. For CUDA 13, replace <code>cuda12</code> with <code>cuda13</code>.</p>` +
-    sample('Shell · CUDA 12',install) +
-    `<h3>2. Check the inputs on CPU</h3>
-    <p>Use the support arm from an authorized ${dojoLink}. Ask the data provider for the corresponding Franka specification and baked collision files. A URDF alone leaves these inputs missing. Review <code>THIRD_PARTY.md</code> before sharing any files or recordings.</p>
-    <p>Set <code>DATA</code> to the local installation and adjust the two input paths before importing LeanSim. Use a writable cache. Choose <code>tray</code> explicitly to load the procedural receiver.</p>` +
-    sample('Shell · inspect the scene',paths) +
-    `<p>Check the link names, asset digests, receiver and eight action names. Stop on missing inputs or a different action order. The cube has a 40 mm edge, an assigned mass of 50 g and a friction coefficient of 0.8.</p>` +
-    details('Which collision files do I need?',`<p>Under <code>$LEAPSIM_BAKED/Robots/franka/</code> each of eleven links needs both <code>.sdf.npz</code> and <code>.samples.npz</code>. Check <code>panda_link0</code> through <code>panda_link7</code>, <code>panda_hand</code>, <code>panda_leftfinger</code> and <code>panda_rightfinger</code>. Use the matching <code>franka_spec.json</code> and retain the export metadata. The cube mesh comes from <code>ls.example_assets()</code>.</p>`) +
-    details('What changes with a bowl?',`<p>The script defaults to <code>bowl</code> if the option is omitted. That route needs separate licensed ${labLink} inputs for <code>BananaInBowlTask</code>. See <a href="#coverage/robolab">RoboLab inputs</a> and the project README. The World borrows the bowl collider only. It keeps the parallel-finger Franka and uses different scoring bounds. Reinspect, run and check that receiver separately in a fresh directory. The numbers here apply only to the tray.</p>`) +
-    `<h3>3. Simulate both worlds and verify the comparison</h3>
-    <p>The script plans four tool poses and interpolates absolute joint targets. Each action holds seven angles in radians and one shared opening fraction. Both worlds use <code>realism="ideal"</code>. The cube moves through simulated contact.</p>
+` +
+    details('How the archived tray comparison was scored',
+      `<p>The script plans four tool poses and interpolates absolute joint targets. Each action holds seven angles in radians and one shared opening fraction. Both worlds use <code>realism="ideal"</code>. The cube moves through simulated contact.</p>
     <div class="fg-timing">
       <div><b>0–54</b><span>Approach with both grippers fully open.</span></div>
       <div><b>55–154</b><span>Request 48% opening in the transfer world. Raise the arm, move 20 cm along +Y and lower it. Keep the control fully open.</span></div>
       <div><b>155 onward</b><span>Open both. Stop each world on success or at the 195-command limit.</span></div>
     </div>
-    <p>Commands start at zero. Leave the output directory absent so the script can create it.</p>` +
-    sample('Shell · run on the GPU',execute) +
-    `<p>Keep <code>scene.json</code>, <code>metrics.json</code>, <code>episode.npz</code> and <code>control.npz</code> together. Record the software revision, input versions and device. Reopen the arrays with NumPy to check the file hashes and recompute the decisions without simulating again.</p>` +
-    sample('Shell · verify the saved result','python "$SCRIPT" check --out "$OUT"') +
-    `<p>Look for <code>passed</code> in <code>metrics.json</code>. Exit 0 requires both the expected outcomes and the motion checks. Exit 2 preserves a failed comparison. An exception calls for inspecting the files, inputs or runtime before retrying in a new directory.</p>
     <div class="fg-timing fg-decisions">
       <div><b>Transfer</b><span>163 actions · 164 poses · 8.15 s<br><code>[true, true, true]</code></span></div>
       <div><b>Open control</b><span>195 actions · 196 poses · 9.75 s<br><code>[false, false, true]</code></span></div>
@@ -77,13 +66,8 @@ export function tabletop(header) {
     <p>The flags in <code>region_support_open</code> mean fit, support and opening, in that order. The paired replay ends at the transfer’s final pose. Later retreat and long-term stability remain untested.</p>` +
     details('How do the flags and motion checks work?',`<p>For five consecutive controls the full cube must fit the receiver-local region with 1 mm clearance, the receiver must provide at least 0.1 N of support within 45° of upward at the final substep, and finger joint 1 must lie within 1 mm of 39.9 mm. The tray’s scoring box extends above its low walls.</p>
       <p>During the closure request, check <code>transfer.lift_run</code> for at least five consecutive samples with the cube 80 mm or more above its reset height. Check <code>carry_run</code> for at least five consecutive samples meeting that height and a +Y displacement of at least 120 mm. At least one elevated sample needs positive normal impulse from both fingers. Both fingers must finish within the opening tolerance. Sampled loads alone cannot establish a continuous grip.</p>`) +
-    `<h3>4. Align a demonstration for a learner</h3>
-    <p>Use the accepted transfer as one candidate demonstration. Keep the open control as a negative example. For action <em>k</em>, use the observation at <em>k</em>. Its result belongs to the observation at <em>k + 1</em>.</p>` +
-    sample('Shell · read the accepted transfer',read) +
-    `<p>For this run expect <code>(163, 18) (163, 8)</code> and <code>[True, True, True]</code>. The inputs contain nine joint positions and nine velocities. The labels are submitted targets. Finger positions are measured in metres, while the opening command is a fraction.</p>` +
-    details('Where are the other channels?',`<p><code>state</code> continues with two 13-value blocks for cube then receiver. Each stores world position, a wxyz quaternion, centre-of-mass velocity and angular velocity. <code>object_pose</code>, <code>tcp</code> and <code>time_s</code> include reset. <code>finger_impulse_Ns</code>, <code>terms</code>, <code>reward</code>, <code>terminated</code> and <code>truncated</code> have one entry per transition. Keep these outcomes out of the input at the start of that transition.</p>`) +
-    `<p>One script at one start cannot estimate generalization. Collect distinct episodes with varied starts, group repeated starts together and split before fitting scales or making windows. A repeated pose may require a different command later, so consider causal history or an observable phase. Report command error and closed-loop placement on unseen starts separately. To test new tasks, reserve whole task IDs and their aliases before training.</p>
-    <div class="action-links"><a href="#coverage">Browse task layouts ↗</a><a href="#cloning">Train on a separate slide task ↗</a><a href="#gpu">GPU batches ↗</a><a href="#setup">Installation ↗</a></div>`;
+    `<p>There are 163 actions and 164 poses in the transfer. Pair pose <em>k</em> with action <em>k</em> when preparing a demonstration. Pose <em>k + 1</em> already contains the result. A single start cannot establish generalization.</p>`) +
+    `<div class="action-links"><a href="#coverage">Browse task layouts ↗</a><a href="#cloning">Train on a separate slide task ↗</a><a href="#gpu">GPU batches ↗</a><a href="#setup">Installation ↗</a></div>`;
 }
 
 const families = [
@@ -124,7 +108,7 @@ export function coverage(header,sub) {
       <div class="fg-directory" id="fg-directory"><p role="status">Loading task layouts…</p></div>
       <h3>Use the public ID in Python</h3>
       <p>The smaller line in each row is the source alias. Use the public ID with <code>ls.describe</code> to see the catalog metadata without loading a scene. For a shared ID, selecting a robot retains the original zero-based layout index.</p>` +
-      sample('Python · catalog metadata',`import leapsim as ls
+      sample('Python · catalog metadata',`import leansim as ls
 
 task = "table/stack_blocks"
 row = ls.describe(task)
@@ -150,7 +134,7 @@ function outcomes(row) {
 function item(row) {
   const f=familyOf(row), key=status(row);
   const layout=row.layouts>1?', layout='+row.layout:'';
-  const snippet=`import leapsim as ls
+  const snippet=`import leansim as ls
 task = ls.hub.pull(
     "${row.id}",
     robot="${f.robot}"${layout}

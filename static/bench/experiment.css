@@ -1,0 +1,157 @@
+/* Unitless chart coordinates are CSS pixels. The site supplies all theme colors. */
+.ls-bench {
+  --b-ink: var(--ink,#141516);
+  --b-paper: var(--paper,#faf9f6);
+  --b-sub: var(--text,#4e5050);
+  --b-rule: var(--rule,#cdcac3);
+  --b-focus: var(--scarlet,#a32c30);
+  --b-mono: var(--mono,ui-monospace,monospace);
+  min-width: 0;
+  width: 100%;
+  container-type: inline-size;
+  color: var(--b-ink);
+  font-variant-numeric: tabular-nums lining-nums;
+  direction: ltr;
+}
+html[data-theme="dark"] .ls-bench {
+  --b-ink: #faf6ee; --b-paper: #111416; --b-sub: #c6c9ca;
+  --b-rule: #414549; --b-focus: #ff9389;
+}
+.ls-bench *, .ls-bench *::before, .ls-bench *::after { box-sizing: border-box; }
+.ls-bench .bench-head {
+  display: grid;
+  grid-template-columns: minmax(0,1.18fr) minmax(0,1fr) auto;
+  align-items: end;
+  column-gap: clamp(7px,2.6cqi,18px);
+  margin: 0;
+}
+.ls-bench .bench-measure,.ls-bench .bench-control { min-width: 0; }
+.ls-bench .bench-control { text-align: right; }
+.ls-bench .bench-label {
+  display: block;
+  color: var(--b-sub);
+  font-family: inherit;
+  font-weight: 500;
+  font-size: clamp(.78rem,2.8cqi,.92rem);
+  line-height: 1.23;
+  letter-spacing: -.012em;
+  margin: 0 0 .3em;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+.ls-bench label.bench-label { cursor: pointer; }
+.ls-bench .bench-number {
+  display: block;
+  color: inherit;
+  font: inherit;
+  font-size: clamp(1.32rem,7.45cqi,2.3rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -.046em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.ls-bench .bench-number small { font-size: .55em; letter-spacing: -.015em; }
+.ls-bench .bench-measure .bench-number { color: var(--b-focus); }
+.ls-bench .bench-reset {
+  display: grid;
+  place-items: center;
+  align-self: end;
+  flex: none;
+  height: 40px;
+  width: 36px;
+  margin: 0 -4px -3px 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--b-sub);
+  cursor: pointer;
+}
+.ls-bench .bench-reset:hover { color: var(--b-focus); }
+.ls-bench .bench-graph {
+  display: block;
+  margin: clamp(13px,3.3cqi,22px) 0 0;
+  width: 100%;
+  height: clamp(126px,31cqi,206px);
+  overflow: visible;
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
+  cursor: crosshair;
+}
+.ls-bench .bench-graph > g { pointer-events: none; }
+.ls-bench .bench-graph text,.ls-bench .bench-ticks {
+  color: var(--b-sub);
+  fill: currentColor;
+  font: 400 11.5px/1.25 var(--b-mono);
+  letter-spacing: -.012em;
+}
+.ls-bench .bench-grid,.ls-bench .bench-hair,.ls-bench .bench-stem,.ls-bench .bench-zero {
+  stroke: var(--b-rule); stroke-width: 1;
+}
+.ls-bench .bench-hair { opacity: .55; stroke-dasharray: 1 4; }
+.ls-bench .bench-zero { stroke: var(--b-sub); opacity: .55; }
+.ls-bench .bench-line {
+  stroke: var(--b-ink); stroke-width: 1.9; fill: none;
+  stroke-linejoin: round; stroke-linecap: round;
+}
+.ls-bench .bench-sample { fill: var(--b-ink); }
+.ls-bench .bench-guide { stroke: var(--b-focus); stroke-width: 1.15; stroke-dasharray: 3 3; }
+.ls-bench .bench-dot { fill: var(--b-focus); stroke: var(--b-paper); stroke-width: 1.6; }
+.ls-bench .bench-halo { fill: var(--b-focus); fill-opacity: .18; }
+.ls-bench .bench-ruler { position: relative; margin-top: -10px; }
+.ls-bench input.bench-dial {
+  display: block;
+  -webkit-appearance: none; appearance: none;
+  width: 100%; max-width: none; height: 42px; border: none;
+  padding: 0; margin: 0; border-radius: 0;
+  background: transparent; color: var(--b-focus);
+  cursor: ew-resize; accent-color: var(--b-focus);
+}
+.ls-bench .bench-dial::-webkit-slider-runnable-track { height: 2px; background: var(--b-rule); }
+.ls-bench .bench-dial::-moz-range-track { height: 2px; background: var(--b-rule); }
+.ls-bench .bench-dial::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 18px; height: 18px;
+  margin-top: -8px; border: 2px solid var(--b-paper); border-radius: 50%;
+  background: var(--b-focus); box-shadow: 0 0 0 1px var(--b-focus);
+}
+.ls-bench .bench-dial::-moz-range-thumb {
+  box-sizing: border-box; width: 18px; height: 18px;
+  border: 2px solid var(--b-paper); border-radius: 50%;
+  background: var(--b-focus); box-shadow: 0 0 0 1px var(--b-focus);
+}
+.ls-bench :is(.bench-reset,.bench-dial):focus-visible {
+  outline: 2px solid var(--b-focus); outline-offset: 2px;
+}
+.ls-bench .bench-ticks { position: relative; margin: -3px 9px 0; height: 1.28em; }
+.ls-bench .bench-ticks span { position: absolute; top: 0; transform: translateX(-50%); }
+.ls-bench .bench-ticks span:first-child { transform: none; }
+.ls-bench .bench-ticks span:last-child { transform: translateX(-100%); }
+.ls-bench .bench-hidden {
+  position: absolute; overflow: hidden; clip-path: inset(50%);
+  width: 1px; height: 1px; margin: -1px; white-space: nowrap;
+}
+.ls-bench .bench-error { margin: .7em 0 0; color: var(--b-sub); font-size: .86rem; }
+.ls-bench .bench-static { grid-template-columns: minmax(0,1.18fr) minmax(0,1fr); }
+@container (max-width: 290px) {
+  .ls-bench .bench-head { column-gap: 6px; }
+  .ls-bench .bench-reset { width: 29px; }
+  .ls-bench .bench-label { font-size: .75rem; }
+  .ls-bench .bench-number { font-size: clamp(1rem,7.3cqi,1.28rem); }
+  .ls-bench .bench-ticks,.ls-bench .bench-graph text { font-size: 11px; }
+}
+@container (max-width: 214px) {
+  .ls-bench .bench-head { grid-template-columns: 1fr auto; }
+  .ls-bench .bench-measure { grid-column: 1/-1; margin-bottom: .72rem; }
+  .ls-bench .bench-control { text-align: left; }
+}
+@media (forced-colors: active) {
+  .ls-bench .bench-line,.ls-bench .bench-guide,.ls-bench .bench-stem { stroke: CanvasText; }
+  .ls-bench .bench-graph text,.ls-bench .bench-sample { fill: CanvasText; }
+  .ls-bench .bench-dot { fill: Highlight; stroke: Canvas; }
+  .ls-bench input.bench-dial { appearance: auto; }
+}
+@media print {
+  .ls-bench .bench-reset { display: none; }
+  .ls-bench .bench-ruler { margin-top: .4rem; }
+  .ls-bench input.bench-dial { display: none; }
+  .ls-bench { break-inside: avoid; }
+}

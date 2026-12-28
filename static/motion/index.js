@@ -337,7 +337,7 @@ movie.addEventListener('error',()=>{
   el('movie-note').hidden=false;
 });
 async function load() {
-  const response=await fetch(new URL('./data.json',import.meta.url));
+  const response=await fetch(new URL('./data.json?v=gate55',import.meta.url));
   if(!response.ok) throw Error('Motion data unavailable');
   const {wake:w,seat:s,clock:c}=await response.json();
   check(w,'r_m',['omega_rad_s']);

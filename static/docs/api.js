@@ -1,9 +1,9 @@
 import {$,esc,load,uri,sample,table,apiLink,linkButton,details,fresh,unavailable,number} from './shared.js';
-const [api,recipes]=await Promise.all(['api.json?v=leapee67eccbd','recipes.json'].map(load)).catch(e=>{unavailable(e);return []});
+const [api,recipes]=await Promise.all(['api.json?v=leana411ff19a','recipes.json?v=leana411ff19a'].map(load)).catch(e=>{unavailable(e);return []});
 const article=$('article'),results=$('hits'),input=$('query'),pack=$('pkg'),scope=$('area'),kind=$('kind');
 const narrow=matchMedia('(max-width:760px)');
-const featured=['leapcore.refinement.Budget','leapsim.examples.observe_plate.run','leapsim.examples.wing_wake.trace','leapsim.examples.seat_pulse.run','leapsim.research.subjects.observe','leapsim.make','leapsim.Goal.lifted','leapsim.rollout.session.RolloutSession.reach','leapcore.sets.reach_tube.ReachTube.probability','leapcore.compiler.torch_step.TorchStep','leapsim.rl.first_order.action_window','leapsim.agentic.crystal.simulate','leapcore.thermal.Body','lap.differentiable.graph.Problem.variable','leapharness.adapters.isaac.setups.workcell_arm_names'];
-const hints={'leapsim[crystal]':"Crystal extra · MDAnalysis 2.11.0",'leapsim[first-order]':"First-order extra · PyTorch",'lap[g4]':"LEAP · separate lap[g4] package"};
+const featured=['leapcore.refinement.Budget','leansim.examples.observe_plate.run','leansim.examples.wing_wake.trace','leansim.examples.seat_pulse.run','leansim.research.subjects.observe','leansim.make','leansim.Goal.lifted','leansim.rollout.session.RolloutSession.reach','leapcore.sets.reach_tube.ReachTube.probability','leapcore.compiler.torch_step.TorchStep','leansim.rl.first_order.action_window','leansim.agentic.crystal.simulate','leapcore.thermal.Body','lap.differentiable.graph.Problem.variable','leapharness.adapters.isaac.setups.workcell_arm_names'];
+const hints={'leansim[crystal]':"Crystal extra · MDAnalysis 2.11.0",'leansim[first-order]':"First-order extra · PyTorch",'lap[g4]':"LEAP · separate lap[g4] package"};
 const kinds={class:'Class',constant:'Constant',function:'Function',method:'Method',module:'Module',property:'Property',type:'Type'};
 const paramTypes={keyword_only:'keyword only',var_positional:'extra positional',var_keyword:'extra keywords',positional_only:'positional only'};
 const normalize=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[_./-]+/g,' ').replace(/\s+/g,' ').trim();
@@ -110,10 +110,10 @@ function result(x){
 function examplesFor(x){
  const direct=examples.get(x.id)||[];
  const a=direct.map(r=>`<a href="guide.html#${r.id}">${esc(r.title)} ↗</a>`);
- if(x.id==='leapsim.agentic.coverage.audit')a.push('<a href="guide.html#materials/radius">Calibrate a prediction radius ↗</a>','<a href="pushing.html">Compare four surfaces ↗</a>');
- if(x.id.startsWith('leapsim.agentic.forecast.'))a.push('<a href="guide.html#materials/forecast">Check a fixed forecast ↗</a>','<a href="retention.html">Test a dry soil sample ↗</a>');
- if(x.id.startsWith('leapsim.research.rocking.'))a.push('<a href="guide.html#materials/rocking">Run the pivot model ↗</a>','<a href="rocking.html">Compare six blocks ↗</a>');
- if(x.id.startsWith('leapsim.research.subjects.'))a.push('<a href="guide.html#subjects">Explore 36 subjects ↗</a>');
+ if(x.id==='leansim.agentic.coverage.audit')a.push('<a href="guide.html#materials/radius">Calibrate a prediction radius ↗</a>','<a href="pushing.html">Compare four surfaces ↗</a>');
+ if(x.id.startsWith('leansim.agentic.forecast.'))a.push('<a href="guide.html#materials/forecast">Check a fixed forecast ↗</a>','<a href="retention.html">Test a dry soil sample ↗</a>');
+ if(x.id.startsWith('leansim.research.rocking.'))a.push('<a href="guide.html#materials/rocking">Run the pivot model ↗</a>','<a href="rocking.html">Compare six blocks ↗</a>');
+ if(x.id.startsWith('leansim.research.subjects.'))a.push('<a href="guide.html#subjects">Explore 36 subjects ↗</a>');
  if(/ReachTube|GuardPlane|ProbZonotope|RolloutSession/.test(x.name))a.push('<a href="guide.html#start">Reproduce the servo example ↗</a>');
  if(!a.length)return '';
  return `<section><h3>Examples</h3><div class="action-links">${a.join('')}</div></section>`+
@@ -139,7 +139,7 @@ function detail(x){
    ${params(x)}${result(x)}${examplesFor(x)}${members(x)}
    ${x.aliases.length?details('Also exported as',`<div class="mini-nav">${x.aliases.map(a=>'<code>'+esc(a)+'</code>').join('')}</div>`):''}
    <p class="definition small">Source &nbsp; <a href="${esc(url)}"><code>${esc(path)}#L${line}${end>line?'–'+end:''}</code> ↗</a> &nbsp; · &nbsp; Repository access required.</p>
-   ${details('About this reference',`<p>Indexed from <a href="https://github.com/WeichenFan/LeanSim/tree/${api.revision}">LeanSim ${esc(api.revision?.slice(0,7))}</a>. Includes declared exports and selected public entry points used by the guides. An entry records a definition. Linked tutorials specify the tested paths.</p><p>Signatures omit implicit receivers. A dash means that the source does not specify a value. Exceptions include documented and explicit branches and can vary by backend. Member and result descriptions may use the implementation to clarify an unannotated return.</p><p>${api.items.filter(r=>r.status==='contract').length} interface-only definitions have a separate label. The LEAP planner lives inside LeapHarness and installs as <code>lap</code>. <a href="guide.html#setup">Installation guide</a></p>`)}`;
+   ${details('About this reference',`<p>Indexed from <a href="https://github.com/WeichenFan/LeanSim/tree/${api.revision}">LeanSim ${esc(api.revision?.slice(0,7))}</a>. Use <code>leansim</code> for new code. Older <code>leapsim</code> imports and links remain valid. Source files keep the original directory name. This reference includes declared exports and selected public entry points used by the guides. An entry records a definition. Linked tutorials specify the tested paths.</p><p>Signatures omit implicit receivers. A dash means that the source does not specify a value. Exceptions include documented and explicit branches and can vary by backend. Member and result descriptions may use the implementation to clarify an unannotated return.</p><p>${api.items.filter(r=>r.status==='contract').length} interface-only definitions have a separate label. The LEAP planner lives inside LeapHarness and installs as <code>lap</code>. <a href="guide.html#setup">Installation guide</a></p>`)}`;
  article.querySelector('[data-import]').onclick=async e=>{const b=e.currentTarget;const {copy}=await import('./shared.js');if(await copy(imp)){b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}};
 }
 function render(preferred=null,update=true){
@@ -154,7 +154,7 @@ function render(preferred=null,update=true){
 }
 function route(){
  const url=new URL(location.href);
- const val=(key,control)=>{control.value=url.searchParams.get(key)||'';if(control.selectedIndex<0)control.selectedIndex=0};
+ const val=(key,control)=>{const v=url.searchParams.get(key)||'';control.value=(key==='pkg'||key==='domain')?v.replace(/^leapsim(?=\.|$)/,'leansim'):v;if(control.selectedIndex<0)control.selectedIndex=0};
  input.value=url.searchParams.get('q')||'';val('pkg',pack);domains(false);val('domain',scope);val('kind',kind);
  const item=identity.get(hash());
  if(item&&!matches().includes(item)){input.value='';pack.value='';domains(false);kind.value=''}

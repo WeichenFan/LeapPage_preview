@@ -16,9 +16,9 @@
    "label": "Period",
    "unit": "s"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"mechanics\", 60)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"mechanics\", 60)\nprint(f\"{value:.8g}\")",
   "expected": "2.1528747\n",
-  "command": "python -m leapsim.agentic subjects observe mechanics 60",
+  "command": "python -m leansim.agentic subjects observe mechanics 60",
   "response": {
    "slug": "mechanics",
    "value": 60.0,
@@ -75,9 +75,9 @@
    "label": "Area rate",
    "unit": "AU²/yr"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"astronomy\", 0.6)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"astronomy\", 0.6)\nprint(f\"{value:.8g}\")",
   "expected": "2.5132741\n",
-  "command": "python -m leapsim.agentic subjects observe astronomy 0.6",
+  "command": "python -m leansim.agentic subjects observe astronomy 0.6",
   "response": {
    "slug": "astronomy",
    "value": 0.6,
@@ -108,9 +108,9 @@
    "label": "Beat period",
    "unit": "s"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"vibrations\", 0.5)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"vibrations\", 0.5)\nprint(f\"{value:.8g}\")",
   "expected": "2\n",
-  "command": "python -m leapsim.agentic subjects observe vibrations 0.5",
+  "command": "python -m leansim.agentic subjects observe vibrations 0.5",
   "response": {
    "slug": "vibrations",
    "value": 0.5,
@@ -150,9 +150,9 @@
    "label": "Frequency",
    "unit": "Hz"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"waves\", 3)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"waves\", 3)\nprint(f\"{value:.8g}\")",
   "expected": "150\n",
-  "command": "python -m leapsim.agentic subjects observe waves 3",
+  "command": "python -m leansim.agentic subjects observe waves 3",
   "response": {
    "slug": "waves",
    "value": 3.0,
@@ -184,9 +184,9 @@
    "label": "Frequency",
    "unit": "Hz"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"acoustics\", 2)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"acoustics\", 2)\nprint(f\"{value:.8g}\")",
   "expected": "514.5\n",
-  "command": "python -m leapsim.agentic subjects observe acoustics 2",
+  "command": "python -m leansim.agentic subjects observe acoustics 2",
   "response": {
    "slug": "acoustics",
    "value": 2.0,
@@ -215,9 +215,9 @@
    "label": "Fixed-point exponent",
    "unit": ""
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"chaos\", 3.6)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"chaos\", 3.6)\nprint(f\"{value:.8g}\")",
   "expected": "0.47000363\n",
-  "command": "python -m leapsim.agentic subjects observe chaos 3.6",
+  "command": "python -m leansim.agentic subjects observe chaos 3.6",
   "response": {
    "slug": "chaos",
    "value": 3.6,
@@ -246,9 +246,9 @@
    "label": "Frequency",
    "unit": "THz"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"molecular\", 3)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"molecular\", 3)\nprint(f\"{value:.8g}\")",
   "expected": "2.1425979\n",
-  "command": "python -m leapsim.agentic subjects observe molecular 3",
+  "command": "python -m leansim.agentic subjects observe molecular 3",
   "response": {
    "slug": "molecular",
    "value": 3.0,
@@ -277,9 +277,9 @@
    "label": "Transverse strain",
    "unit": "µε"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"materials\", 100)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"materials\", 100)\nprint(f\"{value:.8g}\")",
   "expected": "-150\n",
-  "command": "python -m leapsim.agentic subjects observe materials 100",
+  "command": "python -m leansim.agentic subjects observe materials 100",
   "response": {
    "slug": "materials",
    "value": 100.0,
@@ -330,9 +330,9 @@
    "label": "Normal load",
    "unit": "N"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"contact\", 10)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"contact\", 10)\nprint(f\"{value:.8g}\")",
   "expected": "4.2163702\n",
-  "command": "python -m leapsim.agentic subjects observe contact 10",
+  "command": "python -m leansim.agentic subjects observe contact 10",
   "response": {
    "slug": "contact",
    "value": 10.0,
@@ -388,9 +388,9 @@
    "label": "Mode amplitude",
    "unit": "K"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"thermo\", 2500)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"thermo\", 2500)\nprint(f\"{value:.8g}\")",
   "expected": "3.7270784\n",
-  "command": "python -m leapsim.agentic subjects observe thermo 2500",
+  "command": "python -m leansim.agentic subjects observe thermo 2500",
   "response": {
    "slug": "thermo",
    "value": 2500.0,
@@ -428,9 +428,9 @@
    "label": "Volume flow",
    "unit": "mL/s"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"fluids\", 1000)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"fluids\", 1000)\nprint(f\"{value:.8g}\")",
   "expected": "0.39269908\n",
-  "command": "python -m leapsim.agentic subjects observe fluids 1000",
+  "command": "python -m leansim.agentic subjects observe fluids 1000",
   "response": {
    "slug": "fluids",
    "value": 1000.0,
@@ -468,9 +468,9 @@
    "label": "Area fraction",
    "unit": "%"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"granular\", 75)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"granular\", 75)\nprint(f\"{value:.8g}\")",
   "expected": "81.310401\n",
-  "command": "python -m leapsim.agentic subjects observe granular 75",
+  "command": "python -m leansim.agentic subjects observe granular 75",
   "response": {
    "slug": "granular",
    "value": 75.0,
@@ -501,9 +501,9 @@
    "label": "Growth rate",
    "unit": ""
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"plasma\", 1.5)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"plasma\", 1.5)\nprint(f\"{value:.8g}\")",
   "expected": "-0.5\n",
-  "command": "python -m leapsim.agentic subjects observe plasma 1.5",
+  "command": "python -m leansim.agentic subjects observe plasma 1.5",
   "response": {
    "slug": "plasma",
    "value": 1.5,
@@ -532,9 +532,9 @@
    "label": "Capacitor voltage",
    "unit": "V"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"electrical\", 10)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"electrical\", 10)\nprint(f\"{value:.8g}\")",
   "expected": "3.1606028\n",
-  "command": "python -m leapsim.agentic subjects observe electrical 10",
+  "command": "python -m leansim.agentic subjects observe electrical 10",
   "response": {
    "slug": "electrical",
    "value": 10.0,
@@ -570,9 +570,9 @@
    "label": "Orbit radius",
    "unit": "m"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"magnetism\", 1)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"magnetism\", 1)\nprint(f\"{value:.8g}\")",
   "expected": "1\n",
-  "command": "python -m leapsim.agentic subjects observe magnetism 1",
+  "command": "python -m leansim.agentic subjects observe magnetism 1",
   "response": {
    "slug": "magnetism",
    "value": 1.0,
@@ -601,9 +601,9 @@
    "label": "s reflectance",
    "unit": "%"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"optics\", 30)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"optics\", 30)\nprint(f\"{value:.8g}\")",
   "expected": "10.577279\n",
-  "command": "python -m leapsim.agentic subjects observe optics 30",
+  "command": "python -m leansim.agentic subjects observe optics 30",
   "response": {
    "slug": "optics",
    "value": 30.0,
@@ -632,9 +632,9 @@
    "label": "Relative intensity",
    "unit": "%"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"photonics\", 0.5)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"photonics\", 0.5)\nprint(f\"{value:.8g}\")",
   "expected": "40.528473\n",
-  "command": "python -m leapsim.agentic subjects observe photonics 0.5",
+  "command": "python -m leansim.agentic subjects observe photonics 0.5",
   "response": {
    "slug": "photonics",
    "value": 0.5,
@@ -663,9 +663,9 @@
    "label": "Efficiency",
    "unit": "%"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"energy\", 600)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"energy\", 600)\nprint(f\"{value:.8g}\")",
   "expected": "50\n",
-  "command": "python -m leapsim.agentic subjects observe energy 600",
+  "command": "python -m leansim.agentic subjects observe energy 600",
   "response": {
    "slug": "energy",
    "value": 600.0,
@@ -700,9 +700,9 @@
    "label": "Reach",
    "unit": "m"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"robotics\", 90)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"robotics\", 90)\nprint(f\"{value:.8g}\")",
   "expected": "1.25\n",
-  "command": "python -m leapsim.agentic subjects observe robotics 90",
+  "command": "python -m leansim.agentic subjects observe robotics 90",
   "response": {
    "slug": "robotics",
    "value": 90.0,
@@ -749,9 +749,9 @@
    "label": "Overshoot",
    "unit": "%"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"control\", 0.5)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"control\", 0.5)\nprint(f\"{value:.8g}\")",
   "expected": "16.303353\n",
-  "command": "python -m leapsim.agentic subjects observe control 0.5",
+  "command": "python -m leansim.agentic subjects observe control 0.5",
   "response": {
    "slug": "control",
    "value": 0.5,
@@ -786,9 +786,9 @@
    "label": "Antiphase rate",
    "unit": "rad/s"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"dynamics\", 1)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"dynamics\", 1)\nprint(f\"{value:.8g}\")",
   "expected": "3.4365681\n",
-  "command": "python -m leapsim.agentic subjects observe dynamics 1",
+  "command": "python -m leansim.agentic subjects observe dynamics 1",
   "response": {
    "slug": "dynamics",
    "value": 1.0,
@@ -817,9 +817,9 @@
    "label": "Rotated x",
    "unit": "mm"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"geometry\", 90)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"geometry\", 90)\nprint(f\"{value:.8g}\")",
   "expected": "0.33333333\n",
-  "command": "python -m leapsim.agentic subjects observe geometry 90",
+  "command": "python -m leansim.agentic subjects observe geometry 90",
   "response": {
    "slug": "geometry",
    "value": 90.0,
@@ -848,9 +848,9 @@
    "label": "Posterior deviation",
    "unit": "m"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"estimation\", 1)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"estimation\", 1)\nprint(f\"{value:.8g}\")",
   "expected": "0.89442719\n",
-  "command": "python -m leapsim.agentic subjects observe estimation 1",
+  "command": "python -m leansim.agentic subjects observe estimation 1",
   "response": {
    "slug": "estimation",
    "value": 1.0,
@@ -879,9 +879,9 @@
    "label": "Expected error²",
    "unit": "m²"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"learning\", 5)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"learning\", 5)\nprint(f\"{value:.8g}\")",
   "expected": "0.2504\n",
-  "command": "python -m leapsim.agentic subjects observe learning 5",
+  "command": "python -m leansim.agentic subjects observe learning 5",
   "response": {
    "slug": "learning",
    "value": 5.0,
@@ -910,9 +910,9 @@
    "label": "Hit probability",
    "unit": "%"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"probability\", 1)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"probability\", 1)\nprint(f\"{value:.8g}\")",
   "expected": "31.731051\n",
-  "command": "python -m leapsim.agentic subjects observe probability 1",
+  "command": "python -m leansim.agentic subjects observe probability 1",
   "response": {
    "slug": "probability",
    "value": 1.0,
@@ -941,9 +941,9 @@
    "label": "Euler energy ratio",
    "unit": ""
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"computation\", 30)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"computation\", 30)\nprint(f\"{value:.8g}\")",
   "expected": "3.2433975\n",
-  "command": "python -m leapsim.agentic subjects observe computation 30",
+  "command": "python -m leansim.agentic subjects observe computation 30",
   "response": {
    "slug": "computation",
    "value": 30.0,
@@ -975,9 +975,9 @@
    "label": "Spectral radius",
    "unit": ""
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"optimization\", 0.2)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"optimization\", 0.2)\nprint(f\"{value:.8g}\")",
   "expected": "0.6\n",
-  "command": "python -m leapsim.agentic subjects observe optimization 0.2",
+  "command": "python -m leansim.agentic subjects observe optimization 0.2",
   "response": {
    "slug": "optimization",
    "value": 0.2,
@@ -1006,9 +1006,9 @@
    "label": "Slow component",
    "unit": ""
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"differential\", 5)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"differential\", 5)\nprint(f\"{value:.8g}\")",
   "expected": "0.60653066\n",
-  "command": "python -m leapsim.agentic subjects observe differential 5",
+  "command": "python -m leansim.agentic subjects observe differential 5",
   "response": {
    "slug": "differential",
    "value": 5.0,
@@ -1037,9 +1037,9 @@
    "label": "Alias frequency",
    "unit": "Hz"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"signals\", 900)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"signals\", 900)\nprint(f\"{value:.8g}\")",
   "expected": "100\n",
-  "command": "python -m leapsim.agentic subjects observe signals 900",
+  "command": "python -m leansim.agentic subjects observe signals 900",
   "response": {
    "slug": "signals",
    "value": 900.0,
@@ -1068,9 +1068,9 @@
    "label": "Reachable width",
    "unit": ""
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"verification\", 5)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"verification\", 5)\nprint(f\"{value:.8g}\")",
   "expected": "0.0625\n",
-  "command": "python -m leapsim.agentic subjects observe verification 5",
+  "command": "python -m leansim.agentic subjects observe verification 5",
   "response": {
    "slug": "verification",
    "value": 5.0,
@@ -1099,9 +1099,9 @@
    "label": "Energy ratio",
    "unit": ""
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"quantum\", 2)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"quantum\", 2)\nprint(f\"{value:.8g}\")",
   "expected": "4\n",
-  "command": "python -m leapsim.agentic subjects observe quantum 2",
+  "command": "python -m leansim.agentic subjects observe quantum 2",
   "response": {
    "slug": "quantum",
    "value": 2.0,
@@ -1130,9 +1130,9 @@
    "label": "Frequency",
    "unit": "THz"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"solidstate\", 0.5)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"solidstate\", 0.5)\nprint(f\"{value:.8g}\")",
   "expected": "5.2191715\n",
-  "command": "python -m leapsim.agentic subjects observe solidstate 0.5",
+  "command": "python -m leansim.agentic subjects observe solidstate 0.5",
   "response": {
    "slug": "solidstate",
    "value": 0.5,
@@ -1161,9 +1161,9 @@
    "label": "Most likely speed",
    "unit": "m/s"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"statmech\", 300)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"statmech\", 300)\nprint(f\"{value:.8g}\")",
   "expected": "353.21019\n",
-  "command": "python -m leapsim.agentic subjects observe statmech 300",
+  "command": "python -m leansim.agentic subjects observe statmech 300",
   "response": {
    "slug": "statmech",
    "value": 300.0,
@@ -1192,9 +1192,9 @@
    "label": "Lorentz factor",
    "unit": ""
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"relativity\", 0.6)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"relativity\", 0.6)\nprint(f\"{value:.8g}\")",
   "expected": "1.25\n",
-  "command": "python -m leapsim.agentic subjects observe relativity 0.6",
+  "command": "python -m leansim.agentic subjects observe relativity 0.6",
   "response": {
    "slug": "relativity",
    "value": 0.6,
@@ -1223,9 +1223,9 @@
    "label": "S minus P time",
    "unit": "s"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"earth\", 60)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"earth\", 60)\nprint(f\"{value:.8g}\")",
   "expected": "7.1428571\n",
-  "command": "python -m leapsim.agentic subjects observe earth 60",
+  "command": "python -m leansim.agentic subjects observe earth 60",
   "response": {
    "slug": "earth",
    "value": 60.0,
@@ -1254,9 +1254,9 @@
    "label": "Radiating temp.",
    "unit": "K"
   },
-  "code": "from leapsim.research.subjects import observe\n\nvalue = observe(\"climate\", 0.3)\nprint(f\"{value:.8g}\")",
+  "code": "from leansim.research.subjects import observe\n\nvalue = observe(\"climate\", 0.3)\nprint(f\"{value:.8g}\")",
   "expected": "254.57814\n",
-  "command": "python -m leapsim.agentic subjects observe climate 0.3",
+  "command": "python -m leansim.agentic subjects observe climate 0.3",
   "response": {
    "slug": "climate",
    "value": 0.3,

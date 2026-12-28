@@ -4,12 +4,12 @@
     "title": "How much longer is a large swing?",
     "domain": "Mechanics",
     "goal": "Compare the period of a one-metre pendulum at small amplitude and at a 90° release.",
-    "code": "from leapsim.research.subjects import observe\n\nsmall = observe(\"mechanics\", 0)\nlarge = observe(\"mechanics\", 90)\nprint(f\"{small:.4f} s -> {large:.4f} s\")\nprint(f\"{100 * (large / small - 1):.1f}% longer\")",
+    "code": "from leansim.research.subjects import observe\n\nsmall = observe(\"mechanics\", 0)\nlarge = observe(\"mechanics\", 90)\nprint(f\"{small:.4f} s -> {large:.4f} s\")\nprint(f\"{100 * (large / small - 1):.1f}% longer\")",
     "expected": "2.0061 s -> 2.3678 s\n18.0% longer\n",
     "interpretation": "The nonlinear period increases by about 18% at a right angle. Zero degrees gives the small-angle limit.",
     "requires": [],
     "apis": [
-      "leapsim.research.subjects.observe"
+      "leansim.research.subjects.observe"
     ],
     "caveat": "This ideal pendulum starts from rest and has no damping."
   },
@@ -35,16 +35,16 @@
     "title": "Try an edit on one branch",
     "domain": "Scene editing",
     "goal": "Fork one simulation snapshot, edit a single branch and check both the sibling and the original.",
-    "code": "from leapsim.agentic import Add, Preview\n\nscene = Preview(seed=4)\nbase = scene.read()\na, b = scene.fork(base.token, 2)\nbox = Add(\"marker\", (0.3, 0.4, 0.1))\na.edit([box], expect=a.read().token, key=\"add-marker\")\nfor item in (scene, a, b):\n    print(len(item.read().objects))",
+    "code": "from leansim.agentic import Add, Preview\n\nscene = Preview(seed=4)\nbase = scene.read()\na, b = scene.fork(base.token, 2)\nbox = Add(\"marker\", (0.3, 0.4, 0.1))\na.edit([box], expect=a.read().token, key=\"add-marker\")\nfor item in (scene, a, b):\n    print(len(item.read().objects))",
     "expected": "0\n1\n0\n",
     "interpretation": "The new box belongs only to the edited branch. An agent can compare alternatives without mutating the original snapshot.",
     "requires": [],
     "apis": [
-      "leapsim.agentic.Preview",
-      "leapsim.agentic.Preview.read",
-      "leapsim.agentic.Preview.fork",
-      "leapsim.agentic.Add",
-      "leapsim.agentic.Preview.edit"
+      "leansim.agentic.Preview",
+      "leansim.agentic.Preview.read",
+      "leansim.agentic.Preview.fork",
+      "leansim.agentic.Add",
+      "leansim.agentic.Preview.edit"
     ],
     "caveat": "Preview records static edits. These boxes do not enter the reduced model’s contacts or observations."
   },
@@ -68,15 +68,15 @@
     "title": "Read two vibrations from a crystal",
     "domain": "Molecular dynamics",
     "goal": "Run the synthetic periodic chain and compare two fitted mode frequencies using MDAnalysis.",
-    "code": "from leapsim.agentic.crystal import simulate\n\nrecord = simulate()\nprint(record[\"n\"], \"sites,\", record[\"frames\"], \"frames\")\nfor wave in record[\"modes\"]:\n    print(wave[\"m\"], f'{wave[\"fit_THz\"]:.3f} THz')",
+    "code": "from leansim.agentic.crystal import simulate\n\nrecord = simulate()\nprint(record[\"n\"], \"sites,\", record[\"frames\"], \"frames\")\nfor wave in record[\"modes\"]:\n    print(wave[\"m\"], f'{wave[\"fit_THz\"]:.3f} THz')",
     "expected": "32 sites, 513 frames\n3 2.143 THz\n7 4.683 THz\n",
     "interpretation": "The shorter-wavelength mode 7 oscillates faster than mode 3. These are time-domain fits to the simulated displacements.",
     "requires": [
-      "leapsim[crystal]"
+      "leansim[crystal]"
     ],
     "apis": [
-      "leapsim.agentic.crystal.simulate",
-      "leapsim.agentic.crystal.crystal_step"
+      "leansim.agentic.crystal.simulate",
+      "leansim.agentic.crystal.crystal_step"
     ],
     "caveat": "The 32 sites form an ideal harmonic solid. The frequencies describe the discrete model and do not establish properties of a real material."
   },
@@ -166,13 +166,13 @@
     "title": "Check a lift in two worlds",
     "domain": "Goal evaluation",
     "goal": "Measure how far each simulated object lies above or below a five-centimetre lift requirement.",
-    "code": "import numpy as np\nfrom leapsim import Goal\n\ngoal = Goal.lifted(\"cube\", by=.05)\nxyz = np.array([[0, 0, .13], [0, 0, .17]])\nmargins = goal.margin(xyz, initial=[0, 0, .1])\nprint(np.round(margins, 2).tolist())\nprint((margins >= 0).tolist())",
+    "code": "import numpy as np\nfrom leansim import Goal\n\ngoal = Goal.lifted(\"cube\", by=.05)\nxyz = np.array([[0, 0, .13], [0, 0, .17]])\nmargins = goal.margin(xyz, initial=[0, 0, .1])\nprint(np.round(margins, 2).tolist())\nprint((margins >= 0).tolist())",
     "expected": "[-0.02, 0.02]\n[False, True]\n",
     "interpretation": "Both cubes start at 0.10 m. One falls short of the required height by 2 cm and the other clears it by 2 cm.",
     "requires": [],
     "apis": [
-      "leapsim.Goal.lifted",
-      "leapsim.Goal.margin"
+      "leansim.Goal.lifted",
+      "leansim.Goal.margin"
     ],
     "caveat": "This checks sampled positions only. It cannot establish that a trajectory is feasible or that a grasp remained stable."
   },
@@ -181,16 +181,16 @@
     "title": "Fit one action target",
     "domain": "Policy learning",
     "goal": "Use a one-step reward of −(a − 1)² to form a normalized action target, then take one gradient descent step toward it.",
-    "code": "import torch\nfrom leapsim.rl.first_order import action_window, regress_actions\n\nactor = torch.nn.Linear(1, 1, bias=False)\ntorch.nn.init.zeros_(actor.weight)\nopt = torch.optim.SGD(actor.parameters(), lr=0.5)\nx = torch.ones(1, 1)\ndef step(s, a, t):\n    return s, -(a[:, 0] - 1).square()\nw = action_window(actor, x, 1, lambda s, t: s, step)\nprint(f\"Initial action: {w.actions.item():.2f}\")\nregress_actions(actor, opt, w, w.targets(rms=0.25), passes=1)\nprint(f\"Updated action: {actor(x).item():.2f}\")",
+    "code": "import torch\nfrom leansim.rl.first_order import action_window, regress_actions\n\nactor = torch.nn.Linear(1, 1, bias=False)\ntorch.nn.init.zeros_(actor.weight)\nopt = torch.optim.SGD(actor.parameters(), lr=0.5)\nx = torch.ones(1, 1)\ndef step(s, a, t):\n    return s, -(a[:, 0] - 1).square()\nw = action_window(actor, x, 1, lambda s, t: s, step)\nprint(f\"Initial action: {w.actions.item():.2f}\")\nregress_actions(actor, opt, w, w.targets(rms=0.25), passes=1)\nprint(f\"Updated action: {actor(x).item():.2f}\")",
     "expected": "Initial action: 0.00\nUpdated action: 0.25\n",
     "interpretation": "The reward gradient points toward one. The target moves by 0.25 and the scalar linear actor reaches it in one regression pass.",
     "requires": [
-      "leapsim[first-order]"
+      "leansim[first-order]"
     ],
     "apis": [
-      "leapsim.rl.first_order.action_window",
-      "leapsim.rl.first_order.ActionWindow.targets",
-      "leapsim.rl.first_order.regress_actions"
+      "leansim.rl.first_order.action_window",
+      "leansim.rl.first_order.ActionWindow.targets",
+      "leansim.rl.first_order.regress_actions"
     ],
     "caveat": "This one-state PyTorch example isolates the update rule. It is independent of the full NablaPO trainer and makes no learning-speed claim."
   },
@@ -203,7 +203,7 @@
     "expected": "Final state 3.75\nDerivative 3.50\n",
     "interpretation": "The same control enters at every step. Its three contributions to the final derivative are 0.5, 1 and 2.",
     "requires": [
-      "leapsim[first-order]"
+      "leansim[first-order]"
     ],
     "apis": [
       "leapcore.compiler.ir.Program",
@@ -218,13 +218,13 @@
     "title": "How much motion came from the command?",
     "domain": "Robot dynamics",
     "goal": "Hold one simulated arm at its initial joint targets and add 0.10 rad to q1 on an identical arm. Compare their motion after 0.20 s.",
-    "code": "import leapsim as ls\narm = ls.make(\"franka\", num_envs=2, device=\"cpu\", T=100)\ntry:\n    start, _ = ls.reset(arm, seed=0)\n    targets = start[:, :7].copy()\n    targets[1, 1] += 0.10\n    for _ in range(100):\n        state, *_ = arm.step(targets)\n    delta = state[1, :7] - state[0, :7]\n    print(f\"Hold drift q1 {state[0, 1] - start[0, 1]:+.5f} rad\")\n    print(f\"Extra motion q1 {delta[1]:+.5f} rad\")\n    print(f\"Extra motion q3 {delta[3]:+.5f} rad\")\nfinally:\n    arm.close()",
+    "code": "import leansim as ls\narm = ls.make(\"franka\", num_envs=2, device=\"cpu\", T=100)\ntry:\n    start, _ = ls.reset(arm, seed=0)\n    targets = start[:, :7].copy()\n    targets[1, 1] += 0.10\n    for _ in range(100):\n        state, *_ = arm.step(targets)\n    delta = state[1, :7] - state[0, :7]\n    print(f\"Hold drift q1 {state[0, 1] - start[0, 1]:+.5f} rad\")\n    print(f\"Extra motion q1 {delta[1]:+.5f} rad\")\n    print(f\"Extra motion q3 {delta[3]:+.5f} rad\")\nfinally:\n    arm.close()",
     "expected": "Hold drift q1 +0.03898 rad\nExtra motion q1 +0.08846 rad\nExtra motion q3 +0.00554 rad\n",
     "interpretation": "The held arm drifts under gravity. Subtracting it isolates 0.08846 rad of extra q1 motion. Joint q3 also moves by an extra 0.00554 rad, even though its target stays fixed.",
     "requires": [],
     "apis": [
-      "leapsim.make",
-      "leapsim.reset"
+      "leansim.make",
+      "leansim.reset"
     ],
     "caveat": "Both arms start at the same nominal state. The first seven columns are joint angles for this model. The controller lacks gravity compensation and the model omits contacts."
   }
