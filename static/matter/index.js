@@ -69,17 +69,260 @@ function external(href) {
   } catch { /* Skip malformed references. */ }
   return null;
 }
-function specimen(row, detail = false) {
+const motionPath = 'static/matter/motion/';
+let filmIndex, releaseFilm;
+
+async function filmFor(key) {
+  // The grid is stills only. Read the shared notes on the first card open.
+  if (!filmIndex) {
+    filmIndex = fetch(motionPath + 'films.json').then(response => {
+      if (!response.ok) throw new Error('Film index unavailable');
+      return response.json();
+    }).catch(error => {
+      filmIndex = null;
+      throw error;
+    });
+  }
+  const films = await filmIndex;
+  const film = films && has(films,key) && films[key];
+  const text = value => typeof value === 'string' && value.trim().length > 0;
+  const valid = f => f && [f.title,f.line,f.rate,f.method].every(text)
+    && Array.isArray(f.metrics) && f.metrics.length === 2
+    && f.metrics.every(entry => text(entry?.label) && text(entry?.value))
+    && Array.isArray(f.refs) && f.refs.length
+    && f.refs.every(entry => text(entry?.label) && text(entry?.url) && external(entry.url)?.protocol === 'https:');
+  if (!valid(film)) throw new Error('Missing film notes');
+  const variants = [{film,prefix:'',label:'Fall'}];
+  if (Array.isArray(film.extras)) {
+    const test = film.extras.find(v => v?.variant === 'test' && valid(v));
+    if (test) {
+      const balance = test.title === 'A spring balance';
+      if (balance) variants[0].label = 'Drops';
+      variants.push({film:test,prefix:'test-',label:balance ? 'Balance' : 'Buoyancy'});
+    }
+    const nozzle = film.extras.find(v => v?.variant === 'nozzle' && valid(v));
+    if (key === 'olive_oil' && nozzle) variants.push({film:nozzle,prefix:'nozzle-',label:'Nozzle'});
+  }
+  return variants;
+}
+
+function describeFilm(caption,film) {
+  const heading = el('div',undefined,'m-film-heading');
+  const rate = el('span',film.rate,'m-film-rate');
+  rate.prepend(el('span','Playback speed ','unseen'));
+  heading.append(el('h3',film.title),rate);
+  const line = el('p',film.line,'m-film-line');
+  line.id = 'film-outcome';
+  const stats = el('dl',undefined,'m-film-stats');
+  stats.setAttribute('aria-label','Simulated quantities');
+  for (const metric of film.metrics) pair(stats,metric.label,metric.value);
+
+  const notes = el('details',undefined,'m-film-notes');
+  notes.append(el('summary','Simulation method and sources'),el('p',film.method));
+  const refs = el('ul',undefined,'m-links');
+  for (const entry of film.refs) {
+    const li = el('li'), a = link(entry.label,entry.url);
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    const arrow = el('span','↗');
+    arrow.setAttribute('aria-hidden','true');
+    a.append(arrow);
+    li.append(a);
+    refs.append(li);
+  }
+  notes.append(refs);
+  caption.replaceChildren(heading,line,stats,notes);
+}
+
+function mountFilm(figure,row) {
+  const stage = el('div',undefined,'m-film-stage');
+  const clip = el('video');
+  clip.id = 'study-video';
+  clip.poster = 'static/matter/specimens/' + row.key + '.webp';
+  clip.preload = 'none';
+  clip.playsInline = clip.loop = clip.defaultMuted = clip.muted = true;
+  clip.tabIndex = -1;
+  clip.setAttribute('aria-label',row.name + ' motion study');
+  const play = el('button','Play film','m-film-play');
+  play.type = 'button';
+  play.setAttribute('aria-label','Play film of ' + row.name);
+  const status = el('p',undefined,'m-film-status');
+  status.setAttribute('role','status');
+  const caption = el('figcaption');
+  caption.id = 'study-caption';
+  stage.append(clip,play);
+  figure.append(stage,status,caption);
+
+  const lifetime = new AbortController();
+  const {signal} = lifetime;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const data = matchMedia('(prefers-reduced-data: reduce)');
+  const network = navigator.connection;
+  const manual = () => motion.matches || data.matches || network?.saveData === true;
+  let visible = false, suspended = false, waitForClick = false, attempt = 0;
+  const requested = new URLSearchParams(location.hash.split('?')[1] || '').get('film');
+  let prefix = '', ready = false, needsClick = manual();
+
+  function describe(film) {
+    describeFilm(caption,film);
+    clip.setAttribute('aria-label',row.name + ' · ' + film.title);
+    clip.setAttribute('aria-describedby','film-outcome');
+    play.setAttribute('aria-label','Play ' + film.title + ' for ' + row.name);
+  }
+
+  filmFor(row.key).then(variants => {
+    if (signal.aborted) return;
+    const first = variants.find(v => v.prefix === requested + '-') || variants[0];
+    prefix = first.prefix;
+    describe(first.film);
+    ready = true;
+    sync();
+    if (variants.length === 1) return;
+    const choices = el('div',undefined,'m-film-choices');
+    choices.setAttribute('role','group');
+    choices.setAttribute('aria-label','Choose a film for ' + row.name);
+    const buttons = variants.map((option,i) => {
+      const button = el('button',option.label);
+      button.type = 'button';
+      button.title = option.film.title;
+      button.setAttribute('aria-pressed',String(option === first));
+      button.setAttribute('aria-controls','study-video study-caption');
+      button.addEventListener('click',() => {
+        if (option.prefix === prefix) return;
+        unload();
+        status.textContent = '';
+        waitForClick = false;
+        prefix = option.prefix;
+        if (requested) {
+          const stem = location.hash.split('?')[0];
+          history.replaceState(history.state,'',stem + (prefix ? '?film=' + prefix.slice(0,-1) : ''));
+        }
+        buttons.forEach(b => b.setAttribute('aria-pressed',String(b === button)));
+        describe(option.film);
+        sync();
+      },{signal});
+      return button;
+    });
+    choices.addEventListener('keydown',event => {
+      if (event.altKey || event.metaKey || event.ctrlKey) return;
+      const direction = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+      if (!direction) return;
+      event.preventDefault();
+      const target = buttons[(buttons.indexOf(event.target) + direction + buttons.length) % buttons.length];
+      target.focus();
+      target.click();
+    },{signal});
+    choices.append(...buttons);
+    figure.prepend(choices);
+  }).catch(() => {
+    if (signal.aborted) return;
+    ready = true;
+    sync();
+    caption.append(el('p','Film notes are unavailable. See the card for material data.','m-legend'));
+  });
+
+  function unload() {
+    if (!clip.hasAttribute('src')) return;
+    // A pending play() can reject after a fast page change. Invalidate it first.
+    ++attempt;
+    if (clip.paused && clip.readyState && !clip.ended) waitForClick = true;
+    clip.pause();
+    clip.controls = false;
+    clip.tabIndex = -1;
+    clip.removeAttribute('src');
+    clip.load();
+    play.hidden = false;
+  }
+  function fallback(error) {
+    const focused = document.activeElement === clip;
+    waitForClick = true;
+    unload();
+    if (error?.name !== 'NotAllowedError' && error?.name !== 'AbortError') {
+      status.textContent = 'The film could not load. Try again or inspect the material data.';
+    }
+    if (focused) play.focus({preventScroll:true});
+  }
+  function start(explicit) {
+    if (!ready || signal.aborted || !reader.open || suspended || document.hidden || clip.hasAttribute('src')) return;
+    if (!explicit && (manual() || waitForClick || !visible)) return;
+    const ticket = ++attempt;
+    status.textContent = '';
+    waitForClick = false;
+    play.hidden = true;
+    clip.controls = true;
+    clip.tabIndex = 0;
+    clip.muted = true;
+    clip.src = motionPath + prefix + row.key + '.mp4';
+    clip.play().catch(error => { if (attempt === ticket) fallback(error); });
+    if (explicit) clip.focus({preventScroll:true});
+  }
+  function sync() {
+    if (signal.aborted) return;
+    const fullscreen = document.fullscreenElement === clip || clip.webkitDisplayingFullscreen;
+    if (!reader.open || suspended || document.hidden || (!visible && !fullscreen)) unload();
+    else start(false);
+  }
+  function preferenceChanged() {
+    if (needsClick === manual()) return;
+    needsClick = manual();
+    if (needsClick) unload();
+    else sync();
+  }
+  play.addEventListener('click',() => { if (ready) start(true); },{signal});
+  clip.addEventListener('error',() => {
+    if (clip.error && clip.hasAttribute('src')) fallback(clip.error);
+  },{signal});
+  document.addEventListener('visibilitychange',sync,{signal});
+  document.addEventListener('fullscreenchange',sync,{signal});
+  clip.addEventListener('webkitendfullscreen',sync,{signal});
+  window.addEventListener('pagehide',() => { suspended = true; sync(); },{signal});
+  window.addEventListener('pageshow',() => { suspended = false; sync(); },{signal});
+  for (const pref of [motion,data,network]) pref?.addEventListener?.('change',preferenceChanged,{signal});
+
+  // The dialog scrolls independently of the document. Exclude its sticky bar.
+  const bar = reader.querySelector('.m-toolbar');
+  let observer;
+  if ('IntersectionObserver' in window) {
+    observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting && entry.intersectionRatio >= .01;
+      sync();
+    },{root:reader,rootMargin:'-' + bar.offsetHeight + 'px 0px 0px',threshold:.01});
+    observer.observe(stage);
+  } else {
+    const measure = () => {
+      const box = stage.getBoundingClientRect();
+      visible = box.bottom > bar.getBoundingClientRect().bottom && box.top < reader.getBoundingClientRect().bottom;
+      sync();
+    };
+    reader.addEventListener('scroll',measure,{signal,passive:true});
+    window.addEventListener('resize',measure,{signal});
+    measure();
+  }
+  return () => {
+    lifetime.abort();
+    observer?.disconnect();
+    unload();
+  };
+}
+
+function stopFilm() {
+  releaseFilm?.();
+  releaseFilm = null;
+}
+
+function specimen(row) {
   const view = el('span', undefined, 'm-specimen');
   const image = el('img');
-  image.alt = detail ? 'Rendered illustration of ' + row.name : '';
-  image.loading = detail ? 'eager' : 'lazy';
+  image.alt = '';
+  image.loading = 'lazy';
   image.decoding = 'async';
   image.addEventListener('error', () => {
-    view.replaceChildren(el('span','Illustration unavailable','m-missing'));
+    image.replaceWith(el('span','Illustration unavailable','m-missing'));
   }, {once:true});
   image.src = 'static/matter/specimens/' + row.key + '.webp';
-  view.append(image);
+  const cue = el('span','0:06','m-film-cue');
+  cue.setAttribute('aria-hidden','true');
+  view.append(image,cue);
   return view;
 }
 function paint(row) {
@@ -102,7 +345,8 @@ function tile(row) {
   if (physical) {
     const density = el('p',number(row.properties.rho_kg_m3) + ' kg/m³');
     density.prepend(el('span','Density ','unseen'));
-    a.append(density);
+    a.setAttribute('aria-haspopup','dialog');
+    a.append(density,el('span','Open the six-second film and material details','unseen'));
   } else {
     a.append(el('p',row.summary));
   }
@@ -253,6 +497,7 @@ function references(parent,row) {
 }
 
 function openRecord(row) {
+  stopFilm();
   if (!shown.includes(row)) collection(row.kind);
   selected = row;
   const position = shown.indexOf(row);
@@ -262,10 +507,10 @@ function openRecord(row) {
   const category = link(human(row.family) + ' ↗',familyRoute(row.kind,row.family),'m-tag');
   category.setAttribute('aria-label','Browse ' + human(row.family) + ' ' + names[row.kind].toLowerCase());
   overview.append(category,title,el('p',row.key,'m-key'),el('p',row.summary,'m-abstract'));
+  let film;
   if (row.kind === 'card') {
-    const view = el('figure',undefined,'m-display');
-    view.append(specimen(row,true),el('figcaption','Illustrative render. Refer to the card for physical inputs and test conditions.','m-legend'));
-    overview.append(view);
+    film = el('figure',undefined,'m-display m-film');
+    overview.append(film);
   } else if (row.kind === 'finish') {
     overview.append(paint(row));
   }
@@ -282,6 +527,7 @@ function openRecord(row) {
   if (!reader.open) reader.showModal();
   else if (document.activeElement?.disabled) $('dismiss').focus();
   reader.scrollTop = 0;
+  if (film) releaseFilm = mountFilm(film,row);
 }
 function step(amount) {
   const other = shown[shown.indexOf(selected) + amount];
@@ -290,11 +536,13 @@ function step(amount) {
   openRecord(other);
 }
 function closeRecord() {
+  stopFilm();
   selected = null;
   if (reader.open) reader.close();
   document.title = baseTitle;
 }
 function dismiss() {
+  stopFilm();
   if (history.state?.materialOverlay) {
     history.back();
   } else {
@@ -364,10 +612,12 @@ function setup(data) {
     openRecord(row);
   });
   $('dismiss').onclick = dismiss;
+  reader.addEventListener('close',() => { if (!reader.open) stopFilm(); });
   reader.addEventListener('cancel',event => { event.preventDefault(); dismiss(); });
   reader.addEventListener('click',event => { if (event.target === reader) dismiss(); });
   reader.addEventListener('keydown',event => {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    // Arrow keys on the native player belong to its seek and volume controls.
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.target.closest('video')) return;
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       event.preventDefault();
       step(event.key === 'ArrowRight' ? 1 : -1);
