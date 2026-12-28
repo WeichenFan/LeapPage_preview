@@ -165,7 +165,15 @@ export function mountFilm(box) {
       if(Math.abs(v.duration-seconds)>.075){fault();return}
       if(pair().includes(v))goTo(v,t);
     });
-    v.addEventListener('loadeddata',()=>{if(pair().includes(v))start()});
+    // A seek on a loaded film can need another frame without another loadeddata.
+    // Resume only a waiting player. A running comparison corrects its own clock.
+    const ready=()=>{
+      const current=pair();
+      if(now() && current.includes(v) && current.some(el=>el.paused))start();
+    };
+    v.addEventListener('loadeddata',ready);
+    v.addEventListener('canplay',ready);
+    v.addEventListener('seeked',ready);
     v.addEventListener('ended',()=>{
       if(i!==active || !now())return;
       stop();move(0);start();

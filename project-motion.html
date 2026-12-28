@@ -3,17 +3,18 @@
 <meta charset="utf-8"><script src="static/themes/theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tower catch · LeanSim</title>
-<meta name="description" content="How far off center can the booster arrive?">
+<meta name="description" content="Can the booster turn, slow down and meet both arms?">
 <link rel="canonical" href="https://leansim.org/project-motion.html">
 <meta property="og:title" content="Tower catch · LeanSim">
-<meta property="og:description" content="How far off center can the booster arrive?">
-<meta property="og:image" content="https://leansim.org/static/bench/studies/catch-0.webp">
+<meta property="og:description" content="Can the booster turn, slow down and meet both arms?">
+<meta property="og:image" content="https://leansim.org/static/bench/studies/return-0.webp">
 <link rel="icon" href="static/img/brand.svg?v=29" type="image/svg+xml">
 <link rel="stylesheet" href="static/paper/edition.css">
 <link rel="stylesheet" href="static/themes/theme.css?v=29">
 <link rel="stylesheet" href="static/bench/edition.css?v=3">
 <link rel="stylesheet" href="static/bench/projection.css?v=9">
-<link rel="stylesheet" href="static/bench/experiment.css?v=9"><script type="module" src="static/bench/worlds.js?v=9"></script>
+<link rel="stylesheet" href="static/bench/experiment.css?v=9"><link rel="stylesheet" href="static/bench/return.css?v=1">
+<script type="module" src="static/bench/return.js?v=1"></script>
 </head><body><a class="skip" href="#main">Skip to main content</a>
 <header class="bar bound" id="top">
 <a class="mark" href="./" aria-label="LeanSim home"><svg class="ls-boundary" viewBox="-9 -4 121 121" width="36" height="36" fill="none" focusable="false" aria-hidden="true"><g><path d="M66 21H8V100H87V42" stroke="currentColor" stroke-width="4.25" fill="none"/><circle cx="87" cy="21" r="15.55" fill="#dd3127"/></g></svg>LeanSim</a>
@@ -23,12 +24,12 @@
 <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
 </button>
 <a class="manual" href="guide.html">User manual <i aria-hidden="true">↗</i></a></header><main id="main" class="bound ed-page pv-page"><div class="pv-heading"><div class="ed-crumb"><a href="./#projects">Projects</a><span>/</span>Mechanics · Probability · Control</div>
-<h1>Tower catch</h1><a href="#theory">Theory<span aria-hidden="true" class="ed-go">↗</span></a><p>How far off center can the booster arrive?</p></div><section class="pv" data-duration="6.0" data-fps="24" data-start="0" aria-label="Film comparison" id="try">
+<h1>Tower catch</h1><a href="#theory">Theory<span aria-hidden="true" class="ed-go">↗</span></a><p>Can the booster turn, slow down and meet both arms?</p></div><section class="pv" data-duration="40" data-fps="30" data-start="0" aria-label="Film comparison" id="try">
 <div class="pv-cinema">
-<div class="pv-board"><div class="pv-counter" ><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/catch-0.mp4" data-poster="static/bench/studies/catch-0.webp" poster="static/bench/studies/catch-0.webp" aria-label="Mean offset · 0 cm"></video><span class="pv-caption-tag">0 cm</span></div><div class="pv-counter" hidden><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/catch-1.mp4" data-poster="static/bench/studies/catch-1.webp" aria-label="Mean offset · 20 cm"></video><span class="pv-caption-tag">20 cm</span></div><div class="pv-counter" hidden><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/catch-2.mp4" data-poster="static/bench/studies/catch-2.webp" aria-label="Mean offset · 40 cm"></video><span class="pv-caption-tag">40 cm</span></div></div>
+<div class="pv-board"><div class="pv-counter" ><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/return-0.mp4" data-small="static/bench/studies/return-0-small.mp4" data-poster="static/bench/studies/return-0.webp" poster="static/bench/studies/return-0.webp" aria-label="Flight · On time"></video><span class="pv-caption-tag">On time</span></div><div class="pv-counter" hidden><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/return-1.mp4" data-small="static/bench/studies/return-1-small.mp4" data-poster="static/bench/studies/return-1.webp" aria-label="Flight · Late arms"></video><span class="pv-caption-tag">Late arms</span></div><div class="pv-counter" hidden><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/return-2.mp4" data-small="static/bench/studies/return-2-small.mp4" data-poster="static/bench/studies/return-2.webp" aria-label="Flight · Low fuel"></video><span class="pv-caption-tag">Low fuel</span></div></div>
 <div class="pv-console">
 <button type="button" class="pv-play" aria-label="Play experiment" title="Play experiment"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pv-play-icon" d="M6 4v16l14-8z"/><path class="pv-pause-icon" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button><button type="button" class="pv-restart" aria-label="Replay from start" title="Replay from start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.4 7 M4 4v6h6"/></svg></button>
-<input class="pv-seek" type="range" aria-label="Film time" min="0" max="6.0" step="0.01" value="0" autocomplete="off">
+<input class="pv-seek" type="range" aria-label="Film time" min="0" max="40" step="any" value="0" autocomplete="off">
 <time class="pv-timer">0:00.00</time>
 <select class="pv-rate" aria-label="Playback speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
 <button type="button" class="pv-large" aria-label="View fullscreen" title="View fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
@@ -36,22 +37,75 @@
 <p class="pv-warning" role="status" hidden></p>
 </div>
 <div class="pv-tools">
-<div><h2>Mean offset</h2><div class="pv-select" role="group" aria-label="Mean offset"><button type="button" data-value="0" data-reading="91.3524%" data-caption="The booster arrives on center. Watch the two pins meet the rails as the supports sink." aria-pressed="true">0 cm</button><button type="button" data-value="20" data-reading="61.1615%" data-caption="The booster shifts toward one arm. The model still leaves 4 cm of lateral clearance." aria-pressed="false">20 cm</button><button type="button" data-value="40" data-reading="12.6547%" data-caption="The offset exceeds the clearance. The arms stay open and the descent stops above them." aria-pressed="false">40 cm</button></div></div>
-<div class="pv-metric"><span>Chance of fitting</span><output class="pv-reading" aria-live="polite">91.3524%</output></div>
-<p class="pv-caption">The booster arrives on center. Watch the two pins meet the rails as the supports sink.</p>
+<div><h2>Flight</h2><div class="pv-select" role="group" aria-label="Flight"><button type="button" data-value="0" data-reading="Caught" data-caption="At separation the booster carries 370 t of propellant. The arms start closing after 0.11 s. Watch the pins load the rails." aria-pressed="true">On time</button><button type="button" data-value="1" data-reading="Missed" data-caption="The same booster follows the same approach. The arms wait 2.80 s. The pins pass through the gap before the rails close." aria-pressed="false">Late arms</button><button type="button" data-value="2" data-reading="Aborted" data-caption="With 330 t of propellant, the booster reaches its 9 t reserve above the tower. The flight stops before the arms can engage." aria-pressed="false">Low fuel</button></div></div>
+<div class="pv-metric"><span>Outcome</span><output class="pv-reading" aria-live="polite">Caught</output></div>
+<p class="pv-caption">At separation the booster carries 370 t of propellant. The arms start closing after 0.11 s. Watch the pins load the rails.</p>
 <div class="pv-actions"><button type="button" class="pv-compare" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h8v16H2z M14 4h8v16h-8z"/></svg>Compare</button>
-<label class="pv-other" hidden>With<select aria-label="Comparison setting"><option value="0">0 cm</option><option value="1">20 cm</option><option value="2">40 cm</option></select></label>
-<a class="pv-file" target="_blank" rel="noopener" href="static/bench/studies/catch-0.mp4">Open clip<span aria-hidden="true" class="ed-go">↗</span></a></div>
-</div></section><script type="application/json" data-states>{"key":"motion","input":{"label":"Mean offset","unit":"cm"},"output":{"label":"Chance of fitting","unit":"%","threshold":50.0},"clips":[0,20,40],"rows":[{"x":0,"y":91.35237345063344},{"x":1,"y":91.27209874512452},{"x":2,"y":91.0313017014},{"x":3,"y":90.63007542999428},{"x":4,"y":90.06861425419861},{"x":5,"y":89.34727068176697},{"x":6,"y":88.46663175528407},{"x":7,"y":87.42761151803118},{"x":8,"y":86.23155560468258},{"x":9,"y":84.88035338363922},{"x":10,"y":83.37655266298233},{"x":11,"y":81.72347174212211},{"x":12,"y":79.92530355715286},{"x":13,"y":77.98720683371519},{"x":14,"y":75.91537952348102},{"x":15,"y":73.7171103483783},{"x":16,"y":71.40080499212374},{"x":17,"y":68.97598433633657},{"x":18,"y":66.45325310707452},{"x":19,"y":63.84423834057369},{"x":20,"y":61.16149815409315},{"x":21,"y":58.41840237680478},{"x":22,"y":55.62898761413039},{"x":23,"y":52.80779024598002},{"x":24,"y":49.9696616577182},{"x":25,"y":47.12957064044859},{"x":26,"y":44.30239834931583},{"x":27,"y":41.50273145803972},{"x":28,"y":38.74465918682116},{"x":29,"y":36.04157971038332},{"x":30,"y":33.406021083710144},{"x":31,"y":30.849481274064654},{"x":32,"y":28.382291185684316},{"x":33,"y":26.01350374082544},{"x":34,"y":23.75081117458594},{"x":35,"y":21.60049175063544},{"x":36,"y":19.567386150520154},{"x":37,"y":17.654902868965287},{"x":38,"y":15.865051096626082},{"x":39,"y":14.198498820233112},{"x":40,"y":12.654653242149461}]}</script><div class="pv-foot"><p>Each film uses the selected offset exactly. The percentage allows random scatter around that offset.</p><nav class="ed-links "><a href="films.html#traverse">Full film<span aria-hidden="true" class="ed-go">↗</span></a><a href="flight.html">Aircraft forecast<span aria-hidden="true" class="ed-go">↗</span></a></nav></div><section id="worlds" class="ed-block pw-section"><div><h2>Across possible worlds</h2>
-<p class="pw-help">Choose an input range. Each setting has equal weight. Each bar counts outcomes in a bin. Red marks those at or above the threshold.</p>
-<div class="pw" hidden>
-<div class="pw-controls"><label>From · Mean offset (cm)<select class="pw-from"></select></label>
-<label>To · Mean offset (cm)<select class="pw-to"></select></label></div>
-<svg class="pw-chart" viewBox="0 0 330 90" preserveAspectRatio="none" role="img"></svg><div class="pw-scale" aria-hidden="true"><span></span><span></span></div>
-<div class="pw-cut"><label>Chance of fitting (%) threshold<input type="range" class="pw-edge" aria-label="Move threshold to an observed value"></label><label>Value<input type="number" step="any" class="pw-limit" inputmode="decimal" aria-label="Exact threshold"></label></div>
-<div class="pw-line"><div><span class="pw-label">Output range</span><output class="pw-support"></output></div>
-<div><span class="pw-label">At or above</span><output class="pw-chance"></output></div></div>
-<p class="pw-state" aria-live="polite"></p>
-<button class="pw-reset" type="button">Reset range</button>
-</div></div>
-<div><div class="pw-grid"><h2>One arrival, many possibilities</h2><p>Hold the mean offset fixed and let the arrival vary with a standard deviation of 14 cm. The display above gives the chance of fitting between the closed arms.</p><p>The chart asks a second question. How many of the chosen mean offsets give at least the selected chance of fitting?</p></div></div></section><section class="ed-block" id="theory"><div class="ed-label"><h2>Theory</h2></div><div class="ed-split"><div><h3>Equation</h3><p class="ed-formula">P(fit) = Φ((24 − b) / 14) − Φ((−24 − b) / 14)</p><p>Let b be the mean lateral offset in centimetres. The actual offset is Gaussian with mean b and standard deviation 14 cm. A fit means landing between −24 and +24 cm. Φ is the standard normal cumulative distribution.</p></div><div><h3>Scope</h3><p>One lateral coordinate determines clearance. Rail travel and approach timing are prescribed. This illustration omits rotational error, structural loads and flight control. The percentages apply only to this example.</p></div></div><nav class="ed-links "><a href="https://www.spacex.com/launches/starship-flight-5/">Flight 5 · visual reference<span aria-hidden="true" class="ed-go">↗</span></a></nav></section><div class="pv-related"><nav class="ed-links "><a href="subject-mechanics.html">Analytical mechanics<span aria-hidden="true" class="ed-go">↗</span></a><a href="subject-probability.html">Probability<span aria-hidden="true" class="ed-go">↗</span></a><a href="subject-control.html">Feedback control<span aria-hidden="true" class="ed-go">↗</span></a><a href="subject-dynamics.html">Multibody dynamics<span aria-hidden="true" class="ed-go">↗</span></a></nav></div><nav class="ed-turn"><a href="./#projects">All projects</a><a href="project-writing.html">Next · Ink and graphite<span aria-hidden="true" class="ed-go">↗</span></a></nav></main><footer class="bound"><a href="#top">LeanSim <i aria-hidden="true">↑</i></a><nav aria-label="More resources"><a href="guide.html">User manual</a><a href="api.html">API</a><a href="materials.html">Materials</a><a href="theory.html">Proofs</a><a href="films.html">Films</a><a href="experiments.html#measurements">All experiments</a></nav></footer></body></html>
+<label class="pv-other" hidden>With<select aria-label="Comparison setting"><option value="0">On time</option><option value="1">Late arms</option><option value="2">Low fuel</option></select></label>
+<a class="pv-file" target="_blank" rel="noopener" href="static/bench/studies/return-0.mp4">Open film<span aria-hidden="true" class="ed-go">↗</span></a></div>
+</div></section>
+<section class="ret-instrument" id="flight-record" data-return-src="static/bench/studies/return.json" aria-labelledby="ret-title" aria-busy="true">
+  <div class="ret-heading">
+    <h2 id="ret-title">Flight record</h2>
+    <span class="ret-phase"></span>
+    <span class="ret-clock" hidden>Film <b></b></span>
+  </div>
+  <p class="ret-notice" role="status">Loading the flight traces…</p>
+  <div class="ret-body" hidden>
+    <div class="ret-jumps" role="group" aria-label="Jump to a stage of the film"></div>
+    <div class="ret-runs" role="list" aria-label="Displayed flights"></div>
+    <div class="ret-metrics" role="group" aria-label="Select a quantity to plot"></div>
+    <figure class="ret-figure">
+      <figcaption><span id="ret-axis"></span><span>Film time (s)</span></figcaption>
+      <div class="ret-plot">
+        <svg class="ret-chart" aria-hidden="true" focusable="false"></svg>
+        <input type="range" class="ret-scrub" min="0" value="0" step="any" aria-label="Move through the film and flight traces" aria-describedby="ret-axis ret-note" autocomplete="off">
+      </div>
+    </figure>
+    <div class="ret-bottom">
+      <p id="ret-note">Select a reading to plot it. Drag the graph or use the arrow keys to seek. Each <i>T+</i> clock shows simulated time since separation. The film compresses time.</p>
+      <button class="ret-result" type="button">Jump to outcome <span aria-hidden="true">↗</span></button>
+      <details>
+        <summary>What the readings mean</summary>
+        <p>Height measures the lower pin relative to the unloaded supports. Speed includes motion in all three directions. Tilt is measured from vertical. Offset gives the horizontal distance to the target.</p>
+        <p>Propellant is the mass left on board. The engine count and per-engine throttle show commands. Thrust can persist briefly after shutdown. Gimbal is the engine steering angle. Flow includes attitude control.</p>
+        <p>Vertical speed is positive on ascent. Support sums both rail forces. Travel shows the larger support displacement. The load traces show samples at film frames and can miss a brief peak.</p>
+        <p>The traces join recorded simulation samples. Readings follow the last sample at or before the film clock. The two films share one screen clock in comparison mode. The simulation clocks can differ.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="rs" aria-labelledby="rs-title" id="worlds" data-sweep="static/bench/studies/sweep.json">
+  <h2 id="rs-title">When do the arms close in time?</h2>
+  <p class="rs-intro">Choose the propellant at separation and the delay before the arms move. Each mark shows one return in a different crosswind. All eleven winds have equal weight.</p>
+  <div class="rs-body" hidden>
+    <div class="rs-controls">
+      <fieldset><legend>Starting propellant</legend><div id="rs-load"></div></fieldset>
+      <label for="rs-delay">Arm delay <output id="rs-lag" for="rs-delay"></output></label>
+      <input type="range" id="rs-delay" min="0" max="27" step="1" value="0" autocomplete="off">
+      <div class="rs-ends"><span>0.11 s</span><span>2.80 s</span></div>
+      <button id="rs-sync" type="button">Match the selected film <span aria-hidden="true">↑</span></button>
+    </div>
+    <div class="rs-worlds">
+      <div class="rs-title"><h3>Catches</h3><strong id="rs-count"></strong></div>
+      <div id="rs-runs" role="group" aria-label="Crosswind settings in metres per second"></div>
+      <div class="rs-title rs-scale"><span>Crosswind setting (m/s)</span><span id="rs-stats"></span></div>
+      <p id="rs-info" aria-live="polite"></p>
+      <a href="#try" id="rs-film" hidden>Watch this return <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <div class="rs-key" hidden><span><i data-code="0"></i>Caught</span><span><i data-code="1"></i>Missed</span><span><i data-code="2"></i>Reserve reached</span></div>
+  <p role="status" id="rs-status">Loading the return study…</p>
+  <p class="rs-limit">These counts describe the simulated settings shown here. The film uses a crosswind setting of +4 m/s. Only three settings have films. Changing the study leaves playback alone.</p>
+</section>
+<section class="ed-block" id="theory"><div class="ed-label"><h2>Theory</h2></div>
+<div class="ed-split"><div><h3>From separation to contact</h3>
+<p>The simulated booster separates about 64 km above the supports, still climbing. Its controller turns the vehicle, reverses its horizontal motion and brakes for the tower. Thrust changes the propellant mass. The changing mass affects acceleration.</p>
+<p>Near the tower, the simulation passes the booster’s position, velocity, orientation, rotation and remaining propellant to a contact model. A catch requires the two pins to settle on the moving supports. If the flight reaches its 9 t reserve, the simulation stops.</p></div>
+<div><h3>What the count means</h3>
+<p class="ed-formula">P(catch) = catches / 11</p>
+<p>At each propellant load and arm delay, the model samples eleven crosswind settings from −6 to +14 m/s. A setting scales a wind field that varies with height and time. The fraction is exact for these eleven equally weighted cases.</p>
+<p>The outcomes agreed at three integration step sizes across 1,540 cases. Agreement at these points gives no guarantee between them. The vehicle, atmosphere and supports are idealized. This study uses synthetic inputs and has no flight calibration.</p></div></div>
+<nav class="ed-links"><a href="static/bench/studies/return.json">Film readings · JSON<span aria-hidden="true" class="ed-go">↗</span></a><a href="static/bench/studies/sweep.json">All 1,540 outcomes · JSON<span aria-hidden="true" class="ed-go">↗</span></a><a href="https://www.spacex.com/launches/starship-flight-5/">Flight 5 · visual reference<span aria-hidden="true" class="ed-go">↗</span></a></nav></section>
+<div class="pv-related"><nav class="ed-links "><a href="subject-mechanics.html">Analytical mechanics<span aria-hidden="true" class="ed-go">↗</span></a><a href="subject-probability.html">Probability<span aria-hidden="true" class="ed-go">↗</span></a><a href="subject-control.html">Feedback control<span aria-hidden="true" class="ed-go">↗</span></a><a href="subject-dynamics.html">Multibody dynamics<span aria-hidden="true" class="ed-go">↗</span></a></nav></div><nav class="ed-turn"><a href="./#projects">All projects</a><a href="project-writing.html">Next · Ink and graphite<span aria-hidden="true" class="ed-go">↗</span></a></nav></main><footer class="bound"><a href="#top">LeanSim <i aria-hidden="true">↑</i></a><nav aria-label="More resources"><a href="guide.html">User manual</a><a href="api.html">API</a><a href="materials.html">Materials</a><a href="theory.html">Proofs</a><a href="films.html">Films</a><a href="experiments.html#measurements">All experiments</a></nav></footer></body></html>
