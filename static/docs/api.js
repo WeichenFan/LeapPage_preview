@@ -122,13 +122,13 @@ function examplesFor(x){
 function detail(x){
  if(!x){
    article.innerHTML=`<h2>No matching entries</h2><p class="intro">Try a shorter name or remove a filter. For a physical experiment, start in the <a href="guide.html#subjects">subject guide</a>.</p><button id="clear-empty" class="reset-empty">Clear search and filters</button>`;
-   $('clear-empty').onclick=()=>{$('reset').click();input.focus()};document.title='Search · LeapSim API';return;
+   $('clear-empty').onclick=()=>{$('reset').click();input.focus()};document.title='Search · LeanSim API';return;
  }
- fresh();document.title=x.name+' · LeapSim API';
+ fresh();document.title=x.name+' · LeanSim API';
  const {path,line,end}=x.source;
  const target=x.name.split('.')[0];
  const imp=x.kind==='module'?'import '+x.id:'from '+x.module+' import '+target;
- const url=`https://github.com/WeichenFan/LeapSim/blob/${api.revision||'main'}/${path.split('/').map(encodeURIComponent).join('/')}#L${line}${end>line?'-L'+end:''}`;
+ const url=`https://github.com/WeichenFan/LeanSim/blob/${api.revision||'main'}/${path.split('/').map(encodeURIComponent).join('/')}#L${line}${end>line?'-L'+end:''}`;
  const sig=['constant','type','module','property'].includes(x.kind)?'Declaration':'Signature';
  const alert=x.status==='contract'?'<p class="status-contract">Interface only. This declaration needs a concrete implementation.</p>':'';
  article.innerHTML=`<div class="kicker"><p class="eyebrow"><span class="number">${esc(titles.get(x.package))}</span><span class="divider">/</span>${esc(groups.get(x.domain))}<span class="divider">/</span>${kinds[x.kind]}</p>${linkButton()}</div><h2 class="symbol">${esc(x.name)}</h2>
@@ -139,7 +139,7 @@ function detail(x){
    ${params(x)}${result(x)}${examplesFor(x)}${members(x)}
    ${x.aliases.length?details('Also exported as',`<div class="mini-nav">${x.aliases.map(a=>'<code>'+esc(a)+'</code>').join('')}</div>`):''}
    <p class="definition small">Source &nbsp; <a href="${esc(url)}"><code>${esc(path)}#L${line}${end>line?'–'+end:''}</code> ↗</a> &nbsp; · &nbsp; Repository access required.</p>
-   ${details('About this reference',`<p>Indexed from <a href="https://github.com/WeichenFan/LeapSim/tree/${api.revision}">LeapSim ${esc(api.revision?.slice(0,7))}</a>. Includes declared exports and selected public entry points used by the guides. An entry records a definition. Linked tutorials specify the tested paths.</p><p>Signatures omit implicit receivers. A dash means that the source does not specify a value. Exceptions include documented and explicit branches and can vary by backend. Member and result descriptions may use the implementation to clarify an unannotated return.</p><p>${api.items.filter(r=>r.status==='contract').length} interface-only definitions have a separate label. The LEAP planner lives inside LeapHarness and installs as <code>lap</code>. <a href="guide.html#setup">Installation guide</a></p>`)}`;
+   ${details('About this reference',`<p>Indexed from <a href="https://github.com/WeichenFan/LeanSim/tree/${api.revision}">LeanSim ${esc(api.revision?.slice(0,7))}</a>. Includes declared exports and selected public entry points used by the guides. An entry records a definition. Linked tutorials specify the tested paths.</p><p>Signatures omit implicit receivers. A dash means that the source does not specify a value. Exceptions include documented and explicit branches and can vary by backend. Member and result descriptions may use the implementation to clarify an unannotated return.</p><p>${api.items.filter(r=>r.status==='contract').length} interface-only definitions have a separate label. The LEAP planner lives inside LeapHarness and installs as <code>lap</code>. <a href="guide.html#setup">Installation guide</a></p>`)}`;
  article.querySelector('[data-import]').onclick=async e=>{const b=e.currentTarget;const {copy}=await import('./shared.js');if(await copy(imp)){b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}};
 }
 function render(preferred=null,update=true){

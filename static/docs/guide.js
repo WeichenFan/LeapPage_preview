@@ -7,14 +7,14 @@ import {$,copy,esc,load,uri,sample,table,apiLink,linked,linkButton,details,fresh
 const doc=$('article'),nav=$('guide-nav'),pick=$('choose-topic');
 const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=1228v'))).catch(err=>{unavailable(err);return []});
 const basic='python -m pip install -e .';
-const clone='git clone https://github.com/WeichenFan/LeapSim.git\ncd LeapSim';
+const clone='git clone https://github.com/WeichenFan/LeanSim.git\ncd LeanSim';
 const venv='python -m venv .venv\n. .venv/bin/activate\n'+basic;
 const run='python -m leapsim.examples.kernelir_reach_tube';
 const extra={'leapsim[crystal]':"python -m pip install -e '.[crystal]'",'leapsim[first-order]':"python -m pip install -e '.[first-order]'",'lap[g4]':"python -m pip install -e './leapharness/leap[g4]'"};
 const groupNames={'pendulum':'Pendulum period','shared-heat':'Heat transfer','crystal-modes':'Crystal vibration','flyby':'Gravitational flyby','spring-step':'Two springs','kettle':'Kettle controller','bounded-factor':'Uncertainty bounds','scene-fork':'Branch a scene','lift-goal':'Lift detection','workcell-names':'Workcell names','pose-slack':'Pose constraints','policy-update':'Policy update','franka-step':'Arm response','held-control':'Action gradients'};
 const groups=[
   ['Getting started',[['start','Quickstart'],['setup','Installation'],['subjects','Explore by subject'],['robotics','Robotics'],['coverage','Task coverage'],['agents','For agents']]],
-  ['Worked projects',[["gpu", "GPU batches"], ["own-task", "Train on your own object"], ["resolution", "Adaptive resolution"], ["motion", "Air and inertia"], ["tabletop", "Tabletop transfer"], ["cloning", "Behavior cloning"], ["rl", "Train with PPO"], ["materials", "Material accuracy"], ["extend", "Extend LeapSim"]]],
+  ['Worked projects',[["gpu", "GPU batches"], ["own-task", "Train on your own object"], ["resolution", "Adaptive resolution"], ["motion", "Air and inertia"], ["tabletop", "Tabletop transfer"], ["cloning", "Behavior cloning"], ["rl", "Train with PPO"], ["materials", "Material accuracy"], ["extend", "Extend LeanSim"]]],
   ['Physics',['pendulum','shared-heat','crystal-modes','flyby','spring-step','kettle']],
   ['Simulation',['bounded-factor','scene-fork','lift-goal','workcell-names','pose-slack','franka-step']],
   ['Learning',['held-control','policy-update']],
@@ -48,7 +48,7 @@ function projectDoors(){
 }
 function start(){
  return header('Quickstart','CPU · Linux · Python 3.10+','Will the servo cross its limit?','Run one feedback controller under 513 different loads. Then bound the probability that its position crosses 0.25 at any of 12 control steps.')+
- `<p class="small">Start in a <a href="#setup">LeapSim checkout</a> with a Python environment active. No task data or GPU required.</p>`+
+ `<p class="small">Start in a <a href="#setup">LeanSim checkout</a> with a Python environment active. No task data or GPU required.</p>`+
  projectDoors()+
  sample('Terminal',basic+'\n'+run)+
  `<figure><div class="sheet" id="figure"></div><label class="scrubber">Control step <input type="range" min="0" max="12" value="12" id="tick" step="1"><output id="value" for="tick"></output></label><figcaption class="figure-note"><b>Fig. 1</b><span>The gray band covers the possible positions for a fixed load drawn uniformly from −1 to 1. The red region shows where the position exceeds 0.25. Move the slider to inspect a step.</span></figcaption></figure>`+
@@ -89,7 +89,7 @@ function draw(){
 }
 function setup(){
  return header('Installation','Local checkout','Choose the smallest install for your task','The core package supports Python 3.10 and later. Python 3.11 or 3.12 is a convenient choice for the optional examples here.')+
- `<h3>1. Open the repository</h3><p>Use an existing checkout if you have one. Cloning requires access to the <a href="https://github.com/WeichenFan/LeapSim">LeapSim repository</a>. You can explore the <a href="./#subjects">web experiments</a> without an account.</p>`+
+ `<h3>1. Open the repository</h3><p>Use an existing checkout if you have one. Cloning requires access to the <a href="https://github.com/WeichenFan/LeanSim">LeanSim repository</a>. You can explore the <a href="./#subjects">web experiments</a> without an account.</p>`+
  sample('Linux shell',clone)+`<h3>2. Create a clean environment</h3>`+sample('Terminal',venv)+
  `<h3>3. Run a small check</h3>`+
  sample('Terminal','python -m leapsim.agentic subjects observe mechanics 60')+
@@ -103,7 +103,7 @@ function setup(){
  details('LEAP inside LeapHarness',`<p>Run these commands at the repository root. The pose examples only need the Python planner. For motion checks, install Lean 4.19.0 with Lake and build the checker in the same checkout.</p>`+
  sample('Terminal',extra['lap[g4]']+'\npython -c "import lap; print(lap.__file__)"')+
  sample('Lean motion checks','(cd leapharness/leap/lean && lake build leaplib-check)\nexport LEAPLIB_CHECK="$PWD/leapharness/leap/lean/.lake/build/bin/leaplib-check"\ntest -x "$LEAPLIB_CHECK"')+
- `<p>After updating an editable installation, run the install line again. Check that the printed path ends in <code>leapharness/leap/python/lap/__init__.py</code>. Prepare a fresh <a href="https://github.com/WeichenFan/LeapSim/tree/main/leapharness#prepare-the-bundle">observer bundle</a> to keep the planner, checker and source aligned.</p><p>Keep older traces intact. When reading mixed runs, accept both sets of labels.</p>`+
+ `<p>After updating an editable installation, run the install line again. Check that the printed path ends in <code>leapharness/leap/python/lap/__init__.py</code>. Prepare a fresh <a href="https://github.com/WeichenFan/LeanSim/tree/main/leapharness#prepare-the-bundle">observer bundle</a> to keep the planner, checker and source aligned.</p><p>Keep older traces intact. When reading mixed runs, accept both sets of labels.</p>`+
  table(['Field','Earlier traces','Current traces'],[
    ['Plan event','<code>leap_plus_plan</code>','<code>leap_plan</code>'],
    ['Controller','<code>leap_plus</code>','<code>leap</code>'],
@@ -158,7 +158,7 @@ function agents(slug){
  if(!selectedTasks().includes(t)){filterGroup='All';filterText=''}
  const options=Array.from(new Set(['All','Comparisons','Robotics','Learning','Walkthroughs',...tasks.map(t=>t.group)]));
  return header('For agents',tasks.length+' cases · 50 CPU scripts','Choose a task for an agent','Compare two models, check an output or trace a discrepancy. Each task includes a prompt, a command and a reference result.')+
- `<div class="action-links"><a href="leapsim-examples.zip" download>Download the kit ↓</a><a href="llms.txt">Read llms.txt ↗</a><a href="static/docs/cases.json">Browse cases.json ↗</a><a href="#robotics">Robotics guide ↗</a></div>
+ `<div class="action-links"><a href="leansim-examples.zip" download>Download the kit ↓</a><a href="llms.txt">Read llms.txt ↗</a><a href="static/docs/cases.json">Browse cases.json ↗</a><a href="#robotics">Robotics guide ↗</a></div>
  <details><summary>Longer projects for an agent</summary><p>Open a project and choose “Instructions for an agent” in the step menu. Each brief includes checks and a boundary for its claims.</p>${projectDoors()}</details>
  <details><summary>Research tasks an agent can reproduce</summary>
 <p>Copy a brief into the agent with a clean checkout or the linked archive. Give it a separate output directory and read the generated report before accepting its conclusion.</p>
@@ -194,7 +194,7 @@ ${sample('Audit a walking reward', 'Follow guide.html#rl/tracking. Read all four
  <nav aria-label="Agent cases" id="case-list">${taskLinks(t.id)}</nav></div>
  ${taskBody(t)}</div>
  <h3>Run and report</h3>
- <ol class="instructions"><li>Use an environment with <a href="#setup">LeapSim installed</a>. Extract the kit, enter its directory and inspect the named scripts.</li><li>Read the task, then run it. A match checks the complete printed result. Verify the task’s arithmetic and interpretation separately.</li><li>Record the installed revision and versions. Keep the original inputs, units, observed output and any discrepancy. The reference revision in the kit is <code>${esc(catalog.revision.slice(0,7))}</code>.</li></ol>`+
+ <ol class="instructions"><li>Use an environment with <a href="#setup">LeanSim installed</a>. Extract the kit, enter its directory and inspect the named scripts.</li><li>Read the task, then run it. A match checks the complete printed result. Verify the task’s arithmetic and interpretation separately.</li><li>Record the installed revision and versions. Keep the original inputs, units, observed output and any discrepancy. The reference revision in the kit is <code>${esc(catalog.revision.slice(0,7))}</code>.</li></ol>`+
  details('Commands and JSON results','<div id="case-commands">'+sample('Terminal',commandText(t.id))+'</div>'+
  table(['Exit code','Meaning'],[['0','Each named script matched its reference stdout.'],['1','Inspect error, stderr, exit_code and both outputs in examples[].'],['2','Check the case ID, catalog and kit integrity.']])+
  `<p>The run command emits a JSON object containing <code>passed</code>, <code>environment</code> and <code>examples</code>. Run only trusted local scripts and packages. The command checks file digests. It does not isolate arbitrary code.</p>`)+
@@ -305,7 +305,7 @@ function show(move=false){
  plot?.disconnect();fresh();
  const p=workbook.projects.find(x=>x.id===id);
  doc.innerHTML=(p?projectPage(p,header):r?tutorial(r):({start,setup,subjects:()=>directory(sub),agents:()=>agents(sub),robotics,'own-task':()=>ownTask(header),resolution:()=>resolution(header),motion:()=>motion(header),tabletop:()=>tabletop(header),coverage:()=>coverage(header,sub),help})[id]())+pager;
- document.title=pages[pos][1]+' · LeapSim user guide';
+ document.title=pages[pos][1]+' · LeanSim user guide';
  pick.value=id;
  for(const a of nav.querySelectorAll('a')){
     if(a.hash==='#'+id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');

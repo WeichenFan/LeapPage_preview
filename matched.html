@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#111416">
 <meta name="description" content="Compare a joint correction reward with a matched Gaussian on simulated G1 locomotion. Explore paired cost, failure criteria and nine-command replay.">
-<title>Does reward shape matter? · G1 tracking · LeapSim</title>
+<title>Does reward shape matter? · G1 tracking · LeanSim</title>
 <style>:root{
  --bg:#111416;--ink:#f5f1e9;--ash:#c6c8c5;--gray:#afb4b1;--rule:#383e40;--accent:#ef988d;--tone:#923b3f;--paper:#f3f0e8;
  color-scheme:dark;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;scroll-padding-top:14px
@@ -346,7 +346,7 @@ h1{font-size:clamp(59px,6.3vw,93px);line-height:.975}
 <body>
 <a class="skip" href="#pairs">Skip to the paired results</a>
 <header class="wrap">
-<a class="brand" href="./index.html#subjects" aria-label="LeapSim subjects"><svg viewBox="0 0 37 34" width="36" height="34" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<a class="brand" href="./index.html#subjects" aria-label="LeanSim subjects"><svg viewBox="0 0 37 34" width="36" height="34" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeanSim</a>
 <nav aria-label="Study sections"><a href="#pairs">Pairs</a><a href="#checks">Checks</a><a class="wide" href="#replay">Replay</a><a href="#source">Data ↓</a><button type="button" hidden class="ls-theme" aria-label="Switch appearance">
 <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
 <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
@@ -525,7 +525,7 @@ h1{font-size:clamp(59px,6.3vw,93px);line-height:.975}
 <p>The earlier <a href="./tracking.html">correction experiment</a> used a different Gaussian grouping. The <a href="./horizon.html">training-window study</a> tested shorter learner windows. This study holds the window fixed at 64 controls. The comparisons use separate cohorts.</p></div>
 <div><h3>Fresh seeds, familiar commands</h3>
 <p>Each of 24 seeds initialized one learner per method. All 24 method orders occurred once. Each block used one H100 with separate compilation caches. The four methods used NablaPO on the G1 joystick task in NablaEngine, with 512 worlds per update and the same optimizer and assessment. Initializations were paired. Trajectories could diverge.</p>
-<p>This test covers a familiar command set in simulation. It cannot establish transfer to other tasks, physical walking, safety or a general speed ranking. These clocks measure this training setup, without a LeapSim throughput comparison.</p>
+<p>This test covers a familiar command set in simulation. It cannot establish transfer to other tasks, physical walking, safety or a general speed ranking. These clocks measure this training setup, without a LeanSim throughput comparison.</p>
 </div></div>
 <details class="fold interactive"><summary>Numerical checks and all six fall counts</summary><div id="solver"></div>
 <p class="sub">Forward limits count solver iteration-limit events during training. Counters cover through update 1,491 and omit nine updates. They show no nonfinite backward rows, nonfinite cotangents or replay mismatches in the covered intervals. Falls sum over all six checkpoints.</p></details>

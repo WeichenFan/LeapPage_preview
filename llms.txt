@@ -1,13 +1,13 @@
-# LeapSim
+# LeanSim
 
-> Python examples and API metadata for simulation and model analysis. The reference uses LeapSim 0.1.6 at source revision ee67eccbd83c84ac496c79a1dcc71c7f3fc0feae.
+> Python examples and API metadata for simulation and model analysis. The reference uses LeanSim 0.1.6 at source revision ee67eccbd83c84ac496c79a1dcc71c7f3fc0feae.
 
 ## Start here
 
 - [Guide](https://weichenfan.github.io/LeapPage_preview/guide.html) gives installation steps, short walkthroughs and their assumptions.
 - [API reference](https://weichenfan.github.io/LeapPage_preview/api.html) lists 1,318 entries with signatures, aliases and source locations.
 - [Agent instructions](https://weichenfan.github.io/LeapPage_preview/guide.html#agents) cover 57 cases. The [robotics guide](https://weichenfan.github.io/LeapPage_preview/guide.html#robotics) separates tested CPU commands from source-reviewed CUDA examples.
-- [Example kit](https://weichenfan.github.io/LeapPage_preview/leapsim-examples.zip) contains 50 Python scripts, expected output, a checker, an agent runner and six JSON references. Install the package separately from a checkout you can access.
+- [Example kit](https://weichenfan.github.io/LeapPage_preview/leansim-examples.zip) contains 50 Python scripts, expected output, a checker, an agent runner and six JSON references. Install the package separately from a checkout you can access.
 
 ## Film and simulation data
 
@@ -27,7 +27,7 @@ Reproduce against source ee67eccbd83c84ac496c79a1dcc71c7f3fc0feae. Access to the
 - [Behavior cloning](https://weichenfan.github.io/LeapPage_preview/guide.html#cloning)
 - [Train with PPO](https://weichenfan.github.io/LeapPage_preview/guide.html#rl)
 - [Material accuracy](https://weichenfan.github.io/LeapPage_preview/guide.html#materials)
-- [Extend LeapSim](https://weichenfan.github.io/LeapPage_preview/guide.html#extend)
+- [Extend LeanSim](https://weichenfan.github.io/LeapPage_preview/guide.html#extend)
 - [Project instructions and figure data](https://weichenfan.github.io/LeapPage_preview/static/docs/projects.json) include prompts and checks. In each section, replace @@CODEi@@ with the text of the zero-based entry i in codes.
 - [Drawer evaluation](https://weichenfan.github.io/LeapPage_preview/static/docs/drawer.csv) pairs dense and sparse PPO by training seed. Treat each pair as one observation when estimating uncertainty.
 - [Prediction radii](https://weichenfan.github.io/LeapPage_preview/guide.html#materials/radius) calibrate a tolerance on nine synthetic observations. Compare [held pushes on four surfaces](https://weichenfan.github.io/LeapPage_preview/pushing.html).

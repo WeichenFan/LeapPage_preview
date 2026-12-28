@@ -2,8 +2,8 @@
 <html lang="en" class="ls-paper" data-report="resolution"><head>
 <script src="static/themes/theme.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Adaptive resolution · LeapSim</title>
-<meta name="description" content="Explore six recorded LeapSim experiments, from gripper feedback to the static equilibrium of ideal spring stacks spanning a micrometre or a kilometre.">
+<title>Adaptive resolution · LeanSim</title>
+<meta name="description" content="Explore six recorded LeanSim experiments, from gripper feedback to the static equilibrium of ideal spring stacks spanning a micrometre or a kilometre.">
 <meta name="theme-color" content="#faf9f6">
 <link rel="icon" href="static/img/brand.svg" type="image/svg+xml">
 <link rel="stylesheet" href="static/paper/edition.css">
@@ -16,7 +16,7 @@
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
 <header class="bar bound" id="top">
-<a class="mark" href="./" aria-label="LeapSim home"><svg viewBox="0 0 37 34" width="36" height="34" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<a class="mark" href="./" aria-label="LeanSim home"><svg viewBox="0 0 37 34" width="36" height="34" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeanSim</a>
 <nav aria-label="Sections"><a href="./#subjects">Subjects</a><a href="./#archive">Law library</a><a href="materials.html">Materials</a><a href="films.html">Films</a><a class="api" href="api.html">API</a></nav>
 <button type="button" hidden class="ls-theme" aria-label="Switch appearance">
 <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
@@ -581,21 +581,21 @@
 <section class="chapter" id="replay" aria-labelledby="replay-title">
   <header class="chapter-head">
     <h2 id="replay-title">Reproduce the comparison</h2>
-    <p>Start with the <a href="guide.html#resolution">adaptive resolution tutorial</a> in a <a href="guide.html#setup">LeapSim checkout</a>. For commands that use CUDA and CuPy, see <a href="guide.html#gpu">GPU setup</a>.</p>
+    <p>Start with the <a href="guide.html#resolution">adaptive resolution tutorial</a> in a <a href="guide.html#setup">LeanSim checkout</a>. For commands that use CUDA and CuPy, see <a href="guide.html#gpu">GPU setup</a>.</p>
   </header>
   <div class="notes">
     <div>
       <h3>Bonded columns</h3>
       <pre tabindex="0" aria-label="Run the column comparison"><code>python -m leapsim.examples.observe_chain \
   --steps 24 --budget 306 --gpu --history</code></pre>
-      <p>In <a href="https://github.com/WeichenFan/LeapSim/blob/a6d9db48ebe9d82e826f81f9cb5bf42b76f481eb/leapsim/examples/observe_chain.py"><code>observe_chain.py</code></a>, follow <code>_choices</code> into <code>_run</code>. Check the two viewing positions and compare <code>contact_mean_force_N</code> at step 7. The budget argument controls Mixed only. Omit <code>--gpu</code> to use NumPy.</p>
+      <p>In <a href="https://github.com/WeichenFan/LeanSim/blob/a6d9db48ebe9d82e826f81f9cb5bf42b76f481eb/leapsim/examples/observe_chain.py"><code>observe_chain.py</code></a>, follow <code>_choices</code> into <code>_run</code>. Check the two viewing positions and compare <code>contact_mean_force_N</code> at step 7. The budget argument controls Mixed only. Omit <code>--gpu</code> to use NumPy.</p>
       <a class="download" href="static/resolution/chain.json" download>Force report <span aria-hidden="true">↓</span></a>
     </div>
     <div>
       <h3>Argon gap</h3>
       <pre tabindex="0" aria-label="Run the heat comparison"><code>python -m leapsim.examples.observe_gap \
   --worlds 2 --steps 100 --slots 88</code></pre>
-      <p>In <a href="https://github.com/WeichenFan/LeapSim/blob/a6d9db48ebe9d82e826f81f9cb5bf42b76f481eb/leapsim/examples/observe_gap.py"><code>observe_gap.py</code></a>, read <code>plan</code>, then the history in <code>_run</code>. Subtract Full’s <code>strip_J</code> from Adaptive’s for the same world and exchange. Compare the final <code>updates</code> counts separately.</p>
+      <p>In <a href="https://github.com/WeichenFan/LeanSim/blob/a6d9db48ebe9d82e826f81f9cb5bf42b76f481eb/leapsim/examples/observe_gap.py"><code>observe_gap.py</code></a>, read <code>plan</code>, then the history in <code>_run</code>. Subtract Full’s <code>strip_J</code> from Adaptive’s for the same world and exchange. Compare the final <code>updates</code> counts separately.</p>
       <a class="download" href="static/resolution/gap.json" download>Heat report <span aria-hidden="true">↓</span></a>
     </div>
   </div>
@@ -611,7 +611,7 @@ do
 done</code></pre>
     </div>
     <div>
-      <p>Run this example on CPU. In <a href="https://github.com/WeichenFan/LeapSim/blob/a6d9db48ebe9d82e826f81f9cb5bf42b76f481eb/leapsim/examples/observe_drawer.py"><code>observe_drawer.py</code></a>, trace the required pull spacing through <code>run</code>. Compare <code>levels</code> at steps 20 and 21. Sum the per-step <code>transferred_J</code> values and compare the total with <code>heat_to_pull_J</code>.</p>
+      <p>Run this example on CPU. In <a href="https://github.com/WeichenFan/LeanSim/blob/a6d9db48ebe9d82e826f81f9cb5bf42b76f481eb/leapsim/examples/observe_drawer.py"><code>observe_drawer.py</code></a>, trace the required pull spacing through <code>run</code>. Compare <code>levels</code> at steps 20 and 21. Sum the per-step <code>transferred_J</code> values and compare the total with <code>heat_to_pull_J</code>.</p>
       <nav aria-label="Drawer reports">
         <a class="download" href="static/resolution/drawer/camera.json" download>Camera <span aria-hidden="true">↓</span></a>
         <a class="download" href="static/resolution/drawer/adaptive.json" download>Adaptive <span aria-hidden="true">↓</span></a>
@@ -626,7 +626,7 @@ done</code></pre>
   --device cuda --work 24 --input-bytes 192</code></pre>
     </div>
     <div>
-      <p>In <a href="https://github.com/WeichenFan/LeapSim/blob/a6d9db48ebe9d82e826f81f9cb5bf42b76f481eb/leapsim/examples/observe_contact.py"><code>observe_contact.py</code></a>, follow <code>sense</code> into <code>episode</code>. Find <code>trip_tick</code>, then inspect the next recorded <code>command</code>. Compare <code>pad_moment_Nm</code> with the 32-bin <code>shadow_moment_Nm</code> on the same motion.</p>
+      <p>In <a href="https://github.com/WeichenFan/LeanSim/blob/a6d9db48ebe9d82e826f81f9cb5bf42b76f481eb/leapsim/examples/observe_contact.py"><code>observe_contact.py</code></a>, follow <code>sense</code> into <code>episode</code>. Find <code>trip_tick</code>, then inspect the next recorded <code>command</code>. Compare <code>pad_moment_Nm</code> with the 32-bin <code>shadow_moment_Nm</code> on the same motion.</p>
       <a class="download" href="static/resolution/press.json" download>Feedback report <span aria-hidden="true">↓</span></a>
     </div>
   </div>
@@ -642,7 +642,7 @@ run_stack --span kilometre --device cuda
 run_stack --span kilometre --no-insert</code></pre>
     </div>
     <div>
-      <p>In <a href="https://github.com/WeichenFan/LeapSim/blob/a6d9db48ebe9d82e826f81f9cb5bf42b76f481eb/leapsim/examples/observe_stack.py"><code>observe_stack.py</code></a>, follow <code>specimen</code> into <code>axial_balance</code>. Compare <code>represented_bonds</code> with <code>records</code>. A reduced span reports its own extension and leaves <code>first_bond_extension_m</code> empty.</p>
+      <p>In <a href="https://github.com/WeichenFan/LeanSim/blob/a6d9db48ebe9d82e826f81f9cb5bf42b76f481eb/leapsim/examples/observe_stack.py"><code>observe_stack.py</code></a>, follow <code>specimen</code> into <code>axial_balance</code>. Compare <code>represented_bonds</code> with <code>records</code>. A reduced span reports its own extension and leaves <code>first_bond_extension_m</code> empty.</p>
       <nav aria-label="Stack reports">
         <a class="download" href="static/resolution/stack/reduced.json" download>Compact reduced ↓</a>
         <a class="download" href="static/resolution/stack/explicit.json" download>Compact explicit ↓</a>
@@ -657,5 +657,5 @@ run_stack --span kilometre --no-insert</code></pre>
   </div>
 </section>
 </main>
-<footer class="bound"><a href="#top">LeapSim <i aria-hidden="true">↑</i></a><nav aria-label="More resources"><a href="guide.html">User manual</a><a href="api.html">API</a><a href="theory.html">Proofs</a><a href="films.html">Films</a><a href="experiments.html#measurements">All experiments</a></nav></footer>
+<footer class="bound"><a href="#top">LeanSim <i aria-hidden="true">↑</i></a><nav aria-label="More resources"><a href="guide.html">User manual</a><a href="api.html">API</a><a href="theory.html">Proofs</a><a href="films.html">Films</a><a href="experiments.html#measurements">All experiments</a></nav></footer>
 </body></html>

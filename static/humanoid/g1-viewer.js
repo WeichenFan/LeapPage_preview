@@ -1,4 +1,4 @@
-// LeapSim G1 player. The included mesh is derived from MuJoCo Menagerie.
+// LeanSim G1 player. The included mesh is derived from MuJoCo Menagerie.
 // Preserve LICENSE-G1.txt alongside the mesh. All distances are metres.
 const baseMesh = new URL('./g1.mesh.gz', import.meta.url);
 const PI=Math.PI, clamp=(x,a,b)=>Math.max(a,Math.min(x,b));

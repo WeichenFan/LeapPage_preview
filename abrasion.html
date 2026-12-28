@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Impact abrasion · LeapSim</title>
+<title>Impact abrasion · LeanSim</title>
 <meta name="description" content="How well do two energy laws predict material lost per collision? Compare aggregate forecasts from steel impacts on brick at five drop heights.">
 <style>:root{
  color-scheme:dark;--bg:#101416;--fg:#f3f1e8;--muted:#b2b9ba;--red:#f29885;--cool:#b6d1dc;--rule:#394043;--soft:#1c2224;
@@ -171,7 +171,7 @@ footer p{font-size:.87rem;color:var(--muted);margin:0 0 13px;max-width:1000px}fo
 </head>
 <body>
 <a class="skip" href="#experiment">Skip to the comparison</a>
-<header class="wrap top"><a class="brand" href="./">LeapSim</a><a href="./#measurements">Measurements</a><nav aria-label="Study links"><a href="./theory.html#abrasion/volume">Theory ↗</a><a href="./guide.html#materials/forecast">Guide ↗</a><button type="button" hidden class="ls-theme" aria-label="Switch appearance">
+<header class="wrap top"><a class="brand" href="./">LeanSim</a><a href="./#measurements">Measurements</a><nav aria-label="Study links"><a href="./theory.html#abrasion/volume">Theory ↗</a><a href="./guide.html#materials/forecast">Guide ↗</a><button type="button" hidden class="ls-theme" aria-label="Switch appearance">
 <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
 <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
 </button></nav></header>
@@ -364,7 +364,7 @@ footer p{font-size:.87rem;color:var(--muted);margin:0 0 13px;max-width:1000px}fo
 <p>Extract the <a href="./abrasion-example.zip" download>example code</a>. Download <code>Masteller_Chandler_Bower_Impact_Data_Table.xlsx</code> separately from <a href="https://doi.org/10.5281/zenodo.10912761">Zenodo</a>. Place a copy named <code>impact.xlsx</code> in <code>examples/abrasion</code>. The independent check uses only the Python standard library.</p>
 <pre><code>cd examples/abrasion
 python3 check.py impact.xlsx</code></pre>
-<p>For the full forecast, use LeapSim and <code>openpyxl</code> from the same directory. Start with fresh output names. Freeze the plan before revealing the higher-drop measurements. The digest checks the forecast bytes. It cannot establish when the plan was chosen.</p>
+<p>For the full forecast, use LeanSim and <code>openpyxl</code> from the same directory. Start with fresh output names. Freeze the plan before revealing the higher-drop measurements. The digest checks the forecast bytes. It cannot establish when the plan was chosen.</p>
 <pre><code>python3 impact.py prepare impact.xlsx -o plan.json
 python3 -m leapsim.agentic forecast freeze plan.json -o forecast.json
 expected=4f76a646f1bd13c19d4f5f8d40b52a10ad0feb3881563290c090d2b2da1c313e

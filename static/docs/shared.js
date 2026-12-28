@@ -59,7 +59,7 @@ export function table(labels,rows,em=-1,caption=''){
 }
 export const details=(name,html)=>`<details><summary>${esc(name)}</summary>${html}</details>`;
 export function unavailable(err){
-  $('article').innerHTML=`<h2>Documentation unavailable</h2><p>Reload this page with a network connection or open the <a href="llms.txt">text guide</a>. For offline examples, use the <a href="leapsim-examples.zip" download>downloadable kit</a>.</p>`;
+  $('article').innerHTML=`<h2>Documentation unavailable</h2><p>Reload this page with a network connection or open the <a href="llms.txt">text guide</a>. For offline examples, use the <a href="leansim-examples.zip" download>downloadable kit</a>.</p>`;
   const bar=$('hit-count');if(bar)bar.textContent='Index unavailable';
   console.error(err);
 }

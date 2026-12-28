@@ -1,4 +1,4 @@
-/* A two-experiment chapter in the LeapSim research edition. */
+/* A two-experiment chapter in the LeanSim research edition. */
 .resolution {
   --space: clamp(1.5rem, 3vw, 2.25rem);
   --thin: 1px solid var(--rule);

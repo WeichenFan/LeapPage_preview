@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="A paired G1 simulation study. Adding a one-step tracking score reduced the number of policies that met the walking target on time. Explore all 24 pairs and nine replay commands.">
-<title>When a reward hurts tracking · LeapSim</title>
+<title>When a reward hurts tracking · LeanSim</title>
 <style>:root{--bg:#111416;--ink:#f5f1e9;--ash:#c8cac6;--quiet:#aeb2b1;--accent:#eb8d82;--rule:#383e40;--panel:#1a1e20;accent-color:var(--accent)}
 *{box-sizing:border-box}
 body,figure,h1,h2,h3,p,dd,dl,fieldset{margin:0}
@@ -161,8 +161,8 @@ footer nav{min-height:80px;justify-content:start;gap:clamp(18px,4vw,48px)}
 </head>
 <body>
 <a href="#results" class="skip">Skip to paired costs</a>
-<header><nav class="wrap" aria-label="LeapSim"><a href="./#learning" class="brand">
-<svg viewBox="0 0 37 34" width="36" height="34" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<header><nav class="wrap" aria-label="LeanSim"><a href="./#learning" class="brand">
+<svg viewBox="0 0 37 34" width="36" height="34" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeanSim</a>
 <span class="eyebrow navtag">G1 &nbsp; / &nbsp; Reward design</span>
 <div class="links"><a href="g1.html">G1 studies</a><a href="guide.html#rl" class="wide">RL guide ↗</a></div><button type="button" hidden class="ls-theme" aria-label="Switch appearance">
 <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
@@ -283,7 +283,7 @@ footer nav{min-height:80px;justify-content:start;gap:clamp(18px,4vw,48px)}
 </details>
 <details class="fold"><summary>Temporal scaling and source references</summary>
 <div class="pair prose"><p>Time rescales each action gradient before the original target rule. Its multiplier at time t is √[(E + 10⁻²⁴) / (Eₜ + 10⁻²⁴)], clipped to [⅓, 3]. Eₜ averages squared gradient norms in setpoint units across nonzero world rows. E pools such rows across all control times. An empty mean uses a denominator of one.</p>
-<p><a href="https://github.com/sailab-ai/NablaPO/tree/7519cca7154688844a46f1864e962f509298730f">NablaPO, revision 7519cca7</a> · <a href="https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/configs/demos/joystick_early.toml">G1 setup</a> · <a href="https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/src/nablapo/core/targets.py">Action targets</a> · <a href="https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/src/nablapo/tasks/joystick/env.py">Tracking terms</a> · <a href="https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/src/nablapo/tasks/joystick/evaluate.py">Scoring</a> · <a href="https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/configs/eval/joystick_grid.toml">Nominal grid</a> · <a href="https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/configs/eval/joystick_grid_dr.toml">Randomized grid</a>. Time and Reach are changes made for this comparison. The runs do not measure LeapSim throughput.</p>
+<p><a href="https://github.com/sailab-ai/NablaPO/tree/7519cca7154688844a46f1864e962f509298730f">NablaPO, revision 7519cca7</a> · <a href="https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/configs/demos/joystick_early.toml">G1 setup</a> · <a href="https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/src/nablapo/core/targets.py">Action targets</a> · <a href="https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/src/nablapo/tasks/joystick/env.py">Tracking terms</a> · <a href="https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/src/nablapo/tasks/joystick/evaluate.py">Scoring</a> · <a href="https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/configs/eval/joystick_grid.toml">Nominal grid</a> · <a href="https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/configs/eval/joystick_grid_dr.toml">Randomized grid</a>. Time and Reach are changes made for this comparison. The runs do not measure LeanSim throughput.</p>
 <p><a href="https://arxiv.org/abs/2611.39503">Lu et al. on first-order policy learning</a> · <a href="https://arxiv.org/abs/2612.14423">NablaEngine</a> · <a href="https://mujoco.org/">MuJoCo</a>.</p>
 <p><a href="https://people.eecs.berkeley.edu/~sastry/pubs/Pdfs%20of%202008/AbateProbabilistic2008.pdf">Abate et al. (2008)</a> discuss probabilistic reachability over a horizon. This study uses one simulated successor only. The score does not predict the probability of a trajectory event.</p>
 </div>

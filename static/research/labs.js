@@ -1,4 +1,4 @@
-// LeapSim · one control per experiment. Time changes the illustration only.
+// LeanSim · one control per experiment. Time changes the illustration only.
 // drawLab expects a DPR-scaled two-dimensional context and CSS dimensions.
 const {sin,cos,sqrt,abs,exp,log,pow,PI,atan2,min,max,floor,ceil}=Math;
 const TAU=2*PI,DEG=PI/180;

@@ -4,9 +4,9 @@
 <script src="static/themes/theme.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LeapSim · Agentic Physics for Robot Learning</title>
-<meta name="description" content="Simulate robot actions and physical systems in parallel. Run experiments across 36 subjects, inspect 100 materials and build your first task with LeapSim.">
-<meta property="og:title" content="LeapSim · Agentic Physics for Robot Learning">
+<title>LeanSim · Agentic Physics for Robot Learning</title>
+<meta name="description" content="Simulate robot actions and physical systems in parallel. Run experiments across 36 subjects, inspect 100 materials and build your first task with LeanSim.">
+<meta property="og:title" content="LeanSim · Agentic Physics for Robot Learning">
 <meta property="og:image" content="https://weichenfan.github.io/LeapPage_preview/static/lab/traverse.webp?v=air48">
 <meta name="theme-color" content="#faf9f6">
 <link rel="icon" href="static/img/brand.svg" type="image/svg+xml">
@@ -15,9 +15,10 @@
 <link rel="stylesheet" href="static/themes/theme.css">
 <link rel="stylesheet" href="static/lab/film.css?v=air48">
 <script defer src="static/lab/film.js?v=air48"></script>
+<link rel="stylesheet" href="static/research/experiments.css?v=1">
 </head><body><a class="skip" href="#main">Skip to main content</a>
 <header class="bar bound" id="top">
-<a class="mark" href="./" aria-label="LeapSim home"><svg viewBox="0 0 37 34" width="36" height="34" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<a class="mark" href="./" aria-label="LeanSim home"><svg viewBox="0 0 37 34" width="36" height="34" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeanSim</a>
 <nav aria-label="Sections"><a href="#subjects">Subjects</a><a href="#archive">Law library</a><a href="materials.html">Materials</a><a href="films.html">Films</a><a class="api" href="api.html">API</a></nav>
 <button type="button" hidden class="ls-theme" aria-label="Switch appearance">
 <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
@@ -33,7 +34,7 @@
   </picture>
   <div class="prose">
     <h1 id="name">From molecular dynamics <br>to a robot’s grasp.</h1>
-    <p>Run thousands of physics experiments in parallel with LeapSim.</p>
+    <p>LeanSim lets you test a robot’s next move across thousands of simulated worlds.</p>
     <div class="film-actions">
       <a class="start" href="#subjects">Explore subjects <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg></a>
       <a class="film-open" href="films.html#traverse" aria-label="Watch From air to atoms with scene descriptions"><span>Watch film</span><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><path d="M2 7V2h5m6 0h5v5M2 13v5h5m6 0h5v-5"/></svg></a>
@@ -45,7 +46,7 @@
   </div>
 </div>
 <div class="bound">
-<div class="ways" aria-label="What you can do with LeapSim">
+<div class="ways" aria-label="What you can do with LeanSim">
 <a href="guide.html#tabletop"><h3>Build a scene <i>↗</i></h3><p>Set up a robot, choose a material and define a successful lift.</p></a>
 <a href="guide.html#own-task"><h3>Train a policy <i>↗</i></h3><p>Import an object, train an actor and replay it in new worlds.</p></a>
 <a href="resolution.html"><h3>Choose detail <i>↗</i></h3><p>See how a contact changes the force, even after it leaves the frame.</p></a>
@@ -65,36 +66,67 @@
 </figure>
 </details></div>
 </section><section id="subjects" class="bound major" aria-labelledby="subjects-title">
-<div class="heading"><h2 id="subjects-title">Subjects</h2><nav aria-label="Explore subjects"><a href="#explore">All 36 subjects ↓</a><a href="motion.html">Wing and seat ↗</a><a href="materials.html">100 materials in motion ↗</a><a href="experiments.html#measurements">Research index ↗</a></nav></div>
-<div class="features"><a class="feature" href="tabletop.html"><div class="photo"><img src="static/tabletop/lift.webp" alt="A white arm lifts a red cube above a wooden tray." width="960" height="540" loading="lazy" decoding="async"></div><h3>Manipulation<i aria-hidden="true">↗</i></h3><p>Will the cube reach the tray?</p></a><a class="feature" href="gait.html"><div class="photo"><img src="static/films/control-g1-wide.webp" alt="A Unitree G1 humanoid strides forward." width="960" height="540" loading="lazy" decoding="async"></div><h3>Humanoid control<i aria-hidden="true">↗</i></h3><p>Can G1 follow a changing command?</p></a><a class="feature" href="argon.html"><div class="photo"><img src="static/paper/cell.webp" alt="An illuminated cell of moving argon particles." width="960" height="540" loading="lazy" decoding="async"></div><h3>Molecular dynamics<i aria-hidden="true">↗</i></h3><p>How hard does a gas push back?</p></a><a class="feature" href="erasure.html"><div class="photo"><img src="static/writing/pencil-medium.jpg" alt="A magnified graphite tip leaves a line on paper." width="960" height="540" loading="lazy" decoding="async"></div><h3>Tribology<i aria-hidden="true">↗</i></h3><p>What stays on the paper?</p></a><a class="feature" href="fusion.html"><div class="photo"><img src="static/fusion/torus.png" alt="A glowing plasma ring in a vessel." width="960" height="540" loading="lazy" decoding="async"></div><h3>Plasma control<i aria-hidden="true">↗</i></h3><p>How much delay can feedback tolerate?</p></a><a class="feature" href="experiments.html#voyager"><div class="photo"><img src="static/films/gravity-cover.jpg" alt="Jupiter and the trajectory of Voyager 1." width="960" height="540" loading="lazy" decoding="async"></div><h3>Orbital mechanics<i aria-hidden="true">↗</i></h3><p>How did Jupiter speed up Voyager 1?</p></a></div>
-    <div id="explore" tabindex="-1" aria-labelledby="explore-title">
-      <div class="study-heading"><h3 id="explore-title">All 36 subjects</h3><a href="theory.html">Theory &amp; proofs ↗</a></div>
-      <div id="study-families" role="group" aria-label="Choose a division"></div>
-      <div id="study-areas" role="group" aria-label="Choose an experiment"></div>
-      <div class="study-experiment">
-        <figure>
-          <canvas id="study-canvas" role="img" aria-label="Experiment illustration"></canvas>
-          <figcaption>
-            <button type="button" id="study-play">Pause</button>
-            <span>Illustration · time rescaled</span>
-            <a id="study-link" href="#explore">Link ↗</a>
-          </figcaption>
-        </figure>
-        <div class="study-choice">
-          <h3 id="study-title" aria-live="polite">Analytical mechanics</h3>
-          <p id="study-blurb">Loading the experiment…</p>
-          <div class="study-slide"><label for="study-dial"><span id="study-param"></span><output for="study-dial" id="study-value"></output></label>
-            <input type="range" id="study-dial" disabled>
-          </div>
-          <div class="study-metric"><span id="study-measure"></span><output for="study-dial" id="study-reading"></output></div>
-          <p id="study-eqn" class="study-math"></p>
+  <div id="explore" tabindex="-1" aria-labelledby="subjects-title">
+    <div class="heading">
+      <h2 id="subjects-title">Subjects</h2>
+      <div class="directory-tools">
+        <button type="button" id="directory-open" aria-haspopup="dialog" aria-controls="directory">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6.6" cy="6.6" r="5.4"/><path d="m10.5 10.5 4.6 4.6"/></svg>
+          <span id="explore-title">Browse all 36</span>
+        </button>
+        <div class="turn-page">
+          <button type="button" id="study-prev" aria-label="Previous experiment">←</button>
+          <button type="button" id="study-next" aria-label="Next experiment">→</button>
         </div>
       </div>
-      <details class="study-dive" id="study-why"><summary>Equation, assumptions and proof</summary><div class="study-columns" id="study-detail"></div></details>
-      <details class="study-dive" id="study-number"><summary>Check the calculation</summary><div class="study-columns" id="study-numbers"></div></details>
-      <details class="study-dive" id="study-how"><summary>Further experiments and related laws</summary><div class="study-columns" id="study-tasks"></div></details>
-      <noscript><p>The 36 controls need JavaScript. <a href="static/research/subjects.json">Read the full catalog and references</a>.</p></noscript>
     </div>
+    <dialog id="directory" aria-labelledby="directory-title">
+      <div class="directory-head"><h3 id="directory-title">Find an experiment</h3><button type="button" aria-label="Close directory" id="directory-close">×</button></div>
+      <input type="search" id="directory-query" autocomplete="off" aria-label="Search by subject, topic or question" placeholder="Search subjects and questions" autofocus>
+      <div id="directory-list"></div>
+      <p id="directory-empty" role="status" hidden>No matches. Try a broader term.</p>
+    </dialog>
+    <div id="study-families" role="group" aria-label="Choose a division"></div>
+    <div class="study-mobile">
+      <label><span class="unseen">Division</span><select id="study-field"></select></label>
+      <label><span class="unseen">Experiment</span><select id="study-topic"></select></label>
+    </div>
+    <div class="study-experiment">
+      <div id="study-areas" role="group" aria-label="Choose an experiment"></div>
+      <figure>
+        <canvas id="study-canvas" role="img" aria-label="Experiment illustration"></canvas>
+        <figcaption>
+          <button type="button" id="study-play">Pause</button>
+          <span id="study-mode">Time rescaled</span>
+          <a id="study-link" href="#explore" title="Open this experiment">Permalink ↗</a>
+        </figcaption>
+      </figure>
+      <div class="study-choice">
+        <div class="study-byline"><span id="study-index"></span> <span id="study-title">Analytical mechanics</span></div>
+        <h3 id="study-question" aria-live="polite">Does a wider swing take longer?</h3>
+        <p id="study-blurb">Loading the experiment…</p>
+        <div class="study-slide">
+          <label for="study-dial"><span id="study-param"></span><output for="study-dial" id="study-value" aria-live="off"></output></label>
+          <input type="range" id="study-dial" disabled>
+        </div>
+        <div class="study-metric"><span id="study-measure"></span><output for="study-dial" aria-live="off" id="study-reading"></output></div>
+        <p class="study-explain" id="study-read"></p>
+        <div class="study-actions">
+          <a id="study-python" href="guide.html#subjects">Run in Python <i>↗</i></a>
+          <button type="button" id="study-reset">Reset</button>
+        </div>
+      </div>
+    </div>
+    <details class="study-dive" id="study-why"><summary>Equation, assumptions and proof</summary><div class="study-columns" id="study-detail"></div></details>
+    <details class="study-dive" id="study-number"><summary>Check the calculation</summary><div class="study-columns" id="study-numbers"></div></details>
+    <details class="study-dive" id="study-how"><summary>Try another experiment</summary><div class="study-columns" id="study-tasks"></div></details>
+    <noscript><p>Interactive experiments need JavaScript. <a href="static/research/subjects.json">Read the catalog and references</a>.</p></noscript>
+  </div>
+  <details id="studies" class="study-dive">
+    <summary>Films and case studies</summary>
+    <nav aria-label="Related studies"><a href="motion.html">Wing and seat ↗</a><a href="materials.html">100 materials in motion ↗</a><a href="experiments.html#measurements">Research index ↗</a></nav>
+    <div class="features"><a class="feature" href="tabletop.html"><div class="photo"><img src="static/tabletop/lift.webp" alt="A white arm lifts a red cube above a wooden tray." width="960" height="540" loading="lazy" decoding="async"></div><h3>Manipulation<i aria-hidden="true">↗</i></h3><p>Will the cube reach the tray?</p></a><a class="feature" href="gait.html"><div class="photo"><img src="static/films/control-g1-wide.webp" alt="A Unitree G1 humanoid strides forward." width="960" height="540" loading="lazy" decoding="async"></div><h3>Humanoid control<i aria-hidden="true">↗</i></h3><p>Can G1 follow a changing command?</p></a><a class="feature" href="argon.html"><div class="photo"><img src="static/paper/cell.webp" alt="An illuminated cell of moving argon particles." width="960" height="540" loading="lazy" decoding="async"></div><h3>Molecular dynamics<i aria-hidden="true">↗</i></h3><p>How hard does a gas push back?</p></a><a class="feature" href="erasure.html"><div class="photo"><img src="static/writing/pencil-medium.jpg" alt="A magnified graphite tip leaves a line on paper." width="960" height="540" loading="lazy" decoding="async"></div><h3>Tribology<i aria-hidden="true">↗</i></h3><p>What stays on the paper?</p></a><a class="feature" href="fusion.html"><div class="photo"><img src="static/fusion/torus.png" alt="A glowing plasma ring in a vessel." width="960" height="540" loading="lazy" decoding="async"></div><h3>Plasma control<i aria-hidden="true">↗</i></h3><p>How much delay can feedback tolerate?</p></a><a class="feature" href="experiments.html#voyager"><div class="photo"><img src="static/films/gravity-cover.jpg" alt="Jupiter and the trajectory of Voyager 1." width="960" height="540" loading="lazy" decoding="async"></div><h3>Orbital mechanics<i aria-hidden="true">↗</i></h3><p>How did Jupiter speed up Voyager 1?</p></a></div>
+  </details>
 </section>
 <section id="archive" class="bound major" aria-labelledby="archive-title">
 <div class="heading"><h2 id="archive-title">Law library</h2><a href="theory.html">Proofs &amp; references ↗</a></div>
@@ -115,10 +147,10 @@
 <nav aria-label="Manual chapters"><a href="guide.html#setup">Installation</a><a href="guide.html#tabletop">Tabletop manipulation</a><a href="guide.html#robotics">Supported robots</a>
 <a href="guide.html#gpu">GPU setup</a><a href="guide.html#cloning">Behavior cloning</a><a href="guide.html#rl">Reinforcement learning</a>
 <a href="guide.html#resolution">Adaptive resolution</a><a href="guide.html#motion">Air and inertia</a>
-<a href="guide.html#agents">For agents</a><a href="guide.html#extend">Add a law</a><a href="api.html">API reference</a></nav></section></main><footer class="bound"><a href="#top">LeapSim <i aria-hidden="true">↑</i></a><nav aria-label="More resources"><a href="guide.html">User manual</a><a href="api.html">API</a><a href="materials.html">Materials</a><a href="theory.html">Proofs</a><a href="films.html">Films</a><a href="experiments.html#measurements">All experiments</a></nav></footer><script defer src="static/paper/router.js"></script>
+<a href="guide.html#agents">For agents</a><a href="guide.html#extend">Add a law</a><a href="api.html">API reference</a></nav></section></main><footer class="bound"><a href="#top">LeanSim <i aria-hidden="true">↑</i></a><nav aria-label="More resources"><a href="guide.html">User manual</a><a href="api.html">API</a><a href="materials.html">Materials</a><a href="theory.html">Proofs</a><a href="films.html">Films</a><a href="experiments.html#measurements">All experiments</a></nav></footer><script defer src="static/paper/router.js"></script>
 <script defer src="static/paper/scope.js"></script>
 <script defer src="static/data/archive.js?v=1227p"></script>
 <script defer src="static/art.js?v=1227p"></script>
 <script defer src="static/paper/library.js"></script>
-<script type="module" src="static/research/laboratory.js"></script>
+<script type="module" src="static/research/laboratory.js?v=lean1"></script>
 </body></html>

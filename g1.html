@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="Three matched simulation studies of the Unitree G1 joystick task. Inspect paired runs, confirmation costs, training clocks and CPU MuJoCo replays.">
-<title>Learning to walk on cue · LeapSim</title>
+<title>Learning to walk on cue · LeanSim</title>
 <style>:root{color-scheme:dark;--bg:#111416;--ink:#f5f1e9;--ash:#c2c2bd;--quiet:#a9acab;--rule:#353b3d;--red:#eb8d82;--width:min(89vw,1100px);background:var(--bg);color:var(--ink);font:400 16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;scroll-padding-top:68px}
 *{box-sizing:border-box}
 body,h1,h2,h3,p,figure,button{margin:0}
@@ -340,7 +340,7 @@ footer{height:85px}
 </head>
 <body>
 <a class="skip" href="#studies">Skip to studies</a>
-<header><nav class="wrap" aria-label="Site"><a class="brand" href="./#learning" aria-label="LeapSim G1 replay"><svg viewBox="0 0 37 34" width="36" height="34" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a><span class="mark">G1 &nbsp; / &nbsp; Policy learning</span><a href="./guide.html#rl">PPO guide <span aria-hidden="true">↗</span></a><button type="button" hidden class="ls-theme" aria-label="Switch appearance">
+<header><nav class="wrap" aria-label="Site"><a class="brand" href="./#learning" aria-label="LeanSim G1 replay"><svg viewBox="0 0 37 34" width="36" height="34" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeanSim</a><span class="mark">G1 &nbsp; / &nbsp; Policy learning</span><a href="./guide.html#rl">PPO guide <span aria-hidden="true">↗</span></a><button type="button" hidden class="ls-theme" aria-label="Switch appearance">
 <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
 <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
 </button></nav></header>
@@ -474,7 +474,7 @@ footer{height:85px}
   </div>
   <section id="method">
     <h2>Scope and sources</h2>
-    <p class="lead">These comparisons concern early learning on one simulated G1 task. They measure the NablaPO trainer. LeapSim engine throughput and physical robot performance remain untested here. Other batch sizes, training schedules and devices can change the result.</p>
+    <p class="lead">These comparisons concern early learning on one simulated G1 task. They measure the NablaPO trainer. LeanSim engine throughput and physical robot performance remain untested here. Other batch sizes, training schedules and devices can change the result.</p>
     <details class="note"><summary>What changed in the optimizer?</summary>
       <div class="prose"><p>The upstream learner differentiates the return with respect to a sequence of actions. Temporal multiplies the gradient at each control time by one positive factor shared across the parallel worlds. This preserves the direction of each finite action gradient before the original target rule.</p>
       <p>Let E<sub>t</sub> be the mean squared norm of action gradients in setpoint units over nonzero worlds at time t. Let E be the same mean over all nonzero time–world rows. The multiplier is √((E + 10⁻²⁴) / (E<sub>t</sub> + 10⁻²⁴)), limited to the interval [⅓, 3]. Zero-count means use a denominator of one. Both methods retain the 64-control window.</p>

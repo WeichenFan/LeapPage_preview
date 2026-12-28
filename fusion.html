@@ -3,7 +3,7 @@
 <head>
 <script src="static/themes/theme.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Magnetic confinement · LeapSim</title>
+<title>Magnetic confinement · LeanSim</title>
 <meta name="description" content="Watch a delayed controller lose a plasma boundary. Compare a simplified feedback model, reconstructed MAST contours and an independent numerical reference.">
 <meta name="theme-color" content="#111416">
 <link rel="icon" href="static/img/brand.svg" type="image/svg+xml">
@@ -15,7 +15,7 @@
 </head>
 <body class="fl">
 <a class="skip" href="#experiment">Skip to experiment</a>
-<header class="lab-head wrap"><a class="lab-brand" href="./"><img src="static/img/brand.svg" width="32" height="32" alt="">LeapSim</a><nav aria-label="Research"><a href="./#subjects">Subjects</a><a href="films.html#control">Film</a><a href="#boundary">Boundaries</a><a href="#diffusion">Diffusion</a><a href="theory.html#vertical_mode">Proofs ↗</a><a href="guide.html">Guide</a></nav><button type="button" hidden class="ls-theme" aria-label="Switch appearance">
+<header class="lab-head wrap"><a class="lab-brand" href="./"><img src="static/img/brand.svg" width="32" height="32" alt="">LeanSim</a><nav aria-label="Research"><a href="./#subjects">Subjects</a><a href="films.html#control">Film</a><a href="#boundary">Boundaries</a><a href="#diffusion">Diffusion</a><a href="theory.html#vertical_mode">Proofs ↗</a><a href="guide.html">Guide</a></nav><button type="button" hidden class="ls-theme" aria-label="Switch appearance">
 <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
 <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
 </button>
@@ -45,7 +45,7 @@
 </div>
 <noscript><p>Enable JavaScript to change the controller and view the traces. The research notes and downloadable measurements below remain available.</p></noscript>
 <details class="lab-details"><summary>What was trained and what Lean proves</summary><div class="lab-sheet"><div><h3>One unstable mode</h3><p>We chose z″ = z + u, with z(0) = 0.05 and z′(0) = 0.30. A plasma radius of 0.60 inside a wall of radius 1 leaves a vertical travel limit of 0.40. The bright lines illustrate a winding. They do not solve the magnetic field.</p><p>For continuous feedback u = −5z − 4z′, the solution is z(t) = (z₀ + (v₀ + 2z₀)t)e⁻²ᵗ. A <a href="theory.html#vertical_mode">Lean proof</a> bounds this solution for every t ≥ 0 in the stated box.</p></div>
- <div><h3>Two learned gains</h3><p>LeapSim differentiates the held-input transition at intervals of 0.05. L-BFGS fits u = −k₁z − k₂z′ from zero gains on 36 starts. One fit sees current observations. The other trains with delays of zero to five steps. Missing history supplies zero input.</p><p>The loss integrates z² + 0.03v² + 0.005u² by left sums and adds z² + 0.03v² at the end. Optimization uses the full unconstrained path. Playback stops at first contact.</p></div>
+ <div><h3>Two learned gains</h3><p>LeanSim differentiates the held-input transition at intervals of 0.05. L-BFGS fits u = −k₁z − k₂z′ from zero gains on 36 starts. One fit sees current observations. The other trains with delays of zero to five steps. Missing history supplies zero input.</p><p>The loss integrates z² + 0.03v² + 0.005u² by left sums and adds z² + 0.03v² at the end. Optimization uses the full unconstrained path. Playback stops at first contact.</p></div>
  <div><h3>A finite test</h3><p>The grid uses 64 × 64 midpoints on z₀ ∈ [0.03, 0.07] and v₀ ∈ [0.2, 0.4] over 60 intervals. Each interval checks extrema as well as endpoints. An independent matrix exponential and energy identity reproduced the counts. To locate the first contact on screen, we solve the <a href="theory.html#vertical_mode/half_angle">half-angle equation</a>. This separates short event times from zero.</p><p>A finite pass can conceal a growing mode. With four steps of delay the first learner has no contacts by t = 3, yet its transition has spectral radius 1.019. <a href="static/fusion/control.json" download>Download the controller results ↓</a></p></div></div>
 </details>
 <p class="fl-credit">Inspiration came from <a href="https://deepmind.google/blog/accelerating-fusion-science-through-learned-plasma-control/">DeepMind and EPFL’s work</a> on <a href="https://doi.org/10.1038/s41586-021-04301-9">TCV</a>. Their controller ran on a tokamak. This research illustration uses a synthetic single mode. It cannot predict reactor performance or guide operation.</p>
@@ -78,6 +78,6 @@
 <p>For uₜ = (r uᵣ)ᵣ / r with zero slope at the center and zero value at the edge, the solution is J₀(kr) exp(−k²t). Here k is the first positive zero of J₀. We compare area-weighted cell averages. See <a href="https://dlmf.nist.gov/10.2">Bessel’s equation</a>, the <a href="https://dlmf.nist.gov/10.6">derivative identities</a>, <a href="https://dlmf.nist.gov/10.21">zeros</a>, <a href="https://doi.org/10.1017/S0305004100023197">Crank and Nicolson</a> and <a href="https://arxiv.org/abs/2406.06718">Citrin et al.</a> <a href="static/fusion/results.json" download>Read numerical results ↓</a></p></details>
 </section>
 </main>
-<footer class="lab-foot wrap"><span>LeapSim · Research only</span><a href="./#subjects">All subjects ↗</a><a href="#experiment">Back to the vessel ↑</a></footer>
+<footer class="lab-foot wrap"><span>LeanSim · Research only</span><a href="./#subjects">All subjects ↗</a><a href="#experiment">Back to the vessel ↑</a></footer>
 <script type="module" src="static/fusion/fusion.js?v=1227p"></script>
 </body></html>

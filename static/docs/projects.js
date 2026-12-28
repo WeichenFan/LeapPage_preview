@@ -74,7 +74,7 @@ export function projectPage(p,header){
   const parts=p.sections.slice(1);
   const jumps=parts.map((s,i)=>`<option value="${i}">${esc(s.title)}</option>`).join('');
   return header('Project',p.label,p.title,p.intro)+
-    `<p class="small">${esc(p.hardware)} &nbsp; · &nbsp; <a href="#setup">Install LeapSim</a> &nbsp; · &nbsp; <a href="${esc(p.src)}" ${p.id==='extend'?'download':''}>${source}</a></p>`+
+    `<p class="small">${esc(p.hardware)} &nbsp; · &nbsp; <a href="#setup">Install LeanSim</a> &nbsp; · &nbsp; <a href="${esc(p.src)}" ${p.id==='extend'?'download':''}>${source}</a></p>`+
     plate(p)+
     `<div class="project-jump"><label for="jump-project">In this project</label><select id="jump-project"><option value="">Go to a step</option>${jumps}<option value="agent">Instructions for an agent</option></select></div>
     <div class="project-body">${p.id==='extend'?'':'<p class="small">Commands use a <a href="#setup">source checkout</a> with repository access.</p>'}

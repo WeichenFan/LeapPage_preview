@@ -1,4 +1,4 @@
-// LeapSim · one control per experiment. Time changes the illustration only.
+// LeanSim · one control per experiment. Time changes the illustration only.
 // drawLab expects a DPR-scaled two-dimensional context and CSS dimensions.
 const {sin,cos,sqrt,abs,exp,log,pow,PI,atan2,min,max,floor,ceil}=Math;
 const TAU=2*PI,DEG=PI/180;
@@ -184,7 +184,7 @@ labs.mechanics=(d,deg,T)=>{
     path(seq(152,f=>{const at=b*cos(f*TAU);return point(at,Math.sign(-sin(f*TAU))*sqrt(max(0,19.62*(cos(at)-cos(b)))))}),shade,b===a?th:1);
   }
   pin(...point(q,v),th*2.7,B);
-  label(x,fs,'Pendulum',A,'center');label(x0,wide?fs:h*.569,'Speed vs. angle',B,'center');
+  label(x,fs,'Pendulum',A,'center');label(x0,wide?fs:h*.569,'Angular velocity vs. angle',B,'center');
 };
 labs.astronomy=(d,e)=>{
   const {w,h,cx,cy,t,p,s,ellipse,path,glow,circle,bead,line,key,trail}=d;
@@ -334,7 +334,7 @@ labs.thermo=(d,x,amplitude)=>{
   line(l,z,r,z,G,1);
   path(seq(130,u=>[lerp(l,r,u),z-.218*h*cos(u*PI)]),G,1,null,false,[4,5]);
   path(seq(130,u=>[lerp(l,r,u),z-.218*h*cos(u*PI)*amplitude/10]),gradient(l,z,r,z,[A,W,B]),2.2);
-  label(l,fs*1.35,'+10 K',A);label(r,fs*1.35,'−10 K',B,'right');
+  label(l,fs*1.35,'Initially +10 K',A);label(r,fs*1.35,'Initially −10 K',B,'right');
   label(cx,h-fs*1.43,'Insulated ends · first cosine mode',Q,'center');
 };
 labs.fluids=(d,dp)=>{
@@ -710,7 +710,7 @@ labs.climate=(d,albedo,T)=>{
   }
   const pt=arcPt(x,cy,r,-2.47);
   arrow(...pt,pt[0]-s*.22*albedo,pt[1]-s*.17*albedo,B,2,7);
-  key('Incoming','Reflected');label(cx,h-fs*1.3,'Radiative equilibrium',Q,'center');
+  key('Sunlight','Thermal emission',A,A);label(x-r*.96,cy-r*1.35,'Reflected',B,'center');label(cx,h-fs*1.3,'Radiative equilibrium',Q,'center');
 };
 
 /** Draw an experiment and return its unrounded scalar in catalog units. */

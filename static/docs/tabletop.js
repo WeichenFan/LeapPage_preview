@@ -34,7 +34,7 @@ with np.load(out / "episode.npz", allow_pickle=False) as z:
     print(z["terms"][-1].tolist())
 PY`;
 
-const sourceLink = '<a href="https://github.com/WeichenFan/LeapSim">LeapSim source</a>';
+const sourceLink = '<a href="https://github.com/WeichenFan/LeanSim">LeanSim source</a>';
 const dojoLink = '<a href="https://robodojo-benchmark.com/doc/usage/install-and-download/">RoboDojo installation</a>';
 const labLink = '<a href="https://github.com/NVlabs/RoboLab">RoboLab</a>';
 
@@ -53,7 +53,7 @@ export function tabletop(header) {
     sample('Shell · CUDA 12',install) +
     `<h3>2. Check the inputs on CPU</h3>
     <p>Use the support arm from an authorized ${dojoLink}. Ask the data provider for the corresponding Franka specification and baked collision files. A URDF alone leaves these inputs missing. Review <code>THIRD_PARTY.md</code> before sharing any files or recordings.</p>
-    <p>Set <code>DATA</code> to the local installation and adjust the two input paths before importing LeapSim. Use a writable cache. Choose <code>tray</code> explicitly to load the procedural receiver.</p>` +
+    <p>Set <code>DATA</code> to the local installation and adjust the two input paths before importing LeanSim. Use a writable cache. Choose <code>tray</code> explicitly to load the procedural receiver.</p>` +
     sample('Shell · inspect the scene',paths) +
     `<p>Check the link names, asset digests, receiver and eight action names. Stop on missing inputs or a different action order. The cube has a 40 mm edge, an assigned mass of 50 g and a friction coefficient of 0.8.</p>` +
     details('Which collision files do I need?',`<p>Under <code>$LEAPSIM_BAKED/Robots/franka/</code> each of eleven links needs both <code>.sdf.npz</code> and <code>.samples.npz</code>. Check <code>panda_link0</code> through <code>panda_link7</code>, <code>panda_hand</code>, <code>panda_leftfinger</code> and <code>panda_rightfinger</code>. Use the matching <code>franka_spec.json</code> and retain the export metadata. The cube mesh comes from <code>ls.example_assets()</code>.</p>`) +
@@ -90,7 +90,7 @@ const families = [
   {slug:'libero', name:'LIBERO', prefix:'franka_kitchen', robot:'franka', ids:105, count:130,
     inputs:`<p>Start from an authorized <a href="https://github.com/Lifelong-Robot-Learning/LIBERO">LIBERO checkout</a> with assets, BDDL files and official initial states. Follow <code>leapsim/adapters/franka_kitchen/README.md</code> to export in a separate reference environment. Put the compiled scenes in a writable <code>LEAPSIM_FRANKA_KITCHEN_CACHE</code>. Each suite and index needs <code>task.json</code>, <code>model.npz</code> and <code>init.npz</code>.</p><p>These scenes use Panda OSC_POSE commands. For example, <code>franka_kitchen/spatial/0</code> maps to <code>kitchen/put_middle_bowl_on_plate</code>. Official starts and demonstration replay are separate inputs. This index gives no LIBERO policy scores.</p>`},
   {slug:'robodojo', name:'RoboDojo', prefix:'dual_x5', robot:'dual_x5', ids:42, count:42,
-    inputs:`<p>Follow the ${dojoLink} instructions and review its benchmark terms. Use matching local layouts, traces, demonstrations and collision files. Before importing LeapSim set <code>LEAPSIM_X5_TASKS_ROOT</code>, <code>LEAPSIM_BAKED</code>, <code>LEAPSIM_TASKS42_DATA</code>, <code>LEAPSIM_FRANKA_SPEC</code>, <code>LEAPSIM_X5_TRACES</code> and <code>LEAPSIM_X5_DEMOS</code>. Set <code>LEAPSIM_X5_URDF</code> if needed.</p><p>The default X5 configuration requires the pitch-drive package. The motion comparison selects the original controllers with <code>realism="ideal"</code>. See <code>docs/quickstart.md</code> for the profile choices. The checker may use a different program layout from the scene. Inspect <code>scene["program_layout"]</code> when present.</p>`},
+    inputs:`<p>Follow the ${dojoLink} instructions and review its benchmark terms. Use matching local layouts, traces, demonstrations and collision files. Before importing LeanSim set <code>LEAPSIM_X5_TASKS_ROOT</code>, <code>LEAPSIM_BAKED</code>, <code>LEAPSIM_TASKS42_DATA</code>, <code>LEAPSIM_FRANKA_SPEC</code>, <code>LEAPSIM_X5_TRACES</code> and <code>LEAPSIM_X5_DEMOS</code>. Set <code>LEAPSIM_X5_URDF</code> if needed.</p><p>The default X5 configuration requires the pitch-drive package. The motion comparison selects the original controllers with <code>realism="ideal"</code>. See <code>docs/quickstart.md</code> for the profile choices. The checker may use a different program layout from the scene. Inspect <code>scene["program_layout"]</code> when present.</p>`},
   {slug:'robolab', name:'RoboLab', prefix:'franka_robotiq', robot:'franka_robotiq', ids:114, count:120,
     inputs:`<p>Obtain the licensed ${labLink} export. Set <code>LEAPSIM_FRANKA_ROBOTIQ_ROOT</code> to the directory with <code>traces/</code>, <code>data/</code> and <code>baked/franka_robotiq/</code>. Set <code>LEAPSIM_FRANKA_ROBOTIQ_DATA</code> to the folder with <code>droid_spec.json</code> and <code>LEAPSIM_DROID_BAKED</code> to the DROID link bakes.</p><p>The adapter loads Franka with Robotiq from trace frame zero. Check reset notes for static approximations of missing container colliders. The catalog also lists Kinova Gen3, which has no runnable layout here. Asset terms vary. The <a href="#tabletop">tray experiment</a> uses a different gripper and task.</p>`}
 ];

@@ -41,7 +41,7 @@
    if(move&&!item)return;
    const row=film=item||all[0];
    el('count').textContent=String(1+all.indexOf(row)).padStart(2,'0')+' of '+String(all.length).padStart(2,'0');
-   el('title').textContent=row.title;document.title=row.title+' · LeapSim films';
+   el('title').textContent=row.title;document.title=row.title+' · LeanSim films';
    el('question').textContent=row.question;el('summary').textContent=row.body;
    el('runtime').textContent=row.duration+' seconds';
    el('study').textContent=row.experiment+' ↗';el('study').href=row.href;

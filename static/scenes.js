@@ -1,7 +1,7 @@
 (() => {
   const scenes = [
     ['gate', 'Gate', 'Enter the|simulation.', 'Follow a spacecraft past Jupiter. How far can a small error push it off course?', 'Follow Voyager', '#voyager', 'Light pours through a circular doorway onto the dark floor of a vast hall.', 'An architectural illustration of the gateway.'],
-    ['worlds', 'Worlds', 'One law.|Many worlds.', 'Test a robot’s next move across thousands of simulated worlds with LeapSim.', 'Explore subjects', '#subjects', 'A backlit robot arm stands in a hall filled with other arms.', 'The open grippers show different moments in a simulated retraction.'],
+    ['worlds', 'Worlds', 'One law.|Many worlds.', 'Test a robot’s next move across thousands of simulated worlds with LeanSim.', 'Explore subjects', '#subjects', 'A backlit robot arm stands in a hall filled with other arms.', 'The open grippers show different moments in a simulated retraction.'],
     ['grains', 'Grains', 'When grains|collide.', 'A falling stream changes shape as each grain meets its neighbors. Explore how models describe contact.', 'Browse the laws', '#archive', 'A stream of grains scatters light as it lands on a slope.', 'The grain positions come from a simulation. Their facets and lighting are illustrative.'],
     ['dawn', 'Dawn', 'What can|we prove?', 'Follow a physical law from an equation to the instructions that run on a GPU.', 'Trace the checks', '#pipeline', 'A small quadruped is silhouetted against a tall opening filled with light.', 'A rendered scene of a robot at the threshold.']
   ];

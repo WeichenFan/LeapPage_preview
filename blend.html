@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark light"><meta name="theme-color" content="#111416">
 <meta name="description" content="Test how reward mixtures changed G1 controller training in 24 matched seeds. Inspect the 540-second penalty, all eight comparisons and CPU replay of 94 final policies.">
-<title>How much reward weight? · G1 · LeapSim</title>
+<title>How much reward weight? · G1 · LeanSim</title>
 <style>:root {
  --bg:#111416;--fg:#f5f1e9;--muted:#afb7b7;--soft:#c5c9c7;--line:#383e40;
  --accent:#f39b8f;--wash:#202628;--paper:#f3f0e8;--ink:#15191b;--rust:#963c39;
@@ -202,7 +202,7 @@ dd{margin:0}
 </head>
 <body>
 <a class="skip" href="#clock">Skip to paired trainer clocks</a>
-<header class="wrap row"><a class="brand" href="./index.html#subjects" aria-label="LeapSim subjects"><svg viewBox="0 0 37 34" width="36" height="34" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<header class="wrap row"><a class="brand" href="./index.html#subjects" aria-label="LeanSim subjects"><svg viewBox="0 0 37 34" width="36" height="34" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeanSim</a>
 <nav aria-label="Study chapters"><a href="#clock">Cost</a><a href="#tests">Tests</a><a href="#data">Data ↓</a><button type="button" hidden class="ls-theme" aria-label="Switch appearance">
 <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
 <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
@@ -296,7 +296,7 @@ dd{margin:0}
 <div class="download">
 <div><h3>Recompute all eight tests</h3><p>Includes anonymous run clocks, 567 checkpoint records, 846 CPU command summaries and a Python reader. No policy weights or robot assets.</p></div>
 <a class="file" href="./blend-data.zip" download>Download data <span>ZIP · 79 kB ↓</span></a></div>
-<p class="sources">LeapSim comparison using <a href="https://github.com/sailab-ai/NablaPO/tree/7519cca7154688844a46f1864e962f509298730f">NablaPO and NablaEngine</a>, © 2026 The NablaPO Authors, Apache 2.0. See <a href="https://arxiv.org/abs/2611.39503">Lu et al., ∇PO</a>, <a href="https://mujoco.org/">MuJoCo</a> and the <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/f3b6013629c7b94f8ee93fd977b161fa8350f9bc/unitree_g1">Menagerie G1</a> model. These simulation outcomes cannot establish physical performance or safety.</p>
+<p class="sources">LeanSim comparison using <a href="https://github.com/sailab-ai/NablaPO/tree/7519cca7154688844a46f1864e962f509298730f">NablaPO and NablaEngine</a>, © 2026 The NablaPO Authors, Apache 2.0. See <a href="https://arxiv.org/abs/2611.39503">Lu et al., ∇PO</a>, <a href="https://mujoco.org/">MuJoCo</a> and the <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/f3b6013629c7b94f8ee93fd977b161fa8350f9bc/unitree_g1">Menagerie G1</a> model. These simulation outcomes cannot establish physical performance or safety.</p>
 </section>
 </main>
 <footer class="wrap row"><a href="./width.html">← Learner width</a><a href="./commands.html">Changing commands ↗</a></footer>

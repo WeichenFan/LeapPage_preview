@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Soil water retention · LeapSim</title>
+<title>Soil water retention · LeanSim</title>
 <meta name="description" content="Two soil retention curves, 493 sample IDs and 1,390 dry readings. Explore why a lower error can still mean too much predicted water.">
 <style>:root{
  color-scheme:dark;--bg:#101416;--fg:#f3f1e8;--muted:#b2b9ba;--red:#f29885;--cool:#b6d1dc;--rule:#394043;--soft:#1c2224;
@@ -206,7 +206,7 @@ footer p{font-size:.87rem;color:var(--muted);margin:0 0 13px;max-width:1000px}fo
 </head>
 <body>
 <a class="skip" href="#compare">Skip to the comparison</a>
-<header class="wrap top"><a class="brand" href="./">LeapSim</a><a href="./#measurements">Measurements</a><nav aria-label="Study links"><a href="./theory.html#soil/separation">Theory ↗</a><a href="./guide.html#materials/forecast">Guide ↗</a><button type="button" hidden class="ls-theme" aria-label="Switch appearance">
+<header class="wrap top"><a class="brand" href="./">LeanSim</a><a href="./#measurements">Measurements</a><nav aria-label="Study links"><a href="./theory.html#soil/separation">Theory ↗</a><a href="./guide.html#materials/forecast">Guide ↗</a><button type="button" hidden class="ls-theme" aria-label="Switch appearance">
 <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
 <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
 </button></nav></header>
@@ -345,7 +345,7 @@ footer p{font-size:.87rem;color:var(--muted);margin:0 0 13px;max-width:1000px}fo
 <p>Download and extract the <a href="./retention-example.zip" download>example package</a>. Inspect the included summary using only Python 3.</p>
 <pre><code>cd examples/retention
 python3 readback.py</code></pre>
-<p>For the full replay, install NumPy and LeapSim with the <a href="./guide.html#materials/forecast">forecast CLI</a>. Obtain the <a href="https://datapub.gfz-potsdam.de/download/10.5880.FIDGEO.2023.012-Necwzbu/2023-012_Hohenbrink-et-al_DataFiles.7z">original GFZ archive</a>. Extract <code>DataFiles_v2/RetMeas.csv</code> in this folder. Keep its bytes unchanged and start with fresh output names.</p>
+<p>For the full replay, install NumPy and LeanSim with the <a href="./guide.html#materials/forecast">forecast CLI</a>. Obtain the <a href="https://datapub.gfz-potsdam.de/download/10.5880.FIDGEO.2023.012-Necwzbu/2023-012_Hohenbrink-et-al_DataFiles.7z">original GFZ archive</a>. Extract <code>DataFiles_v2/RetMeas.csv</code> in this folder. Keep its bytes unchanged and start with fresh output names.</p>
 <pre><code>python3 -m unittest -q test_retention.py
 python3 retention.py prepare DataFiles_v2/RetMeas.csv -o plan.json
 python3 -m leapsim.agentic forecast freeze plan.json -o forecast.json</code></pre>

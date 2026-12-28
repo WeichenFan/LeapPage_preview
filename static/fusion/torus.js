@@ -1,4 +1,4 @@
-// LeapSim · dimensionless toroidal geometry. No network or image dependencies.
+// LeanSim · dimensionless toroidal geometry. No network or image dependencies.
 // The cladding, support and illumination are original illustrative details.
 // Only the supplied vertical offset is animated. The wall has minor radius 1.
 const PI=Math.PI,TAU=2*PI,D=PI/180,R=3;

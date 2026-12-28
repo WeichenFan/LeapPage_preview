@@ -1,4 +1,4 @@
-// LeapSim G1 replay. This module only mounts sections that opt in by URL.
+// LeanSim G1 replay. This module only mounts sections that opt in by URL.
 const cameras = {
   track:   {yaw:-42,pitch:7,distance:3.82,focus:'body'},
   profile: {yaw:-90,pitch:6,distance:3.91,focus:'body'},
