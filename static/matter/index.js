@@ -75,7 +75,7 @@ let filmIndex, releaseFilm;
 async function filmFor(key) {
   // The grid is stills only. Read the shared notes on the first card open.
   if (!filmIndex) {
-    filmIndex = fetch(motionPath + 'films.json').then(response => {
+    filmIndex = fetch(motionPath + 'films.json?v=plate7').then(response => {
       if (!response.ok) throw new Error('Film index unavailable');
       return response.json();
     }).catch(error => {
@@ -92,7 +92,7 @@ async function filmFor(key) {
     && Array.isArray(f.refs) && f.refs.length
     && f.refs.every(entry => text(entry?.label) && text(entry?.url) && external(entry.url)?.protocol === 'https:');
   if (!valid(film)) throw new Error('Missing film notes');
-  const variants = [{film,prefix:'',label:'Fall'}];
+  const variants = [{film,prefix:'',label:film.title==='From nozzle to table'?'Drop':'Fall'}];
   if (Array.isArray(film.extras)) {
     const test = film.extras.find(v => v?.variant === 'test' && valid(v));
     if (test) {
@@ -101,7 +101,7 @@ async function filmFor(key) {
       variants.push({film:test,prefix:'test-',label:balance ? 'Balance' : 'Buoyancy'});
     }
     const nozzle = film.extras.find(v => v?.variant === 'nozzle' && valid(v));
-    if (key === 'olive_oil' && nozzle) variants.push({film:nozzle,prefix:'nozzle-',label:'Nozzle'});
+    if (key === 'olive_oil' && nozzle) variants.push({film:nozzle,prefix:'nozzle-',label:'Close-up'});
   }
   return variants;
 }
@@ -252,7 +252,7 @@ function mountFilm(figure,row) {
     clip.controls = true;
     clip.tabIndex = 0;
     clip.muted = true;
-    clip.src = motionPath + prefix + row.key + '.mp4';
+    clip.src = motionPath + prefix + row.key + '.mp4?v=plate7';
     clip.play().catch(error => { if (attempt === ticket) fallback(error); });
     if (explicit) clip.focus({preventScroll:true});
   }
@@ -556,6 +556,7 @@ function dismiss() {
 function navigate() {
   const [hash, query = ''] = location.hash.split('?');
   const row = byRoute.get(hash);
+  if (hash === '#scales') {closeRecord();document.getElementById('scales').scrollIntoView();return}
   if (row) {
     openRecord(row);
     return;

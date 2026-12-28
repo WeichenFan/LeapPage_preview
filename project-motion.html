@@ -2,17 +2,18 @@
 <html lang="en" class="ls-paper" data-report="project"><head>
 <meta charset="utf-8"><script src="static/themes/theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gate 13 · LeanSim</title>
-<meta name="description" content="Watch a glider cross a field of possible flight paths. Down on the test track, follow one of 289 cars into Gate 13 and slow the instant two bumpers meet.">
+<title>Tower catch · LeanSim</title>
+<meta name="description" content="How far off center can the booster arrive?">
 <link rel="canonical" href="https://leansim.org/project-motion.html">
-<meta property="og:title" content="Gate 13 · LeanSim">
-<meta property="og:description" content="Watch a glider cross a field of possible flight paths. Down on the test track, follow one of 289 cars into Gate 13 and slow the instant two bumpers meet.">
-<meta property="og:image" content="https://leansim.org/static/bench/gate.webp">
+<meta property="og:title" content="Tower catch · LeanSim">
+<meta property="og:description" content="How far off center can the booster arrive?">
+<meta property="og:image" content="https://leansim.org/static/bench/studies/catch-0.webp">
 <link rel="icon" href="static/img/brand.svg?v=29" type="image/svg+xml">
 <link rel="stylesheet" href="static/paper/edition.css">
 <link rel="stylesheet" href="static/themes/theme.css?v=29">
 <link rel="stylesheet" href="static/bench/edition.css?v=3">
-<link rel="stylesheet" href="static/bench/flight.css?v=3"><script type="module" src="static/bench/flight.js?v=3"></script>
+<link rel="stylesheet" href="static/bench/projection.css?v=9">
+<link rel="stylesheet" href="static/bench/experiment.css?v=9"><script type="module" src="static/bench/worlds.js?v=9"></script>
 </head><body><a class="skip" href="#main">Skip to main content</a>
 <header class="bar bound" id="top">
 <a class="mark" href="./" aria-label="LeanSim home"><svg class="ls-boundary" viewBox="-9 -4 121 121" width="36" height="36" fill="none" focusable="false" aria-hidden="true"><g><path d="M66 21H8V100H87V42" stroke="currentColor" stroke-width="4.25" fill="none"/><circle cx="87" cy="21" r="15.55" fill="#dd3127"/></g></svg>LeanSim</a>
@@ -21,69 +22,36 @@
 <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
 <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
 </button>
-<a class="manual" href="guide.html">User manual <i aria-hidden="true">↗</i></a></header><main id="main" class="bound ed-page"><div class="ed-intro">
-<div class="ed-hgroup"><div class="ed-crumb"><a href="./#projects">Projects / 01</a></div>
-<h1>Gate 13</h1><p>How far does a bumper compress in a rear impact?</p><nav class="ed-links ed-actions"><a href="#flight-wind">Start the experiment<span aria-hidden="true" class="ed-go">↗</span></a><a href="#models">See the models<span aria-hidden="true" class="ed-go">↗</span></a></nav></div>
-<figure class="ed-hero"><img src="static/bench/gate.webp" alt="Parallel test lanes lead to numbered gates in a vast vehicle hall." width="1536" height="864" decoding="async" fetchpriority="high"></figure></div><div class="ed-brief"><p>Watch a glider cross a field of possible flight paths. Down on the test track, follow one of 289 cars into Gate 13 and slow the instant two bumpers meet.</p><nav class="ed-links "><a href="subject-probability.html">Probability<span aria-hidden="true" class="ed-go">↗</span></a><a href="subject-mechanics.html">Analytical mechanics<span aria-hidden="true" class="ed-go">↗</span></a><a href="subject-vibrations.html">Vibrations<span aria-hidden="true" class="ed-go">↗</span></a><a href="subject-fluids.html">Fluid dynamics<span aria-hidden="true" class="ed-go">↗</span></a></nav></div><section class="ed-block ed-split ed-finding"><div><h2>Peak compression at 40 ms</h2>
-    <p class="ed-metric">101.2 <small>mm</small></p></div>
-    <div><p>Both masses reach 19.8 m/s at maximum compression. The same pulse then pushes them apart.</p><a href="#flight-impact">Inspect the result<span aria-hidden="true" class="ed-go">↗</span></a></div></section><figure class="ed-wind"><img src="static/bench/wind.webp" alt="A glider and two nested contours in a steady wind model." width="1536" height="864" decoding="async" loading="lazy"></figure><section class="gt13" id="gate13" aria-label="Motion models for Gate 13">
-  <div class="gt13-panels">
-    <figure id="flight-wind" class="gt13-panel">
-      <figcaption>
-        <span class="gt13-kicker">01 &nbsp; / &nbsp; Flight</span>
-        <h3>Where could the glider be?</h3>
-        <p>One wind draw lasts the whole forecast. Move the horizon to see the 50% and 90% regions around the intended flight path.</p>
-      </figcaption>
-      <div class="gt13-metrics">
-        <div><span>90% lateral radius</span><strong><span data-read="x">16.09</span> <small>m</small></strong></div>
-        <div><span>90% vertical radius</span><strong><span data-read="z">8.69</span> <small>m</small></strong></div>
-      </div>
-      <svg class="gt13-plot" data-plot="wind" role="img" aria-label="Projected wind offsets in fixed horizontal X and vertical Z coordinates, in metres"></svg>
-      <div class="gt13-key"><span>90% region</span><span>50% region</span></div>
-      <div class="gt13-controls">
-        <label for="gt13-horizon">Forecast horizon</label>
-        <output for="gt13-horizon" id="gt13-ht">3.000 s</output>
-        <input id="gt13-horizon" type="range" min="0.125" max="3" step="0.025" value="3" aria-describedby="gt13-wind-note" disabled>
-      </div>
-      <div class="gt13-strip"><span>50% radii <i>X, Z</i></span><b data-read="half">8.83 m, 4.77 m</b></div>
-      <p class="gt13-caption" id="gt13-wind-note">The dark dot marks the nominal centre. The ellipses describe displacement under assumed wind, with no uncertainty along Y. A 90% contour still leaves 10% outside.</p>
-      <details>
-        <summary>Wind law and sample check</summary>
-        <p>Take independent, zero-mean Gaussian velocities along fixed X and Z with standard deviations of 2.50 and 1.35 m/s. At horizon <i>h</i>, the offset is <i>h</i> times this same velocity. The ellipse radii are the two standard deviations times <i>h</i> times √(−2 ln(1 − <i>p</i>)).</p>
-        <p>Of 4,096 draws with seed 63, 2,061 fell inside the 50% region and 3,663 inside the 90% region. Membership stayed the same at all five checked horizons because each offset and its contour scale together.</p>
-        <p>This kinematic model omits gust variation, steering and ground boundaries. The probabilities are conditional on the chosen wind law.</p>
-      </details>
-    </figure>
-    <figure id="flight-impact" class="gt13-panel">
-      <figcaption>
-        <span class="gt13-kicker">02 &nbsp; / &nbsp; Contact</span>
-        <h3>Who gains momentum?</h3>
-        <p>A faster test cart catches the vehicle from behind. Follow the two forces through compression and release. Shaded area gives impulse.</p>
-      </figcaption>
-      <div class="gt13-metrics">
-        <div><span>Force pair</span><strong><span data-read="force">±45.0</span> <small>kN</small></strong></div>
-        <div><span>Compression</span><strong><span data-read="stroke">101.2</span> <small>mm</small></strong></div>
-      </div>
-      <svg class="gt13-plot" data-plot="impact" role="img" aria-label="Equal and opposite forces on the vehicle and cart during 80 milliseconds of contact"></svg>
-      <div class="gt13-key"><span>Vehicle · 1,500 kg</span><span>Cart · 300 kg</span></div>
-      <div class="gt13-controls">
-        <label for="gt13-time">Time since contact</label>
-        <output for="gt13-time" id="gt13-ms">40.0 ms</output>
-        <input id="gt13-time" type="range" min="0" max="80" step="0.5" value="40" aria-describedby="gt13-contact-note" disabled>
-      </div>
-      <div class="gt13-strip"><span>Impulse pair</span><b data-read="impulse">±900.0 N·s</b></div>
-      <p class="gt13-caption" id="gt13-contact-note">The vehicle travels at <b data-read="vehicle">19.80</b> m/s and the cart at <b data-read="cart">19.80</b> m/s. Both move forward. For the same impulse, the cart’s speed changes five times as much.</p>
-      <details>
-        <summary>Contact law and balance check</summary>
-        <p>Starting at 19.2 and 22.8 m/s, the vehicle and cart exchange a prescribed force of ±45,000 sin²(π<i>t</i>/0.080) N for 0.080 s. Positive points forward. The two bodies share a speed at peak compression.</p>
-        <p>At release, the impulses are +1,800 and −1,800 N·s. The speeds are 20.4 and 16.8 m/s. Total momentum stays at 35,640 kg·m/s. The ideal buffer returns the 1,620 J stored at mid-contact.</p>
-        <p>The pulse describes a reversible fixture. It omits vehicle deformation, losses and later braking. It cannot predict injury or crash performance.</p>
-      </details>
-    </figure>
-  </div>
-  <div class="gt13-check">
-    <a href="static/bench/flight.py" download="flight.py">Download the Python check <span aria-hidden="true">↓</span></a>
-    <span>Run <code>python flight.py</code> for both integrals. Add <code>--samples</code> with NumPy to repeat the wind draws.</span>
-  </div>
-</section>
-<section class="ed-block"><h2>Experiments</h2><ol class="ed-steps"><li><a href="#flight-wind"><span class="ed-no">01</span><h3>Change the forecast time</h3><p>Compare the two contours. Each encloses a stated fraction of possible positions under the wind model.</p><span aria-hidden="true" class="ed-go">↗</span></a></li><li><a href="#flight-impact"><span class="ed-no">02</span><h3>Step through contact</h3><p>Watch the gap close. The vehicles have the same speed halfway through the pulse. Then they separate.</p><span aria-hidden="true" class="ed-go">↗</span></a></li><li><a href="motion.html#seat"><span class="ed-no">03</span><h3>Follow the seat</h3><p>Inspect a separate moving-seat test with its own prescribed input. Track displacement relative to the seat.</p><span aria-hidden="true" class="ed-go">↗</span></a></li></ol></section><section class="ed-block" id="models"><h2>What the models cover</h2><dl class="ed-notes "><div><dt>System</dt><dd>Air, moving vehicles and a sliding test mass</dd></div><div><dt>Time scale</dt><dd>3 s of flight and 80 ms of contact</dd></div><div><dt>Assumptions</dt><dd>Each flight keeps one steady crosswind. A prescribed force pulse connects two masses during contact.</dd></div></dl><p class="ed-limit">The wind model describes position uncertainty. It gives no aircraft safety rating. The contact example models two masses, and the seat follows its own input. Neither predicts damage or injury.</p><nav class="ed-links "><a href="films.html#traverse">Watch the flight and impact<span aria-hidden="true" class="ed-go">↗</span></a><a href="static/bench/flight.py">Reproduce both calculations · Python<span aria-hidden="true" class="ed-go">↗</span></a><a href="motion.html">Wing and seat experiments<span aria-hidden="true" class="ed-go">↗</span></a></nav></section><nav class="ed-turn"><a href="./#projects">All projects</a><a href="project-writing.html">Next · Ink and graphite<span aria-hidden="true" class="ed-go">↗</span></a></nav></main><footer class="bound"><a href="#top">LeanSim <i aria-hidden="true">↑</i></a><nav aria-label="More resources"><a href="guide.html">User manual</a><a href="api.html">API</a><a href="materials.html">Materials</a><a href="theory.html">Proofs</a><a href="films.html">Films</a><a href="experiments.html#measurements">All experiments</a></nav></footer></body></html>
+<a class="manual" href="guide.html">User manual <i aria-hidden="true">↗</i></a></header><main id="main" class="bound ed-page pv-page"><div class="pv-heading"><div class="ed-crumb"><a href="./#projects">Projects</a><span>/</span>Mechanics · Probability · Control</div>
+<h1>Tower catch</h1><a href="#theory">Theory<span aria-hidden="true" class="ed-go">↗</span></a><p>How far off center can the booster arrive?</p></div><section class="pv" data-duration="6.0" data-fps="24" data-start="0" aria-label="Film comparison" id="try">
+<div class="pv-cinema">
+<div class="pv-board"><div class="pv-counter" ><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/catch-0.mp4" data-poster="static/bench/studies/catch-0.webp" poster="static/bench/studies/catch-0.webp" aria-label="Mean offset · 0 cm"></video><span class="pv-caption-tag">0 cm</span></div><div class="pv-counter" hidden><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/catch-1.mp4" data-poster="static/bench/studies/catch-1.webp" aria-label="Mean offset · 20 cm"></video><span class="pv-caption-tag">20 cm</span></div><div class="pv-counter" hidden><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/catch-2.mp4" data-poster="static/bench/studies/catch-2.webp" aria-label="Mean offset · 40 cm"></video><span class="pv-caption-tag">40 cm</span></div></div>
+<div class="pv-console">
+<button type="button" class="pv-play" aria-label="Play experiment" title="Play experiment"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pv-play-icon" d="M6 4v16l14-8z"/><path class="pv-pause-icon" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button><button type="button" class="pv-restart" aria-label="Replay from start" title="Replay from start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.4 7 M4 4v6h6"/></svg></button>
+<input class="pv-seek" type="range" aria-label="Film time" min="0" max="6.0" step="0.01" value="0" autocomplete="off">
+<time class="pv-timer">0:00.00</time>
+<select class="pv-rate" aria-label="Playback speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<button type="button" class="pv-large" aria-label="View fullscreen" title="View fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+</div>
+<p class="pv-warning" role="status" hidden></p>
+</div>
+<div class="pv-tools">
+<div><h2>Mean offset</h2><div class="pv-select" role="group" aria-label="Mean offset"><button type="button" data-value="0" data-reading="91.3524%" data-caption="The booster arrives on center. Watch the two pins meet the rails as the supports sink." aria-pressed="true">0 cm</button><button type="button" data-value="20" data-reading="61.1615%" data-caption="The booster shifts toward one arm. The model still leaves 4 cm of lateral clearance." aria-pressed="false">20 cm</button><button type="button" data-value="40" data-reading="12.6547%" data-caption="The offset exceeds the clearance. The arms stay open and the descent stops above them." aria-pressed="false">40 cm</button></div></div>
+<div class="pv-metric"><span>Chance of fitting</span><output class="pv-reading" aria-live="polite">91.3524%</output></div>
+<p class="pv-caption">The booster arrives on center. Watch the two pins meet the rails as the supports sink.</p>
+<div class="pv-actions"><button type="button" class="pv-compare" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h8v16H2z M14 4h8v16h-8z"/></svg>Compare</button>
+<label class="pv-other" hidden>With<select aria-label="Comparison setting"><option value="0">0 cm</option><option value="1">20 cm</option><option value="2">40 cm</option></select></label>
+<a class="pv-file" target="_blank" rel="noopener" href="static/bench/studies/catch-0.mp4">Open clip<span aria-hidden="true" class="ed-go">↗</span></a></div>
+</div></section><script type="application/json" data-states>{"key":"motion","input":{"label":"Mean offset","unit":"cm"},"output":{"label":"Chance of fitting","unit":"%","threshold":50.0},"clips":[0,20,40],"rows":[{"x":0,"y":91.35237345063344},{"x":1,"y":91.27209874512452},{"x":2,"y":91.0313017014},{"x":3,"y":90.63007542999428},{"x":4,"y":90.06861425419861},{"x":5,"y":89.34727068176697},{"x":6,"y":88.46663175528407},{"x":7,"y":87.42761151803118},{"x":8,"y":86.23155560468258},{"x":9,"y":84.88035338363922},{"x":10,"y":83.37655266298233},{"x":11,"y":81.72347174212211},{"x":12,"y":79.92530355715286},{"x":13,"y":77.98720683371519},{"x":14,"y":75.91537952348102},{"x":15,"y":73.7171103483783},{"x":16,"y":71.40080499212374},{"x":17,"y":68.97598433633657},{"x":18,"y":66.45325310707452},{"x":19,"y":63.84423834057369},{"x":20,"y":61.16149815409315},{"x":21,"y":58.41840237680478},{"x":22,"y":55.62898761413039},{"x":23,"y":52.80779024598002},{"x":24,"y":49.9696616577182},{"x":25,"y":47.12957064044859},{"x":26,"y":44.30239834931583},{"x":27,"y":41.50273145803972},{"x":28,"y":38.74465918682116},{"x":29,"y":36.04157971038332},{"x":30,"y":33.406021083710144},{"x":31,"y":30.849481274064654},{"x":32,"y":28.382291185684316},{"x":33,"y":26.01350374082544},{"x":34,"y":23.75081117458594},{"x":35,"y":21.60049175063544},{"x":36,"y":19.567386150520154},{"x":37,"y":17.654902868965287},{"x":38,"y":15.865051096626082},{"x":39,"y":14.198498820233112},{"x":40,"y":12.654653242149461}]}</script><div class="pv-foot"><p>Each film uses the selected offset exactly. The percentage allows random scatter around that offset.</p><nav class="ed-links "><a href="films.html#traverse">Full film<span aria-hidden="true" class="ed-go">↗</span></a><a href="flight.html">Aircraft forecast<span aria-hidden="true" class="ed-go">↗</span></a></nav></div><section id="worlds" class="ed-block pw-section"><div><h2>Across possible worlds</h2>
+<p class="pw-help">Choose an input range. Each setting has equal weight. Each bar counts outcomes in a bin. Red marks those at or above the threshold.</p>
+<div class="pw" hidden>
+<div class="pw-controls"><label>From · Mean offset (cm)<select class="pw-from"></select></label>
+<label>To · Mean offset (cm)<select class="pw-to"></select></label></div>
+<svg class="pw-chart" viewBox="0 0 330 90" preserveAspectRatio="none" role="img"></svg><div class="pw-scale" aria-hidden="true"><span></span><span></span></div>
+<div class="pw-cut"><label>Chance of fitting (%) threshold<input type="range" class="pw-edge" aria-label="Move threshold to an observed value"></label><label>Value<input type="number" step="any" class="pw-limit" inputmode="decimal" aria-label="Exact threshold"></label></div>
+<div class="pw-line"><div><span class="pw-label">Output range</span><output class="pw-support"></output></div>
+<div><span class="pw-label">At or above</span><output class="pw-chance"></output></div></div>
+<p class="pw-state" aria-live="polite"></p>
+<button class="pw-reset" type="button">Reset range</button>
+</div></div>
+<div><div class="pw-grid"><h2>One arrival, many possibilities</h2><p>Hold the mean offset fixed and let the arrival vary with a standard deviation of 14 cm. The display above gives the chance of fitting between the closed arms.</p><p>The chart asks a second question. How many of the chosen mean offsets give at least the selected chance of fitting?</p></div></div></section><section class="ed-block" id="theory"><div class="ed-label"><h2>Theory</h2></div><div class="ed-split"><div><h3>Equation</h3><p class="ed-formula">P(fit) = Φ((24 − b) / 14) − Φ((−24 − b) / 14)</p><p>Let b be the mean lateral offset in centimetres. The actual offset is Gaussian with mean b and standard deviation 14 cm. A fit means landing between −24 and +24 cm. Φ is the standard normal cumulative distribution.</p></div><div><h3>Scope</h3><p>One lateral coordinate determines clearance. Rail travel and approach timing are prescribed. This illustration omits rotational error, structural loads and flight control. The percentages apply only to this example.</p></div></div><nav class="ed-links "><a href="https://www.spacex.com/launches/starship-flight-5/">Flight 5 · visual reference<span aria-hidden="true" class="ed-go">↗</span></a></nav></section><div class="pv-related"><nav class="ed-links "><a href="subject-mechanics.html">Analytical mechanics<span aria-hidden="true" class="ed-go">↗</span></a><a href="subject-probability.html">Probability<span aria-hidden="true" class="ed-go">↗</span></a><a href="subject-control.html">Feedback control<span aria-hidden="true" class="ed-go">↗</span></a><a href="subject-dynamics.html">Multibody dynamics<span aria-hidden="true" class="ed-go">↗</span></a></nav></div><nav class="ed-turn"><a href="./#projects">All projects</a><a href="project-writing.html">Next · Ink and graphite<span aria-hidden="true" class="ed-go">↗</span></a></nav></main><footer class="bound"><a href="#top">LeanSim <i aria-hidden="true">↑</i></a><nav aria-label="More resources"><a href="guide.html">User manual</a><a href="api.html">API</a><a href="materials.html">Materials</a><a href="theory.html">Proofs</a><a href="films.html">Films</a><a href="experiments.html#measurements">All experiments</a></nav></footer></body></html>

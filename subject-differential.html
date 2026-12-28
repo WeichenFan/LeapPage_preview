@@ -3,16 +3,17 @@
 <meta charset="utf-8"><script src="static/themes/theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Discharge two capacitors · LeanSim</title>
-<meta name="description" content="How much voltage remains after five seconds?">
+<meta name="description" content="Which branch holds its charge longer?">
 <link rel="canonical" href="https://leansim.org/subject-differential.html">
 <meta property="og:title" content="Discharge two capacitors · LeanSim">
-<meta property="og:description" content="How much voltage remains after five seconds?">
-<meta property="og:image" content="https://leansim.org/static/bench/differential.webp">
+<meta property="og:description" content="Which branch holds its charge longer?">
+<meta property="og:image" content="https://leansim.org/static/bench/studies/differential-1.webp">
 <link rel="icon" href="static/img/brand.svg?v=29" type="image/svg+xml">
 <link rel="stylesheet" href="static/paper/edition.css">
 <link rel="stylesheet" href="static/themes/theme.css?v=29">
 <link rel="stylesheet" href="static/bench/edition.css?v=3">
-<link rel="stylesheet" href="static/bench/experiment.css?v=3"><script type="module" src="static/bench/experiment.js?v=3"></script>
+<link rel="stylesheet" href="static/bench/projection.css?v=9">
+<link rel="stylesheet" href="static/bench/experiment.css?v=9"><script type="module" src="static/bench/worlds.js?v=9"></script>
 </head><body><a class="skip" href="#main">Skip to main content</a>
 <header class="bar bound" id="top">
 <a class="mark" href="./" aria-label="LeanSim home"><svg class="ls-boundary" viewBox="-9 -4 121 121" width="36" height="36" fill="none" focusable="false" aria-hidden="true"><g><path d="M66 21H8V100H87V42" stroke="currentColor" stroke-width="4.25" fill="none"/><circle cx="87" cy="21" r="15.55" fill="#dd3127"/></g></svg>LeanSim</a>
@@ -21,13 +22,39 @@
 <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
 <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
 </button>
-<a class="manual" href="guide.html">User manual <i aria-hidden="true">↗</i></a></header><main id="main" class="bound ed-page"><div class="ed-intro">
-<div class="ed-hgroup"><div class="ed-crumb"><a href="./#subjects">Methods / Differential equations</a></div>
-<h1>Discharge two capacitors</h1><p>How much voltage remains after five seconds?</p><nav class="ed-links ed-actions"><a href="#try">Try the experiment<span aria-hidden="true" class="ed-go">↗</span></a><a href="static/docs/examples/subject-differential.py">Python file<span aria-hidden="true" class="ed-go">↗</span></a></nav></div>
-<figure class="ed-hero"><img src="static/bench/differential.webp" alt="Studio illustration. Two resistor–capacitor circuits start at the same voltage. One has a time constant of 1 s and the other 10 s." width="1536" height="864" decoding="async" fetchpriority="high"></figure></div><dl class="ed-notes "><div><dt>Setup</dt><dd>Two resistor–capacitor circuits start at the same voltage. One has a time constant of 1 s and the other 10 s.</dd></div><div><dt>Change</dt><dd>Advance both discharges to 5 s.</dd></div><div><dt>Observe</dt><dd>The 10 s circuit retains 60.7% of its starting voltage. The 1 s circuit retains just 0.67%.</dd></div></dl><section class="ed-block" id="try"><div class="ed-label"><h2>Try the experiment</h2><a href="guide.html#subjects/differential">Run in Python<span aria-hidden="true" class="ed-go">↗</span></a></div><div id="experiment" class="ls-bench" data-subject="differential"><div class="bench-head bench-static"><div class="bench-measure"><span class="bench-label">Slow component</span><span class="bench-number"><span>0.606531</span></span></div><div class="bench-control"><span class="bench-label">Elapsed time</span><span class="bench-number"><span>5</span><small> s</small></span></div></div></div></section><section class="ed-block"><div class="ed-split">
-      <div><h2>The model</h2><p class="ed-formula">x₂ = exp(−0.1t)</p><p>t is time in s and x₂ the dimensionless slow state. The two decay rates are 1 s⁻¹ and 0.1 s⁻¹.</p></div>
-      <div><h2>Where it applies</h2><p>The two ideal circuits discharge independently with no external supply.</p><p>The system is diagonal and unforced. Coupling can produce transient behavior that the two independent exponentials miss.</p></div>
-    </div></section><section class="ed-block"><h2>Numerical check</h2>
+<a class="manual" href="guide.html">User manual <i aria-hidden="true">↗</i></a></header><main id="main" class="bound ed-page pv-page"><div class="pv-heading"><div class="ed-crumb"><a href="./#subjects">Subjects</a><span>/</span>Differential equations</div>
+<h1>Discharge two capacitors</h1><a href="#theory">Theory<span aria-hidden="true" class="ed-go">↗</span></a><p>Which branch holds its charge longer?</p></div><section class="pv" data-duration="4" data-fps="24" data-start="1" aria-label="Film comparison" id="try">
+<div class="pv-cinema">
+<div class="pv-board"><div class="pv-counter" hidden><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/differential-0.mp4" data-poster="static/bench/studies/differential-0.webp" aria-label="Elapsed time · 1 s"></video><span class="pv-caption-tag">1 s</span></div><div class="pv-counter" ><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/differential-1.mp4" data-poster="static/bench/studies/differential-1.webp" poster="static/bench/studies/differential-1.webp" aria-label="Elapsed time · 5 s"></video><span class="pv-caption-tag">5 s</span></div><div class="pv-counter" hidden><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/differential-2.mp4" data-poster="static/bench/studies/differential-2.webp" aria-label="Elapsed time · 22 s"></video><span class="pv-caption-tag">22 s</span></div></div>
+<div class="pv-console">
+<button type="button" class="pv-play" aria-label="Play experiment" title="Play experiment"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pv-play-icon" d="M6 4v16l14-8z"/><path class="pv-pause-icon" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button><button type="button" class="pv-restart" aria-label="Replay from start" title="Replay from start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.4 7 M4 4v6h6"/></svg></button>
+<input class="pv-seek" type="range" aria-label="Film time" min="0" max="4" step="0.01" value="0" autocomplete="off">
+<time class="pv-timer">0:00.00</time>
+<select class="pv-rate" aria-label="Playback speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<button type="button" class="pv-large" aria-label="View fullscreen" title="View fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+</div>
+<p class="pv-warning" role="status" hidden></p>
+</div>
+<div class="pv-tools">
+<div><h2>Elapsed time</h2><div class="pv-select" role="group" aria-label="Elapsed time"><button type="button" data-value="1" data-reading="" data-caption="Compare the two meters at the end of each clip. The fast branch empties while the other retains charge." aria-pressed="false">1 s</button><button type="button" data-value="5" data-reading="" data-caption="Compare the two meters at the end of each clip. The fast branch empties while the other retains charge." aria-pressed="true">5 s</button><button type="button" data-value="22" data-reading="" data-caption="Compare the two meters at the end of each clip. The fast branch empties while the other retains charge." aria-pressed="false">22 s</button></div></div>
+<div class="pv-metric"><span>Slow component</span><output class="pv-reading" aria-live="polite"></output></div>
+<p class="pv-caption">Compare the two meters at the end of each clip. The fast branch empties while the other retains charge.</p>
+<div class="pv-actions"><button type="button" class="pv-compare" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h8v16H2z M14 4h8v16h-8z"/></svg>Compare</button>
+<label class="pv-other" hidden>With<select aria-label="Comparison setting"><option value="0">1 s</option><option value="1">5 s</option><option value="2">22 s</option></select></label>
+<a class="pv-file" target="_blank" rel="noopener" href="static/bench/studies/differential-1.mp4">Open clip<span aria-hidden="true" class="ed-go">↗</span></a></div>
+</div></section><script type="application/json" data-states>{"key":"differential","input":{"label":"Elapsed time","unit":"s","min":0,"max":30,"step":0.5,"value":5},"output":{"label":"Slow component","unit":""},"clips":[1,5,22]}</script><div class="pv-foot"><p>Each clip ends at the selected time. The two branches have time constants of one and ten seconds.</p><nav class="ed-links "><a href="guide.html#subjects/differential">Run in Python<span aria-hidden="true" class="ed-go">↗</span></a><a href="static/docs/examples/subject-differential.py">Source<span aria-hidden="true" class="ed-go">↗</span></a></nav></div><section id="worlds" class="ed-block pw-section"><div><h2>Across possible worlds</h2>
+<p class="pw-help">Choose an input range. Each setting has equal weight. Each bar counts outcomes in a bin. Red marks those at or above the threshold.</p>
+<div class="pw" hidden>
+<div class="pw-controls"><label>From · Elapsed time (s)<select class="pw-from"></select></label>
+<label>To · Elapsed time (s)<select class="pw-to"></select></label></div>
+<svg class="pw-chart" viewBox="0 0 330 90" preserveAspectRatio="none" role="img"></svg><div class="pw-scale" aria-hidden="true"><span></span><span></span></div>
+<div class="pw-cut"><label>Slow component threshold<input type="range" class="pw-edge" aria-label="Move threshold to an observed value"></label><label>Value<input type="number" step="any" class="pw-limit" inputmode="decimal" aria-label="Exact threshold"></label></div>
+<div class="pw-line"><div><span class="pw-label">Output range</span><output class="pw-support"></output></div>
+<div><span class="pw-label">At or above</span><output class="pw-chance"></output></div></div>
+<p class="pw-state" aria-live="polite"></p>
+<button class="pw-reset" type="button">Reset range</button>
+</div></div>
+<div><h2>One setting</h2><div id="experiment" class="ls-bench" data-subject="differential"><div class="bench-head bench-static"><div class="bench-measure"><span class="bench-label">Slow component</span><span class="bench-number"><span>0.606531</span></span></div><div class="bench-control"><span class="bench-label">Elapsed time</span><span class="bench-number"><span>5</span><small> s</small></span></div></div></div><p class="pv-guidance">Move the dial for a single prediction, or choose a film to set the dial. The range covers only the listed inputs. Values between them may fall outside it.</p></div></section><section class="ed-block" id="theory"><div class="ed-label"><h2>Theory</h2><a href="theory.html#subject_differential/differential">Proof and assumptions<span aria-hidden="true" class="ed-go">↗</span></a></div><div class="ed-split"><div><h3>Equation</h3><p class="ed-formula">x₂ = exp(−0.1t)</p><p>t is time in s and x₂ the dimensionless slow state. The two decay rates are 1 s⁻¹ and 0.1 s⁻¹.</p></div><div><h3>Setup</h3><p>Two resistor–capacitor circuits start at the same voltage. One has a time constant of 1 s and the other 10 s.</p><p>The system is diagonal and unforced. Coupling can produce transient behavior that the two independent exponentials miss.</p></div></div></section><section class="ed-block"><h2>Numerical check</h2>
     <div class="ed-data" role="region" tabindex="0" aria-label="Numerical comparison">
     <table><caption>Reference method · two-rate decay IVP</caption><thead><tr><th scope="col">Elapsed time (s)</th><th scope="col">Slow component</th><th scope="col">Reference</th><th scope="col">Absolute error</th><th scope="col">Tolerance</th></tr></thead>
     <tbody><tr><td data-field="Elapsed time (s)">0</td><td data-field="Slow component">1</td><td data-field="Reference">1</td><td data-field="Absolute error">0</td><td data-field="Tolerance">2.1e−08</td></tr><tr><td data-field="Elapsed time (s)">5</td><td data-field="Slow component">0.606531</td><td data-field="Reference">0.606531</td><td data-field="Absolute error">2.22045e−16</td><td data-field="Tolerance">1.31306e−08</td></tr><tr><td data-field="Elapsed time (s)">30</td><td data-field="Slow component">0.0497871</td><td data-field="Reference">0.0497871</td><td data-field="Absolute error">6.93889e−18</td><td data-field="Tolerance">1.99574e−09</td></tr><tr><td data-field="Elapsed time (s)">1.23</td><td data-field="Slow component">0.884264</td><td data-field="Reference">0.884264</td><td data-field="Absolute error">2.22045e−16</td><td data-field="Tolerance">1.86853e−08</td></tr><tr><td data-field="Elapsed time (s)">21.67</td><td data-field="Slow component">0.114521</td><td data-field="Reference">0.114521</td><td data-field="Absolute error">5.55112e−17</td><td data-field="Tolerance">3.29041e−09</td></tr></tbody></table></div>

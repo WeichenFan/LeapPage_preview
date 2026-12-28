@@ -7,10 +7,13 @@
 <link rel="icon" href="static/img/brand.svg?v=29" type="image/svg+xml">
 <link rel="stylesheet" href="static/paper/edition.css">
 <link rel="stylesheet" href="static/matter/index.css?v=fall">
-<script type="module" src="static/matter/index.js?v=fall"></script>
+<script type="module" src="static/matter/index.js?v=plate7"></script>
 
 <link rel="stylesheet" href="static/themes/theme.css?v=29">
 <link rel="canonical" href="https://leansim.org/materials.html">
+<link rel="stylesheet" href="static/bench/projection.css?v=9">
+<link rel="stylesheet" href="static/matter/scales.css?v=4">
+<script type="module" src="static/matter/scales.js?v=4"></script>
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
 <header class="bar bound" id="top">
@@ -25,12 +28,12 @@
 <section class="m-opening" aria-labelledby="title">
   <div>
     <h1 id="title">Materials</h1>
-    <p>Watch sand fall, an oil drop separate or cotton fold. Each of the <span id="total">100</span> specimens pairs a short film with physical properties and sources.</p>
-    <div style="display:flex;gap:0 1.75rem;flex-wrap:wrap"><a href="#card" class="m-start">Browse the cards <span aria-hidden="true">↓</span></a><a class="m-start" href="#card/dry_sand">Falling sand <span aria-hidden="true">↗</span></a><a class="m-start" href="#card/olive_oil?film=nozzle">Oil drop <span aria-hidden="true">↗</span></a></div>
+    <p>Watch sand fall, a drop spread on a table or cotton fold. Each of the <span id="total">100</span> specimens pairs a short film with physical properties and sources.</p>
+    <div style="display:flex;gap:0 1.75rem;flex-wrap:wrap"><a href="#card" class="m-start">Browse the cards <span aria-hidden="true">↓</span></a><a class="m-start" href="#card/dry_sand">Falling sand <span aria-hidden="true">↗</span></a><a class="m-start" href="#card/olive_oil?film=nozzle">Oil drop <span aria-hidden="true">↗</span></a><a class="m-start" href="#scales">Inside matter <span aria-hidden="true">↓</span></a></div>
   </div>
   <figure>
     <img src="static/matter/plate.webp" width="1600" height="900" fetchpriority="high" alt="A studio rendering of the material collection">
-    <figcaption>145 short films. Each names the model, the assumptions and the quantities it illustrates.</figcaption>
+    <figcaption>145 specimen films and 12 views inside matter. Each names the model, the assumptions and the quantities it illustrates.</figcaption>
   </figure>
 </section>
 <section id="collection" aria-labelledby="list-title">
@@ -55,6 +58,86 @@
   <ul id="items" aria-label="Catalogue entries"></ul>
   <div class="m-trail"><a href="guide.html#materials">Materials guide <span aria-hidden="true">↗</span></a><a href="static/matter/materials.json" download>Catalogue data <span aria-hidden="true">↓</span></a></div>
 </section>
+<section id="scales" class="m-scales pv-page">
+<div class="m-scale-title"><h2>Inside matter</h2>
+<div class="m-scales-nav" role="group" aria-label="Choose a study"><button type="button" aria-controls="scale-gas" aria-pressed="true">Gas</button><button type="button" aria-controls="scale-vortex" aria-pressed="false">Wake</button><button type="button" aria-controls="scale-molecule" aria-pressed="false">Water molecules</button><button type="button" aria-controls="scale-vacancy" aria-pressed="false">Crystal</button></div></div>
+<section class="pv" data-duration="4" data-fps="24" data-start="1" aria-label="Gas films" id="scale-gas" >
+<div class="pv-cinema">
+<div class="pv-board"><div class="pv-counter" hidden><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/gas-0.mp4" data-poster="static/bench/studies/gas-0.webp" aria-label="Piston travel · 0.32"></video><span class="pv-caption-tag">0.32</span></div><div class="pv-counter" ><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/gas-1.mp4" data-poster="static/bench/studies/gas-1.webp" poster="static/bench/studies/gas-1.webp" aria-label="Piston travel · 0.82"></video><span class="pv-caption-tag">0.82</span></div><div class="pv-counter" hidden><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/gas-2.mp4" data-poster="static/bench/studies/gas-2.webp" aria-label="Piston travel · 1.42"></video><span class="pv-caption-tag">1.42</span></div></div>
+<div class="pv-console">
+<button type="button" class="pv-play" aria-label="Play experiment" title="Play experiment"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pv-play-icon" d="M6 4v16l14-8z"/><path class="pv-pause-icon" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button><button type="button" class="pv-restart" aria-label="Replay from start" title="Replay from start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.4 7 M4 4v6h6"/></svg></button>
+<input class="pv-seek" type="range" aria-label="Film time" min="0" max="4" step="0.01" value="0" autocomplete="off">
+<time class="pv-timer">0:00.00</time>
+<select class="pv-rate" aria-label="Playback speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<button type="button" class="pv-large" aria-label="View fullscreen" title="View fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+</div>
+<p class="pv-warning" role="status" hidden></p>
+</div>
+<div class="pv-tools">
+<div><h2>Piston travel</h2><div class="pv-select" role="group" aria-label="Piston travel"><button type="button" data-value="0.32" data-reading="" data-caption="Compare the space left between the piston and the far wall." aria-pressed="false">0.32</button><button type="button" data-value="0.82" data-reading="" data-caption="Compare the space left between the piston and the far wall." aria-pressed="true">0.82</button><button type="button" data-value="1.42" data-reading="" data-caption="Compare the space left between the piston and the far wall." aria-pressed="false">1.42</button></div></div>
+
+<p class="pv-caption">Compare the space left between the piston and the far wall.</p>
+<div class="pv-actions"><button type="button" class="pv-compare" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h8v16H2z M14 4h8v16h-8z"/></svg>Compare</button>
+<label class="pv-other" hidden>With<select aria-label="Comparison setting"><option value="0">0.32</option><option value="1">0.82</option><option value="2">1.42</option></select></label>
+<a class="pv-file" target="_blank" rel="noopener" href="static/bench/studies/gas-1.mp4">Open clip<span aria-hidden="true" class="ed-go">↗</span></a></div>
+</div></section><section class="pv" data-duration="4" data-fps="24" data-start="1" aria-label="Wake films" id="scale-vortex" hidden>
+<div class="pv-cinema">
+<div class="pv-board"><div class="pv-counter" hidden><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/vortex-0.mp4" data-poster="static/bench/studies/vortex-0.webp" aria-label="Swirl strength · 0.2"></video><span class="pv-caption-tag">0.2</span></div><div class="pv-counter" ><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/vortex-1.mp4" data-poster="static/bench/studies/vortex-1.webp" poster="static/bench/studies/vortex-1.webp" aria-label="Swirl strength · 0.9"></video><span class="pv-caption-tag">0.9</span></div><div class="pv-counter" hidden><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/vortex-2.mp4" data-poster="static/bench/studies/vortex-2.webp" aria-label="Swirl strength · 1.55"></video><span class="pv-caption-tag">1.55</span></div></div>
+<div class="pv-console">
+<button type="button" class="pv-play" aria-label="Play experiment" title="Play experiment"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pv-play-icon" d="M6 4v16l14-8z"/><path class="pv-pause-icon" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button><button type="button" class="pv-restart" aria-label="Replay from start" title="Replay from start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.4 7 M4 4v6h6"/></svg></button>
+<input class="pv-seek" type="range" aria-label="Film time" min="0" max="4" step="0.01" value="0" autocomplete="off">
+<time class="pv-timer">0:00.00</time>
+<select class="pv-rate" aria-label="Playback speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<button type="button" class="pv-large" aria-label="View fullscreen" title="View fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+</div>
+<p class="pv-warning" role="status" hidden></p>
+</div>
+<div class="pv-tools">
+<div><h2>Swirl strength</h2><div class="pv-select" role="group" aria-label="Swirl strength"><button type="button" data-value="0.2" data-reading="" data-caption="Follow a thread around the sphere and see how tightly it winds in the wake." aria-pressed="false">0.2</button><button type="button" data-value="0.9" data-reading="" data-caption="Follow a thread around the sphere and see how tightly it winds in the wake." aria-pressed="true">0.9</button><button type="button" data-value="1.55" data-reading="" data-caption="Follow a thread around the sphere and see how tightly it winds in the wake." aria-pressed="false">1.55</button></div></div>
+
+<p class="pv-caption">Follow a thread around the sphere and see how tightly it winds in the wake.</p>
+<div class="pv-actions"><button type="button" class="pv-compare" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h8v16H2z M14 4h8v16h-8z"/></svg>Compare</button>
+<label class="pv-other" hidden>With<select aria-label="Comparison setting"><option value="0">0.2</option><option value="1">0.9</option><option value="2">1.55</option></select></label>
+<a class="pv-file" target="_blank" rel="noopener" href="static/bench/studies/vortex-1.mp4">Open clip<span aria-hidden="true" class="ed-go">↗</span></a></div>
+</div></section><section class="pv" data-duration="4" data-fps="24" data-start="1" aria-label="Water molecules films" id="scale-molecule" hidden>
+<div class="pv-cinema">
+<div class="pv-board"><div class="pv-counter" hidden><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/molecule-0.mp4" data-poster="static/bench/studies/molecule-0.webp" aria-label="Motion amplitude · 0.41"></video><span class="pv-caption-tag">0.41</span></div><div class="pv-counter" ><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/molecule-1.mp4" data-poster="static/bench/studies/molecule-1.webp" poster="static/bench/studies/molecule-1.webp" aria-label="Motion amplitude · 1"></video><span class="pv-caption-tag">1</span></div><div class="pv-counter" hidden><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/molecule-2.mp4" data-poster="static/bench/studies/molecule-2.webp" aria-label="Motion amplitude · 1.82"></video><span class="pv-caption-tag">1.82</span></div></div>
+<div class="pv-console">
+<button type="button" class="pv-play" aria-label="Play experiment" title="Play experiment"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pv-play-icon" d="M6 4v16l14-8z"/><path class="pv-pause-icon" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button><button type="button" class="pv-restart" aria-label="Replay from start" title="Replay from start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.4 7 M4 4v6h6"/></svg></button>
+<input class="pv-seek" type="range" aria-label="Film time" min="0" max="4" step="0.01" value="0" autocomplete="off">
+<time class="pv-timer">0:00.00</time>
+<select class="pv-rate" aria-label="Playback speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<button type="button" class="pv-large" aria-label="View fullscreen" title="View fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+</div>
+<p class="pv-warning" role="status" hidden></p>
+</div>
+<div class="pv-tools">
+<div><h2>Motion amplitude</h2><div class="pv-select" role="group" aria-label="Motion amplitude"><button type="button" data-value="0.41" data-reading="" data-caption="Watch each molecule rock while its internal bond angle stays fixed." aria-pressed="false">0.41</button><button type="button" data-value="1.0" data-reading="" data-caption="Watch each molecule rock while its internal bond angle stays fixed." aria-pressed="true">1</button><button type="button" data-value="1.82" data-reading="" data-caption="Watch each molecule rock while its internal bond angle stays fixed." aria-pressed="false">1.82</button></div></div>
+
+<p class="pv-caption">Watch each molecule rock while its internal bond angle stays fixed.</p>
+<div class="pv-actions"><button type="button" class="pv-compare" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h8v16H2z M14 4h8v16h-8z"/></svg>Compare</button>
+<label class="pv-other" hidden>With<select aria-label="Comparison setting"><option value="0">0.41</option><option value="1">1</option><option value="2">1.82</option></select></label>
+<a class="pv-file" target="_blank" rel="noopener" href="static/bench/studies/molecule-1.mp4">Open clip<span aria-hidden="true" class="ed-go">↗</span></a></div>
+</div></section><section class="pv" data-duration="4" data-fps="24" data-start="1" aria-label="Crystal films" id="scale-vacancy" hidden>
+<div class="pv-cinema">
+<div class="pv-board"><div class="pv-counter" hidden><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/vacancy-0.mp4" data-poster="static/bench/studies/vacancy-0.webp" aria-label="Vibration amplitude · 0"></video><span class="pv-caption-tag">0</span></div><div class="pv-counter" ><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/vacancy-1.mp4" data-poster="static/bench/studies/vacancy-1.webp" poster="static/bench/studies/vacancy-1.webp" aria-label="Vibration amplitude · 1"></video><span class="pv-caption-tag">1</span></div><div class="pv-counter" hidden><video muted playsinline preload="none" disablepictureinpicture class="pv-view" data-src="static/bench/studies/vacancy-2.mp4" data-poster="static/bench/studies/vacancy-2.webp" aria-label="Vibration amplitude · 2"></video><span class="pv-caption-tag">2</span></div></div>
+<div class="pv-console">
+<button type="button" class="pv-play" aria-label="Play experiment" title="Play experiment"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pv-play-icon" d="M6 4v16l14-8z"/><path class="pv-pause-icon" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button><button type="button" class="pv-restart" aria-label="Replay from start" title="Replay from start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.4 7 M4 4v6h6"/></svg></button>
+<input class="pv-seek" type="range" aria-label="Film time" min="0" max="4" step="0.01" value="0" autocomplete="off">
+<time class="pv-timer">0:00.00</time>
+<select class="pv-rate" aria-label="Playback speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<button type="button" class="pv-large" aria-label="View fullscreen" title="View fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+</div>
+<p class="pv-warning" role="status" hidden></p>
+</div>
+<div class="pv-tools">
+<div><h2>Vibration amplitude</h2><div class="pv-select" role="group" aria-label="Vibration amplitude"><button type="button" data-value="0" data-reading="" data-caption="One atom changes sites. Find the empty site it leaves behind." aria-pressed="false">0</button><button type="button" data-value="1" data-reading="" data-caption="One atom changes sites. Find the empty site it leaves behind." aria-pressed="true">1</button><button type="button" data-value="2" data-reading="" data-caption="One atom changes sites. Find the empty site it leaves behind." aria-pressed="false">2</button></div></div>
+
+<p class="pv-caption">One atom changes sites. Find the empty site it leaves behind.</p>
+<div class="pv-actions"><button type="button" class="pv-compare" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h8v16H2z M14 4h8v16h-8z"/></svg>Compare</button>
+<label class="pv-other" hidden>With<select aria-label="Comparison setting"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></label>
+<a class="pv-file" target="_blank" rel="noopener" href="static/bench/studies/vacancy-1.mp4">Open clip<span aria-hidden="true" class="ed-go">↗</span></a></div>
+</div></section><p class="m-scale-note">These four animations illustrate mechanisms at different scales. The controls use relative units. The material cards above list physical values and their sources.</p></section>
 </main>
 <dialog id="reader" aria-labelledby="record-title">
   <div class="m-reader-shell">

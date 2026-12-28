@@ -156,7 +156,7 @@ function figure(host, topic, values, stems, onInput) {
   input.addEventListener('change',()=>select(Math.round((input.valueAsNumber-min)/step)));
   const resize=new ResizeObserver(layout);
   resize.observe(chart);
-  return {input,select,mark,layout,desc,stop:()=>resize.disconnect()};
+  return {pairs,input,select,mark,layout,desc,stop:()=>resize.disconnect()};
 }
 
 function valueLine(parent,tag,unitText){

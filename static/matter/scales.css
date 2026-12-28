@@ -1,0 +1,12 @@
+.m-scales{scroll-margin-top:90px;border-top:1px solid var(--rule);margin:4rem 0 5rem;padding-top:2rem}
+.m-scales .pv[hidden]{display:none!important}
+.m-scale-title{display:flex;justify-content:space-between;gap:1.35rem;flex-wrap:wrap;align-items:baseline;margin-bottom:1.5rem}
+.m-scale-title h2{font:600 clamp(2rem,3.8vw,3.9rem)/1.1 var(--tab);letter-spacing:-.05em;margin:0}
+.m-scales-nav{display:flex;gap:clamp(.85rem,2.3vw,2.3rem);flex-wrap:wrap}
+.m-scales-nav button{font:500 1rem/1.3 var(--tab);padding:.5rem 0;background:none;color:var(--muted);border:0;border-bottom:2px solid transparent;cursor:pointer}
+.m-scales-nav button:is([aria-pressed=true],:hover){color:var(--ink);border-color:var(--ink-red)}
+.m-scale-note{color:var(--muted);max-width:77ch;font:1rem/1.48 var(--tab);margin-top:1.3rem}
+.m-scales .pv-tools h2{margin:0;font-size:clamp(1.45rem,2.25vw,2rem);letter-spacing:-.04em;line-height:1.16}
+.m-scales .pv-console button,.m-scales .pv-console select{color:inherit}
+.m-scales .pv-tools .pv-actions{border-top:1px solid var(--hair);padding-top:1rem}
+@media(max-width:500px){.m-scales-nav{gap:1rem}.m-scales-nav button{font-size:.92rem}.m-scales{margin-top:2rem}}
