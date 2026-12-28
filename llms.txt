@@ -1,17 +1,17 @@
 # LeapSim
 
-> Python examples and API metadata for simulation and model analysis. The reference uses LeapSim 0.1.6 at source revision ae0c8e0dbb63f5a9d4e4d681819066576fbb4e26.
+> Python examples and API metadata for simulation and model analysis. The reference uses LeapSim 0.1.6 at source revision 7267f547d997fbc187c43870f112ceade98c4391.
 
 ## Start here
 
 - [Guide](https://weichenfan.github.io/LeapPage_preview/guide.html) gives installation steps, short walkthroughs and their assumptions.
-- [API reference](https://weichenfan.github.io/LeapPage_preview/api.html) lists 1,200 entries with signatures, aliases and source locations.
+- [API reference](https://weichenfan.github.io/LeapPage_preview/api.html) lists 1,212 entries with signatures, aliases and source locations.
 - [Agent instructions](https://weichenfan.github.io/LeapPage_preview/guide.html#agents) cover 57 cases. The [robotics guide](https://weichenfan.github.io/LeapPage_preview/guide.html#robotics) separates tested CPU commands from source-reviewed CUDA examples.
 - [Example kit](https://weichenfan.github.io/LeapPage_preview/leapsim-examples.zip) contains 50 Python scripts, expected output, a checker, an agent runner and six JSON references. Install the package separately from a checkout you can access.
 
 ## Worked projects
 
-Reproduce against source ae0c8e0dbb63f5a9d4e4d681819066576fbb4e26. Access to the source repository is required. The archived CPU example kit retains its embedded reference from 24557da806455b2070854ae5be6df8c66eb6572f. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
+Reproduce against source 7267f547d997fbc187c43870f112ceade98c4391. Access to the source repository is required. The archived CPU example kit retains its embedded reference from 24557da806455b2070854ae5be6df8c66eb6572f. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
 
 - [GPU batches](https://weichenfan.github.io/LeapPage_preview/guide.html#gpu)
 - [Behavior cloning](https://weichenfan.github.io/LeapPage_preview/guide.html#cloning)
@@ -25,6 +25,9 @@ Reproduce against source ae0c8e0dbb63f5a9d4e4d681819066576fbb4e26. Access to the
 - [Rock waves](https://weichenfan.github.io/LeapPage_preview/granite.html), [dielectric response](https://weichenfan.github.io/LeapPage_preview/dielectric.html) and [sound absorption](https://weichenfan.github.io/LeapPage_preview/acoustic.html) test how well an earlier measurement predicts a new condition.
 - [Solar power](https://weichenfan.github.io/LeapPage_preview/solar.html) compares resistance corrections on 400 held scans. [Reproduce the calculations](https://weichenfan.github.io/LeapPage_preview/solar-example.zip).
 - [G1 width](https://weichenfan.github.io/LeapPage_preview/width.html) and [target-fitting rate](https://weichenfan.github.io/LeapPage_preview/rate.html) distinguish a completed training run from a confirmed walking result.
+- [Freeze a forecast](https://weichenfan.github.io/LeapPage_preview/guide.html#materials/forecast) before scoring observations. Compare [dry soil](https://weichenfan.github.io/LeapPage_preview/retention.html), [wooden blocks](https://weichenfan.github.io/LeapPage_preview/rocking.html) and [brick wear](https://weichenfan.github.io/LeapPage_preview/abrasion.html).
+- [Hot steel](https://weichenfan.github.io/LeapPage_preview/stiffness.html), [resonance](https://weichenfan.github.io/LeapPage_preview/bendingmodes.html), [flow curves](https://weichenfan.github.io/LeapPage_preview/rheology.html) and [ice growth](https://weichenfan.github.io/LeapPage_preview/freezing.html) test where a model stops working.
+- [G1 tracking](https://weichenfan.github.io/LeapPage_preview/reliability.html) separates learning, transfer and forecast calibration. [Replay the analysis](https://weichenfan.github.io/LeapPage_preview/guide.html#rl/tracking) and compare [reward weights](https://weichenfan.github.io/LeapPage_preview/blend.html) and [changing commands](https://weichenfan.github.io/LeapPage_preview/commands.html).
 - [G1 training](https://weichenfan.github.io/LeapPage_preview/g1.html) compares settings in NablaPO at two batch sizes per study.
 - [Monel expansion](https://weichenfan.github.io/LeapPage_preview/monel.html) shows the five withheld readings for one specimen.
 
@@ -107,3 +110,8 @@ Report the source revision, Python and dependency versions, inputs, units, assum
 - **Test the humidity shift** — Follow guide.html#materials/history. Fit at 10 and 40 percent, calibrate at 70 and keep 100 untouched. For the matched forecast compare pooled band and full-spectrum hits. Identify one narrow miss and give the frequency.
 - **Rebuild solar power** — Use solar-example.zip and its README. Run test_solar and then both independent readers with the original data. Keep all single-point scans unscored. Report errors with and without the resistance correction for each test date.
 - **Keep the stopped learners** — Follow guide.html#rl/stability. Count all 96 starts, including numerical stops. Report passes at the last visit separately from two-visit confirmations. Give the eight adjusted results before drawing a comparison.
+
+- **Freeze a forecast** — Follow guide.html#materials/forecast. Record the forecast digest before scoring. Report the first missed point, error units and group counts. Change one input and show that the old digest is rejected.
+- **Check a dry soil curve** — Follow guide.html#materials/drying. Compare the count of samples with lower error to the count of readings within tolerance. Pick one impossible prediction under a fitted floor and explain both instrument ranges.
+- **Switch the time window** — Follow guide.html#materials/rocking. Compare two quadrature resolutions and two scoring windows. State the release geometry, first impact and any reversal of the model ranking.
+- **Audit a walking reward** — Follow guide.html#rl/tracking. Read all four rows and isolate one reward contrast. Report training, transfer and Brier loss separately. Explain why the last number depends on the script schedule.

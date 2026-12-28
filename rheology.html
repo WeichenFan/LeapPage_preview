@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#111416">
+<meta name="description" content="Can an ascending flow curve predict stress as the shear rate falls? Compare three models on 29 printing-material sweeps and explore the two-record error bound.">
+<title>The return sweep · Rheology · LeapSim</title>
+<style>:root{
+ --bg:#111416;--ink:#f5f1e9;--ash:#c6c8c5;--gray:#afb4b1;--rule:#383e40;--accent:#fab886;--tone:#923b3f;--paper:#f3f0e8;
+ color-scheme:dark;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;scroll-padding-top:14px
+}
+*{box-sizing:border-box}
+body,figure,h1,h2,h3,p,button,input,fieldset,legend,ul{margin:0;padding:0}
+body{font:400 16px/1.54 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.wrap{width:min(89vw,1136px);margin:auto}
+p{color:var(--ash);text-wrap:pretty}
+p+p{margin-top:.91em}
+strong,b{font-weight:560;color:var(--ink)}
+h1,h2,h3{font-weight:500;letter-spacing:-.036em;line-height:1.09;text-wrap:balance}
+h1{font-size:clamp(64px,6.15vw,94px);letter-spacing:-.061em;line-height:.985;margin:20px 0 25px}
+h2{font-size:clamp(31px,3.1vw,45px)}
+h3{font-size:clamp(19px,1.5vw,23px);letter-spacing:-.026em;line-height:1.2}
+a,button,input,summary,select,label{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit;accent-color:var(--accent)}
+button,select{border:0;min-height:42px;border-radius:0;background:none}
+option{background:var(--bg);color:var(--ink)}
+a{color:inherit;text-underline-offset:.21em;text-decoration-color:var(--gray)}
+a:hover,button:enabled:hover,summary:hover,.hint,.text{color:var(--accent)}
+button:disabled{opacity:.34;cursor:default}
+.hint,.text{font-size:15px;font-weight:510;text-decoration:underline;text-decoration-color:currentColor;text-underline-offset:.24em}
+.hint{display:inline-block;margin-top:23px;padding-block:6px}
+:focus-visible,.switch input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+.sr,.skip:not(:focus),.switch input{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.skip:focus{position:absolute;top:10px;left:8vw;padding:8px;background:var(--bg);z-index:5}
+[hidden]{display:none!important}
+header,footer,nav,.brand,.row,.eyeline,.horizon,.switch,.key,.fighead,.histkey,.pairnav,.download,.spark-title,.kicker{display:flex;align-items:center}
+header,footer,.row,.eyeline,.fighead,.pairnav,.spark-title{justify-content:space-between}
+header,footer{padding:16px 0;font-size:15px}
+header{border-bottom:1px solid var(--rule)}
+footer{border-top:1px solid var(--rule);padding:24px 0 36px}
+header a,footer a{text-decoration:none;padding:7px 0}
+.brand{gap:8px;letter-spacing:-.034em;font-weight:550;font-size:22px;line-height:1}
+nav{gap:clamp(22px,3.2vw,45px)}
+.kicker,.eyeline{font-size:12px;font-weight:540;line-height:1.38;color:var(--gray);letter-spacing:.108em;text-transform:uppercase}
+.kicker span{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:11px;flex-shrink:0}
+.eyeline{gap:1rem;margin-bottom:20px}
+.eyeline span+span{letter-spacing:.05em}
+.eyeline a{color:var(--accent);padding:8px 0;font-weight:580}
+.hero,.split,.test-area,.inspect,.replay-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5.2vw,74px)}
+.hero{grid-template-columns:39fr 56fr;align-items:center;padding:clamp(32px,3.7vw,58px) 0}
+.hero p:not(.kicker,.sub){max-width:43ch}
+.lead{font-size:clamp(20px,1.6vw,25px);line-height:1.32;letter-spacing:-.015em;color:var(--ink)}
+.lead+p,.prep{font-size:clamp(16px,1.21vw,18px)}
+.sub,.fighead span,.eyeline a,.histkey{font-size:14px;color:var(--gray);font-weight:400;line-height:1.48}
+.eyeline a{letter-spacing:0;text-transform:none;color:var(--accent);font-weight:550}
+.surface{min-width:0}
+.surface .eyeline{padding:0 0 8px;border-bottom:1px solid var(--rule);margin-bottom:0}
+.surface .eyeline span+span{color:var(--ink)}
+svg:not(.brand svg){width:100%;display:block;overflow:visible}
+svg text{font-family:inherit;font-variant-numeric:tabular-nums}
+:root{--ice:#91d5de;--fire:#f3aa74;--pink:#e9b8c0;--pale:#ede6d6;--cool:#22292d;--ink:#f5f2ea}
+.wrap{width:min(90%,1160px)}
+.part,.setup{border-top:1px solid var(--rule)}
+.part{padding:38px 0 42px}
+.part>.eyeline{margin-bottom:23px}
+.prep{max-width:75ch;margin-bottom:34px}
+.switch{border-bottom:1px solid var(--rule);gap:clamp(10px,1.65vw,32px);margin-bottom:20px}
+.switch button{font-size:14px;font-weight:500;line-height:1.2;color:var(--gray);margin-bottom:-1px;border-bottom:2px solid transparent;letter-spacing:-.014em}
+.switch button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--accent)}
+
+.control{display:flex;gap:10px;width:100%;align-items:center;font-size:14px;color:var(--gray);border-bottom:1px solid var(--rule);padding-bottom:3px;justify-content:space-between}
+.control select{min-width:0;padding-inline-end:4px;max-width:100%;text-align:right;flex:1;font-size:16px;font-weight:510;letter-spacing:-.02em;color:var(--ink)}
+
+.fold{border-top:1px solid var(--rule);margin-top:32px}
+.fold[open]{padding-bottom:8px}
+summary{display:flex;justify-content:space-between;align-items:center;gap:18px;padding-top:17px;font-weight:530;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--accent);font-size:25px;line-height:1;font-weight:400}
+details[open] summary::after{content:"−"}
+.fold[open] summary{margin-bottom:15px}
+.fold>p{max-width:83ch}
+.setup{margin-top:0;padding-bottom:18px}
+.setup[open]{padding-bottom:25px}
+.setup h3{margin-bottom:9px}
+.numbers{width:100%;border-collapse:collapse;font-size:15px;text-align:right;line-height:1.33}
+.numbers caption{text-align:left;color:var(--ink);font-weight:540;margin-bottom:8px}
+.numbers th,.numbers td{padding:10px 2px;border-bottom:1px solid var(--rule);font-weight:410}
+.numbers th:first-child,.numbers td:first-child{text-align:left;padding-left:0}
+.numbers th:last-child,.numbers td:last-child{padding-right:0}
+.numbers thead th{color:var(--gray);font-size:14px;vertical-align:bottom}
+.numbers tbody th{color:var(--color,var(--ink));font-weight:500}
+.numbers+.sub{margin-top:15px}
+.fold .numbers{max-width:860px;margin:20px 0}
+.fold .numbers+.numbers{margin-top:30px}
+
+
+input[type=range]{width:100%;min-height:38px;margin:0;appearance:none;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(to right,var(--ink) var(--pos,0%),#4a5153 var(--pos,0%))}
+input[type=range]::-moz-range-track{height:3px;background:#647275}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--accent);border:none;width:15px;height:15px;border-radius:50%;margin-top:-6px}
+input[type=range]::-moz-range-thumb{background:var(--accent);border:0;width:15px;height:15px;border-radius:50%}
+.downloads{justify-content:start;gap:24px;flex-wrap:wrap;margin-top:24px;font-size:15px}
+.download{background:var(--paper);color:#181b1d;padding:11px 17px;text-decoration:none;font-weight:570}
+.download:hover{background:var(--accent);color:#111416}
+.credits{font-size:14px}
+.credits a{color:var(--ink)}
+.credits a:hover{color:var(--accent)}
+
+:root{--ice:#96d5dc;--light:#f3b07a;--soft:#ccbbeb}
+h2+p,h3+p{margin-top:16px}
+h3{line-height:1.32}
+.hero{padding-block:3.4vw 3.8vw}
+.hero p:not(.kicker,.sub){max-width:42ch}
+.part{padding-block:44px 49px}
+.split>*{min-width:0}
+.surface .eyeline{margin-bottom:13px}
+.controls,.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:18px}
+.control{display:block;font-size:13px;min-width:0}
+.control select{display:block;width:100%;padding:0;min-height:33px;text-align:left;letter-spacing:0;font-weight:500}
+#bands,#metrics{gap:15px;margin:0 0 15px}
+#bands button,#metrics button{flex:1;font-size:15px}
+#bands button small{color:var(--gray);margin-left:4px;font-size:13px}
+#bands button[aria-pressed=true] small{color:var(--accent)}
+#metrics{margin-bottom:18px}
+#metrics button:first-child{text-align:left}
+#metrics button:last-child{text-align:right}
+#traces,#bound{cursor:pointer;touch-action:pan-y}
+.readouts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+.readouts span,.key span{font-size:14px;color:var(--ash)}
+.newtonian{--color:var(--ice)}
+.power{--color:var(--soft)}
+.reuse{--color:var(--light)}
+.readouts span::before,.key span::before{content:"";display:inline-block;background:var(--color);height:9px;width:9px;margin-right:7px}
+.readouts .newtonian::before,.key .newtonian::before{border-radius:50%}
+.readouts .power::before,.key .power::before{transform:rotate(45deg)}
+.readouts span b{display:block;font-size:clamp(20px,1.8vw,27px);font-weight:500;letter-spacing:-.03em;color:var(--color)}
+figcaption p:first-child{color:var(--ink)}
+figcaption p+p{margin-top:4px}
+#chart-note{max-width:69ch}
+.toolbar{max-width:590px;margin:0 0 28px}
+#data caption{font-size:16px;line-height:1.3;padding-bottom:6px}
+.numbers th,.numbers td{padding-block:12px}
+#verdict{margin-top:20px;color:var(--ink);font-size:18px;letter-spacing:-.012em;line-height:1.38}
+#verdict+.sub{margin-top:9px}
+.secondary{align-items:start}
+.secondary table{margin:21px 0 15px!important}
+.pair-grid .key{gap:16px;flex-wrap:wrap;margin:4px 0 15px}
+#bound{margin-top:4px}
+.slider,.jump{display:flex;align-items:center;gap:14px}
+.slider{font-size:15px;gap:18px;white-space:nowrap}
+.slider input{min-width:0}
+.slider output{min-width:3.2em;text-align:right}
+.jump{justify-content:space-between;margin-bottom:10px}
+.jump button[aria-pressed=true]{color:var(--ink)}
+.equation{font-family:ui-serif,Georgia,serif;color:var(--accent);font-size:clamp(20px,2vw,26px);letter-spacing:.005em;line-height:1.5;margin:20px 0!important}
+#pairs .equation{font-size:clamp(19px,1.92vw,24px)}
+.methods{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(25px,3.5vw,62px)}
+.methods .equation{min-height:42px}
+.methods .equation sup{font-size:.68em;line-height:0}
+.methods article{border-top:1px solid var(--rule);padding-top:16px}
+.methods h3{font-size:21px}
+.methods p:not(.equation){font-size:15px}
+#source h2+p{max-width:42ch}
+@media(max-width:1100px){
+ .hero{gap:3.9vw}
+ .intro h1{font-size:6.34vw}
+ .split{gap:4vw}
+ .pair-grid .key span{font-size:13px}
+ .pair-grid .key{gap:11px}
+ .numbers{font-size:14px}
+}
+@media(max-width:840px){
+ .hero,.split{grid-template-columns:1fr;gap:25px}
+ .hero{padding-block:31px}
+ .wrap{width:min(90%,650px)}
+ .intro h1{font-size:clamp(48px,10vw,74px);line-height:.985}
+ .intro .hint{margin-top:8px}
+ .hero p:not(.kicker,.sub){max-width:60ch}
+ .lead{font-size:20px}
+ .part{padding-block:34px}
+ .methods{grid-template-columns:1fr;gap:15px}
+ .methods article{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
+ .methods p:not(.equation){grid-column:1/-1}
+ .methods .equation{margin:0!important;text-align:right;min-height:0}
+ .secondary table+table{margin-top:0!important}
+ .split>p+p{margin-top:-11px}
+ #pairs .equation{font-size:22px}
+ #chart-note{max-width:90%}
+ #source h2+p{max-width:95%}
+}
+@media(max-width:620px){
+ .wrap{width:90%}
+ .kicker,.eyeline{font-size:11px}
+ .part>.eyeline{gap:8px;margin-bottom:18px}
+ .eyeline a{font-size:13px}
+ .wide{display:none}
+ nav{gap:18px;font-size:14px}
+ header{padding:10px 0}
+ .brand{font-size:19px;gap:6px}
+ .brand svg{width:28px;height:28px}
+ .intro h1{font-size:14vw;margin:17px 0}
+ .part{padding-block:30px}
+ .prep{margin-bottom:23px}
+ .control select{font-size:14px}
+ .controls,.toolbar{gap:13px}
+ .readouts span{font-size:13px}
+ .readouts span b{font-size:clamp(17px,4.4vw,22px)}
+ .readouts span::before{width:7px;height:7px;margin-right:5px}
+ #bands,#metrics{gap:8px}
+ #bands button,#metrics button{font-size:14px}
+ #bands button small{font-size:12px;margin-left:0}
+ .numbers,.numbers thead th{font-size:13px}
+ #data .numbers caption{font-size:14px}
+ #pairs .equation{font-size:clamp(17px,4.9vw,21px)}
+ .methods h3{font-size:19px}
+ .downloads{gap:16px}
+ .pair-grid .key span{font-size:12px}
+ .pair-grid .key span::before{height:7px;width:7px;margin-right:5px}
+ .fold{margin-top:23px}
+ .setup{margin-top:0}
+}
+@media(max-width:389px){
+ .wrap{width:91%}
+ .lead{font-size:18px}
+ nav{gap:13px;font-size:13px}
+ .hero{padding-block:24px}
+ .controls,.toolbar{gap:10px}
+ .kicker,.eyeline{font-size:10px;letter-spacing:.067em}
+ .eyeline a{font-size:12px}
+ .sub{font-size:13px}
+ .readouts{gap:6px}
+ .readouts span{font-size:12px}
+ .readouts span b{font-size:16px}
+ .control,.control select{font-size:13px}
+ #bands button small{display:block}
+ #bands button{padding:6px 0}
+ .numbers,.numbers thead th{font-size:12px}
+ .numbers th,.numbers td{letter-spacing:-.012em;padding-inline:1px}
+ .pair-grid .key{gap:8px}
+ .pair-grid .key span{font-size:11.5px}
+ .toolbar{margin-bottom:17px}
+ .methods h3{font-size:18px}
+ .methods .equation{font-size:18px}
+ #pairs .equation{font-size:16px}
+ .hint,.text,.downloads{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){svg text{fill:CanvasText}svg path,svg circle,svg line,svg rect{forced-color-adjust:none} .switch button[aria-pressed=true]{border-color:Highlight}}
+
+#chart #band-summary{max-width:100%}
+#bars{margin-bottom:7px}
+#method .eyeline, #errors .eyeline{white-space:nowrap}
+@media(max-width:375px){#method .eyeline{white-space:normal}}
+</style>
+</head>
+<body>
+<a class="skip" href="#chart">Skip to the comparison</a>
+<header class="wrap"><a class="brand" href="./index.html#subjects" aria-label="LeapSim subjects"><svg viewBox="0 0 37 34" width="36" height="34" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<nav aria-label="Sections"><a href="#errors">Errors</a><a href="#pairs">Pairs</a><a class="wide" href="#method">Method</a><a href="#source">Data ↓</a></nav>
+</header>
+<main class="wrap">
+<section class="hero" aria-labelledby="title">
+<div class="intro">
+<p class="kicker"><span></span>Rheology &ensp;/&ensp; Printing materials</p>
+<h1 id="title">The return<br>sweep</h1>
+<p class="lead">If we know how a material flows as the shear rate rises, can we predict the stress as it falls?</p>
+<p>Reusing the ascending curve had the lowest mean absolute error over <strong>1,479 return readings</strong>. Leave out the first reading after each turnaround and a straight line comes closer.</p>
+<a class="hint" href="#pairs">Why identical rates matter ↓</a>
+</div>
+<figure class="surface" id="chart">
+<div class="eyeline"><span>Return error</span><span>29 sweeps</span></div>
+<div class="controls">
+<label class="control">First return point<select id="turn"><option value="primary">Keep all 51</option><option value="omit_turn">Omit first · 50 left</option></select></label>
+<label class="control">Vertical scale<select id="scale"><option value="log">Logarithmic</option><option value="linear">Linear</option></select></label>
+</div>
+<svg id="traces" role="img" aria-label="Mean absolute stress error by return position"></svg>
+<div class="switch" role="group" aria-label="Select a rate band" id="bands">
+<button data-band="high" aria-pressed="false">High <small id="high-pos">1–17</small></button>
+<button data-band="middle" aria-pressed="true">Middle <small>18–34</small></button>
+<button data-band="low" aria-pressed="false">Low <small>35–51</small></button>
+</div>
+<div class="readouts"><span class="newtonian">Newtonian <b id="band-n"></b></span><span class="power">Power law <b id="band-p"></b></span><span class="reuse">Reuse <b id="band-r"></b></span></div>
+<figcaption><p id="band-summary" role="status"></p><p class="sub" id="chart-note"></p></figcaption>
+</figure>
+</section>
+<noscript><p>The <a href="./rheology-example.zip">offline example</a> includes the numerical comparison and a guide to reproducing it.</p></noscript>
+<details class="fold setup">
+<summary>What does each point represent?</summary>
+<div class="split"><p>Each sheet contains 51 readings at increasing rates followed by 51 at decreasing rates. Every model is fitted separately on that sheet’s rising branch. An error is predicted shear stress minus the measured stress on the return, in pascals (Pa).</p>
+<p>The graph averages absolute errors over three consecutive position bands across all 29 sheets. The first band contains the highest rates on each sheet. The position bands need not span identical numerical rates on different sheets. The lines connect band summaries for comparison. They do not reconstruct the underlying flow curves.</p></div>
+</details>
+
+<section class="part" id="errors" aria-labelledby="errors-title">
+<div class="eyeline"><span>01 &ensp;/&ensp; Errors by family</span><span>Three fits</span></div>
+<h2 id="errors-title">The answer depends on the score</h2>
+<p class="prep">With all points kept, reusing the curve and fitting a Newtonian line each won 14 of 29 sheets on mean absolute error. The line had the lower root mean square error. Compare families or omit the first return point without changing any fit.</p>
+<div class="toolbar">
+<label class="control">Sheet family<select id="family"><option value="all">All 29 sheets</option><option value="Ref_">Ref_ · 6 sheets</option><option value="GLT">GLT · 20 sheets</option><option value="55_">55_ · 3 sheets</option></select></label>
+<label class="control">First return point<select id="comparison-turn"><option value="primary">Keep all 51</option><option value="omit_turn">Omit first · 50 left</option></select></label>
+</div>
+<div class="split results">
+<figure>
+<div class="switch" id="metrics" role="group" aria-label="Error statistic">
+<button data-metric="mae" aria-pressed="true">MAE</button><button data-metric="rmse" aria-pressed="false">RMSE</button><button data-metric="bias" aria-pressed="false">Signed bias</button>
+</div>
+<svg id="bars" role="img" aria-label="Stress prediction errors by model"></svg>
+<figcaption id="meaning" class="sub"></figcaption>
+</figure>
+<div>
+<table class="numbers" id="data"><caption id="caption">Return errors in Pa</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">RMSE</th><th scope="col">Bias</th><th scope="col">Wins</th></tr></thead><tbody></tbody></table>
+<p id="verdict" role="status"></p>
+<p class="sub">Each sheet gives one win to its lowest MAE. Positive bias means overprediction. Different error signs can cancel in the mean.</p>
+</div>
+</div>
+<details class="fold">
+<summary>Check the reversal and the largest misses</summary>
+<p>All 29 sheets have an exact match between the last ascending rate and the first return rate. Keeping both is the primary analysis. Excluding the first return observation on every sheet is the planned sensitivity check.</p>
+<div class="split secondary">
+<table class="numbers"><caption>MAE across all sheets, Pa</caption><thead><tr><th scope="col">Model</th><th scope="col">Fit</th><th scope="col">All 51</th><th scope="col">Last 50</th></tr></thead><tbody id="maes"></tbody></table>
+<table class="numbers"><caption>Largest absolute miss, Pa</caption><thead><tr><th scope="col">Model</th><th scope="col">All 51</th><th scope="col">Last 50</th></tr></thead><tbody id="worsts"></tbody></table>
+</div>
+<p class="sub">The largest-miss table gives the magnitude and source sheet. Reuse is exact on its training points by construction. Its errors on return show why being exact on those points does not guarantee transfer.</p>
+</details>
+</section>
+
+<section class="part" id="pairs" aria-labelledby="pairs-title">
+<div class="eyeline"><span>02 &ensp;/&ensp; Equal rates</span><a href="./theory.html#rheology/sweep">Paired bound ↗</a></div>
+<h2 id="pairs-title">One rate, two stresses</h2>
+<p class="prep" id="matches"></p>
+<div class="split pair-grid">
+<div>
+<p>A model using only the current rate on a given sheet must give both readings the same prediction p. By the triangle inequality, the average absolute error on the pair satisfies</p>
+<p class="equation">(|p − τ↑| + |p − τ↓|) / 2 ≥ |τ↑ − τ↓| / 2</p>
+<p id="paired"></p>
+<p><strong>This bound applies to both readings together.</strong> A prediction that happens to equal the descending measurement has zero error on that branch.</p>
+</div>
+<figure>
+<div class="eyeline"><span>Hindsight illustration</span><span id="paircount"></span></div>
+<div class="key"><span class="reuse">Joint MAE</span><span class="power">Return MAE</span><span class="newtonian">Ascent MAE</span></div>
+<svg id="bound" role="img" aria-label="Absolute error when one prediction moves between two stresses"></svg>
+<label class="slider">Position s <input id="position" type="range" value="0.5" min="-0.5" max="1.5" step="0.01"><output for="position" id="position-read"></output></label>
+<div class="jump"><button id="down" class="text">Return</button><button id="mid" class="text">Midpoint</button><button id="up" class="text">Ascent</button></div>
+<figcaption><p id="joint" role="status"></p><p class="sub">Move the same fraction s across every pair, from return at 0 to ascent at 1. This deliberately uses both stresses to explain the bound. Only the three rising-branch fits enter the comparison.</p></figcaption>
+</figure>
+</div>
+<details class="fold">
+<summary>Compare mirrored positions with exact rate matches</summary>
+<p id="rate-note"></p>
+<p id="gap-note"></p>
+<p id="denominator"></p>
+<p>Equality is checked on the stored numerical rates, without a tolerance. The underlying physical rates can still differ below the precision recorded in the workbook.</p>
+</details>
+</section>
+
+<section class="part" id="method" aria-labelledby="method-title">
+<div class="eyeline"><span>03 &ensp;/&ensp; Three assumptions</span><a href="./theory.html#rheology">Rheology theory ↗</a></div>
+<h2 id="method-title">Fit only the rising branch</h2>
+<p class="prep">For each sheet, use shear rate γ̇ in s⁻¹ and shear stress τ in Pa. All models receive the actual return rate. They have no history variable, temperature adjustment or elapsed-time input.</p>
+<div class="methods">
+<article><h3>Newtonian</h3><p class="equation">τ = μ γ̇</p><p>Fit a straight line through zero by least squares on stress. The fitted slope μ is a constant viscosity in Pa·s.</p></article>
+<article><h3>Power law</h3><p class="equation">τ = K γ̇<sup>n</sup></p><p>Fit a line to the natural logarithms of positive training rates and stresses. K has units Pa·sⁿ. Transform predictions back to Pa without a bias adjustment.</p></article>
+<article><h3>Curve reuse</h3><p class="equation">ln τ ↔ ln γ̇</p><p>Interpolate linearly in log rate and log stress. At matching rates use the recorded ascending stress. One return rate below the fit range uses the nearest endpoint.</p></article>
+</div>
+<details class="fold">
+<summary>Measurement checks and limits</summary>
+<p>The archive’s flow sweep test (FST) has 2,958 complete records. We checked the point order and used columns K and L for rate and stress. All training stresses were positive. Return errors stay on the raw Pa scale. No values were removed for a poor fit.</p>
+<p>The <a href="./theory.html#rheology/ratio">apparent viscosity</a> computed as τ/γ̇ differs from the stored viscosity in column M by 0.02259 Pa·s on average in absolute value. This is an arithmetic check on recorded numbers. It gives no instrument uncertainty and does not alter the stress observations.</p>
+<p>Repeated points from a sweep are related. We cannot separate elapsed time, temperature, history and measurement effects from these discrepancies. The comparison does not establish a recovery law. It uses the printing material’s own sweeps and makes no claim about writing ink.</p>
+</details>
+</section>
+
+<section class="part" id="source" aria-labelledby="source-title">
+<div class="eyeline"><span>04 &ensp;/&ensp; Source and replay</span><a href="./#measurements">More experiments ↗</a></div>
+<div class="split">
+<div>
+<h2 id="source-title">Reproduce the results</h2>
+<p>Download the analysis, aggregate scores and eight offline tests. For a fresh calculation, obtain the original rheometer workbook separately from Zenodo. The Python reader verifies the file and reads static values without executing workbook code.</p>
+<div class="downloads"><a class="download" href="./rheology-example.zip" download>Get the example ↓</a><a href="./guide.html#materials">Materials guide ↗</a></div>
+</div>
+<div class="credits">
+<p>Andrea Baggio, data collector, and Davide Dalmazzo, data curator, Politecnico di Torino. <a href="https://doi.org/10.5281/zenodo.13256650">DoEofInksRheology_GLT, v1</a>, Zenodo (2024). The source is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. This original analysis reports aggregate findings only. The workbook, individual readings and fitted parameters are excluded. No endorsement is implied.</p>
+<p>Dean Wheeler, Brigham Young University (2019), <a href="https://www.et.byu.edu/~wheeler/Non-Newtonian_Fluid_Math.pdf#page=1">Non-Newtonian Fluid Math</a>, pp. 1–2, Eqs. 1–3. The split and comparison are separate analysis choices. The comparison is retrospective. The criteria were set before inspecting return stress and viscosity.</p>
+</div>
+</div>
+</section>
+</main>
+<footer class="wrap"><a href="./#measurements">← Measurements</a><a href="#title">Back to top ↑</a></footer>
+<script type="application/json" id="report">{"source":"https://doi.org/10.5281/zenodo.13256650","sha256":"ba5b1afedf609ac6f72809fd7c4e531abffee160b92e66b5026c249e5dca43ea","audit":{"records":2958,"missing":0,"invalid":0,"nonpositive_test":0,"identical_turn_rate":29,"viscosity_Pa_s":{"mae":0.022594145963398975,"bias":0.002122522879690656,"worst_abs":1.5189873417721174}},"training":{"n":1479,"sheets":29,"scores":{"newtonian":{"mae":3.777383920935103,"bias":-3.0104887749046485,"rmse":6.877606657642432},"power":{"mae":10.586470862721406,"bias":-7.82728130820518,"rmse":36.25760129369863},"reuse":{"mae":0.0,"bias":0.0,"rmse":0.0}},"wins":{"newtonian":0,"power":0,"reuse":29},"tied":0},"primary":{"overall":{"n":1479,"sheets":29,"scores":{"newtonian":{"mae":5.62627512046997,"bias":1.9007486252790784,"rmse":14.9835193010642,"worst_abs":139.12824584357986,"worst_signed":[139.12824584357986],"worst_sheets":["GLT16"]},"power":{"mae":8.434608300588408,"bias":-2.91615940692177,"rmse":25.99261774696366,"worst_abs":342.7424886999017,"worst_signed":[-342.7424886999017],"worst_sheets":["GLT13"]},"reuse":{"mae":5.557927492030422,"bias":4.911595816664492,"rmse":16.49321156131231,"worst_abs":160.0,"worst_signed":[160.0],"worst_sheets":["GLT16"]}},"wins":{"newtonian":14,"power":1,"reuse":14},"tied":0},"families":{"Ref_":{"n":306,"sheets":6,"scores":{"newtonian":{"mae":1.9958043098803235,"bias":-1.460612143905459,"rmse":2.380233320135935},"power":{"mae":4.220579564342627,"bias":-2.6801560369141795,"rmse":10.749173108505131},"reuse":{"mae":0.5325924251389035,"bias":0.3450750486318078,"rmse":0.9093009583230877}},"wins":{"newtonian":0,"power":0,"reuse":6},"tied":0},"GLT":{"n":1020,"sheets":20,"scores":{"newtonian":{"mae":7.191736017525854,"bias":3.1492299259416754,"rmse":17.92963465701769},"power":{"mae":10.08190078041921,"bias":-3.654901336877724,"rmse":30.504458809093173},"reuse":{"mae":7.24058827098766,"bias":6.360446868384679,"rmse":19.71878468515856}},"wins":{"newtonian":11,"power":1,"reuse":8},"tied":0},"55_":{"n":153,"sheets":3,"scores":{"newtonian":{"mae":2.4508107612767045,"bias":0.300261492564173,"rmse":3.968233279568763},"power":{"mae":5.88071590754131,"bias":1.5367800527694122,"rmse":9.817682398618617},"reuse":{"mae":4.390859099431879,"bias":4.385630341261944,"rmse":5.977302680146399}},"wins":{"newtonian":3,"power":0,"reuse":0},"tied":0}},"bands":{"high":{"n":493,"sheets":29,"scores":{"newtonian":{"mae":12.1356754563894,"bias":10.43663655948466,"rmse":25.216720754144657},"power":{"mae":21.983842682289275,"bias":-10.970838938658835,"rmse":44.81290554857896},"reuse":{"mae":14.341081135902638,"bias":14.190939148073022,"rmse":28.37425143900959}},"wins":{"newtonian":23,"power":0,"reuse":6},"tied":0},"middle":{"n":493,"sheets":29,"scores":{"newtonian":{"mae":3.366313460605004,"bias":-3.357554239231917,"rmse":5.847684357054015},"power":{"mae":2.7505281098420427,"bias":2.3840059212422635,"rmse":4.201048685355026},"reuse":{"mae":1.749179544956254,"bias":0.5954659719396582,"rmse":3.1694140838715494}},"wins":{"newtonian":11,"power":4,"reuse":14},"tied":0},"low":{"n":493,"sheets":29,"scores":{"newtonian":{"mae":1.376836444415507,"bias":-1.376836444415507,"rmse":1.8544902274873605},"power":{"mae":0.5694541096339062,"bias":-0.16164520334873808,"rmse":1.0016078357962572},"reuse":{"mae":0.5835217952323761,"bias":-0.05161767001920549,"rmse":0.9668259716396465}},"wins":{"newtonian":2,"power":13,"reuse":14},"tied":0}},"pairing":{"n":1479,"all_readings":2958,"below_fit":1,"above_fit":0,"exact_index":1395,"ascending_higher":1032,"descending_higher":359,"exact_other_index":0,"exact_rates":1395,"equal_stress_at_exact_rate":4,"index_rate_mae_per_s":0.00024590939824205543,"index_rate_max_per_s":0.1,"index_rate_bias_per_s":0.00022131169709263014,"index_stress_mae":5.557869641649764,"index_stress_bias":4.911356051386072,"equal_rate_mae":5.834082007168458,"equal_rate_bias":5.213052616487455,"paired_mae_floor":2.917041003584229,"all_pairs_mae_floor":2.7513672751859364,"all_readings_mae_floor":2.7513672751859364}},"omit_turn":{"overall":{"n":1450,"sheets":29,"scores":{"newtonian":{"mae":5.158769084726426,"bias":1.358732059631716,"rmse":13.716531519409981,"worst_abs":139.12824584357986,"worst_signed":[139.12824584357986],"worst_sheets":["GLT16"]},"power":{"mae":6.355816933012399,"bias":-0.7269990614724269,"rmse":16.702401627139395,"worst_abs":207.59988190457688,"worst_signed":[-207.59988190457688],"worst_sheets":["GLT13"]},"reuse":{"mae":5.422741214284824,"bias":4.763482905411575,"rmse":16.41919429392863,"worst_abs":160.0,"worst_signed":[160.0],"worst_sheets":["GLT16"]}},"wins":{"newtonian":15,"power":4,"reuse":10},"tied":0},"families":{"Ref_":{"n":300,"sheets":6,"scores":{"newtonian":{"mae":1.9075090817520497,"bias":-1.6180357011094484,"rmse":2.2058444818246055},"power":{"mae":3.2682441338733943,"bias":-1.6970121358963777,"rmse":7.942799950380992},"reuse":{"mae":0.5222442736416816,"bias":0.33097654960444395,"rmse":0.9019597907501742}},"wins":{"newtonian":0,"power":0,"reuse":6},"tied":0},"GLT":{"n":1000,"sheets":20,"scores":{"newtonian":{"mae":6.578118630857295,"bias":2.4547624174414326,"rmse":16.42065133083334},"power":{"mae":7.47516139356366,"bias":-0.919621961151346,"rmse":19.42495146486038},"reuse":{"mae":7.046300036407413,"bias":6.148555805752372,"rmse":19.6275920287955}},"wins":{"newtonian":12,"power":4,"reuse":4},"tied":0},"55_":{"n":150,"sheets":3,"scores":{"newtonian":{"mae":2.198958783136051,"bias":0.005398529049268655,"rmse":3.3765647692147764},"power":{"mae":5.0686661276153355,"bias":2.497179751901601,"rmse":7.4169438620752715},"reuse":{"mae":4.400009614753849,"bias":4.394676281420517,"rmse":6.010538823046873}},"wins":{"newtonian":3,"power":0,"reuse":0},"tied":0}},"bands":{"high":{"n":464,"sheets":29,"scores":{"newtonian":{"mae":11.081556615685788,"bias":9.276327787724501,"rmse":23.4085648832691},"power":{"mae":16.33444680747055,"bias":-4.633130329863206,"rmse":29.18842506498162},"reuse":{"mae":14.467571120689657,"bias":14.30804525862069,"rmse":28.823642764537457}},"wins":{"newtonian":21,"power":2,"reuse":6},"tied":0},"middle":{"n":493,"sheets":29,"scores":{"newtonian":{"mae":3.366313460605004,"bias":-3.357554239231917,"rmse":5.847684357054015},"power":{"mae":2.7505281098420427,"bias":2.3840059212422635,"rmse":4.201048685355026},"reuse":{"mae":1.749179544956254,"bias":0.5954659719396582,"rmse":3.1694140838715494}},"wins":{"newtonian":11,"power":4,"reuse":14},"tied":0},"low":{"n":493,"sheets":29,"scores":{"newtonian":{"mae":1.376836444415507,"bias":-1.376836444415507,"rmse":1.8544902274873605},"power":{"mae":0.5694541096339062,"bias":-0.16164520334873808,"rmse":1.0016078357962572},"reuse":{"mae":0.5835217952323761,"bias":-0.05161767001920549,"rmse":0.9668259716396465}},"wins":{"newtonian":2,"power":13,"reuse":14},"tied":0}},"pairing":{"n":1450,"all_readings":2929,"below_fit":1,"above_fit":0,"exact_index":1366,"ascending_higher":1003,"descending_higher":359,"exact_other_index":0,"exact_rates":1366,"equal_stress_at_exact_rate":4,"index_rate_mae_per_s":0.0002508275862068965,"index_rate_max_per_s":0.1,"index_rate_bias_per_s":0.00022573793103448277,"index_stress_mae":5.4226822068965514,"index_stress_bias":4.763238344827586,"equal_rate_mae":5.696445387994143,"equal_rate_bias":5.062231625183016,"paired_mae_floor":2.8482226939970716,"all_pairs_mae_floor":2.6832222068965517,"all_readings_mae_floor":2.6566556503926253}}}</script>
+<script>(()=>{
+'use strict';
+const el=k=>document.getElementById(k),D=JSON.parse(el('report').textContent);
+const models=['newtonian','power','reuse'],names=['Newtonian','Power law','Reuse'],bands=['high','middle','low'];
+const labels=['High','Middle','Low'],dark='#111416',ink='#f5f1e9',dim='#b8bdbb',rule='#3a4245',colors=['#96d5dc','#ccbbeb','#f3b07a'];
+const fmt=(x,p=3)=>Number(x).toFixed(p).replace('-','−');
+const signed=(x,p=3)=>(x>0?'+':'')+fmt(x,p);
+const count=n=>n.toLocaleString('en-US');
+const set=(k,t)=>el(k).textContent=t;
+const label=m=>names[models.indexOf(m)];
+const row=(title,cells)=>'<tr><th scope="row">'+title+'</th>'+cells.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+const rect=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
+const line=(x,y,X,Y,c=rule,w=1,d='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>';
+const text=(x,y,s,a='middle',c=dim,z=12)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="'+a+'" font-size="'+z+'">'+s+'</text>';
+const mark=(x,y,j,r)=>{
+ const style=' fill="'+colors[j]+'" stroke="'+dark+'" stroke-width="1.35"';
+ if(j===0)return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'"'+style+'/>';
+ const size=j===1?r*.9:r;
+ return '<rect x="'+(x-size)+'" y="'+(y-size)+'" width="'+2*size+'" height="'+2*size+'" transform="rotate('+(j===1?45:0)+' '+x+' '+y+')"'+style+'/>';
+};
+const paint=(k,w,h,body,title)=>{
+ const s=el(k);s.setAttribute('viewBox','0 0 '+w+' '+h);s.setAttribute('aria-label',title);s.innerHTML=body;
+};
+const width=k=>Math.round(el(k).clientWidth);
+const press=(k,attr,value)=>{for(const b of el(k).querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset[attr]===value))};
+let test='primary',band='middle',metric='mae',family='all',logs=true,slider=.5;
+let tracex,boundx;
+const series=()=>D[test],pair=()=>series().pairing;
+function traces(){
+ const w=width('traces'),h=w<440?230:276,left=32,right=w-10,y0=31,base=h-17;
+ const dx=(right-left)/3,X=j=>left+dx*(j+.5),dots=w<430?6:9;
+ const norm=x=>logs?Math.log(x/.4)/Math.log(25/.4):x/25;
+ const Y=x=>base-(base-y0)*norm(x),ticks=logs?[.5,1,2,5,10,20]:[0,5,10,15,20,25];
+ tracex={w,left,dx};
+ const sel=bands.indexOf(band),selected=series().bands[band];
+ let s=rect(left+sel*dx,y0,dx,base-y0,'#21292b')+text(0,14,'Mean absolute error (Pa)','start',dim,w<410?11:13);
+ s+=text(right,14,w<410?'Falling rate →':'Shear rate decreases →','end',dim,w<410?11:13);
+ for(const v of ticks)s+=line(left,Y(v),right,Y(v))+text(left-8,Y(v)+4,String(v),'end');
+ for(let k=0;k<3;k++)s+=line(X(k),y0,X(k),base,k===sel?'#718282':rule,1,'3 5');
+ let words=[];
+ for(const [j,m] of models.entries()){
+  const v=bands.map(k=>series().bands[k].scores[m].mae);
+  const loc=k=>X(k)+(j-1)*dots;
+  words.push(names[j]+' '+v.map(q=>fmt(q)).join(', '));
+  for(let k=1;k<3;k++)s+=line(loc(k-1),Y(v[k-1]),loc(k),Y(v[k]),colors[j],2);
+  for(let k=0;k<3;k++)s+=mark(loc(k),Y(v[k]),j,k===sel?5.3:4.3);
+  set(['band-n','band-p','band-r'][j],fmt(v[sel])+' Pa');
+ }
+ paint('traces',w,h,s,'Mean absolute errors from high to low rate bands in Pa. '+words.join('. '));
+ set('high-pos',test==='primary'?'1–17':'2–17');
+ const best=models.reduce((a,b)=>selected.scores[a].mae<selected.scores[b].mae?a:b);
+ set('band-summary',labels[sel]+' rates · '+label(best)+' has the lowest MAE over '+selected.n+' readings.');
+ set('chart-note',(logs?'Equal vertical steps mean equal ratios.':'Equal vertical steps mean equal changes in Pa.')+' Select a band to compare its three averages.');
+ press('bands','band',band);
+}
+function bars(){
+ const group=family==='all'?series().overall:series().families[family];
+ const w=width('bars'),small=w<435,h=174,top=22,bottom=h-23,left=3,right=w-5;
+ const v=models.map(m=>group.scores[m][metric]),signedAxis=metric==='bias';
+ const span=Math.max(...v.map(Math.abs)),power=10**Math.floor(Math.log10(span));
+ const scale=power*Math.ceil(span/power*2)/2;
+ const X=x=>left+(right-left)*(signedAxis ? .5+x/(2*scale) : x/scale);
+ let shape='',title='';
+ const numbers=signedAxis?[-scale,0,scale]:[0,scale/2,scale];
+ for(const [j,x] of numbers.entries()){
+  shape+=line(X(x),0,X(x),bottom,x===0?'#879194':rule,1)+text(X(x),h-4,(x>0&&signedAxis?'+':'')+Number(x.toPrecision(4)).toString().replace('-','−')+(j===2?' Pa':''),['start','middle','end'][j]);
+ }
+ for(const [j,x] of v.entries()){
+  const y=top+j*50;
+  shape+=text(left,y-7,names[j],'start',ink,small?13:14)+text(right,y-7,(signedAxis?signed(x):fmt(x))+' Pa','end',colors[j],14);
+  shape+=rect(Math.min(X(x),X(0)),y,Math.abs(X(x)-X(0)),10,colors[j]);
+  title+=names[j]+' '+fmt(x)+' Pa. ';
+ }
+ const textFor={mae:'Mean absolute error measures the typical size of the miss without regard to direction.',rmse:'Root mean square error gives greater weight to large misses.',bias:'Signed bias is forecast minus observation, averaged over the selected readings. Negative is too low.'};
+ paint('bars',w,h,shape,textFor[metric]+' '+title);
+ set('meaning',textFor[metric]);
+ press('metrics','metric',metric);
+ el('data').tBodies[0].innerHTML=models.map(m=>{
+  const q=group.scores[m];return row(label(m),[fmt(q.mae),fmt(q.rmse),signed(q.bias),group.wins[m]+'/'+group.sheets]);
+ }).join('');
+ set('caption',count(group.n)+' returns · stress errors in Pa');
+ const sorted=models.slice().sort((a,b)=>group.scores[a].mae-group.scores[b].mae);
+ const delta=group.scores[sorted[1]].mae-group.scores[sorted[0]].mae;
+ set('verdict',label(sorted[0])+' has the lowest MAE, '+fmt(delta)+' Pa below '+label(sorted[1])+'.');
+}
+function bound(){
+ const w=width('bound'),small=w<415,h=small?220:258,left=33,right=w-6,top=25,base=h-38;
+ const gap=pair().equal_rate_mae;
+ const X=s=>left+(s+.5)*(right-left)/2,Y=q=>base-q*(base-top)/9;
+ boundx={w,left,right};
+ const cost=(s,j)=>gap*(j===0?Math.abs(1-s):j===1?Math.abs(s):(Math.abs(1-s)+Math.abs(s))/2);
+ let shape=rect(X(0),top,X(1)-X(0),base-top,'#202728')+text(0,12,'Mean absolute error (Pa)','start');
+ for(const v of [0,3,6,9])shape+=line(left,Y(v),right,Y(v))+text(left-7,Y(v)+4,v,'end');
+ for(const s of [-.5,0,.5,1,1.5])shape+=text(X(s),base+16,String(s).replace('-','−'),s===1.5?'end':'middle');
+ shape+=text((left+right)/2,h-1,'Position s');
+ const stops=[-.5,0,1,1.5];
+ for(let j=0;j<3;j++){
+  for(let i=1;i<stops.length;i++){
+   const x=stops[i-1],z=stops[i];
+   shape+=line(X(x),Y(cost(x,j)),X(z),Y(cost(z,j)),colors[j],j===2?3:1.6,j===2?'':'6 3');
+  }
+ }
+ shape+=line(X(slider),top,X(slider),base,ink,1.2);
+ for(let j=0;j<3;j++)shape+=mark(X(slider),Y(cost(slider,j)),j,4.8);
+ const desc='Joint MAE '+fmt(cost(slider,2))+' Pa. Return '+fmt(cost(slider,1))+' Pa. Ascent '+fmt(cost(slider,0))+' Pa.';
+ paint('bound',w,h,shape,desc);
+ set('joint',desc);
+ el('position').value=slider;el('position').style.setProperty('--pos',50*(slider+.5)+'%');
+ set('position-read',fmt(slider,2));
+ for(const [j,id] of ['down','mid','up'].entries())el(id).setAttribute('aria-pressed',String(j/2===slider));
+}
+function pairs(){
+ const d=pair(),p=test==='primary',same=d.exact_rates;
+ set('matches','With '+(p?'all return points':'the first returns omitted')+', '+count(same)+' of '+count(d.n)+' mirrored pairs have exactly matching stored rates. The ascending stress is higher in '+count(d.ascending_higher)+', lower in '+d.descending_higher+' and exactly equal in '+d.equal_stress_at_exact_rate+'.');
+ set('paircount',count(same)+' pairs');
+ set('paired','The exact pairs have a mean absolute stress gap of '+fmt(d.equal_rate_mae)+' Pa. Any single prediction for both branches at each rate therefore has at least '+fmt(d.paired_mae_floor)+' Pa mean absolute error over those '+count(2*same)+' readings.');
+ set('rate-note','Match return position j with ascending position 52 − j. There are '+(d.n-d.exact_index)+' unequal rates. The mean absolute rate difference is '+fmt(d.index_rate_mae_per_s,7)+' s⁻¹ and the maximum is '+fmt(d.index_rate_max_per_s,1)+' s⁻¹. Searching all training rates on the same sheet finds no additional exact matches.');
+ set('gap-note','Simply reversing the order gives a mean absolute stress gap of '+fmt(d.index_stress_mae,5)+' Pa across all mirrored positions. Evaluating the curve at actual return rates instead gives '+fmt(series().overall.scores.reuse.mae,5)+' Pa. At exactly equal rates, the signed average gap is '+signed(d.equal_rate_bias)+' Pa, ascent minus return.');
+ set('denominator','Giving unmatched records zero weight in the numerator yields a weaker floor of '+fmt(d.all_readings_mae_floor,5)+' Pa over all '+count(d.all_readings)+' readings.'+(p?'':' This keeps every training record. Using only the '+count(d.n)+' mirrored pairs leaves out 29 unmatched training endpoints and gives a floor of '+fmt(d.all_pairs_mae_floor,5)+' Pa.'));
+ bound();
+}
+function refresh(){
+ el('turn').value=el('comparison-turn').value=test;
+ el('family').value=family;el('scale').value=logs?'log':'linear';
+ traces();bars();pairs();
+}
+function setup(){
+ el('maes').innerHTML=models.map(m=>row(label(m),[D.training,D.primary.overall,D.omit_turn.overall].map(r=>fmt(r.scores[m].mae)))).join('');
+ el('worsts').innerHTML=models.map(m=>row(label(m),[D.primary,D.omit_turn].map(s=>{
+  const q=s.overall.scores[m];return fmt(q.worst_abs,2)+'<br>'+q.worst_sheets.join(', ');
+ }))).join('');
+}
+for(const k of ['turn','comparison-turn'])el(k).onchange=e=>{test=e.target.value;refresh()};
+el('scale').onchange=e=>{logs=e.target.value==='log';traces()};
+el('family').onchange=e=>{family=e.target.value;bars()};
+for(const b of el('metrics').querySelectorAll('button'))b.onclick=()=>{metric=b.dataset.metric;bars()};
+for(const b of el('bands').querySelectorAll('button'))b.onclick=()=>{band=b.dataset.band;traces()};
+el('traces').onclick=e=>{
+ const q=el('traces').getBoundingClientRect(),x=(e.clientX-q.left)/q.width*tracex.w;
+ band=bands[Math.min(2,Math.max(0,Math.floor((x-tracex.left)/tracex.dx)))];traces();
+};
+el('position').oninput=e=>{slider=+e.target.value;bound()};
+for(const [j,k] of ['down','mid','up'].entries())el(k).onclick=()=>{slider=j/2;bound()};
+function pick(e){
+ const q=el('bound').getBoundingClientRect(),x=(e.clientX-q.left)/q.width*boundx.w;
+ slider=Math.max(-.5,Math.min(1.5,Math.round(200*(x-boundx.left)/(boundx.right-boundx.left)-50)/100));bound();
+}
+el('bound').onpointerdown=pick;el('bound').onpointermove=e=>{if(e.buttons===1)pick(e)};
+let pending=0;
+window.addEventListener('resize',()=>{cancelAnimationFrame(pending);pending=requestAnimationFrame(refresh)});
+setup();refresh();
+})();</script>
+</body>
+</html>

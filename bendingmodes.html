@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111416">
+<meta name="color-scheme" content="dark">
+<title>Resonance under heat · LeapSim</title>
+<meta name="description" content="How far do two calibration bars carry a frequency forecast? Explore BAM measurements of IN718 and Ti-6Al-4V, including their measured frequency in hertz.">
+<style>:root{
+ --bg:#111416;--ink:#f5f1e9;--ash:#c6c8c5;--gray:#afb4b1;--rule:#383e40;--accent:#ef988d;--tone:#923b3f;--paper:#f3f0e8;
+ color-scheme:dark;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;scroll-padding-top:14px
+}
+*{box-sizing:border-box}
+body,figure,h1,h2,h3,p,button,input,fieldset,legend,ul{margin:0;padding:0}
+body{font:400 16px/1.54 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.wrap{width:min(89vw,1136px);margin:auto}
+p{color:var(--ash);text-wrap:pretty}
+p+p{margin-top:.91em}
+strong,b{font-weight:560;color:var(--ink)}
+h1,h2,h3{font-weight:500;letter-spacing:-.036em;line-height:1.09;text-wrap:balance}
+h1{font-size:clamp(64px,6.55vw,94px);letter-spacing:-.061em;line-height:.985;margin:20px 0 25px}
+h2{font-size:clamp(31px,3.1vw,45px)}
+h3{font-size:clamp(19px,1.5vw,23px);letter-spacing:-.026em;line-height:1.2}
+a,button,input,summary,select,label{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit;accent-color:var(--accent)}
+button,select{border:0;min-height:42px;border-radius:0;background:none}
+option{background:var(--bg);color:var(--ink)}
+a{color:inherit;text-underline-offset:.21em;text-decoration-color:var(--gray)}
+a:hover,button:enabled:hover,summary:hover,.hint,.text{color:var(--accent)}
+button:disabled{opacity:.34;cursor:default}
+.hint,.text{font-size:15px;font-weight:510;text-decoration:underline;text-decoration-color:currentColor;text-underline-offset:.24em}
+.hint{display:inline-block;margin-top:23px;padding-block:6px}
+:focus-visible,.switch input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+.sr,.skip:not(:focus),.switch input{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.skip:focus{position:absolute;top:10px;left:8vw;padding:8px;background:var(--bg);z-index:5}
+[hidden]{display:none!important}
+header,footer,nav,.brand,.row,.eyeline,.horizon,.switch,.key,.fighead,.histkey,.pairnav,.download,.spark-title,.kicker{display:flex;align-items:center}
+header,footer,.row,.eyeline,.fighead,.pairnav,.spark-title{justify-content:space-between}
+header,footer{padding:16px 0;font-size:15px}
+header{border-bottom:1px solid var(--rule)}
+footer{border-top:1px solid var(--rule);padding:24px 0 36px}
+header a,footer a{text-decoration:none;padding:7px 0}
+.brand{gap:8px;letter-spacing:-.034em;font-weight:610;font-size:22px;line-height:1}
+nav{gap:clamp(22px,3.2vw,45px)}
+.kicker,.eyeline{font-size:12px;font-weight:540;line-height:1.38;color:var(--gray);letter-spacing:.108em;text-transform:uppercase}
+.kicker span{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:11px;flex-shrink:0}
+.eyeline{gap:1rem;margin-bottom:20px}
+
+:root{--paper:#f3f0ea;--ice:#afc8d3;--band:#35403f;--low:#b8bdba}
+h1{font-size:clamp(55px,5.72vw,83px);letter-spacing:-.061em;line-height:.98;margin:16px 0 20px}
+h1 span{display:block;font-weight:425}
+h2{font-size:clamp(32px,3.02vw,44px);line-height:1.05;text-wrap:balance}
+h2+p,h3+p{margin-top:17px}
+p{line-height:1.52}
+.lead{font-size:clamp(18px,1.55vw,22px);line-height:1.34;letter-spacing:-.017em;color:var(--ink)}
+.lead strong{color:var(--accent)}
+.sub,.time span,.toggle>span,.reading-detail,.row>span,.fields label,.values dt{font-size:14px;line-height:1.46;color:var(--gray)}
+.sub{margin-top:10px}
+.eyeline{margin-bottom:25px}
+.eyeline span+span{text-align:right;letter-spacing:.05em}
+.eyeline a{font-size:15px;font-weight:500;color:var(--accent);letter-spacing:0;text-transform:none}
+.hero,.split{display:grid;grid-template-columns:40fr 60fr;column-gap:clamp(32px,5vw,70px);align-items:start}
+.hero>* , .split>*{min-width:0}
+.hero{grid-template-areas:"intro plot" "choices plot";grid-template-rows:max-content 1fr;padding:clamp(28px,3.3vw,50px) 0 38px}
+.intro{grid-area:intro}
+.controls{grid-area:choices;min-width:0;margin-top:15px}
+.graphic{grid-area:plot;align-self:center}
+.switch{display:flex;align-items:stretch;gap:24px;border-bottom:1px solid var(--rule)}
+.switch button{min-height:42px;font-size:15px;line-height:1.25;letter-spacing:-.012em;font-weight:530;color:var(--low);border-bottom:2px solid transparent;margin-bottom:-1px}
+.switch button[aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:20px;padding:15px 0 2px}
+.fields label{display:block;font-size:13px}
+select{display:block;color:var(--ink);width:100%;font-size:16px;font-weight:520;padding-right:19px;line-height:1.22;border-bottom:1px solid #5b6161;min-height:36px;letter-spacing:-.018em;appearance:none;background:linear-gradient(45deg,transparent 48%,#b8b9b7 48%,#b8b9b7 64%,transparent 64%) right 8px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 48%,#b8b9b7 48%,#b8b9b7 64%,transparent 64%) right 3px center/6px 6px no-repeat}
+#setup{min-height:2.85em}
+#point{margin-top:14px;border-left:2px solid var(--accent);padding-left:15px;line-height:1.4;font-size:16px;color:var(--ink2,var(--paper))}
+#point b{color:var(--accent)}
+#graph{touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
+svg text{font-family:inherit;font-variant-numeric:tabular-nums}
+#plot{display:block;width:100%;height:clamp(320px,26vw,378px);pointer-events:none;overflow:visible}
+.time,.time>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.time{margin-top:7px;border-block:1px solid var(--rule);padding:4px 0}
+.time button{width:44px;font-size:23px;min-height:38px}
+.time b{font-size:17px;font-weight:540;letter-spacing:-.017em}
+.part{padding:42px 0;border-top:1px solid var(--rule)}
+.split{grid-template-columns:41fr 59fr}
+table{border-spacing:0;border-collapse:collapse;width:100%;text-align:right}
+th,td{font-size:16px;padding:8px 0;border-bottom:1px solid var(--rule);font-weight:450}
+th{text-align:left;color:var(--ash)}
+thead th{color:var(--gray);font-size:14px;line-height:1.4}
+thead th+th{color:var(--accent);text-align:right}
+thead th:last-child{color:var(--ice)}
+tbody tr:first-child th{color:var(--ink)}
+tbody tr:first-child td{font-size:23px;letter-spacing:-.025em}
+#basis{margin-top:13px}
+#worst{margin-top:5px}
+#worst button{display:grid;grid-template-columns:76px 1fr 68px;gap:8px;align-items:center;width:100%;border-bottom:1px solid var(--rule);font-size:15px;text-align:left}
+#worst button span:first-child{color:var(--accent)}
+#worst button+button span:first-child{color:var(--ice)}
+#worst button b{text-align:right;color:inherit;font-weight:490}
+#worst button:hover span:nth-child(2){text-decoration:underline}
+.equation{font:400 clamp(34px,3.25vw,44px)/1.15 Georgia,serif;letter-spacing:-.025em;margin:0 0 12px}
+details{border-top:1px solid var(--rule)}
+details:first-of-type{margin-top:32px}
+summary{display:flex;justify-content:space-between;align-items:center;gap:20px;list-style:none;font-size:17px;line-height:1.38;font-weight:510;letter-spacing:-.012em;padding:16px 0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';font-size:22px;color:var(--accent)}
+details[open] summary::after{content:'−'}
+details[open] summary{color:var(--accent)}
+details .split{padding:6px 0 25px}
+details p,.refs p{font-size:15px}
+.refs p{font-size:14px;line-height:1.58}
+.method{padding-bottom:18px}
+:root{--accent:#f09e90;--ice:#afd1df;--other:#c7bba9}
+h1{font-size:clamp(60px,5.7vw,79px)}
+.top{border-bottom:1px solid var(--rule)}
+.top h2{font-size:18px;letter-spacing:-.018em;font-weight:540}
+.top .switch{gap:18px;border-bottom:0}
+.top button{font-size:14px}
+#plot{height:clamp(260px,22vw,318px)}
+.point[data-mode=comparator]{border-color:var(--ice)!important}
+.point[data-mode=comparator] b{color:var(--ice)!important}
+.point[data-mode=cold]{border-color:var(--other)!important}
+.point[data-mode=cold] b{color:var(--other)!important}
+#point{min-height:3em}
+#setup{min-height:3em}
+#reading-list>*,.table-head{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px;align-items:center;width:100%;text-align:right}
+#reading-list>*,.table-head,#slopes .row,#list>*{border-bottom:1px solid var(--rule)}
+#reading-list>*{min-height:36px}
+.table-head{padding:12px 0 6px;color:var(--gray);font-size:13px}
+.table-head span:first-child,#reading-list span:first-child{text-align:left}
+#reading-list b{color:inherit;font-size:17px;font-weight:490;letter-spacing:-.014em}
+#reading-list .actual b{font-size:21px}
+#reading-list>button{color:var(--shade)}
+#reading-list [aria-pressed=true]{background:color-mix(in srgb,var(--shade) 7%, transparent)}
+#reading-list>button:hover{background:color-mix(in srgb,var(--shade) 12%,transparent)}
+#reading-list button:disabled{opacity:.62;cursor:default}
+#reading-list span:first-child,.map-key,.map-key span{display:flex;align-items:center;gap:10px}
+#reading-list span:first-child{font-size:15px}
+#reading-list i{display:inline-block;border-bottom:2px solid currentColor;width:19px}
+#reading-list .actual i{width:8px;height:8px;background:var(--ink);border-radius:50%;margin:0 5.5px}
+#reading-list button[data-method=comparator] i{border-bottom-style:dashed}
+#reading-list button[data-method=cold] i{border-bottom-style:dotted}
+.map-key{gap:18px;font-size:13px;color:var(--gray);margin-top:13px}
+.map-key span{gap:6px}
+.map-key span:last-child{margin-left:auto}
+.map-key b,.inside-marks b{font-weight:450;line-height:1;color:var(--accent);font-size:22px}
+i.pass{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d4dedc}
+.maprow,.temps,.tally{display:grid;grid-template-columns:98px repeat(var(--n),minmax(0,1fr));align-items:center;text-align:center}
+#lattice h3{margin:22px 0 8px;font-weight:530;font-size:17px;letter-spacing:-.015em}
+.maprow div{font-size:14px;text-align:left;color:var(--ash)}
+.temps,.tally{font-size:13px;color:var(--gray)}
+.temps{padding:4px 0 5px}
+.tally{padding:7px 0;font-size:14px;border-top:1px solid var(--rule)}
+.tally span:first-child{text-align:left;font-size:13px}
+.maprow button{min-height:29px;display:flex;align-items:center;justify-content:center}
+.maprow button[aria-pressed=true],.maprow button:hover{background:#343b3d}
+.maprow button:hover{outline:1px solid var(--ash)}
+.maprow button:focus-visible{z-index:1}
+.maprow button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent)}
+.inside-marks+.inside-marks{width:72%}
+.scope{font-size:13px;display:block;color:var(--gray)}
+.scope select{margin-top:4px}
+.summary h3{font-size:18px;margin:23px 0 9px}
+#basis{font-size:14px;line-height:1.5;margin-bottom:11px}
+#winners{border-left:2px solid var(--accent);color:var(--ink);padding-left:15px;line-height:1.46;margin-top:24px;font-weight:480}
+thead th:nth-child(3){color:var(--ice)}
+thead th:last-child{color:var(--other)}
+tbody tr:first-child td{font-size:21px}
+#worst button{grid-template-columns:93px 1fr 67px}
+#worst button:last-child span:first-child{color:var(--other)}
+#list>*{display:grid;grid-template-columns:110px repeat(3,1fr);align-items:center;width:100%;text-align:right;gap:12px;font-size:15px}
+#list>div{color:var(--gray);font-size:14px;padding-bottom:7px}
+#list>* span:first-child{text-align:left}
+#list>* span:nth-child(2){color:var(--accent)}
+#list>* span:nth-child(3){color:var(--ice)}
+#list>* span:nth-child(4){color:var(--other)}
+#list>button:is(:hover,[aria-pressed=true]) span:first-child{color:var(--accent)}
+#slopes{margin-top:16px}
+#slopes .row{padding:5px 0;font-size:15px}
+#slopes b{font-weight:440}
+.equation span{border-top:1.6px solid var(--ink);font-size:.83em;margin-left:-1px;padding:0 4px}
+@media(max-width:1090px){
+.wrap{width:min(92vw,990px)}
+.hero,.split{column-gap:34px}
+.hero{grid-template-columns:41fr 59fr}
+h1{font-size:clamp(48px,6vw,64px)}
+.maprow,.temps,.tally{grid-template-columns:87px repeat(var(--n),minmax(0,1fr))}
+.maprow div{font-size:13px}.temps{font-size:12px}
+.fields{gap:14px;grid-template-columns:minmax(0,1fr) 98px}
+#plot{height:284px}.inside-marks+.inside-marks{width:75%}
+}
+@media(max-width:865px){
+.wrap{width:min(90vw,684px)}
+.hero,.split{grid-template-columns:1fr;grid-template-rows:auto;gap:25px}
+.hero{grid-template-areas:"intro" "plot" "choices";gap:18px}
+h1{font-size:clamp(46px,7.4vw,63px);margin:13px 0 16px}h1 span{display:inline}
+.controls{margin-top:0}.fields{grid-template-columns:minmax(0,1fr) 140px}.fields select{font-size:16px}
+#setup,#point{min-height:0}
+#plot{height:285px}
+.eyeline{margin-bottom:20px}
+.lead{font-size:20px}
+.part{padding:35px 0}.method{padding-bottom:15px}
+.maprow button{min-height:33px}
+}
+@media(max-width:585px){
+header,footer{font-size:14px;padding:12px 0}.brand{font-size:20px;gap:5px}.brand svg{width:30px}nav{gap:18px}
+.hero{padding:26px 0 30px}.kicker,.eyeline{font-size:11px}
+.lead{font-size:18px}.intro p:not(.kicker,.lead){font-size:15px;margin-top:10px}
+h1{font-size:clamp(38px,10.2vw,53px);margin:11px 0 13px;line-height:1.02}h1 span{display:block}
+.top h2{font-size:16px}
+.top .switch{gap:13px}.top button{font-size:14px}
+#plot{height:239px}
+.time{margin-top:0}.time>div{gap:8px}.time span{font-size:13px}.time b{font-size:16px}
+.fields{grid-template-columns:minmax(0,1fr) 100px}
+#reading-list>*,.table-head{grid-template-columns:1.27fr 1fr 1fr;gap:6px}
+#reading-list span:first-child{font-size:14px;gap:6px}
+#reading-list b{font-size:16px}
+#reading-list .actual b{font-size:18px}
+.table-head{font-size:13px;padding:9px 0 5px}
+.part>.eyeline{gap:12px}.part>.eyeline span+span{max-width:49%}
+.part>.eyeline a{font-size:14px}
+#map-method{gap:16px;justify-content:space-between}
+#map-method button{font-size:14px}
+.maprow,.temps,.tally{grid-template-columns:70px repeat(var(--n),minmax(0,1fr))}
+.maprow div,.tally span:first-child{font-size:12px}.temps{font-size:11px}
+.inside-marks+.inside-marks{width:83%}.map-key{gap:13px}
+#worst button{grid-template-columns:84px 1fr 55px;gap:6px;font-size:14px}
+td,th{font-size:14px}thead th{font-size:13px}
+tbody tr:first-child td{font-size:18px}
+#list>*{grid-template-columns:90px repeat(3,1fr);gap:5px;font-size:14px}
+summary{font-size:16px}
+}
+@media(max-width:370px){
+.wrap{width:91%}.brand{font-size:18px}.brand svg{width:27px}nav{gap:12px}header,footer{font-size:13px}
+.kicker,.eyeline{font-size:10px}
+h1{font-size:38px}.lead{font-size:17px}.intro p:not(.kicker,.lead){font-size:14px}
+#reading-list span:first-child{font-size:13px}.table-head{font-size:12px}
+#reading-list i{width:14px}#reading-list .actual i{margin:0 3px}.top h2{font-size:15px}.top button{font-size:13px}
+.fields{grid-template-columns:minmax(0,1fr) 92px}.scope select{font-size:14px}
+.maprow,.temps,.tally{grid-template-columns:62px repeat(var(--n),minmax(0,1fr))}
+.maprow div,.tally span:first-child{font-size:11px}.temps{font-size:10px}
+.map-key{font-size:12px}
+#worst button{grid-template-columns:74px 1fr 50px;font-size:13px}
+#list>*{grid-template-columns:80px repeat(3,1fr);font-size:13px}
+th,td{font-size:13px}thead th{font-size:12px}tbody tr:first-child td{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.part>.eyeline a{white-space:nowrap}
+</style>
+</head>
+<body>
+<a class="skip" href="#specimen">Skip to bar controls</a>
+<header class="wrap">
+<a class="brand" href="./#measurements" aria-label="LeapSim measurements"><svg viewBox="0 0 37 34" width="36" height="34" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<nav aria-label="Study"><a href="#map">Limits</a><a href="#scores">Errors</a><a href="#sources">Source</a></nav>
+</header>
+<main class="wrap">
+<section class="hero" id="reader" aria-labelledby="title">
+<div class="intro">
+<p class="kicker"><span></span>Alloys &ensp;/&ensp; First bending mode</p>
+<h1 id="title">Resonance <span>under heat</span></h1>
+<p class="lead">A fit from two bars per alloy beat a steel trend on every new bar. Yet at 800 °C, <strong>all eight IN718 forecasts</strong> for new bars missed the one-point tolerance.</p>
+<p>Follow the frequency of a bar’s lowest flat-wise bending vibration as it warms. Its measured frequency at 24 °C sets the index to 100, so one point is 1% of this reference.</p>
+</div>
+<div class="controls">
+<div class="switch" role="group" id="alloys" aria-label="Alloy"><button data-alloy="IN" aria-pressed="true">IN718</button><button data-alloy="Ti" aria-pressed="false">Ti-6Al-4V</button></div>
+<div class="fields">
+<label>Specimen<select id="specimen"></select></label>
+<label>Temperature<select id="temp"></select></label>
+</div>
+<p class="sub" id="setup"></p>
+<div class="point" id="point"></div>
+</div>
+<figure class="graphic" aria-labelledby="titleplot">
+<div class="row top">
+<h2 id="titleplot">Bending frequency</h2>
+<div class="switch" id="units" role="group" aria-label="Vertical axis"><button data-unit="relative" aria-pressed="true">24 °C = 100</button><button data-unit="hz" aria-pressed="false">Hz</button></div>
+</div>
+<div id="graph" tabindex="0" role="slider" aria-orientation="horizontal" aria-label="Observed temperature" aria-describedby="help"><svg id="plot" aria-hidden="true"></svg></div>
+<div class="time">
+<button id="back" aria-label="Previous temperature">←</button>
+<div><b id="reading"></b><span id="role"></span></div>
+<button id="next" aria-label="Next temperature">→</button>
+</div>
+<div id="table-head" class="table-head"><span id="identity"></span><span id="units-label"></span><span>Difference</span></div>
+<div id="reading-list" aria-label="Measurements and forecasts at the selected temperature"></div>
+<figcaption class="sub" id="help">Tap or use the arrow keys. The thin line joins readings. Differences are forecast minus measurement. Select a forecast below the graph to highlight it.</figcaption>
+<div id="live" class="sr" role="status"></div>
+</figure>
+</section>
+<section id="map" class="part">
+<div class="eyeline"><span>01 &ensp;/&ensp; New specimens</span><span>Tolerance &ensp;±1 point</span></div>
+<div class="split">
+<div>
+<h2>Where does the forecast drift?</h2>
+<p>For new IN718 bars, calibration keeps all eight forecasts within one point at every sampled temperature through 650 °C. Four remain within at 700 °C, two at 750 °C and none at 800 °C.</p>
+<p>The titanium test has a different reach. Its four new bars stop at 400 °C, within the calibration range. Three of those sixteen readings miss the same tolerance.</p>
+<p class="sub">One point means 1% of a bar’s 24 °C frequency. This illustrative tolerance is independent of measurement uncertainty.</p>
+</div>
+<div>
+<div class="switch" role="group" aria-label="Model used in the tolerance map" id="map-method"><button data-method="model" aria-pressed="true">Alloy fit</button><button data-method="comparator" aria-pressed="false">316L trend</button><button data-method="cold" aria-pressed="false">Fixed at 100</button></div>
+<div class="map-key"><span><i class="pass"></i>Within one point</span><span><b>×</b> Outside</span><span>°C</span></div>
+<div id="lattice"></div>
+<p class="sub">Each column is one temperature. Equal spacing in the grid does not imply equal temperature steps. Select a mark to open the reading and its forecast in the graph.</p>
+</div>
+</div>
+</section>
+<section class="part" id="scores">
+<div class="eyeline"><span>02 &ensp;/&ensp; Prediction errors</span><span>108 withheld readings</span></div>
+<div class="split">
+<div>
+<h2>How much does calibration help?</h2>
+<p>On the eight new IN718 bars the mean absolute error falls from <strong>3.371 to 0.541 points</strong> when the alloy fit replaces the 316L trend. For four new titanium bars the change is smaller, from <strong>0.794 to 0.652</strong>.</p>
+<p>Each alloy has its own comparison. The main score gives every bar equal weight by averaging its absolute errors first. The number of temperatures per bar is constant within each test, so equal weighting by reading gives the same result.</p>
+<p id="winners"></p>
+</div>
+<div class="summary">
+<label class="scope">Test group<select id="sample">
+<option value="inconel_new">IN718 · all new bars</option>
+<option value="inconel_new_low">IN718 · new bars through 400 °C</option>
+<option value="inconel_new_high">IN718 · new bars above 400 °C</option>
+<option value="inconel_fitted_hot">IN718 · fitted bars above 400 °C</option>
+<option value="titanium_new">Ti-6Al-4V · all new bars</option>
+</select></label>
+<p id="basis"></p>
+<table id="metrics"><caption class="sr">Forecast errors for the selected test</caption>
+<thead><tr><th scope="col">Points</th><th scope="col">Alloy fit</th><th scope="col">316L</th><th scope="col">Fixed</th></tr></thead>
+<tbody></tbody></table>
+<p class="sub">Bias is the mean signed error by reading. Counts include the one-point boundary.</p>
+<h3>Largest miss for each forecast</h3>
+<div id="worst"></div>
+<p class="sub">Select a row for the signed error at that temperature. Tied extremes use the reported specimen identifier.</p>
+</div>
+</div>
+<details id="breakdown"><summary>See mean absolute error for every tested bar</summary><div class="split"><p>Each row uses only the temperatures in the selected test. Select a bar to inspect its largest absolute miss under the two-bar fit.</p><div id="list"></div></div></details>
+</section>
+<section class="part method" id="method">
+<div class="eyeline"><span>03 &ensp;/&ensp; Model and assumptions</span><a href="./theory.html#bendingmodes">Bending modes ↗</a></div>
+<div class="split">
+<div><h2>A cold reference, then a slope</h2>
+<p>Every bar supplies one measured reference frequency, <em>f</em>₀, at 24 °C. A forecast for a new bar therefore requires a measurement of that bar. Its warmer readings stay out of the fit.</p></div>
+<div><div class="equation" aria-label="The predicted frequency index is 100 times the square root of one plus slope times the difference between temperature and 24 degrees Celsius.">100 √<span>1 + s(T − 24)</span></div>
+<p>Here T is in °C. The slope <em>s</em> describes the change in squared frequency ratio per degree. Multiply the predicted index by <em>f</em>₀/100 to recover hertz. For two different bars, one point can represent different numbers of hertz.</p></div>
+</div>
+<details><summary>Which observations are used to fit the three forecasts?</summary>
+<div class="split"><div>
+<h3>Two bars per alloy</h3>
+<p>Use IN_C_1, IN_C_2, Ti_C_L_1 and Ti_C_L_2 through 400 °C. For each bar, fit (f/f₀)² − 1 against T − 24 by least squares through zero. Average the two slopes for each alloy. These 28 readings include the four calibration bars’ cold references.</p>
+<p>The twelve other bars supply a further twelve reference readings. Their 96 warmer readings form the two main tests. A separate test uses 12 hotter readings from the two IN718 calibration bars. Titanium has no readings above 400 °C.</p>
+</div><div>
+<h3>The other forecasts</h3>
+<p>The <a href="./stiffness.html">316L study</a> fitted a Young’s modulus line for each of 14 steel specimens from 24 to 400 °C. Divide each slope by that specimen’s measured 24 °C modulus and average the 14 ratios. Use this one slope in the frequency formula for both alloys.</p>
+<p>The fixed forecast holds each bar’s cold frequency at every temperature. Its predicted index is exactly 100. The slopes below are per degree Celsius.</p>
+<div id="slopes"></div>
+</div></div>
+</details>
+<details><summary>When does the square-root relation hold?</summary>
+<div class="split">
+<div><h3>Ideal bending mode</h3>
+<p>For a slender bending beam with no forcing or distributed elastic foundation, hold geometry, mass per length, end conditions and mode fixed. Neglect rotary inertia. In that ideal model, squared frequency scales with Young’s modulus. Changing size or mass changes the relation.</p>
+<p><a href="./theory.html#bendingmodes/thermal">Thermal scaling</a> &ensp; <a href="./theory.html#bendingmodes/angular">Frequency ratios</a></p>
+</div><div><h3>Measured resonance</h3>
+<p>The experiment’s modulus formula also includes a correction factor T₁. The simple analogy holds it fixed. This study forecasts frequency directly, without using target moduli, dimensions, other resonances or frequencies in different directions.</p>
+<p>Fitted slopes may absorb expansion and other changes. The comparison cannot isolate their causes, establish a stiffness law or supply an uncertainty interval.</p>
+</div></div>
+</details>
+<details><summary>What counts as evidence here?</summary><div class="split">
+<p>This is a retrospective comparison on published measurements. The temperature schedules, naming and study description were available at design time. The predictions were fixed before scoring the withheld frequencies. That separation does not demonstrate independently witnessed blinding.</p>
+<p>Repeated temperatures on a bar are related. Each error uses the same cold reference as the other readings on that bar. The one-point tolerance was chosen for reporting. A better average than a comparator cannot guarantee a close forecast at a given temperature.</p>
+</div></details>
+</section>
+<section id="sources" class="part">
+<div class="split">
+<div><h2>Reproduce the study</h2>
+<p>Use the worked example and the original BAM data to check the fitted slopes, temperatures, frequencies and errors.</p>
+<a class="hint" href="./bendingmodes-example.zip" download>Download the example ↓</a>
+</div><div class="refs">
+<p><b>Data</b> &ensp; © 2025 B. Rehmer, F. Bayram, L. A. Ávila Calderón, G. Mohr and B. Skrotzki, BAM. <a href="https://doi.org/10.5281/zenodo.14617176">IN718</a> and <a href="https://doi.org/10.5281/zenodo.14617243">Ti-6Al-4V</a>, temperature and flat-wise frequency in columns A and H. <a href="https://doi.org/10.5281/zenodo.14616480">AISI 316L</a> supplied the comparator trend. We adapted the readings under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> with normalization, forecasts and new graphics.</p>
+<p><b>Measurement method</b> &ensp; Rehmer and colleagues, <a href="https://doi.org/10.1038/s41597-023-02387-6">Elastic modulus data for additively and conventionally manufactured variants of Ti-6Al-4V, IN718 and AISI 316 L</a>, <i>Scientific Data</i> 10, 474 (2023), Eq. 1.</p>
+<p><b>Model</b> &ensp; C. C. Mei, <a href="https://ocw.mit.edu/courses/2-062j-wave-propagation-spring-2017/2f9f71f7f386b36c9c42f48c03aecfe6_MIT2_062J_S17_Chap1.pdf#page=20">Sample Wave Problems</a>, MIT Wave Propagation, Ch. 1, §1.9, p. 20, Eqs. 9.4–9.8. The simplified frequency scaling follows from the unforced version of Eq. 9.5 with k = 0.</p>
+</div></div>
+</section>
+</main>
+<footer class="wrap"><a href="./stiffness.html">← 316L stiffness</a><a href="./guide.html#materials/forecast">Forecast guide ↗</a></footer>
+<script id="study" type="application/json">{"groups":{"IN_C_1":[{"t":24,"id":"IN_C_1!H4","role":"fit","f":1530.0,"y":100.0},{"t":100,"id":"IN_C_1!H5","role":"fit","f":1513.0,"y":98.88888888888889},{"t":200,"id":"IN_C_1!H6","role":"fit","f":1490.0,"y":97.38562091503267},{"t":300,"id":"IN_C_1!H7","role":"fit","f":1468.0,"y":95.94771241830065},{"t":400,"id":"IN_C_1!H8","role":"fit","f":1444.0,"y":94.37908496732025},{"t":500,"id":"IN_C_1!H9","role":"holdout","f":1418.0,"y":92.6797385620915,"model":92.80353919369827,"model_hz":1419.8941496635837,"comparator":89.06839974819854,"comparator_hz":1362.7465161474377,"cold":100,"cold_hz":1530.0},{"t":600,"id":"IN_C_1!H10","role":"holdout","f":1388.0,"y":90.71895424836602,"model":91.21954086828134,"model_hz":1395.6589752847049,"comparator":86.59661607947511,"comparator_hz":1324.9282260159691,"cold":100,"cold_hz":1530.0},{"t":650,"id":"IN_C_1!H11","role":"holdout","f":1371.0,"y":89.6078431372549,"model":90.41713615732324,"model_hz":1383.3821832070457,"comparator":85.3338793081128,"comparator_hz":1305.608353414126,"cold":100,"cold_hz":1530.0},{"t":700,"id":"IN_C_1!H12","role":"holdout","f":1350.0,"y":88.23529411764706,"model":89.60754647664342,"model_hz":1370.9954610926443,"comparator":84.05217426769589,"comparator_hz":1285.998266295747,"cold":100,"cold_hz":1530.0},{"t":750,"id":"IN_C_1!H13","role":"holdout","f":1328.0,"y":86.79738562091504,"model":88.79057528947365,"model_hz":1358.495801928947,"comparator":82.75061957763624,"comparator_hz":1266.0844795378346,"cold":100,"cold_hz":1530.0},{"t":800,"id":"IN_C_1!H14","role":"holdout","f":1299.0,"y":84.90196078431373,"model":87.96601693215152,"model_hz":1345.8800590619185,"comparator":81.42826340920105,"comparator_hz":1245.852430160776,"cold":100,"cold_hz":1530.0}],"IN_C_2":[{"t":24,"id":"IN_C_2!H4","role":"fit","f":1543.0,"y":100.0},{"t":100,"id":"IN_C_2!H5","role":"fit","f":1525.0,"y":98.83344134802333},{"t":200,"id":"IN_C_2!H6","role":"fit","f":1501.0,"y":97.27802981205443},{"t":300,"id":"IN_C_2!H7","role":"fit","f":1480.0,"y":95.91704471808166},{"t":400,"id":"IN_C_2!H8","role":"fit","f":1456.0,"y":94.36163318211277},{"t":500,"id":"IN_C_2!H9","role":"holdout","f":1433.0,"y":92.87103046014258,"model":92.80353919369827,"model_hz":1431.9586097587644,"comparator":89.06839974819854,"comparator_hz":1374.3254081147036,"cold":100,"cold_hz":1543.0},{"t":600,"id":"IN_C_2!H10","role":"holdout","f":1403.0,"y":90.92676604018146,"model":91.21954086828134,"model_hz":1407.5175155975812,"comparator":86.59661607947511,"comparator_hz":1336.1857861063008,"cold":100,"cold_hz":1543.0},{"t":650,"id":"IN_C_2!H11","role":"holdout","f":1385.0,"y":89.76020738820479,"model":90.41713615732324,"model_hz":1395.1364109074977,"comparator":85.3338793081128,"comparator_hz":1316.7017577241807,"cold":100,"cold_hz":1543.0},{"t":700,"id":"IN_C_2!H12","role":"holdout","f":1367.0,"y":88.59364873622812,"model":89.60754647664342,"model_hz":1382.644442134608,"comparator":84.05217426769589,"comparator_hz":1296.9250489505475,"cold":100,"cold_hz":1543.0},{"t":750,"id":"IN_C_2!H13","role":"holdout","f":1346.0,"y":87.23266364225535,"model":88.79057528947365,"model_hz":1370.0385767165785,"comparator":82.75061957763624,"comparator_hz":1276.8420600829272,"cold":100,"cold_hz":1543.0},{"t":800,"id":"IN_C_2!H14","role":"holdout","f":1322.0,"y":85.67725210628645,"model":87.96601693215152,"model_hz":1357.3156412630983,"comparator":81.42826340920105,"comparator_hz":1256.4381044039721,"cold":100,"cold_hz":1543.0}],"IN_C_3":[{"t":24,"id":"IN_C_3!H4","role":"reference","f":1482.0,"y":100.0},{"t":100,"id":"IN_C_3!H5","role":"holdout","f":1466.0,"y":98.9203778677463,"model":98.88612586961457,"model_hz":1465.492385387688,"comparator":98.33617596215771,"comparator_hz":1457.3421277591774,"cold":100,"cold_hz":1482.0},{"t":200,"id":"IN_C_3!H6","role":"holdout","f":1443.0,"y":97.36842105263158,"model":97.40109670247567,"model_hz":1443.4842531306892,"comparator":96.10305710835402,"comparator_hz":1424.2473063458067,"cold":100,"cold_hz":1482.0},{"t":300,"id":"IN_C_3!H7","role":"holdout","f":1423.0,"y":96.01889338731444,"model":95.89307268092297,"model_hz":1421.1353371312784,"comparator":93.81679843334385,"comparator_hz":1390.3649527821558,"cold":100,"cold_hz":1482.0},{"t":400,"id":"IN_C_3!H8","role":"holdout","f":1400.0,"y":94.46693657219973,"model":94.36095133863654,"model_hz":1398.4292988385937,"comparator":91.47341554240653,"comparator_hz":1355.6360183384647,"cold":100,"cold_hz":1482.0},{"t":500,"id":"IN_C_3!H9","role":"holdout","f":1376.0,"y":92.84750337381917,"model":92.80353919369827,"model_hz":1375.3484508506085,"comparator":89.06839974819854,"comparator_hz":1319.9936842683026,"cold":100,"cold_hz":1482.0},{"t":600,"id":"IN_C_3!H10","role":"holdout","f":1347.0,"y":90.89068825910931,"model":91.21954086828134,"model_hz":1351.8735956679297,"comparator":86.59661607947511,"comparator_hz":1283.361850297821,"cold":100,"cold_hz":1482.0},{"t":650,"id":"IN_C_3!H11","role":"holdout","f":1332.0,"y":89.87854251012146,"model":90.41713615732324,"model_hz":1339.9819578515305,"comparator":85.3338793081128,"comparator_hz":1264.6480913462317,"cold":100,"cold_hz":1482.0},{"t":700,"id":"IN_C_3!H12","role":"holdout","f":1313.0,"y":88.59649122807018,"model":89.60754647664342,"model_hz":1327.9838387838554,"comparator":84.05217426769589,"comparator_hz":1245.6532226472532,"cold":100,"cold_hz":1482.0},{"t":750,"id":"IN_C_3!H13","role":"holdout","f":1290.0,"y":87.04453441295547,"model":88.79057528947365,"model_hz":1315.8763257899996,"comparator":82.75061957763624,"comparator_hz":1226.364182140569,"cold":100,"cold_hz":1482.0},{"t":800,"id":"IN_C_3!H14","role":"holdout","f":1265.0,"y":85.35762483130904,"model":87.96601693215152,"model_hz":1303.6563709344857,"comparator":81.42826340920105,"comparator_hz":1206.7668637243596,"cold":100,"cold_hz":1482.0}],"IN_C_4":[{"t":24,"id":"IN_C_4!H4","role":"reference","f":1482.0,"y":100.0},{"t":100,"id":"IN_C_4!H5","role":"holdout","f":1465.0,"y":98.85290148448043,"model":98.88612586961457,"model_hz":1465.492385387688,"comparator":98.33617596215771,"comparator_hz":1457.3421277591774,"cold":100,"cold_hz":1482.0},{"t":200,"id":"IN_C_4!H6","role":"holdout","f":1441.0,"y":97.23346828609986,"model":97.40109670247567,"model_hz":1443.4842531306892,"comparator":96.10305710835402,"comparator_hz":1424.2473063458067,"cold":100,"cold_hz":1482.0},{"t":300,"id":"IN_C_4!H7","role":"holdout","f":1420.0,"y":95.81646423751687,"model":95.89307268092297,"model_hz":1421.1353371312784,"comparator":93.81679843334385,"comparator_hz":1390.3649527821558,"cold":100,"cold_hz":1482.0},{"t":400,"id":"IN_C_4!H8","role":"holdout","f":1399.0,"y":94.39946018893387,"model":94.36095133863654,"model_hz":1398.4292988385937,"comparator":91.47341554240653,"comparator_hz":1355.6360183384647,"cold":100,"cold_hz":1482.0},{"t":500,"id":"IN_C_4!H9","role":"holdout","f":1375.0,"y":92.78002699055331,"model":92.80353919369827,"model_hz":1375.3484508506085,"comparator":89.06839974819854,"comparator_hz":1319.9936842683026,"cold":100,"cold_hz":1482.0},{"t":600,"id":"IN_C_4!H10","role":"holdout","f":1346.0,"y":90.82321187584346,"model":91.21954086828134,"model_hz":1351.8735956679297,"comparator":86.59661607947511,"comparator_hz":1283.361850297821,"cold":100,"cold_hz":1482.0},{"t":650,"id":"IN_C_4!H11","role":"holdout","f":1330.0,"y":89.74358974358975,"model":90.41713615732324,"model_hz":1339.9819578515305,"comparator":85.3338793081128,"comparator_hz":1264.6480913462317,"cold":100,"cold_hz":1482.0},{"t":700,"id":"IN_C_4!H12","role":"holdout","f":1310.0,"y":88.39406207827261,"model":89.60754647664342,"model_hz":1327.9838387838554,"comparator":84.05217426769589,"comparator_hz":1245.6532226472532,"cold":100,"cold_hz":1482.0},{"t":750,"id":"IN_C_4!H13","role":"holdout","f":1290.0,"y":87.04453441295547,"model":88.79057528947365,"model_hz":1315.8763257899996,"comparator":82.75061957763624,"comparator_hz":1226.364182140569,"cold":100,"cold_hz":1482.0},{"t":800,"id":"IN_C_4!H14","role":"holdout","f":1267.0,"y":85.49257759784076,"model":87.96601693215152,"model_hz":1303.6563709344857,"comparator":81.42826340920105,"comparator_hz":1206.7668637243596,"cold":100,"cold_hz":1482.0}],"IN_A_V_1":[{"t":24,"id":"IN_A_V_1!H4","role":"reference","f":1491.0,"y":100.0},{"t":100,"id":"IN_A_V_1!H5","role":"holdout","f":1474.0,"y":98.859825620389,"model":98.88612586961457,"model_hz":1474.3921367159533,"comparator":98.33617596215771,"comparator_hz":1466.1923835957714,"cold":100,"cold_hz":1491.0},{"t":200,"id":"IN_A_V_1!H6","role":"holdout","f":1451.0,"y":97.31723675385648,"model":97.40109670247567,"model_hz":1452.2503518339122,"comparator":96.10305710835402,"comparator_hz":1432.8965814855585,"cold":100,"cold_hz":1491.0},{"t":300,"id":"IN_A_V_1!H7","role":"holdout","f":1429.0,"y":95.84171696847753,"model":95.89307268092297,"model_hz":1429.7657136725616,"comparator":93.81679843334385,"comparator_hz":1398.808464641157,"cold":100,"cold_hz":1491.0},{"t":400,"id":"IN_A_V_1!H8","role":"holdout","f":1407.0,"y":94.36619718309859,"model":94.36095133863654,"model_hz":1406.921784459071,"comparator":91.47341554240653,"comparator_hz":1363.8686257372815,"cold":100,"cold_hz":1491.0},{"t":500,"id":"IN_A_V_1!H9","role":"holdout","f":1383.0,"y":92.75653923541248,"model":92.80353919369827,"model_hz":1383.7007693780413,"comparator":89.06839974819854,"comparator_hz":1328.0098402456404,"cold":100,"cold_hz":1491.0},{"t":600,"id":"IN_A_V_1!H10","role":"holdout","f":1353.0,"y":90.74446680080483,"model":91.21954086828134,"model_hz":1360.083354346075,"comparator":86.59661607947511,"comparator_hz":1291.1555457449738,"cold":100,"cold_hz":1491.0},{"t":650,"id":"IN_A_V_1!H11","role":"holdout","f":1338.0,"y":89.738430583501,"model":90.41713615732324,"model_hz":1348.1195001056897,"comparator":85.3338793081128,"comparator_hz":1272.328140483962,"cold":100,"cold_hz":1491.0},{"t":700,"id":"IN_A_V_1!H12","role":"holdout","f":1320.0,"y":88.53118712273643,"model":89.60754647664342,"model_hz":1336.0485179667533,"comparator":84.05217426769589,"comparator_hz":1253.2179183313458,"cold":100,"cold_hz":1491.0},{"t":750,"id":"IN_A_V_1!H13","role":"holdout","f":1300.0,"y":87.18980549966466,"model":88.79057528947365,"model_hz":1323.8674775660522,"comparator":82.75061957763624,"comparator_hz":1233.8117379025564,"cold":100,"cold_hz":1491.0},{"t":800,"id":"IN_A_V_1!H14","role":"holdout","f":1288.0,"y":86.3849765258216,"model":87.96601693215152,"model_hz":1311.5733124583794,"comparator":81.42826340920105,"comparator_hz":1214.0954074311876,"cold":100,"cold_hz":1491.0}],"IN_A_V_2":[{"t":24,"id":"IN_A_V_2!H4","role":"reference","f":1490.0,"y":100.0},{"t":100,"id":"IN_A_V_2!H5","role":"holdout","f":1471.0,"y":98.7248322147651,"model":98.88612586961457,"model_hz":1473.4032754572572,"comparator":98.33617596215771,"comparator_hz":1465.20902183615,"cold":100,"cold_hz":1490.0},{"t":200,"id":"IN_A_V_2!H6","role":"holdout","f":1450.0,"y":97.31543624161074,"model":97.40109670247567,"model_hz":1451.2763408668875,"comparator":96.10305710835402,"comparator_hz":1431.935550914475,"cold":100,"cold_hz":1490.0},{"t":300,"id":"IN_A_V_2!H7","role":"holdout","f":1425.0,"y":95.63758389261746,"model":95.89307268092297,"model_hz":1428.8067829457523,"comparator":93.81679843334385,"comparator_hz":1397.8702966568235,"cold":100,"cold_hz":1490.0},{"t":400,"id":"IN_A_V_2!H8","role":"holdout","f":1402.0,"y":94.09395973154362,"model":94.36095133863654,"model_hz":1405.9781749456845,"comparator":91.47341554240653,"comparator_hz":1362.9538915818573,"cold":100,"cold_hz":1490.0},{"t":500,"id":"IN_A_V_2!H9","role":"holdout","f":1379.0,"y":92.5503355704698,"model":92.80353919369827,"model_hz":1382.7727339861044,"comparator":89.06839974819854,"comparator_hz":1327.1191562481583,"cold":100,"cold_hz":1490.0},{"t":600,"id":"IN_A_V_2!H10","role":"holdout","f":1351.0,"y":90.67114093959732,"model":91.21954086828134,"model_hz":1359.1711589373922,"comparator":86.59661607947511,"comparator_hz":1290.2895795841791,"cold":100,"cold_hz":1490.0},{"t":650,"id":"IN_A_V_2!H11","role":"holdout","f":1335.0,"y":89.59731543624162,"model":90.41713615732324,"model_hz":1347.2153287441165,"comparator":85.3338793081128,"comparator_hz":1271.4748016908807,"cold":100,"cold_hz":1490.0},{"t":700,"id":"IN_A_V_2!H12","role":"holdout","f":1316.0,"y":88.32214765100672,"model":89.60754647664342,"model_hz":1335.152442501987,"comparator":84.05217426769589,"comparator_hz":1252.3773965886687,"cold":100,"cold_hz":1490.0},{"t":750,"id":"IN_A_V_2!H13","role":"holdout","f":1294.0,"y":86.84563758389262,"model":88.79057528947365,"model_hz":1322.9795718131575,"comparator":82.75061957763624,"comparator_hz":1232.98423170678,"cold":100,"cold_hz":1490.0},{"t":800,"id":"IN_A_V_2!H14","role":"holdout","f":1271.0,"y":85.30201342281879,"model":87.96601693215152,"model_hz":1310.6936522890578,"comparator":81.42826340920105,"comparator_hz":1213.2811247970956,"cold":100,"cold_hz":1490.0}],"IN_A_D_1":[{"t":24,"id":"IN_A_D_1!H4","role":"reference","f":1555.0,"y":100.0},{"t":100,"id":"IN_A_D_1!H5","role":"holdout","f":1538.0,"y":98.90675241157555,"model":98.88612586961457,"model_hz":1537.6792572725067,"comparator":98.33617596215771,"comparator_hz":1529.1275362115525,"cold":100,"cold_hz":1555.0},{"t":200,"id":"IN_A_D_1!H6","role":"holdout","f":1513.0,"y":97.29903536977493,"model":97.40109670247567,"model_hz":1514.5870537234966,"comparator":96.10305710835402,"comparator_hz":1494.402538034905,"cold":100,"cold_hz":1555.0},{"t":300,"id":"IN_A_D_1!H7","role":"holdout","f":1490.0,"y":95.81993569131832,"model":95.89307268092297,"model_hz":1491.1372801883522,"comparator":93.81679843334385,"comparator_hz":1458.8512156384968,"cold":100,"cold_hz":1555.0},{"t":400,"id":"IN_A_D_1!H8","role":"holdout","f":1468.0,"y":94.40514469453376,"model":94.36095133863654,"model_hz":1467.3127933157982,"comparator":91.47341554240653,"comparator_hz":1422.4116116844216,"cold":100,"cold_hz":1555.0},{"t":500,"id":"IN_A_D_1!H9","role":"holdout","f":1445.0,"y":92.92604501607717,"model":92.80353919369827,"model_hz":1443.0950344620082,"comparator":89.06839974819854,"comparator_hz":1385.0136160844875,"cold":100,"cold_hz":1555.0},{"t":600,"id":"IN_A_D_1!H10","role":"holdout","f":1417.0,"y":91.12540192926045,"model":91.21954086828134,"model_hz":1418.4638605017751,"comparator":86.59661607947511,"comparator_hz":1346.577380035838,"cold":100,"cold_hz":1555.0},{"t":650,"id":"IN_A_D_1!H11","role":"holdout","f":1401.0,"y":90.09646302250803,"model":90.41713615732324,"model_hz":1405.9864672463766,"comparator":85.3338793081128,"comparator_hz":1326.941823241154,"cold":100,"cold_hz":1555.0},{"t":700,"id":"IN_A_D_1!H12","role":"holdout","f":1382.0,"y":88.87459807073955,"model":89.60754647664342,"model_hz":1393.3973477118052,"comparator":84.05217426769589,"comparator_hz":1307.0113098626712,"cold":100,"cold_hz":1555.0},{"t":750,"id":"IN_A_D_1!H13","role":"holdout","f":1361.0,"y":87.52411575562701,"model":88.79057528947365,"model_hz":1380.6934457513155,"comparator":82.75061957763624,"comparator_hz":1286.7721344322435,"cold":100,"cold_hz":1555.0},{"t":800,"id":"IN_A_D_1!H14","role":"holdout","f":1338.0,"y":86.04501607717042,"model":87.96601693215152,"model_hz":1367.8715632949563,"comparator":81.42826340920105,"comparator_hz":1266.2094960130764,"cold":100,"cold_hz":1555.0}],"IN_A_D_2":[{"t":24,"id":"IN_A_D_2!H4","role":"reference","f":1563.0,"y":100.0},{"t":100,"id":"IN_A_D_2!H5","role":"holdout","f":1542.0,"y":98.65642994241843,"model":98.88612586961457,"model_hz":1545.5901473420759,"comparator":98.33617596215771,"comparator_hz":1536.994430288525,"cold":100,"cold_hz":1563.0},{"t":200,"id":"IN_A_D_2!H6","role":"holdout","f":1518.0,"y":97.12092130518234,"model":97.40109670247567,"model_hz":1522.3791414596947,"comparator":96.10305710835402,"comparator_hz":1502.0907826035734,"cold":100,"cold_hz":1563.0},{"t":300,"id":"IN_A_D_2!H7","role":"holdout","f":1495.0,"y":95.64939219449776,"model":95.89307268092297,"model_hz":1498.808726002826,"comparator":93.81679843334385,"comparator_hz":1466.3565595131645,"cold":100,"cold_hz":1563.0},{"t":400,"id":"IN_A_D_2!H8","role":"holdout","f":1474.0,"y":94.30582213691619,"model":94.36095133863654,"model_hz":1474.8616694228892,"comparator":91.47341554240653,"comparator_hz":1429.7294849278142,"cold":100,"cold_hz":1563.0},{"t":500,"id":"IN_A_D_2!H9","role":"holdout","f":1451.0,"y":92.8342930262316,"model":92.80353919369827,"model_hz":1450.5193175975041,"comparator":89.06839974819854,"comparator_hz":1392.1390880643432,"cold":100,"cold_hz":1563.0},{"t":600,"id":"IN_A_D_2!H10","role":"holdout","f":1423.0,"y":91.0428662827895,"model":91.21954086828134,"model_hz":1425.7614237712376,"comparator":86.59661607947511,"comparator_hz":1353.505109322196,"cold":100,"cold_hz":1563.0},{"t":650,"id":"IN_A_D_2!H11","role":"holdout","f":1408.0,"y":90.08317338451695,"model":90.41713615732324,"model_hz":1413.2198381389624,"comparator":85.3338793081128,"comparator_hz":1333.7685335858032,"cold":100,"cold_hz":1563.0},{"t":700,"id":"IN_A_D_2!H12","role":"holdout","f":1390.0,"y":88.9315419065899,"model":89.60754647664342,"model_hz":1400.5659514299366,"comparator":84.05217426769589,"comparator_hz":1313.7354838040867,"cold":100,"cold_hz":1563.0},{"t":750,"id":"IN_A_D_2!H13","role":"holdout","f":1369.0,"y":87.58797184900831,"model":88.79057528947365,"model_hz":1387.7966917744734,"comparator":82.75061957763624,"comparator_hz":1293.3921839984544,"cold":100,"cold_hz":1563.0},{"t":800,"id":"IN_A_D_2!H14","role":"holdout","f":1346.0,"y":86.11644273832374,"model":87.96601693215152,"model_hz":1374.9088446495284,"comparator":81.42826340920105,"comparator_hz":1272.7237570858124,"cold":100,"cold_hz":1563.0}],"IN_A_H_1":[{"t":24,"id":"IN_A_H_1!H4","role":"reference","f":1643.0,"y":100.0},{"t":100,"id":"IN_A_H_1!H5","role":"holdout","f":1625.0,"y":98.90444309190505,"model":98.88612586961457,"model_hz":1624.6990480377674,"comparator":98.33617596215771,"comparator_hz":1615.6633710582512,"cold":100,"cold_hz":1643.0},{"t":200,"id":"IN_A_H_1!H6","role":"holdout","f":1601.0,"y":97.44370054777846,"model":97.40109670247567,"model_hz":1600.3000188216752,"comparator":96.10305710835402,"comparator_hz":1578.9732282902567,"cold":100,"cold_hz":1643.0},{"t":300,"id":"IN_A_H_1!H7","role":"holdout","f":1577.0,"y":95.98295800365186,"model":95.89307268092297,"model_hz":1575.5231841475645,"comparator":93.81679843334385,"comparator_hz":1541.4099982598395,"cold":100,"cold_hz":1643.0},{"t":400,"id":"IN_A_H_1!H8","role":"holdout","f":1554.0,"y":94.58307973219719,"model":94.36095133863654,"model_hz":1550.3504304937985,"comparator":91.47341554240653,"comparator_hz":1502.9082173617394,"cold":100,"cold_hz":1643.0},{"t":500,"id":"IN_A_H_1!H9","role":"holdout","f":1531.0,"y":93.18320146074255,"model":92.80353919369827,"model_hz":1524.7621489524627,"comparator":89.06839974819854,"comparator_hz":1463.3938078629021,"cold":100,"cold_hz":1643.0},{"t":600,"id":"IN_A_H_1!H10","role":"holdout","f":1503.0,"y":91.47900182592818,"model":91.21954086828134,"model_hz":1498.7370564658627,"comparator":86.59661607947511,"comparator_hz":1422.782402185776,"cold":100,"cold_hz":1643.0},{"t":650,"id":"IN_A_H_1!H11","role":"holdout","f":1487.0,"y":90.50517346317712,"model":90.41713615732324,"model_hz":1485.553547064821,"comparator":85.3338793081128,"comparator_hz":1402.0356370322934,"cold":100,"cold_hz":1643.0},{"t":700,"id":"IN_A_H_1!H12","role":"holdout","f":1469.0,"y":89.40961655508217,"model":89.60754647664342,"model_hz":1472.2519886112514,"comparator":84.05217426769589,"comparator_hz":1380.9772232182434,"cold":100,"cold_hz":1643.0},{"t":750,"id":"IN_A_H_1!H13","role":"holdout","f":1449.0,"y":88.19233110164333,"model":88.79057528947365,"model_hz":1458.8291520060523,"comparator":82.75061957763624,"comparator_hz":1359.5926796605634,"cold":100,"cold_hz":1643.0},{"t":800,"id":"IN_A_H_1!H14","role":"holdout","f":1427.0,"y":86.85331710286061,"model":87.96601693215152,"model_hz":1445.2816581952497,"comparator":81.42826340920105,"comparator_hz":1337.8663678131734,"cold":100,"cold_hz":1643.0}],"IN_A_H_2":[{"t":24,"id":"IN_A_H_2!H4","role":"reference","f":1644.0,"y":100.0},{"t":100,"id":"IN_A_H_2!H5","role":"holdout","f":1626.0,"y":98.90510948905109,"model":98.88612586961457,"model_hz":1625.6879092964637,"comparator":98.33617596215771,"comparator_hz":1616.6467328178728,"cold":100,"cold_hz":1644.0},{"t":200,"id":"IN_A_H_2!H6","role":"holdout","f":1601.0,"y":97.38442822384428,"model":97.40109670247567,"model_hz":1601.2740297886999,"comparator":96.10305710835402,"comparator_hz":1579.9342588613401,"cold":100,"cold_hz":1644.0},{"t":300,"id":"IN_A_H_2!H7","role":"holdout","f":1578.0,"y":95.98540145985402,"model":95.89307268092297,"model_hz":1576.4821148743738,"comparator":93.81679843334385,"comparator_hz":1542.348166244173,"cold":100,"cold_hz":1644.0},{"t":400,"id":"IN_A_H_2!H8","role":"holdout","f":1556.0,"y":94.64720194647201,"model":94.36095133863654,"model_hz":1551.2940400071848,"comparator":91.47341554240653,"comparator_hz":1503.8229515171633,"cold":100,"cold_hz":1644.0},{"t":500,"id":"IN_A_H_2!H9","role":"holdout","f":1533.0,"y":93.24817518248175,"model":92.80353919369827,"model_hz":1525.6901843443998,"comparator":89.06839974819854,"comparator_hz":1464.2844918603842,"cold":100,"cold_hz":1644.0},{"t":600,"id":"IN_A_H_2!H10","role":"holdout","f":1504.0,"y":91.48418491484185,"model":91.21954086828134,"model_hz":1499.6492518745456,"comparator":86.59661607947511,"comparator_hz":1423.6483683465708,"cold":100,"cold_hz":1644.0},{"t":650,"id":"IN_A_H_2!H11","role":"holdout","f":1489.0,"y":90.57177615571777,"model":90.41713615732324,"model_hz":1486.4577184263942,"comparator":85.3338793081128,"comparator_hz":1402.8889758253745,"cold":100,"cold_hz":1644.0},{"t":700,"id":"IN_A_H_2!H12","role":"holdout","f":1471.0,"y":89.47688564476886,"model":89.60754647664342,"model_hz":1473.1480640760178,"comparator":84.05217426769589,"comparator_hz":1381.8177449609204,"cold":100,"cold_hz":1644.0},{"t":750,"id":"IN_A_H_2!H13","role":"holdout","f":1450.0,"y":88.19951338199513,"model":88.79057528947365,"model_hz":1459.717057758947,"comparator":82.75061957763624,"comparator_hz":1360.42018585634,"cold":100,"cold_hz":1644.0},{"t":800,"id":"IN_A_H_2!H14","role":"holdout","f":1427.0,"y":86.80048661800487,"model":87.96601693215152,"model_hz":1446.1613183645713,"comparator":81.42826340920105,"comparator_hz":1338.6806504472652,"cold":100,"cold_hz":1644.0}],"Ti_C_L_1":[{"t":24,"id":"Ti_C_L_1!H4","role":"fit","f":1579.0,"y":100.0},{"t":50,"id":"Ti_C_L_1!H5","role":"fit","f":1569.0,"y":99.3666877770741},{"t":100,"id":"Ti_C_L_1!H6","role":"fit","f":1551.0,"y":98.22672577580748},{"t":150,"id":"Ti_C_L_1!H7","role":"fit","f":1532.0,"y":97.02343255224825},{"t":200,"id":"Ti_C_L_1!H8","role":"fit","f":1514.0,"y":95.88347055098163},{"t":250,"id":"Ti_C_L_1!H9","role":"fit","f":1497.0,"y":94.8068397720076},{"t":300,"id":"Ti_C_L_1!H10","role":"fit","f":1479.0,"y":93.66687777074098},{"t":350,"id":"Ti_C_L_1!H11","role":"fit","f":1460.0,"y":92.46358454718177},{"t":400,"id":"Ti_C_L_1!H12","role":"fit","f":1443.0,"y":91.38695376820772}],"Ti_C_L_2":[{"t":24,"id":"Ti_C_L_2!H4","role":"fit","f":1581.0,"y":100.0},{"t":50,"id":"Ti_C_L_2!H5","role":"fit","f":1570.0,"y":99.30423782416192},{"t":100,"id":"Ti_C_L_2!H6","role":"fit","f":1552.0,"y":98.16571790006326},{"t":150,"id":"Ti_C_L_2!H7","role":"fit","f":1533.0,"y":96.9639468690702},{"t":200,"id":"Ti_C_L_2!H8","role":"fit","f":1516.0,"y":95.88867805186591},{"t":250,"id":"Ti_C_L_2!H9","role":"fit","f":1499.0,"y":94.8134092346616},{"t":300,"id":"Ti_C_L_2!H10","role":"fit","f":1480.0,"y":93.61163820366856},{"t":350,"id":"Ti_C_L_2!H11","role":"fit","f":1462.0,"y":92.47311827956989},{"t":400,"id":"Ti_C_L_2!H12","role":"fit","f":1444.0,"y":91.33459835547121}],"Ti_C_E_1":[{"t":24,"id":"Ti_C_E_1!H4","role":"reference","f":1543.0,"y":100.0},{"t":100,"id":"Ti_C_E_1!H5","role":"holdout","f":1509.0,"y":97.79650032404406,"model":98.2907012292366,"model_hz":1516.625519967121,"comparator":98.33617596215771,"comparator_hz":1517.3271950960934,"cold":100,"cold_hz":1543.0},{"t":200,"id":"Ti_C_E_1!H6","role":"holdout","f":1469.0,"y":95.20414776409592,"model":95.99526460852186,"model_hz":1481.2069329094923,"comparator":96.10305710835402,"comparator_hz":1482.8701711819026,"cold":100,"cold_hz":1543.0},{"t":300,"id":"Ti_C_E_1!H7","role":"holdout","f":1429.0,"y":92.61179520414777,"model":93.64357803066477,"model_hz":1444.9204090131575,"comparator":93.81679843334385,"comparator_hz":1447.5931998264957,"cold":100,"cold_hz":1543.0},{"t":400,"id":"Ti_C_E_1!H8","role":"holdout","f":1386.0,"y":89.8250162022035,"model":91.23129170142377,"model_hz":1407.6988309529688,"comparator":91.47341554240653,"comparator_hz":1411.4348018193327,"cold":100,"cold_hz":1543.0}],"Ti_C_E_2":[{"t":24,"id":"Ti_C_E_2!H4","role":"reference","f":1547.0,"y":100.0},{"t":100,"id":"Ti_C_E_2!H5","role":"holdout","f":1515.0,"y":97.93148028442145,"model":98.2907012292366,"model_hz":1520.5571480162903,"comparator":98.33617596215771,"comparator_hz":1521.2606421345797,"cold":100,"cold_hz":1547.0},{"t":200,"id":"Ti_C_E_2!H6","role":"holdout","f":1477.0,"y":95.47511312217195,"model":95.99526460852186,"model_hz":1485.0467434938332,"comparator":96.10305710835402,"comparator_hz":1486.7142934662368,"cold":100,"cold_hz":1547.0},{"t":300,"id":"Ti_C_E_2!H7","role":"holdout","f":1434.0,"y":92.69553975436328,"model":93.64357803066477,"model_hz":1448.666152134384,"comparator":93.81679843334385,"comparator_hz":1451.3458717638293,"cold":100,"cold_hz":1547.0},{"t":400,"id":"Ti_C_E_2!H8","role":"holdout","f":1384.0,"y":89.46347769877183,"model":91.23129170142377,"model_hz":1411.348082621026,"comparator":91.47341554240653,"comparator_hz":1415.093738441029,"cold":100,"cold_hz":1547.0}],"Ti_A_1":[{"t":24,"id":"Ti_A_1!H4","role":"reference","f":1588.0,"y":100.0},{"t":100,"id":"Ti_A_1!H5","role":"holdout","f":1557.0,"y":98.04785894206549,"model":98.2907012292366,"model_hz":1560.8563355202773,"comparator":98.33617596215771,"comparator_hz":1561.5784742790645,"cold":100,"cold_hz":1588.0},{"t":200,"id":"Ti_A_1!H6","role":"holdout","f":1519.0,"y":95.65491183879094,"model":95.99526460852186,"model_hz":1524.4048019833272,"comparator":96.10305710835402,"comparator_hz":1526.1165468806619,"cold":100,"cold_hz":1588.0},{"t":300,"id":"Ti_A_1!H7","role":"holdout","f":1481.0,"y":93.26196473551637,"model":93.64357803066477,"model_hz":1487.0600191269566,"comparator":93.81679843334385,"comparator_hz":1489.8107591215003,"cold":100,"cold_hz":1588.0},{"t":400,"id":"Ti_A_1!H8","role":"holdout","f":1438.0,"y":90.55415617128463,"model":91.23129170142377,"model_hz":1448.7529122186095,"comparator":91.47341554240653,"comparator_hz":1452.5978388134158,"cold":100,"cold_hz":1588.0}],"Ti_A_2":[{"t":24,"id":"Ti_A_2!H4","role":"reference","f":1596.0,"y":100.0},{"t":100,"id":"Ti_A_2!H5","role":"holdout","f":1564.0,"y":97.99498746867168,"model":98.2907012292366,"model_hz":1568.7195916186163,"comparator":98.33617596215771,"comparator_hz":1569.445368356037,"cold":100,"cold_hz":1596.0},{"t":200,"id":"Ti_A_2!H6","role":"holdout","f":1527.0,"y":95.67669172932331,"model":95.99526460852186,"model_hz":1532.0844231520089,"comparator":96.10305710835402,"comparator_hz":1533.8047914493302,"cold":100,"cold_hz":1596.0},{"t":300,"id":"Ti_A_2!H7","role":"holdout","f":1490.0,"y":93.35839598997494,"model":93.64357803066477,"model_hz":1494.5515053694098,"comparator":93.81679843334385,"comparator_hz":1497.316102996168,"cold":100,"cold_hz":1596.0},{"t":400,"id":"Ti_A_2!H8","role":"holdout","f":1447.0,"y":90.6641604010025,"model":91.23129170142377,"model_hz":1456.0514155547235,"comparator":91.47341554240653,"comparator_hz":1459.9157120568082,"cold":100,"cold_hz":1596.0}]},"scores":{"inconel_new":{"n":80,"specimens":8,"local_vs":{"comparator":{"better":8,"worse":0,"tied":0},"cold":{"better":8,"worse":0,"tied":0}},"model":{"specimen_mae":0.5409904679654369,"row_mae":0.5409904679654369,"bias":0.4676545999627761,"within_1":62,"max_abs":2.66400350933273,"worst_id":"IN_A_V_2!H14","specimen_errors":{"IN_A_D_1":0.4697744911110206,"IN_A_D_2":0.5078254407813134,"IN_A_H_1":0.30089692531102796,"IN_A_H_2":0.316540457207266,"IN_A_V_1":0.5625710904382715,"IN_A_V_2":0.8285198824657414,"IN_C_3":0.6575632250359078,"IN_C_4":0.6842322313729469}},"comparator":{"specimen_mae":3.370965607301169,"row_mae":3.3709656073011685,"bias":-3.3709656073011685,"within_1":8,"max_abs":5.448893804358889,"worst_id":"IN_A_H_2!H13","specimen_errors":{"IN_A_D_1":3.406310860200344,"IN_A_D_2":3.3369455329892985,"IN_A_H_1":3.7577423448384777,"IN_A_H_2":3.7743763580449867,"IN_A_V_1":3.277098285718084,"IN_A_V_2":3.0101003247982034,"IN_C_3":3.2430614058694913,"IN_C_4":3.162089745950465}},"cold":{"specimen_mae":7.733094449040657,"row_mae":7.733094449040657,"bias":7.733094449040657,"within_1":0,"max_abs":14.697986577181211,"worst_id":"IN_A_V_2!H14","specimen_errors":{"IN_A_D_1":7.697749196141482,"IN_A_D_2":7.767114523352527,"IN_A_H_1":7.346317711503348,"IN_A_H_2":7.329683698296838,"IN_A_V_1":7.8269617706237415,"IN_A_V_2":8.093959731543622,"IN_C_3":7.860998650472334,"IN_C_4":7.94197031039136}}},"titanium_new":{"n":16,"specimens":4,"local_vs":{"comparator":{"better":4,"worse":0,"tied":0},"cold":{"better":4,"worse":0,"tied":0}},"model":{"specimen_mae":0.651696540533651,"row_mae":0.651696540533651,"bias":0.651696540533651,"within_1":13,"max_abs":1.7678140026519458,"worst_id":"Ti_C_E_2!H8","specimen_errors":{"Ti_A_1":0.4104859705473949,"Ti_A_2":0.36664999521864416,"Ti_C_E_1":0.9308440188389397,"Ti_C_E_2":0.8988061775296252}},"comparator":{"specimen_mae":0.793849409637426,"row_mae":0.793849409637426,"bias":0.793849409637426,"within_1":12,"max_abs":2.0099378436347024,"worst_id":"Ti_C_E_2!H8","specimen_errors":{"Ti_A_1":0.5526388396511699,"Ti_A_2":0.5088028643224192,"Ti_C_E_1":1.0729968879427147,"Ti_C_E_2":1.0409590466334002}},"cold":{"specimen_mae":5.861487648071899,"row_mae":5.861487648071899,"bias":5.861487648071899,"within_1":0,"max_abs":10.536522301228175,"worst_id":"Ti_C_E_2!H8","specimen_errors":{"Ti_A_1":5.620277078085643,"Ti_A_2":5.576441102756892,"Ti_C_E_1":6.1406351263771874,"Ti_C_E_2":6.108597285067873}}},"inconel_fitted_hot":{"n":12,"specimens":2,"local_vs":{"comparator":{"better":2,"worse":0,"tied":0},"cold":{"better":2,"worse":0,"tied":0}},"model":{"specimen_mae":1.1450789603453764,"row_mae":1.1450789603453764,"bias":1.133830415937992,"within_1":6,"max_abs":3.064056147837789,"worst_id":"IN_C_1!H14","specimen_errors":{"IN_C_1":1.3105297411638663,"IN_C_2":0.9796281795268863}},"comparator":{"specimen_mae":4.128570005270642,"row_mae":4.128570005270642,"bias":-4.128570005270642,"within_1":0,"max_abs":4.541474468532229,"worst_id":"IN_C_2!H12","specimen_errors":{"IN_C_1":3.951870680044768,"IN_C_2":4.305269330496517}},"cold":{"specimen_mae":10.999771263009418,"row_mae":10.999771263009416,"bias":10.999771263009416,"within_1":0,"max_abs":15.09803921568627,"worst_id":"IN_C_1!H14","specimen_errors":{"IN_C_1":11.176470588235292,"IN_C_2":10.823071937783544}}},"inconel_new_low":{"n":32,"specimens":8,"local_vs":{"comparator":{"better":8,"worse":0,"tied":0},"cold":{"better":8,"worse":0,"tied":0}},"model":{"specimen_mae":0.10583642032890017,"row_mae":0.10583642032890017,"bias":0.03426577527953745,"within_1":32,"max_abs":0.28625060783546985,"worst_id":"IN_A_H_2!H8","specimen_errors":{"IN_A_D_1":0.060004555040897856,"IN_A_D_2":0.20217025315875858,"IN_A_H_1":0.09323369597070297,"IN_A_H_2":0.10355787120860427,"IN_A_V_1":0.041690438688064546,"IN_A_V_2":0.19235862777820856,"IN_C_3":0.07468339698261772,"IN_C_4":0.07899252380334687}},"comparator":{"specimen_mae":1.6686841110673734,"row_mae":1.6686841110673734,"bias":-1.6686841110673734,"within_1":8,"max_abs":3.1737864040654813,"worst_id":"IN_A_H_2!H8","specimen_errors":{"IN_A_D_1":1.675355280235113,"IN_A_D_2":1.5007796331881522,"IN_A_H_1":1.7961835823176138,"IN_A_H_2":1.798173518239821,"IN_A_V_1":1.6638823698898726,"IN_A_V_2":1.5105912585687022,"IN_C_3":1.7612954584074814,"IN_C_4":1.6432117876922305}},"cold":{"specimen_mae":3.3989541273670993,"row_mae":3.3989541273670993,"bias":3.3989541273670993,"within_1":0,"max_abs":5.90604026845638,"worst_id":"IN_A_V_2!H8","specimen_errors":{"IN_A_D_1":3.3922829581993597,"IN_A_D_2":3.5668586052463205,"IN_A_H_1":3.271454656116859,"IN_A_H_2":3.2694647201946516,"IN_A_V_1":3.4037558685446,"IN_A_V_2":3.5570469798657705,"IN_C_3":3.3063427800269913,"IN_C_4":3.424426450742242}}},"inconel_new_high":{"n":48,"specimens":8,"local_vs":{"comparator":{"better":8,"worse":0,"tied":0},"cold":{"better":8,"worse":0,"tied":0}},"model":{"specimen_mae":0.8310931663897948,"row_mae":0.8310931663897948,"bias":0.7565804830849352,"within_1":30,"max_abs":2.66400350933273,"worst_id":"IN_A_V_2!H14","specimen_errors":{"IN_A_D_1":0.7429544484911025,"IN_A_D_2":0.7115955658630165,"IN_A_H_1":0.439339078204578,"IN_A_H_2":0.4585288478730405,"IN_A_V_1":0.9098248582717426,"IN_A_V_2":1.2526273855907633,"IN_C_3":1.0461497770714345,"IN_C_4":1.08772536975268}},"comparator":{"specimen_mae":4.505819938123699,"row_mae":4.505819938123699,"bias":-4.505819938123699,"within_1":0,"max_abs":5.448893804358889,"worst_id":"IN_A_H_2!H13","specimen_errors":{"IN_A_D_1":4.560281246843831,"IN_A_D_2":4.56105613285673,"IN_A_H_1":5.0654481865190535,"IN_A_H_2":5.091844917915097,"IN_A_V_1":4.352575562936892,"IN_A_V_2":4.009773035617871,"IN_C_3":4.230905370844165,"IN_C_4":4.174675051455954}},"cold":{"specimen_mae":10.622521330156362,"row_mae":10.622521330156362,"bias":10.622521330156362,"within_1":0,"max_abs":14.697986577181211,"worst_id":"IN_A_V_2!H14","specimen_errors":{"IN_A_D_1":10.56806002143623,"IN_A_D_2":10.567285135423331,"IN_A_H_1":10.062893081761006,"IN_A_H_2":10.036496350364963,"IN_A_V_1":10.775765705343169,"IN_A_V_2":11.11856823266219,"IN_C_3":10.897435897435896,"IN_C_4":10.953666216824105}}}},"fit":{"IN":["IN_C_1","IN_C_2"],"Ti":["Ti_C_L_1","Ti_C_L_2"]},"slope":{"IN":-0.00029149225065624096,"Ti":-0.00044597112087492647,"steel":-0.0004342059172888878}}</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+const {groups,scores,fit,slope}=JSON.parse($('#study').textContent);
+const ids=Object.keys(groups),metal=k=>k.split('_')[0],trained=k=>fit[metal(k)].includes(k);
+const methods=['model','comparator','cold'];
+const label={model:'Alloy fit',comparator:'316L trend',cold:'Fixed',obs:'Measured'};
+const material={IN:'IN718',Ti:'Ti-6Al-4V'};
+const ink='#111416',axis='#394143',colors={model:'#f09e90',comparator:'#afd1df',cold:'#c7bba9',obs:'#f4f2e9'};
+const number=(x,k=2)=>x.toFixed(k).replace('-','−');
+const signed=(x,k=2)=>x===0?number(x,k):(x>0?'+':'−')+number(Math.abs(x),k);
+const state={id:'IN_A_V_2',i:10,unit:'relative',curve:'model',map:'model',score:'inconel_new'};
+const data=()=>groups[state.id],point=()=>data()[state.i],held=r=>r.role==='holdout';
+const value=(r,m)=>state.unit==='hz'?(m==='obs'?r.f:r[m+'_hz']):(m==='obs'?r.y:r[m]);
+const graph=$('#graph'),plot=$('#plot');
+const gap=(r,k)=>r[k]-r.y;
+const included=(r,s)=>held(r)&&(s!=='inconel_new_high'||r.t>400)&&(s!=='inconel_new_low'||r.t<=400);
+const winners=(id,s)=>groups[id].map((r,i)=>[r,i]).filter(([r])=>included(r,s))
+ .reduce((a,b)=>Math.abs(gap(a[0],'model'))<Math.abs(gap(b[0],'model'))?b:a)[1];
+function activate(id,i=null){
+ const t=point()?.t??800;
+ state.id=id;
+ state.i=i??data().findIndex(r=>r.t===t);
+ if(state.i===-1)state.i=data().length-1;
+ const alloy=metal(id),sel=$('#specimen');
+ sel.replaceChildren();
+ for(const value of [false,true]){
+  const g=document.createElement('optgroup');
+  g.label=value?'Calibration bars':'New bars';
+  ids.filter(k=>metal(k)===alloy&&trained(k)===value).forEach(k=>g.append(new Option(k,k)));
+  sel.append(g);
+ }
+ sel.value=id;
+ $('#temp').replaceChildren(...data().map(r=>new Option(r.t+' °C',r.t)));
+ all('#alloys button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.alloy===alloy));
+ render();
+}
+function follow(id,i,curve){
+ state.curve=curve;activate(id,i);
+ graph.focus({preventScroll:true});
+ (window.innerWidth<866?$('.graphic'):$('#reader')).scrollIntoView({block:'start'});
+}
+function move(i){
+ const next=Math.min(data().length-1,Math.max(i,0));
+ if(state.i!==next){state.i=next;render();}
+}
+function render(){
+ const r=point(),id=state.id,base=data()[0].f,hz=state.unit==='hz',key=state.curve;
+ const role=held(r)?(trained(id)?'Hotter test':'New bar test'):r.role==='fit'?'Calibration':'Reference';
+ $('#specimen').value=id;
+ $('#temp').value=r.t;
+ $('#identity').textContent=id;
+ $('#units-label').textContent=hz?'Hz':'Index';
+ $('#reading').textContent=r.t+' °C';
+ $('#role').textContent=role;
+ $('#back').disabled=state.i===0;$('#next').disabled=state.i===data().length-1;
+ $('#help').textContent=data().some(held)?'Tap or use the arrow keys. The thin line joins measurements. Differences are forecast minus measurement. Select a forecast to highlight it.':'Tap or use the arrow keys. All readings on this bar belong to the fit. There are no withheld frequencies to compare.';
+ const caption=trained(id)?(metal(id)==='IN'?'Calibrated through 400 °C. Hotter readings are tests.':'Calibration only. This bar has no withheld readings.'):'New bar. Only its cold reference enters the forecast.';
+ $('#setup').textContent=`${base} Hz at 24 °C. ${caption}`;
+ const hit=held(r)&&Math.abs(gap(r,key))<=1;
+ $('#point').dataset.mode=key;
+ $('#point').innerHTML=held(r)?`<b>${label[key]} error ${signed(gap(r,key))} points.</b> ${hit?'Within':'Outside'} the one-point tolerance of ${number(base/100)} Hz here.`:r.role==='fit'?'This reading contributes to the alloy fit. Its error stays out of the test.':'This measurement sets the scale to 100 for the rest of the bar. It is unscored.';
+ const v=value(r,'obs');
+ $('#actual').textContent=number(v,hz?0:2);
+ for(const b of all('#reading-list button')){
+  const m=b.dataset.method;
+  b.disabled=!data().some(held);
+  b.setAttribute('aria-pressed',!b.disabled&&key===m);
+  b.querySelector('.forecast').textContent=held(r)?number(value(r,m)):'—';
+  b.querySelector('.diff').textContent=held(r)?signed(value(r,m)-v):'—';
+ }
+ all('#units button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.unit===state.unit));
+ all('#lattice button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cell===r.id));
+ all('#list button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+ graph.setAttribute('aria-valuemin',24);graph.setAttribute('aria-valuemax',data().at(-1).t);
+ graph.setAttribute('aria-valuenow',r.t);
+ const msg=`${id}, ${r.t} °C. ${role}. Measured ${number(r.y)} points or ${r.f} Hz. `+
+   (held(r)?`${label[key]} forecast ${number(r[key])} points or ${number(r[key+'_hz'])} Hz. `:'')+$('#point').textContent;
+ $('#live').textContent=msg;graph.setAttribute('aria-valuetext',msg);
+ draw();
+}
+const line=(x,y,u,v,color,width=1,extra='')=>`<line x1="${x}" x2="${u}" y1="${y}" y2="${v}" stroke="${color}" stroke-width="${width}" ${extra}/>`;
+const text=(x,y,label,align='middle',color='#b5bdbe',size=12)=>`<text x="${x}" y="${y}" text-anchor="${align}" font-size="${size}" fill="${color}">${label}</text>`;
+const dot=(x,y,r,color,edge='none',width=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="${edge}" stroke-width="${width}"/>`;
+function layout(){
+ const w=plot.clientWidth,h=plot.clientHeight,small=w<410;
+ const left=state.unit==='hz'?43:34,right=w-13,top=28,base=h-34,last=data().at(-1).t;
+ const x=t=>left+(t-24)/(last-24)*(right-left);
+ return {w,h,left,right,small,x,top,base,last};
+}
+function draw(){
+ const {w,h,left,right,small,x,top,base,last}=layout();
+ if(w<80)return;
+ const font=small?11:12,hz=state.unit==='hz',id=state.id,key=state.curve,rows=data(),sel=point();
+ const samples=rows.flatMap(r=>(held(r)?['obs',...methods]:['obs']).map(k=>value(r,k)));
+ const tick=hz?(last===800?100:50):(last===800?5:3);
+ const lo=tick*Math.floor((Math.min(...samples)-tick*.08)/tick);
+ const hi=tick*Math.ceil((Math.max(...samples)+tick*.08)/tick);
+ const y=f=>base-(base-top)*(f-lo)/(hi-lo);
+ const xy=(r,k)=>`${x(r.t)},${y(value(r,k))}`;
+ const path=(pts,k)=>pts.map((r,i)=>(i?'L':'M')+xy(r,k)).join(' ');
+ const color=colors[key],accent=colors.model;
+ let svg=`<defs><linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c4d8e3" stop-opacity=".22"/><stop offset="1" stop-color="#a9c6d2" stop-opacity=".012"/></linearGradient></defs>`;
+ svg+=text(left,14,hz?'Frequency · Hz':'Index · 24 °C = 100','start','#d0d7d6',font);
+ if(last===800){
+  svg+=text(right,14,'Above calibration range','end','#d0d7d6',font);
+  svg+=`<rect x="${x(400)}" width="${right-x(400)}" y="${top}" height="${base-top}" fill="#dfaaa3" opacity=".055"/>`;
+  svg+=line(x(400),top-6,x(400),base,'#9f8e86',1,'stroke-dasharray="3 4"');
+ }
+ for(let v=lo;v<=hi;v+=tick){
+  svg+=line(left,y(v),right,y(v),axis)+text(left-7,y(v)+4,v,'end',undefined,font);
+ }
+ const ticks=last===800?[24,200,400,600,800]:[24,100,200,300,400];
+ for(const t of ticks){
+  svg+=text(t===last?w-1:x(t),base+21,t===last?t+' °C':t,t===last?'end':'middle',undefined,font);
+ }
+ const obs=path(rows,'obs');
+ svg+=`<path d="${obs}V${base}H${left}Z" fill="url(#mist)"/>
+ <path d="${obs}" fill="none" stroke="#eceae1" stroke-width="1.55" stroke-linejoin="round"/>`;
+ const tested=rows.filter(held);
+ if(tested.length){
+  for(const m of [...methods.filter(m=>m!==key),key]){
+   const dash={model:'none',comparator:'7 4',cold:'2 4'}[m];
+   svg+=`<path d="${path(tested,m)}" fill="none" stroke="${colors[m]}" stroke-dasharray="${dash}" stroke-width="${m===key?2.6:1.65}" opacity="${m===key?1:.8}" stroke-linejoin="round"/>`;
+  }
+ }
+ const X=x(sel.t),Y=y(value(sel,'obs'));
+ svg+=line(X,top-3,X,base,'#d7d8d6',1,'opacity=".55"');
+ if(held(sel)){
+   const a=y(value(sel,key));
+   svg+=line(X,Y,X,a,color,3);
+   svg+=dot(X,a,5.7,color,ink,1.6);
+   if(Math.abs(a-Y)>19)svg+=dot(X,a,8,'none',color,1);
+ }
+ for(const r of rows){
+  const X=x(r.t),Y=y(value(r,'obs'));
+  svg+=dot(X,Y,r===sel?5:3.9,held(r)?colors.obs:ink,held(r)?ink:colors.obs,1.4);
+ }
+ svg+=dot(X,Y,8.8,'none',colors.obs,1.2);
+ plot.setAttribute('viewBox',`0 0 ${w} ${h}`);plot.innerHTML=svg;
+}
+function pointer(e){
+ const {x}=layout(),px=e.clientX-plot.getBoundingClientRect().left;
+ move(data().reduce((i,r,k)=>Math.abs(px-x(r.t))<Math.abs(px-x(data()[i].t))?k:i,0));
+}
+graph.onpointerdown=e=>{if(e.button!==0||!e.isPrimary)return;e.preventDefault();graph.focus({preventScroll:true});graph.setPointerCapture(e.pointerId);pointer(e);};
+graph.onpointermove=e=>{if(graph.hasPointerCapture(e.pointerId))pointer(e);};
+graph.onkeydown=e=>{
+ const i=state.i,keys={ArrowRight:i+1,ArrowLeft:i-1,ArrowUp:i+1,ArrowDown:i-1,Home:0,End:data().length-1,PageUp:i+3,PageDown:i-3};
+ if(e.key in keys){e.preventDefault();move(keys[e.key]);}
+};
+$('#specimen').onchange=e=>activate(e.target.value);
+$('#temp').onchange=e=>move(data().findIndex(r=>r.t===+e.target.value));
+$('#back').onclick=()=>move(state.i-1);$('#next').onclick=()=>move(state.i+1);
+all('#alloys button').forEach(b=>b.onclick=()=>{
+ if(b.dataset.alloy!==metal(state.id)){
+  const id=b.dataset.alloy==='IN'?'IN_A_V_2':'Ti_C_E_2';activate(id,groups[id].length-1);
+ }
+});
+all('#units button').forEach(b=>b.onclick=()=>{state.unit=b.dataset.unit;render();});
+$('#reading-list').innerHTML=`<div class="actual"><span><i></i>Measured</span><b id="actual"></b><span>—</span></div>`+
+ methods.map(m=>`<button data-method="${m}" style="--shade:${colors[m]}"><span><i></i>${label[m]}</span><b class="forecast"></b><b class="diff"></b></button>`).join('');
+all('#reading-list button').forEach(b=>b.onclick=()=>{state.curve=b.dataset.method;render();});
+
+
+function matrix(method){
+ state.map=method;
+ all('#map-method button').forEach(b=>b.setAttribute('aria-pressed',method===b.dataset.method));
+ $('#lattice').replaceChildren();
+ for(const alloy of ['IN','Ti']){
+  const selected=ids.filter(id=>metal(id)===alloy&&!trained(id));
+  const schedule=groups[selected[0]].filter(held).map(r=>r.t);
+  const table=document.createElement('div');
+  table.className='inside-marks';table.style.setProperty('--n',schedule.length);
+  const tally=schedule.map(()=>0);
+  table.innerHTML=`<h3>${material[alloy]}</h3><div class="temps" aria-hidden="true"><span></span>${schedule.map(t=>`<span>${t}</span>`).join('')}</div>`;
+  for(const id of selected){
+    const row=document.createElement('div');row.className='maprow';row.innerHTML=`<div>${id}</div>`;
+    schedule.forEach((t,j)=>{
+      const i=groups[id].findIndex(r=>r.t===t);
+      const r=groups[id][i],e=gap(r,method),pass=Math.abs(e)<=1;
+      if(pass)tally[j]++;
+      const btn=document.createElement('button');
+      btn.dataset.cell=r.id;
+      btn.innerHTML=pass?'<i class="pass"></i>':'<b>×</b>';
+      const desc=`${id} at ${r.t} °C, ${label[method]} error ${signed(e)} points, ${pass?'within':'outside'} tolerance`;
+      btn.title=desc;btn.setAttribute('aria-label',desc);
+      btn.setAttribute('aria-pressed',r.id===point().id);
+      btn.onclick=()=>follow(id,i,method);
+      row.append(btn);
+    });
+    table.append(row);
+  }
+  const footer=document.createElement('div');footer.className='tally';
+  footer.innerHTML=`<span>Within</span>${tally.map(v=>`<span>${v}</span>`).join('')}`;
+  table.append(footer);$('#lattice').append(table);
+ }
+}
+function scoreTable(test){
+ state.score=test;
+ const s=scores[test];
+ $('#sample').value=test;
+ const titles={inconel_new:'new IN718 bars',inconel_new_low:'new IN718 bars through 400 °C',inconel_new_high:'new IN718 bars above 400 °C',inconel_fitted_hot:'IN718 calibration bars above 400 °C',titanium_new:'new Ti-6Al-4V bars'};
+ $('#basis').textContent=`${s.specimens} bars · ${s.n} withheld readings`;
+ $('#winners').textContent=`For the ${titles[test]}, the alloy fit has less error than the steel trend on ${s.local_vs.comparator.better} of ${s.specimens} bars and less than the fixed forecast on ${s.local_vs.cold.better} of ${s.specimens}.`;
+ const labels=[
+ ['Mean absolute',k=>number(s[k].specimen_mae,3)],['Bias',k=>signed(s[k].bias,3)],
+ ['Within one',k=>s[k].within_1+' / '+s.n],['Share within',k=>number(100*s[k].within_1/s.n,1)+'%']
+ ];
+ $('#metrics tbody').innerHTML=labels.map(([name,f])=>`<tr><th scope="row">${name}</th>${methods.map(k=>`<td>${f(k)}</td>`).join('')}</tr>`).join('');
+ const worst=$('#worst');worst.replaceChildren();
+ for(const method of methods){
+  const key=s[method].worst_id,id=key.split('!')[0],i=groups[id].findIndex(r=>r.id===key),r=groups[id][i];
+  const b=document.createElement('button');
+  b.innerHTML=`<span>${label[method]}</span><span>${id} · ${r.t} °C</span><b>${signed(gap(r,method))}</b>`;
+  b.setAttribute('aria-label',`Show ${label[method]} at ${id}, ${r.t} °C, ${signed(gap(r,method))} points`);
+  b.onclick=()=>follow(id,i,method);worst.append(b);
+ }
+ const list=$('#list');
+ list.innerHTML='<div><span>Bar</span><span>Alloy fit</span><span>316L</span><span>Fixed</span></div>';
+ for(const id of Object.keys(s.model.specimen_errors)){
+  const b=document.createElement('button');b.dataset.id=id;
+  b.innerHTML=`<span>${id}</span>${methods.map(m=>`<span>${number(s[m].specimen_errors[id],3)}</span>`).join('')}`;
+  b.setAttribute('aria-label',`${id}. Mean absolute errors in points. `+methods.map(m=>label[m]+' '+number(s[m].specimen_errors[id],3)).join(', ')+'. Inspect largest alloy fit error.');
+  b.setAttribute('aria-pressed',id===state.id);
+  b.onclick=()=>follow(id,winners(id,test),'model');list.append(b);
+ }
+}
+$('#sample').onchange=e=>scoreTable(e.target.value);
+all('#map-method button').forEach(b=>b.onclick=()=>matrix(b.dataset.method));
+$('#slopes').innerHTML=[['IN','IN718'],['Ti','Ti-6Al-4V'],['steel','316L']].map(([k,name])=>
+ `<div class="row"><span>${name} slope</span><b>${number(slope[k]*1e4,5)} × 10⁻⁴ / °C</b></div>`).join('');
+activate(state.id,state.i);
+matrix(state.map);scoreTable(state.score);
+let lastWidth=window.innerWidth;
+window.addEventListener('resize',()=>{
+ if(lastWidth!==window.innerWidth){lastWidth=window.innerWidth;draw();}
+});
+
+
+</script>
+</body>
+</html>

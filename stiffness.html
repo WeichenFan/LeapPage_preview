@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111416">
+<meta name="color-scheme" content="dark">
+<title>Steel beyond 400 °C · AISI 316L · LeapSim</title>
+<meta name="description" content="Explore the limits of a straight-line forecast for the dynamic Young’s modulus of 316L stainless steel. Compare hotter readings and four unseen wall specimens.">
+<style>:root{
+ --bg:#111416;--ink:#f5f1e9;--ash:#c6c8c5;--gray:#afb4b1;--rule:#383e40;--accent:#ef988d;--tone:#923b3f;--paper:#f3f0e8;
+ color-scheme:dark;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;scroll-padding-top:14px
+}
+*{box-sizing:border-box}
+body,figure,h1,h2,h3,p,button,input,fieldset,legend,ul{margin:0;padding:0}
+body{font:400 16px/1.54 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.wrap{width:min(89vw,1136px);margin:auto}
+p{color:var(--ash);text-wrap:pretty}
+p+p{margin-top:.91em}
+strong,b{font-weight:560;color:var(--ink)}
+h1,h2,h3{font-weight:500;letter-spacing:-.036em;line-height:1.09;text-wrap:balance}
+h1{font-size:clamp(64px,6.55vw,94px);letter-spacing:-.061em;line-height:.985;margin:20px 0 25px}
+h2{font-size:clamp(31px,3.1vw,45px)}
+h3{font-size:clamp(19px,1.5vw,23px);letter-spacing:-.026em;line-height:1.2}
+a,button,input,summary,select,label{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit;accent-color:var(--accent)}
+button,select{border:0;min-height:42px;border-radius:0;background:none}
+option{background:var(--bg);color:var(--ink)}
+a{color:inherit;text-underline-offset:.21em;text-decoration-color:var(--gray)}
+a:hover,button:enabled:hover,summary:hover,.hint,.text{color:var(--accent)}
+button:disabled{opacity:.34;cursor:default}
+.hint,.text{font-size:15px;font-weight:510;text-decoration:underline;text-decoration-color:currentColor;text-underline-offset:.24em}
+.hint{display:inline-block;margin-top:23px;padding-block:6px}
+:focus-visible,.switch input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+.sr,.skip:not(:focus),.switch input{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.skip:focus{position:absolute;top:10px;left:8vw;padding:8px;background:var(--bg);z-index:5}
+[hidden]{display:none!important}
+header,footer,nav,.brand,.row,.eyeline,.horizon,.switch,.key,.fighead,.histkey,.pairnav,.download,.spark-title,.kicker{display:flex;align-items:center}
+header,footer,.row,.eyeline,.fighead,.pairnav,.spark-title{justify-content:space-between}
+header,footer{padding:16px 0;font-size:15px}
+header{border-bottom:1px solid var(--rule)}
+footer{border-top:1px solid var(--rule);padding:24px 0 36px}
+header a,footer a{text-decoration:none;padding:7px 0}
+.brand{gap:8px;letter-spacing:-.034em;font-weight:610;font-size:22px;line-height:1}
+nav{gap:clamp(22px,3.2vw,45px)}
+.kicker,.eyeline{font-size:12px;font-weight:540;line-height:1.38;color:var(--gray);letter-spacing:.108em;text-transform:uppercase}
+.kicker span{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:11px;flex-shrink:0}
+.eyeline{gap:1rem;margin-bottom:20px}
+
+:root{--paper:#f3f0ea;--ice:#afc8d3;--band:#35403f;--low:#b8bdba}
+h1{font-size:clamp(55px,5.72vw,83px);letter-spacing:-.061em;line-height:.98;margin:16px 0 20px}
+h1 span{display:block;font-weight:425}
+h2{font-size:clamp(32px,3.02vw,44px);line-height:1.05;text-wrap:balance}
+h2+p,h3+p{margin-top:17px}
+p{line-height:1.52}
+.lead{font-size:clamp(18px,1.55vw,22px);line-height:1.34;letter-spacing:-.017em;color:var(--ink)}
+.lead strong{color:var(--accent)}
+.sub,.time span,.toggle>span,.reading-detail,.row>span,.fields label,.values dt{font-size:14px;line-height:1.46;color:var(--gray)}
+.sub{margin-top:10px}
+.eyeline{margin-bottom:25px}
+.eyeline span+span{text-align:right;letter-spacing:.05em}
+.eyeline a{font-size:15px;font-weight:500;color:var(--accent);letter-spacing:0;text-transform:none}
+.hero,.split{display:grid;grid-template-columns:40fr 60fr;column-gap:clamp(32px,5vw,70px);align-items:start}
+.hero>* , .split>*{min-width:0}
+.hero{grid-template-areas:"intro plot" "choices plot";grid-template-rows:max-content 1fr;padding:clamp(28px,3.3vw,50px) 0 38px}
+.intro{grid-area:intro}
+.controls{grid-area:choices;min-width:0;margin-top:15px}
+.graphic{grid-area:plot;align-self:center}
+.graphic .eyeline{margin:0 0 12px;border-bottom:1px solid var(--rule);padding-bottom:10px}
+.unit{text-transform:none;letter-spacing:0}.graphic .eyeline b{font-size:13px;color:var(--ink);letter-spacing:.04em;text-align:right;text-transform:none}
+.switch{display:flex;align-items:stretch;gap:24px;border-bottom:1px solid var(--rule)}
+.switch button{min-height:42px;font-size:15px;line-height:1.25;letter-spacing:-.012em;font-weight:530;color:var(--low);border-bottom:2px solid transparent;margin-bottom:-1px}
+.switch button[aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:20px;padding:15px 0 2px}
+.fields label{display:block;font-size:13px}
+select{display:block;color:var(--ink);width:100%;font-size:16px;font-weight:520;padding-right:19px;line-height:1.22;border-bottom:1px solid #5b6161;min-height:36px;letter-spacing:-.018em;appearance:none;background:linear-gradient(45deg,transparent 48%,#b8b9b7 48%,#b8b9b7 64%,transparent 64%) right 8px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 48%,#b8b9b7 48%,#b8b9b7 64%,transparent 64%) right 3px center/6px 6px no-repeat}
+#setup{min-height:2.85em}
+#point{margin-top:14px;border-left:2px solid var(--accent);padding-left:15px;line-height:1.4;font-size:16px;color:var(--ink2,var(--paper))}
+#point b{color:var(--accent)}
+#point[data-mode=flat]{border-color:var(--ice)}
+#point[data-mode=flat] b{color:var(--ice)}
+.values,dd,dt{margin:0;padding:0}
+.values{display:flex;align-items:start;justify-content:space-between;gap:16px}
+.values div{display:grid;gap:4px}
+.values dt,.legend span{display:flex;align-items:center;gap:7px;font-weight:500}
+.values div:last-child,.values div:last-child dt{justify-content:flex-end;text-align:right}
+.values dd{font-size:clamp(34px,3.1vw,45px);line-height:1.06;font-weight:440;letter-spacing:-.041em}
+#trend{color:var(--accent)}
+#flat{color:var(--ice)}
+.key{display:inline-block;position:relative;width:11px;height:11px;flex-shrink:0}
+.key.measured{border:1.5px solid var(--ink);border-radius:50%;background:var(--ink);width:9px;height:9px}
+.key.trend,.key.const{width:20px;height:0;border-bottom:2px solid var(--accent)}
+.key.const{border-bottom:2px dashed var(--ice)}
+.toggle{margin:8px 0 7px;border-bottom:1px solid var(--rule)}
+.toggle .switch{border-bottom:0;gap:20px}
+.toggle button{min-height:38px;font-size:14px}
+.toggle button[data-curve=flat][aria-pressed=true]{border-color:var(--ice)}
+#graph{touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
+svg text{font-family:inherit;font-variant-numeric:tabular-nums}
+#plot{display:block;width:100%;height:clamp(320px,26vw,378px);pointer-events:none;overflow:visible}
+.time,.time>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.time{margin-top:7px;border-block:1px solid var(--rule);padding:4px 0}
+.time button{width:44px;font-size:23px;min-height:38px}
+.time b{font-size:17px;font-weight:540;letter-spacing:-.017em}
+.part{padding:42px 0;border-top:1px solid var(--rule)}
+.split{grid-template-columns:41fr 59fr}
+.wall-title{border-bottom:1px solid var(--rule);padding-bottom:9px}
+.wall-title h3,.howmany h3,.largest h3,.specimens h3{font-size:18px;font-weight:540}
+#wallRows{margin-top:6px}
+#wallRows button,.axis{display:grid;width:100%;align-items:center;grid-template-columns:97px 1fr;gap:0;min-height:42px;text-align:left;line-height:1.25;color:var(--ash);font-size:14px}
+#wallRows button[aria-pressed=true],#wallRows button:hover{color:var(--accent)}
+#wallRows .axis{min-height:auto}
+#wallRows svg{width:100%;display:block;height:62px}
+#wallRows .axis svg{height:30px}
+.reading-detail{margin:6px 0 0;color:var(--ink);font-weight:510}
+.reading-detail button{min-height:36px;font-size:14px;text-decoration:underline;text-underline-offset:.23em;color:var(--accent);font-weight:520;text-align:left}
+.summary .switch{gap:clamp(17px,2.1vw,37px)}
+#sample-label{color:var(--ink);font-weight:510;margin:17px 0 14px}
+table{border-spacing:0;border-collapse:collapse;width:100%;text-align:right}
+th,td{font-size:16px;padding:8px 0;border-bottom:1px solid var(--rule);font-weight:450}
+th{text-align:left;color:var(--ash)}
+thead th{color:var(--gray);font-size:14px;line-height:1.4}
+thead th+th{color:var(--accent);text-align:right}
+thead th:last-child{color:var(--ice)}
+tbody tr:first-child th{color:var(--ink)}
+tbody tr:first-child td{font-size:23px;letter-spacing:-.025em}
+#basis{margin-top:13px}
+.largest,.howmany{margin:24px 0 0;padding-top:16px;border-top:1px solid var(--rule)}
+#comparison{margin-top:11px}
+#comparison p{font-size:16px}
+#comparison p+p{margin-top:6px}
+#comparison b{color:var(--accent)}
+#worst{margin-top:5px}
+#worst button{display:grid;grid-template-columns:76px 1fr 68px;gap:8px;align-items:center;width:100%;border-bottom:1px solid var(--rule);font-size:15px;text-align:left}
+#worst button span:first-child{color:var(--accent)}
+#worst button+button span:first-child{color:var(--ice)}
+#worst button b{text-align:right;color:inherit;font-weight:490}
+#worst button:hover span:nth-child(2){text-decoration:underline}
+.specimens{margin-top:34px;border-top:1px solid var(--rule);padding-top:20px}
+.legend{display:flex;align-items:center;gap:20px}
+.legend span{font-size:14px;color:var(--gray)}
+#list{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(34px,5vw,72px);margin:16px 0 10px}
+#list button{display:grid;grid-template-columns:136px 1fr 48px 48px;align-items:center;gap:9px;width:100%;min-width:0;text-align:left;border-bottom:1px solid var(--rule);font-size:14px;color:var(--ash)}
+#list button span:first-child{font-weight:460;letter-spacing:-.01em}
+#list button[aria-pressed=true] span:first-child,#list button:hover span:first-child{color:var(--accent)}
+#list button b{font-weight:460;text-align:right;color:var(--accent)}
+#list button b:last-child{color:var(--ice)}
+#list .pair{height:22px;position:relative}
+.pair i{display:block;position:absolute;bottom:12px;height:4px;background:var(--accent)}
+.pair i+i{bottom:auto;top:12px;background:var(--ice)}
+.equation{font:400 clamp(34px,3.25vw,44px)/1.15 Georgia,serif;letter-spacing:-.025em;margin:0 0 12px}
+details{border-top:1px solid var(--rule)}
+details:first-of-type{margin-top:32px}
+summary{display:flex;justify-content:space-between;align-items:center;gap:20px;list-style:none;font-size:17px;line-height:1.38;font-weight:510;letter-spacing:-.012em;padding:16px 0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';font-size:22px;color:var(--accent)}
+details[open] summary::after{content:'−'}
+details[open] summary{color:var(--accent)}
+details .split{padding:6px 0 25px}
+details p,.refs p{font-size:15px}
+.refs p{font-size:14px;line-height:1.58}
+.method{padding-bottom:18px}
+@media (max-width:1090px){
+.wrap{width:min(92vw,990px)}
+.hero,.split{column-gap:34px}
+.hero{grid-template-columns:41fr 59fr}
+h1{font-size:clamp(48px,6vw,64px)}
+#list{column-gap:28px}#list button{grid-template-columns:132px 1fr 42px 42px}
+.summary .switch{gap:16px}.summary .switch button{font-size:14px}
+.fields{gap:14px;grid-template-columns:minmax(0,1fr) 98px}
+#plot{height:350px}
+}
+@media (max-width:865px){
+.wrap{width:min(90vw,684px)}
+.hero,.split{grid-template-columns:1fr;grid-template-rows:auto;gap:25px}
+.hero{grid-template-areas:"intro" "plot" "choices";gap:18px}
+h1{font-size:clamp(46px,7.5vw,63px);margin:13px 0 16px}h1 span{display:inline}
+.controls{margin-top:0}.fields{grid-template-columns:minmax(0,1fr) 140px}
+.fields select{font-size:16px}#setup{min-height:0}
+#plot{height:345px}
+.eyeline{margin-bottom:20px}
+.lead{font-size:20px}
+.part{padding:35px 0}.method{padding-bottom:15px}
+#list{grid-template-columns:1fr}
+#list button{grid-template-columns:154px 1fr 52px 52px}
+.summary .switch{gap:22px}.summary .switch button{font-size:15px}
+}
+@media (max-width:585px){
+header,footer{font-size:14px;padding:12px 0}.brand{font-size:20px;gap:5px}.brand svg{width:30px}nav{gap:18px}
+.hero{padding:26px 0 30px}.kicker,.eyeline,.graphic .eyeline b{font-size:11px}
+.graphic .eyeline{margin:0 0 10px;gap:10px}
+.lead{font-size:18px}.intro p:not(.kicker,.lead){font-size:15px;margin-top:10px}
+h1{font-size:clamp(38px,9.75vw,51px);margin:11px 0 13px;line-height:1.06}
+.values{gap:9px}.values dt{font-size:13px}.values dd{font-size:clamp(28px,7.2vw,38px)}
+.key.trend,.key.const{width:15px}#plot{height:306px}
+.toggle{margin:3px 0 4px}.toggle .switch{gap:19px}
+.time{margin-top:0}.time>div{gap:8px}.time span{font-size:13px}.time b{font-size:16px}
+.fields{grid-template-columns:minmax(0,1fr) 100px}
+.summary .switch{gap:8px;justify-content:space-between;flex-wrap:wrap}.summary .switch button{font-size:14px}
+.part>.eyeline{gap:12px}.part>.eyeline span+span{max-width:49%}
+.part>.eyeline a{font-size:14px}
+.specimens>.row{flex-wrap:wrap;gap:13px}.legend{gap:15px}
+#list button{grid-template-columns:126px 1fr 43px 43px;gap:6px}
+#wallRows button,.axis{grid-template-columns:81px 1fr;font-size:13px}
+#worst button{grid-template-columns:67px 1fr 56px;font-size:14px}
+td,th{font-size:15px}
+summary{font-size:16px}
+}
+@media (max-width:450px){.summary .switch{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px}.summary .switch button{border-bottom:1px solid var(--rule)}.summary .switch button[aria-pressed=true]{border-bottom:2px solid var(--accent)}}
+@media (max-width:370px){
+.wrap{width:91%}.brand{font-size:18px}.brand svg{width:27px}nav{gap:12px}header,footer{font-size:13px}
+.kicker,.eyeline,.graphic .eyeline b{font-size:10px}
+h1{font-size:35px}.lead{font-size:17px}.intro p:not(.kicker,.lead){font-size:14px}
+.graphic .eyeline{gap:6px}
+.values dd{font-size:26px}.values dt{font-size:12px}.values dt .key{margin-right:-2px}
+.summary .switch{gap:8px}.summary .switch button{font-size:12px;min-height:44px}
+.fields{grid-template-columns:minmax(0,1fr) 92px}
+#list button{grid-template-columns:114px 1fr 40px 40px;font-size:13px}
+#worst button{grid-template-columns:61px 1fr 52px;font-size:13px}
+#wallRows button,.axis{grid-template-columns:73px 1fr}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#specimen">Skip to specimen controls</a>
+<header class="wrap">
+<a class="brand" href="./#measurements" aria-label="LeapSim measurements"><svg viewBox="0 0 37 34" width="36" height="34" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/></g></svg>LeapSim</a>
+<nav aria-label="Study"><a href="#errors">Errors</a><a href="#method">Method</a><a href="#source">Source</a></nav>
+</header>
+<main class="wrap">
+<section class="hero" id="reader" aria-labelledby="title">
+<div class="intro">
+<p class="kicker"><span></span>Stainless steel &ensp;/&ensp; AISI 316L</p>
+<h1 id="title">Steel beyond <span>400 °C</span></h1>
+<p class="lead">A straight line has lower mean absolute error than a constant on all 18 specimens. It comes within 5 GPa on <strong>72 of 75</strong> hotter readings from familiar specimens, but on <strong>none of 40</strong> readings from new walls.</p>
+<p>BAM estimated stiffness from vibration tests on 316L steel. Can a trend fitted to sheets and towers carry over to steel cut from printed walls?</p>
+</div>
+<div class="controls">
+<div class="switch" role="group" id="cohorts" aria-label="Forecast test">
+<button data-group="hot" aria-pressed="false">Hotter readings</button>
+<button data-group="wall" aria-pressed="true">New walls</button>
+</div>
+<div class="fields">
+<label>Specimen<select id="specimen" aria-describedby="setup"></select></label>
+<label>Temperature<select id="temp"></select></label>
+</div>
+<p id="setup" class="sub"></p>
+<div id="point" class="point"></div>
+</div>
+<figure class="graphic" aria-labelledby="plot-heading">
+<div class="eyeline" id="plot-heading"><span>Dynamic Young’s modulus &ensp;/&ensp; <span class="unit">GPa</span></span><b id="identity"></b></div>
+<dl class="values">
+<div><dt><i class="key measured"></i>Measured</dt><dd id="value"></dd></div>
+<div><dt><i class="key trend"></i>Line</dt><dd id="trend"></dd></div>
+<div><dt><i class="key const"></i>Constant</dt><dd id="flat"></dd></div>
+</dl>
+<div class="row toggle"><span>Error to inspect</span><div class="switch" role="group" id="which" aria-label="Signed error shown below the chart"><button data-curve="line" aria-pressed="true">Line</button><button data-curve="flat" aria-pressed="false">Constant</button></div></div>
+<div id="graph" tabindex="0" role="slider" aria-label="Temperature in degrees Celsius" aria-orientation="horizontal" aria-describedby="help"><svg id="plot" aria-hidden="true"></svg></div>
+<div class="time">
+<button id="back" aria-label="Previous reading">←</button>
+<div><b id="reading"></b><span id="role"></span></div>
+<button id="forward" aria-label="Next reading">→</button>
+</div>
+<figcaption class="sub" id="help">Tap or use arrow keys. The thin line joins measurements. Below, error is forecast minus measurement. The shaded ±5 GPa band is illustrative. Error scales vary.</figcaption>
+<div class="sr" id="live" role="status"></div>
+</figure>
+</section>
+<section class="part" id="errors" aria-labelledby="cancel-title">
+<div class="eyeline"><span>01 &ensp;/&ensp; The four walls</span><span>40 withheld readings</span></div>
+<div class="split">
+<div>
+<h2 id="cancel-title">A small bias hides large errors</h2>
+<p>Average the line’s signed errors and the forecast looks close, at <strong>+0.41 GPa</strong>. Take their absolute values first and the mean miss is <strong>16.325 GPa</strong>.</p>
+<p>One shared line overestimates every reading on the two vertical specimens. It underestimates all readings on the horizontal and diagonal specimens. Twenty positive errors offset twenty negative ones.</p><p class="sub"><a href="./theory.html#stiffness/influence">How errors can cancel</a></p>
+</div>
+<figure class="cancel">
+<div class="row wall-title"><h3>Line error</h3><span>GPa</span></div>
+<div id="wallRows" role="group" aria-label="Choose a wall specimen"></div>
+<div class="reading-detail" id="wallReading" role="status"></div>
+<p class="sub">Each row runs downward from 24 to 800 °C. Shading marks ±5 GPa. The two vertical specimens have identical reported mean moduli at all ten temperatures. Both remain in the comparison.</p>
+</figure></div>
+</section>
+<section class="part" id="scores" aria-labelledby="score-title">
+<div class="eyeline"><span>02 &ensp;/&ensp; Forecast errors</span><span>115 withheld readings</span></div>
+<div class="split">
+<div>
+<h2 id="score-title">Does the trend carry over?</h2>
+<p>The constant simply reuses the 400 °C reading, or the mean of those readings for a new wall. It meets the tolerance on four wall readings. The line meets it on none, despite its smaller average error.</p><p>Every hotter reading on a familiar specimen exceeds its line forecast. On the new walls, the line misses the tolerance even at the lower temperatures used for fitting other specimens.</p>
+<p>The main score gives every specimen equal weight. First average the absolute misses for each specimen, then average those results. Giving every reading equal weight can change the answer.</p>
+<div class="howmany">
+<h3>Which model is closer?</h3>
+<div id="comparison" role="status"></div>
+<p class="sub">Counts compare each specimen’s mean absolute error. A single reading can favor the other model.</p>
+</div>
+</div>
+<div class="summary">
+<div class="switch" role="group" id="samples" aria-label="Test group for comparison">
+<button data-sample="hotter" aria-pressed="true">Hotter</button>
+<button data-sample="walls" aria-pressed="false">All walls</button>
+<button data-sample="walls_low" aria-pressed="false">Walls ≤400 °C</button>
+<button data-sample="walls_high" aria-pressed="false">Walls &gt;400 °C</button>
+</div>
+<div id="sample-label"></div>
+<table id="metrics"><caption class="sr">Line and constant forecasts by selected test group</caption>
+<thead><tr><th scope="col">Error in GPa</th><th scope="col">Line</th><th scope="col">Constant</th></tr></thead>
+<tbody></tbody></table>
+<p id="basis" class="sub"></p>
+<div class="largest"><div class="row"><h3>Largest absolute misses</h3><span>GPa</span></div><div id="worst"></div></div>
+</div>
+</div>
+<div class="specimens">
+<div class="row"><h3>All specimens in this test</h3><div class="legend"><span><i class="key trend"></i>Line</span><span><i class="key const"></i>Constant</span></div></div>
+<div id="list"></div>
+<p class="sub">Mean absolute errors in GPa. Select any specimen to inspect its largest line error within the chosen test.</p>
+</div>
+</section>
+<section id="method" class="part method" aria-labelledby="how-title">
+<div class="eyeline"><span>03 &ensp;/&ensp; How the forecast works</span><a href="./guide.html#materials/forecast">Forecast guide ↗</a></div>
+<div class="split">
+<div><h2 id="how-title">Five temperatures, one line</h2>
+<p>Each conventional or tower specimen contributes five readings at 24, 100, 200, 300 and 400 °C. A separate least-squares line fits each set, with a free intercept. A simpler baseline carries its measured 400 °C value forward.</p></div>
+<div>
+<div class="equation" aria-label="Predicted Young’s modulus E at temperature T equals a plus b times T.">Ê(T) = a + bT</div>
+<p>For a wall, both forecasts ignore the wall’s own measurements. The line uses the mean of the 14 fitted lines. The constant uses the mean of the 14 measured values at 400 °C. Walls share those forecasts at each common temperature regardless of direction.</p><p class="sub"><a href="./theory.html#stiffness/mean">Why averaging lines works</a> &ensp; <a href="./theory.html#stiffness/constant">Holding one value</a></p>
+</div>
+</div>
+<details><summary>Which readings were withheld?</summary>
+<div class="split">
+<div><h3>Same specimens, more heat</h3><p>Three specimens of hot-rolled sheet and eleven from printed towers supply 70 fitting readings and 75 test readings above 400 °C. Their temperature schedules differ, so a specimen with more observations would otherwise receive more weight.</p></div>
+<div><h3>Four unseen specimens</h3><p>All 40 measurements from specimens cut from printed walls stay outside the fits. Lower temperatures test a change of specimen. Higher temperatures also test extrapolation. Orientation and manufacturing route may matter, but this comparison cannot isolate either effect.</p></div>
+</div></details>
+<details><summary>How should I read the errors?</summary><div class="split">
+<div><h3>What the sign means</h3><p>Positive residuals mean the forecast gives a larger modulus than the reported estimate. A miss counts as within tolerance when its absolute value is at most 5 GPa. The threshold is a reporting choice, and does not quantify measurement uncertainty. The comparison uses the reported means without propagating BAM’s uncertainty estimates.</p></div>
+<div><h3>What the model assumes</h3><p>Linear elasticity relates stress and strain under specified conditions. It does not imply that stiffness depends linearly on temperature. These dynamic measurements alone cannot establish static response, isotropy or suitability for a design.</p>
+<p><a href="./theory.html#stiffness">Explore the elasticity equations ↗</a></p></div></div></details>
+<details><summary>How were the data used?</summary>
+<div class="split">
+<div><h3>Inputs and scope</h3><p>The source is BAM’s <code>316_final.xlsx</code>. On the 18 specimen sheets the temperature in column A is in °C. Column L supplies the mean dynamic Young’s modulus E in gigapascals. The comparison uses neither shear modulus nor geometry, frequency or orientation as predictors.</p></div>
+<div><h3>Retrospective check</h3><p>The plan used the public source description and temperature schedules. Predictions were fixed before scoring the withheld responses. The original workbook was available throughout. This design cannot establish independently witnessed blinding. Readings at different temperatures on one specimen are related.</p></div>
+</div></details>
+</section>
+<section id="source" class="part">
+<div class="split"><div>
+<h2>Reproduce the study</h2>
+<p>Use the example with the original BAM workbook to review the forecasts, scores and data split.</p>
+<a href="./stiffness-example.zip" class="hint" download>Download the example ↓</a>
+</div><div class="refs">
+<p><b>Reference data</b> &ensp; B. Rehmer, F. Bayram, L. A. Ávila Calderón, G. Mohr and B. Skrotzki, BAM, <a href="https://doi.org/10.5281/zenodo.14616480">temperature-dependent elastic moduli of AISI 316L</a>, version 2 (2025). The measurements were made by dynamic resonance. We selected temperature and mean Young’s modulus and added the split, forecasts, residuals and interactive graphics under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+<p><b>Experimental method</b> &ensp; Rehmer and colleagues, <a href="https://doi.org/10.1038/s41597-023-02387-6">Elastic modulus data for additively and conventionally manufactured variants of Ti-6Al-4V, IN718 and AISI 316 L</a>, <i>Scientific Data</i> 10, 474 (2023).</p>
+</div></div></section>
+</main>
+<footer class="wrap"><a href="./#measurements">← Measurements</a><a href="./guide.html#materials/forecast">Forecast guide ↗</a></footer>
+<script id="study" type="application/json">{"groups":{"St_C_1":[{"t":24,"cell":"St_C_1!L4","held":false,"y":196},{"t":100,"cell":"St_C_1!L5","held":false,"y":190},{"t":200,"cell":"St_C_1!L6","held":false,"y":180},{"t":300,"cell":"St_C_1!L7","held":false,"y":171},{"t":400,"cell":"St_C_1!L8","held":false,"y":163},{"t":500,"cell":"St_C_1!L9","held":true,"line":153.63171796858492,"flat":163.0,"y":155},{"t":550,"cell":"St_C_1!L10","held":true,"line":149.16554553778968,"flat":163.0,"y":150},{"t":600,"cell":"St_C_1!L11","held":true,"line":144.69937310699444,"flat":163.0,"y":146},{"t":700,"cell":"St_C_1!L12","held":true,"line":135.76702824540396,"flat":163.0,"y":139},{"t":800,"cell":"St_C_1!L13","held":true,"line":126.83468338381348,"flat":163.0,"y":132}],"St_C_2":[{"t":24,"cell":"St_C_2!L4","held":false,"y":196},{"t":100,"cell":"St_C_2!L5","held":false,"y":189},{"t":200,"cell":"St_C_2!L6","held":false,"y":180},{"t":300,"cell":"St_C_2!L7","held":false,"y":171},{"t":400,"cell":"St_C_2!L8","held":false,"y":162},{"t":500,"cell":"St_C_2!L9","held":true,"line":152.9380150736071,"flat":162.0,"y":154},{"t":550,"cell":"St_C_2!L10","held":true,"line":148.42209621751076,"flat":162.0,"y":150},{"t":600,"cell":"St_C_2!L11","held":true,"line":143.9061773614144,"flat":162.0,"y":146},{"t":700,"cell":"St_C_2!L12","held":true,"line":134.87433964922167,"flat":162.0,"y":139},{"t":800,"cell":"St_C_2!L13","held":true,"line":125.84250193702896,"flat":162.0,"y":132}],"St_C_3":[{"t":24,"cell":"St_C_3!L4","held":false,"y":196},{"t":100,"cell":"St_C_3!L5","held":false,"y":190},{"t":200,"cell":"St_C_3!L6","held":false,"y":180},{"t":300,"cell":"St_C_3!L7","held":false,"y":171},{"t":400,"cell":"St_C_3!L8","held":false,"y":163},{"t":500,"cell":"St_C_3!L9","held":true,"line":153.63171796858492,"flat":163.0,"y":155},{"t":550,"cell":"St_C_3!L10","held":true,"line":149.16554553778968,"flat":163.0,"y":151},{"t":600,"cell":"St_C_3!L11","held":true,"line":144.69937310699444,"flat":163.0,"y":147},{"t":700,"cell":"St_C_3!L12","held":true,"line":135.76702824540396,"flat":163.0,"y":140},{"t":800,"cell":"St_C_3!L13","held":true,"line":126.83468338381348,"flat":163.0,"y":133}],"St_T_50_v_1":[{"t":24,"cell":"St_T_50_v_1!L4","held":false,"y":188},{"t":100,"cell":"St_T_50_v_1!L5","held":false,"y":181},{"t":200,"cell":"St_T_50_v_1!L6","held":false,"y":172},{"t":300,"cell":"St_T_50_v_1!L7","held":false,"y":164},{"t":400,"cell":"St_T_50_v_1!L8","held":false,"y":156},{"t":500,"cell":"St_T_50_v_1!L9","held":true,"line":147.115693456364,"flat":156.0,"y":149},{"t":550,"cell":"St_T_50_v_1!L10","held":true,"line":142.8669965485666,"flat":156.0,"y":145},{"t":600,"cell":"St_T_50_v_1!L11","held":true,"line":138.61829964076915,"flat":156.0,"y":141},{"t":700,"cell":"St_T_50_v_1!L12","held":true,"line":130.1209058251743,"flat":156.0,"y":134},{"t":800,"cell":"St_T_50_v_1!L13","held":true,"line":121.62351200957947,"flat":156.0,"y":126}],"St_T_50_v_2":[{"t":24,"cell":"St_T_50_v_2!L4","held":false,"y":188},{"t":100,"cell":"St_T_50_v_2!L5","held":false,"y":182},{"t":200,"cell":"St_T_50_v_2!L6","held":false,"y":173},{"t":300,"cell":"St_T_50_v_2!L7","held":false,"y":165},{"t":400,"cell":"St_T_50_v_2!L8","held":false,"y":157},{"t":500,"cell":"St_T_50_v_2!L9","held":true,"line":148.50309924631966,"flat":157.0,"y":149},{"t":550,"cell":"St_T_50_v_2!L10","held":true,"line":144.35389518912447,"flat":157.0,"y":146},{"t":600,"cell":"St_T_50_v_2!L11","held":true,"line":140.20469113192928,"flat":157.0,"y":142},{"t":700,"cell":"St_T_50_v_2!L12","held":true,"line":131.90628301753893,"flat":157.0,"y":134},{"t":800,"cell":"St_T_50_v_2!L13","held":true,"line":123.60787490314857,"flat":157.0,"y":126}],"St_T_30_v_1":[{"t":24,"cell":"St_T_30_v_1!L4","held":false,"y":197},{"t":100,"cell":"St_T_30_v_1!L5","held":false,"y":192},{"t":200,"cell":"St_T_30_v_1!L6","held":false,"y":182},{"t":300,"cell":"St_T_30_v_1!L7","held":false,"y":173},{"t":400,"cell":"St_T_30_v_1!L8","held":false,"y":166},{"t":500,"cell":"St_T_30_v_1!L9","held":true,"line":156.85331408043953,"flat":166.0,"y":158},{"t":600,"cell":"St_T_30_v_1!L10","held":true,"line":148.33478903993802,"flat":166.0,"y":150},{"t":700,"cell":"St_T_30_v_1!L11","held":true,"line":139.8162639994365,"flat":166.0,"y":142},{"t":800,"cell":"St_T_30_v_1!L12","held":true,"line":131.29773895893499,"flat":166.0,"y":134},{"t":850,"cell":"St_T_30_v_1!L13","held":true,"line":127.03847643868423,"flat":166.0,"y":132}],"St_T_30_v_2":[{"t":24,"cell":"St_T_30_v_2!L4","held":false,"y":197},{"t":100,"cell":"St_T_30_v_2!L5","held":false,"y":193},{"t":200,"cell":"St_T_30_v_2!L6","held":false,"y":183},{"t":300,"cell":"St_T_30_v_2!L7","held":false,"y":174},{"t":400,"cell":"St_T_30_v_2!L8","held":false,"y":167},{"t":500,"cell":"St_T_30_v_2!L9","held":true,"line":158.24071987039517,"flat":167.0,"y":159},{"t":600,"cell":"St_T_30_v_2!L10","held":true,"line":149.92118053109812,"flat":167.0,"y":152},{"t":700,"cell":"St_T_30_v_2!L11","held":true,"line":141.6016411918011,"flat":167.0,"y":144},{"t":800,"cell":"St_T_30_v_2!L12","held":true,"line":133.28210185250404,"flat":167.0,"y":137},{"t":850,"cell":"St_T_30_v_2!L13","held":true,"line":129.12233218285553,"flat":167.0,"y":132},{"t":900,"cell":"St_T_30_v_2!L14","held":true,"line":124.96256251320702,"flat":167.0,"y":129}],"St_T_30_v_3":[{"t":24,"cell":"St_T_30_v_3!L4","held":false,"y":197},{"t":100,"cell":"St_T_30_v_3!L5","held":false,"y":193},{"t":200,"cell":"St_T_30_v_3!L6","held":false,"y":182},{"t":300,"cell":"St_T_30_v_3!L7","held":false,"y":173},{"t":400,"cell":"St_T_30_v_3!L8","held":false,"y":166},{"t":500,"cell":"St_T_30_v_3!L9","held":true,"line":156.71282665351833,"flat":166.0,"y":158},{"t":600,"cell":"St_T_30_v_3!L10","held":true,"line":148.0789603437346,"flat":166.0,"y":150},{"t":700,"cell":"St_T_30_v_3!L11","held":true,"line":139.44509403395082,"flat":166.0,"y":142},{"t":800,"cell":"St_T_30_v_3!L12","held":true,"line":130.81122772416708,"flat":166.0,"y":134},{"t":850,"cell":"St_T_30_v_3!L13","held":true,"line":126.4942945692752,"flat":166.0,"y":131},{"t":900,"cell":"St_T_30_v_3!L14","held":true,"line":122.17736141438331,"flat":166.0,"y":125}],"St_T_30_d_1":[{"t":24,"cell":"St_T_30_d_1!L4","held":false,"y":197},{"t":100,"cell":"St_T_30_d_1!L5","held":false,"y":193},{"t":200,"cell":"St_T_30_d_1!L6","held":false,"y":184},{"t":300,"cell":"St_T_30_d_1!L7","held":false,"y":174},{"t":400,"cell":"St_T_30_d_1!L8","held":false,"y":167},{"t":500,"cell":"St_T_30_d_1!L9","held":true,"line":158.425125026414,"flat":167.0,"y":159},{"t":600,"cell":"St_T_30_d_1!L10","held":true,"line":150.10030288089033,"flat":167.0,"y":152},{"t":700,"cell":"St_T_30_d_1!L11","held":true,"line":141.7754807353666,"flat":167.0,"y":144},{"t":800,"cell":"St_T_30_d_1!L12","held":true,"line":133.4506585898429,"flat":167.0,"y":137},{"t":850,"cell":"St_T_30_d_1!L13","held":true,"line":129.28824751708106,"flat":167.0,"y":133},{"t":900,"cell":"St_T_30_d_1!L14","held":true,"line":125.1258364443192,"flat":167.0,"y":129}],"St_T_30_d_2":[{"t":24,"cell":"St_T_30_d_2!L4","held":false,"y":196},{"t":100,"cell":"St_T_30_d_2!L5","held":false,"y":192},{"t":200,"cell":"St_T_30_d_2!L6","held":false,"y":182},{"t":300,"cell":"St_T_30_d_2!L7","held":false,"y":173},{"t":400,"cell":"St_T_30_d_2!L8","held":false,"y":165},{"t":500,"cell":"St_T_30_d_2!L9","held":true,"line":156.40652954849614,"flat":165.0,"y":157},{"t":600,"cell":"St_T_30_d_2!L10","held":true,"line":147.87215608931461,"flat":165.0,"y":150},{"t":700,"cell":"St_T_30_d_2!L11","held":true,"line":139.33778263013312,"flat":165.0,"y":142},{"t":800,"cell":"St_T_30_d_2!L12","held":true,"line":130.8034091709516,"flat":165.0,"y":134},{"t":850,"cell":"St_T_30_d_2!L13","held":true,"line":126.53622244136083,"flat":165.0,"y":130},{"t":900,"cell":"St_T_30_d_2!L14","held":true,"line":122.26903571177007,"flat":165.0,"y":126}],"St_T_30_d_3":[{"t":24,"cell":"St_T_30_d_3!L4","held":false,"y":196},{"t":100,"cell":"St_T_30_d_3!L5","held":false,"y":193},{"t":200,"cell":"St_T_30_d_3!L6","held":false,"y":183},{"t":300,"cell":"St_T_30_d_3!L7","held":false,"y":174},{"t":400,"cell":"St_T_30_d_3!L8","held":false,"y":166},{"t":500,"cell":"St_T_30_d_3!L9","held":true,"line":157.7939353384518,"flat":166.0,"y":158},{"t":600,"cell":"St_T_30_d_3!L10","held":true,"line":149.45854758047477,"flat":166.0,"y":151},{"t":700,"cell":"St_T_30_d_3!L11","held":true,"line":141.1231598224977,"flat":166.0,"y":142},{"t":800,"cell":"St_T_30_d_3!L12","held":true,"line":132.78777206452068,"flat":166.0,"y":134}],"St_T_30_h_1":[{"t":24,"cell":"St_T_30_h_1!L4","held":false,"y":209},{"t":100,"cell":"St_T_30_h_1!L5","held":false,"y":205},{"t":200,"cell":"St_T_30_h_1!L6","held":false,"y":196},{"t":300,"cell":"St_T_30_h_1!L7","held":false,"y":186},{"t":400,"cell":"St_T_30_h_1!L8","held":false,"y":178},{"t":500,"cell":"St_T_30_h_1!L9","held":true,"line":169.59093470451506,"flat":178.0,"y":170},{"t":600,"cell":"St_T_30_h_1!L10","held":true,"line":161.05127843910688,"flat":178.0,"y":163},{"t":700,"cell":"St_T_30_h_1!L11","held":true,"line":152.5116221736987,"flat":178.0,"y":155},{"t":800,"cell":"St_T_30_h_1!L12","held":true,"line":143.9719659082905,"flat":178.0,"y":146},{"t":850,"cell":"St_T_30_h_1!L13","held":true,"line":139.70213777558644,"flat":178.0,"y":143},{"t":900,"cell":"St_T_30_h_1!L14","held":true,"line":135.43230964288233,"flat":178.0,"y":139}],"St_T_30_h_2":[{"t":24,"cell":"St_T_30_h_2!L4","held":false,"y":208},{"t":100,"cell":"St_T_30_h_2!L5","held":false,"y":204},{"t":200,"cell":"St_T_30_h_2!L6","held":false,"y":194},{"t":300,"cell":"St_T_30_h_2!L7","held":false,"y":184},{"t":400,"cell":"St_T_30_h_2!L8","held":false,"y":176},{"t":500,"cell":"St_T_30_h_2!L9","held":true,"line":167.06304148763823,"flat":176.0,"y":168},{"t":600,"cell":"St_T_30_h_2!L10","held":true,"line":158.20905825174333,"flat":176.0,"y":160},{"t":700,"cell":"St_T_30_h_2!L11","held":true,"line":149.3550750158484,"flat":176.0,"y":152},{"t":800,"cell":"St_T_30_h_2!L12","held":true,"line":140.5010917799535,"flat":176.0,"y":144},{"t":850,"cell":"St_T_30_h_2!L13","held":true,"line":136.07410016200606,"flat":176.0,"y":140},{"t":900,"cell":"St_T_30_h_2!L14","held":true,"line":131.6471085440586,"flat":176.0,"y":135}],"St_T_30_h_3":[{"t":24,"cell":"St_T_30_h_3!L4","held":false,"y":207},{"t":100,"cell":"St_T_30_h_3!L5","held":false,"y":204},{"t":200,"cell":"St_T_30_h_3!L6","held":false,"y":194},{"t":300,"cell":"St_T_30_h_3!L7","held":false,"y":185},{"t":400,"cell":"St_T_30_h_3!L8","held":false,"y":177},{"t":500,"cell":"St_T_30_h_3!L9","held":true,"line":168.7939353384518,"flat":177.0,"y":169},{"t":600,"cell":"St_T_30_h_3!L10","held":true,"line":160.45854758047477,"flat":177.0,"y":162},{"t":700,"cell":"St_T_30_h_3!L11","held":true,"line":152.1231598224977,"flat":177.0,"y":154},{"t":800,"cell":"St_T_30_h_3!L12","held":true,"line":143.78777206452068,"flat":177.0,"y":146},{"t":850,"cell":"St_T_30_h_3!L13","held":true,"line":139.62007818553218,"flat":177.0,"y":143}],"St_W_50_v_1":[{"t":24,"cell":"St_W_50_v_1!L4","held":true,"line":198.37991929884583,"flat":166.35714285714286,"y":180},{"t":100,"cell":"St_W_50_v_1!L5","held":true,"line":191.86086346209964,"flat":166.35714285714286,"y":173},{"t":200,"cell":"St_W_50_v_1!L6","held":true,"line":183.2831584137494,"flat":166.35714285714286,"y":164},{"t":300,"cell":"St_W_50_v_1!L7","held":true,"line":174.70545336539914,"flat":166.35714285714286,"y":156},{"t":400,"cell":"St_W_50_v_1!L8","held":true,"line":166.12774831704888,"flat":166.35714285714286,"y":149},{"t":500,"cell":"St_W_50_v_1!L9","held":true,"line":157.5500432686986,"flat":166.35714285714286,"y":141},{"t":550,"cell":"St_W_50_v_1!L10","held":true,"line":153.26119074452347,"flat":166.35714285714286,"y":137},{"t":600,"cell":"St_W_50_v_1!L11","held":true,"line":148.97233822034835,"flat":166.35714285714286,"y":134},{"t":700,"cell":"St_W_50_v_1!L12","held":true,"line":140.3946331719981,"flat":166.35714285714286,"y":126},{"t":800,"cell":"St_W_50_v_1!L13","held":true,"line":131.81692812364784,"flat":166.35714285714286,"y":119}],"St_W_50_v_2":[{"t":24,"cell":"St_W_50_v_2!L5","held":true,"line":198.37991929884583,"flat":166.35714285714286,"y":180},{"t":100,"cell":"St_W_50_v_2!L6","held":true,"line":191.86086346209964,"flat":166.35714285714286,"y":173},{"t":200,"cell":"St_W_50_v_2!L7","held":true,"line":183.2831584137494,"flat":166.35714285714286,"y":164},{"t":300,"cell":"St_W_50_v_2!L8","held":true,"line":174.70545336539914,"flat":166.35714285714286,"y":156},{"t":400,"cell":"St_W_50_v_2!L9","held":true,"line":166.12774831704888,"flat":166.35714285714286,"y":149},{"t":500,"cell":"St_W_50_v_2!L10","held":true,"line":157.5500432686986,"flat":166.35714285714286,"y":141},{"t":550,"cell":"St_W_50_v_2!L11","held":true,"line":153.26119074452347,"flat":166.35714285714286,"y":137},{"t":600,"cell":"St_W_50_v_2!L12","held":true,"line":148.97233822034835,"flat":166.35714285714286,"y":134},{"t":700,"cell":"St_W_50_v_2!L13","held":true,"line":140.3946331719981,"flat":166.35714285714286,"y":126},{"t":800,"cell":"St_W_50_v_2!L14","held":true,"line":131.81692812364784,"flat":166.35714285714286,"y":119}],"St_W_50_d_1":[{"t":24,"cell":"St_W_50_d_1!L4","held":true,"line":198.37991929884583,"flat":166.35714285714286,"y":206},{"t":100,"cell":"St_W_50_d_1!L5","held":true,"line":191.86086346209964,"flat":166.35714285714286,"y":198},{"t":200,"cell":"St_W_50_d_1!L6","held":true,"line":183.2831584137494,"flat":166.35714285714286,"y":189},{"t":300,"cell":"St_W_50_d_1!L7","held":true,"line":174.70545336539914,"flat":166.35714285714286,"y":181},{"t":400,"cell":"St_W_50_d_1!L8","held":true,"line":166.12774831704888,"flat":166.35714285714286,"y":173},{"t":500,"cell":"St_W_50_d_1!L9","held":true,"line":157.5500432686986,"flat":166.35714285714286,"y":165},{"t":550,"cell":"St_W_50_d_1!L10","held":true,"line":153.26119074452347,"flat":166.35714285714286,"y":161},{"t":600,"cell":"St_W_50_d_1!L11","held":true,"line":148.97233822034835,"flat":166.35714285714286,"y":157},{"t":700,"cell":"St_W_50_d_1!L12","held":true,"line":140.3946331719981,"flat":166.35714285714286,"y":149},{"t":800,"cell":"St_W_50_d_1!L13","held":true,"line":131.81692812364784,"flat":166.35714285714286,"y":141}],"St_W_50_h_1":[{"t":24,"cell":"St_W_50_h_1!L4","held":true,"line":198.37991929884583,"flat":166.35714285714286,"y":225},{"t":100,"cell":"St_W_50_h_1!L5","held":true,"line":191.86086346209964,"flat":166.35714285714286,"y":216},{"t":200,"cell":"St_W_50_h_1!L6","held":true,"line":183.2831584137494,"flat":166.35714285714286,"y":207},{"t":300,"cell":"St_W_50_h_1!L7","held":true,"line":174.70545336539914,"flat":166.35714285714286,"y":198},{"t":400,"cell":"St_W_50_h_1!L8","held":true,"line":166.12774831704888,"flat":166.35714285714286,"y":190},{"t":500,"cell":"St_W_50_h_1!L9","held":true,"line":157.5500432686986,"flat":166.35714285714286,"y":182},{"t":550,"cell":"St_W_50_h_1!L10","held":true,"line":153.26119074452347,"flat":166.35714285714286,"y":178},{"t":600,"cell":"St_W_50_h_1!L11","held":true,"line":148.97233822034835,"flat":166.35714285714286,"y":173},{"t":700,"cell":"St_W_50_h_1!L12","held":true,"line":140.3946331719981,"flat":166.35714285714286,"y":165},{"t":800,"cell":"St_W_50_h_1!L13","held":true,"line":131.81692812364784,"flat":166.35714285714286,"y":157}]},"scores":{"hotter":{"n":75,"specimens":14,"line":{"specimen_mae":2.437308099967463,"row_mae":2.470141579206873,"bias":-2.470141579206873,"within_5":72,"max_abs":6.165316616186516,"worst_id":"St_C_3!L13","specimen_errors":{"St_C_1":2.3803303514827006,"St_C_2":3.0033739522434275,"St_C_3":3.180330351482701,"St_T_30_d_1":2.6390581343476476,"St_T_30_d_2":2.629144067995604,"St_T_30_d_3":0.9591462985137582,"St_T_30_h_1":2.289958559320013,"St_T_30_h_2":2.6917541264586475,"St_T_30_h_3":1.8433014017045708,"St_T_30_v_1":2.5318834965133474,"St_T_30_v_2":2.644910309689839,"St_T_30_v_3":2.7133725434951095,"St_T_50_v_1":2.9309185039092966,"St_T_50_v_2":1.6848313023878176}},"flat":{"specimen_mae":21.836904761904766,"row_mae":22.14666666666667,"bias":22.14666666666667,"within_5":0,"max_abs":41.0,"worst_id":"St_T_30_v_3!L14","specimen_errors":{"St_C_1":18.6,"St_C_2":17.8,"St_C_3":17.8,"St_T_30_d_1":24.666666666666668,"St_T_30_d_2":25.166666666666668,"St_T_30_d_3":19.75,"St_T_30_h_1":25.333333333333332,"St_T_30_h_2":26.166666666666668,"St_T_30_h_3":22.2,"St_T_30_v_1":22.8,"St_T_30_v_2":24.833333333333332,"St_T_30_v_3":26.0,"St_T_50_v_1":17.0,"St_T_50_v_2":17.6}},"line_wins":14,"flat_wins":0,"ties":0},"walls":{"n":40,"specimens":4,"line":{"specimen_mae":16.325000000000003,"row_mae":16.325,"bias":0.41022763863592504,"within_5":0,"max_abs":26.620080701154166,"worst_id":"St_W_50_h_1!L4","specimen_errors":{"St_W_50_d_1":7.364772361364075,"St_W_50_h_1":24.464772361364076,"St_W_50_v_1":16.735227638635926,"St_W_50_v_2":16.735227638635926}},"flat":{"specimen_mae":21.82857142857143,"row_mae":21.82857142857143,"bias":2.132142857142861,"within_5":4,"max_abs":58.64285714285714,"worst_id":"St_W_50_h_1!L4","specimen_errors":{"St_W_50_d_1":17.4,"St_W_50_h_1":24.885714285714283,"St_W_50_v_1":22.514285714285716,"St_W_50_v_2":22.514285714285716}},"line_wins":4,"flat_wins":0,"ties":0},"walls_low":{"n":20,"specimens":4,"line":{"specimen_mae":16.95,"row_mae":16.95,"bias":1.521428571428578,"within_5":0,"max_abs":26.620080701154166,"worst_id":"St_W_50_h_1!L4","specimen_errors":{"St_W_50_d_1":6.528571428571422,"St_W_50_h_1":24.328571428571422,"St_W_50_v_1":18.47142857142858,"St_W_50_v_2":18.47142857142858}},"flat":{"specimen_mae":21.007142857142856,"row_mae":21.007142857142856,"bias":-14.992857142857138,"within_5":2,"max_abs":58.64285714285714,"worst_id":"St_W_50_h_1!L4","specimen_errors":{"St_W_50_d_1":23.042857142857137,"St_W_50_h_1":40.84285714285714,"St_W_50_v_1":10.071428571428573,"St_W_50_v_2":10.071428571428573}},"line_wins":2,"flat_wins":2,"ties":0},"walls_high":{"n":20,"specimens":4,"line":{"specimen_mae":15.7,"row_mae":15.7,"bias":-0.7009732941567279,"within_5":0,"max_abs":25.18307187635216,"worst_id":"St_W_50_h_1!L13","specimen_errors":{"St_W_50_d_1":8.200973294156729,"St_W_50_h_1":24.600973294156727,"St_W_50_v_1":14.999026705843272,"St_W_50_v_2":14.999026705843272}},"flat":{"specimen_mae":22.650000000000002,"row_mae":22.650000000000002,"bias":19.25714285714286,"within_5":2,"max_abs":47.35714285714286,"worst_id":"St_W_50_v_1!L13","specimen_errors":{"St_W_50_d_1":11.757142857142862,"St_W_50_h_1":8.928571428571427,"St_W_50_v_1":34.95714285714286,"St_W_50_v_2":34.95714285714286}},"line_wins":3,"flat_wins":1,"ties":0}}}</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
+const {groups,scores}=JSON.parse($('#study').textContent);
+const ids=Object.keys(groups),isWall=id=>id.startsWith('St_W');
+const walls=ids.filter(isWall),hot=ids.filter(id=>!isWall(id));
+const orientation={v:'vertical',d:'diagonal',h:'horizontal'};
+const shape=id=>id.split('_')[1],direction=id=>orientation[id.split('_')[3]],number=id=>id.split('_').at(-1);
+function descr(id){
+ const [_,type,layer,o,n]=id.split('_');
+ if(type==='C')return 'Hot-rolled sheet · '+number(id);
+ return (type==='W'?'Wall':'Tower')+' '+layer+' µm · '+o.toUpperCase()+n;
+}
+function details(id){
+ return shape(id)==='C'?'Conventional hot-rolled sheet.':`${shape(id)==='W'?'Wall':'Tower'} printed in ${id.split('_')[2]} µm layers, ${direction(id)} orientation.`;
+}
+const nearZero=x=>Math.abs(x)<1e-10;
+const fmt=(x,d=2)=>x.toFixed(d).replace('-','−');
+const signed=(x,d=2)=>nearZero(x)?fmt(0,d):(x<0?'−':'+')+fmt(Math.abs(x),d);
+const lab={line:'Line',flat:'Constant'};
+const sampleNames={hotter:'Same specimens above 400 °C',walls:'All readings on new walls',walls_low:'New walls through 400 °C',walls_high:'New walls above 400 °C'};
+const state={id:'St_W_50_h_1',idx:9,curve:'line',sample:'hotter',wall:'St_W_50_h_1'};
+const data=()=>groups[state.id];
+const point=()=>data()[state.idx];
+const picks=(k,s)=>groups[k].filter(r=>r.held&&(s!=='walls_low'||r.t<=400)&&(s!=='walls_high'||r.t>400));
+const err=(r,k)=>r[k]-r.y;
+const selectedByCell=key=>[key.split('!')[0],groups[key.split('!')[0]].findIndex(r=>r.cell===key)];
+const chart=$('#plot'),graph=$('#graph');
+const line=(x,y,X,Y,c,w=1,extra='')=>`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="${c}" stroke-width="${w}" ${extra}/>`;
+const dot=(x,y,r,fill,stroke='none',w=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`;
+const text=(x,y,t,a='middle',c='#b5bdbe',size=12)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${size}" fill="${c}">${t}</text>`;
+const rect=(x,y,w,h,c,alpha=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" opacity="${alpha}"/>`;
+const ink='#111416',ivory='#f6f4ed',red='#ef988d',ice='#afc8d3',axis='#394143';
+function layout(){
+ const w=chart.clientWidth,h=chart.clientHeight,small=w<415;
+ const a=small?33:40,b=w-(small?12:19),max=data().at(-1).t;
+ const x=t=>a+(b-a)*(t-24)/(max-24);
+ return {w,h,small,a,b,x,max};
+}
+function draw(){
+ const {w,h,small,a,b,x,max}=layout();
+ if(w<80)return;
+ const values=data(),active=point(),c=state.curve,isNew=isWall(state.id);
+ const color=c==='line'?red:ice;
+ const top=30,base=Math.round(h*.565),mid=base+40,end=h-29;
+ const y=m=>top+(base-top)*(230-m)/120;
+ const E=c==='line'?(isNew?30:8):(isNew?65:45);
+ const ye=e=>mid+(end-mid)*(E-e)/(2*E);
+ const font=small?11:12;
+ const leftCut=x(400);
+ let svg='';
+ svg+=rect(a,top,leftCut-a,base-top,'#899ba1',.065);
+ svg+=text((a+leftCut)/2,15,isNew?'Up to 400 °C':'Fit readings','middle','#b7c1c3',font);
+ svg+=text((leftCut+b)/2,15,isNew?'Above 400 °C':'Held readings','middle','#d7d7d0',font);
+ svg+=line(leftCut,top-7,leftCut,base,'#707a7b',1,'stroke-dasharray="3 4"');
+ for(const tick of [120,150,180,210]){
+  svg+=line(a,y(tick),b,y(tick),axis)+text(a-7,y(tick)+4,tick,'end',undefined,font);
+ }
+ const obs=values.map((r,i)=>(i===0?'M':'L')+x(r.t)+' '+y(r.y)).join(' ');
+ const held=values.filter(r=>r.held);
+ const area=obs+'V'+base+'H'+a+'Z';
+ svg+=`<defs><linearGradient id="fog" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e1e6de" stop-opacity=".19"/><stop offset="1" stop-color="#d0e2e5" stop-opacity=".01"/></linearGradient></defs><path d="${area}" fill="url(#fog)"/><path d="${obs}" stroke="#b8bcb6" stroke-width="1.5" fill="none" stroke-linejoin="round"/>`;
+ for(const key of ['flat','line']){
+  const d=held.map((r,i)=>(i===0?'M':'L')+x(r.t)+' '+y(r[key])).join(' ');
+  svg+=`<path d="${d}" fill="none" stroke="${key==='line'?red:ice}" stroke-width="${key===c?2.45:1.7}" stroke-dasharray="${key==='flat'?'7 4':'none'}"/>`;
+ }
+ svg+=line(a,base,b,base,axis);
+ svg+=text(a,base+23,`${lab[c]} error · GPa`,'start',color,small?11.5:13);
+ svg+=text(b,base+23,active.held?signed(err(active,c))+' GPa':'Fit only','end','#c1cbc6',font);
+ svg+=rect(a,ye(5),b-a,ye(-5)-ye(5),'#485c56',.61);
+ for(const tick of [E,0,-E]){
+  svg+=line(a,ye(tick),b,ye(tick),tick===0?'#7b8984':axis);
+  svg+=text(a-7,ye(tick)+4,signed(tick,0),'end',undefined,font);
+ }
+ for(const t of [24,200,400,600,max]){
+   svg+=text(x(t)+(t===max?b-w+17:0),h-7,t===max?t+' °C':t,t===max?'end':'middle',undefined,font);
+ }
+ const mark=x(active.t);
+ svg+=line(mark,top-4,mark,base,'#e5e8df',1,'opacity=".58"');
+ if(active.held)svg+=line(mark,mid,mark,end,'#e5e8df',1,'opacity=".58"');
+ for(const r of values){
+  const selected=r===active;
+  const X=x(r.t);
+  if(r.held){
+   const error=err(r,c),ew=small?2.1:3;
+   svg+=line(X,ye(0),X,ye(error),color,selected?ew+1.75:ew,'opacity=".86"');
+   svg+=dot(X,ye(error),selected?4.4:3.1,color,ink,1);
+   if(selected){
+    svg+=dot(X,ye(error),7.5,'none',color,1.1);
+    svg+=dot(X,y(r[c]),4.6,color,ink,1.7);
+   }
+  }
+  svg+=dot(X,y(r.y),selected?5.1:(small?3.25:4),r.held?ivory:ink,r.held?ink:ivory,1.5);
+  if(selected)svg+=dot(X,y(r.y),8.8,'none',ivory);
+ }
+ chart.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ chart.innerHTML=svg;
+}
+function render(){
+ const r=point(),key=state.curve,id=state.id,wall=isWall(id);
+ const label=r.held?(wall?'New wall':'Hotter test'):'Fit reading';
+ $('#identity').textContent=id;
+ $('#temp').value=r.t;
+ $('#reading').textContent=r.t+' °C';
+ $('#role').textContent=label;
+ $('#setup').textContent=details(id)+' '+(wall?'All ten readings were withheld.':'Only the first five readings entered the fit.');
+ $('#value').textContent=fmt(r.y,0);
+ $('#trend').textContent=r.held?fmt(r.line):'—';
+ $('#flat').textContent=r.held?fmt(r.flat):'—';
+ const delta=err(r,key);
+ $('#point').dataset.mode=key;
+ $('#point').innerHTML=r.held?`<b>${lab[key]} error ${signed(delta)} GPa.</b> ${Math.abs(delta)<=5?'Within':'Outside'} the 5 GPa tolerance at ${r.t} °C.`:'This reading helped fit the line. Forecast errors start above 400 °C.';
+ $('#back').disabled=state.idx===0;
+ $('#forward').disabled=state.idx===data().length-1;
+ all('#which button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.curve===key));
+ all('#list button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+ graph.setAttribute('aria-valuemin',data()[0].t);
+ graph.setAttribute('aria-valuemax',data().at(-1).t);
+ graph.setAttribute('aria-valuenow',r.t);
+ const message=`${descr(id)}, ${r.t} °C, ${label.toLowerCase()}, measured ${r.y} GPa. `+(r.held?`Line ${fmt(r.line)} GPa, constant ${fmt(r.flat)} GPa. `:'')+$('#point').textContent;
+ graph.setAttribute('aria-valuetext',message); $('#live').textContent=message;
+ draw();
+}
+function choose(id,idx=null){
+ const last=point()?.t??800,wall=isWall(id);
+ state.id=id;
+ state.idx=idx??data().reduce((best,r,i)=>Math.abs(r.t-last)<Math.abs(data()[best].t-last)?i:best,0);
+ const opts=wall?walls:hot;
+ $('#specimen').replaceChildren(...opts.map(k=>new Option(descr(k),k)));
+ $('#specimen').value=id;
+ $('#temp').replaceChildren(...data().map(r=>new Option(r.t+' °C',r.t)));
+ all('#cohorts button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.group==='wall')===wall));
+ render();
+}
+function goto(id,i,key='line'){
+ state.curve=key;choose(id,i);
+ graph.focus({preventScroll:true});
+ (window.innerWidth<866?$('.graphic'):$('#reader')).scrollIntoView({block:'start'});
+}
+function step(i){
+ const idx=Math.max(0,Math.min(data().length-1,i));
+ if(idx!==state.idx){state.idx=idx;render();}
+}
+function pointer(e){
+ const {x}=layout(),px=e.clientX-chart.getBoundingClientRect().left;
+ step(data().reduce((v,r,i)=>Math.abs(x(r.t)-px)<Math.abs(x(data()[v].t)-px)?i:v,0));
+}
+graph.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ e.preventDefault();graph.focus({preventScroll:true});graph.setPointerCapture(e.pointerId);pointer(e);
+});
+graph.addEventListener('pointermove',e=>{if(graph.hasPointerCapture(e.pointerId))pointer(e);});
+graph.onkeydown=e=>{
+ const i=state.idx,keys={ArrowLeft:i-1,ArrowRight:i+1,ArrowUp:i+1,ArrowDown:i-1,Home:0,End:data().length-1,PageUp:i+3,PageDown:i-3};
+ if(e.key in keys){e.preventDefault();step(keys[e.key]);}
+};
+$('#back').onclick=()=>step(state.idx-1);
+$('#forward').onclick=()=>step(state.idx+1);
+$('#specimen').onchange=e=>choose(e.target.value);
+$('#temp').onchange=e=>step(data().findIndex(r=>r.t===Number(e.target.value)));
+all('#which button').forEach(b=>b.onclick=()=>{state.curve=b.dataset.curve;render();});
+all('#cohorts button').forEach(b=>b.onclick=()=>{
+ const wall=b.dataset.group==='wall';
+ if(wall!==isWall(state.id)){
+  const id=wall?state.wall:'St_C_3';choose(id,groups[id].length-1);
+ }
+});
+
+
+function wallPlot(){
+ const box=$('#wallRows'),w=box.clientWidth;
+ const left=window.innerWidth<=370?73:(window.innerWidth<=585?81:97),inner=w-left;
+ if(inner<60)return;
+ const x=d=>15+(inner-30)*(d+30)/60;
+ const ticks=[-30,-15,0,15,30];
+ let doc='';
+ const sorted=[...walls].sort((a,b)=>a.localeCompare(b));
+ for(const id of sorted){
+  const s=groups[id],y=22;
+  const mean=s.reduce((a,r)=>a+err(r,'line'),0)/s.length;
+  let lines=rect(x(-5),0,x(5)-x(-5),62,'#485c56',.6);
+  for(const pos of ticks)lines+=line(x(pos),0,x(pos),62,pos===0?'#9fa8a6':axis);
+  const heights=s.map((_,i)=>6+5.6*i);
+  s.forEach((r,i)=>{
+    lines+=dot(x(err(r,'line')),heights[i],2.65,err(r,'line')>0?red:ice,ink,1);
+  });
+  const title=direction(id).replace(/^./,c=>c.toUpperCase())+(direction(id)==='vertical'?' '+number(id):'');
+  doc+=`<button data-wall="${id}" aria-pressed="${id===state.wall}" aria-label="${title}, mean signed error ${signed(mean)} GPa. Inspect readings"><span>${title}</span><svg viewBox="0 0 ${inner} 62" aria-hidden="true">${lines}</svg></button>`;
+ }
+ box.innerHTML=doc+`<div class="axis" aria-hidden="true"><span></span><svg viewBox="0 0 ${inner} 30">${ticks.map(t=>text(x(t),18,signed(t,0),'middle',undefined,12)).join('')}</svg></div>`;
+ all('#wallRows button').forEach(b=>b.onclick=()=>showWall(b.dataset.wall));
+ showWall(state.wall);
+}
+function showWall(id){
+ state.wall=id;
+ all('#wallRows button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wall===id));
+ const errs=groups[id].map(r=>err(r,'line')),mean=errs.reduce((a,b)=>a+b,0)/errs.length;
+ $('#wallReading').innerHTML=`<div>${id} &ensp;·&ensp; Mean signed error ${signed(mean)} GPa</div><button>Inspect this specimen ↑</button>`;
+ $('#wallReading button').onclick=()=>goto(id,errs.reduce((a,v,i)=>Math.abs(v)>Math.abs(errs[a])?i:a,0));
+}
+function scoresView(key){
+ state.sample=key;
+ const s=scores[key],n=s.n;
+ all('#samples button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sample===key));
+ $('#sample-label').textContent=sampleNames[key]+' · '+n+' readings';
+ const entries=[
+  ['Per specimen',m=>fmt(m.specimen_mae,3)],
+  ['Per reading',m=>fmt(m.row_mae,3)],
+  ['Mean signed error',m=>signed(m.bias,3)],
+  ['Within 5 GPa',m=>m.within_5+' / '+n],
+  ['Share within 5 GPa',m=>fmt(m.within_5/n*100,0)+'%']
+ ];
+ $('#metrics tbody').innerHTML=entries.map(([label,f])=>`<tr><th scope="row">${label}</th><td>${f(s.line)}</td><td>${f(s.flat)}</td></tr>`).join('');
+ $('#basis').textContent='The first two rows give mean absolute error. The signed average and tolerance counts use individual readings.';
+ $('#comparison').innerHTML=`<p><b>${s.line_wins} line</b> &ensp;·&ensp; ${s.flat_wins} constant &ensp;·&ensp; ${s.ties} tied</p><p class="sub">${sampleNames[key]}, ${s.specimens} specimens.</p>`;
+ const worst=$('#worst');worst.replaceChildren();
+ for(const model of ['line','flat']){
+  const [id,i]=selectedByCell(s[model].worst_id),r=groups[id][i];
+  const button=document.createElement('button');
+  button.innerHTML=`<span>${lab[model]}</span><span>${id} · ${r.t} °C</span><b>${signed(err(r,model))}</b>`;
+  button.setAttribute('aria-label',`Show largest ${lab[model]} miss, ${id}, ${r.t} °C, signed error ${signed(err(r,model))} GPa`);
+  button.onclick=()=>goto(id,i,model);
+  worst.append(button);
+ }
+ const list=$('#list');list.replaceChildren();
+ const keys=Object.keys(s.line.specimen_errors);
+ const maxScale=5*Math.ceil(Math.max(...Object.values(s.line.specimen_errors),...Object.values(s.flat.specimen_errors))/5);
+ for(const id of keys){
+  const l=s.line.specimen_errors[id],f=s.flat.specimen_errors[id];
+  const button=document.createElement('button');button.dataset.id=id;
+  button.setAttribute('aria-label',`${id}. Mean absolute error for the line ${fmt(l)} GPa and for the constant ${fmt(f)} GPa. Inspect the largest line error.`);
+  button.setAttribute('aria-pressed',state.id===id);
+  button.innerHTML=`<span>${id}</span><span class="pair" aria-hidden="true"><i style="width:${l/maxScale*100}%"></i><i style="width:${f/maxScale*100}%"></i></span><b>${fmt(l)}</b><b>${fmt(f)}</b>`;
+  button.onclick=()=>{
+    const rows=picks(id,key),r=rows.reduce((a,b)=>Math.abs(err(a,'line'))<Math.abs(err(b,'line'))?b:a);
+    goto(id,groups[id].indexOf(r));
+  };
+  list.append(button);
+ }
+}
+all('#samples button').forEach(b=>b.onclick=()=>scoresView(b.dataset.sample));
+choose(state.id,state.idx);wallPlot();scoresView(state.sample);
+let lastWidth=window.innerWidth;
+window.addEventListener('resize',()=>{
+ if(lastWidth!==window.innerWidth){lastWidth=window.innerWidth;draw();wallPlot();}
+});
+
+
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 import {$,esc,load,uri,sample,table,apiLink,linkButton,details,fresh,unavailable,number} from './shared.js';
-const [api,recipes]=await Promise.all(['api.json?v=1228p','recipes.json'].map(load)).catch(e=>{unavailable(e);return []});
+const [api,recipes]=await Promise.all(['api.json?v=1228v','recipes.json'].map(load)).catch(e=>{unavailable(e);return []});
 const article=$('article'),results=$('hits'),input=$('query'),pack=$('pkg'),scope=$('area'),kind=$('kind');
 const narrow=matchMedia('(max-width:760px)');
 const featured=['leapsim.research.subjects.observe','leapsim.make','leapsim.Goal.lifted','leapsim.rollout.session.RolloutSession.reach','leapcore.sets.reach_tube.ReachTube.probability','leapcore.compiler.torch_step.TorchStep','leapsim.rl.first_order.action_window','leapsim.agentic.crystal.simulate','leapcore.thermal.Body','lap.differentiable.graph.Problem.variable','leapharness.adapters.isaac.setups.workcell_arm_names'];
@@ -111,6 +111,8 @@ function examplesFor(x){
  const direct=examples.get(x.id)||[];
  const a=direct.map(r=>`<a href="guide.html#${r.id}">${esc(r.title)} ↗</a>`);
  if(x.id==='leapsim.agentic.coverage.audit')a.push('<a href="guide.html#materials/radius">Calibrate a prediction radius ↗</a>','<a href="pushing.html">Compare four surfaces ↗</a>');
+ if(x.id.startsWith('leapsim.agentic.forecast.'))a.push('<a href="guide.html#materials/forecast">Check a fixed forecast ↗</a>','<a href="retention.html">Test a dry soil sample ↗</a>');
+ if(x.id.startsWith('leapsim.research.rocking.'))a.push('<a href="guide.html#materials/rocking">Run the pivot model ↗</a>','<a href="rocking.html">Compare six blocks ↗</a>');
  if(x.id.startsWith('leapsim.research.subjects.'))a.push('<a href="guide.html#subjects">Explore 36 subjects ↗</a>');
  if(/ReachTube|GuardPlane|ProbZonotope|RolloutSession/.test(x.name))a.push('<a href="guide.html#start">Reproduce the servo example ↗</a>');
  if(!a.length)return '';

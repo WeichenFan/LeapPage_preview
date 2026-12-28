@@ -1,7 +1,7 @@
-import {projectPage,wireProject,projectJump} from './projects.js?v=1228p';
+import {projectPage,wireProject,projectJump} from './projects.js?v=1228v';
 import {$,copy,esc,load,uri,sample,table,apiLink,linked,linkButton,details,fresh,unavailable} from './shared.js';
 const doc=$('article'),nav=$('guide-nav'),pick=$('choose-topic');
-const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=1228p'))).catch(err=>{unavailable(err);return []});
+const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=1228v'))).catch(err=>{unavailable(err);return []});
 const basic='python -m pip install -e .';
 const clone='git clone https://github.com/WeichenFan/LeapSim.git\ncd LeapSim';
 const venv='python -m venv .venv\n. .venv/bin/activate\n'+basic;
@@ -162,6 +162,11 @@ ${sample('Count liquid neighbours', 'Follow guide.html#materials/argon. Use the 
 ${sample('Test the humidity shift', 'Follow guide.html#materials/history. Fit at 10 and 40 percent, calibrate at 70 and keep 100 untouched. For the matched forecast compare pooled band and full-spectrum hits. Identify one narrow miss and give the frequency.')}
 ${sample('Rebuild solar power', 'Use solar-example.zip and its README. Run test_solar and then both independent readers with the original data. Keep all single-point scans unscored. Report errors with and without the resistance correction for each test date.')}
 ${sample('Keep the stopped learners', 'Follow guide.html#rl/stability. Count all 96 starts, including numerical stops. Report passes at the last visit separately from two-visit confirmations. Give the eight adjusted results before drawing a comparison.')}
+${sample('Freeze a forecast', 'Follow guide.html#materials/forecast. Record the forecast digest before scoring. Report the first missed point, error units and group counts. Change one input and show that the old digest is rejected.')}
+${sample('Check a dry soil curve', 'Follow guide.html#materials/drying. Compare the count of samples with lower error to the count of readings within tolerance. Pick one impossible prediction under a fitted floor and explain both instrument ranges.')}
+${sample('Switch the time window', 'Follow guide.html#materials/rocking. Compare two quadrature resolutions and two scoring windows. State the release geometry, first impact and any reversal of the model ranking.')}
+${sample('Audit a walking reward', 'Follow guide.html#rl/tracking. Read all four rows and isolate one reward contrast. Report training, transfer and Brier loss separately. Explain why the last number depends on the script schedule.')}
+<p><a href="#materials/forecast">Forecast ↗</a> · <a href="#materials/drying">Soil ↗</a> · <a href="#materials/rocking">Pivots ↗</a> · <a href="#rl/tracking">G1 tracking ↗</a></p>
 <p><a href="#materials/radius">Prediction radii ↗</a> · <a href="#materials/argon">Argon ↗</a> · <a href="#materials/history">Sweeps ↗</a> · <a href="solar-example.zip">Solar files ↓</a> · <a href="#rl/stability">G1 stability ↗</a></p>
 <p><a href="#materials/impact">Impact steps ↗</a> · <a href="#materials/repeats">Repeat scans ↗</a> · <a href="#materials/lead">Lead motion ↗</a> · <a href="#gpu/compare">GPU summaries ↗</a></p>
 <p><a href="guide.html#materials">Material steps ↗</a> · <a href="ceramics.html">Ceramic strength ↗</a> · <a href="matched.html">G1 comparison ↗</a></p></details>
@@ -183,7 +188,7 @@ ${sample('Keep the stopped learners', 'Follow guide.html#rl/stability. Count all
  ['<a href="static/docs/recipes.json">recipes.json</a>','14 tutorials with output, dependencies and API identifiers.'],
  ['<a href="static/docs/robotics.json">robotics.json</a>','Robot commands and data requirements with verification status.'],
  ['<a href="static/docs/subjects.json">subjects.json</a>','36 examples with units, input ranges and limits.'],
- ['<a href="static/docs/api.json">api.json</a>','1,200 entries in the web index. The example archive includes the earlier reference at 24557da.'],
+ ['<a href="static/docs/api.json">api.json</a>','1,212 entries in the web index. The example archive includes the earlier reference at 24557da.'],
  ['<a href="static/docs/reach.json">reach.json</a>','The quickstart probability bounds and numerical checks.']
  ]))+details('Read API metadata',`<p><code>contract</code> marks an interface. A <code>declared</code> entry appears in source. Look for examples before assuming a call has been tested. A JSON null denotes a missing default. The string <code>None</code> records an explicit Python default.</p>`+
  sample('Python','import json\nfrom pathlib import Path\n\napi = json.loads(Path("static/docs/api.json").read_text())\nentries = {x["id"]: x for x in api["items"]}\nprint(entries["leapsim.research.subjects.observe"]["signature"])','py'));

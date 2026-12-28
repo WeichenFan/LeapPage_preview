@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#111416">
+<meta name="description" content="Compare forecasts of ice growth in flowing water with 199 measured interface profiles from a square channel.">
+<title>Too much ice · Freezing in a water channel · LeapSim</title>
+<style>:root{
+ --bg:#111416;--ink:#f5f1e9;--ash:#c6c8c5;--gray:#afb4b1;--rule:#383e40;--accent:#ef988d;--tone:#923b3f;--paper:#f3f0e8;
+ color-scheme:dark;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;scroll-padding-top:14px
+}
+*{box-sizing:border-box}
+body,figure,h1,h2,h3,p,button,input,fieldset,legend,ul{margin:0;padding:0}
+body{font:400 16px/1.54 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.wrap{width:min(89vw,1136px);margin:auto}
+p{color:var(--ash);text-wrap:pretty}
+p+p{margin-top:.91em}
+strong,b{font-weight:560;color:var(--ink)}
+h1,h2,h3{font-weight:500;letter-spacing:-.036em;line-height:1.09;text-wrap:balance}
+h1{font-size:clamp(64px,6.55vw,94px);letter-spacing:-.061em;line-height:.985;margin:20px 0 25px}
+h2{font-size:clamp(31px,3.1vw,45px)}
+h3{font-size:clamp(19px,1.5vw,23px);letter-spacing:-.026em;line-height:1.2}
+a,button,input,summary,select,label{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit;accent-color:var(--accent)}
+button,select{border:0;min-height:42px;border-radius:0;background:none}
+option{background:var(--bg);color:var(--ink)}
+a{color:inherit;text-underline-offset:.21em;text-decoration-color:var(--gray)}
+a:hover,button:enabled:hover,summary:hover,.hint,.text{color:var(--accent)}
+button:disabled{opacity:.34;cursor:default}
+.hint,.text{font-size:15px;font-weight:510;text-decoration:underline;text-decoration-color:currentColor;text-underline-offset:.24em}
+.hint{display:inline-block;margin-top:23px;padding-block:6px}
+:focus-visible,.switch input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+.sr,.skip:not(:focus),.switch input{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.skip:focus{position:absolute;top:10px;left:8vw;padding:8px;background:var(--bg);z-index:5}
+[hidden]{display:none!important}
+header,footer,nav,.brand,.row,.eyeline,.horizon,.switch,.key,.fighead,.histkey,.pairnav,.download,.spark-title,.kicker{display:flex;align-items:center}
+header,footer,.row,.eyeline,.fighead,.pairnav,.spark-title{justify-content:space-between}
+header,footer{padding:16px 0;font-size:15px}
+header{border-bottom:1px solid var(--rule)}
+footer{border-top:1px solid var(--rule);padding:24px 0 36px}
+header a,footer a{text-decoration:none;padding:7px 0}
+.brand{gap:8px;letter-spacing:-.034em;font-weight:610;font-size:22px;line-height:1}
+nav{gap:clamp(22px,3.2vw,45px)}
+.kicker,.eyeline{font-size:12px;font-weight:540;line-height:1.38;color:var(--gray);letter-spacing:.108em;text-transform:uppercase}
+.kicker span{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:11px;flex-shrink:0}
+.eyeline{gap:1rem;margin-bottom:20px}
+
+:root{--ice:#d4e5e8;--ink2:#d8ddd9}
+svg text{font-family:inherit;font-variant-numeric:tabular-nums}
+.hero,.split{display:grid;grid-template-columns:40fr 60fr;column-gap:clamp(35px,5.3vw,78px)}
+.hero{grid-template-areas:"intro plot" "choices plot";grid-template-rows:auto 1fr;padding:clamp(35px,4.1vw,64px) 0 46px;align-items:start}
+.hero>*,.split>*{min-width:0}
+.intro{grid-area:intro}
+.controls{grid-area:choices;margin-top:19px}
+.graphic{grid-area:plot;align-self:center}
+h1{font-size:clamp(53px,5.58vw,77px);margin:19px 0 22px;letter-spacing:-.058em;line-height:1.04}
+.lead{font-size:clamp(20px,1.61vw,23px);line-height:1.34;color:var(--ink);letter-spacing:-.018em}
+.lead strong{font-weight:530;color:var(--accent)}
+p.sub,.refs p,.fold p{font-size:15px;line-height:1.5}
+p.sub{font-size:14px;color:var(--gray)}
+.switch{display:flex;gap:clamp(14px,1.8vw,26px);border-bottom:1px solid var(--rule)}
+.switch button{font-size:15px;line-height:1.25;font-weight:540;letter-spacing:-.013em;border-bottom:2px solid transparent;color:var(--gray);margin-bottom:-1px;white-space:nowrap}
+.switch [aria-pressed=true]{border-color:var(--accent);color:var(--ink)}
+.fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px 16px;padding:19px 0 15px}
+.fields label{display:block;color:var(--gray);font-size:13px}
+.wide{grid-column:1/-1}
+.fields select{display:block;width:100%;font-weight:530;font-size:16px;letter-spacing:-.012em;color:var(--ink);border-bottom:1px solid #646a6c;appearance:none;padding-right:22px;min-height:35px;line-height:1.3;background:linear-gradient(45deg,transparent 48%,#b8b9b7 48%,#b8b9b7 64%,transparent 64%) right 8px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 48%,#b8b9b7 48%,#b8b9b7 64%,transparent 64%) right 3px center/6px 6px no-repeat}
+.fields select:disabled{background:none;cursor:default;opacity:.83}
+#model-note{min-height:4.35em}
+.graphic .eyeline{margin-bottom:11px;border-bottom:1px solid var(--rule);padding-bottom:11px}
+.eyeline b{color:var(--ink);text-transform:none;font-weight:520;letter-spacing:.035em;text-align:right}
+.eyeline a{text-transform:none;letter-spacing:0;font-size:15px;color:var(--accent);font-weight:500}
+.values{display:flex;justify-content:space-between;padding:4px 0 14px;gap:10px}
+.values>div{display:grid;align-items:center;gap:3px}
+.values span{font-size:14px;font-weight:510;display:flex;align-items:center;gap:8px;color:var(--gray)}
+.values b{font-size:clamp(32px,3.15vw,47px);letter-spacing:-.046em;font-weight:440;line-height:1.1}
+.values>div:last-child{text-align:right}
+.values>div:last-child span{justify-content:flex-end}
+.values>div:first-child b{color:var(--ice)}
+#forecast{color:var(--accent)}
+.mark{display:inline-block;width:9px;height:9px;background:var(--ice);border-radius:50%}
+.mark.pred{border-radius:0;transform:rotate(45deg);background:var(--accent);width:8px;height:8px}
+#plot{touch-action:pan-y;cursor:crosshair;position:relative;user-select:none;-webkit-user-select:none}
+#chart{pointer-events:none;display:block;width:100%;height:clamp(282px,23vw,337px);overflow:visible}
+.timeline,.timeline>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.timeline{margin:7px 0 12px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:5px 0}
+.timeline button{width:44px;font-size:24px;line-height:1.05;min-height:38px}
+.timeline b{font-size:17px;letter-spacing:-.01em}
+.timeline span{font-size:14px;color:var(--gray)}
+#range{color:var(--ink2);margin-top:6px;min-height:1.5em}
+.part{border-top:1px solid var(--rule);padding:44px 0}
+.part>.eyeline{margin-bottom:27px}
+.part>.eyeline span+span{text-align:right;letter-spacing:.065em}
+.split{align-items:start;grid-template-columns:41fr 59fr}
+h2{font-size:clamp(34px,3.2vw,46px);letter-spacing:-.046em}
+h2+p,h3+p{margin-top:18px}
+.section-title,.rep-legend{font-size:14px;color:var(--gray);gap:6px}
+.section-title{padding-bottom:7px;border-bottom:1px solid var(--rule)}
+.section-title b{font-size:15px}
+.compare .sub{margin-top:17px}
+.barspace h3{font-size:16px;line-height:1.35;font-weight:530;display:flex;justify-content:space-between;color:var(--ink);gap:15px;margin:14px 0 4px}
+.barspace h3 span{font-size:13px;font-weight:400;color:var(--gray);letter-spacing:0}
+.barspace button{display:grid;width:100%;grid-template-columns:150px 1fr 61px;align-items:center;gap:14px;text-align:left;font-size:15px;min-height:36px;color:var(--ash)}
+.barspace button:is([aria-pressed=true],:hover){color:var(--accent)}
+.barspace button i{display:block;width:var(--size);height:7px;background:currentColor}
+.barspace button b{text-align:right;font-size:16px;font-weight:500;color:inherit}
+.barspace+.barspace{margin-top:10px;border-top:1px solid var(--rule)}
+.fold{border-top:1px solid var(--rule);margin-top:31px}
+.fold+.fold{margin-top:0}
+.fold summary{display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:17px;line-height:1.4;padding:17px 0;letter-spacing:-.009em;font-weight:530;list-style:none}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::after{content:'+';color:var(--accent);font-weight:420;font-size:22px}
+.fold[open] summary::after{content:'−'}
+.fold[open] summary{color:var(--accent)}
+.fold .split{padding:9px 0 28px}
+#errors .sub{font-size:14px;margin-top:12px}
+#worst button,.thead{display:grid;grid-template-columns:minmax(120px,1.7fr) repeat(3,1fr);width:100%;text-align:right;gap:8px;align-items:center;border-bottom:1px solid var(--rule);font-size:15px}
+#worst button span:first-child,.thead span:first-child{text-align:left}
+.thead{font-size:13px;padding-bottom:7px;color:var(--gray)}
+#worst h3{font-size:13px;letter-spacing:.04em;text-transform:uppercase;margin:17px 0 5px;color:var(--gray)}
+#sets{display:grid;grid-template-columns:50px repeat(10,1fr);gap:0;align-items:stretch;margin-top:16px}
+#sets>div,#sets button{display:grid;grid-template-rows:repeat(5,25px) 32px;text-align:center;align-items:center;justify-items:center;gap:4px;color:var(--gray);font-size:13px;line-height:1}
+#sets>div{justify-items:start;font-size:14px}
+#sets button i{display:block;width:10px;height:10px;border-radius:50%;background:var(--ice)}
+#sets button[aria-pressed=true]{background:#27292a;border-bottom:2px solid var(--accent);color:var(--accent)}
+#sets button b,.rep-legend b{font-size:21px;color:var(--accent);font-weight:490;line-height:1}
+#sets button span{align-self:center;font-size:13px;font-weight:500}
+.rep-legend{margin-top:6px}
+.rep-legend b{vertical-align:-2px}
+#spread{margin-top:24px;font-size:16px;border-top:1px solid var(--rule);padding-top:12px}
+#spread svg{width:100%;display:block;height:64px;margin:5px 0 0}
+#spread .row{flex-wrap:wrap;gap:4px}
+#spread .row span{font-size:14px;color:var(--gray)}
+#open-series{margin:7px 0 0}
+.equation{font:400 clamp(25px,2.6vw,38px)/1.35 Georgia,serif;color:var(--ink);letter-spacing:-.02em;margin:-3px 0 14px}
+.compact{padding-bottom:18px}
+.refs p{font-size:14px;line-height:1.57}
+.refs b{font-weight:570}
+.links{display:flex;flex-wrap:wrap;gap:5px}
+@media(max-width:1060px){
+.wrap{width:min(92vw,930px)}.hero,.split{grid-template-columns:41fr 59fr;column-gap:34px}.fields{gap:10px}.fields select{font-size:15.5px}
+.switch{gap:17px}.switch button{font-size:14px}#sets{grid-template-columns:43px repeat(10,1fr)}.graphic{align-self:start}.barspace button{grid-template-columns:140px 1fr 61px}
+}
+@media(max-width:845px){
+.wrap{width:min(90%,680px)}.hero,.split{grid-template-columns:1fr;gap:26px}.hero{grid-template-areas:"intro" "plot" "choices";grid-template-rows:auto;padding:34px 0;gap:20px}
+h1{font-size:clamp(51px,10vw,75px);margin:13px 0 16px}.lead{max-width:35em}.intro p:not(.lead,.kicker){font-size:16px;margin-top:10px}
+.controls{margin-top:0}.fields{grid-template-columns:2fr 1fr 1fr 1fr}.wide{grid-column:auto}.fields select{font-size:16px}.switch button{font-size:16px}.switch{gap:25px}.graphic .eyeline{margin:0 0 10px;padding-bottom:10px}
+.values b{font-size:clamp(32px,6.8vw,42px)}#model-note{min-height:0}.part{padding:33px 0}.compact{padding-bottom:19px}.split{gap:24px}#chart{height:282px}.part>.eyeline{margin-bottom:19px}
+}
+@media(max-width:600px){
+header,footer{font-size:14px;padding:12px 0}.brand{font-size:20px;gap:5px}.brand svg{width:30px}nav{gap:18px}.hero{padding-top:27px}.lead{font-size:19px}
+.intro p:not(.lead,.kicker){font-size:15.5px}
+.kicker,.eyeline{font-size:11px}.eyeline{gap:9px}
+.graphic .eyeline{margin-bottom:7px}
+.fields{grid-template-columns:repeat(3,1fr);gap:11px}.wide{grid-column:1/-1}
+.switch button{font-size:15px}.switch{gap:20px}.values{padding-bottom:12px}
+.values b{font-size:clamp(27px,7.5vw,35px)}.values span{font-size:13px;gap:6px}
+#chart{height:235px}.timeline{margin:2px 0 9px}.timeline button{min-height:38px}
+#range{min-height:0}.barspace button{grid-template-columns:132px 1fr 60px;gap:10px;font-size:14px;min-height:41px}.barspace h3{margin-top:13px}
+#sets{grid-template-columns:40px repeat(10,minmax(0,1fr));margin-top:13px}#sets button span{font-size:12px;letter-spacing:-.022em}#sets>div{font-size:13px}
+#worst button,.thead{grid-template-columns:minmax(110px,1.8fr) repeat(3,1fr);font-size:13px;gap:6px}.thead{font-size:12px}
+.fold summary{font-size:16px}.fold .split{padding-top:5px}.part>.eyeline span+span{max-width:53%}
+.fold{margin-top:24px}.fold+.fold{margin-top:0}#open-series{margin-top:14px}#spread{font-size:15px}
+}
+@media(max-width:365px){
+.wrap{width:91%}.brand{font-size:18px}.brand svg{width:27px}nav{gap:12px}header,footer{font-size:13px}
+.kicker{font-size:10px;letter-spacing:.092em}.eyeline{font-size:10px}.switch{gap:15px}.switch button{font-size:14px}.fields select{font-size:15px;padding-right:14px}.fields{gap:9px}
+.values span{font-size:12px;gap:4px}.values b{font-size:26px}.values .mark{width:7px;height:7px}
+.timeline span{font-size:13px}#sets button span{font-size:11px}.equation{font-size:23px}.eyeline a{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#stage">Skip to forecast controls</a>
+<header class="wrap">
+<a class="brand" href="./#measurements" aria-label="LeapSim measurements"><svg viewBox="0 0 37 34" width="36" height="34" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<nav aria-label="Study"><a href="#results">Errors</a><a href="#repeats">Repeats</a><a href="#source">Source</a></nav>
+</header>
+<main class="wrap">
+<section class="hero" id="front" aria-labelledby="title">
+<div class="intro">
+<p class="kicker"><span></span>Water &ensp;/&ensp; Freezing in a square channel</p>
+<h1 id="title">Too much ice</h1>
+<p class="lead">Even with the cold plate’s temperature history, a simple conduction model predicts too much ice in <strong>all 64 late comparisons.</strong></p>
+<p>Flowing water brings heat to the ice. See what changes when the first half hour of growth helps estimate that heat input.</p>
+</div>
+<div class="controls">
+<div class="switch" role="group" id="stage" aria-label="Forecast information">
+<button data-part="unfitted" aria-pressed="true">From zero</button>
+<button data-part="anchored" aria-pressed="false">After 30 min</button>
+<button data-part="higher_flow" aria-pressed="false">Transfer</button>
+</div>
+<div class="fields">
+<label class="wide">Forecast<select id="model" aria-describedby="model-note"></select></label>
+<label>Setpoint<select id="temp"><option value="-5">−5 °C</option><option value="-7.5">−7.5 °C</option><option value="-10" selected>−10 °C</option><option value="-15">−15 °C</option></select></label>
+<label>Flow<select id="flow"><option value="474">Re 474</option><option value="1118">Re 1118</option></select></label>
+<label>View<select id="view"><option value="inlet">Inlet</option><option value="center">Center</option></select></label>
+</div>
+<p id="model-note" class="sub"></p>
+</div>
+<figure class="graphic" aria-labelledby="figure-title">
+<div class="eyeline" id="figure-title"><span>Ice thickness &ensp;/&ensp; mm</span><b id="condition"></b></div>
+<div id="values" class="values">
+<div><span><i class="mark"></i>Observed</span><b id="observed"></b></div>
+<div><span><i class="mark pred"></i><span id="model-name">Forecast</span></span><b id="forecast"></b></div>
+<div><span>Signed error</span><b id="miss"></b></div>
+</div>
+<div id="plot" tabindex="0" role="slider" aria-label="Minutes since ice first formed" aria-valuemin="5" aria-valuemax="120" aria-orientation="horizontal" aria-describedby="plothelp">
+<svg id="chart" aria-hidden="true"></svg>
+</div>
+<div class="timeline">
+<button id="prev" aria-label="Previous observation">←</button>
+<div><b id="time"></b><span id="time-class"></span></div>
+<button id="next" aria-label="Next observation">→</button>
+</div>
+<figcaption><p id="plothelp" class="sub">Drag or use arrow keys. Lines connect readings as guides. The scale follows the series. Positive errors mean too much ice.</p><p id="range" class="sub"></p></figcaption>
+<div class="sr" id="announce" role="status"></div>
+</figure>
+</section>
+
+<section id="results" class="part">
+<div class="eyeline"><span>01 &ensp;/&ensp; Forecast errors</span><span>45, 60, 90 and 120 min</span></div>
+<div class="split">
+<div>
+<h2>What improves the forecast?</h2>
+<p>At each time and view, we average the available measurements first. Each resulting comparison gets the same weight. The first two tests cover both flows. The third tests only the faster flow.</p>
+<p><strong>With a local fit</strong>, the opposing flux has the smallest mean absolute error. The early slope still comes closer in 9 of 64 comparisons, and holding thickness fixed comes closer in 7.</p>
+<p><strong>At higher flow</strong>, carrying over the fitted flux helps in all 32 comparisons. It still overestimates thickness in 28, with a mean signed error of +1.62 mm.</p>
+</div>
+<div class="compare">
+<div class="row section-title"><span>Mean absolute error</span><span>mm</span></div>
+<div id="bars"></div>
+<p class="sub">Select a forecast to see it above. All bars use one scale. Within a test, all forecasts use the same observations for scoring.</p>
+</div>
+</div>
+<details class="fold" id="errors"><summary>Where does each model miss most?</summary>
+<div class="split">
+<div><p>These are the largest absolute misses over the late readings for the 20–60 mm window. Each sign is forecast minus measured mean. The flux fit undershoots most in the center at Re 1118 and −7.5 °C after two hours.</p><p>The last column repeats the entire calculation at the local 40 mm point. It gives mean absolute error across the same late cases.</p></div>
+<div><div id="worst"></div><p class="sub">Choose a row to open its largest window error. All error columns use mm.</p></div>
+</div>
+</details>
+</section>
+
+<section class="part" id="repeats">
+<div class="eyeline"><span>02 &ensp;/&ensp; Repeat measurements</span><span>Re 474 &ensp;·&ensp; −10 °C &ensp;·&ensp; Inlet</span></div>
+<div class="split">
+<div>
+<h2>One profile is missing</h2>
+<p>Only this inlet series has five repeats. Set 3 has no 45-minute profile. We use the four available measurements at that time and leave the gap open.</p>
+<p>Select a time to see the spread of the available measurements. The range describes this series alone. It does not give a confidence interval for a new run.</p>
+</div>
+<figure class="repeated">
+<div class="row section-title"><b>Available profiles</b><span>49 of 50</span></div>
+<div id="sets" role="group" aria-label="Repeat availability by time in minutes"></div>
+<div class="row rep-legend"><span>Minutes after onset</span><span><b>×</b> Missing</span></div>
+<div id="spread" role="status"></div>
+<button id="open-series" class="hint">See this time on the graph ↑</button>
+</figure>
+</div>
+</section>
+
+<section id="method" class="part compact">
+<div class="eyeline"><span>03 &ensp;/&ensp; How the comparison works</span><a href="./theory.html#freezing/square">Growth equation ↗</a></div>
+<div class="split">
+<div>
+<h2>Where the heat goes</h2>
+<p>The cold plate draws heat through ice. A thicker layer slows that loss. Water on the other side can return heat to the interface and slow growth further.</p>
+</div>
+<div>
+<p class="equation" aria-label="The time derivative of thickness squared equals twice the difference between conductivity times temperature drop and opposing flux times thickness, divided by volumetric latent heat.">d(x²)/dt = 2(kΔ − wx) / H</p>
+<p>Here <em>x</em> is ice thickness, <em>Δ</em> is the drop from 0 °C to the plate and <em>w</em> is an opposing flux. The model assumes conductivity <em>k</em> of 2.16 W/(m K) and volumetric latent heat <em>H</em> of 333 MJ/m³ from 1000 kg/m³ × 333 kJ/kg.</p>
+</div>
+</div>
+<details class="fold"><summary>What information enters each forecast?</summary>
+<div class="split">
+<div><h3>From zero ice</h3><p>For <em>w</em> = 0, thickness squared increases by 2kQ/H. The cooling dose <em>Q</em> integrates the temperature drop in seconds. A constant setpoint assumes instant cooling. The fitted history follows the paper’s cold plate temperature, including its later behavior.</p>
+<p>The published fit uses time in hours. Its history lowers the early mean absolute error from 5.10 to 1.83 mm across 96 readings from 5 to 30 minutes. All forecasts using this input are conditional on that history.</p></div>
+<div><h3>After 30 minutes</h3><p>All four models restart at the common observed thickness. One holds it fixed. Another adds the subsequent cooling dose using the same conduction law. A third estimates a slope through zero from the six early squared thicknesses versus dose.</p>
+<p>The fourth fits one nonnegative opposing flux per flow, setpoint and view using the five changes since minute 5. In the transfer test, we reuse the matching Re 474 fit from zero ice at Re 1118 with its own plate history and no higher-flow ice data.</p></div>
+</div>
+</details>
+<details class="fold"><summary>What do the measurements establish?</summary>
+<div class="split">
+<div><h3>199 profiles, 160 averages</h3><p>Kaaks and colleagues traced the ice boundary from camera images. We integrate each piecewise-linear profile over its local 20–60 mm interval, divide by 40 mm and then average repeats. The two camera views have separate local coordinates. A local 40 mm reading cannot locate an absolute position along the channel.</p>
+<p>The authors estimate about 0.1–0.2 mm uncertainty from repeat measurements. Manual tracing, image scale and timing also matter. Repeated times and camera views cannot be counted as independent experiments.</p></div>
+<div><h3>Limits of the calculation</h3><p>This retrospective calculation assumes a planar layer and negligible external thermal resistance. The fitted flux can absorb several missing effects. It cannot identify a unique convection coefficient or reproduce the paper’s flow solver.</p>
+<p>Halving the integration step from 1 to 0.5 seconds changes the late flux forecasts by less than 0.000000157 mm across both spatial summaries. That checks numerical resolution alone.</p>
+<p class="links"><a href="./theory.html#freezing/convection">Growth sign</a> &ensp; <a href="./theory.html#freezing/averaging">Averaging</a> &ensp; <a href="./theory.html#freezing/mobility">Parameter ambiguity</a></p>
+</div>
+</div>
+</details>
+</section>
+<section class="part" id="source">
+<div class="split">
+<div><h2>Reproduce the study</h2>
+<p>The example reads the original archive by checksum. It uses standard Python and includes the scoring code and tests. Obtain the measurements separately from Zenodo.</p>
+<a href="./freezing-example.zip" class="hint" download>Download Python example ↓</a></div>
+<div class="refs">
+<p><b>Measurements</b> &ensp; Bouke Kaaks and Martin Rohde, Delft University of Technology, <a href="https://doi.org/10.5281/zenodo.7573328">Zenodo dataset (2023)</a>. Only derived comparisons appear here. No original images or profiles are included.</p>
+<p><b>Experiment</b> &ensp; © 2025 B. J. Kaaks, D. Lathouwers, J. L. Kloosterman and M. Rohde, <a href="https://doi.org/10.1016/j.expthermflusci.2025.111417">Transient freezing of water in a square channel</a>, <i>Experimental Thermal and Fluid Science</i> 163, 111417. Sections 2.4.1 and 4.3, Figs. 6, 7 and 9, Tables 1–2 and Eq. 21. We adapted the plate fits and numerical properties under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> for this original comparison.</p>
+<p><b>Heat balance</b> &ensp; Purdue ME 418, <a href="https://www.purdue.edu/freeform/me418/wp-content/uploads/sites/30/2024/09/Chapter-SM-5-Thermal-Storage.pdf#page=4">Thermal Storage Systems</a>, chapter SM 5, pp. 4–5, Eqs. 5.8–5.12. We use its zero external resistance limit with a varying temperature.</p></div>
+</div>
+</section>
+</main>
+<footer class="wrap"><a href="./#measurements">← Measurements</a><a href="./guide.html#materials">Materials guide ↗</a></footer>
+<script type="application/json" id="data">{"series":[{"re":474,"c":-5,"view":"inlet","w":1316.757,"values":[{"o":2.552619,"tc":-2.66631,"n":1,"p":{"setpoint":4.411288,"history":2.909357}},{"o":3.602322,"tc":-3.24349,"n":1,"p":{"setpoint":6.238503,"history":4.482341}},{"o":3.909451,"tc":-3.52445,"n":1,"p":{"setpoint":7.640574,"history":5.773197}},{"o":4.368536,"tc":-3.65525,"n":1,"p":{"setpoint":8.822575,"history":6.87988}},{"o":4.752197,"tc":-3.72209,"n":1,"p":{"setpoint":9.863939,"history":7.854955}},{"o":5.082946,"tc":-3.76861,"n":1,"p":{"setpoint":10.805404,"history":8.73381,"persist":5.082946,"continuation":5.082946,"slope":5.082946,"flux":5.082946}},{"o":5.600988,"tc":-3.90643,"n":1,"p":{"setpoint":13.233863,"history":11.003185,"persist":5.082946,"continuation":8.403987,"slope":6.541672,"flux":5.672152}},{"o":5.879745,"tc":-4.03562,"n":1,"p":{"setpoint":15.281149,"history":12.940914,"persist":5.082946,"continuation":10.817771,"slope":7.769093,"flux":6.061042}},{"o":6.1112,"tc":-4.17139,"n":1,"p":{"setpoint":18.715509,"history":16.235367,"persist":5.082946,"continuation":14.599453,"slope":9.836081,"flux":6.540415}},{"o":6.231102,"tc":-4.20799,"n":1,"p":{"setpoint":21.610808,"history":19.013749,"persist":5.082946,"continuation":17.637447,"slope":11.568299,"flux":6.766241}}]},{"re":474,"c":-5,"view":"center","w":798.4691,"values":[{"o":2.766233,"tc":-2.66631,"n":1,"p":{"setpoint":4.411288,"history":2.909357}},{"o":3.856998,"tc":-3.24349,"n":1,"p":{"setpoint":6.238503,"history":4.482341}},{"o":4.397473,"tc":-3.52445,"n":1,"p":{"setpoint":7.640574,"history":5.773197}},{"o":5.251756,"tc":-3.65525,"n":1,"p":{"setpoint":8.822575,"history":6.87988}},{"o":5.926924,"tc":-3.72209,"n":1,"p":{"setpoint":9.863939,"history":7.854955}},{"o":6.501864,"tc":-3.76861,"n":1,"p":{"setpoint":10.805404,"history":8.73381,"persist":6.501864,"continuation":6.501864,"slope":6.501864,"flux":6.501864}},{"o":7.986425,"tc":-3.90643,"n":1,"p":{"setpoint":13.233863,"history":11.003185,"persist":6.501864,"continuation":9.330857,"slope":8.24207,"flux":7.527525}},{"o":9.175086,"tc":-4.03562,"n":1,"p":{"setpoint":15.281149,"history":12.940914,"persist":6.501864,"continuation":11.552579,"slope":9.721597,"flux":8.297163}},{"o":10.833645,"tc":-4.17139,"n":1,"p":{"setpoint":18.715509,"history":16.235367,"persist":6.501864,"continuation":15.151961,"slope":12.229877,"flux":9.394252}},{"o":12.055145,"tc":-4.20799,"n":1,"p":{"setpoint":21.610808,"history":19.013749,"persist":6.501864,"continuation":18.097443,"slope":14.341213,"flux":10.092349}}]},{"re":474,"c":-7.5,"view":"inlet","w":1270.305,"values":[{"o":2.731063,"tc":-3.5772,"n":1,"p":{"setpoint":5.402702,"history":3.041642}},{"o":3.948408,"tc":-4.95086,"n":1,"p":{"setpoint":7.640574,"history":5.115342}},{"o":5.063016,"tc":-5.57938,"n":1,"p":{"setpoint":9.357754,"history":6.843207}},{"o":6.072768,"tc":-5.83196,"n":1,"p":{"setpoint":10.805404,"history":8.313505}},{"o":6.743297,"tc":-5.92524,"n":1,"p":{"setpoint":12.080809,"history":9.592818}},{"o":7.212873,"tc":-5.969,"n":1,"p":{"setpoint":13.233863,"history":10.731897,"persist":7.212873,"continuation":7.212873,"slope":7.212873,"flux":7.212873}},{"o":8.200022,"tc":-6.1163,"n":1,"p":{"setpoint":16.208106,"history":13.62529,"persist":7.212873,"continuation":11.067992,"slope":9.298627,"flux":8.302654}},{"o":8.6601,"tc":-6.29406,"n":1,"p":{"setpoint":18.715509,"history":16.066206,"persist":7.212873,"continuation":13.96334,"slope":11.039951,"flux":9.040542}},{"o":9.198812,"tc":-6.49241,"n":1,"p":{"setpoint":22.921723,"history":20.195228,"persist":7.212873,"continuation":18.566075,"slope":13.965894,"flux":10.003276}},{"o":9.248672,"tc":-6.54415,"n":1,"p":{"setpoint":26.467726,"history":23.668673,"persist":7.212873,"continuation":22.294797,"slope":16.416434,"flux":10.536429}}]},{"re":474,"c":-7.5,"view":"center","w":546.6462,"values":[{"o":3.312367,"tc":-3.5772,"n":1,"p":{"setpoint":5.402702,"history":3.041642}},{"o":4.914645,"tc":-4.95086,"n":1,"p":{"setpoint":7.640574,"history":5.115342}},{"o":6.384501,"tc":-5.57938,"n":1,"p":{"setpoint":9.357754,"history":6.843207}},{"o":7.368398,"tc":-5.83196,"n":1,"p":{"setpoint":10.805404,"history":8.313505}},{"o":8.287133,"tc":-5.92524,"n":1,"p":{"setpoint":12.080809,"history":9.592818}},{"o":9.186993,"tc":-5.969,"n":1,"p":{"setpoint":13.233863,"history":10.731897,"persist":9.186993,"continuation":9.186993,"slope":9.186993,"flux":9.186993}},{"o":11.196744,"tc":-6.1163,"n":1,"p":{"setpoint":16.208106,"history":13.62529,"persist":9.186993,"continuation":12.444909,"slope":11.749354,"flux":11.165243}},{"o":12.844916,"tc":-6.29406,"n":1,"p":{"setpoint":18.715509,"history":16.066206,"persist":9.186993,"continuation":15.078136,"slope":13.900211,"flux":12.719058}},{"o":15.21227,"tc":-6.49241,"n":1,"p":{"setpoint":22.921723,"history":20.195228,"persist":9.186993,"continuation":19.418405,"slope":17.526781,"flux":15.127514}},{"o":16.909621,"tc":-6.54415,"n":1,"p":{"setpoint":26.467726,"history":23.668673,"persist":9.186993,"continuation":23.009417,"slope":20.570992,"flux":16.91934}}]},{"re":474,"c":-10,"view":"inlet","w":1158.204,"values":[{"o":3.1952,"tc":-4.09868,"n":5,"p":{"setpoint":6.238503,"history":3.279975},"span":[3.118832,3.325002]},{"o":4.513223,"tc":-5.82996,"n":5,"p":{"setpoint":8.822575,"history":5.510961},"span":[4.361014,4.762667]},{"o":5.865129,"tc":-6.85947,"n":5,"p":{"setpoint":10.805404,"history":7.432053},"span":[5.675818,6.085252]},{"o":7.048241,"tc":-7.47593,"n":5,"p":{"setpoint":12.477006,"history":9.123182},"span":[6.891162,7.259579]},{"o":8.112212,"tc":-7.84918,"n":5,"p":{"setpoint":13.949717,"history":10.635499},"span":[7.972999,8.190383]},{"o":8.811536,"tc":-8.07918,"n":5,"p":{"setpoint":15.281149,"history":12.006026,"persist":8.811536,"continuation":8.811536,"slope":8.811536,"flux":8.811536},"span":[8.75854,8.856845]},{"o":10.271238,"tc":-8.3864,"n":4,"p":{"setpoint":18.715509,"history":15.511852,"persist":8.811536,"continuation":13.195304,"slope":11.515047,"flux":10.624906},"span":[10.108499,10.397893]},{"o":11.129247,"tc":-8.50408,"n":5,"p":{"setpoint":21.610808,"history":18.420004,"persist":8.811536,"continuation":16.516508,"slope":13.740673,"flux":11.871281},"span":[10.932648,11.352881]},{"o":12.13046,"tc":-8.64015,"n":5,"p":{"setpoint":26.467726,"history":23.228731,"persist":8.811536,"continuation":21.750228,"slope":17.403696,"flux":13.476343},"span":[11.832927,12.3383]},{"o":12.575464,"tc":-8.74112,"n":5,"p":{"setpoint":30.562298,"history":27.249987,"persist":8.811536,"continuation":26.001159,"slope":20.457641,"flux":14.464721},"span":[12.121586,12.766867]}]},{"re":474,"c":-10,"view":"center","w":539.6272,"values":[{"o":3.302597,"tc":-4.09868,"n":1,"p":{"setpoint":6.238503,"history":3.279975}},{"o":4.863868,"tc":-5.82996,"n":1,"p":{"setpoint":8.822575,"history":5.510961}},{"o":6.722192,"tc":-6.85947,"n":1,"p":{"setpoint":10.805404,"history":7.432053}},{"o":8.020679,"tc":-7.47593,"n":1,"p":{"setpoint":12.477006,"history":9.123182}},{"o":9.474923,"tc":-7.84918,"n":1,"p":{"setpoint":13.949717,"history":10.635499}},{"o":10.469734,"tc":-8.07918,"n":1,"p":{"setpoint":15.281149,"history":12.006026,"persist":10.469734,"continuation":10.469734,"slope":10.469734,"flux":10.469734}},{"o":13.231621,"tc":-8.3864,"n":1,"p":{"setpoint":18.715509,"history":15.511852,"persist":10.469734,"continuation":14.355773,"slope":13.585484,"flux":13.097027}},{"o":15.400885,"tc":-8.50408,"n":1,"p":{"setpoint":21.610808,"history":18.420004,"persist":10.469734,"continuation":17.457583,"slope":16.16259,"flux":15.130502}},{"o":18.471735,"tc":-8.64015,"n":1,"p":{"setpoint":26.467726,"history":23.228731,"persist":10.469734,"continuation":22.473197,"slope":20.416301,"flux":18.206541}},{"o":20.633861,"tc":-8.74112,"n":1,"p":{"setpoint":30.562298,"history":27.249987,"persist":10.469734,"continuation":26.608879,"slope":23.969296,"flux":20.52363}}]},{"re":474,"c":-15,"view":"inlet","w":1411.9731,"values":[{"o":3.057668,"tc":-4.55276,"n":1,"p":{"setpoint":7.640574,"history":3.577225}},{"o":4.26867,"tc":-6.24026,"n":1,"p":{"setpoint":10.805404,"history":5.836255}},{"o":5.557764,"tc":-7.29463,"n":1,"p":{"setpoint":13.233863,"history":7.781739}},{"o":6.780109,"tc":-7.97434,"n":1,"p":{"setpoint":15.281149,"history":9.50579}},{"o":7.88625,"tc":-8.43222,"n":1,"p":{"setpoint":17.084844,"history":11.060779}},{"o":8.863225,"tc":-8.75858,"n":1,"p":{"setpoint":18.715509,"history":12.48301,"persist":8.863225,"continuation":8.863225,"slope":8.863225,"flux":8.863225}},{"o":10.931952,"tc":-9.38201,"n":1,"p":{"setpoint":22.921723,"history":16.18813,"persist":8.863225,"continuation":13.59363,"slope":11.511178,"flux":10.511679}},{"o":12.197856,"tc":-9.82355,"n":1,"p":{"setpoint":26.467726,"history":19.345575,"persist":8.863225,"continuation":17.233181,"slope":13.765444,"flux":11.730636}},{"o":14.00187,"tc":-10.58943,"n":1,"p":{"setpoint":32.416212,"history":24.753951,"persist":8.863225,"continuation":23.140642,"slope":17.624318,"flux":13.514755}},{"o":15.421745,"tc":-11.2797,"n":1,"p":{"setpoint":37.431018,"history":29.465851,"persist":8.863225,"continuation":28.124147,"slope":20.984874,"flux":14.870058}}]},{"re":474,"c":-15,"view":"center","w":562.7997,"values":[{"o":3.542056,"tc":-4.55276,"n":1,"p":{"setpoint":7.640574,"history":3.577225}},{"o":5.054779,"tc":-6.24026,"n":1,"p":{"setpoint":10.805404,"history":5.836255}},{"o":6.784239,"tc":-7.29463,"n":1,"p":{"setpoint":13.233863,"history":7.781739}},{"o":8.314549,"tc":-7.97434,"n":1,"p":{"setpoint":15.281149,"history":9.50579}},{"o":9.756182,"tc":-8.43222,"n":1,"p":{"setpoint":17.084844,"history":11.060779}},{"o":10.983062,"tc":-8.75858,"n":1,"p":{"setpoint":18.715509,"history":12.48301,"persist":10.983062,"continuation":10.983062,"slope":10.983062,"flux":10.983062}},{"o":13.895744,"tc":-9.38201,"n":1,"p":{"setpoint":22.921723,"history":16.18813,"persist":10.983062,"continuation":15.061795,"slope":14.238623,"flux":13.750167}},{"o":16.324602,"tc":-9.82355,"n":1,"p":{"setpoint":26.467726,"history":19.345575,"persist":10.983062,"continuation":18.413403,"slope":17.013534,"flux":15.997313}},{"o":19.871941,"tc":-10.58943,"n":1,"p":{"setpoint":32.416212,"history":24.753951,"persist":10.983062,"continuation":24.032482,"slope":21.767286,"flux":19.636217}},{"o":22.683153,"tc":-11.2797,"n":1,"p":{"setpoint":37.431018,"history":29.465851,"persist":10.983062,"continuation":28.862407,"slope":25.909213,"flux":22.632513}}]},{"re":1118,"c":-5,"view":"inlet","w":1814.2591,"values":[{"o":2.38383,"tc":-2.63579,"n":1,"p":{"setpoint":4.411288,"history":2.887975,"transfer":2.203532}},{"o":3.123191,"tc":-3.22057,"n":1,"p":{"setpoint":6.238503,"history":4.45667,"transfer":3.155029}},{"o":3.33032,"tc":-3.51225,"n":1,"p":{"setpoint":7.640574,"history":5.747308,"transfer":3.844417}},{"o":3.696326,"tc":-3.65356,"n":1,"p":{"setpoint":8.822575,"history":6.856237,"transfer":4.358468}},{"o":3.886582,"tc":-3.7283,"n":1,"p":{"setpoint":9.863939,"history":7.834888,"transfer":4.748665}},{"o":4.066098,"tc":-3.77896,"n":1,"p":{"setpoint":10.805404,"history":8.717687,"persist":4.066098,"continuation":4.066098,"slope":4.066098,"flux":4.066098,"transfer":5.051935}},{"o":4.20785,"tc":-3.90962,"n":1,"p":{"setpoint":13.233863,"history":10.995031,"persist":4.066098,"continuation":7.83746,"slope":5.302348,"flux":4.424918,"transfer":5.664131}},{"o":4.099545,"tc":-4.01958,"n":1,"p":{"setpoint":15.281149,"history":12.931159,"persist":4.066098,"continuation":10.380268,"slope":6.329768,"flux":4.629691,"transfer":6.051704}},{"o":4.202572,"tc":-4.12788,"n":1,"p":{"setpoint":18.715509,"history":16.204764,"persist":4.066098,"continuation":14.252349,"slope":8.041933,"flux":4.849995,"transfer":6.500651}},{"o":4.207298,"tc":-4.15512,"n":1,"p":{"setpoint":21.610808,"history":18.957375,"persist":4.066098,"continuation":17.318116,"slope":9.467983,"flux":4.927302,"transfer":6.699776}}]},{"re":1118,"c":-5,"view":"center","w":750.5706,"values":[{"o":2.838211,"tc":-2.63579,"n":1,"p":{"setpoint":4.411288,"history":2.887975,"transfer":2.456934}},{"o":3.961497,"tc":-3.22057,"n":1,"p":{"setpoint":6.238503,"history":4.45667,"transfer":3.625032}},{"o":4.537307,"tc":-3.51225,"n":1,"p":{"setpoint":7.640574,"history":5.747308,"transfer":4.519506}},{"o":5.352739,"tc":-3.65356,"n":1,"p":{"setpoint":8.822575,"history":6.856237,"transfer":5.231601}},{"o":6.018767,"tc":-3.7283,"n":1,"p":{"setpoint":9.863939,"history":7.834888,"transfer":5.812843}},{"o":6.600779,"tc":-3.77896,"n":1,"p":{"setpoint":10.805404,"history":8.717687,"persist":6.600779,"continuation":6.600779,"slope":6.600779,"flux":6.600779,"transfer":6.29916}},{"o":8.101698,"tc":-3.90962,"n":1,"p":{"setpoint":13.233863,"history":10.995031,"persist":6.600779,"continuation":9.405472,"slope":8.387832,"flux":7.702088,"transfer":7.405897}},{"o":9.085844,"tc":-4.01958,"n":1,"p":{"setpoint":15.281149,"history":12.931159,"persist":6.600779,"continuation":11.609784,"slope":9.899258,"flux":8.524072,"transfer":8.209363}},{"o":10.63169,"tc":-4.12788,"n":1,"p":{"setpoint":18.715509,"history":16.204764,"persist":6.600779,"continuation":15.171242,"slope":12.446045,"flux":9.685327,"transfer":9.314163}},{"o":11.769015,"tc":-4.15512,"n":1,"p":{"setpoint":21.610808,"history":18.957375,"persist":6.600779,"continuation":18.081877,"slope":14.582626,"flux":10.429163,"transfer":9.997933}}]},{"re":1118,"c":-7.5,"view":"inlet","w":1734.5256,"values":[{"o":2.052596,"tc":-4.56843,"n":1,"p":{"setpoint":5.402702,"history":3.614077,"transfer":2.974864}},{"o":4.056558,"tc":-5.41864,"n":1,"p":{"setpoint":7.640574,"history":5.729661,"transfer":4.469757}},{"o":4.965104,"tc":-5.6867,"n":1,"p":{"setpoint":9.357754,"history":7.38421,"transfer":5.49598}},{"o":5.445022,"tc":-5.80182,"n":1,"p":{"setpoint":10.805404,"history":8.769594,"transfer":6.252985}},{"o":5.794167,"tc":-5.8755,"n":1,"p":{"setpoint":12.080809,"history":9.981775,"transfer":6.84235}},{"o":5.986366,"tc":-5.93652,"n":1,"p":{"setpoint":13.233863,"history":11.073561,"persist":5.986366,"continuation":5.986366,"slope":5.986366,"flux":5.986366,"transfer":7.319871}},{"o":6.387688,"tc":-6.09281,"n":1,"p":{"setpoint":16.208106,"history":13.888107,"persist":5.986366,"continuation":10.300114,"slope":7.731343,"flux":6.772701,"transfer":8.352326}},{"o":6.488726,"tc":-6.21928,"n":1,"p":{"setpoint":18.715509,"history":16.272185,"persist":5.986366,"continuation":13.341544,"slope":9.180005,"flux":7.213742,"transfer":9.044334}},{"o":6.621931,"tc":-6.39075,"n":1,"p":{"setpoint":22.921723,"history":20.302903,"persist":5.986366,"continuation":18.03942,"slope":11.597492,"flux":7.691412,"transfer":9.920981}},{"o":6.788543,"tc":-6.48174,"n":1,"p":{"setpoint":26.467726,"history":23.719674,"persist":5.986366,"continuation":21.81366,"slope":13.629023,"flux":7.929276,"transfer":10.430502}}]},{"re":1118,"c":-7.5,"view":"center","w":869.6474,"values":[{"o":2.529018,"tc":-4.56843,"n":1,"p":{"setpoint":5.402702,"history":3.614077,"transfer":3.327205}},{"o":3.945618,"tc":-5.41864,"n":1,"p":{"setpoint":7.640574,"history":5.729661,"transfer":5.158285}},{"o":5.415628,"tc":-5.6867,"n":1,"p":{"setpoint":9.357754,"history":7.38421,"transfer":6.521144}},{"o":6.7021,"tc":-5.80182,"n":1,"p":{"setpoint":10.805404,"history":8.769594,"transfer":7.611004}},{"o":7.689112,"tc":-5.8755,"n":1,"p":{"setpoint":12.080809,"history":9.981775,"transfer":8.526345}},{"o":8.624388,"tc":-5.93652,"n":1,"p":{"setpoint":13.233863,"history":11.073561,"persist":8.624388,"continuation":8.624388,"slope":8.624388,"flux":8.624388,"transfer":9.321405}},{"o":10.538592,"tc":-6.09281,"n":1,"p":{"setpoint":16.208106,"history":13.888107,"persist":8.624388,"continuation":12.026464,"slope":10.757908,"flux":10.030305,"transfer":11.252243}},{"o":11.999954,"tc":-6.21928,"n":1,"p":{"setpoint":18.715509,"history":16.272185,"persist":8.624388,"continuation":14.715309,"slope":12.572013,"flux":11.080917,"transfer":12.76541}},{"o":14.289359,"tc":-6.39075,"n":1,"p":{"setpoint":22.921723,"history":20.302903,"persist":8.624388,"continuation":19.077845,"slope":15.647017,"flux":12.588178,"transfer":15.090023}},{"o":15.882385,"tc":-6.48174,"n":1,"p":{"setpoint":26.467726,"history":23.719674,"persist":8.624388,"continuation":22.679931,"slope":18.258242,"flux":13.616414,"transfer":16.839159}}]},{"re":1118,"c":-10,"view":"inlet","w":1983.4946,"values":[{"o":2.80726,"tc":-3.89453,"n":1,"p":{"setpoint":6.238503,"history":3.32824,"transfer":2.731964}},{"o":3.786956,"tc":-5.61395,"n":1,"p":{"setpoint":8.822575,"history":5.455049,"transfer":4.32835}},{"o":4.678253,"tc":-6.77457,"n":1,"p":{"setpoint":10.805404,"history":7.351135,"transfer":5.70205}},{"o":5.53454,"tc":-7.47277,"n":1,"p":{"setpoint":12.477006,"history":9.04916,"transfer":6.870848}},{"o":6.445596,"tc":-7.8689,"n":1,"p":{"setpoint":13.949717,"history":10.574289,"transfer":7.857465}},{"o":7.162842,"tc":-8.09091,"n":1,"p":{"setpoint":15.281149,"history":11.954641,"persist":7.162842,"continuation":7.162842,"slope":7.162842,"flux":7.162842,"transfer":8.691713}},{"o":7.870771,"tc":-8.34982,"n":1,"p":{"setpoint":18.715509,"history":15.466842,"persist":7.162842,"continuation":12.149735,"slope":9.331952,"flux":8.085173,"transfer":10.545905}},{"o":8.210269,"tc":-8.44861,"n":1,"p":{"setpoint":21.610808,"history":18.366815,"persist":7.162842,"continuation":15.675866,"slope":11.114659,"flux":8.592248,"transfer":11.796829}},{"o":8.509865,"tc":-8.58127,"n":1,"p":{"setpoint":26.467726,"history":23.157126,"persist":7.162842,"continuation":21.086616,"slope":14.051035,"flux":9.08143,"transfer":13.395937}},{"o":8.761218,"tc":-8.68462,"n":1,"p":{"setpoint":30.562298,"history":27.164116,"persist":7.162842,"continuation":25.422078,"slope":16.502712,"flux":9.310013,"transfer":14.379096}}]},{"re":1118,"c":-10,"view":"center","w":707.7701,"values":[{"o":3.030503,"tc":-3.89453,"n":1,"p":{"setpoint":6.238503,"history":3.32824,"transfer":3.039333}},{"o":4.321556,"tc":-5.61395,"n":1,"p":{"setpoint":8.822575,"history":5.455049,"transfer":4.902649}},{"o":6.023305,"tc":-6.77457,"n":1,"p":{"setpoint":10.805404,"history":7.351135,"transfer":6.537492}},{"o":7.765177,"tc":-7.47277,"n":1,"p":{"setpoint":12.477006,"history":9.04916,"transfer":7.969856}},{"o":8.894165,"tc":-7.8689,"n":1,"p":{"setpoint":13.949717,"history":10.574289,"transfer":9.223608}},{"o":9.994344,"tc":-8.09091,"n":1,"p":{"setpoint":15.281149,"history":11.954641,"persist":9.994344,"continuation":9.994344,"slope":9.994344,"flux":9.994344,"transfer":10.32749}},{"o":12.510194,"tc":-8.34982,"n":1,"p":{"setpoint":18.715509,"history":15.466842,"persist":9.994344,"continuation":14.007022,"slope":12.950267,"flux":12.375618,"transfer":12.990768}},{"o":14.391403,"tc":-8.44861,"n":1,"p":{"setpoint":21.610808,"history":18.366815,"persist":9.994344,"continuation":17.155564,"slope":15.38845,"flux":14.155475,"transfer":15.029848}},{"o":17.218746,"tc":-8.58127,"n":1,"p":{"setpoint":26.467726,"history":23.157126,"persist":9.994344,"continuation":22.208691,"slope":19.413425,"flux":16.746513,"transfer":18.101767}},{"o":19.028569,"tc":-8.68462,"n":1,"p":{"setpoint":30.562298,"history":27.164116,"persist":9.994344,"continuation":26.360248,"slope":22.778852,"flux":18.613529,"transfer":20.413048}}]},{"re":1118,"c":-15,"view":"inlet","w":2014.3543,"values":[{"o":2.652409,"tc":-3.64107,"n":1,"p":{"setpoint":7.640574,"history":3.053214,"transfer":2.382511}},{"o":3.615787,"tc":-5.42301,"n":1,"p":{"setpoint":10.805404,"history":5.214413,"transfer":3.93096}},{"o":4.383123,"tc":-6.63003,"n":1,"p":{"setpoint":13.233863,"history":7.126895,"transfer":5.230237}},{"o":5.407347,"tc":-7.46675,"n":1,"p":{"setpoint":15.281149,"history":8.849833,"transfer":6.335132}},{"o":6.404749,"tc":-8.06471,"n":1,"p":{"setpoint":17.084844,"history":10.421345,"transfer":7.284534}},{"o":7.181263,"tc":-8.50847,"n":1,"p":{"setpoint":18.715509,"history":11.869908,"persist":7.181263,"continuation":7.181263,"slope":7.181263,"flux":7.181263,"transfer":8.108641}},{"o":8.654329,"tc":-9.36743,"n":1,"p":{"setpoint":22.921723,"history":15.675592,"persist":7.181263,"continuation":12.505998,"slope":9.528256,"flux":8.427889,"transfer":10.043763}},{"o":9.307073,"tc":-9.93937,"n":1,"p":{"setpoint":26.467726,"history":18.936128,"persist":7.181263,"continuation":16.408923,"slope":11.532837,"flux":9.326445,"transfer":11.463542}},{"o":10.406814,"tc":-10.84585,"n":1,"p":{"setpoint":32.416212,"history":24.528072,"persist":7.181263,"continuation":22.634092,"slope":14.96436,"flux":10.594826,"transfer":13.521244}},{"o":11.289325,"tc":-11.60134,"n":1,"p":{"setpoint":37.431018,"history":29.393395,"persist":7.181263,"continuation":27.83249,"slope":17.94649,"flux":11.540751,"transfer":15.053714}}]},{"re":1118,"c":-15,"view":"center","w":813.9946,"values":[{"o":2.741556,"tc":-3.64107,"n":1,"p":{"setpoint":7.640574,"history":3.053214,"transfer":2.768319}},{"o":4.070696,"tc":-5.42301,"n":1,"p":{"setpoint":10.805404,"history":5.214413,"transfer":4.662527}},{"o":5.67237,"tc":-6.63003,"n":1,"p":{"setpoint":13.233863,"history":7.126895,"transfer":6.305725}},{"o":7.191807,"tc":-7.46675,"n":1,"p":{"setpoint":15.281149,"history":8.849833,"transfer":7.755332}},{"o":8.527686,"tc":-8.06471,"n":1,"p":{"setpoint":17.084844,"history":10.421345,"transfer":9.049734}},{"o":9.815675,"tc":-8.50847,"n":1,"p":{"setpoint":18.715509,"history":11.869908,"persist":9.815675,"continuation":9.815675,"slope":9.815675,"flux":9.815675,"transfer":10.218076}},{"o":12.925314,"tc":-9.36743,"n":1,"p":{"setpoint":22.921723,"history":15.675592,"persist":9.815675,"continuation":14.183686,"slope":12.91496,"flux":12.337383,"transfer":13.171285}},{"o":15.075851,"tc":-9.93937,"n":1,"p":{"setpoint":26.467726,"history":18.936128,"persist":9.815675,"continuation":17.720884,"slope":15.576803,"flux":14.359268,"transfer":15.572615}},{"o":18.552979,"tc":-10.84585,"n":1,"p":{"setpoint":32.416212,"history":24.528072,"persist":9.815675,"continuation":23.602523,"slope":20.148787,"flux":17.555242,"transfer":19.455643}},{"o":21.31027,"tc":-11.60134,"n":1,"p":{"setpoint":37.431018,"history":29.393395,"persist":9.815675,"continuation":28.62559,"slope":24.130437,"flux":20.111024,"transfer":22.639407}}]}],"t":[5,10,15,20,25,30,45,60,90,120],"scores":{"unfitted":{"setpoint":{"n":64,"mae":11.642908,"bias":11.642908,"worst":[14,9,26.1416928],"mid":11.6076113},"history":{"n":64,"mae":7.6859439,"bias":7.6859439,"worst":[12,9,18.4028984],"mid":7.6506471}},"anchored":{"persist":{"n":64,"mae":3.5573061,"bias":-3.5573061,"worst":[7,9,-11.7000917],"mid":3.5522613},"continuation":{"n":64,"mae":6.0631595,"bias":6.0631595,"worst":[12,9,16.6608607],"mid":6.0458985},"slope":{"n":64,"mae":2.5479004,"bias":2.5475769,"worst":[4,9,7.8821779],"mid":2.5762458},"flux":{"n":64,"mae":0.5909054,"bias":-0.0989333,"worst":[11,9,-2.2659713],"mid":0.6045043}},"higher_flow":{"history":{"n":32,"mae":8.5185278,"bias":8.5185278,"worst":[12,9,18.4028984],"mid":8.4829514},"transfer":{"n":32,"mae":1.9096598,"bias":1.618354,"worst":[12,9,5.6178783],"mid":1.9043547}}}}</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const all=s=>[...document.querySelectorAll(s)];
+const {series,t:times,scores}=JSON.parse($('#data').textContent);
+const stages={unfitted:'From zero ice',anchored:'Starting at 30 min',higher_flow:'At higher flow'};
+const preferred={unfitted:'history',anchored:'flux',higher_flow:'transfer'};
+const name={history:'Plate history',setpoint:'Fixed setpoint',continuation:'Conduction',persist:'Hold thickness',slope:'Fitted slope',flux:'Fitted flux',transfer:'Transferred flux'};
+const label={...name,history:'Plate history · conduction',setpoint:'Fixed setpoint · conduction',continuation:'Continued conduction',persist:'Hold the 30 min thickness',slope:'Early fitted slope',flux:'Fitted opposing heat flux',transfer:'Opposing flux from Re 474'};
+const fmt=(v,k=2)=>v.toFixed(k).replace('-','−');
+const signed=(v,k=2)=>v===0?'0.'+'0'.repeat(k):(Math.abs(v)<.5*10**(-k)?(v>0?'+<':'−<')+(10**(-k)).toFixed(k):(v>0?'+':'−')+fmt(Math.abs(v),k));
+const cond=g=>`Re ${g.re} · ${String(g.c).replace('-','−')} °C · ${g.view}`;
+const repeated=series.find(g=>g.values[0].n>1);
+const find=(re,c,view)=>series.find(g=>g.re===re&&g.c===c&&g.view===view);
+const state={part:'unfitted',method:'history',re:474,c:-10,view:'inlet',i:9,rep:6};
+const current=()=>find(state.part==='higher_flow'?1118:state.re,state.c,state.view);
+const chart=$('#chart'),plot=$('#plot');
+function modelNote(g){
+  const i=state.i,t=times[i],tc=fmt(g.values[i].tc,1);
+  const force=`Plate fit at ${t} min, ${tc} °C.`;
+  switch(state.method){
+    case 'history':return `${force} The model starts with zero ice and assumes no heat input from water.`;
+    case 'setpoint':return `The plate is assumed to reach ${String(g.c).replace('-','−')} °C instantly. The published fit gives ${tc} °C at ${t} min.`;
+    case 'persist':return 'Thickness stays at the observed 30 min value. No further growth is assumed.';
+    case 'continuation':return 'Starting from the 30 min reading, conduction alone drives further growth under the fitted plate history.';
+    case 'slope':return 'The six early observations estimate how quickly squared thickness grows with cooling dose.';
+    case 'flux':return `The first six readings give an opposing heat flux of ${fmt(g.w,0)} W/m². It stays fixed for the next 90 minutes.`;
+    case 'transfer':return `Use ${fmt(find(474,g.c,g.view).w,0)} W/m² from Re 474. Start at zero with the Re 1118 plate history and no Re 1118 ice measurements.`;
+  }
+}
+function choose(part,method=preferred[part],g=null,i=state.i){
+  if(g){
+    if(part!=='higher_flow')state.re=g.re;
+    state.c=g.c;state.view=g.view;
+  }
+  state.part=part;state.method=method;state.i=i;
+  if(part==='anchored'&&i<5)state.i=5;
+  const group=current();
+  $('#flow').value=group.re;$('#flow').disabled=part==='higher_flow';
+  $('#temp').value=group.c;$('#view').value=group.view;
+  all('#stage button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.part===part));
+  all('#bars button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.part===part&&b.dataset.m===method));
+  const select=$('#model');
+  select.replaceChildren(...Object.keys(scores[part]).map(m=>new Option(label[m],m)));
+  select.value=method;
+  render();
+}
+function render(){
+  const g=current(),i=state.i,t=times[i],row=g.values[i],v=row.p[state.method],err=v-row.o;
+  const phase=t>30?'Late test':state.part==='anchored'?(t===30?'Shared start':'Fit only'):'Early reading';
+  $('#model-name').textContent=({history:'Plate history',setpoint:'Setpoint',continuation:'Conduction',persist:'Hold',slope:'Slope',flux:'Flux fit',transfer:'Transfer'})[state.method];
+  $('#observed').textContent=fmt(row.o);
+  $('#forecast').textContent=v==null?'—':fmt(v);
+  $('#miss').textContent=v==null?'—':signed(err);
+  $('#condition').textContent=cond(g);
+  $('#model-note').textContent=modelNote(g);
+  $('#time').textContent=`${t} min`;$('#time-class').textContent=phase;
+  $('#prev').disabled=i===0;$('#next').disabled=i===times.length-1;
+  $('#range').textContent=`${row.span?`${row.n} repeats · ${fmt(row.span[0])}–${fmt(row.span[1])} mm${row.n===4?' · Set 3 missing':''}`:'One measured profile'} · Local 20–60 mm mean.`;
+  plot.setAttribute('aria-valuenow',t);
+  const text=`${t} min, ${phase.toLowerCase()}, observed ${fmt(row.o)} mm. ${v==null?'Before the forecast.':`Forecast ${fmt(v)} mm, error ${signed(err)} mm.`}`;
+  plot.setAttribute('aria-valuetext',text);
+  $('#announce').textContent=cond(g)+', '+name[state.method]+'. '+text;
+  graph();
+}
+const line=(x1,y1,x2,y2,stroke,width=1,add='')=>`<line x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}" stroke="${stroke}" stroke-width="${width}" ${add}/>`;
+const text=(x,y,t,anchor='middle',color='#aeb6b7',size=12)=>`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${color}" font-size="${size}">${t}</text>`;
+const dot=(x,y,r,fill,stroke='none',width=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
+const diamond=(x,y,r,fill,stroke='none')=>`<path d="M${x},${y-r}l${r},${r}l-${r},${r}l-${r},-${r}z" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>`;
+function frame(){
+ const w=chart.clientWidth,h=chart.clientHeight,left=w<420?35:38,right=w<420?16:22;
+ const x=t=>left+(w-left-right)*t/120;
+ return {w,h,x,left,right};
+}
+function graph(){
+ const g=current(),m=state.method,n=state.i,anchored=state.part==='anchored';
+ const {w,h,x,left,right}=frame(); if(w<50)return;
+ const small=w<410,bottom=h-30,top=26;
+ const ice='#d4e5e8',coral='#ef988d',ink='#111416',gray='#9da7a8';
+ const observed=g.values.map((v,i)=>[times[i],v.o]);
+ const model=g.values.map((v,i)=>[times[i],v.p[m]]).filter(pt=>pt[1]!=null);
+ if(!anchored)model.unshift([0,0]);
+ const max=Math.max(...model.map(p=>p[1]),...g.values.map(v=>v.span?.[1]??v.o));
+ const step=[1,2,2.5,3,4,5,6,8,10].find(k=>max<=5*k);
+ const scale=step*Math.ceil(max/step);
+ const y=v=>bottom-(bottom-top)*v/scale;
+ const xy=([t,v])=>`${x(t)},${y(v)}`,path=ps=>'M'+ps.map(xy).join('L');
+ let html=`<defs>
+ <linearGradient id="ice" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a3b9be" stop-opacity=".47"/><stop offset="1" stop-color="#779aa6" stop-opacity=".07"/></linearGradient>
+ <linearGradient id="gap" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ba5f56" stop-opacity=".025"/><stop offset="1" stop-color="#d67f73" stop-opacity=".19"/></linearGradient>
+ </defs>`;
+ for(let v=0;v<=scale+.00001;v+=step){
+   html+=line(left,y(v),x(120),y(v),v?'#353b3d':'#6b7173')+text(left-8,y(v)+4,v,'end',gray,small?11:12);
+ }
+ for(const t of [0,30,60,90,120]){
+   html+=text(x(t)+(t===120?right-2:0),bottom+21,t===120?'120 min':t,t===120?'end':'middle',gray,small?11:12);
+ }
+ if(anchored){
+   html+=line(x(30),top-3,x(30),bottom,'#818381',1,'stroke-dasharray="3 4"');
+   html+=text(x(30)+7,top-12,'30 min start','start','#c3c9c7',small?11:12);
+ }
+ html+=`<path d="${path(observed)}L${x(120)},${bottom}H${x(5)}Z" fill="url(#ice)"/>`;
+ const common=observed.filter(p=>p[0]>=model[0][0]);
+ html+=`<path d="${path(common)}L${model.filter(p=>p[0]>=5).reverse().map(xy).join('L')}Z" fill="url(#gap)"/>`;
+ const marker=x(times[n]);
+ html+=line(marker,top-5,marker,bottom,'#c7ccca',1,'opacity=".63"');
+ html+=`<path d="${path(observed)}" fill="none" stroke="${ice}" stroke-width="2.3" stroke-linejoin="round"/>
+ <path d="${path(model)}" fill="none" stroke="${coral}" stroke-dasharray="7 4" stroke-width="2.2" stroke-linejoin="round"/>`;
+ for(let i=0;i<times.length;i++){
+   const q=x(times[i]),v=g.values[i],chosen=i===n,p=v.p[m];
+   if(v.span)html+=line(q,y(v.span[0]),q,y(v.span[1]),ice,2);
+   if(chosen)html+=dot(q,y(v.o),9,'none',ice,1);
+   html+=dot(q,y(v.o),chosen?5.2:small?3:3.8,ice,ink,1.3);
+   if(p!=null){
+    if(chosen&&Math.abs(y(v.o)-y(p))>20)html+=dot(q,y(p),9,'none',coral,1);
+    html+=diamond(q,y(p),chosen?6:small?3.8:4.8,coral,ink);
+   }
+ }
+ html+=`<path d="M${marker-5},${bottom+1}h10l-5,-6Z" fill="${ice}"/>`;
+ chart.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ chart.innerHTML=html;
+}
+function seek(i){
+ const j=Math.max(0,Math.min(times.length-1,i));
+ if(j===state.i)return;
+ state.i=j;render();
+}
+function pointer(e){
+ const {x}=frame(),here=e.clientX-chart.getBoundingClientRect().left;
+ let best=0;
+ for(let i=1;i<times.length;i++)if(Math.abs(here-x(times[i]))<Math.abs(here-x(times[best])))best=i;
+ seek(best);
+}
+plot.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ e.preventDefault();plot.focus({preventScroll:true});plot.setPointerCapture(e.pointerId);pointer(e);
+});
+plot.addEventListener('pointermove',e=>{if(plot.hasPointerCapture(e.pointerId))pointer(e);});
+plot.addEventListener('keydown',e=>{
+ const where={ArrowLeft:state.i-1,ArrowDown:state.i-1,ArrowRight:state.i+1,ArrowUp:state.i+1,PageDown:state.i-3,PageUp:state.i+3,Home:0,End:9};
+ if(e.key in where){e.preventDefault();seek(where[e.key]);}
+});
+$('#prev').onclick=()=>seek(state.i-1);$('#next').onclick=()=>seek(state.i+1);
+$('#model').onchange=e=>choose(state.part,e.target.value);
+$('#temp').onchange=e=>{state.c=Number(e.target.value);render();};
+$('#flow').onchange=e=>{state.re=Number(e.target.value);render();};
+$('#view').onchange=e=>{state.view=e.target.value;render();};
+all('#stage button').forEach(b=>b.onclick=()=>choose(b.dataset.part));
+
+function openGraph(part,method,g,i=9){
+ choose(part,method,g,i);
+ plot.focus({preventScroll:true});
+ (window.innerWidth<846?$('.graphic'):$('#front')).scrollIntoView({block:'start'});
+}
+function populate(){
+ let bars='',worst=`<div class="thead"><span>Forecast</span><span>Bias</span><span>Worst</span><span>Midpoint</span></div>`;
+ for(const [part,title] of Object.entries(stages)){
+  const methods=scores[part],n=Object.values(methods)[0].n;
+  bars+=`<div class="barspace"><h3>${title} <span>${n} comparisons</span></h3>`;
+  worst+=`<h3>${title}</h3>`;
+  for(const [m,d] of Object.entries(methods)){
+   const [j,k,v]=d.worst;
+   const attr=`data-part="${part}" data-m="${m}"`;
+   bars+=`<button ${attr} aria-label="${title}. ${name[m]}, mean absolute error ${fmt(d.mae,3)} mm. Show forecast"><span>${name[m]}</span><i style="--size:${d.mae/12*100}%"></i><b>${fmt(d.mae,3)}</b></button>`;
+   worst+=`<button ${attr} aria-label="${title}. ${name[m]}, bias ${signed(d.bias)}, largest miss ${signed(v)}, midpoint mean absolute error ${fmt(d.mid)} mm. Show ${cond(series[j])} at ${times[k]} minutes"><span>${name[m]}</span><span>${signed(d.bias)}</span><span>${signed(v)}</span><span>${fmt(d.mid)}</span></button>`;
+  }
+  bars+='</div>';
+ }
+ $('#bars').innerHTML=bars;
+ $('#worst').innerHTML=worst;
+ for(const btn of all('#bars button,#worst button')){
+  const {part,m}=btn.dataset;
+  btn.onclick=()=>{
+   if(btn.closest('#worst')){
+    const [j,k]=scores[part][m].worst;
+    openGraph(part,m,series[j],k);
+   }else openGraph(part,m,null,state.i<6?9:state.i);
+  };
+ }
+ const sets=$('#sets');
+ sets.innerHTML='<div aria-hidden="true">'+[1,2,3,4,5].map(i=>`<span>Set ${i}</span>`).join('')+'</div>';
+ for(const [i,t] of times.entries()){
+  const b=document.createElement('button'),n=repeated.values[i].n;
+  b.setAttribute('aria-label',`${t} minutes, ${n} profiles${n===4?', set 3 missing':''}`);
+  b.innerHTML=[1,2,3,4,5].map(r=>r===3&&n===4?'<b>×</b>':'<i></i>').join('')+`<span>${t}</span>`;
+  b.onclick=()=>{state.rep=i;spread();};
+  sets.append(b);
+ }
+}
+function spread(){
+ const i=state.rep,v=repeated.values[i],t=times[i],a=v.span[0],b=v.span[1],avg=v.o;
+ all('#sets button').forEach((button,k)=>button.setAttribute('aria-pressed',k===i));
+ const w=$('#spread').clientWidth,p=44,z=w-44,mid=p+(z-p)*(avg-a)/(b-a);
+ const diagram=[line(p,15,z,15,'#c2d6da',2),line(p,8,p,22,'#c2d6da'),line(z,8,z,22,'#c2d6da'),
+    dot(mid,15,5,'#f19a8a','#111416',1.4),
+    text(p-1,43,fmt(a,3),'middle','#d3dede',13),text(z+1,43,fmt(b,3),'middle','#d3dede',13)].join('');
+ $('#spread').innerHTML=`<div class="row"><b>${t} min · ${v.n} profiles</b><span>Span ${fmt(b-a,3)} mm</span></div>
+ <svg viewBox="0 0 ${w} 64" aria-hidden="true">${diagram}</svg>
+ <span class="sr">Minimum ${fmt(a,3)} mm, maximum ${fmt(b,3)} mm. </span>
+ <p class="sub">The <strong style="color:var(--accent)">mean is ${fmt(avg,3)} mm</strong>. The endpoints mark the lowest and highest local means. The scale resets at each time.</p>`;
+}
+$('#open-series').onclick=()=>openGraph('unfitted','history',repeated,state.rep);
+populate();choose('unfitted');spread();
+let observedWidth=window.innerWidth;
+window.addEventListener('resize',()=>{if(observedWidth!==window.innerWidth){observedWidth=window.innerWidth;graph();spread();}});
+
+</script>
+</body>
+</html>
