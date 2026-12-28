@@ -131,3 +131,27 @@ html.ls-paper[data-theme=dark] .gait .rail { background: #4b5053; }
   html.ls-paper .tt .bar nav { gap: 0 .5rem; margin: 0; }
   html.ls-paper .tt .bar nav a:nth-child(n) { display: grid; }
 }
+
+/* The red ball clears the boundary. The resting mark also works in print. */
+html body a .ls-boundary {
+  width: 34px !important; height: 34px !important; flex: 0 0 auto;
+  display: inline-block; vertical-align: middle; color: inherit;
+  margin: 0; padding: 0; overflow: visible;
+  background: none center / contain no-repeat;
+}
+html body a.mark .ls-boundary { width: 38px !important; height: 38px !important; }
+html body a.ls-signed { display: inline-flex; align-items: center; gap: .34em; white-space: nowrap; }
+html:is([data-theme="dark"],[data-report="index"]) .ls-boundary circle { fill: #ff4b3d; }
+@media screen and (max-width: 720px) {
+  html body a .ls-boundary { width: 29px !important; height: 29px !important; }
+  html body a.mark .ls-boundary { width: 32px !important; height: 32px !important; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  html[data-theme] body a .ls-boundary { background-image: url("../img/boundary-light.gif"); }
+  html:is([data-theme="dark"],[data-report="index"]) body a .ls-boundary { background-image: url("../img/boundary-dark.gif"); }
+  html[data-theme] body a .ls-boundary > g { visibility: hidden; }
+}
+@media (forced-colors: active) {
+  html[data-theme] body a .ls-boundary { background-image:none !important; }
+  html[data-theme] body a .ls-boundary > g { visibility: visible; }
+}
