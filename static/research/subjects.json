@@ -1451,7 +1451,7 @@
     "undergraduate": "Compute position and momentum for one step by both methods. Compare their energies with the exact circular motion.",
     "graduate": "Find the determinant and eigenvalues of each update matrix. Derive the stability interval and a quadratic invariant for symplectic Euler.",
     "library": "LeapCore KernelIR",
-    "library_url": "https://weichenfan.github.io/LeapPage_preview/",
+    "library_url": "https://leansim.org/",
     "coverage": "A closed formula gives the forward Euler ratio. LeapCore KernelIR is the project’s separate representation for step computations.",
     "references": [
       {

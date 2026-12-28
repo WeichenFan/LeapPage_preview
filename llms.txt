@@ -4,59 +4,59 @@
 
 ## Start here
 
-- [Guide](https://weichenfan.github.io/LeapPage_preview/guide.html) gives installation steps, short walkthroughs and their assumptions.
-- [API reference](https://weichenfan.github.io/LeapPage_preview/api.html) lists 1,318 entries with signatures, aliases and source locations.
-- [Agent instructions](https://weichenfan.github.io/LeapPage_preview/guide.html#agents) cover 57 cases. The [robotics guide](https://weichenfan.github.io/LeapPage_preview/guide.html#robotics) separates tested CPU commands from source-reviewed CUDA examples.
-- [Example kit](https://weichenfan.github.io/LeapPage_preview/leansim-examples.zip) contains 50 Python scripts, expected output, a checker, an agent runner and six JSON references. Install the package separately from a checkout you can access.
+- [Guide](https://leansim.org/guide.html) gives installation steps, short walkthroughs and their assumptions.
+- [API reference](https://leansim.org/api.html) lists 1,318 entries with signatures, aliases and source locations.
+- [Agent instructions](https://leansim.org/guide.html#agents) cover 57 cases. The [robotics guide](https://leansim.org/guide.html#robotics) separates tested CPU commands from source-reviewed CUDA examples.
+- [Example kit](https://leansim.org/leansim-examples.zip) contains 50 Python scripts, expected output, a checker, an agent runner and six JSON references. Install the package separately from a checkout you can access.
 
 ## Film and simulation data
 
-- [Air and inertia](https://weichenfan.github.io/LeapPage_preview/motion.html) connects the film with the wingtip model and a mechanical slide and hinge. It includes a [time map and samples](https://weichenfan.github.io/LeapPage_preview/static/motion/data.json), numerical comparisons and four Lean files. The camera moves between separate experiments. The scene is an illustration.
+- [Air and inertia](https://leansim.org/motion.html) connects the film with the wingtip model and a mechanical slide and hinge. It includes a [time map and samples](https://leansim.org/static/motion/data.json), numerical comparisons and four Lean files. The camera moves between separate experiments. The scene is an illustration.
 
 ## Running the new physics examples
 
-- [Adaptive resolution](https://weichenfan.github.io/LeapPage_preview/guide.html#resolution) sets the view, required contact, work and scratch budgets. Check the unmet and unsupported regions before stepping.
-- [Six comparisons](https://weichenfan.github.io/LeapPage_preview/resolution.html) include a measured force sign reversal in a finite spring model. Inspect the [plate histories](https://weichenfan.github.io/LeapPage_preview/static/resolution/plate.json) using the same clock and reference.
-- [Air and inertia](https://weichenfan.github.io/LeapPage_preview/guide.html#motion) exports wingtip tracer samples and a mechanical response to a prescribed speed change. Neither example requires a GPU.
+- [Adaptive resolution](https://leansim.org/guide.html#resolution) sets the view, required contact, work and scratch budgets. Check the unmet and unsupported regions before stepping.
+- [Six comparisons](https://leansim.org/resolution.html) include a measured force sign reversal in a finite spring model. Inspect the [plate histories](https://leansim.org/static/resolution/plate.json) using the same clock and reference.
+- [Air and inertia](https://leansim.org/guide.html#motion) exports wingtip tracer samples and a mechanical response to a prescribed speed change. Neither example requires a GPU.
 
 ## Worked projects
 
 Reproduce against source ee67eccbd83c84ac496c79a1dcc71c7f3fc0feae. Access to the source repository is required. The CPU kit includes the same API revision. The LEAP planner is inside LeapHarness. From the source root run `python -m pip install -e './leapharness/leap[g4]'` and import `lap`. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
 
-- [GPU batches](https://weichenfan.github.io/LeapPage_preview/guide.html#gpu)
-- [Behavior cloning](https://weichenfan.github.io/LeapPage_preview/guide.html#cloning)
-- [Train with PPO](https://weichenfan.github.io/LeapPage_preview/guide.html#rl)
-- [Material accuracy](https://weichenfan.github.io/LeapPage_preview/guide.html#materials)
-- [Extend LeanSim](https://weichenfan.github.io/LeapPage_preview/guide.html#extend)
-- [Project instructions and figure data](https://weichenfan.github.io/LeapPage_preview/static/docs/projects.json) include prompts and checks. In each section, replace @@CODEi@@ with the text of the zero-based entry i in codes.
-- [Drawer evaluation](https://weichenfan.github.io/LeapPage_preview/static/docs/drawer.csv) pairs dense and sparse PPO by training seed. Treat each pair as one observation when estimating uncertainty.
-- [Prediction radii](https://weichenfan.github.io/LeapPage_preview/guide.html#materials/radius) calibrate a tolerance on nine synthetic observations. Compare [held pushes on four surfaces](https://weichenfan.github.io/LeapPage_preview/pushing.html).
-- [Liquid argon](https://weichenfan.github.io/LeapPage_preview/liquid.html) compares the shape of a neighbour distribution and the number of neighbours. Run the [MDAnalysis check](https://weichenfan.github.io/LeapPage_preview/guide.html#materials/argon).
-- [Rock waves](https://weichenfan.github.io/LeapPage_preview/granite.html), [dielectric response](https://weichenfan.github.io/LeapPage_preview/dielectric.html) and [sound absorption](https://weichenfan.github.io/LeapPage_preview/acoustic.html) test how well an earlier measurement predicts a new condition.
-- [Solar power](https://weichenfan.github.io/LeapPage_preview/solar.html) compares resistance corrections on 400 held scans. [Reproduce the calculations](https://weichenfan.github.io/LeapPage_preview/solar-example.zip).
-- [G1 width](https://weichenfan.github.io/LeapPage_preview/width.html) and [target-fitting rate](https://weichenfan.github.io/LeapPage_preview/rate.html) distinguish a completed training run from a confirmed walking result.
-- [Freeze a forecast](https://weichenfan.github.io/LeapPage_preview/guide.html#materials/forecast) before scoring observations. Compare [dry soil](https://weichenfan.github.io/LeapPage_preview/retention.html), [wooden blocks](https://weichenfan.github.io/LeapPage_preview/rocking.html) and [brick wear](https://weichenfan.github.io/LeapPage_preview/abrasion.html).
-- [Hot steel](https://weichenfan.github.io/LeapPage_preview/stiffness.html), [resonance](https://weichenfan.github.io/LeapPage_preview/bendingmodes.html), [flow curves](https://weichenfan.github.io/LeapPage_preview/rheology.html) and [ice growth](https://weichenfan.github.io/LeapPage_preview/freezing.html) test where a model stops working.
-- [G1 tracking](https://weichenfan.github.io/LeapPage_preview/reliability.html) separates learning, transfer and forecast calibration. [Replay the analysis](https://weichenfan.github.io/LeapPage_preview/guide.html#rl/tracking) and compare [reward weights](https://weichenfan.github.io/LeapPage_preview/blend.html) and [changing commands](https://weichenfan.github.io/LeapPage_preview/commands.html).
-- [G1 training](https://weichenfan.github.io/LeapPage_preview/g1.html) compares settings in NablaPO at two batch sizes per study.
-- [Monel expansion](https://weichenfan.github.io/LeapPage_preview/monel.html) shows the five withheld readings for one specimen.
+- [GPU batches](https://leansim.org/guide.html#gpu)
+- [Behavior cloning](https://leansim.org/guide.html#cloning)
+- [Train with PPO](https://leansim.org/guide.html#rl)
+- [Material accuracy](https://leansim.org/guide.html#materials)
+- [Extend LeanSim](https://leansim.org/guide.html#extend)
+- [Project instructions and figure data](https://leansim.org/static/docs/projects.json) include prompts and checks. In each section, replace @@CODEi@@ with the text of the zero-based entry i in codes.
+- [Drawer evaluation](https://leansim.org/static/docs/drawer.csv) pairs dense and sparse PPO by training seed. Treat each pair as one observation when estimating uncertainty.
+- [Prediction radii](https://leansim.org/guide.html#materials/radius) calibrate a tolerance on nine synthetic observations. Compare [held pushes on four surfaces](https://leansim.org/pushing.html).
+- [Liquid argon](https://leansim.org/liquid.html) compares the shape of a neighbour distribution and the number of neighbours. Run the [MDAnalysis check](https://leansim.org/guide.html#materials/argon).
+- [Rock waves](https://leansim.org/granite.html), [dielectric response](https://leansim.org/dielectric.html) and [sound absorption](https://leansim.org/acoustic.html) test how well an earlier measurement predicts a new condition.
+- [Solar power](https://leansim.org/solar.html) compares resistance corrections on 400 held scans. [Reproduce the calculations](https://leansim.org/solar-example.zip).
+- [G1 width](https://leansim.org/width.html) and [target-fitting rate](https://leansim.org/rate.html) distinguish a completed training run from a confirmed walking result.
+- [Freeze a forecast](https://leansim.org/guide.html#materials/forecast) before scoring observations. Compare [dry soil](https://leansim.org/retention.html), [wooden blocks](https://leansim.org/rocking.html) and [brick wear](https://leansim.org/abrasion.html).
+- [Hot steel](https://leansim.org/stiffness.html), [resonance](https://leansim.org/bendingmodes.html), [flow curves](https://leansim.org/rheology.html) and [ice growth](https://leansim.org/freezing.html) test where a model stops working.
+- [G1 tracking](https://leansim.org/reliability.html) separates learning, transfer and forecast calibration. [Replay the analysis](https://leansim.org/guide.html#rl/tracking) and compare [reward weights](https://leansim.org/blend.html) and [changing commands](https://leansim.org/commands.html).
+- [G1 training](https://leansim.org/g1.html) compares settings in NablaPO at two batch sizes per study.
+- [Monel expansion](https://leansim.org/monel.html) shows the five withheld readings for one specimen.
 
 ## Compare a prediction with evidence
 
-1. Open [Prediction error](https://weichenfan.github.io/LeapPage_preview/realism.html) and select the specimen, model and tolerance. Download study.json.
+1. Open [Prediction error](https://leansim.org/realism.html) and select the specimen, model and tolerance. Download study.json.
 2. In the installed environment, run python -m leapsim.agentic realism study.json --require-complete --details > report.json.
 3. Read evidence, n_expected, n_valid, measurement_rows, holdouts, the worst residual per split and next_checks. Treat the exit code as a completeness check. Keep decision limits and individual reading uncertainty separate.
-4. Check [cross-specimen transfer](https://weichenfan.github.io/LeapPage_preview/transfer.html) without fitting the second rod. Both heating cycles use the same reference specimen. Inspect the [calculation controls](https://weichenfan.github.io/LeapPage_preview/thermal.html), [wear observations](https://weichenfan.github.io/LeapPage_preview/graphite.html) and [step-size example](https://weichenfan.github.io/LeapPage_preview/oscillator.html) as separate evidence.
+4. Check [cross-specimen transfer](https://leansim.org/transfer.html) without fitting the second rod. Both heating cycles use the same reference specimen. Inspect the [calculation controls](https://leansim.org/thermal.html), [wear observations](https://leansim.org/graphite.html) and [step-size example](https://leansim.org/oscillator.html) as separate evidence.
 5. For DualX5 task defaults run python -m leapsim.hub.physics_report table/push_t_block_onto_target. Inspect the effective drive and contact settings before loading an asset. This reports requested and effective settings and warnings. An offline report cannot validate a trajectory.
 
 ## How far does a physical model transfer?
 
-- [Check an impact forecast](https://weichenfan.github.io/LeapPage_preview/guide.html#materials/impact) against two baselines. The [audit kit](https://weichenfan.github.io/LeapPage_preview/audit-example.zip) also runs with the Python standard library after extraction.
-- [Separate repeat variation](https://weichenfan.github.io/LeapPage_preview/guide.html#materials/repeats) at new loads. Keep five separate readings outside this four-pair comparison.
-- [Reproduce the motion](https://weichenfan.github.io/LeapPage_preview/guide.html#materials/lead) for a prescribed pencil release. Report the imposed event and calculated recoil separately.
-- [Compare materials](https://weichenfan.github.io/LeapPage_preview/guide.html#materials/materials) across heat capacity, wetting fits and polymer spectra. Check the evidence type with each result.
-- [Check a GPU split](https://weichenfan.github.io/LeapPage_preview/guide.html#gpu/compare) on assigned devices, with a single-device reference.
-- [Read the G1 study](https://weichenfan.github.io/LeapPage_preview/guide.html#rl/humanoid) using the [matched 48-step results](https://weichenfan.github.io/LeapPage_preview/short.html). Separate confirmation cost from throughput.
+- [Check an impact forecast](https://leansim.org/guide.html#materials/impact) against two baselines. The [audit kit](https://leansim.org/audit-example.zip) also runs with the Python standard library after extraction.
+- [Separate repeat variation](https://leansim.org/guide.html#materials/repeats) at new loads. Keep five separate readings outside this four-pair comparison.
+- [Reproduce the motion](https://leansim.org/guide.html#materials/lead) for a prescribed pencil release. Report the imposed event and calculated recoil separately.
+- [Compare materials](https://leansim.org/guide.html#materials/materials) across heat capacity, wetting fits and polymer spectra. Check the evidence type with each result.
+- [Check a GPU split](https://leansim.org/guide.html#gpu/compare) on assigned devices, with a single-device reference.
+- [Read the G1 study](https://leansim.org/guide.html#rl/humanoid) using the [matched 48-step results](https://leansim.org/short.html). Separate confirmation cost from throughput.
 
 ## Can the evidence support a tolerance?
 
@@ -69,21 +69,21 @@ From a checkout, open the materials project in the guide and select “Account f
 
 ## Inspect a different claim
 
-- [Wire transfer](https://weichenfan.github.io/LeapPage_preview/wires.html) scores two predictors on the same platinum specimen. Use the [material guide](https://weichenfan.github.io/LeapPage_preview/guide.html#materials) to regenerate a paired packet. Keep the two calibration readings separate.
-- [Optical glass](https://weichenfan.github.io/LeapPage_preview/glass.html) separates a printed calculation from a measured refractive index. Retrieve the recorded cell and flag before computing the formula.
-- [Viscosity](https://weichenfan.github.io/LeapPage_preview/viscosity.html) exposes a sign conflict at 100 interior mixture conditions. Preserve the tables and flag the conflict. Do not infer predictive accuracy from these scores.
-- [Two graphite films](https://weichenfan.github.io/LeapPage_preview/fragments.html) share a wear budget. Compare identical frames and the volume ledger. Do not infer a fracture probability.
-- [G1 tracking](https://weichenfan.github.io/LeapPage_preview/g1-reward.html) compares four learning rules on 24 shared seeds. Keep failed runs, the training budget and the independent CPU commands separate.
-- [Uncertainty](https://weichenfan.github.io/LeapPage_preview/theory.html#uncertainty/paired) gives conditions for one fixed prediction to be closer at every admissible reading. A formal comparison requires a justified interval.
+- [Wire transfer](https://leansim.org/wires.html) scores two predictors on the same platinum specimen. Use the [material guide](https://leansim.org/guide.html#materials) to regenerate a paired packet. Keep the two calibration readings separate.
+- [Optical glass](https://leansim.org/glass.html) separates a printed calculation from a measured refractive index. Retrieve the recorded cell and flag before computing the formula.
+- [Viscosity](https://leansim.org/viscosity.html) exposes a sign conflict at 100 interior mixture conditions. Preserve the tables and flag the conflict. Do not infer predictive accuracy from these scores.
+- [Two graphite films](https://leansim.org/fragments.html) share a wear budget. Compare identical frames and the volume ledger. Do not infer a fracture probability.
+- [G1 tracking](https://leansim.org/g1-reward.html) compares four learning rules on 24 shared seeds. Keep failed runs, the training budget and the independent CPU commands separate.
+- [Uncertainty](https://leansim.org/theory.html#uncertainty/paired) gives conditions for one fixed prediction to be closer at every admissible reading. A formal comparison requires a justified interval.
 
-- [Rubber memory](https://weichenfan.github.io/LeapPage_preview/memory.html) compares late forecasts and reports a separate silicone series. Keep the 2 s and 60 s denominators separate.
-- [Soft solids](https://weichenfan.github.io/LeapPage_preview/elastomer.html) separates stress at fixed strain from loading new specimens.
-- [Ceramic strength](https://weichenfan.github.io/LeapPage_preview/ceramics.html) holds out one of eight laboratories at a time. Use the [scripts](https://weichenfan.github.io/LeapPage_preview/ceramics-example.zip) with the linked NIST data.
-- [Impact](https://weichenfan.github.io/LeapPage_preview/impact.html) reserves the 25 m/s setting and compares nine balls.
-- [Sliding](https://weichenfan.github.io/LeapPage_preview/friction.html) tests what happens when a time step passes the stop.
-- [Sapphire](https://weichenfan.github.io/LeapPage_preview/sapphire.html) reproduces calorimetry with five held temperatures.
-- [G1 reward shape](https://weichenfan.github.io/LeapPage_preview/matched.html) compares a probability score with a matched smooth score and stock NablaPO. Keep confirmation cost separate from throughput.
-- [Correction windows](https://weichenfan.github.io/LeapPage_preview/tracking.html) and [training horizons](https://weichenfan.github.io/LeapPage_preview/horizon.html) change different parts of the learner.
+- [Rubber memory](https://leansim.org/memory.html) compares late forecasts and reports a separate silicone series. Keep the 2 s and 60 s denominators separate.
+- [Soft solids](https://leansim.org/elastomer.html) separates stress at fixed strain from loading new specimens.
+- [Ceramic strength](https://leansim.org/ceramics.html) holds out one of eight laboratories at a time. Use the [scripts](https://leansim.org/ceramics-example.zip) with the linked NIST data.
+- [Impact](https://leansim.org/impact.html) reserves the 25 m/s setting and compares nine balls.
+- [Sliding](https://leansim.org/friction.html) tests what happens when a time step passes the stop.
+- [Sapphire](https://leansim.org/sapphire.html) reproduces calorimetry with five held temperatures.
+- [G1 reward shape](https://leansim.org/matched.html) compares a probability score with a matched smooth score and stock NablaPO. Keep confirmation cost separate from throughput.
+- [Correction windows](https://leansim.org/tracking.html) and [training horizons](https://leansim.org/horizon.html) change different parts of the learner.
 
 ## Give an agent a task
 
@@ -91,24 +91,24 @@ Extract the kit. In its directory, use python agent.py list to see every ID. Rea
 
 The run command returns a JSON record with the expected and observed stdout, errors and environment. Exit 0 means matching output, 1 means an example failed and 2 means the request or catalog is invalid. Report the installed revision separately from the example revision. Verify the arithmetic in each brief independently.
 
-- [Arm motion](https://weichenfan.github.io/LeapPage_preview/guide.html#agents/arm-motion) compares kinematics with command response.
-- [Crystal modes](https://weichenfan.github.io/LeapPage_preview/guide.html#agents/mode-fit) checks a fitted frequency against a harmonic model.
-- [Uncertainty](https://weichenfan.github.io/LeapPage_preview/guide.html#agents/reach-risk) distinguishes interval widths and path crossing probabilities.
-- [Action gradients](https://weichenfan.github.io/LeapPage_preview/guide.html#agents/gradient-step) separates control sensitivity and an optimizer step.
+- [Arm motion](https://leansim.org/guide.html#agents/arm-motion) compares kinematics with command response.
+- [Crystal modes](https://leansim.org/guide.html#agents/mode-fit) checks a fitted frequency against a harmonic model.
+- [Uncertainty](https://leansim.org/guide.html#agents/reach-risk) distinguishes interval widths and path crossing probabilities.
+- [Action gradients](https://leansim.org/guide.html#agents/gradient-step) separates control sensitivity and an optimizer step.
 
 ## Structured references
 
-- [Task catalog](https://weichenfan.github.io/LeapPage_preview/static/docs/cases.json) — choose a case ID and read examples, requires, prompt, check, diagnose and scope.
-- [Robot commands](https://weichenfan.github.io/LeapPage_preview/static/docs/robotics.json) — inspect requirements, verification and scope. Optional data and CUDA are separate.
+- [Task catalog](https://leansim.org/static/docs/cases.json) — choose a case ID and read examples, requires, prompt, check, diagnose and scope.
+- [Robot commands](https://leansim.org/static/docs/robotics.json) — inspect requirements, verification and scope. Optional data and CUDA are separate.
 
-- [Walkthroughs](https://weichenfan.github.io/LeapPage_preview/static/docs/recipes.json) — select by id, read requires, then compare the complete stdout with expected. Use apis to find related entries.
-- [Subject examples](https://weichenfan.github.io/LeapPage_preview/static/docs/subjects.json) — inspect parameter limits, units and response.limit. The script and checker name is subject- followed by the id.
-- [API index](https://weichenfan.github.io/LeapPage_preview/static/docs/api.json) — resolve items by id or aliases. The status contract denotes an interface. The status declared records a source definition and does not establish that the example ran.
-- [Reach tube](https://weichenfan.github.io/LeapPage_preview/static/docs/reach.json) — compare output from the installed module leapsim.examples.kernelir_reach_tube with output, low and high. The interval applies to the specified load law and horizon.
+- [Walkthroughs](https://leansim.org/static/docs/recipes.json) — select by id, read requires, then compare the complete stdout with expected. Use apis to find related entries.
+- [Subject examples](https://leansim.org/static/docs/subjects.json) — inspect parameter limits, units and response.limit. The script and checker name is subject- followed by the id.
+- [API index](https://leansim.org/static/docs/api.json) — resolve items by id or aliases. The status contract denotes an interface. The status declared records a source definition and does not establish that the example ran.
+- [Reach tube](https://leansim.org/static/docs/reach.json) — compare output from the installed module leapsim.examples.kernelir_reach_tube with output, low and high. The interval applies to the specified load law and horizon.
 
 ## Reproduce one result
 
-Read [the pendulum example](https://weichenfan.github.io/LeapPage_preview/static/docs/examples/pendulum.py). In an extracted kit, run python check.py pendulum. Success prints PASS pendulum. A missing module calls for checking the environment against the [setup guide](https://weichenfan.github.io/LeapPage_preview/guide.html#setup).
+Read [the pendulum example](https://leansim.org/static/docs/examples/pendulum.py). In an extracted kit, run python check.py pendulum. Success prints PASS pendulum. A missing module calls for checking the environment against the [setup guide](https://leansim.org/guide.html#setup).
 
 Report the source revision, Python and dependency versions, inputs, units, assumptions and observed output. Preserve differences from the reference. A matching printout checks the example at its displayed precision. It cannot establish a mathematical proof or real-world performance.
 
