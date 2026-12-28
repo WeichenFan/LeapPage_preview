@@ -9,6 +9,10 @@
 - [Agent instructions](https://weichenfan.github.io/LeapPage_preview/guide.html#agents) cover 57 cases. The [robotics guide](https://weichenfan.github.io/LeapPage_preview/guide.html#robotics) separates tested CPU commands from source-reviewed CUDA examples.
 - [Example kit](https://weichenfan.github.io/LeapPage_preview/leapsim-examples.zip) contains 50 Python scripts, expected output, a checker, an agent runner and six JSON references. Install the package separately from a checkout you can access.
 
+## Film and simulation data
+
+- [Air and inertia](https://weichenfan.github.io/LeapPage_preview/motion.html) connects the film with the wingtip model and a mechanical slide and hinge. It includes a [time map and samples](https://weichenfan.github.io/LeapPage_preview/static/motion/data.json), numerical comparisons and four Lean files. The camera moves between separate experiments. The scene is an illustration.
+
 ## Running the new physics examples
 
 - [Adaptive resolution](https://weichenfan.github.io/LeapPage_preview/guide.html#resolution) sets the view, required contact, work and scratch budgets. Check the unmet and unsupported regions before stepping.

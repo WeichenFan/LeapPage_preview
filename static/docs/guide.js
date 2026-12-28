@@ -1,5 +1,5 @@
 import {resolution} from './resolution.js?v=aira6d9db48e';
-import {motion} from './motion.js?v=aira6d9db48e';
+import {motion} from './motion.js?v=flight48';
 import {ownTask} from './own-task.js';
 import {projectPage,wireProject,projectJump} from './projects.js?v=1228v';
 import {tabletop,coverage,wireCoverage} from './tabletop.js';

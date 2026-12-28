@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en" class="ls-paper" data-report="motion"><head>
+<script src="static/themes/theme.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air and inertia · LeapSim</title>
+<meta name="description" content="Trace the wingtip vortices and the moving test fixture in the LeapSim film. Compare tracer speeds, drive acceleration and the resulting head and slide motion.">
+<meta name="theme-color" content="#faf9f6">
+<link rel="icon" href="static/img/brand.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/paper/edition.css">
+<link rel="stylesheet" href="static/motion/index.css">
+<script type="module" src="static/motion/index.js"></script>
+<script type="module" src="static/motion/compare.js"></script>
+
+<link rel="stylesheet" href="static/themes/theme.css">
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="bar bound" id="top">
+<a class="mark" href="./" aria-label="LeapSim home"><svg viewBox="0 0 37 34" width="36" height="34" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<nav aria-label="Sections"><a href="./#subjects">Subjects</a><a href="./#archive">Law library</a><a href="materials.html">Materials</a><a href="films.html">Films</a><a class="api" href="api.html">API</a></nav>
+<button type="button" hidden class="ls-theme" aria-label="Switch appearance">
+<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
+<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
+</button>
+<a class="manual" href="guide.html">User manual <i aria-hidden="true">↗</i></a></header>
+<main id="main" tabindex="-1" class="bound motion">
+<header class="opening">
+  <div>
+    <h1>Air and inertia</h1>
+    <nav aria-label="Film studies"><a href="#wake"><b>01</b> Wingtip wake</a><a href="#seat"><b>02</b> Seat response</a></nav>
+  </div>
+  <p>A sailplane leaves two spirals in the air. Inside a moving car, the seat lurches forward before the head follows. Follow the same camera, then examine each motion on its own clock.</p>
+</header>
+<figure id="film" aria-label="Continuous studio film">
+  <video id="traverse" tabindex="0" controls muted playsinline preload="none" width="1920" height="1080" aria-label="LeapSim studio film" aria-describedby="film-text" poster="static/lab/traverse.webp" src="static/lab/traverse.mp4">
+    <track kind="captions" srclang="en" label="Scene descriptions" src="static/lab/traverse.vtt">
+    <a href="static/lab/traverse.mp4">Open the film</a>
+  </video>
+  <p id="movie-note" role="status" hidden></p>
+  <figcaption id="film-caption">
+    <div class="jump"><button id="jump-wing" type="button" aria-controls="traverse" disabled>Play wing <i aria-hidden="true">↗</i></button><button id="jump-car" type="button" aria-controls="traverse" disabled>Play seat <i aria-hidden="true">↗</i></button></div>
+    <span id="clock">The film slows during each experiment.</span>
+  </figcaption>
+</figure>
+<details class="description">
+  <summary>Follow the wing and the seat in the film</summary>
+  <div class="notes" id="film-text">
+    <div>
+      <h3>Above the road</h3>
+      <p>The camera follows a banking sailplane. Bright smoke trails from both tips. Seen from behind, the left trail rolls clockwise and the right trail rolls counterclockwise. The view descends towards the moving car.</p>
+    </div>
+    <div>
+      <h3>Through the window</h3>
+      <p>A black and yellow target marks the mannequin’s head. As the car speeds up, the target moves back relative to the car, then swings forward. The lower marker tracks the slide. The camera moves on while the numerical record continues through braking.</p>
+    </div>
+  </div>
+</details>
+<noscript><p>Enable JavaScript for linked diagrams. The film, model notes and <a href="static/motion/data.json">recorded values</a> are available without it.</p></noscript>
+<p id="load-error" role="status" hidden></p>
+
+<section class="experiment" id="wake" aria-labelledby="wake-title">
+  <header>
+    <h2 id="wake-title"><b>01</b> The wingtip wake</h2>
+    <p>Imagine a straight row of tracers released outwards from each wingtip. The inner tracers turn through a larger angle in the same time. The row winds into a spiral.</p>
+  </header>
+  <div id="wake-live" hidden>
+    <div class="spread">
+      <figure class="studio" aria-labelledby="orbit-title">
+        <div class="row"><h3 id="orbit-title">Looking forward</h3><span id="release-distance"></span></div>
+        <svg id="orbits" viewBox="0 0 476 238" role="img" aria-label="Mirrored tracer rows in sections that move down with the cores"></svg>
+        <figcaption class="sideheads"><span>Port <i aria-hidden="true">↻</i></span><span>Starboard <i aria-hidden="true">↺</i></span></figcaption>
+      </figure>
+      <figure class="graph">
+        <div class="row"><h3>Speed around the core</h3><span>m/s</span></div>
+        <svg class="plot" id="speed" role="img" aria-label="Tangential speed by distance from the vortex centre"></svg>
+        <figcaption>Radius from the centre in metres</figcaption>
+      </figure>
+    </div>
+    <div class="controls">
+      <div class="dial">
+        <label for="radius">Tracer radius</label><output for="radius" id="radius-value" aria-live="off"></output>
+        <input type="range" id="radius" min="0" step="1" aria-controls="orbits speed wake-values">
+      </div>
+      <div class="dial">
+        <label for="age">Time since release</label><output for="age" id="age-value" aria-live="off"></output>
+        <input type="range" id="age" min="0" step="1" aria-controls="orbits wake-values">
+      </div>
+    </div>
+    <dl class="metrics" id="wake-values">
+      <div><dt id="rate-label">Angular rate</dt><dd id="rate"></dd></div>
+      <div><dt>Tangential speed</dt><dd id="linear"></dd></div>
+      <div><dt>Tracer turns</dt><dd id="turns"></dd></div>
+      <div><dt>Core descent</dt><dd id="descent"></dd></div>
+    </dl>
+    <div class="reading">
+      <h3>Where does speed peak?</h3>
+      <p id="wake-reading"></p>
+    </div>
+  </div>
+  <details>
+    <summary>Release geometry, circulation and sources</summary>
+    <div class="notes">
+      <div>
+        <h3>Read the two sections</h3>
+        <p>Both views look along the direction of travel. The port vortex rotates clockwise and the starboard vortex rotates counterclockwise. The sections move with their descending centres. We bring the two centres closer together on the page to show the detail at each tip.</p>
+        <p>The thin horizontal line marks the initial row. The bright curve shows equal-age tracers. The red point follows the selected radius. Each frame in the film contains smoke of many ages, so moving the age control changes the section independently of playback.</p>
+        <p>In the film, a steady trail and a short pulse of introduced smoke start just behind each wingtip. Their brightness and thickness are artistic choices. This model omits changing circulation, diffusion, turbulence and interaction with the ground.</p>
+      </div>
+      <div>
+        <h3>A prescribed pair of vortices</h3>
+        <p>The illustrative glider has a 21 m span and a mass of 540 kg. It banks at 14° with 29 m/s horizontal speed. A uniform loading assumption sets constant circulation Γ from the wing-normal force, air density of 1.225 kg/m³, path speed and span.</p>
+        <p class="equation">ω(r) = Γ / [2π(r² + a²)]<br>v(r) = r ω(r) &nbsp;·&nbsp; φ = ω(r) τ</p>
+        <p id="wake-law">The core radius is a. The other vortex supplies a uniform downward speed across each section. Each tracer retains the wing orientation at release.</p>
+        <p class="source"><a href="https://www.pa.op.dlr.de/wirbelschleppe/publ/PAS.pdf#page=7">Gerz, Holzäpfel &amp; Darracq, <cite>Commercial aircraft wake vortices</cite></a>, equations 1 and 4 and table 2, give the loading and descent scales. <a href="https://ntrs.nasa.gov/api/citations/20160010017/downloads/20160010017.pdf#page=8">Nash’at N. Ahmad, equation 23</a>, gives the Burnham–Hallock profile.</p>
+      </div>
+    </div>
+  </details>
+  <details id="lift-study" class="variation">
+  <summary>Change the wing at fixed lift</summary>
+  <div class="variant">
+    <div class="notes">
+      <div>
+        <h3>Where does the wing carry its load?</h3>
+        <p>Choose a wing and twist its tips down. The solver adjusts the angle at the wing root to hold total lift constant. Moving lift inboard can ease bending at the root while increasing the power spent on induced drag.</p>
+      </div>
+      <div>
+        <h3>A separate calculation</h3>
+        <p>The film uses a uniform load. Here we project the glider’s 16 wing stations onto a plane and compare them with an ellipse of equal area. Both wings span 21 m and carry 5,456 N at 29.01 m/s. The model treats both halves symmetrically.</p>
+      </div>
+    </div>
+    <p class="variant-note" id="lift-status">Loading the finite-wing calculation…</p>
+    <div id="lift-workbench" hidden>
+      <div class="controls">
+        <div class="events" role="group" aria-label="Planform">
+          <button type="button" id="wing-original" aria-pressed="true">Projected glider</button>
+          <button type="button" id="wing-ellipse" aria-pressed="false">Ellipse</button>
+        </div>
+        <div class="dial"><label for="twist">Tip twist</label><output for="twist" id="twist-value"></output>
+          <input type="range" id="twist" min="0" max="6" step="1" value="4" aria-controls="span-load lift-metrics">
+        </div>
+      </div>
+      <div class="spread">
+        <figure class="chart-pane">
+          <figcaption>Lift along the span <span>N/m</span></figcaption>
+          <svg id="span-load" role="img" viewBox="0 0 440 229"></svg>
+          <p class="curves"><span>Selected wing</span><span>Untwisted ellipse</span></p>
+        </figure>
+        <div class="local-state">
+          <div class="dial"><label for="station">From the centre</label><output for="station" id="station-value"></output>
+            <input type="range" id="station" min="0" max="64" step="1" value="21" aria-controls="span-load local-load">
+          </div>
+          <dl id="local-load">
+            <div><dt>Local chord</dt><dd id="chord"></dd></div>
+            <div><dt>Lift per metre</dt><dd id="lift-metre"></dd></div>
+            <div><dt>Downwash</dt><dd id="downwash"></dd></div>
+          </dl>
+          <p class="variant-note">Negative downwash means air moves up. The tip value is sensitive to resolution, so we leave it out.</p>
+        </div>
+      </div>
+      <dl class="metrics" id="lift-metrics">
+        <div><dt>Root incidence</dt><dd id="root-inc"></dd></div>
+        <div><dt>Induced power</dt><dd id="total-power"></dd></div>
+        <div><dt>Above minimum</dt><dd id="excess-power"></dd></div>
+        <div><dt>Root moment</dt><dd id="bend-moment"></dd></div>
+      </dl>
+      <p id="modes-info" class="variant-note"></p>
+    </div>
+    <div class="notes">
+      <div><h3>Why the angle changes</h3>
+        <p>With the drawing’s 1.3° root angle and 4.7° of tip twist, this flat model gives about 715 N at 64 modes. Matching 5,456 N requires a different angle. Flattening the drawing removes the raised tips. The calculation also omits camber and assumes a linear lift slope of 2π per radian.</p>
+        <p class="source">The model covers induced drag alone. Root moment is the bending moment on one side. The shapes and loads are illustrative.</p></div>
+      <div><h3>The power floor</h3>
+        <p>The first harmonic sets lift. Higher harmonics add nonnegative terms to induced drag. At a given lift and span, a pure first harmonic gives the lowest power in this model.</p>
+        <p class="source">See Warren F. Phillips, <a href="https://catalogimages.wiley.com/images/db/pdf/9780470539750.excerpt.pdf#page=52"><cite>Mechanics of Flight</cite>, §1.8, equations 1.8.3–1.8.6</a>. The Lean file checks finite sums with real coefficients, including the zero-lift case. It assumes the coefficient formulas.</p>
+        <p><a href="static/motion/wing.json" download>14 calculations ↓</a> · <a href="static/motion/Drag.lean" download>Drag.lean ↓</a></p></div>
+    </div>
+  </div>
+</details>
+  <details id="wake-checks">
+    <summary>How far does the smoke move if both vortices act on every tracer?</summary>
+    <div class="notes">
+      <div><h3>Two ways to move the air</h3>
+        <p>In the film, each spiral sinks as a unit. In the second model, a tracer feels both vortices at its own position. The difference grows or shrinks with the tracer’s age and distance from the core.</p>
+        <table class="compare"><caption>Position difference in mm</caption><thead><tr><th scope="col">Cloud</th><th scope="col">Samples</th><th scope="col">Median</th><th scope="col">Max.</th></tr></thead><tbody><tr><th scope="row">Trail</th><td>4,352</td><td>0.45</td><td>5.39</td></tr><tr><th scope="row">Pulse</th><td>2,304</td><td>0.25</td><td>4.06</td></tr><tr><th scope="row">Return</th><td>1,792</td><td>0.44</td><td>5.26</td></tr></tbody></table>
+        <p class="source">We sampled 128 tracers per wing per instant. The largest difference across 8,448 comparisons was 5.39 mm. Doubling the integration steps from 128 to 256 changed positions by at most 0.434 µm in these samples. Both models use the same frozen release plane.</p>
+        <p><a href="static/motion/wake.csv" download>Download the comparisons ↓</a></p></div>
+      <div><h3>What the equations establish</h3>
+        <p>For a positive core radius and circulation magnitude, the fastest swirl occurs exactly at the core radius. Moving farther out increases the enclosed circulation even as the speed falls.</p>
+        <p>Five Lean results cover radius, inverse rotation, the speed maximum, enclosed circulation and the descent formula. Rotation assumes a sine and cosine pair on the unit circle.</p>
+        <p><a href="static/motion/Wing.lean" download>Wing.lean ↓</a> · <a href="api.html#leapsim.examples.wing_wake.trace">Python API ↗</a></p>
+        <p class="source">We compared the statements separately and replayed the proofs with leanchecker and con-leche. The proofs cover real arithmetic. They leave airflow measurements, the tracer integrator and the rendered smoke open.</p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="experiment" id="seat" aria-labelledby="seat-title">
+  <header>
+    <h2 id="seat-title"><b>02</b> Head lag and rebound</h2>
+    <p>The car gains 1.2 m/s in 80 milliseconds. Watch the whiplash motion of the mechanical test dummy. The slide lags behind the car, and the mass above the hinge keeps moving after the push ends. Follow the two markers relative to the car.</p>
+  </header>
+  <div id="seat-live" hidden>
+    <div class="spread">
+      <figure class="studio">
+        <div class="row"><h3>Car frame</h3><span>Forward →</span></div>
+        <svg id="fixture" viewBox="0 0 448 258" role="img" aria-label="The head centre, hinge and spring slide relative to their upright starting positions">
+          <defs>
+            <linearGradient id="nickel"><stop stop-color="#969792"/><stop offset=".35" stop-color="#fefbf3"/><stop offset="1" stop-color="#a1a29f"/></linearGradient>
+            <linearGradient id="seat-rail" x2="0" y2="1"><stop stop-color="#dad8d3"/><stop offset="1" stop-color="#626365"/></linearGradient>
+          </defs>
+          <g fill="none" stroke="#8a8b8b" stroke-width="1">
+            <path d="M224 15V236" stroke-dasharray="3 5"/>
+            <path d="M92 78H356M92 206H356" stroke-dasharray="2 5"/>
+            <circle cx="224" cy="78" r="43" stroke-dasharray="4 5"/>
+            <circle cx="224" cy="206" r="12" stroke-dasharray="4 5"/>
+          </g>
+          <path d="M53 174V230H395" fill="none" stroke="#949594" stroke-width="4"/>
+          <path d="M63 234H396" stroke="#505152" stroke-width="2"/>
+          <rect x="65" y="221" width="313" height="7" rx="2" fill="url(#seat-rail)"/>
+          <path id="spring" stroke="#dfdcd5" stroke-width="2" stroke-linejoin="round" fill="none"/>
+          <path id="damper" stroke="#c4c2bb" stroke-width="3"/>
+          <path d="M54 205H77 M110 197H77V213H110" fill="none" stroke="#c4c2bb" stroke-width="2"/>
+          <g id="slide">
+            <rect x="-40" y="-16" width="80" height="31" rx="5" fill="#505255" stroke="#c7c7c1"/>
+            <path d="M-34 10H34" stroke="#babbb7"/>
+          </g>
+          <g id="lever">
+            <path d="M0 0V-128" stroke="#747473" stroke-width="13"/>
+            <path d="M-2 0V-128" stroke="#f9f6ed" stroke-width="3"/>
+            <circle cy="-128" r="43" fill="#27292b" stroke="url(#nickel)" stroke-width="2"/>
+            <circle cy="-128" r="37" fill="none" stroke="#666"/>
+            <g transform="translate(0 -128)">
+              <circle r="24" fill="#151515" stroke="url(#nickel)" stroke-width="2"/>
+              <path d="M0 -21A21 21 0 0 1 21 0H0ZM0 21A21 21 0 0 1 -21 0H0Z" fill="#f8bd21"/>
+              <circle r="3.2" fill="#ff928b" stroke="#141516"/>
+            </g>
+            <circle r="12" fill="#181a1c" stroke="url(#nickel)" stroke-width="2"/>
+            <circle r="5" fill="#f5f3ec"/>
+          </g>
+        </svg>
+        <figcaption>Dashed outlines mark the starting pose.</figcaption>
+      </figure>
+      <figure class="graph">
+        <div class="row"><h3>Motion over time</h3><span>Seconds</span></div>
+        <svg class="plot" id="response" role="img" aria-label="Prescribed acceleration and the two displacements relative to the vehicle over time"></svg>
+        <figcaption class="key"><span>Car · m/s²</span><span>Head · mm</span><span>Slide · mm</span></figcaption>
+      </figure>
+    </div>
+    <div class="seat-tools">
+      <div class="dial">
+        <label for="sample">Time in the fixture</label><output for="sample" id="sample-value" aria-live="off"></output>
+        <input type="range" id="sample" min="0" step="1" aria-controls="fixture response seat-values sample-frame">
+      </div>
+      <div class="events" role="group" aria-label="Jump to an event">
+        <button id="peak" type="button">Push</button>
+        <button id="lag" type="button">Max lag</button>
+        <button id="return" type="button">Rebound</button>
+        <button id="brake" type="button">Braking</button>
+        <button id="stop" type="button">Stop</button>
+      </div>
+    </div>
+    <p class="unseen" role="status" id="selection"></p>
+    <dl class="metrics" id="seat-values">
+      <div><dt>Acceleration</dt><dd id="accel"></dd></div>
+      <div><dt>Head offset</dt><dd id="head"></dd></div>
+      <div><dt>Slide offset</dt><dd id="torso"></dd></div>
+      <div><dt>Pitch</dt><dd id="pitch"></dd></div>
+    </dl>
+    <div class="reading">
+      <div><h3>After the push</h3><button type="button" id="sample-frame" aria-controls="traverse">See nearest film frame ↑</button></div>
+      <p id="seat-reading"></p>
+    </div>
+  </div>
+  <details>
+    <summary>Two coupled motions, one prescribed drive</summary>
+    <div class="notes">
+      <div>
+        <h3>The moving base</h3>
+        <p>The car starts at 19.2 m/s. From 0.15 to 0.23 s the acceleration follows a squared sine pulse with a peak of 30 m/s². Speed then holds at 20.4 m/s until braking begins at 1.2 s.</p>
+        <p id="seat-law">The slide and hinge start at rest relative to the car. A fourth-order Runge–Kutta integrator advances the coupled equations. The applied motion of the car is independent of the fixture.</p>
+        <p>The film uses a variable playback rate. The upper trace is car acceleration, and the lower two are offsets in the car. The time control steps through saved samples. They include extra points around extrema and a shortened final integration step. During playback the chart uses the closest saved sample to the displayed frame. The frame button finds the closest film time to the selected sample, even after the camera leaves the car.</p>
+      </div>
+      <div>
+        <h3>The pivoted mass</h3>
+        <p>An 18 kg slide carries a 4 kg test mass 0.220 m above its hinge. The hinge and slide each have a spring and a damper. Positive displacement points forward. For slide offset q and forward pitch θ, the head centre moves by</p>
+        <p class="equation">Δy = q + L sin θ<br>Δz = L (cos θ − 1)</p>
+        <p class="source">The planar coupling follows <a href="https://underactuated.mit.edu/acrobot.html">Russ Tedrake, <cite>Underactuated Robotics</cite>, chapter 3, the cart-pole equations</a>. Here the angle starts upright, with added centroidal inertia and compliant supports.</p>
+        <p>The mannequin illustrates an uncalibrated mechanical fixture. The example includes no collision or human response model.</p>
+      </div>
+    </div>
+  </details>
+  <details id="base-study" class="variation">
+  <summary>Let the seat push back on the car</summary>
+  <div class="variant">
+    <div class="notes">
+      <div>
+        <h3>What changes when the base can move?</h3>
+        <p>The film holds the car to a prescribed motion. In this separate test, a force drives the base. The slide and hinge carry 22 kg. As they resist the drive, their reaction changes the base speed and head motion.</p>
+      </div>
+      <div>
+        <h3>A lighter base feels more of the load</h3>
+        <p>For each mass, the external force equals the bare base mass times the same acceleration command. In the reference run an extra actuator cancels the seat reaction. Both runs end at 1.2 s, before braking.</p>
+      </div>
+    </div>
+    <p class="variant-note" id="drive-status">Loading the coupled calculation…</p>
+    <div id="drive-workbench" hidden>
+      <div class="controls">
+        <div class="dial"><label for="mass">Bare base</label><output for="mass" id="mass-value"></output>
+          <input type="range" id="mass" min="0" max="4" step="1" value="1" aria-controls="mass-trace drive-metrics">
+        </div>
+        <div class="dial"><label for="drive-time">Time</label><output for="drive-time" id="drive-time-value"></output>
+          <input type="range" id="drive-time" min="0" step="1" aria-controls="mass-trace drive-readout">
+        </div>
+      </div>
+      <div class="spread">
+        <figure class="chart-pane">
+          <figcaption>Head offset in the car <span>mm</span></figcaption>
+          <svg id="mass-trace" role="img" viewBox="0 0 440 229"></svg>
+          <p class="curves"><span>Coupled</span><span>Prescribed motion</span></p>
+        </figure>
+        <div class="local-state">
+          <div class="events" role="group" aria-label="Choose drive time">
+            <button type="button" id="drive-pulse">Push</button><button type="button" id="drive-lag">Max lag</button><button type="button" id="drive-end">Coast</button>
+          </div>
+          <dl id="drive-readout">
+            <div><dt>Reaction on base</dt><dd id="load-back"></dd></div>
+            <div><dt>Base speed</dt><dd id="base-speed"></dd></div>
+            <div><dt>Head offset</dt><dd id="mass-head"></dd></div>
+          </dl>
+          <p class="variant-note">Forward is positive. A negative reaction opposes forward motion. Time follows the saved samples.</p>
+        </div>
+      </div>
+      <dl class="metrics" id="drive-metrics">
+        <div><dt>Prescribed lag</dt><dd id="fixed-lag"></dd></div>
+        <div><dt>Coupled lag</dt><dd id="two-lag"></dd></div>
+        <div><dt>Peak force</dt><dd id="peak-reaction"></dd></div>
+        <div><dt>End speed</dt><dd id="coast-speed"></dd></div>
+      </dl>
+    </div>
+    <div class="notes">
+      <div><h3>One force, two effects</h3>
+        <p>The slide’s spring and damper push the fixture one way and the base the other. These internal forces cancel when we count total momentum. The time integral of the force on the base explains its speed difference from the reference.</p>
+      </div>
+      <div><h3>What the checks cover</h3>
+        <p>Five Lean identities relate reaction force, momentum, power, a shared integration step and the two energy accounts. The model assumes a translating test rig and no wheel dynamics. The fixture is uncalibrated and models no human response.</p>
+        <p><a href="static/motion/drive.json" download>Five masses and reference ↓</a> · <a href="static/motion/Drive.lean" download>Drive.lean ↓</a></p></div>
+    </div>
+  </div>
+</details>
+  <details id="seat-checks">
+    <summary>Did the camera catch the largest displacement?</summary>
+    <div class="notes">
+      <div><h3>The peak falls between samples</h3>
+        <p>The 1,200 Hz record gives 47.46 mm of rearward travel at 260.83 ms. The independent solution reaches its turning point 0.204 ms later. The film runs at 30 frames per second and slows as the head tilts back.</p>
+        <table class="compare"><caption>Difference in head position at the saved times</caption><thead><tr><th scope="col">Rate (Hz)</th><th scope="col">Samples</th><th scope="col">Max. (µm)</th></tr></thead><tbody><tr><th scope="row">300</th><td>1,090</td><td>0.0427</td></tr><tr><th scope="row">600</th><td>2,179</td><td>0.00263</td></tr><tr><th scope="row">1,200</th><td>4,356</td><td>0.000163</td></tr></tbody></table>
+        <p class="source">The reference projects the mass matrix from Cartesian coordinates, then integrates with DOP853 in separate intervals for the pulse, coasting and braking. The table compares the two solutions at identical times through the stop.</p>
+        <p><a href="static/motion/seat.csv" download>Download selected samples ↓</a></p></div>
+      <div><h3>What the equations establish</h3>
+        <p>Positive masses and rotational inertia keep the determinant of the mass matrix positive at every angle. The two joint accelerations therefore have a unique solution.</p>
+        <p>Four Lean results cover the determinant, its lower bound, the acceleration formulas and instantaneous power balance given the stated rates.</p>
+        <p><a href="static/motion/Seat.lean" download>Seat.lean ↓</a> · <a href="api.html#leapsim.examples.seat_pulse.run">Python API ↗</a></p>
+        <p class="source">For both downloads, use a Mathlib project and run <code>lake env lean Seat.lean</code> or <code>lake env lean Wing.lean</code>. The checks cover algebra. They leave time integration, finite precision and calibration open.</p>
+      </div>
+    </div>
+  </details>
+</section>
+<nav class="references" aria-label="Explore further">
+  <a href="static/motion/data.json" download>Download the plotted data <i aria-hidden="true">↓</i></a>
+  <a href="resolution.html">Adaptive resolution <i aria-hidden="true">↗</i></a>
+  <a href="guide.html#motion">Run the examples <i aria-hidden="true">↗</i></a>
+</nav>
+</main>
+<footer class="bound"><a href="#top">LeapSim <i aria-hidden="true">↑</i></a><nav aria-label="More resources"><a href="guide.html">User manual</a><a href="api.html">API</a><a href="materials.html">Materials</a><a href="theory.html">Proofs</a><a href="films.html">Films</a><a href="experiments.html#measurements">All experiments</a></nav></footer>
+</body></html>

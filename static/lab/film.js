@@ -54,7 +54,7 @@
     const ticket = ++generation;
     video.muted = true;
     if (!video.hasAttribute('src')) {
-      video.src = mobile.matches ? 'static/lab/loop-mobile.mp4?v=orbit8' : 'static/lab/loop.mp4?v=orbit8';
+      video.src = mobile.matches ? 'static/lab/flight-mobile.mp4?v=air48' : 'static/lab/flight.mp4?v=air48';
     }
     pending = true;
     paint();

@@ -48,5 +48,5 @@ export function motion(header) {
     details('Compare a second run',
       sample('Shell · coast after the pulse', 'python -m leapsim.examples.seat_pulse --out coast.npz') +
       `<p>Inspect the summary. The unbraked record ends at 1.2 s with speed 20.4 m/s. Both runs prescribe vehicle motion. The wake uses an idealized circulation and the fixture uses illustrative masses and springs. These checks establish internal consistency under those assumptions.</p>`) +
-    `<div class="action-links"><a href="api.html#leapsim.examples.wing_wake.trace">Wing model ↗</a><a href="api.html#leapsim.examples.seat_pulse.run">Seat model ↗</a><a href="https://github.com/WeichenFan/LeapSim/blob/a6d9db48ebe9d82e826f81f9cb5bf42b76f481eb/docs/wing_and_seat.md">Derivations and tests ↗</a></div>`;
+    `<div class="action-links"><a href="motion.html#film">Watch the film ↗</a><a href="motion.html#wake">Wake model and sources ↗</a><a href="motion.html#seat">Seat model and sources ↗</a></div>`;
 }
