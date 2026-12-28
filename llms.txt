@@ -1,17 +1,23 @@
 # LeapSim
 
-> Python examples and API metadata for simulation and model analysis. The reference uses LeapSim 0.1.6 at source revision 7267f547d997fbc187c43870f112ceade98c4391.
+> Python examples and API metadata for simulation and model analysis. The reference uses LeapSim 0.1.6 at source revision a6d9db48ebe9d82e826f81f9cb5bf42b76f481eb.
 
 ## Start here
 
 - [Guide](https://weichenfan.github.io/LeapPage_preview/guide.html) gives installation steps, short walkthroughs and their assumptions.
-- [API reference](https://weichenfan.github.io/LeapPage_preview/api.html) lists 1,212 entries with signatures, aliases and source locations.
+- [API reference](https://weichenfan.github.io/LeapPage_preview/api.html) lists 1,318 entries with signatures, aliases and source locations.
 - [Agent instructions](https://weichenfan.github.io/LeapPage_preview/guide.html#agents) cover 57 cases. The [robotics guide](https://weichenfan.github.io/LeapPage_preview/guide.html#robotics) separates tested CPU commands from source-reviewed CUDA examples.
 - [Example kit](https://weichenfan.github.io/LeapPage_preview/leapsim-examples.zip) contains 50 Python scripts, expected output, a checker, an agent runner and six JSON references. Install the package separately from a checkout you can access.
 
+## Running the new physics examples
+
+- [Adaptive resolution](https://weichenfan.github.io/LeapPage_preview/guide.html#resolution) sets the view, required contact, work and scratch budgets. Check the unmet and unsupported regions before stepping.
+- [Six comparisons](https://weichenfan.github.io/LeapPage_preview/resolution.html) include a measured force sign reversal in a finite spring model. Inspect the [plate histories](https://weichenfan.github.io/LeapPage_preview/static/resolution/plate.json) using the same clock and reference.
+- [Air and inertia](https://weichenfan.github.io/LeapPage_preview/guide.html#motion) exports wingtip tracer samples and a mechanical response to a prescribed speed change. Neither example requires a GPU.
+
 ## Worked projects
 
-Reproduce against source 7267f547d997fbc187c43870f112ceade98c4391. Access to the source repository is required. The archived CPU example kit retains its embedded reference from 24557da806455b2070854ae5be6df8c66eb6572f. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
+Reproduce against source a6d9db48ebe9d82e826f81f9cb5bf42b76f481eb. Access to the source repository is required. The archived CPU example kit retains its embedded reference from 24557da806455b2070854ae5be6df8c66eb6572f. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
 
 - [GPU batches](https://weichenfan.github.io/LeapPage_preview/guide.html#gpu)
 - [Behavior cloning](https://weichenfan.github.io/LeapPage_preview/guide.html#cloning)

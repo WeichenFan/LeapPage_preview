@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en" class="ls-paper" data-report="resolution"><head>
+<script src="static/themes/theme.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adaptive resolution · LeapSim</title>
+<meta name="description" content="Explore six recorded LeapSim experiments, from gripper feedback to the static equilibrium of ideal spring stacks spanning a micrometre or a kilometre.">
+<meta name="theme-color" content="#faf9f6">
+<link rel="icon" href="static/img/brand.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/paper/edition.css">
+<link rel="stylesheet" href="static/resolution/index.css">
+<link rel="stylesheet" href="static/resolution/plate.css">
+<script type="module" src="static/resolution/index.js"></script>
+<script type="module" src="static/resolution/plate.js"></script>
+
+<link rel="stylesheet" href="static/themes/theme.css">
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="bar bound" id="top">
+<a class="mark" href="./" aria-label="LeapSim home"><svg viewBox="0 0 37 34" width="36" height="34" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="17" rx="9" ry="14" transform="rotate(25 12 17)"/><ellipse cx="18.5" cy="17" rx="9" ry="14" transform="rotate(25 18.5 17)"/><ellipse cx="25" cy="17" rx="9" ry="14" transform="rotate(25 25 17)"/></g></svg>LeapSim</a>
+<nav aria-label="Sections"><a href="./#subjects">Subjects</a><a href="./#archive">Law library</a><a href="materials.html">Materials</a><a href="films.html">Films</a><a class="api" href="api.html">API</a></nav>
+<button type="button" hidden class="ls-theme" aria-label="Switch appearance">
+<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
+<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
+</button>
+<a class="manual" href="guide.html">User manual <i aria-hidden="true">↗</i></a></header>
+<main id="main" class="bound resolution">
+<header class="intro">
+  <div>
+    <h1>Adaptive resolution</h1>
+    <nav aria-label="In this chapter">
+      <a href="#chain"><b>01</b> Force</a><a href="#gap"><b>02</b> Heat</a><a href="#drawer"><b>03</b> Drawer</a><a href="#contact"><b>04</b> Contact</a><a href="#stack"><b>05</b> Stack</a><a href="#plates"><b>06</b> Plates</a><a href="#replay">Reproduce <span aria-hidden="true">↓</span></a>
+    </nav>
+  </div>
+  <p>Where should a simulation spend its next calculation? Follow a contact after it leaves the camera view, then check the force, heat or motion against a full calculation.</p>
+</header>
+<noscript><p>Enable JavaScript for interactive plots. The reports and the commands to reproduce them are <a href="#replay">available below</a>.</p></noscript>
+
+<section class="chapter" id="chain" aria-labelledby="chain-title">
+  <header class="chapter-head">
+    <h2 id="chain-title"><b>01</b> The force outside the frame</h2>
+    <p>One atom in column 0 starts 0.5 pm out of place. The view moves from column 1 to 6 after step 12. Can the solver still recover the force on the front plate?</p>
+  </header>
+  <p id="chain-status" role="status">Loading recorded force samples…</p>
+  <div id="chain-panel" hidden>
+    <div class="tools">
+      <div class="choices" role="group" aria-label="Column resolution" id="chain-mode">
+        <button type="button" data-mode="camera" aria-pressed="true">Camera</button>
+        <button type="button" data-mode="task" aria-pressed="false">Task</button>
+        <button type="button" data-mode="mixed" aria-pressed="false">Mixed</button>
+        <button type="button" data-mode="coarse" aria-pressed="false">Coarse</button>
+        <button type="button" data-mode="full" aria-pressed="false">Full</button>
+      </div>
+      <p class="hint" id="chain-hint"></p>
+    </div>
+    <div class="pair">
+      <figure class="studio">
+        <div class="stage-label"><span>Task <strong>00</strong></span><span id="view-label"></span></div>
+        <svg id="columns" role="img" viewBox="0 0 480 220" aria-label="Column resolution diagram">
+          <defs>
+            <linearGradient id="plate" x1="0" y1="0" x2="0.98" y2="0.16">
+              <stop stop-color="#70757b"/><stop offset=".12" stop-color="#edebe5"/>
+              <stop offset=".57" stop-color="#616365"/><stop offset=".8" stop-color="#c9ccc8"/><stop offset="1" stop-color="#45494c"/>
+            </linearGradient>
+            <radialGradient id="silver" cx=".26" cy=".2" r=".85">
+              <stop stop-color="#fffef8"/><stop offset=".28" stop-color="#deded7"/><stop offset=".74" stop-color="#7a7c81"/><stop offset="1" stop-color="#33383e"/>
+            </radialGradient>
+            <radialGradient id="signal" cx=".26" cy=".2" r=".9">
+              <stop stop-color="#fff3df"/><stop offset=".25" stop-color="#ffa89d"/><stop offset=".76" stop-color="#cb5251"/><stop offset="1" stop-color="#742225"/>
+            </radialGradient>
+          </defs>
+          <g id="column-map"></g>
+        </svg>
+        <figcaption><span>● Active &nbsp; ○ Paused</span><span id="view-state"></span></figcaption>
+      </figure>
+      <figure class="signal">
+        <div class="plot-head">
+          <h3>Column 0 <span>· pN</span></h3>
+          <div class="switch" role="group" aria-label="Force plot" id="force-field">
+            <button type="button" data-mode="force" aria-pressed="true">Force</button>
+            <button type="button" data-mode="error" aria-pressed="false">Error</button>
+          </div>
+        </div>
+        <svg id="force-plot" class="plot" role="img" aria-label="Force history"></svg>
+        <figcaption class="values">
+          <span class="chosen" id="force-read"></span><span class="reference" id="force-ref"></span>
+          <span id="force-error"></span>
+        </figcaption>
+      </figure>
+    </div>
+    <div class="scrub">
+      <label for="step">Step <strong id="step-no"></strong> / 24</label>
+      <input id="step" type="range" min="1" max="24" step="1" value="7" aria-describedby="chain-description">
+      <span id="step-time"></span>
+      <button type="button" id="switch-view">View change <span aria-hidden="true">↦</span></button>
+    </div>
+    <dl class="measure">
+      <div><dt>Active atoms</dt><dd id="active"></dd></div>
+      <div><dt>Bonds evaluated / limit</dt><dd id="bonds"></dd></div>
+      <div><dt>View pitch</dt><dd id="pitch"></dd></div>
+      <div><dt>Platen displacement</dt><dd id="platen"></dd></div>
+    </dl>
+    <p class="unseen" role="status" id="chain-live"></p>
+    <p class="note" id="chain-description">The red ring marks the initially displaced atom above the front plate. The view requests 250 pm spacing and moves at the dashed line. Dots show the mean force over each step, positive toward the backing. Error is the selected value minus Full.</p>
+  </div>
+  <div class="finding">
+    <h3>Same work, different answers.</h3>
+    <p>At <strong>279 bond evaluations per step</strong>, Camera missed the entire signal. Giving the same budget to Task cut the maximum absolute force error from <strong>12.017 pN</strong> to <strong>0.0302 pN</strong>. The view then fell short of its requested detail.</p>
+  </div>
+  <details>
+    <summary>Compare all five runs and inspect assumptions</summary>
+    <div class="notes">
+      <div>
+        <table>
+          <caption>Across 24 steps, relative to Full</caption>
+          <thead><tr><th scope="col">Mode</th><th scope="col">Bond<br>evaluations</th><th scope="col">Max |ΔF|<br>pN</th><th scope="col">Max |Δx|<br>fm</th></tr></thead>
+          <tbody id="chain-table"></tbody>
+        </table>
+        <p class="note">ΔF is the step mean force error for column 0. Δx is the front plate’s position error. The diagram shows the resolution plan, with marker sizes exaggerated for legibility.</p>
+      </div>
+      <div>
+        <p>Eight synthetic harmonic chains join two free plates. Each has nine atoms of mass 4 × 10⁻²⁶ kg, spaced 250 pm apart. The springs have stiffness 40 N/m. Every mode uses eight substeps per step, each about 1.976 fs.</p>
+        <p>Coarse levels advance fewer anchors and retain the other modes in memory. Paused modes can hold energy without transmitting its effect. Full resolves every atom on the same finite time grid. These bonded columns have no collision model or material calibration.</p>
+        <p><a href="https://www.phy.cuhk.edu.hk/~pmhui/course/phys4450/download/0/PHY4450-Chapter6-part2.pdf#page=2">CUHK PHYS4450, Ch. 6, Part 2, Eq. 9 ↗</a> gives the nearest-neighbour law. The boundaries, perturbation and observation policy are specific to this example.</p>
+      </div>
+    </div>
+  </details>
+  <details id="proof">
+    <summary>Why two bonds can hide energy <span>Four Lean proofs</span></summary>
+    <div class="notes">
+      <figure class="proof-figure">
+        <p>Take three sites with signed displacements <var>x</var>, <var>y</var> and <var>z</var> from rest. Both springs have stiffness <var>k</var> &gt; 0.</p>
+        <div class="equation">
+          <div><var>r</var> = <var>y</var> − (<var>x</var> + <var>z</var>)/2</div>
+          <div><var>U</var> = <var>k</var>(<var>z</var> − <var>x</var>)²/4 + <strong><var>kr</var>²</strong></div>
+        </div>
+        <figcaption>Hold the ends at rest. Moving the middle atom by <strong>0.5 pm</strong> leaves the span unchanged, yet the two 40 N/m springs store <strong>10⁻²³ J</strong>. All of it sits in the residual term.</figcaption>
+      </figure>
+      <div>
+        <dl class="lemmas">
+          <dt>series</dt><dd>Sharing the middle force equally between the ends gives a spring of stiffness <var>k</var>/2.</dd>
+          <dt>residual</dt><dd>The potential energy exceeds its minimum by <var>kr</var>² for fixed ends.</dd>
+          <dt>carry</dt><dd>Moving the middle by the mean endpoint increment preserves <var>r</var>. Both descriptions give the same change in potential energy.</dd>
+          <dt>kick</dt><dd>Equal and opposite impulses preserve the momentum of one positive-mass body and its fully resolved atom in one update.</dd>
+        </dl>
+      </div>
+    </div>
+    <p class="scope">Lean checked these local identities over the reals. Separate examples used exact fractions. The link to the solver rests on a manual reading of the code. Trajectory error, floating-point arithmetic, global energy conservation and material accuracy remain outside these proofs.</p>
+    <div class="proof-links"><a class="download" href="static/resolution/column.lean" download>Lean source <span aria-hidden="true">↓</span></a><span>With Mathlib, run <code>lake env lean column.lean</code></span></div>
+  </details>
+</section>
+
+<section class="chapter" id="gap" aria-labelledby="gap-title">
+  <header class="chapter-head">
+    <h2 id="gap-title"><b>02</b> Heat across a moving gap</h2>
+    <p>Two cool pads approach a warm plate through argon. Follow the heat into each pad or inspect the 1 mm strip at its wider end. Each world has a different target clearance.</p>
+  </header>
+  <p id="gap-status" role="status">Loading recorded heat exchanges…</p>
+  <div id="gap-panel" hidden>
+    <div class="tools">
+      <div class="choices" role="group" aria-label="Heat resolution" id="gap-mode">
+        <button type="button" data-mode="adaptive" aria-pressed="true">Adaptive</button>
+        <button type="button" data-mode="narrow" aria-pressed="false">Narrow</button>
+        <button type="button" data-mode="jump" aria-pressed="false">Jump</button>
+        <button type="button" data-mode="full" aria-pressed="false">Full</button>
+      </div>
+      <p class="hint" id="gap-hint"></p>
+    </div>
+    <div class="plot-head filters">
+      <div class="switch" role="group" aria-label="Observed area" id="gap-area">
+        <button type="button" data-mode="pad" aria-pressed="false">Whole pad</button>
+        <button type="button" data-mode="strip" aria-pressed="true">1 mm strip</button>
+      </div>
+      <div class="switch" role="group" aria-label="Heat plot" id="gap-field">
+        <button type="button" data-mode="heat" aria-pressed="false">Heat</button>
+        <button type="button" data-mode="error" aria-pressed="true">Error</button>
+      </div>
+    </div>
+    <div class="pair worlds" id="worlds"></div>
+    <template id="gap-world">
+      <figure>
+        <div class="plot-head"><h3></h3><span class="unit"></span></div>
+        <svg class="plot" role="img" aria-label="Heat history"></svg>
+        <figcaption>
+          <div class="values"><span class="chosen"></span><span class="reference"></span><span class="delta"></span></div>
+          <div class="counter" aria-hidden="true"><i></i><b></b></div>
+          <div class="counts"></div>
+        </figcaption>
+      </figure>
+    </template>
+    <div class="scrub heat-time">
+      <label for="exchange">Exchange <strong id="exchange-no"></strong> / 50</label>
+      <input id="exchange" type="range" min="1" max="50" step="1" value="50" aria-describedby="gap-description">
+      <span id="exchange-time"></span>
+    </div>
+    <dl class="measure">
+      <div><dt>Kinetic columns</dt><dd id="selected"></dd></div>
+      <div><dt>Strip targets missed</dt><dd id="missed"></dd></div>
+      <div><dt>Velocity updates</dt><dd id="updates"></dd></div>
+      <div><dt>Full updates</dt><dd id="updates-full"></dd></div>
+    </dl>
+    <p class="unseen" role="status" id="gap-live"></p>
+    <p class="note" id="gap-description">Each dot marks one exchange. Heat accumulates over time. Error is the selected heat minus Full. Bars count kinetic columns out of 64 per world. The tick marks how many gaps qualify as narrow. Updates accumulate across both worlds.</p>
+  </div>
+  <div class="finding">
+    <h3>What did the strip cost?</h3>
+    <p>Adaptive used <strong>45.49% fewer velocity updates</strong> than Full. Over both worlds and all 50 exchanges its mean absolute strip heat error was <strong>0.070 µJ</strong>. Narrow saved more updates but raised that error to <strong>0.428 µJ</strong>.</p>
+  </div>
+  <details>
+    <summary>Compare all four runs and inspect memory use</summary>
+    <div class="notes">
+      <div>
+        <table>
+          <caption>Totals and mean absolute errors for both worlds</caption>
+          <thead><tr><th scope="col">Mode</th><th scope="col">Velocity<br>updates</th><th scope="col">Pad<br>µJ</th><th scope="col">Strip<br>µJ</th></tr></thead>
+          <tbody id="gap-table"></tbody>
+        </table>
+        <p class="note">The reference solves 32 spatial cells in each of 128 gas columns. A packed distribution takes 24,576 bytes per resolved column. Adaptive permits 88 slots, or 2,162,688 bytes for one such distribution. The full 3,145,728-byte gas state stays allocated, alongside other solver memory.</p>
+      </div>
+      <div>
+        <p>The 4 × 0.8 mm pads start at 295 K above a 320 K plate. Argon at 1,000 Pa transfers heat every 2 ms without exerting a mechanical force. The model assumes fully accommodating walls.</p>
+        <p>Adaptive must resolve gaps narrower than three molecular path scales. It spends remaining slots on the observed strip, aiming for 4 µm sampling there. It stops if the mandatory set cannot fit. Other runs use independent budgets.</p>
+        <p>The two clearances are prescribed targets for the lowest corner. A column leaving the kinetic solve transfers its gas through the side balance. On return it starts a fresh distribution at the current wall temperatures.</p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="chapter" id="drawer" aria-labelledby="drawer-title">
+  <header class="chapter-head">
+    <h2 id="drawer-title"><b>03</b> The warmth of a drawer pull</h2>
+    <p>A copper plate touches the pull of a yellow birch drawer held 40 mm open. Halfway through two seconds, the microscope shifts from a guide rail to the tray floor. The pull stays outside the view.</p>
+  </header>
+  <p id="drawer-status" role="status">Loading recorded drawer sections…</p>
+  <div id="drawer-panel" hidden>
+    <div class="tools">
+      <div class="choices" role="group" id="drawer-mode" aria-label="Thermal resolution">
+        <button type="button" data-mode="camera" aria-pressed="true">Camera</button>
+        <button type="button" data-mode="adaptive" aria-pressed="false">Adaptive</button>
+        <button type="button" data-mode="full" aria-pressed="false">Full</button>
+      </div>
+      <p class="hint" id="drawer-hint"></p>
+    </div>
+    <div class="pair">
+      <figure class="studio">
+        <div class="stage-label"><span>Yellow birch</span><span id="drawer-view"></span></div>
+        <svg id="drawer-plan" viewBox="0 0 480 224" role="img" aria-label="Drawer in plan and selected section">
+          <defs>
+            <linearGradient id="birch" x1="0" y1="0" x2=".2" y2="1">
+              <stop stop-color="#ecdbb5"/><stop offset=".52" stop-color="#b99b75"/><stop offset="1" stop-color="#826a4b"/>
+            </linearGradient>
+            <linearGradient id="copper" x1="0" y1="1" x2="1" y2=".4">
+              <stop stop-color="#883b2b"/><stop offset=".21" stop-color="#ed956d"/>
+              <stop offset=".32" stop-color="#ffcda1"/><stop offset=".51" stop-color="#c96b4f"/><stop offset="1" stop-color="#803526"/>
+            </linearGradient>
+            <pattern id="timber" width="122" height="17" patternUnits="userSpaceOnUse">
+              <path d="M0 2C12 2 20 5 38 3S94 2 122 2M0 4C40 4 57 7 90 5S112 4 122 4M0 14C24 14 49 9 70 13S109 14 122 14M0 16H122" stroke="#fff0c8" stroke-width=".4" opacity=".5" fill="none"/>
+              <path d="M0 9C15 9 41 12 52 10S91 9 122 9M0 1C33 1 67 5 81 2S103 1 122 1" stroke="#341f16" stroke-width=".35" opacity=".62" fill="none"/>
+            </pattern>
+          </defs>
+          <g id="drawer-map"></g>
+        </svg>
+        <figcaption class="inspect">
+          <label>Inspect <select id="drawer-inspect" aria-describedby="drawer-note"><option value="">Follow view</option></select></label>
+          <span id="drawer-cells"></span>
+        </figcaption>
+      </figure>
+      <figure class="signal">
+        <div class="plot-head">
+          <h3>Pull <span id="drawer-unit">· J</span></h3>
+          <div class="switch" role="group" id="drawer-field" aria-label="Pull measurement">
+            <button type="button" data-mode="heat" aria-pressed="true">Heat</button>
+            <button type="button" data-mode="rise" aria-pressed="false">Cell rise</button>
+          </div>
+        </div>
+        <svg id="drawer-plot" class="plot" role="img" aria-label="Recorded pull heat"></svg>
+        <figcaption class="values">
+          <span class="chosen" id="drawer-read"></span><span class="reference" id="drawer-ref"></span><span id="drawer-delta"></span>
+        </figcaption>
+      </figure>
+    </div>
+    <div class="scrub">
+      <label for="drawer-step">Step <strong id="drawer-no"></strong> / 40</label>
+      <input type="range" id="drawer-step" min="1" max="40" step="1" value="20" aria-describedby="drawer-note">
+      <span id="drawer-time"></span>
+      <button type="button" id="drawer-switch">View change <span aria-hidden="true">↦</span></button>
+    </div>
+    <dl class="measure">
+      <div><dt>Pull cells</dt><dd id="pull-count"></dd></div>
+      <div><dt>Pull spacing</dt><dd id="pull-pitch"></dd></div>
+      <div><dt>Copper plate</dt><dd id="plate-temp"></dd></div>
+      <div><dt>Face entries this step</dt><dd id="drawer-work"></dd></div>
+    </dl>
+    <p class="unseen" role="status" id="drawer-live"></p>
+    <p class="note" id="drawer-note">The crosshair marks the microscope. Brighter wood indicates finer grids. The copper patch covers the pull. Inspect a section to see its grid enlarged through the thickness. The plot shows accumulated heat or the contact cell’s rise from 295 K. The dashed line marks the view change.</p>
+    <p id="drawer-target"></p>
+  </div>
+  <div class="finding">
+    <h3>Why the two curves coincide</h3>
+    <p>Adaptive and Full both deliver <strong>3.370 J</strong> to the pull. They use the same 64 cells there, and the model deliberately insulates the nine sections from one another. Coarsening the other eight cannot affect this contact. Camera uses just one cell in the pull and delivers <strong>0.848 J</strong>.</p>
+  </div>
+  <details>
+    <summary>Inspect the thermal model and compare work</summary>
+    <div class="notes">
+      <div>
+        <table>
+          <caption>After two seconds, across all nine sections</caption>
+          <thead><tr><th scope="col">Mode</th><th scope="col">Heun face<br>entries</th><th scope="col">Heat<br>J</th><th scope="col">Contact<br>cell K</th></tr></thead>
+          <tbody id="drawer-table"></tbody>
+        </table>
+        <p class="note">Each Heun substep evaluates two face arrays. These counts exclude grid changes, external coupling and memory overhead. They measure numerical work alone. All runs keep 64 temperature entries per section between steps. Grouping cells discards the temperature differences within them.</p>
+      </div>
+      <div>
+        <p>The 110 × 90 × 50 mm tray and its guide are two bodies. The nine regions divide their collision geometry into thermal sections. Each conducts only across its shortest dimension.</p>
+        <p>The model places a uniform 1 mm copper plate at 315 K on a 26 × 36 mm pull face. The wood starts at 295 K. The synthetic contact combines an assumed conductance of 120 W/(m² K) with the resistance of half a wood cell. A larger cell increases that resistance.</p>
+        <p>The microscope requests 120 µm spacing within a 24 × 24 pixel view. It tests bounding boxes without occlusion, so the guide floor underneath can also request detail. The model assumes contact throughout. These temperatures have no experimental calibration.</p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="chapter" id="contact" aria-labelledby="contact-title">
+  <header class="chapter-head">
+    <h2 id="contact-title"><b>04</b> When should the gripper lift?</h2>
+    <p>A tilted pad presses a plate. Each millisecond, a virtual tactile strip records how the load is distributed across the pad. A large enough turning moment can change the next command.</p>
+  </header>
+  <p id="contact-status" role="status">Loading the four recorded press sequences…</p>
+  <div id="contact-panel" hidden>
+    <div class="tools">
+      <div class="choices" role="group" id="contact-mode" aria-label="Gripper feedback policy">
+        <button type="button" data-mode="adaptive" aria-pressed="true">Adaptive</button>
+        <button type="button" data-mode="full" aria-pressed="false">Full</button>
+        <button type="button" data-mode="offscreen" aria-pressed="false">Offscreen</button>
+        <button type="button" data-mode="scripted" aria-pressed="false">Scripted</button>
+      </div>
+      <p class="hint" id="contact-hint"></p>
+    </div>
+    <div class="pair">
+      <figure class="studio">
+        <div class="step-pair">
+          <div><span id="cmd-at"></span><strong id="cmd-now"></strong></div>
+          <span aria-hidden="true">→</span>
+          <div><span id="cmd-after"></span><strong id="cmd-next"></strong></div>
+        </div>
+        <p id="trip-state"></p>
+        <svg id="contact-strip" role="img" viewBox="0 0 464 138" aria-label="Filtered force across the pad">
+          <defs>
+            <linearGradient id="bin-wall" x1="0" y1="1" x2="0" y2="0">
+              <stop stop-color="#302f2e"/><stop offset="1" stop-color="#181b1e"/>
+            </linearGradient>
+            <linearGradient id="bin-signal" x1="0" y1="1" x2="0" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 10) scale(1 100)">
+              <stop stop-color="#ad3a37"/><stop offset=".75" stop-color="#ff9586"/><stop offset="1" stop-color="#fff0cc"/>
+            </linearGradient>
+          </defs>
+          <g id="contact-bars"></g>
+        </svg>
+        <figcaption><span id="bin-caption"></span><span id="camera-view"></span></figcaption>
+      </figure>
+      <figure class="signal">
+        <div class="plot-head">
+          <h3 id="contact-axis">Pad · mN·m</h3>
+          <div class="switch" role="group" id="contact-field" aria-label="Feedback plot">
+            <button type="button" data-mode="moment" aria-pressed="true">Moment</button>
+            <button type="button" data-mode="height" aria-pressed="false">Height</button>
+          </div>
+        </div>
+        <svg id="contact-plot" class="plot" role="img" aria-label="Sensor and command detail"></svg>
+        <figcaption class="values">
+          <span class="chosen" id="contact-read"></span><span class="reference" id="contact-ref"></span>
+          <span id="contact-difference"></span>
+        </figcaption>
+      </figure>
+    </div>
+    <div class="scrub">
+      <label for="contact-tick">Tick <strong id="contact-no"></strong> / 160</label>
+      <input type="range" id="contact-tick" min="1" max="160" step="1" value="53" aria-describedby="contact-note">
+      <span id="contact-time"></span>
+      <button type="button" id="contact-next">Next tick <span aria-hidden="true">→</span></button>
+    </div>
+    <dl class="measure">
+      <div><dt>Pad load this tick</dt><dd id="contact-load"></dd></div>
+      <div><dt>Filtered load</dt><dd id="contact-filter"></dd></div>
+      <div><dt>Pad bins</dt><dd id="contact-bins"></dd></div>
+      <div><dt>Updates this tick</dt><dd id="contact-work"></dd></div>
+    </dl>
+    <p id="contact-note" class="note"></p>
+    <p id="contact-live" class="unseen" role="status"></p>
+    <table class="outcomes">
+      <caption>Select a sensor trip or lift tick to inspect that instant.</caption>
+      <thead><tr><th scope="col">Mode</th><th scope="col">Trip<br>tick</th><th scope="col">Lift<br>tick</th><th scope="col">Impulse<br>mN·s</th><th scope="col">Strip<br>updates</th></tr></thead>
+      <tbody id="contact-table"></tbody>
+    </table>
+  </div>
+  <div class="finding">
+    <h3>Two milliseconds later</h3>
+    <p>Adaptive and Full both start lifting on tick <strong>54</strong>. With the camera held on the guides, Offscreen starts on <strong>56</strong>. Those two extra press ticks raise total normal impulse from <strong>11.84 to 16.64 mN·s</strong>. Scripted logs the same trip as Adaptive but waits until tick <strong>97</strong>.</p>
+  </div>
+  <details>
+    <summary>How the strip works and what a positive gap means</summary>
+    <div class="notes">
+      <div>
+        <p>The simulated 4 × 0.8 × 0.4 mm pad starts 60 µm above a dry plate. A spring drive changes its unloaded target from −6 µm to 60 µm on withdrawal. Only the sensor grid changes resolution. The mechanics use the same solver and time step.</p>
+        <p>The strip assigns each solved normal impulse to a bin along the pad’s projected width. It divides by 1 ms and filters each force with a 6 ms time constant. Changing bins preserves the total filtered load but loses spatial detail.</p>
+        <p>Each bin’s filtered force times its signed distance from the centre contributes to the moment. With a positive current load, a magnitude of at least 2.4 mN·m triggers a lift command for the next tick. The fallback is tick 97. Scripted always follows that schedule.</p>
+      </div>
+      <div>
+        <p><strong>Detection precedes the solve.</strong> The constraint can limit closing speed while the detected gap is still positive. Even tiny positive values count. These rows cannot establish a physical force across empty space or the exact time of touch.</p>
+        <p id="gap-impulse"></p>
+        <p>Work counts cover the three strips. They exclude remapping, planning, diagnostics, mechanics and data transfer. The controller and sensor are illustrative. No hardware calibration or timing benchmark applies.</p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="chapter" id="stack" aria-labelledby="stack-title">
+  <header class="chapter-head">
+    <h2 id="stack-title"><b>05</b> A gauge a kilometre away</h2>
+    <p>Stretch eight parallel strands by 0.01%. A microscope looks at the west end. The task needs the extension of a single spring at the east end. Can the middle be stored in two records?</p>
+  </header>
+  <p id="stack-status" role="status">Loading the four equilibrium cases…</p>
+  <div id="stack-panel" hidden>
+    <div class="tools">
+      <div class="choices" id="stack-span" role="group" aria-label="Stack length">
+        <button type="button" data-mode="kilometre" aria-pressed="true">1 km</button>
+        <button type="button" data-mode="compact" aria-pressed="false">1.024 µm</button>
+      </div>
+      <div class="switch" id="stack-long" role="group" aria-label="Kilometre spring pattern">
+        <button type="button" data-mode="insert" aria-pressed="true">With insert</button>
+        <button type="button" data-mode="plain" aria-pressed="false">All host</button>
+      </div>
+      <div class="switch" id="stack-compact" role="group" aria-label="Compact field storage" hidden>
+        <button type="button" data-mode="reduced" aria-pressed="true">Reduced</button>
+        <button type="button" data-mode="explicit" aria-pressed="false">Explicit</button>
+      </div>
+    </div>
+    <div class="pair">
+      <figure class="studio">
+        <div class="stage-label"><span>West · Microscope</span><strong>East · Task gauge</strong></div>
+        <svg id="stack-map" viewBox="0 0 480 208" role="img" aria-label="Eight parallel strands with a gauge at each end">
+          <defs>
+            <linearGradient id="stack-metal" x1="0" y1="0" x2="1" y2=".12">
+              <stop stop-color="#818587"/><stop offset=".24" stop-color="#eeece3"/><stop offset=".48" stop-color="#8e9395"/><stop offset="1" stop-color="#373b3f"/>
+            </linearGradient>
+            <radialGradient id="stack-atom" cx=".28" cy=".24" r=".84">
+              <stop stop-color="#fffaf0"/><stop offset=".43" stop-color="#d2d0c8"/><stop offset="1" stop-color="#55595e"/>
+            </radialGradient>
+          </defs>
+          <g id="stack-art"></g>
+        </svg>
+        <figcaption><span>Host · 40 N/m</span><span id="stack-key"></span></figcaption>
+      </figure>
+      <div class="stack-sections">
+        <table>
+          <caption>Select a section to inspect its records.</caption>
+          <thead><tr><th scope="col">Section</th><th scope="col">Records</th><th scope="col">Extension</th></tr></thead>
+          <tbody id="stack-table"></tbody>
+        </table>
+        <p class="note" id="stack-detail" role="status"></p>
+      </div>
+    </div>
+    <dl class="measure">
+      <div><dt>End force</dt><dd id="stack-force"></dd></div>
+      <div><dt>East gauge · first bond</dt><dd id="stack-bond"></dd></div>
+      <div><dt>Output records</dt><dd id="stack-records"></dd></div>
+      <div><dt>Field bytes</dt><dd id="stack-bytes"></dd></div>
+    </dl>
+    <p class="note" id="stack-summary"></p>
+    <p class="note">The drawing enlarges the two 32 nm gauges and shows a few repeats per strand. Each spring has a 0.25 nm rest length. In the insert pattern, the third spring in each group of four in the east span has half the usual stiffness.</p>
+  </div>
+  <div class="finding">
+    <h3>What survives reduction?</h3>
+    <p>At 1.024 µm, <strong>2,050 records</strong> and <strong>32,768 records</strong> give the same static force and energy. At 1 km, adding softer springs lowers the force from <strong>8.00 to 7.11 pN</strong>. Both lengths use the same equilibrium formula.</p>
+  </div>
+  <details>
+    <summary>Why this works and where the 768 TB estimate comes from</summary>
+    <div class="notes">
+      <div>
+        <p>Springs in series carry the same force. Their extensions add. Eight identical parallel strands each carry one eighth of the total force <var>F</var>, so an explicit spring of stiffness <var>k</var> extends by <var>F</var>/(8<var>k</var>). This local calculation avoids subtracting two kilometre-scale coordinates.</p>
+        <p>For perfectly repeated linear springs, this reduction preserves static end response exactly. The solver computes force before allocating the output fields. Agreement between the two outputs follows from the shared calculation. This synthetic model omits bending, inertia, yielding and wave propagation.</p>
+        <p><a href="https://physics.fullerton.edu/department/lab-schedules/lab_pages/mechanics/225_11_simple_harmonic_motion/11-SpringsHookesLawSHM-0423a.pdf#page=15">CSU Fullerton, Physics 225, Appendix C ↗</a> gives the series and parallel spring rules.</p>
+      </div>
+      <div>
+        <p>Each gauge retains 128 springs on each of eight strands. The two middle spans can each use a single record, giving 2 × 1,024 + 2 = 2,050 records.</p>
+        <p>One record stores force, extension and energy in three 64-bit numbers. At 1 km, expanding all 32 trillion springs would require <strong>768 TB</strong> for those fields alone. That is a projection in decimal bytes. The recorded kilometre runs each allocated 49,200 bytes for these fields. Neither number measures total memory or runtime.</p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="chapter" id="plates" aria-labelledby="plates-title">
+  <header class="chapter-head">
+    <h2 id="plates-title"><b>06</b> Across two plates</h2>
+    <p>Eight spring columns join matching tiles on two plates. A pulse starts in column 0. The camera moves away from its near end. Can the model still predict which way it pulls on the far tile?</p>
+  </header>
+  <p id="plates-status" role="status">Loading the recorded plate forces…</p>
+  <div id="plates-panel" hidden>
+    <div class="tools">
+      <div class="choices" id="plates-modes" role="group" aria-label="Resolution shown on the two plates">
+        <button type="button" data-mode="camera" aria-pressed="true">Camera only</button>
+        <button type="button" data-mode="adaptive" aria-pressed="false">Adaptive</button>
+        <button type="button" data-mode="full" aria-pressed="false">Full</button>
+      </div>
+      <p class="hint" id="plates-hint"></p>
+    </div>
+    <div class="pair">
+      <figure class="studio">
+        <div class="stage-label"><span id="plates-lens">Near · camera</span><strong>Far · receiver 0</strong></div>
+        <svg id="plates-map" viewBox="0 0 480 215" role="img" aria-label="The camera sees the near plate. The force is measured on the far plate.">
+          <defs>
+            <linearGradient id="plates-alloy" x1="0" y1="0" x2=".88" y2=".96">
+              <stop stop-color="#b5b4b0"/><stop offset=".18" stop-color="#858889"/>
+              <stop offset=".73" stop-color="#484b4e"/><stop offset="1" stop-color="#343638"/>
+            </linearGradient>
+            <linearGradient id="plates-glint" x2=".94" y2=".38">
+              <stop stop-color="#f9f6ee"/><stop offset=".33" stop-color="#cecec9"/>
+              <stop offset=".87" stop-color="#969a9d"/><stop offset="1" stop-color="#b4b8ba"/>
+            </linearGradient>
+            <radialGradient id="plates-site" cx=".3" cy=".22" r=".85">
+              <stop stop-color="#fffef8"/><stop offset=".38" stop-color="#deded7"/>
+              <stop offset=".78" stop-color="#797b7e"/><stop offset="1" stop-color="#37393c"/>
+            </radialGradient>
+          </defs>
+          <g id="plates-anatomy"></g>
+        </svg>
+        <figcaption><span id="plates-sites"></span><span>+x →</span></figcaption>
+      </figure>
+      <figure class="signal">
+        <div class="plot-head">
+          <h3>Force on far tile 0 <span>· pN</span></h3>
+          <span class="unit">Step</span>
+        </div>
+        <svg class="plot" id="plates-trace" role="img" aria-label="Signed mean force at the offscreen tile for all three runs"></svg>
+        <figcaption class="values">
+          <span class="plates-ref"><small>Full</small><strong id="plates-full"></strong></span>
+          <span class="plates-task"><small>Adaptive</small><strong id="plates-adaptive"></strong></span>
+          <span class="plates-view"><small>Camera only</small><strong id="plates-camera"></strong></span>
+        </figcaption>
+      </figure>
+    </div>
+    <div class="scrub">
+      <label for="plates-step">Step <strong id="plates-number">21</strong> / 36</label>
+      <input id="plates-step" type="range" min="1" max="36" value="21" step="1" aria-label="Force interval" aria-describedby="plates-caption" aria-controls="plates-map plates-trace plates-metrics">
+      <span id="plates-time"></span>
+      <button type="button" id="plates-next">Next view <span aria-hidden="true">↦</span></button>
+    </div>
+    <dl class="measure" id="plates-metrics">
+      <div><dt>Active sites · total</dt><dd id="plates-active"></dd></div>
+      <div><dt>Bonds evaluated / limit</dt><dd id="plates-work"></dd></div>
+      <div><dt>Far plate shift</dt><dd id="plates-dx"></dd></div>
+      <div><dt>Force error · all steps</dt><dd id="plates-error"></dd></div>
+    </dl>
+    <p class="note" id="plates-caption">The silver tiles are in view. The red tile is the receiver. Dots on a tile count active sites in its column. Below, filled circles show active sites in column 0 at the end of the step, with axial shifts enlarged 100×. The ring marks the site that started the pulse. Horizontal segments show mean force over each interval. Dashed vertical lines mark view changes.</p>
+    <p class="unseen" id="plates-live" role="status"></p>
+  </div>
+  <div class="finding">
+    <h3>A delayed force can point the wrong way.</h3>
+    <p id="plates-finding">Camera only pauses the unresolved motion in column 0 while the camera looks away. Adaptive keeps that column resolved by accepting less detail in the new view.</p>
+  </div>
+  <details>
+    <summary>Compare the runs and reproduce the pulse</summary>
+    <div class="notes">
+      <div>
+        <table>
+          <caption>Receiving force over 36 equal intervals</caption>
+          <thead><tr><th scope="col">Mode</th><th scope="col">Bond<br>evaluations</th><th scope="col">Relative<br>error</th><th scope="col">Max error<br>in pN</th></tr></thead>
+          <tbody id="plates-table"></tbody>
+        </table>
+        <p>Relative error is the root sum of squared force differences divided by the root sum of squared Full forces. Coarse keeps only the two end sites in each column. It produces no receiving signal, so its error is 100%.</p>
+        <p>Camera only and Adaptive share limits of 342 bond evaluations and 480 active bytes per step. Full and Coarse have separate limits. All four retain 1,184 bytes of state per run, including paused motion. Work counts do not measure runtime or peak memory.</p>
+      </div>
+      <div>
+        <p>The near and far plates slide along x. Each has a grid of 4 × 2 material tiles. Each pair shares one bonded column of nine sites spaced 0.25 nm apart. The fourth site in column 0 starts 0.5 pm ahead. The far tile stays outside the view in every step.</p>
+        <p>Eight Verlet substeps advance each interval. Spring impulses enter each plate once. The tile loads also give moments about the plate centre. Ideal guides prevent rotation. This synthetic model tests resolution against a finite reference and includes no collision or material calibration.</p>
+        <p><a href="https://www.phy.cuhk.edu.hk/~pmhui/course/phys4450/download/0/PHY4450-Chapter6-part2.pdf#page=2">CUHK PHYS4450, chapter 6, part 2, §3, equation 9 ↗</a> gives the harmonic spring law.</p>
+        <pre><code>python -m leapsim.examples.observe_plate --device cuda:0 --budget 342 --active-bytes 480 --history</code></pre>
+        <a class="download" href="static/resolution/plate.json" download>Recorded plate histories ↓</a>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="chapter" id="replay" aria-labelledby="replay-title">
+  <header class="chapter-head">
+    <h2 id="replay-title">Reproduce the comparison</h2>
+    <p>Start with the <a href="guide.html#resolution">adaptive resolution tutorial</a> in a <a href="guide.html#setup">LeapSim checkout</a>. For commands that use CUDA and CuPy, see <a href="guide.html#gpu">GPU setup</a>.</p>
+  </header>
+  <div class="notes">
+    <div>
+      <h3>Bonded columns</h3>
+      <pre tabindex="0" aria-label="Run the column comparison"><code>python -m leapsim.examples.observe_chain \
+  --steps 24 --budget 306 --gpu --history</code></pre>
+      <p>In <a href="https://github.com/WeichenFan/LeapSim/blob/a6d9db48ebe9d82e826f81f9cb5bf42b76f481eb/leapsim/examples/observe_chain.py"><code>observe_chain.py</code></a>, follow <code>_choices</code> into <code>_run</code>. Check the two viewing positions and compare <code>contact_mean_force_N</code> at step 7. The budget argument controls Mixed only. Omit <code>--gpu</code> to use NumPy.</p>
+      <a class="download" href="static/resolution/chain.json" download>Force report <span aria-hidden="true">↓</span></a>
+    </div>
+    <div>
+      <h3>Argon gap</h3>
+      <pre tabindex="0" aria-label="Run the heat comparison"><code>python -m leapsim.examples.observe_gap \
+  --worlds 2 --steps 100 --slots 88</code></pre>
+      <p>In <a href="https://github.com/WeichenFan/LeapSim/blob/a6d9db48ebe9d82e826f81f9cb5bf42b76f481eb/leapsim/examples/observe_gap.py"><code>observe_gap.py</code></a>, read <code>plan</code>, then the history in <code>_run</code>. Subtract Full’s <code>strip_J</code> from Adaptive’s for the same world and exchange. Compare the final <code>updates</code> counts separately.</p>
+      <a class="download" href="static/resolution/gap.json" download>Heat report <span aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+  <div class="notes drawer-replay">
+    <div>
+      <h3>Yellow birch drawer</h3>
+      <pre tabindex="0" aria-label="Run the CPU drawer comparison"><code>for mode in camera adaptive full
+do
+  work=400
+  if [ "$mode" = full ]; then work=20000; fi
+  python -m leapsim.examples.observe_drawer \
+    --mode "$mode" --work "$work" --history
+done</code></pre>
+    </div>
+    <div>
+      <p>Run this example on CPU. In <a href="https://github.com/WeichenFan/LeapSim/blob/a6d9db48ebe9d82e826f81f9cb5bf42b76f481eb/leapsim/examples/observe_drawer.py"><code>observe_drawer.py</code></a>, trace the required pull spacing through <code>run</code>. Compare <code>levels</code> at steps 20 and 21. Sum the per-step <code>transferred_J</code> values and compare the total with <code>heat_to_pull_J</code>.</p>
+      <nav aria-label="Drawer reports">
+        <a class="download" href="static/resolution/drawer/camera.json" download>Camera <span aria-hidden="true">↓</span></a>
+        <a class="download" href="static/resolution/drawer/adaptive.json" download>Adaptive <span aria-hidden="true">↓</span></a>
+        <a class="download" href="static/resolution/drawer/full.json" download>Full <span aria-hidden="true">↓</span></a>
+      </nav>
+    </div>
+  </div>
+  <div class="notes drawer-replay">
+    <div>
+      <h3>Gripper feedback</h3>
+      <pre tabindex="0" aria-label="Run the gripper comparison on CUDA"><code>python -m leapsim.examples.observe_contact \
+  --device cuda --work 24 --input-bytes 192</code></pre>
+    </div>
+    <div>
+      <p>In <a href="https://github.com/WeichenFan/LeapSim/blob/a6d9db48ebe9d82e826f81f9cb5bf42b76f481eb/leapsim/examples/observe_contact.py"><code>observe_contact.py</code></a>, follow <code>sense</code> into <code>episode</code>. Find <code>trip_tick</code>, then inspect the next recorded <code>command</code>. Compare <code>pad_moment_Nm</code> with the 32-bin <code>shadow_moment_Nm</code> on the same motion.</p>
+      <a class="download" href="static/resolution/press.json" download>Feedback report <span aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+  <div class="notes drawer-replay">
+    <div>
+      <h3>Static spring stack</h3>
+      <pre tabindex="0" aria-label="Run the four spring stack cases"><code>run_stack() {
+  python -m leapsim.examples.observe_stack "$@"
+}
+run_stack
+run_stack --device cuda --records 32768 --full
+run_stack --span kilometre --device cuda
+run_stack --span kilometre --no-insert</code></pre>
+    </div>
+    <div>
+      <p>In <a href="https://github.com/WeichenFan/LeapSim/blob/a6d9db48ebe9d82e826f81f9cb5bf42b76f481eb/leapsim/examples/observe_stack.py"><code>observe_stack.py</code></a>, follow <code>specimen</code> into <code>axial_balance</code>. Compare <code>represented_bonds</code> with <code>records</code>. A reduced span reports its own extension and leaves <code>first_bond_extension_m</code> empty.</p>
+      <nav aria-label="Stack reports">
+        <a class="download" href="static/resolution/stack/reduced.json" download>Compact reduced ↓</a>
+        <a class="download" href="static/resolution/stack/explicit.json" download>Compact explicit ↓</a>
+        <a class="download" href="static/resolution/stack/insert.json" download>1 km with insert ↓</a>
+        <a class="download" href="static/resolution/stack/plain.json" download>1 km all host ↓</a>
+      </nav>
+    </div>
+  </div>
+  <div class="limit">
+    <h3>Before changing the task</h3>
+    <p>Specify the quantity that must be accurate, make its critical regions mandatory, and compare against a finer reference. These recorded runs measure selected errors against finite simulations. Work counts alone cannot establish a speedup. None of these examples gives a real-world error guarantee or supports arbitrary molecular interactions. See <a href="guide.html#materials">checking material accuracy</a>.</p>
+  </div>
+</section>
+</main>
+<footer class="bound"><a href="#top">LeapSim <i aria-hidden="true">↑</i></a><nav aria-label="More resources"><a href="guide.html">User manual</a><a href="api.html">API</a><a href="theory.html">Proofs</a><a href="films.html">Films</a><a href="experiments.html#measurements">All experiments</a></nav></footer>
+</body></html>

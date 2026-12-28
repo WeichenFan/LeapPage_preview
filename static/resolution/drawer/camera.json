@@ -1,0 +1,1173 @@
+{
+  "mode": "camera",
+  "work_units": "Heun face entries",
+  "total_work": 7680,
+  "opening_m": 0.04,
+  "requested_pitch_m": 0.00012,
+  "finger_capacity_J_K": 3.207204000000001,
+  "final_finger_K": 314.735559014527,
+  "heat_to_pull_J": 0.8481161863729979,
+  "max_abs_residual_J": 2.7794988533003107e-12,
+  "history": [
+    {
+      "time_s": 0.05,
+      "observed": "drawer/guide/rail_pos_y",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 6,
+        "drawer/tray/floor": 0,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.9933354757148,
+      "pull_mean_K": 295.00161205558067,
+      "contact_cell_K": 295.0016120555807,
+      "transferred_J": 0.02137448894565987,
+      "residual_J": -1.077506139868234e-13,
+      "work": 224,
+      "face_bytes": 1792,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/guide/rail_pos_y"
+      ],
+      "unsupported": [
+        "drawer/guide/rail_pos_y"
+      ],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 0.1,
+      "observed": "drawer/guide/rail_pos_y",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 6,
+        "drawer/tray/floor": 0,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.98667370940296,
+      "pull_mean_K": 295.003223444046,
+      "contact_cell_K": 295.00322344404606,
+      "transferred_J": 0.021365643562417314,
+      "residual_J": -8.139183771405101e-13,
+      "work": 224,
+      "face_bytes": 1792,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/guide/rail_pos_y"
+      ],
+      "unsupported": [
+        "drawer/guide/rail_pos_y"
+      ],
+      "max_remap_rms_K": 5.684341886080802e-14
+    },
+    {
+      "time_s": 0.15000000000000002,
+      "observed": "drawer/guide/rail_pos_y",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 6,
+        "drawer/tray/floor": 0,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.9800146999232,
+      "pull_mean_K": 295.0048341656721,
+      "contact_cell_K": 295.00483416567215,
+      "transferred_J": 0.021356801839650812,
+      "residual_J": -1.2369549828861182e-12,
+      "work": 224,
+      "face_bytes": 1792,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/guide/rail_pos_y"
+      ],
+      "unsupported": [
+        "drawer/guide/rail_pos_y"
+      ],
+      "max_remap_rms_K": 5.684341886080802e-14
+    },
+    {
+      "time_s": 0.2,
+      "observed": "drawer/guide/rail_pos_y",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 6,
+        "drawer/tray/floor": 0,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.97335844613457,
+      "pull_mean_K": 295.0064442207349,
+      "contact_cell_K": 295.0064442207349,
+      "transferred_J": 0.021347963775845497,
+      "residual_J": -1.8693241399247995e-12,
+      "work": 224,
+      "face_bytes": 1792,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/guide/rail_pos_y"
+      ],
+      "unsupported": [
+        "drawer/guide/rail_pos_y"
+      ],
+      "max_remap_rms_K": 5.684341886080802e-14
+    },
+    {
+      "time_s": 0.25,
+      "observed": "drawer/guide/rail_pos_y",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 6,
+        "drawer/tray/floor": 0,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.96670494689675,
+      "pull_mean_K": 295.0080536095102,
+      "contact_cell_K": 295.0080536095103,
+      "transferred_J": 0.02133912936948718,
+      "residual_J": -1.7450346723180132e-12,
+      "work": 224,
+      "face_bytes": 1792,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/guide/rail_pos_y"
+      ],
+      "unsupported": [
+        "drawer/guide/rail_pos_y"
+      ],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 0.30000000000000004,
+      "observed": "drawer/guide/rail_pos_y",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 6,
+        "drawer/tray/floor": 0,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.96005420106985,
+      "pull_mean_K": 295.0096623322738,
+      "contact_cell_K": 295.0096623322738,
+      "transferred_J": 0.021330298619062396,
+      "residual_J": -2.7794988533003107e-12,
+      "work": 224,
+      "face_bytes": 1792,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/guide/rail_pos_y"
+      ],
+      "unsupported": [
+        "drawer/guide/rail_pos_y"
+      ],
+      "max_remap_rms_K": 5.684341886080802e-14
+    },
+    {
+      "time_s": 0.35000000000000003,
+      "observed": "drawer/guide/rail_pos_y",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 6,
+        "drawer/tray/floor": 0,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.9534062075144,
+      "pull_mean_K": 295.0112703893014,
+      "contact_cell_K": 295.01127038930133,
+      "transferred_J": 0.021321471523058168,
+      "residual_J": -2.597116965930013e-12,
+      "work": 224,
+      "face_bytes": 1792,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/guide/rail_pos_y"
+      ],
+      "unsupported": [
+        "drawer/guide/rail_pos_y"
+      ],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 0.4,
+      "observed": "drawer/guide/rail_pos_y",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 6,
+        "drawer/tray/floor": 0,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.9467609650914,
+      "pull_mean_K": 295.0128777808682,
+      "contact_cell_K": 295.0128777808683,
+      "transferred_J": 0.021312648079962068,
+      "residual_J": -1.5215051440975458e-12,
+      "work": 224,
+      "face_bytes": 1792,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/guide/rail_pos_y"
+      ],
+      "unsupported": [
+        "drawer/guide/rail_pos_y"
+      ],
+      "max_remap_rms_K": 5.684341886080802e-14
+    },
+    {
+      "time_s": 0.45,
+      "observed": "drawer/guide/rail_pos_y",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 6,
+        "drawer/tray/floor": 0,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.9401184726624,
+      "pull_mean_K": 295.01448450724985,
+      "contact_cell_K": 295.01448450724985,
+      "transferred_J": 0.02130382828826269,
+      "residual_J": -2.550820665803144e-12,
+      "work": 224,
+      "face_bytes": 1792,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/guide/rail_pos_y"
+      ],
+      "unsupported": [
+        "drawer/guide/rail_pos_y"
+      ],
+      "max_remap_rms_K": 5.684341886080802e-14
+    },
+    {
+      "time_s": 0.5,
+      "observed": "drawer/guide/rail_pos_y",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 6,
+        "drawer/tray/floor": 0,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.93347872908936,
+      "pull_mean_K": 295.0160905687216,
+      "contact_cell_K": 295.01609056872155,
+      "transferred_J": 0.021295012146448765,
+      "residual_J": -2.155609024612204e-12,
+      "work": 224,
+      "face_bytes": 1792,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/guide/rail_pos_y"
+      ],
+      "unsupported": [
+        "drawer/guide/rail_pos_y"
+      ],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 0.55,
+      "observed": "drawer/guide/rail_pos_y",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 6,
+        "drawer/tray/floor": 0,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.9268417332347,
+      "pull_mean_K": 295.01769596555846,
+      "contact_cell_K": 295.01769596555846,
+      "transferred_J": 0.021286199653009864,
+      "residual_J": -1.7422452369686425e-12,
+      "work": 224,
+      "face_bytes": 1792,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/guide/rail_pos_y"
+      ],
+      "unsupported": [
+        "drawer/guide/rail_pos_y"
+      ],
+      "max_remap_rms_K": 5.684341886080802e-14
+    },
+    {
+      "time_s": 0.6000000000000001,
+      "observed": "drawer/guide/rail_pos_y",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 6,
+        "drawer/tray/floor": 0,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.92020748396135,
+      "pull_mean_K": 295.0193006980356,
+      "contact_cell_K": 295.0193006980356,
+      "transferred_J": 0.021277390806436352,
+      "residual_J": -1.8299806114896455e-12,
+      "work": 224,
+      "face_bytes": 1792,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/guide/rail_pos_y"
+      ],
+      "unsupported": [
+        "drawer/guide/rail_pos_y"
+      ],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 0.65,
+      "observed": "drawer/guide/rail_pos_y",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 6,
+        "drawer/tray/floor": 0,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.9135759801327,
+      "pull_mean_K": 295.0209047664279,
+      "contact_cell_K": 295.02090476642786,
+      "transferred_J": 0.021268585605218895,
+      "residual_J": -2.0508594822388204e-12,
+      "work": 224,
+      "face_bytes": 1792,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/guide/rail_pos_y"
+      ],
+      "unsupported": [
+        "drawer/guide/rail_pos_y"
+      ],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 0.7000000000000001,
+      "observed": "drawer/guide/rail_pos_y",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 6,
+        "drawer/tray/floor": 0,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.9069472206126,
+      "pull_mean_K": 295.0225081710102,
+      "contact_cell_K": 295.0225081710102,
+      "transferred_J": 0.02125978404784895,
+      "residual_J": -1.3324341630038816e-12,
+      "work": 224,
+      "face_bytes": 1792,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/guide/rail_pos_y"
+      ],
+      "unsupported": [
+        "drawer/guide/rail_pos_y"
+      ],
+      "max_remap_rms_K": 5.684341886080802e-14
+    },
+    {
+      "time_s": 0.75,
+      "observed": "drawer/guide/rail_pos_y",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 6,
+        "drawer/tray/floor": 0,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.9003212042654,
+      "pull_mean_K": 295.0241109120572,
+      "contact_cell_K": 295.0241109120572,
+      "transferred_J": 0.021250986132818703,
+      "residual_J": -9.119927035783348e-13,
+      "work": 224,
+      "face_bytes": 1792,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/guide/rail_pos_y"
+      ],
+      "unsupported": [
+        "drawer/guide/rail_pos_y"
+      ],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 0.8,
+      "observed": "drawer/guide/rail_pos_y",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 6,
+        "drawer/tray/floor": 0,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.8936979299559,
+      "pull_mean_K": 295.0257129898435,
+      "contact_cell_K": 295.0257129898435,
+      "transferred_J": 0.02124219185862077,
+      "residual_J": -5.684896997593114e-13,
+      "work": 224,
+      "face_bytes": 1792,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/guide/rail_pos_y"
+      ],
+      "unsupported": [
+        "drawer/guide/rail_pos_y"
+      ],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 0.8500000000000001,
+      "observed": "drawer/guide/rail_pos_y",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 6,
+        "drawer/tray/floor": 0,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.88707739654933,
+      "pull_mean_K": 295.0273144046435,
+      "contact_cell_K": 295.0273144046435,
+      "transferred_J": 0.02123340122374849,
+      "residual_J": -8.834599718454683e-13,
+      "work": 224,
+      "face_bytes": 1792,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/guide/rail_pos_y"
+      ],
+      "unsupported": [
+        "drawer/guide/rail_pos_y"
+      ],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 0.9,
+      "observed": "drawer/guide/rail_pos_y",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 6,
+        "drawer/tray/floor": 0,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.8804596029114,
+      "pull_mean_K": 295.02891515673167,
+      "contact_cell_K": 295.02891515673167,
+      "transferred_J": 0.021224614226695804,
+      "residual_J": -7.97695243193175e-13,
+      "work": 224,
+      "face_bytes": 1792,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/guide/rail_pos_y"
+      ],
+      "unsupported": [
+        "drawer/guide/rail_pos_y"
+      ],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 0.9500000000000001,
+      "observed": "drawer/guide/rail_pos_y",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 6,
+        "drawer/tray/floor": 0,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.8738445479084,
+      "pull_mean_K": 295.0305152463822,
+      "contact_cell_K": 295.0305152463822,
+      "transferred_J": 0.021215830865957214,
+      "residual_J": -6.259992524348945e-13,
+      "work": 224,
+      "face_bytes": 1792,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/guide/rail_pos_y"
+      ],
+      "unsupported": [
+        "drawer/guide/rail_pos_y"
+      ],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 1.0,
+      "observed": "drawer/guide/rail_pos_y",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 6,
+        "drawer/tray/floor": 0,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.8672322304069,
+      "pull_mean_K": 295.0321146738693,
+      "contact_cell_K": 295.0321146738693,
+      "transferred_J": 0.021207051140028,
+      "residual_J": -3.428923811554796e-13,
+      "work": 224,
+      "face_bytes": 1792,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/guide/rail_pos_y"
+      ],
+      "unsupported": [
+        "drawer/guide/rail_pos_y"
+      ],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 1.05,
+      "observed": "drawer/tray/floor",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 0,
+        "drawer/tray/floor": 5,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.8606226492741,
+      "pull_mean_K": 295.0337134394668,
+      "contact_cell_K": 295.03371343946685,
+      "transferred_J": 0.021198275047403875,
+      "residual_J": -3.6110003875933216e-13,
+      "work": 160,
+      "face_bytes": 1280,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/tray/floor"
+      ],
+      "unsupported": [],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 1.1,
+      "observed": "drawer/tray/floor",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 0,
+        "drawer/tray/floor": 5,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.8540158033776,
+      "pull_mean_K": 295.0353115434488,
+      "contact_cell_K": 295.0353115434488,
+      "transferred_J": 0.021189502586581397,
+      "residual_J": -1.1421419365831298e-12,
+      "work": 160,
+      "face_bytes": 1280,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/tray/floor"
+      ],
+      "unsupported": [],
+      "max_remap_rms_K": 5.684341886080802e-14
+    },
+    {
+      "time_s": 1.1500000000000001,
+      "observed": "drawer/tray/floor",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 0,
+        "drawer/tray/floor": 5,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.8474116915855,
+      "pull_mean_K": 295.03690898608914,
+      "contact_cell_K": 295.0369089860891,
+      "transferred_J": 0.021180733756057495,
+      "residual_J": -9.354184093979256e-13,
+      "work": 160,
+      "face_bytes": 1280,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/tray/floor"
+      ],
+      "unsupported": [],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 1.2000000000000002,
+      "observed": "drawer/tray/floor",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 0,
+        "drawer/tray/floor": 5,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.84081031276634,
+      "pull_mean_K": 295.0385057676613,
+      "contact_cell_K": 295.0385057676613,
+      "transferred_J": 0.021171968554329818,
+      "residual_J": -1.1790568521519162e-13,
+      "work": 160,
+      "face_bytes": 1280,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/tray/floor"
+      ],
+      "unsupported": [],
+      "max_remap_rms_K": 5.684341886080802e-14
+    },
+    {
+      "time_s": 1.25,
+      "observed": "drawer/tray/floor",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 0,
+        "drawer/tray/floor": 5,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.8342116657891,
+      "pull_mean_K": 295.040101888439,
+      "contact_cell_K": 295.040101888439,
+      "transferred_J": 0.021163206979896872,
+      "residual_J": -2.341460358934455e-13,
+      "work": 160,
+      "face_bytes": 1280,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/tray/floor"
+      ],
+      "unsupported": [],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 1.3,
+      "observed": "drawer/tray/floor",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 0,
+        "drawer/tray/floor": 5,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.8276157495233,
+      "pull_mean_K": 295.0416973486956,
+      "contact_cell_K": 295.0416973486956,
+      "transferred_J": 0.0211544490312574,
+      "residual_J": -6.916689443414725e-14,
+      "work": 160,
+      "face_bytes": 1280,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/tray/floor"
+      ],
+      "unsupported": [],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 1.35,
+      "observed": "drawer/tray/floor",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 0,
+        "drawer/tray/floor": 5,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.82102256283895,
+      "pull_mean_K": 295.0432921487045,
+      "contact_cell_K": 295.0432921487045,
+      "transferred_J": 0.02114569470691101,
+      "residual_J": -1.468825061579082e-13,
+      "work": 160,
+      "face_bytes": 1280,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/tray/floor"
+      ],
+      "unsupported": [],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 1.4000000000000001,
+      "observed": "drawer/tray/floor",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 0,
+        "drawer/tray/floor": 5,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.8144321046064,
+      "pull_mean_K": 295.04488628873884,
+      "contact_cell_K": 295.0448862887389,
+      "transferred_J": 0.021136944005357896,
+      "residual_J": -2.8632651805082787e-13,
+      "work": 160,
+      "face_bytes": 1280,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/tray/floor"
+      ],
+      "unsupported": [],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 1.4500000000000002,
+      "observed": "drawer/tray/floor",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 0,
+        "drawer/tray/floor": 5,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.8078443736965,
+      "pull_mean_K": 295.04647976907194,
+      "contact_cell_K": 295.0464797690719,
+      "transferred_J": 0.021128196925098874,
+      "residual_J": -1.109445868507919e-12,
+      "work": 160,
+      "face_bytes": 1280,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/tray/floor"
+      ],
+      "unsupported": [],
+      "max_remap_rms_K": 5.684341886080802e-14
+    },
+    {
+      "time_s": 1.5,
+      "observed": "drawer/tray/floor",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 0,
+        "drawer/tray/floor": 5,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.8012593689807,
+      "pull_mean_K": 295.0480725899766,
+      "contact_cell_K": 295.04807258997664,
+      "transferred_J": 0.021119453464635125,
+      "residual_J": -8.948397578478762e-14,
+      "work": 160,
+      "face_bytes": 1280,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/tray/floor"
+      ],
+      "unsupported": [],
+      "max_remap_rms_K": 5.684341886080802e-14
+    },
+    {
+      "time_s": 1.55,
+      "observed": "drawer/tray/floor",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 0,
+        "drawer/tray/floor": 5,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.7946770893308,
+      "pull_mean_K": 295.04966475172574,
+      "contact_cell_K": 295.0496647517258,
+      "transferred_J": 0.02111071362246892,
+      "residual_J": -7.785994071696223e-13,
+      "work": 160,
+      "face_bytes": 1280,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/tray/floor"
+      ],
+      "unsupported": [],
+      "max_remap_rms_K": 5.684341886080802e-14
+    },
+    {
+      "time_s": 1.6,
+      "observed": "drawer/tray/floor",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 0,
+        "drawer/tray/floor": 5,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.78809753361895,
+      "pull_mean_K": 295.05125625459226,
+      "contact_cell_K": 295.05125625459226,
+      "transferred_J": 0.021101977397102827,
+      "residual_J": -1.6842083283563625e-12,
+      "work": 160,
+      "face_bytes": 1280,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/tray/floor"
+      ],
+      "unsupported": [],
+      "max_remap_rms_K": 5.684341886080802e-14
+    },
+    {
+      "time_s": 1.6500000000000001,
+      "observed": "drawer/tray/floor",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 0,
+        "drawer/tray/floor": 5,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.7815207007181,
+      "pull_mean_K": 295.05284709884876,
+      "contact_cell_K": 295.05284709884876,
+      "transferred_J": 0.021093244787039972,
+      "residual_J": -1.5693002453076588e-12,
+      "work": 160,
+      "face_bytes": 1280,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/tray/floor"
+      ],
+      "unsupported": [],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 1.7000000000000002,
+      "observed": "drawer/tray/floor",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 0,
+        "drawer/tray/floor": 5,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.7749465895013,
+      "pull_mean_K": 295.0544372847678,
+      "contact_cell_K": 295.0544372847678,
+      "transferred_J": 0.021084515790784387,
+      "residual_J": -1.3001821841385208e-12,
+      "work": 160,
+      "face_bytes": 1280,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/tray/floor"
+      ],
+      "unsupported": [],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 1.75,
+      "observed": "drawer/tray/floor",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 0,
+        "drawer/tray/floor": 5,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.7683751988424,
+      "pull_mean_K": 295.05602681262184,
+      "contact_cell_K": 295.0560268126218,
+      "transferred_J": 0.021075790406840468,
+      "residual_J": -1.245337166722038e-12,
+      "work": 160,
+      "face_bytes": 1280,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/tray/floor"
+      ],
+      "unsupported": [],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 1.8,
+      "observed": "drawer/tray/floor",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 0,
+        "drawer/tray/floor": 5,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.7618065276155,
+      "pull_mean_K": 295.0576156826831,
+      "contact_cell_K": 295.0576156826831,
+      "transferred_J": 0.021067068633713402,
+      "residual_J": -6.791234241632083e-13,
+      "work": 160,
+      "face_bytes": 1280,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/tray/floor"
+      ],
+      "unsupported": [],
+      "max_remap_rms_K": 5.684341886080802e-14
+    },
+    {
+      "time_s": 1.85,
+      "observed": "drawer/tray/floor",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 0,
+        "drawer/tray/floor": 5,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.75524057469516,
+      "pull_mean_K": 295.05920389522385,
+      "contact_cell_K": 295.05920389522385,
+      "transferred_J": 0.021058350469908983,
+      "residual_J": -8.213429936176908e-13,
+      "work": 160,
+      "face_bytes": 1280,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/tray/floor"
+      ],
+      "unsupported": [],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 1.9000000000000001,
+      "observed": "drawer/tray/floor",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 0,
+        "drawer/tray/floor": 5,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.7486773389565,
+      "pull_mean_K": 295.0607914505162,
+      "contact_cell_K": 295.0607914505162,
+      "transferred_J": 0.021049635913933554,
+      "residual_J": -1.0443867992648848e-12,
+      "work": 160,
+      "face_bytes": 1280,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/tray/floor"
+      ],
+      "unsupported": [],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 1.9500000000000002,
+      "observed": "drawer/tray/floor",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 0,
+        "drawer/tray/floor": 5,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.7421168192751,
+      "pull_mean_K": 295.06237834883217,
+      "contact_cell_K": 295.06237834883217,
+      "transferred_J": 0.021040924964293998,
+      "residual_J": -9.762191055529001e-13,
+      "work": 160,
+      "face_bytes": 1280,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/tray/floor"
+      ],
+      "unsupported": [],
+      "max_remap_rms_K": 0.0
+    },
+    {
+      "time_s": 2.0,
+      "observed": "drawer/tray/floor",
+      "levels": {
+        "drawer/guide/floor": 5,
+        "drawer/guide/rail_neg_y": 0,
+        "drawer/guide/rail_pos_y": 0,
+        "drawer/tray/floor": 5,
+        "drawer/tray/wall_neg_y": 0,
+        "drawer/tray/wall_pos_y": 0,
+        "drawer/tray/front": 0,
+        "drawer/tray/back": 0,
+        "drawer/tray/pull": 0
+      },
+      "plate_K": 314.735559014527,
+      "pull_mean_K": 295.0639645904436,
+      "contact_cell_K": 295.0639645904436,
+      "transferred_J": 0.021032217619498,
+      "residual_J": -6.584732759051803e-13,
+      "work": 160,
+      "face_bytes": 1280,
+      "unmet": [
+        "drawer/guide/floor",
+        "drawer/tray/floor"
+      ],
+      "unsupported": [],
+      "max_remap_rms_K": 0.0
+    }
+  ]
+}

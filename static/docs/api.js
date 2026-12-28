@@ -1,8 +1,8 @@
 import {$,esc,load,uri,sample,table,apiLink,linkButton,details,fresh,unavailable,number} from './shared.js';
-const [api,recipes]=await Promise.all(['api.json?v=1228v','recipes.json'].map(load)).catch(e=>{unavailable(e);return []});
+const [api,recipes]=await Promise.all(['api.json?v=aira6d9db48e','recipes.json'].map(load)).catch(e=>{unavailable(e);return []});
 const article=$('article'),results=$('hits'),input=$('query'),pack=$('pkg'),scope=$('area'),kind=$('kind');
 const narrow=matchMedia('(max-width:760px)');
-const featured=['leapsim.research.subjects.observe','leapsim.make','leapsim.Goal.lifted','leapsim.rollout.session.RolloutSession.reach','leapcore.sets.reach_tube.ReachTube.probability','leapcore.compiler.torch_step.TorchStep','leapsim.rl.first_order.action_window','leapsim.agentic.crystal.simulate','leapcore.thermal.Body','lap.differentiable.graph.Problem.variable','leapharness.adapters.isaac.setups.workcell_arm_names'];
+const featured=['leapcore.refinement.Budget','leapsim.examples.observe_plate.run','leapsim.examples.wing_wake.trace','leapsim.examples.seat_pulse.run','leapsim.research.subjects.observe','leapsim.make','leapsim.Goal.lifted','leapsim.rollout.session.RolloutSession.reach','leapcore.sets.reach_tube.ReachTube.probability','leapcore.compiler.torch_step.TorchStep','leapsim.rl.first_order.action_window','leapsim.agentic.crystal.simulate','leapcore.thermal.Body','lap.differentiable.graph.Problem.variable','leapharness.adapters.isaac.setups.workcell_arm_names'];
 const hints={'leapsim[crystal]':"Crystal extra · MDAnalysis 2.11.0",'leapsim[first-order]':"First-order extra · PyTorch",'lap[g4]':"LEAP++ · separate lap[g4] package"};
 const kinds={class:'Class',constant:'Constant',function:'Function',method:'Method',module:'Module',property:'Property',type:'Type'};
 const paramTypes={keyword_only:'keyword only',var_positional:'extra positional',var_keyword:'extra keywords',positional_only:'positional only'};

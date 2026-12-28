@@ -157,3 +157,13 @@ html.ls-paper[data-report=index] {
   #grasp summary span { order: 3; width: 100%; }
   #grasp summary::after { margin-left: auto; }
 }
+
+@media (min-width: 64rem) {
+  #overview .ways { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@media (min-width: 41rem) and (max-width: 63.999rem) {
+  #overview .ways { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.6rem 2rem; }
+}
+@media (max-width: 40.999rem) {
+  #overview .ways { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,67 @@
+{
+  "span": "kilometre",
+  "device": "cuda",
+  "view": "west",
+  "gauge_required": true,
+  "length_m": 1000.0000000000001,
+  "pitch_m": 2.5e-10,
+  "insert": true,
+  "extension_m": 0.10000000000000002,
+  "represented_bonds": 32000000000000,
+  "records": 2050,
+  "field_bytes": 49200,
+  "record_budget": 2050,
+  "field_budget_bytes": 33554432,
+  "unmet": [],
+  "unsupported": [],
+  "levels": {
+    "cable/west/gauge": 7,
+    "cable/west/span": 0,
+    "cable/east/span": 0,
+    "cable/east/gauge": 7
+  },
+  "force_N": 7.1111111111616806e-12,
+  "energy_J": 3.555555555580841e-13,
+  "layers": {
+    "cable/west/gauge": {
+      "explicit_bonds": true,
+      "bonds_per_record": 1,
+      "records": 1024,
+      "field_bytes": 24576,
+      "force_N": 7.1111111111616806e-12,
+      "extension_m": 2.8444444444646722e-12,
+      "energy_J": 1.0113580247057422e-23,
+      "first_bond_extension_m": 2.2222222222380252e-14
+    },
+    "cable/west/span": {
+      "explicit_bonds": false,
+      "bonds_per_record": 15999999998976,
+      "records": 1,
+      "field_bytes": 24,
+      "force_N": 7.1111111111616806e-12,
+      "extension_m": 0.04444444444191606,
+      "energy_J": 1.5802469135015863e-13,
+      "first_bond_extension_m": null
+    },
+    "cable/east/span": {
+      "explicit_bonds": false,
+      "bonds_per_record": 15999999998976,
+      "records": 1,
+      "field_bytes": 24,
+      "force_N": 7.1111111111616806e-12,
+      "extension_m": 0.055555555552395074,
+      "energy_J": 1.975308641876983e-13,
+      "first_bond_extension_m": null
+    },
+    "cable/east/gauge": {
+      "explicit_bonds": true,
+      "bonds_per_record": 1,
+      "records": 1024,
+      "field_bytes": 24576,
+      "force_N": 7.1111111111616806e-12,
+      "extension_m": 2.8444444444646722e-12,
+      "energy_J": 1.0113580247057422e-23,
+      "first_bond_extension_m": 2.2222222222380252e-14
+    }
+  }
+}

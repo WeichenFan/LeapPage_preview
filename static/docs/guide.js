@@ -1,3 +1,5 @@
+import {resolution} from './resolution.js?v=aira6d9db48e';
+import {motion} from './motion.js?v=aira6d9db48e';
 import {ownTask} from './own-task.js';
 import {projectPage,wireProject,projectJump} from './projects.js?v=1228v';
 import {tabletop,coverage,wireCoverage} from './tabletop.js';
@@ -12,7 +14,7 @@ const extra={'leapsim[crystal]':"python -m pip install -e '.[crystal]'",'leapsim
 const groupNames={'pendulum':'Pendulum period','shared-heat':'Heat transfer','crystal-modes':'Crystal vibration','flyby':'Gravitational flyby','spring-step':'Two springs','kettle':'Kettle controller','bounded-factor':'Uncertainty bounds','scene-fork':'Branch a scene','lift-goal':'Lift detection','workcell-names':'Workcell names','pose-slack':'Pose constraints','policy-update':'Policy update','franka-step':'Arm response','held-control':'Action gradients'};
 const groups=[
   ['Getting started',[['start','Quickstart'],['setup','Installation'],['subjects','Explore by subject'],['robotics','Robotics'],['coverage','Task coverage'],['agents','For agents']]],
-  ['Worked projects',[["gpu", "GPU batches"], ["own-task", "Train on your own object"], ["tabletop", "Tabletop transfer"], ["cloning", "Behavior cloning"], ["rl", "Train with PPO"], ["materials", "Material accuracy"], ["extend", "Extend LeapSim"]]],
+  ['Worked projects',[["gpu", "GPU batches"], ["own-task", "Train on your own object"], ["resolution", "Adaptive resolution"], ["motion", "Air and inertia"], ["tabletop", "Tabletop transfer"], ["cloning", "Behavior cloning"], ["rl", "Train with PPO"], ["materials", "Material accuracy"], ["extend", "Extend LeapSim"]]],
   ['Physics',['pendulum','shared-heat','crystal-modes','flyby','spring-step','kettle']],
   ['Simulation',['bounded-factor','scene-fork','lift-goal','workcell-names','pose-slack','franka-step']],
   ['Learning',['held-control','policy-update']],
@@ -40,6 +42,8 @@ function tutorial(r){
 function projectDoors(){
  return `<div class="project-doors"><a href="#gpu"><b>Split 37 worlds</b><span>GPU ↗</span></a><a href="#cloning"><b>Clone a policy</b><span>Data ↗</span></a>
  <a href="#rl"><b>Train with PPO</b><span>Control ↗</span></a><a href="#materials"><b>Measure error</b><span>Materials ↗</span></a>
+ <a href="#resolution"><b>Choose detail</b><span>Physics ↗</span></a>
+ <a href="#motion"><b>Wing and seat</b><span>Dynamics ↗</span></a>
  <a href="#extend"><b>Add a law</b><span>Python ↗</span></a></div>`;
 }
 function start(){
@@ -190,7 +194,7 @@ ${sample('Audit a walking reward', 'Follow guide.html#rl/tracking. Read all four
  ['<a href="static/docs/recipes.json">recipes.json</a>','14 tutorials with output, dependencies and API identifiers.'],
  ['<a href="static/docs/robotics.json">robotics.json</a>','Robot commands and data requirements with verification status.'],
  ['<a href="static/docs/subjects.json">subjects.json</a>','36 examples with units, input ranges and limits.'],
- ['<a href="static/docs/api.json">api.json</a>','1,212 entries in the web index. The example archive includes the earlier reference at 24557da.'],
+ ['<a href="static/docs/api.json">api.json</a>','1,318 entries in the web index. The example archive includes the earlier reference at 24557da.'],
  ['<a href="static/docs/reach.json">reach.json</a>','The quickstart probability bounds and numerical checks.']
  ]))+details('Read API metadata',`<p><code>contract</code> marks an interface. A <code>declared</code> entry appears in source. Look for examples before assuming a call has been tested. A JSON null denotes a missing default. The string <code>None</code> records an explicit Python default.</p>`+
  sample('Python','import json\nfrom pathlib import Path\n\napi = json.loads(Path("static/docs/api.json").read_text())\nentries = {x["id"]: x for x in api["items"]}\nprint(entries["leapsim.research.subjects.observe"]["signature"])','py'));
@@ -291,7 +295,7 @@ function show(move=false){
  const previousFocus=document.activeElement?.id;
  plot?.disconnect();fresh();
  const p=workbook.projects.find(x=>x.id===id);
- doc.innerHTML=(p?projectPage(p,header):r?tutorial(r):({start,setup,subjects:()=>directory(sub),agents:()=>agents(sub),robotics,'own-task':()=>ownTask(header),tabletop:()=>tabletop(header),coverage:()=>coverage(header,sub),help})[id]())+pager;
+ doc.innerHTML=(p?projectPage(p,header):r?tutorial(r):({start,setup,subjects:()=>directory(sub),agents:()=>agents(sub),robotics,'own-task':()=>ownTask(header),resolution:()=>resolution(header),motion:()=>motion(header),tabletop:()=>tabletop(header),coverage:()=>coverage(header,sub),help})[id]())+pager;
  document.title=pages[pos][1]+' · LeapSim user guide';
  pick.value=id;
  for(const a of nav.querySelectorAll('a')){
