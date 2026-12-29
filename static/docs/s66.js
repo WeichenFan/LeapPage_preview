@@ -1,6 +1,8 @@
 import {esc,details} from './shared.js';
 import {facts} from './s66-data.js?v=public2';
 import {table} from './benchmarks.js?v=public2';
+export const molpro='https://www.molpro.net/resources/Molpro-2026.pdf#page=15';
+const targets='https://github.com/grimme-lab/GMTKN55/blob/ccabc16c8c4677fc60c19870ae96ac25405844a2/REFERENCE_UPDATES.md';
 
 const captions={
   all:'All 66 pairs. Mean absolute error (MAE), root mean square error (RMSE) and largest absolute error in kcal/mol. Lower is better.',
@@ -35,8 +37,11 @@ export function published(header){
   '<div id="s66-errors">'+mainTable('all',false)+'</div>'+
   '<p>Increasing the basis from def2-TZVPP to def2-QZVP lowered the mean absolute error of ωB97M-V from 0.360 to 0.140 kcal/mol. With r²SCAN, adding D4 reduced it from 0.923 to 0.392 kcal/mol. Choose All methods to see the uncorrected, D3(BJ) and D4 results side by side.</p>'+
   '<p class="small">The density functional calculations use GPU4PySCF and def2-TZVPP unless marked QZVP. GFN1-xTB and GFN2-xTB are independent tight-binding baselines from tblite. The scores cover S66 only. They are our measurements on the public dataset.</p>'+
+  '<h3>How accurate is the full S66 calculation?</h3>'+
+  '<p>Across all 66 pairs, ωB97M-V with def2-QZVP gave 0.140 kcal/mol MAE. <a href="'+molpro+'">Werner et al., Table V</a>, report 0.012 kcal/mol for PNO-LCCSD(T*)-F12 with tight/tight+/avqz′ and no counterpoise correction. With that correction the same row gives 0.028 kcal/mol. We did not time the published method.</p>'+
+  '<p class="small">The <a href="'+targets+'">GMTKN55 update</a> and Table V both use <a href="https://doi.org/10.1080/00268976.2022.2109526">Nagy et al.’s 14k-GOLD reference</a>. Interaction and dissociation energies have opposite signs. Reversing both signs leaves the absolute error unchanged. These published scores always refer to the full set.</p>'+
   '<h3>Does a better starting density save time?</h3>'+
-  '<p>LeanCore aligns the two isolated electron densities and uses them to start the pair calculation. Both paths run the same solver to convergence. Across both passes, the largest difference in final pair energies was '+maximum.toExponential(2).replace('e-',' × 10<sup>−')+'</sup> hartree.</p>'+
+  '<p>LeanCore aligns the two isolated electron densities and uses them to start the pair calculation. Both paths run the same solver to convergence. At ωB97M-V with def2-QZVP, both reached 0.140 kcal/mol MAE. Across both passes, the largest difference in final pair energies was '+maximum.toExponential(2).replace('e-',' × 10<sup>−')+'</sup> hartree.</p>'+
   '<div class="bench-controls"><fieldset><legend class="bench-hidden">Timing scope</legend><button type="button" data-dimers="false" aria-pressed="true">All 198 solves</button><button type="button" data-dimers="true" aria-pressed="false">66 dimers</button></fieldset></div>'+
   '<div id="s66-speed">'+timingTable(false)+'</div>'+
   '<p class="small">The GPU4PySCF column uses its standard initial guess. The LeanSim column uses the same GPU4PySCF backend with fragment initialization. '+(facts.repeats===2?'Times average two complete passes with opposite run orders.':'This first pass alternates which method runs first over 66 pairs.')+' The sum excludes startup, data loading and the separate D3 and D4 corrections. Parallel jobs can finish in less elapsed time.</p>'+

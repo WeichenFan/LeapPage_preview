@@ -4,32 +4,36 @@ import {heat} from './heat-data.js?v=public4';
 import {scores,seconds,exportError} from './steel-data.js?v=public3';
 import {table} from './benchmarks.js?v=public2';
 import {details} from './shared.js';
-import {published as molecules,wirePublished} from './s66.js?v=public6';
+import {published as molecules,wirePublished,molpro} from './s66.js?v=public8';
 
 const links=key=>'<nav class="action-links" aria-label="Public benchmark datasets">'+
  [['','Overview'],['s66','S66'],['water','Water clusters'],['steels','Matbench steels'],['heat','TCLab'],['emps','EMPS']].map(([id,label])=>
   id===key?'<strong aria-current="page">'+label+'</strong>':'<a href="#benchmarks'+(id?'/'+id:'')+'">'+label+'</a>').join('')+'</nav>';
-const lead='https://github.com/materialsproject/matbench/blob/102cff4f2765abf6222348b98e65f65957b6e77e/docs/Leaderboards%20Per-Task/matbench_v0.1_matbench_steels/index.html';
+const lead='https://github.com/materialsproject/matbench/blob/102cff4f2765abf6222348b98e65f65957b6e77e/docs/Leaderboards%20Per-Task/matbench_v0.1_matbench_steels/index.html#L2510-L2530';
+const ds3m='https://arxiv.org/pdf/2611.25274#page=7';
 const methods=[['extra_trees','Extra Trees'],['blend','Ensemble'],['relu','Neural map'],['ridge','Ridge regression'],['median','Training median']];
 const fmt=n=>n.toFixed(2);
 function overview(header){
  const {fragment,native}=compare.s66;
  const water=compare.water[5];
- const test=(id,name)=>'<a href="#benchmarks/'+id+'">'+name+' ↗</a>';
- return header('Public benchmarks','Overview','LeanSim vs other methods','Can a better starting point save solver time? Can a learned term predict a new experiment? Compare the results, then open a test to see how we measured it.')+
+ const test=(id,name,subject)=>'<a href="#benchmarks/'+id+'">'+name+' ↗<small>['+subject+']</small></a>';
+ const result=(value,method,mark='')=>'<span class="score">'+value+'</span><small>('+method+')'+mark+'</small>';
+ return header('Public benchmarks','Overview','LeanSim and baselines','Compare solver time and prediction error. Open a benchmark for the inputs, method and full results.')+
  '<div class="science" id="public-index">'+
- table('Table 1. Lower is better. The first two rows measure time at matched settings. The last three show prediction error. An asterisk marks a result reported by another team.',
- ['Public test','LeanSim','Reference','Method'],
- [[test('s66','S66'),'<b>'+fragment.total.toFixed(1)+' s</b>',native.total.toFixed(1)+' s','GPU4PySCF'],
- [test('water','128 waters'),'<b>'+water.lean.toFixed(3)+' s</b>',water.stock.toFixed(3)+' s','GPU4PySCF'],
- [test('steels','Steel · MAE'),'<b>'+fmt(scores.extra_trees.mean_fold_mae)+' MPa</b>','75.38 MPa*','TabPFN-MatSelect-HYD'],
- [test('heat','TCLab · RMSE'),'<b>'+heat.learned.rmse_K.toFixed(3)+' K</b>','0.898 K','Park et al.'],
- [test('emps','EMPS · RMSE'),'<b>'+fmt(emps.tied.rmse_mm)+' mm</b>','2.65 mm*','Polynomial NARX']],'overview')+
- '<h3>Where the time went</h3>'+
- '<p>For 66 molecular pairs, LeanSim started each calculation from the two isolated electron densities. This saved '+(native.total-fragment.total).toFixed(1)+' seconds in total. Both methods reached '+fragment.mae.toFixed(3)+' kcal/mol mean absolute error. For water, the table shows the median time for the largest of six cases, a cluster of 128 molecules. LeanSim uses GPU4PySCF for both tests.</p>'+
- '<h3>Which model was chosen first?</h3>'+
- '<p>The table shows the lowest errors we observed. The models we selected before testing scored 82.87 MPa for steel, '+heat.constant.rmse_K.toFixed(3)+' K for the two heaters and 5.33 mm for the motor. The individual reports include both sets of results.</p>'+
- '<p class="small">These are research comparisons. We ran the Park equations on the same inputs. The steel and motor references come from published work. We have made no leaderboard submission. <a href="#checks">Formula checks ↗</a> cover 36 separate teaching examples.</p></div>';
+ table('Table 1. Lower is better in each row. An asterisk in the LeanSim column marks an exploratory result.',
+ ['Benchmark [subject]','LeanSim','Baseline'],
+ [[test('s66','S66 · total time','Quantum chemistry'),result(fragment.total.toFixed(1)+' s','Fragment guess'),result(native.total.toFixed(1)+' s','GPU4PySCF')],
+ [test('water','128 waters · median time','Electronic structure'),result(water.lean.toFixed(3)+' s','Monomer guess'),result(water.stock.toFixed(3)+' s','GPU4PySCF')],
+ [test('s66','S66 · MAE','Quantum chemistry'),result(fragment.mae.toFixed(3)+' kcal/mol','ωB97M-V / QZVP'),result('0.012 kcal/mol','PNO-LCCSD(T*)-F12','<sup>1</sup>')],
+ [test('steels','Matbench steels · MAE','Materials science'),result(fmt(scores.extra_trees.mean_fold_mae)+' MPa','Extra Trees','*'),result('75.3841 MPa','TabPFN-MatSelect-HYD','<sup>2</sup>')],
+ [test('heat','TCLab · RMSE','Heat transfer'),result(heat.learned.rmse_K.toFixed(3)+' K','Variable heat loss','*'),result(heat.published.rmse_K.toFixed(3)+' K','Park et al.')],
+ [test('emps','EMPS · RMSE','Motor friction'),result(fmt(emps.tied.rmse_mm)+' mm','Symmetric drag','*'),result('1.8 mm','DS3M','<sup>3</sup>')]],'overview scorecard')+
+ '<div class="score-notes small">'+
+ '<p><strong>Local comparisons.</strong> Both timing tests use GPU4PySCF on H100 with different starting densities. S66 sums 198 solves. The water median covers eight pairs. We reran the Park equations on the same heater inputs and scored both sensors together.</p>'+
+ '<p><strong>* Model selection.</strong> These are the lowest errors in the linked runs. Before testing we chose the steel ensemble ('+fmt(scores.blend.mean_fold_mae)+' MPa), constant heat loss ('+heat.constant.rmse_K.toFixed(3)+' K) and directional drag ('+fmt(emps.refined.rmse_mm)+' mm).</p>'+
+ '<p><strong>Published comparisons.</strong> <sup>1</sup> <a href="'+molpro+'">S66, Table V</a> uses a different method on the same 14k-GOLD reference set. <sup>3</sup> The <a href="'+ds3m+'">DS3M paper, Tables 2 and 4</a>, reports a 20-sample history. We did not rerun these methods.</p>'+
+ '<p><strong>Leaderboard.</strong> <sup>2</sup> TabPFN-MatSelect-HYD ranks first in the linked <a href="'+lead+'">Matbench v0.1 steel task snapshot</a>. We have made no leaderboard submission.</p>'+
+ '<p>MAE is mean absolute error. RMSE is root mean square error. <a href="#checks">Formula checks ↗</a> cover 36 separate teaching examples.</p></div></div>';
 }
 function waterClusters(header){
  const rows=compare.water;
@@ -70,7 +74,7 @@ function materials(header){
  '<p class="small"><a href="https://github.com/materialsproject/matbench/tree/102cff4f2765abf6222348b98e65f65957b6e77e/matbench">Official splits ↗</a> &nbsp; · &nbsp; <a href="static/docs/steel-folds.csv" download>Fold scores ↓</a> &nbsp; · &nbsp; <a href="static/docs/steel-predictions.csv" download>Predictions ↓</a> &nbsp; · &nbsp; <a href="static/docs/steel-models.csv" download>Additional models ↓</a></p>'+
  table('Table 1. Five official folds, 312 experimental yield strengths. Errors in MPa. MAE and RMSE are means across folds. Largest is the maximum error on any alloy.',
  ['Method','MAE','RMSE','Largest'],rows,'overview')+
- '<p>Extra Trees had the lowest error in this comparison. The preselected ensemble averaged 82.87 MPa. The <a href="'+lead+'">reference leaderboard</a> lists TabPFN-MatSelect-HYD at 75.38 MPa, 4.15 MPa below our strongest run. That value comes from the benchmark authors’ records.</p>'+
+ '<p>Extra Trees had the lowest error among our runs. The preselected ensemble averaged 82.87 MPa. TabPFN-MatSelect-HYD leads the linked <a href="'+lead+'">Matbench v0.1 steel task leaderboard</a> at 75.3841 MPa, 4.15 MPa below Extra Trees. We use the published score.</p>'+
  '<h3>Where did the models struggle?</h3>'+
  table('Table 2. Mean absolute error by test fold, in MPa. Each alloy is tested once.',
  ['Fold','Alloys','Extra Trees','Ensemble','Neural map'],
@@ -165,7 +169,7 @@ function motor(header){
  '<p>Each point averages predicted minus measured position over 250 ms. The final window spans 71 ms. A positive error means the model placed the carriage too far along the positive axis.</p>'+
  table('Table 1. Errors in millimetres at every scored millisecond. Bold marks the preselected model. Peak is the largest absolute error.',
  ['Friction model','RMSE','MAE','Peak'],motorMethods.map(row),'overview')+
- '<p>The <a href="https://doi.org/10.1017/dce.2026.10067">public benchmark study, Table 6</a>, reports 2.65 mm for polynomial NARX and 5.20 mm for a linear state-space model. These are the authors’ results. Our best fit still trails their polynomial model by 2.05 mm.</p>'+
+ '<p>Roschkowski and Gernandt report <a href="'+ds3m+'">1.8 mm for DS3M</a> on EMPS. Table 2 gives a history length of 20 samples and Table 4 gives the RMSE. We could not verify identical scoring windows. The <a href="https://doi.org/10.1017/dce.2026.10067">public benchmark study, Table 6</a>, reports 2.65 mm for polynomial NARX and 5.20 mm for a linear state-space model. These are the authors’ results. We did not rerun their models.</p>'+
  '<p>The symmetric model took 7.16 ms for all 24,821 predictions, compared with 7.34 ms for fixed coefficients using the same input representation. Both are one-thread CPU medians of 30 runs after six warm-ups, excluding fitting. Changing only the input representation increased the latter time to 16.20 ms.</p>'+
  details('How we fitted and tested the models',
  '<p>We fitted drag as a piecewise linear function of speed on <code>DATA_EMPS.mat</code>. The slope stays nonnegative. At each millisecond we apply the drive force, solve for velocity with friction and advance the carriage. Inverting the segments in advance lets LeanCore run this implicit step without a root search.</p>'+

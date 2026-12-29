@@ -40,3 +40,41 @@
 .manual .science > h3 {margin:30px 0 12px}
 .manual .science > details {margin-top:22px}
 .manual .science-table.overview {margin-top:6px}
+
+/* Keep the two scores visually paired at every reading width. */
+.manual .science-table.scorecard {table-layout:fixed;margin:0 0 16px}
+.manual .scorecard thead th:first-child {width:38%}
+.manual .scorecard :is(th,td) {white-space:normal;overflow-wrap:anywhere}
+.manual .scorecard a {display:block;line-height:1.25}
+.manual .scorecard small {font-size:12px;margin-top:3px;line-height:1.35}
+.manual .scorecard .score {display:block;color:var(--ink);font-size:1.06em;font-weight:550}
+.manual .scorecard td:first-of-type .score {color:var(--accent)}
+.manual .scorecard sup,.manual .score-notes sup {font-size:.76em;vertical-align:super;line-height:0;margin-left:.12em}
+.manual .score-notes {line-height:1.5;overflow-wrap:anywhere}
+.manual .score-notes p + p {margin-top:.55em}
+.manual .score-notes strong {color:var(--ink);font-weight:550}
+@media (max-width:735px) {
+ .manual .science-table.scorecard tbody tr {
+   grid-template-columns:minmax(0,1.14fr) repeat(2,minmax(0,1fr));
+   align-items:start;gap:6px;padding:10px 0;
+ }
+ .manual .science-table.scorecard thead {
+   position:static;display:block;clip-path:none;width:auto;height:auto;overflow:visible;white-space:normal;
+ }
+ .manual .scorecard thead tr {display:grid;grid-template-columns:minmax(0,1.14fr) repeat(2,minmax(0,1fr));gap:6px}
+ .manual .science-table.scorecard tr > :is(th,td) {
+   min-width:0;white-space:normal;overflow-wrap:anywhere;
+ }
+ .manual .science-table.scorecard thead th {
+   padding:7px 0;border-bottom:0;text-align:right;width:auto;font-size:12px;
+   white-space:normal;align-content:end;
+ }
+ .manual .scorecard thead th:first-child {text-align:left}
+ .manual .scorecard th[scope=row] a {text-wrap:balance}
+ .manual .science-table.scorecard th[scope=row] {grid-column:auto;font-size:13px}
+ .manual .science-table.scorecard tbody td {font-size:13px;text-align:right}
+ .manual .scorecard td::before {content:none}
+ .manual .scorecard small {font-size:11.5px}
+ .manual .scorecard .score {font-size:1em}
+ .manual .scorecard tbody tr:last-child {border-bottom:1px solid var(--line)}
+}
