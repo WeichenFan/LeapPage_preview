@@ -1,5 +1,5 @@
 import {$,esc,load,uri,sample,table,apiLink,linkButton,details,fresh,unavailable,number} from './shared.js';
-const [api,recipes]=await Promise.all(['api.json?v=modules1','recipes.json?v=modules1'].map(load)).catch(e=>{unavailable(e);return []});
+const [api,recipes]=await Promise.all(['api.json?v=exports2','recipes.json?v=modules1'].map(load)).catch(e=>{unavailable(e);return []});
 const article=$('article'),results=$('hits'),input=$('query'),pack=$('pkg'),scope=$('area'),kind=$('kind');
 const narrow=matchMedia('(max-width:760px)');
 const featured=['leapcore.refinement.Budget','leapsim.examples.observe_plate.run','leapsim.examples.wing_wake.trace','leapsim.examples.seat_pulse.run','leapsim.research.subjects.observe','leapsim.make','leapsim.Goal.lifted','leapsim.rollout.session.RolloutSession.reach','leapcore.sets.reach_tube.ReachTube.probability','leapcore.compiler.torch_step.TorchStep','leapsim.rl.first_order.action_window','leapsim.agentic.crystal.simulate','leapcore.thermal.Body','lap.differentiable.graph.Problem.variable','leapharness.adapters.isaac.setups.workcell_arm_names'];
@@ -8,7 +8,9 @@ const kinds={class:'Class',constant:'Constant',function:'Function',method:'Metho
 const paramTypes={keyword_only:'keyword only',var_positional:'extra positional',var_keyword:'extra keywords',positional_only:'positional only'};
 const normalize=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/\blean(sim|core)\b/g,'leap$1').replace(/[_./-]+/g,' ').replace(/\s+/g,' ').trim();
 const identity=new Map(),groups=new Map(),titles=new Map(),examples=new Map(),list=[];
-const hash=()=>uri(location.hash.slice(1));
+// A saved link may use the former package name. Only real imports belong in the index.
+const canonicalRoute=value=>value.replace(/^lean(sim|core)(?=\.|$)/,'leap$1');
+const hash=()=>canonicalRoute(uri(location.hash.slice(1)));
 let selected=null,filtered=[],visible=0;
 const shorthand=v=>v.includes('.')?v.split('.').at(-1):v;
 const option=(value,title)=>`<option value="${esc(value)}">${esc(title)}</option>`;
@@ -30,6 +32,7 @@ function indexData(){
    }
  }
  for(const x of api.items){
+   x.aliases=x.aliases.filter(a=>canonicalRoute(a)===a);
    for(const alias of [x.id,...x.aliases])identity.set(alias,x);
    const primary=normalize(x.id),name=normalize(x.name),short=normalize(shorthand(x.name)),aliases=x.aliases.map(normalize);
    const body=normalize([x.summary,groups.get(x.domain),titles.get(x.package),...x.requires,x.status,x.kind,x.signature,x.params.map(p=>p.doc).join(' '),x.returns?.doc,(examples.get(x.id)||[]).map(r=>r.title+' '+r.domain).join(' ')].join(' '));
@@ -154,7 +157,7 @@ function render(preferred=null,update=true){
 }
 function route(){
  const url=new URL(location.href);
- const val=(key,control)=>{const v=url.searchParams.get(key)||'';control.value=(key==='pkg'||key==='domain')?v.replace(/^lean(sim|core)(?=\.|$)/,'leap$1'):v;if(control.selectedIndex<0)control.selectedIndex=0};
+ const val=(key,control)=>{const v=url.searchParams.get(key)||'';control.value=(key==='pkg'||key==='domain')?canonicalRoute(v):v;if(control.selectedIndex<0)control.selectedIndex=0};
  input.value=url.searchParams.get('q')||'';val('pkg',pack);domains(false);val('domain',scope);val('kind',kind);
  const item=identity.get(hash());
  if(item&&!matches().includes(item)){input.value='';pack.value='';domains(false);kind.value=''}
