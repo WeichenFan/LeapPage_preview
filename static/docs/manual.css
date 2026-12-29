@@ -321,3 +321,14 @@ details .robot-route{margin:0 0 15px}
 .case-head .eyebrow{margin:0;font-size:12px}
 #copy-brief{background:#eeeae1;color:#191d20;padding:4px 11px;font-size:13px;font-weight:520}
 #copy-brief:is(:hover,:focus-visible){background:var(--rose);color:#141a1c}
+
+.law-studies{min-width:0;overflow-wrap:anywhere}
+.law-studies .chooser label{min-width:0}
+.law-studies td{font-variant-numeric:tabular-nums}
+.law-studies .law-terms code{white-space:pre-wrap;overflow-wrap:anywhere}
+.law-studies .law-result{color:var(--rose)}
+.law-studies .law-copy{margin:12px 0}
+.manual .law-warning{border-left:3px solid var(--rose);padding:4px 0 4px 14px;margin:14px 0}
+.law-warning strong{color:var(--rose)}
+.law-warning p{margin-top:7px}
+@media(max-width:600px){.manual .law-studies .chooser{grid-template-columns:minmax(0,1fr);gap:10px}}

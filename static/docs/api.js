@@ -1,5 +1,5 @@
 import {$,esc,load,uri,sample,table,apiLink,linkButton,details,fresh,unavailable,number} from './shared.js';
-const [api,recipes]=await Promise.all(['api.json?v=exports2','recipes.json?v=modules1'].map(load)).catch(e=>{unavailable(e);return []});
+const [api,recipes]=await Promise.all(['api.json?v=studies4','recipes.json?v=modules1'].map(load)).catch(e=>{unavailable(e);return []});
 const article=$('article'),results=$('hits'),input=$('query'),pack=$('pkg'),scope=$('area'),kind=$('kind');
 const narrow=matchMedia('(max-width:760px)');
 const featured=['leapcore.refinement.Budget','leapsim.examples.observe_plate.run','leapsim.examples.wing_wake.trace','leapsim.examples.seat_pulse.run','leapsim.research.subjects.observe','leapsim.make','leapsim.Goal.lifted','leapsim.rollout.session.RolloutSession.reach','leapcore.sets.reach_tube.ReachTube.probability','leapcore.compiler.torch_step.TorchStep','leapsim.rl.first_order.action_window','leapsim.agentic.crystal.simulate','leapcore.thermal.Body','lap.differentiable.graph.Problem.variable','leapharness.adapters.isaac.setups.workcell_arm_names'];

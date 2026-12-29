@@ -1,4 +1,4 @@
-// The archive: one example for every law of the library. Drawings live in art.js, results in data/laws/.
+// Recorded experiments in the visual archive. Drawings live in art.js, results in data/laws/.
 (() => {
   const canvas = $("exhibit"), wall = $("wall"), pick = $("groups"); if (!canvas || !window.ARCHIVE) return;
   const list = ARCHIVE, cache = {}; let now = 0, data = null, group = "All", c = 0, was = 0, tour = false, paused = still, pending = 0; const LOOP = 11;

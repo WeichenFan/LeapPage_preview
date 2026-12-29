@@ -335,7 +335,14 @@ function describeFilm(caption,film,lab = false) {
   const rate = el('span',film.rate,'m-film-rate');
   rate.prepend(el('span',cut || lab ? 'Film rate ' : 'Playback speed ','unseen'));
   heading.append(el('h3',film.title),rate);
-  const line = el('p',film.line,'m-film-line');
+  // The legacy drop notes do not identify the clock for the touchdown timestamp.
+  // Keep their footprint and state the assumptions beside the result.
+  const drop = film.rate === '96× slower' &&
+    (film.title === 'From nozzle to table' || film.variant === 'nozzle') &&
+    film.method.includes('are illustrative choices.') &&
+    /^The drop touches down at 3\.63 s\. Its final footprint is (\d+\.\d+) mm across\.$/.exec(film.line);
+  const outcome = drop ? 'With assumed surface tension, damping and contact angle, the model gives a final footprint ' + drop[1] + ' mm across.' : film.line;
+  const line = el('p',outcome,'m-film-line');
   line.id = 'film-outcome';
   const stats = el('dl',undefined,'m-film-stats');
   stats.setAttribute('aria-label',cut ? 'Reconstructed geometry' : lab ? 'Study quantities' : 'Simulated quantities');

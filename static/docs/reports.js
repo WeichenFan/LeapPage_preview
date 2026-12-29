@@ -6,8 +6,10 @@ import {table} from './benchmarks.js?v=public2';
 import {details} from './shared.js';
 import {published as molecules,wirePublished,molpro} from './s66.js?v=modules1';
 
+import {nonlinear,wireNonlinear} from './nonlinear.js?v=systems1';
+
 const links=key=>'<nav class="action-links" aria-label="Public benchmark datasets">'+
- [['','Overview'],['s66','S66'],['water','Water clusters'],['steels','Matbench steels'],['heat','TCLab'],['emps','EMPS']].map(([id,label])=>
+ [['','Overview'],['s66','S66'],['water','Water clusters'],['steels','Matbench steels'],['heat','TCLab'],['emps','EMPS'],['circuit','Circuit'],['tanks','Tanks']].map(([id,label])=>
   id===key?'<strong aria-current="page">'+label+'</strong>':'<a href="#benchmarks'+(id?'/'+id:'')+'">'+label+'</a>').join('')+'</nav>';
 const lead='https://github.com/materialsproject/matbench/blob/102cff4f2765abf6222348b98e65f65957b6e77e/docs/Leaderboards%20Per-Task/matbench_v0.1_matbench_steels/index.html#L2510-L2530';
 const ds3m='https://arxiv.org/pdf/2611.25274#page=7';
@@ -20,18 +22,20 @@ function overview(header){
  const result=(value,method,mark='')=>'<span class="score">'+value+'</span><small>('+method+')'+mark+'</small>';
  return header('Public benchmarks','Overview','LeanSim and baselines','Compare solver time and prediction error. Open a benchmark for the inputs, method and full results.')+
  '<div class="science" id="public-index">'+
- table('Table 1. Lower is better in each row. An asterisk in the LeanSim column marks an exploratory result.',
+ table('Table 1. Lower is better. Each baseline uses the method shown. An asterisk marks a result chosen after seeing the test errors.',
  ['Benchmark [subject]','LeanSim','Baseline'],
  [[test('s66','S66 · total time','Quantum chemistry'),result(fragment.total.toFixed(1)+' s','Fragment guess'),result(native.total.toFixed(1)+' s','GPU4PySCF')],
  [test('water','128 waters · median time','Electronic structure'),result(water.lean.toFixed(3)+' s','Monomer guess'),result(water.stock.toFixed(3)+' s','GPU4PySCF')],
  [test('s66','S66 · MAE','Quantum chemistry'),result(fragment.mae.toFixed(3)+' kcal/mol','ωB97M-V / QZVP'),result('0.012 kcal/mol','PNO-LCCSD(T*)-F12','<sup>1</sup>')],
  [test('steels','Matbench steels · MAE','Materials science'),result(fmt(scores.extra_trees.mean_fold_mae)+' MPa','Extra Trees','*'),result('75.3841 MPa','TabPFN-MatSelect-HYD','<sup>2</sup>')],
  [test('heat','TCLab · RMSE','Heat transfer'),result(heat.learned.rmse_K.toFixed(3)+' K','Variable heat loss','*'),result(heat.published.rmse_K.toFixed(3)+' K','Park et al.')],
- [test('emps','EMPS · RMSE','Motor friction'),result(fmt(emps.tied.rmse_mm)+' mm','Symmetric drag','*'),result('1.8 mm','DS3M','<sup>3</sup>')]],'overview scorecard')+
+ [test('emps','EMPS · RMSE','Motor friction'),result(fmt(emps.tied.rmse_mm)+' mm','Symmetric drag','*'),result('1.8 mm','DS3M','<sup>3</sup>')],
+ [test('circuit','Wiener–Hammerstein · RMSE','Circuit dynamics'),result('8.40449 mV','Nonlinear filter'),result('1.52 mV','OLSTM','<sup>4</sup>')],
+ [test('tanks','Cascaded tanks · RMSE','Fluid dynamics'),result('0.732078 V','Cascade'),result('0.427 V','OLSTM','<sup>4</sup>')]],'overview scorecard')+
  '<div class="score-notes small">'+
  '<p><strong>Local comparisons.</strong> Both timing tests use GPU4PySCF on H100 with different starting densities. S66 sums 198 solves. The water median covers eight pairs. We reran the Park equations on the same heater inputs and scored both sensors together.</p>'+
  '<p><strong>* Model selection.</strong> These are the lowest errors in the linked runs. Before testing we chose the steel ensemble ('+fmt(scores.blend.mean_fold_mae)+' MPa), constant heat loss ('+heat.constant.rmse_K.toFixed(3)+' K) and directional drag ('+fmt(emps.refined.rmse_mm)+' mm).</p>'+
- '<p><strong>Published comparisons.</strong> <sup>1</sup> <a href="'+molpro+'">S66, Table V</a> uses a different method on the same 14k-GOLD reference set. <sup>3</sup> The <a href="'+ds3m+'">DS3M paper, Tables 2 and 4</a>, reports a 20-sample history. We did not rerun these methods.</p>'+
+ '<p><strong>Published comparisons.</strong> <sup>1</sup> <a href="'+molpro+'">S66, Table V</a> uses a different method on the same 14k-GOLD reference set. <sup>3</sup> The <a href="'+ds3m+'">DS3M paper, Tables 2 and 4</a>, reports a 20-sample history. <sup>4</sup> <a href="https://doi.org/10.1017/dce.2026.10067">Schoukens et al., Table 6</a>, report validation-selected OLSTM results. We did not rerun these published models. The circuit and tank pages compare LeanSim with controls on the same records.</p>'+
  '<p><strong>Leaderboard.</strong> <sup>2</sup> TabPFN-MatSelect-HYD ranks first in the linked <a href="'+lead+'">Matbench v0.1 steel task snapshot</a>. We have made no leaderboard submission.</p>'+
  '<p>MAE is mean absolute error. RMSE is root mean square error. <a href="#checks">Formula checks ↗</a> cover 36 separate teaching examples.</p></div></div>';
 }
@@ -200,6 +204,7 @@ function wireMotor(){
  draw();
 }
 export function reportPage(header,slug){
+ if(slug==='circuit'||slug==='tanks')return nonlinear((...args)=>header(...args)+links(slug),slug);
  if(slug==='emps')return motor(header);
  if(slug==='heat')return heating(header);
  if(slug==='steels')return materials(header);
@@ -207,4 +212,4 @@ export function reportPage(header,slug){
  if(slug==='s66')return molecules((...args)=>header(...args)+links('s66'));
  return overview(header);
 }
-export function wireReports(slug){if(slug==='emps')wireMotor();if(slug==='heat')wireHeat();if(slug==='s66')wirePublished();}
+export function wireReports(slug){if(slug==='circuit'||slug==='tanks')wireNonlinear(slug);if(slug==='emps')wireMotor();if(slug==='heat')wireHeat();if(slug==='s66')wirePublished();}
