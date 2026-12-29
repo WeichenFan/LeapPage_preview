@@ -1,3 +1,4 @@
+import {facts} from './s66-data.js?v=public2';
 import {study} from './subject-data.js?v=subjects1';
 import {esc,details} from './shared.js';
 
@@ -5,7 +6,7 @@ const percent = x => x===0 ? '0%' : x < 0.00001 ? '<0.001%' : (100*x).toFixed(x<
 const number = x => x===0 ? '0' : (x<0.0001 || x>=1e5) ? x.toExponential(2).replace('e-', 'e−') : String(+x.toPrecision(4));
 const millis = x => (x/1e6).toFixed(3);
 const factor = (a,b) => (a/b).toFixed(1)+'×';
-const table = (caption,heads,rows,extra='') =>
+export const table = (caption,heads,rows,extra='') =>
   '<table class="science-table '+extra+'"><caption>'+caption+'</caption><thead><tr>'+heads.map(h=>'<th scope="col">'+h+'</th>').join('')+
   '</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((cell,i)=>i ? '<td data-th="'+esc(heads[i])+'">'+cell+'</td>' : '<th scope="row">'+cell+'</th>').join('')+'</tr>').join('')+'</tbody></table>';
 function summary(){
@@ -25,8 +26,8 @@ function refinement(subjects){
     }));
 }
 export function benchmarks(header,subjects){
-  return header('Benchmarks','36 subjects','Accuracy and speed','How much time does batching save when the formula and the inputs stay the same?')+
-  '<div class="science">'+summary()+
+  return header('Internal checks','36 subjects','Formula checks','These tests measure how LeanSim evaluates its teaching examples. For comparisons on an external dataset, see the public benchmarks.')+
+  '<div class="science"><p><a href="#benchmarks">Public benchmarks ↗</a></p>'+summary()+
   '<p>For 147,456 evaluations, one CPU batch per subject was the fastest option. Both backends passed the same 180 reference checks. The H100 timings include moving inputs to the GPU and returning the answers.</p>'+
   '<p class="small">These measurements cover individual formulas in the <a href="#subjects">subject guide</a>. A full simulation also has to advance the state, handle interactions and record results.</p>'+
   '<h3>Results by subject</h3>'+
@@ -38,6 +39,11 @@ export function benchmarks(header,subjects){
   '<h3>What sets the accuracy limit?</h3>'+
   '<p>For the eighth vibration mode of a string, the formula gives 400 Hz. A numerical model with 1,024 cells gives 399.98996 Hz. Doubling the resolution brings it to 399.99749 Hz. The gap shrinks by a factor of four while the formula stays fixed.</p>'+
   refinement(new Map(subjects.map(s=>[s.id,s])))+
+
+  '<h3>When does the GPU help?</h3><p>At 65,536 inputs per subject, the H100 only wins when the arrays already reside on the device. At 262,144 inputs, it also wins with host transfers.</p>'+
+  table('Table 4. Total milliseconds for all 36 formulas. The device column keeps inputs and outputs on the GPU.',
+  ['Inputs per subject','CPU','GPU + transfers','On device'], facts.scale.map(([n,...values])=>[n.toLocaleString('en-US'),...values.map(x=>x.toFixed(3))]))+
+  '<p class="small">This separate size sweep used NumPy 2.4.6 and CuPy 14.0.1 in the same process. We ran six timing orders per size and subject on each of three machines with a Xeon Platinum 8462Y+ and an H100. The table shows the median of the three sums of per-subject medians.</p>'+
   details('How we checked the numbers',
     '<p>Each subject has three control inputs and two held-out inputs. Each backend evaluates those five inputs individually. We compare the answers to numerical solutions, algebraic checks, identities or definitions, depending on the subject. The CSV identifies the reference method and tolerance for every input.</p>'+
     '<p>For each timing run, we cover the input range with 4,096 evenly spaced values, round discrete settings and insert the five test values. Some inputs repeat. We compare all batched outputs with the scalar function using the same absolute and relative tolerance rule. These checks test numerical agreement. They do not establish agreement with a physical measurement.</p>'+
