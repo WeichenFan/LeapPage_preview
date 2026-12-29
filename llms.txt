@@ -2,7 +2,7 @@
 
 > Python examples and API metadata for simulation and model analysis. The reference uses LeanSim 0.1.6 at source revision a411ff19a5fdedc1efc97f1293bbd2020795549d.
 
-Install the source distribution in a clean environment with `python -m pip install -e .`. Use `import leansim as ls` and `leansim-check --packages-only`. The compatibility import `leapsim` shares the same modules. Read API entries by id or alias. Source paths, cache variables and historical result schemas keep their original names.
+Install the source distribution in a clean environment with `python -m pip install -e .`. Use `import leansim as ls` for tasks and `from leancore.thermal import Body` for physics. Run `leansim-check --packages-only`. Older `leapsim` and `leapcore` imports remain compatible. Read API entries by id or alias. Source paths, cache variables and historical result schemas keep their original names.
 
 ## Start here
 
@@ -23,7 +23,7 @@ Install the source distribution in a clean environment with `python -m pip insta
 
 ## Worked projects
 
-Reproduce against source a411ff19a5fdedc1efc97f1293bbd2020795549d. Access to the source repository is required. The CPU kit includes the same API revision. The LEAP planner is inside LeapHarness. From the source root run `python -m pip install -e './leapharness/leap[g4]'` and import `lap`. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
+For the current imports use [checkout 8a19d6be72](https://github.com/WeichenFan/LeanSim/tree/8a19d6be72cf9f83b135721986a4ca9cc07652c4). The API and case references retain source revision a411ff19a5fdedc1efc97f1293bbd2020795549d. Access to the source repository is required. The CPU kit includes the same API revision. The LEAP planner is inside LeapHarness. From the source root run `python -m pip install -e './leapharness/leap[g4]'` and import `lap`. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
 
 - [GPU batches](https://leansim.org/guide.html#gpu)
 - [Behavior cloning](https://leansim.org/guide.html#cloning)

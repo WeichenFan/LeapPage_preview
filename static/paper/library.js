@@ -54,7 +54,7 @@
     if (!it) return;
     const request = ++pending;
     if (it.href) {
-      const section = document.querySelector(it.href); if(!section){location.href="experiments.html"+it.href;return;}
+      const section = document.querySelector(it.href); if(!section){location.href="project-voyager.html"+it.href;return;}
       section.focus({preventScroll:true});
       section.scrollIntoView({behavior: still ? "instant" : "smooth"});
       return;

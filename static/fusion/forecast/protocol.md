@@ -15,7 +15,7 @@ endpoint. Require finite, strictly increasing times. Strip paired trailing NaNs
 only. Reject a missing interior point, fewer than 24 vertices plus closure,
 non-positive radius, non-simple or non-closed polygon, non-positive or missing
 area, or consecutive gap above the smaller of 0.15 m and four times the median
-edge length. Use the native LeapSim closure and intersection checks. Report
+edge length. Use the native LeanSim closure and intersection checks. Report
 every rejected index. Keep each original adjacent valid pair separated by
 5 ms ± 5 µs. Do not bridge gaps. The target must itself be valid for scoring.
 

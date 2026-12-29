@@ -1,13 +1,13 @@
-import {resolution} from './resolution.js?v=leana411ff19a';
-import {motion} from './motion.js?v=leana411ff19a';
-import {ownTask} from './own-task.js?v=leana411ff19a-paths1';
+import {resolution} from './resolution.js?v=aliases-8a19d6be72cf';
+import {motion} from './motion.js?v=aliases-8a19d6be72cf';
+import {ownTask} from './own-task.js?v=aliases-8a19d6be72cf-paths1';
 import {projectPage,wireProject,projectJump} from './projects.js?v=1228v';
-import {tabletop,coverage,wireCoverage} from './tabletop.js?v=leana411ff19a-paths1';
+import {tabletop,coverage,wireCoverage} from './tabletop.js?v=aliases-8a19d6be72cf-paths1';
 import {$,copy,esc,load,uri,sample,table,apiLink,linked,linkButton,details,fresh,unavailable} from './shared.js';
 const doc=$('article'),nav=$('guide-nav'),pick=$('choose-topic');
-const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=leana411ff19a'))).catch(err=>{unavailable(err);return []});
+const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=aliases-8a19d6be72cf'))).catch(err=>{unavailable(err);return []});
 const basic='python -m pip install -e .';
-const clone='git clone https://github.com/WeichenFan/LeanSim.git\ncd LeanSim\ngit checkout --detach a411ff19a5fdedc1efc97f1293bbd2020795549d';
+const clone='git clone https://github.com/WeichenFan/LeanSim.git\ncd LeanSim\ngit checkout --detach 8a19d6be72cf9f83b135721986a4ca9cc07652c4';
 const venv='python -m venv .venv\n. .venv/bin/activate\n'+basic;
 const run='python -m leansim.examples.kernelir_reach_tube';
 const extra={'leansim[crystal]':"python -m pip install -e '.[crystal]'",'leansim[first-order]':"python -m pip install -e '.[first-order]'",'lap[g4]':"python -m pip install -e './leapharness/leap[g4]'"};
@@ -21,7 +21,7 @@ const groups=[
   ['Reference',[['help','Troubleshooting']]]
 ];
 const pages=groups.flatMap(([section,items])=>items.map(x=>Array.isArray(x)?x:[x,groupNames[x]]));
-const current=()=>uri(location.hash.slice(1))||'start';
+const current=()=>uri(location.hash.slice(1)).replace(/^materials\/comparing-with-leapcore$/, 'materials/comparing-with-leancore')||'start';
 function header(tag,name,title,intro){
   return `<div class="kicker"><div class="eyebrow"><span class="number">${esc(tag)}</span><span class="divider">/</span><span>${esc(name)}</span></div>${linkButton()}</div><h2>${esc(title)}</h2><p class="intro">${esc(intro)}</p>`;
 }
@@ -61,7 +61,7 @@ function start(){
  details('Full terminal output',sample('Expected output',tube.output.trimEnd(),'out'))+
  details('How the calculation works',`<p>The simulation advances a one-sided springless servo. The action uses the current position and one previous position. Both start at zero.</p><p><code>${esc(tube.method)}</code></p><p>The reachable tube encloses the possible states at each step. The event is a strict crossing at least once. The example checks the probability interval against an independent analytic expression and replays a grid of 513 loads as a separate numerical check.</p>`)+
  `<div class="action-links"><a href="#pendulum">Try a short Python example ↗</a><a href="#subjects">Pick a subject ↗</a><a href="#robotics">Try robotics ↗</a><a href="#agents">Use with an agent ↗</a></div>`+
- links(['leansim.rollout.session.RolloutSession.reach','leapcore.sets.probabilistic.ProbZonotope','leapcore.sets.reach_tube.ReachTube.probability']);
+ links(['leansim.rollout.session.RolloutSession.reach','leancore.sets.probabilistic.ProbZonotope','leancore.sets.reach_tube.ReachTube.probability']);
 }
 function draw(){
  const f=$('figure');if(!f)return;
@@ -88,9 +88,10 @@ function draw(){
  $('value').textContent=t+' / 12';
 }
 function setup(){
- return header('Installation','Local checkout','Choose the smallest install for your task','This guide targets LeanSim 0.1.6 at a411ff1. The core package supports Python 3.10 and later. Python 3.11 or 3.12 is a convenient choice for the optional examples here.')+
+ return header('Installation','Local checkout','Choose the smallest install for your task','The examples below use checkout 8a19d6be72. The reference documents LeanSim 0.1.6 at a411ff1. The core package supports Python 3.10 and later. Python 3.11 or 3.12 is a convenient choice for the optional examples here.')+
  `<h3>1. Open the repository</h3><p>Use an existing checkout if you have one. Cloning requires access to the <a href="https://github.com/WeichenFan/LeanSim">LeanSim repository</a>. You can explore the <a href="./#subjects">web experiments</a> without an account.</p>`+
- sample('Linux shell',clone)+`<h3>2. Create a clean environment</h3><p>Use a fresh environment when switching from the earlier distribution. Install <code>leansim</code> alone. Both <code>import leansim</code> and the compatibility import <code>import leapsim</code> load the same modules. Source paths and <code>LEAPSIM_*</code> variables keep their original names.</p>`+sample('Terminal',venv)+
+ sample('Linux shell',clone)+`<h3>2. Create a clean environment</h3><p>Use a fresh environment when switching from the earlier distribution. One installation provides <code>leansim</code> for tasks and <code>leancore</code> for physics. Earlier imports <code>leapsim</code> and <code>leapcore</code> remain compatible. Source directories and <code>LEAPSIM_*</code> variables keep their original names.</p>`+sample('Terminal',venv)+
+ sample('Python imports','import leansim as ls\nfrom leancore.thermal import Body','py')+
  `<h3>3. Run a small check</h3>`+
  sample('Terminal','leansim-check --packages-only\npython -m leansim.agentic subjects observe mechanics 60')+
  `<p>Check the JSON result. A one-metre pendulum released at 60° has a period of about <b>2.152875 s</b> in this ideal model.</p><h3>Optional packages</h3>`+
@@ -109,7 +110,7 @@ function setup(){
    ['Controller','<code>leap_plus</code>','<code>leap</code>'],
    ['Timing mode','<code>leap_plus</code>','<code>leap</code>']
  ])+`<p>Use the <a href="#pose-slack">pose tutorial</a> or open the <a href="api.html#lap.differentiable.graph.Problem">LEAP API</a>.</p>`)+
- details('More installation checks',sample('Terminal','python -m pip check\npython -c "import leansim, leapcore; print(leansim.__file__)"'))+
+ details('More installation checks',sample('Terminal','python -m pip check\npython -c "import leansim, leancore; print(leansim.__file__, leancore.__file__)"'))+
  `<div class="action-links"><a href="#start">Run the quickstart ↗</a><a href="#help">Troubleshooting ↗</a></div>`;
 }
 function directory(slug){
@@ -282,7 +283,7 @@ function robotics(){
 }
 function help(){
  return header('Reference','Diagnostics','When an example fails','Check the interpreter, package and input in that order. Use the smallest example that reproduces the issue.')+
- sample('Terminal','python --version\npython -m pip check\npython -c "import leansim; print(leansim.__file__)"')+
+ sample('Terminal','python --version\npython -m pip check\npython -c "import leansim, leancore; print(leansim.__file__, leancore.__file__)"')+
  table(['Symptom','What to check'],[
  ['<code>ModuleNotFoundError</code>','From the repository root, install with the same Python interpreter that runs the example. See <a href="#setup">installation</a>.'],
  ['Missing <code>lap</code>','Install the separate <code>./leapharness/leap[g4]</code> package for the pose tutorial.'],

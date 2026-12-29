@@ -9,8 +9,8 @@ python -c 'import cupy as cp; print(cp.cuda.runtime.getDeviceCount(), cp.cuda.ru
 python -m leansim.examples.observe_stack --device cuda:0 --full --records 32768
 python -m leansim.examples.observe_stack --device cuda:0 --span kilometre --max-mib 32 --reserve-mib 512`;
 
-const plan = `from leapcore.assets.parts import PartBounds
-from leapcore.refinement import Budget, Camera, Focus, Level, demands, select
+const plan = `from leancore.assets.parts import PartBounds
+from leancore.refinement import Budget, Camera, Focus, Level, demands, select
 
 parts = [
     PartBounds("tool/pad", "tool", (0, 0, 0), (.01, .01, .01)),
@@ -84,7 +84,7 @@ export function resolution(header) {
     sample('Shell · prepare the example cube', prepare) +
     `<ol>
       <li>Check <code>NEW/report.json</code> for three 40 mm spans. Load <code>NEW/object.json</code> in the lift lesson and check that the goal requires a 30 mm rise for three consecutive controls. This import uses a single convex hull.</li>
-      <li>For a solver with selectable detail, identify the finger pads and the object contact region in one frame. Use <code>articulated_parts(scene, tree_index, q)</code> from <code>leapcore.assets.rig</code> on supported trees. Charge each physical leaf once. Overlapping bounds do not create new masses.</li>
+      <li>For a solver with selectable detail, identify the finger pads and the object contact region in one frame. Use <code>articulated_parts(scene, tree_index, q)</code> from <code>leancore.assets.rig</code> on supported trees. Charge each physical leaf once. Overlapping bounds do not create new masses.</li>
       <li>Replace the illustrative costs with measured ones. Mark the contact paths as required. Rebuild requests when the pose, task or camera changes. A parent focus covers its descendants. Cameras skip occlusion checks.</li>
       <li>Have the solver transfer the existing state, step at the chosen levels and return forces or fluxes. Only after a successful step pass <code>previous=previous</code> to the next <code>demands</code> call.</li>
     </ol>
@@ -92,5 +92,5 @@ export function resolution(header) {
     <h3>4. Check the physical result</h3>
     <p>Repeat the same initial state and controls with <code>select(requests, budget, full=True)</code> and enough budget for every finest level. Compare the full trajectory, task outcome and signed balance errors. Measure peak live memory and synchronized elapsed time separately from work counts.</p>` +
     comparisons() +
-    `<div class="action-links"><a href="resolution.html#stack">Inspect the spring stack ↗</a><a href="resolution.html#plates">Compare plate forces ↗</a><a href="api.html#leapcore.refinement.Budget">Budget API ↗</a><a href="#own-task">Build the lift task ↗</a><a href="#extend">Add a material law ↗</a></div>`;
+    `<div class="action-links"><a href="resolution.html#stack">Inspect the spring stack ↗</a><a href="resolution.html#plates">Compare plate forces ↗</a><a href="api.html#leancore.refinement.Budget">Budget API ↗</a><a href="#own-task">Build the lift task ↗</a><a href="#extend">Add a material law ↗</a></div>`;
 }

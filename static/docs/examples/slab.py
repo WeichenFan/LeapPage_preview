@@ -1,8 +1,8 @@
-"""A point-only LeapCore extension for a steady slab with constant conductivity."""
+"""A point-only LeanCore extension for a steady slab with constant conductivity."""
 import numpy as np
-from leapcore.compiler import ir
-from leapcore.plugins import PhysicsFamily, register
-from leapcore.sets.core.engine import CoreOperators
+from leancore.compiler import ir
+from leancore.plugins import PhysicsFamily, register
+from leancore.sets.core.engine import CoreOperators
 
 NAME = "example_slab_power"
 

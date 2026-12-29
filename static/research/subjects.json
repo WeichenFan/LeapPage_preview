@@ -1450,9 +1450,9 @@
     "limit": "The identity is exact for this linear oscillator in real arithmetic. Nonlinear systems can have different errors.",
     "undergraduate": "Compute position and momentum for one step by both methods. Compare their energies with the exact circular motion.",
     "graduate": "Find the determinant and eigenvalues of each update matrix. Derive the stability interval and a quadratic invariant for symplectic Euler.",
-    "library": "LeapCore KernelIR",
+    "library": "LeanCore KernelIR",
     "library_url": "https://leansim.org/",
-    "coverage": "A closed formula gives the forward Euler ratio. LeapCore KernelIR is the project’s separate representation for step computations.",
+    "coverage": "A closed formula gives the forward Euler ratio. LeanCore KernelIR is the project’s separate representation for step computations.",
     "references": [
       {
         "label": "University of Maryland · Symplectic methods",

@@ -1,5 +1,5 @@
 import numpy as np
-from leapcore.compiler import ir
+from leancore.compiler import ir
 
 ir.reset()
 x, v = ir.var(0), ir.var(1)

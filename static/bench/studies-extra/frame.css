@@ -1,0 +1,37 @@
+/* Retain the native dark instruments and adapt surrounding copy to the paper. */
+html.ls-classic { --width:100%; --space:22px; scroll-behavior:auto; background:var(--bg); overflow:hidden }
+html.ls-classic body { margin:0; color:var(--ink); background:var(--bg); min-height:0; font-family:"Helvetica Neue",Arial,sans-serif }
+#study-body { display:flow-root; width:100%; box-sizing:border-box; padding-inline:4px; overflow-wrap:break-word }
+#study-body > section, #study-body > #crystal.solid, #study-body > #writing {
+  width:100%; max-width:100%; margin:0; padding-block:18px 10px; border-top:0
+}
+#study-body > #limits { border-top:1px solid var(--rule); margin-top:20px; padding-top:2px }
+#study-body h2 { font:550 clamp(25px,3.1vw,36px)/1.08 "Helvetica Neue",Arial,sans-serif; letter-spacing:-.044em }
+#study-body :where(h3, p, figure, button, summary, dl, div) { min-width:0 }
+#study-body :is(a,button,summary,input,select,canvas):focus-visible { outline:2px solid var(--accent); outline-offset:1px }
+#study-body .rise { opacity:1; transform:none }
+#study-body .iw-heading, #study-body .g1-heading { margin-bottom:22px }
+#study-body .g1-deck, #projection, #study-body .gt-plot {
+  --bg:#111416; --ink:#f4f0e8; --ash:#c2c1bc; --quiet:#aeaeaa; --accent:#ff9a91; --blue:#a4c8e4;
+  --rule:#383e40; color:var(--ink); color-scheme:dark
+}
+#study-body .gt-plot { --gt-muted:#aeaeaa; --gt-ink:#f4f0e8; background:#111416; padding:14px clamp(8px,1.25vw,18px) }
+#study-body :is(.g1-foot,.g1-below) { --g1-cream:var(--ink); --g1-dim:var(--ash); --g1-line:var(--rule); --g1-gold:var(--accent) }
+#study-body .g1-foot nav { white-space:normal }
+#study-body #crystal.solid { background:var(--bg); color-scheme:inherit; --sd-ink:var(--ink);
+  --sd-ash:var(--ash); --sd-quiet:var(--quiet); --sd-accent:var(--accent); --sd-line:var(--rule) }
+#study-body #crystal .sd-modes button[aria-pressed=true] { color:var(--bg) }
+#study-body #crystal .sd-work {
+  background:#111416; --sd-ink:#f4f0e8; --sd-ash:#c2c1bc; --sd-quiet:#aeaeaa; --sd-accent:#e6cfad;
+  --sd-line:#383e40; --quiet:#aeaeaa; color:var(--sd-ink); color-scheme:dark;
+  padding:clamp(12px,2.5vw,30px); gap:clamp(14px,3vw,40px)
+}
+#study-body #servo .lp-load option { background:var(--bg); color:var(--ink) }
+@media(max-width:445px){
+  #study-body .gt-main, #study-body .gt-head, #study-body .gate, #study-body .g1-heading { grid-template-columns:minmax(0,1fr) }
+  #study-body #crystal .sd-work { grid-template-columns:minmax(0,1fr); padding-inline:8px }
+  #study-body #crystal :is(.sd-chart-head,.sd-transport,.sd-views) { gap:10px; flex-wrap:wrap }
+  #study-body .ps-top, #study-body .lp-top { flex-wrap:wrap }
+  #study-body .gt-plot { padding-inline:6px }
+  #study-body .gt-units { gap:6px; font-size:12px }
+}

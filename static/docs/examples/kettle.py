@@ -1,4 +1,4 @@
-from leapcore.appliance import make
+from leancore.appliance import make
 
 panel = make("kettle", instance="rapid").scene("control")
 state = panel.reset[None]

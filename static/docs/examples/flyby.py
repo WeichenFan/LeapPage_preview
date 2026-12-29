@@ -1,5 +1,5 @@
 import numpy as np
-from leapcore.orbit import flyby
+from leancore.orbit import flyby
 
 v = np.array([1., 0., 0.])
 out = flyby(v, [0, 0, 0], [0, 0, 1], periapsis=1, mu=1)

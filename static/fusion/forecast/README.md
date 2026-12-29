@@ -13,4 +13,4 @@ They do not measure physical prediction accuracy.
 UK Atomic Energy Authority, [FAIR-MAST Level 2](https://ukaea.github.io/fair-mast/level2-data.html).
 See the [data paper](https://doi.org/10.1016/j.softx.2024.101869).
 Reconstructed contours were selected, resampled, fitted and compared by
-LeapSim. Derived data are available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+LeanSim. Derived data are available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

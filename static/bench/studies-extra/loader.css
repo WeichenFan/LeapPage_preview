@@ -1,0 +1,33 @@
+#studies-extra:empty, #studies-extra [hidden] { display:none }
+#studies-extra { padding-block:clamp(28px,4vw,50px); color:var(--ink); scroll-margin-top:32px }
+#studies-extra .sx-title { font:600 clamp(24px,2.4vw,32px)/1.08 "Helvetica Neue",Arial,sans-serif;
+  letter-spacing:-.045em; margin:0 0 1em; color:inherit }
+#studies-extra .sx-heading { margin:0; padding:0; border-top:1px solid var(--rule); text-wrap:wrap }
+#studies-extra .sx-slot:last-child, #studies-extra .sx-heading:last-of-type { border-bottom:1px solid var(--rule) }
+#studies-extra .sx-choice {
+  display:grid; width:100%; text-align:left; background:none; border:none; border-radius:0;
+  grid-template-columns:2ch minmax(172px,24%) 1fr 16px;
+  gap:clamp(14px,2vw,28px); align-items:baseline; color:inherit; margin:0;
+  padding:15px 2px; cursor:pointer; font:400 16px/1.35 "Helvetica Neue",Arial,sans-serif;
+  letter-spacing:normal; scroll-margin-top:clamp(30px,7vw,90px)
+}
+#studies-extra .sx-index { font:400 12px/1 var(--mono, monospace); color:var(--muted) }
+#studies-extra .sx-label { font-size:clamp(17px,1.5vw,19px); font-weight:550; letter-spacing:-.026em }
+#studies-extra .sx-summary, #studies-extra .sx-status { font-size:15px; color:var(--text); font-weight:400; margin:0 }
+#studies-extra .sx-choice::after { content:"+"; align-self:center; justify-self:center; font-size:22px; line-height:1; font-weight:350 }
+#studies-extra .sx-choice[aria-expanded=true]::after { content:"−" }
+#studies-extra .sx-choice:is(:hover,[aria-expanded=true]) :is(.sx-index,.sx-label),
+#studies-extra .sx-choice:is(:hover,[aria-expanded=true])::after { color:var(--scarlet) }
+#studies-extra button:focus-visible { outline:2px solid var(--scarlet); outline-offset:-2px }
+#studies-extra .sx-slot { padding-block:4px 30px; overflow-anchor:none }
+#studies-extra .sx-status { padding:10px 2px }
+#studies-extra .sx-retry { text-decoration:underline; text-underline-offset:.2em; cursor:pointer; color:var(--ink) }
+#studies-extra .sx-frame { display:block; width:100%; height:290px; border:0; padding:0; margin:0; color-scheme:normal }
+html.sx-locked, html.sx-locked body { overflow:hidden; overscroll-behavior:none }
+#studies-extra .sx-frame.sx-full { position:fixed; inset:0; width:100%; max-width:none; height:100vh!important;
+  height:100dvh!important; z-index:2147483640; background:#030303 }
+@media (max-width:690px) {
+  #studies-extra .sx-choice { grid-template-columns:2ch minmax(0,1fr) 16px; gap:3px 10px; padding-block:13px }
+  #studies-extra .sx-summary { grid-column:2; font-size:14px }
+  #studies-extra .sx-choice::after { grid-column:3; grid-row:1/3 }
+}

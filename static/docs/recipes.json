@@ -18,15 +18,15 @@
     "title": "Follow heat from one cell to another",
     "domain": "Heat",
     "goal": "Connect two bodies with heat capacities of 10 J/K through a link of conductance 1 W/K. Advance one second.",
-    "code": "from leapcore.thermal import Body, Link, Network\n\ncells = [Body(10), Body(10)]\npair = Network(cells, [Link(0, 1, conductance=1)])\nhot, cold = pair.step([[330, 290]], dt=1)[0]\nprint(f\"{hot:.1f} K, {cold:.1f} K\")\nprint(f\"Heat transferred: {10 * (330 - hot):.1f} J\")",
+    "code": "from leancore.thermal import Body, Link, Network\n\ncells = [Body(10), Body(10)]\npair = Network(cells, [Link(0, 1, conductance=1)])\nhot, cold = pair.step([[330, 290]], dt=1)[0]\nprint(f\"{hot:.1f} K, {cold:.1f} K\")\nprint(f\"Heat transferred: {10 * (330 - hot):.1f} J\")",
     "expected": "326.4 K, 293.6 K\nHeat transferred: 36.0 J\n",
     "interpretation": "The hot cell loses 3.6 K and the cold cell gains 3.6 K. Their equal heat capacities make the energy changes equal and opposite.",
     "requires": [],
     "apis": [
-      "leapcore.thermal.Body",
-      "leapcore.thermal.Link",
-      "leapcore.thermal.Network",
-      "leapcore.thermal.Network.step"
+      "leancore.thermal.Body",
+      "leancore.thermal.Link",
+      "leancore.thermal.Network",
+      "leancore.thermal.Network.step"
     ],
     "caveat": "Each cell has one uniform temperature. These are discrete model values rounded for display."
   },
@@ -85,12 +85,12 @@
     "title": "Turn a velocity vector under gravity",
     "domain": "Orbital mechanics",
     "goal": "Calculate the deflection of a test particle arriving at 1 m/s relative to a stationary point mass.",
-    "code": "import numpy as np\nfrom leapcore.orbit import flyby\n\nv = np.array([1., 0., 0.])\nout = flyby(v, [0, 0, 0], [0, 0, 1], periapsis=1, mu=1)\nangle = np.degrees(np.arccos(out[0] / np.linalg.norm(out)))\nprint(f\"{angle:.1f} degrees\")\nprint(f\"{np.linalg.norm(out):.3f} m/s\")",
+    "code": "import numpy as np\nfrom leancore.orbit import flyby\n\nv = np.array([1., 0., 0.])\nout = flyby(v, [0, 0, 0], [0, 0, 1], periapsis=1, mu=1)\nangle = np.degrees(np.arccos(out[0] / np.linalg.norm(out)))\nprint(f\"{angle:.1f} degrees\")\nprint(f\"{np.linalg.norm(out):.3f} m/s\")",
     "expected": "60.0 degrees\n1.000 m/s\n",
     "interpretation": "The incoming and outgoing asymptotic speeds match. Gravity rotates the direction by 60° in this frame.",
     "requires": [],
     "apis": [
-      "leapcore.orbit.flyby"
+      "leancore.orbit.flyby"
     ],
     "caveat": "This ideal two-body encounter uses a periapsis of 1 m and gravitational parameter of 1 m³/s². It ignores finite size and other bodies."
   },
@@ -99,15 +99,15 @@
     "title": "Advance two mirror-image springs",
     "domain": "KernelIR",
     "goal": "Write one semi-implicit Euler step for a unit-mass, unit-stiffness spring. Evaluate both initial states together.",
-    "code": "import numpy as np\nfrom leapcore.compiler import ir\n\nir.reset()\nx, v = ir.var(0), ir.var(1)\nnext_v = v - 0.1 * x\nstep = ir.Program(\"spring\", 2, [x + 0.1 * next_v, next_v])\nstates = np.array([[1., 0.], [-1., 0.]])\nprint(ir.eval_np(step, states).round(3).tolist())",
+    "code": "import numpy as np\nfrom leancore.compiler import ir\n\nir.reset()\nx, v = ir.var(0), ir.var(1)\nnext_v = v - 0.1 * x\nstep = ir.Program(\"spring\", 2, [x + 0.1 * next_v, next_v])\nstates = np.array([[1., 0.], [-1., 0.]])\nprint(ir.eval_np(step, states).round(3).tolist())",
     "expected": "[[0.99, -0.1], [-0.99, 0.1]]\n",
     "interpretation": "Each row contains position and velocity. Both masses move toward zero and their states remain mirror images.",
     "requires": [],
     "apis": [
-      "leapcore.compiler.ir.reset",
-      "leapcore.compiler.ir.var",
-      "leapcore.compiler.ir.Program",
-      "leapcore.compiler.ir.eval_np"
+      "leancore.compiler.ir.reset",
+      "leancore.compiler.ir.var",
+      "leancore.compiler.ir.Program",
+      "leancore.compiler.ir.eval_np"
     ],
     "caveat": "The 0.1 s step is a numerical approximation. One symmetric step gives no long-term error bound."
   },
@@ -116,12 +116,12 @@
     "title": "Trace a simulated kettle switch",
     "domain": "Appliance logic",
     "goal": "Compare the simulated heating output before a press, during a held press and after the water signal drops.",
-    "code": "from leapcore.appliance import make\n\npanel = make(\"kettle\", instance=\"rapid\").scene(\"control\")\nstate = panel.reset[None]\nfor depth, water in [(0, 1), (.009, 1), (.009, 1), (.009, 0)]:\n    sample = panel.sample(travel_m=depth, water=water)\n    state = panel.step(state, sample)\n    print(f\"{state[0, panel.slot('heat_W')]:.1f} W\")",
+    "code": "from leancore.appliance import make\n\npanel = make(\"kettle\", instance=\"rapid\").scene(\"control\")\nstate = panel.reset[None]\nfor depth, water in [(0, 1), (.009, 1), (.009, 1), (.009, 0)]:\n    sample = panel.sample(travel_m=depth, water=water)\n    state = panel.step(state, sample)\n    print(f\"{state[0, panel.slot('heat_W')]:.1f} W\")",
     "expected": "0.0 W\n0.0 W\n2699.1 W\n0.0 W\n",
     "interpretation": "The controller produces a nonzero heating output on the second held sample. Clearing the water signal returns it to zero.",
     "requires": [],
     "apis": [
-      "leapcore.appliance.make"
+      "leancore.appliance.make"
     ],
     "caveat": "The input sequence exercises a controller template. The wattages are simulated outputs and give no assurance about a physical appliance."
   },
@@ -151,13 +151,13 @@
     "title": "Bound a squared uncertainty",
     "domain": "Set propagation",
     "goal": "Enclose 1 + 2z² with a bounded factor z between −1 and 1 and an additive remainder of ±0.25.",
-    "code": "import numpy as np\nfrom leapcore.sets.poly_pz import PolyZonotope\n\nregion = PolyZonotope(center=np.array([1.]), generators=np.array([[2.]]),\n    exponents=np.array([[2]]), remainder=np.array([.25]),\n    factors=((\"z\", \"bounded\"),))\nlo, hi = region.hull()\nprint(f\"{lo[0]:.2f} to {hi[0]:.2f}\")",
+    "code": "import numpy as np\nfrom leancore.sets.poly_pz import PolyZonotope\n\nregion = PolyZonotope(center=np.array([1.]), generators=np.array([[2.]]),\n    exponents=np.array([[2]]), remainder=np.array([.25]),\n    factors=((\"z\", \"bounded\"),))\nlo, hi = region.hull()\nprint(f\"{lo[0]:.2f} to {hi[0]:.2f}\")",
     "expected": "0.75 to 3.25\n",
     "interpretation": "The square ranges from zero to one. The remainder widens both ends of the resulting interval by 0.25.",
     "requires": [],
     "apis": [
-      "leapcore.sets.poly_pz.PolyZonotope",
-      "leapcore.sets.poly_pz.PolyZonotope.hull"
+      "leancore.sets.poly_pz.PolyZonotope",
+      "leancore.sets.poly_pz.PolyZonotope.hull"
     ],
     "caveat": "This is a deterministic bound for one specified set. No Gaussian factor or probability estimate enters the calculation."
   },
@@ -199,17 +199,17 @@
     "title": "Differentiate through three steps",
     "domain": "Differentiable simulation",
     "goal": "Hold one scalar control u through three steps of x ← 0.5x + 2u. Differentiate the final state with respect to that shared control.",
-    "code": "import torch\nfrom leapcore.compiler import ir\nfrom leapcore.compiler.torch_step import TorchStep\nir.reset()\nx, u = ir.var(0), ir.act(0)\napply = TorchStep(ir.Program(\"gain\", 1, [0.5*x + 2*u], n_act=1))\nstate = torch.tensor([[2.]])\ncontrol = torch.tensor([[1.]], requires_grad=True)\nfor _ in range(3):\n    state = apply(state, actions=control)\nstate.sum().backward()\nprint(f\"Final state {state.item():.2f}\")\nprint(f\"Derivative {control.grad.item():.2f}\")",
+    "code": "import torch\nfrom leancore.compiler import ir\nfrom leancore.compiler.torch_step import TorchStep\nir.reset()\nx, u = ir.var(0), ir.act(0)\napply = TorchStep(ir.Program(\"gain\", 1, [0.5*x + 2*u], n_act=1))\nstate = torch.tensor([[2.]])\ncontrol = torch.tensor([[1.]], requires_grad=True)\nfor _ in range(3):\n    state = apply(state, actions=control)\nstate.sum().backward()\nprint(f\"Final state {state.item():.2f}\")\nprint(f\"Derivative {control.grad.item():.2f}\")",
     "expected": "Final state 3.75\nDerivative 3.50\n",
     "interpretation": "The same control enters at every step. Its three contributions to the final derivative are 0.5, 1 and 2.",
     "requires": [
       "leansim[first-order]"
     ],
     "apis": [
-      "leapcore.compiler.ir.Program",
-      "leapcore.compiler.ir.var",
-      "leapcore.compiler.ir.act",
-      "leapcore.compiler.torch_step.TorchStep"
+      "leancore.compiler.ir.Program",
+      "leancore.compiler.ir.var",
+      "leancore.compiler.ir.act",
+      "leancore.compiler.torch_step.TorchStep"
     ],
     "caveat": "The derivative is for this discrete affine program with a shared control. Independent controls would have separate gradients."
   },

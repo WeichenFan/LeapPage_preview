@@ -1,9 +1,15 @@
 (() => {
-  const key = 'leapsim.theme';
+  const key = 'leansim.theme', legacy = 'leapsim.theme';
   const root = document.documentElement;
   const system = matchMedia('(prefers-color-scheme: dark)');
   let saved;
-  try { saved = localStorage.getItem(key); } catch {}
+  function readTheme() {
+    try {
+      const value = localStorage.getItem(key);
+      saved = ['dark','light'].includes(value) ? value : localStorage.getItem(legacy);
+    } catch {}
+  }
+  readTheme();
   function paint() {
     const mode = ['dark', 'light'].includes(saved) ? saved : system.matches ? 'dark' : 'light';
     root.dataset.theme = mode;
@@ -22,17 +28,24 @@
     for (const button of document.querySelectorAll('.ls-theme')) {
       button.addEventListener('click', () => {
         saved = root.dataset.theme === 'dark' ? 'light' : 'dark';
-        try { localStorage.setItem(key, saved); } catch {}
+        try { localStorage.setItem(key, saved); localStorage.setItem(legacy, saved); } catch {}
         paint();
       });
     }
   });
   window.addEventListener('pageshow', () => {
-    try { saved = localStorage.getItem(key); } catch {}
+    readTheme();
     paint();
   });
   window.addEventListener('storage', event => {
-    if (event.key === key || event.key === null) { saved = event.newValue; paint(); }
+    if (event.key === legacy && ['dark','light'].includes(event.newValue)) {
+      // An older tab may still write only the original key.
+      try {
+        if (localStorage.getItem(legacy) === event.newValue && localStorage.getItem(key) !== event.newValue)
+          localStorage.setItem(key, event.newValue);
+      } catch {}
+    }
+    if (event.key === key || event.key === legacy || event.key === null) { readTheme(); paint(); }
   });
   if (system.addEventListener) system.addEventListener('change', paint);
   else system.addListener(paint);

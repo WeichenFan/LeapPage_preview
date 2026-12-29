@@ -1,12 +1,12 @@
 import {$,esc,load,uri,sample,table,apiLink,linkButton,details,fresh,unavailable,number} from './shared.js';
-const [api,recipes]=await Promise.all(['api.json?v=leana411ff19a','recipes.json?v=leana411ff19a'].map(load)).catch(e=>{unavailable(e);return []});
+const [api,recipes]=await Promise.all(['api.json?v=aliases-8a19d6be72cf','recipes.json?v=aliases-8a19d6be72cf'].map(load)).catch(e=>{unavailable(e);return []});
 const article=$('article'),results=$('hits'),input=$('query'),pack=$('pkg'),scope=$('area'),kind=$('kind');
 const narrow=matchMedia('(max-width:760px)');
-const featured=['leapcore.refinement.Budget','leansim.examples.observe_plate.run','leansim.examples.wing_wake.trace','leansim.examples.seat_pulse.run','leansim.research.subjects.observe','leansim.make','leansim.Goal.lifted','leansim.rollout.session.RolloutSession.reach','leapcore.sets.reach_tube.ReachTube.probability','leapcore.compiler.torch_step.TorchStep','leansim.rl.first_order.action_window','leansim.agentic.crystal.simulate','leapcore.thermal.Body','lap.differentiable.graph.Problem.variable','leapharness.adapters.isaac.setups.workcell_arm_names'];
+const featured=['leancore.refinement.Budget','leansim.examples.observe_plate.run','leansim.examples.wing_wake.trace','leansim.examples.seat_pulse.run','leansim.research.subjects.observe','leansim.make','leansim.Goal.lifted','leansim.rollout.session.RolloutSession.reach','leancore.sets.reach_tube.ReachTube.probability','leancore.compiler.torch_step.TorchStep','leansim.rl.first_order.action_window','leansim.agentic.crystal.simulate','leancore.thermal.Body','lap.differentiable.graph.Problem.variable','leapharness.adapters.isaac.setups.workcell_arm_names'];
 const hints={'leansim[crystal]':"Crystal extra · MDAnalysis 2.11.0",'leansim[first-order]':"First-order extra · PyTorch",'lap[g4]':"LEAP · separate lap[g4] package"};
 const kinds={class:'Class',constant:'Constant',function:'Function',method:'Method',module:'Module',property:'Property',type:'Type'};
 const paramTypes={keyword_only:'keyword only',var_positional:'extra positional',var_keyword:'extra keywords',positional_only:'positional only'};
-const normalize=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[_./-]+/g,' ').replace(/\s+/g,' ').trim();
+const normalize=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/\bleap(sim|core)\b/g,'lean$1').replace(/[_./-]+/g,' ').replace(/\s+/g,' ').trim();
 const identity=new Map(),groups=new Map(),titles=new Map(),examples=new Map(),list=[];
 const hash=()=>uri(location.hash.slice(1));
 let selected=null,filtered=[],visible=0;
@@ -139,7 +139,7 @@ function detail(x){
    ${params(x)}${result(x)}${examplesFor(x)}${members(x)}
    ${x.aliases.length?details('Also exported as',`<div class="mini-nav">${x.aliases.map(a=>'<code>'+esc(a)+'</code>').join('')}</div>`):''}
    <p class="definition small">Source &nbsp; <a href="${esc(url)}"><code>${esc(path)}#L${line}${end>line?'–'+end:''}</code> ↗</a> &nbsp; · &nbsp; Repository access required.</p>
-   ${details('About this reference',`<p>Indexed from <a href="https://github.com/WeichenFan/LeanSim/tree/${api.revision}">LeanSim ${esc(api.revision?.slice(0,7))}</a>. Use <code>leansim</code> for new code. Older <code>leapsim</code> imports and links remain valid. Source files keep the original directory name. This reference includes declared exports and selected public entry points used by the guides. An entry records a definition. Linked tutorials specify the tested paths.</p><p>Signatures omit implicit receivers. A dash means that the source does not specify a value. Exceptions include documented and explicit branches and can vary by backend. Member and result descriptions may use the implementation to clarify an unannotated return.</p><p>${api.items.filter(r=>r.status==='contract').length} interface-only definitions have a separate label. The LEAP planner lives inside LeapHarness and installs as <code>lap</code>. <a href="guide.html#setup">Installation guide</a></p>`)}`;
+   ${details('About this reference',`<p>Indexed from <a href="https://github.com/WeichenFan/LeanSim/tree/${api.revision}">LeanSim ${esc(api.revision?.slice(0,7))}</a>. Use <code>leansim</code> and <code>leancore</code> in the <a href="guide.html#setup">current checkout</a>. Older <code>leapsim</code> and <code>leapcore</code> links still resolve. Source links retain the indexed paths. This reference includes declared exports and selected public entry points used by the guides. An entry records a definition. Linked tutorials specify the tested paths.</p><p>Signatures omit implicit receivers. A dash means that the source does not specify a value. Exceptions include documented and explicit branches and can vary by backend. Member and result descriptions may use the implementation to clarify an unannotated return.</p><p>${api.items.filter(r=>r.status==='contract').length} interface-only definitions have a separate label. The LEAP planner lives inside LeapHarness and installs as <code>lap</code>. <a href="guide.html#setup">Installation guide</a></p>`)}`;
  article.querySelector('[data-import]').onclick=async e=>{const b=e.currentTarget;const {copy}=await import('./shared.js');if(await copy(imp)){b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}};
 }
 function render(preferred=null,update=true){
@@ -154,7 +154,7 @@ function render(preferred=null,update=true){
 }
 function route(){
  const url=new URL(location.href);
- const val=(key,control)=>{const v=url.searchParams.get(key)||'';control.value=(key==='pkg'||key==='domain')?v.replace(/^leapsim(?=\.|$)/,'leansim'):v;if(control.selectedIndex<0)control.selectedIndex=0};
+ const val=(key,control)=>{const v=url.searchParams.get(key)||'';control.value=(key==='pkg'||key==='domain')?v.replace(/^leap(sim|core)(?=\.|$)/,'lean$1'):v;if(control.selectedIndex<0)control.selectedIndex=0};
  input.value=url.searchParams.get('q')||'';val('pkg',pack);domains(false);val('domain',scope);val('kind',kind);
  const item=identity.get(hash());
  if(item&&!matches().includes(item)){input.value='';pack.value='';domains(false);kind.value=''}

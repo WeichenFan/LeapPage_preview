@@ -1,0 +1,13 @@
+#measurements {--quiet:var(--muted);--ash:var(--text);--accent:var(--scarlet);--space:var(--gap);margin-inline:auto;margin-block:clamp(62px,7vw,96px) 0}
+#measurements .measure-head {border-color:var(--ink);padding-bottom:1.4rem}
+#measurements .measure-head h2 {font-weight:550;line-height:1.05;letter-spacing:-.046em;font-size:clamp(2.25rem,4vw,3.25rem)}
+#measurements :is(input,button){color:inherit;background:none;font-family:inherit}
+#measurements button {cursor:pointer}
+#measurements .measure-filter button[aria-pressed=true]{color:var(--ink)}
+#measurements .measure-card em {color:var(--muted)}
+#measurements .measure-card {line-height:1.35}
+#measurements .measure-card :is(b,em,span) {overflow-wrap:anywhere}
+#measurements .catalog-end button {text-underline-offset:.24em}
+#measurements .catalog-search input {min-width:0}
+#studies-extra {margin-top:clamp(40px,6vw,68px)}
+@media(max-width:560px){#measurements .measure-filter:not([hidden]){gap:0 14px} #measurements .measure-filter button{font-size:.85rem} #measurements .measure-head {gap:1rem}}
