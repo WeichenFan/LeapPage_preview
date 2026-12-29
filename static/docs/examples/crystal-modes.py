@@ -1,4 +1,4 @@
-from leansim.agentic.crystal import simulate
+from leapsim.agentic.crystal import simulate
 
 record = simulate()
 print(record["n"], "sites,", record["frames"], "frames")

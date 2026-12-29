@@ -52,7 +52,7 @@
       "contact"
     ],
     "materials": [],
-    "example": "import leansim as ls\ncube = ls.example_assets()['mesh']",
+    "example": "import leapsim as ls\ncube = ls.example_assets()['mesh']",
     "limits": "The paired transfer assigns 50 g and friction 0.8. The OBJ specifies geometry only. The film illustrates a separate trial with the same dimensions.",
     "attribution": "LeanSim quickstart geometry and tabletop study.",
     "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/leapsim/hub/examples.py"
@@ -75,7 +75,7 @@
       "Yellow birch",
       "Copper"
     ],
-    "example": "python -m leansim.examples.observe_drawer --mode adaptive --work 400",
+    "example": "python -m leapsim.examples.observe_drawer --mode adaptive --work 400",
     "limits": "The design specifies a 110 × 90 × 50 mm tray, 5 mm walls and 80 mm travel. The thermal study holds it at a fixed opening and insulates adjacent wood sections.",
     "attribution": "LeanSim drawer design. Wood properties use the USDA Forest Products Laboratory Wood Handbook.",
     "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/leapsim/examples/observe_drawer.py"
@@ -94,7 +94,7 @@
       "model import"
     ],
     "materials": [],
-    "example": "import leansim as ls\nrobot = ls.example_assets()['urdf']",
+    "example": "import leapsim as ls\nrobot = ls.example_assets()['urdf']",
     "limits": "One prismatic joint with 300 mm of travel. The URDF, MJCF and USDA examples describe the same device. It cannot lift the tile.",
     "attribution": "Original LeanSim example.",
     "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/leapsim/hub/examples.py"
@@ -149,7 +149,7 @@
       "overload"
     ],
     "materials": [],
-    "example": "from leansim.robots.sheets import list_sheets\nfrom leansim.robots import load\nprint(list_sheets())\nprint(load('panda').source_counts)",
+    "example": "from leapsim.robots.sheets import list_sheets\nfrom leapsim.robots import load\nprint(list_sheets())\nprint(load('panda').source_counts)",
     "limits": "A sheet supplies a standalone model. It does not imply that a tabletop scene, complete mesh or measured thermal response is available for that robot.",
     "attribution": "LeanSim robot sheets cite the manufacturers and identify estimates for individual quantities.",
     "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/leapsim/robots/sheets/README.md"
@@ -342,7 +342,7 @@
       "Sugar maple",
       "Northern red oak"
     ],
-    "example": "from leansim.agentic.asset_gate.requests import parse, propose\nasset, design = propose(parse('A yellow birch drawer, 110 x 90 x 50 mm, 5 mm walls, 8 cm travel.'), motion=False)",
+    "example": "from leapsim.agentic.asset_gate.requests import parse, propose\nasset, design = propose(parse('A yellow birch drawer, 110 x 90 x 50 mm, 5 mm walls, 8 cm travel.'), motion=False)",
     "limits": "This generates an asset proposal. Static checks and device motion tests are separate. A wood species alone cannot specify friction for a particular surface.",
     "attribution": "LeanSim stock builder and USDA Forest Products Laboratory references.",
     "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/leapsim/agentic/asset_gate/README.md"
@@ -368,7 +368,7 @@
       "capsule",
       "plate"
     ],
-    "example": "from leansim.agentic.asset_gate.templates import build_template\npart = build_template('solid_box', {'width': .04, 'depth': .04, 'height': .04})",
+    "example": "from leapsim.agentic.asset_gate.templates import build_template\npart = build_template('solid_box', {'width': .04, 'depth': .04, 'height': .04})",
     "limits": "Dimensions are in metres. Curved surfaces use convex approximations. Material and contact parameters need separate evidence.",
     "attribution": "LeanSim procedural collision library.",
     "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/leapsim/agentic/asset_gate/templates/library.py"

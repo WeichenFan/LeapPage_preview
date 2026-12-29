@@ -1,0 +1,1 @@
+{"id":"turtlebot3_waffle_pi","kind":"wheelbase","units":"m","points":[[0.0,0.1435,0.033],[0.0,-0.1435,0.033]],"segments":[[0,1]],"labels":["Left wheel","Right wheel"],"q":[],"limits":"Wheel centres and axle span only. The frame starts on the floor.","wheel_radius":0.033}

@@ -1,6 +1,6 @@
 import torch
-from leancore.compiler import ir
-from leancore.compiler.torch_step import TorchStep
+from leapcore.compiler import ir
+from leapcore.compiler.torch_step import TorchStep
 ir.reset()
 x, u = ir.var(0), ir.act(0)
 apply = TorchStep(ir.Program("gain", 1, [0.5*x + 2*u], n_act=1))

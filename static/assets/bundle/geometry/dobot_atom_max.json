@@ -1,0 +1,1 @@
+{"id":"dobot_atom_max","kind":"lengths","units":"m","points":[[0.0,0.0,0.0],[0.414,0.0,0.0],[0.7490537270349339,0.0,0.0]],"segments":[[0,1],[1,2]],"labels":["Hip","Knee","Ankle or foot"],"q":[],"limits":"End-to-end dimensions for one leg. This ruler makes no straight-leg pose claim.","dimensions":[0.414,0.3350537270349339]}

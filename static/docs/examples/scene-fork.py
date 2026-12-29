@@ -1,4 +1,4 @@
-from leansim.agentic import Add, Preview
+from leapsim.agentic import Add, Preview
 
 scene = Preview(seed=4)
 base = scene.read()

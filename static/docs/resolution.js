@@ -1,16 +1,16 @@
 import {sample, table, details} from './shared.js';
 
-const stack = `python -m leansim.examples.observe_stack
-python -m leansim.examples.observe_stack --records 1027
-python -m leansim.examples.observe_stack --full --records 32768`;
+const stack = `python -m leapsim.examples.observe_stack
+python -m leapsim.examples.observe_stack --records 1027
+python -m leapsim.examples.observe_stack --full --records 32768`;
 
 const device = `python -m pip install -e '.[cuda12]'
 python -c 'import cupy as cp; print(cp.cuda.runtime.getDeviceCount(), cp.cuda.runtime.memGetInfo())'
-python -m leansim.examples.observe_stack --device cuda:0 --full --records 32768
-python -m leansim.examples.observe_stack --device cuda:0 --span kilometre --max-mib 32 --reserve-mib 512`;
+python -m leapsim.examples.observe_stack --device cuda:0 --full --records 32768
+python -m leapsim.examples.observe_stack --device cuda:0 --span kilometre --max-mib 32 --reserve-mib 512`;
 
-const plan = `from leancore.assets.parts import PartBounds
-from leancore.refinement import Budget, Camera, Focus, Level, demands, select
+const plan = `from leapcore.assets.parts import PartBounds
+from leapcore.refinement import Budget, Camera, Focus, Level, demands, select
 
 parts = [
     PartBounds("tool/pad", "tool", (0, 0, 0), (.01, .01, .01)),
@@ -33,7 +33,7 @@ except ValueError as error:
 else:
     raise AssertionError("Expected a 101-unit minimum")`;
 
-const prepare = String.raw`python -m leansim.examples.prepare_object --demo --out NEW --name cube \
+const prepare = String.raw`python -m leapsim.examples.prepare_object --demo --out NEW --name cube \
   --scale-m .001 --mass .05 --friction .8 --xy .4 0 --expect-m .04 .04 .04`;
 
 function comparisons() {
@@ -45,12 +45,12 @@ function comparisons() {
     ['<a href="resolution.html#plates">06 · Plates</a>', 'At step 21 the offscreen force was positive in Full and Adaptive. Camera only predicted a negative force.', 'All four runs retain the same physical state size. The adaptive run evaluates 12,132 bonds over 36 intervals.']
   ], -1, 'Recorded comparisons under the example settings') +
     details('Run the five comparisons',
-      sample('Shell · CPU', `python -m leansim.examples.observe_plate --device cpu --history
-python -m leansim.examples.observe_chain --steps 24 --budget 306 --history
-python -m leansim.examples.observe_drawer --mode adaptive --work 400 --history`) +
+      sample('Shell · CPU', `python -m leapsim.examples.observe_plate --device cpu --history
+python -m leapsim.examples.observe_chain --steps 24 --budget 306 --history
+python -m leapsim.examples.observe_drawer --mode adaptive --work 400 --history`) +
       `<p>For the drawer, repeat with <code>--mode camera</code>, then <code>--mode full --work 20000</code>.</p>` +
-      sample('Shell · CUDA', `python -m leansim.examples.observe_gap --device cuda --worlds 2 --steps 100 --slots 88
-python -m leansim.examples.observe_contact --device cuda --work 24`));
+      sample('Shell · CUDA', `python -m leapsim.examples.observe_gap --device cuda --worlds 2 --steps 100 --slots 88
+python -m leapsim.examples.observe_contact --device cuda --work 24`));
 }
 
 export function resolution(header) {
@@ -84,7 +84,7 @@ export function resolution(header) {
     sample('Shell · prepare the example cube', prepare) +
     `<ol>
       <li>Check <code>NEW/report.json</code> for three 40 mm spans. Load <code>NEW/object.json</code> in the lift lesson and check that the goal requires a 30 mm rise for three consecutive controls. This import uses a single convex hull.</li>
-      <li>For a solver with selectable detail, identify the finger pads and the object contact region in one frame. Use <code>articulated_parts(scene, tree_index, q)</code> from <code>leancore.assets.rig</code> on supported trees. Charge each physical leaf once. Overlapping bounds do not create new masses.</li>
+      <li>For a solver with selectable detail, identify the finger pads and the object contact region in one frame. Use <code>articulated_parts(scene, tree_index, q)</code> from <code>leapcore.assets.rig</code> on supported trees. Charge each physical leaf once. Overlapping bounds do not create new masses.</li>
       <li>Replace the illustrative costs with measured ones. Mark the contact paths as required. Rebuild requests when the pose, task or camera changes. A parent focus covers its descendants. Cameras skip occlusion checks.</li>
       <li>Have the solver transfer the existing state, step at the chosen levels and return forces or fluxes. Only after a successful step pass <code>previous=previous</code> to the next <code>demands</code> call.</li>
     </ol>
@@ -92,5 +92,5 @@ export function resolution(header) {
     <h3>4. Check the physical result</h3>
     <p>Repeat the same initial state and controls with <code>select(requests, budget, full=True)</code> and enough budget for every finest level. Compare the full trajectory, task outcome and signed balance errors. Measure peak live memory and synchronized elapsed time separately from work counts.</p>` +
     comparisons() +
-    `<div class="action-links"><a href="resolution.html#stack">Inspect the spring stack ↗</a><a href="resolution.html#plates">Compare plate forces ↗</a><a href="api.html#leancore.refinement.Budget">Budget API ↗</a><a href="#own-task">Build the lift task ↗</a><a href="#extend">Add a material law ↗</a></div>`;
+    `<div class="action-links"><a href="resolution.html#stack">Inspect the spring stack ↗</a><a href="resolution.html#plates">Compare plate forces ↗</a><a href="api.html#leapcore.refinement.Budget">Budget API ↗</a><a href="#own-task">Build the lift task ↗</a><a href="#extend">Add a material law ↗</a></div>`;
 }

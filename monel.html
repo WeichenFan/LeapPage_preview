@@ -298,7 +298,7 @@ details[open]>summary:after{content:"−"}
 <div><span>Refitted constant</span><b>14.980164<i>x</i></b></div>
 <div><span>Quadratic</span><b>13.917150<i>x</i> + 0.003856841<i>x</i>²</b></div>
 </div>
-<p>The <a href="https://github.com/WeichenFan/LeanSim/blob/30227dc84c5772ac572fadc9e1a5ceb9ec979998/leapcore/materials/data/metals.json#L208-L236">LeanCore Monel card</a> supplies 14 ppm/K. It specifies no matching processing history or temperature range. Only its <a href="https://github.com/WeichenFan/LeanSim/blob/30227dc84c5772ac572fadc9e1a5ceb9ec979998/leapcore/thermal/feedback.py#L67-L97">free strain relation</a> enters the comparison. For the quadratic, the average coefficient over the interval is 13.917150 + 0.003856841<i>x</i> ppm/K. Both fits leave the card unchanged.</p>
+<p>The <a href="https://github.com/WeichenFan/LeanSim/blob/30227dc84c5772ac572fadc9e1a5ceb9ec979998/leapcore/materials/data/metals.json#L208-L236">LeapCore Monel card</a> supplies 14 ppm/K. It specifies no matching processing history or temperature range. Only its <a href="https://github.com/WeichenFan/LeanSim/blob/30227dc84c5772ac572fadc9e1a5ceb9ec979998/leapcore/thermal/feedback.py#L67-L97">free strain relation</a> enters the comparison. For the quadratic, the average coefficient over the interval is 13.917150 + 0.003856841<i>x</i> ppm/K. Both fits leave the card unchanged.</p>
 </div>
 <div><h3>Calibration and sensitivity</h3>
 <p>Both fits minimize the unweighted sum of squared errors on readings 2–7, from 60.2 to 353.9 °C. The score uses every heating reading from 407.6 through 601.3 °C. We chose the split after seeing the table and before fitting. Cooling readings 13–18 follow a different thermal history and are excluded.</p>

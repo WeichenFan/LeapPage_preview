@@ -1,0 +1,1 @@
+{"id":"franka_hand","kind":"stroke","units":"m","points":[[0.0,-0.04,0.0],[0.0,0.04,0.0]],"segments":[[0,1]],"labels":["Left","Right"],"q":[],"limits":"Opening stroke only. No jaw linkage, finger thickness or contact patch."}

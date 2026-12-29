@@ -298,7 +298,7 @@ let filmIndex, releaseFilm;
 async function filmFor(key) {
   // The grid is stills only. Read the shared notes on the first card open.
   if (!filmIndex) {
-    filmIndex = fetch(motionPath + 'films.json?v=plate7').then(response => {
+    filmIndex = fetch(motionPath + 'films.json?v=modules1').then(response => {
       if (!response.ok) throw new Error('Film index unavailable');
       return response.json();
     }).catch(error => {

@@ -6,18 +6,18 @@ const labLink = '<a href="https://github.com/NVlabs/RoboLab">RoboLab</a>';
 const setupSlide = `python3 -m venv .venv-slide
 . .venv-slide/bin/activate
 python -m pip install -e .
-python -m leansim.examples.custom_task create tile_push
-python -m leansim.examples.custom_task inspect tile_push`;
+python -m leapsim.examples.custom_task create tile_push
+python -m leapsim.examples.custom_task inspect tile_push`;
 
 const runSlide = `python -m pip install -e '.[cuda12]'
-python -m leansim.examples.custom_task run tile_push`;
+python -m leapsim.examples.custom_task run tile_push`;
 
 const robotPaths = `DATA="$HOME/leapsim-data"
 export LEAPSIM_FRANKA_SPEC="$DATA/tasks42/franka_spec.json"
 export LEAPSIM_BAKED="$DATA/baked"
 export LEAPSIM_HUB_CACHE="$HOME/.cache/leapsim/hub/v1"`;
 
-const pairedLift = "import numpy as np\nimport leansim as ls\n\nworld = ls.World(horizon=98).add_robot(\"franka\", tcp=[0, 0, .1])\nworld.add_object(\"cube\", mesh=ls.example_assets()[\"mesh\"],\n                 xy=[.4, 0], mass=.05, friction=.8)\nworld.set_goal(ls.Goal.lifted(\"cube\", by=.08, hold_steps=5))\n\nwith ls.make(world, 2, device=\"cuda\", realism=\"ideal\") as env:\n    env.reset()\n    up = env.solve_ik([.4, 0, .22], [0, 1, 0, 0])\n    down = env.solve_ik([.4, 0, .018], [0, 1, 0, 0])\n    targets = np.vstack([np.linspace(env.zero_action(), up, 25),\n                         np.linspace(up, down, 25),\n                         np.repeat(down[None], 18, 0),\n                         np.linspace(down, up, 30)])\n    targets[55:, 1, 7] = .48\n    result = env.rollout(targets, views=(\"joint\", \"joint_velocity\"))\n    print(targets.shape, result.lengths, result.success.tolist())";
+const pairedLift = "import numpy as np\nimport leapsim as ls\n\nworld = ls.World(horizon=98).add_robot(\"franka\", tcp=[0, 0, .1])\nworld.add_object(\"cube\", mesh=ls.example_assets()[\"mesh\"],\n                 xy=[.4, 0], mass=.05, friction=.8)\nworld.set_goal(ls.Goal.lifted(\"cube\", by=.08, hold_steps=5))\n\nwith ls.make(world, 2, device=\"cuda\", realism=\"ideal\") as env:\n    env.reset()\n    up = env.solve_ik([.4, 0, .22], [0, 1, 0, 0])\n    down = env.solve_ik([.4, 0, .018], [0, 1, 0, 0])\n    targets = np.vstack([np.linspace(env.zero_action(), up, 25),\n                         np.linspace(up, down, 25),\n                         np.repeat(down[None], 18, 0),\n                         np.linspace(down, up, 30)])\n    targets[55:, 1, 7] = .48\n    result = env.rollout(targets, views=(\"joint\", \"joint_velocity\"))\n    print(targets.shape, result.lengths, result.success.tolist())";
 
 export function tabletop(header) {
   return header('Worked project', 'Tabletop · 20 Hz', 'Push a tile and lift a cube',
@@ -108,7 +108,7 @@ export function coverage(header,sub) {
       <div class="fg-directory" id="fg-directory"><p role="status">Loading task layouts…</p></div>
       <h3>Use the public ID in Python</h3>
       <p>The smaller line in each row is the source alias. Use the public ID with <code>ls.describe</code> to see the catalog metadata without loading a scene. For a shared ID, selecting a robot retains the original zero-based layout index.</p>` +
-      sample('Python · catalog metadata',`import leansim as ls
+      sample('Python · catalog metadata',`import leapsim as ls
 
 task = "table/stack_blocks"
 row = ls.describe(task)
@@ -134,7 +134,7 @@ function outcomes(row) {
 function item(row) {
   const f=familyOf(row), key=status(row);
   const layout=row.layouts>1?', layout='+row.layout:'';
-  const snippet=`import leansim as ls
+  const snippet=`import leapsim as ls
 task = ls.hub.pull(
     "${row.id}",
     robot="${f.robot}"${layout}

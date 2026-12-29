@@ -70,10 +70,123 @@ html:has(#reader[open]) { overflow:hidden; }
 @media (forced-colors:active) { .a-options button[aria-pressed=true] { outline:2px solid Highlight; } }
 
 @media (max-width:525px){ #reader[open] { margin:0; width:100vw; height:100dvh; max-height:100dvh; } .stock .hero-set figcaption {gap:.18rem .35rem;font-size:.78rem} }
-#reader #sheet .a-summary {text-wrap:pretty}
+/* Asset summaries can include a complete file path with no word breaks. */
+#reader #sheet .a-summary { text-wrap:pretty; overflow-wrap:anywhere; }
 .a-unavailable { display:block; padding:2rem .6rem; color:#faf6ee; }
 .a-note p { overflow-wrap:anywhere; }
 #reader .a-code { overflow-x:auto; }
 #reader .a-code code { color:inherit; white-space:pre-wrap; }
 #reader .m-toolbar button:disabled { opacity:.4; }
 .stock .m-filters[hidden], .stock #message[hidden] { display:none; }
+
+
+/* A public record may have an example, a sourced drawing, or only a task reference. */
+.stock [hidden] { display:none!important; }
+.stock #collection, .stock #views { scroll-margin-top:1rem; }
+.stock #overview { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-top:var(--hairline); }
+.stock #overview a { display:flex; min-width:0; gap:.85rem; align-items:center; padding:1.25rem .5rem 1.25rem 0; }
+.stock #overview strong { font-size:clamp(1.9rem,3.3vw,2.8rem); letter-spacing:-.058em; font-weight:535; line-height:1; font-variant-numeric:tabular-nums; }
+.stock #overview b { display:block; font-size:1rem; letter-spacing:-.02em; font-weight:550; }
+.stock #overview small { display:block; font-size:.81rem; color:var(--muted); margin-top:.15rem; }
+.stock #kinds { column-gap:clamp(.9rem,2.05vw,1.6rem); }
+.stock .m-filters { grid-template-columns:minmax(0,1fr) minmax(0,12rem) minmax(0,14rem); margin-top:1rem; }
+.stock .m-search { grid-column:auto; }
+.stock #family, .stock #group { min-height:44px; border:0; border-radius:0; appearance:none; color:var(--ink); padding:0 1.35rem 0 0;
+  background:none; font:inherit; min-width:0; width:100%; cursor:pointer; letter-spacing:-.01em; text-overflow:ellipsis; }
+.stock #group :is(option,optgroup), .stock #family option { color:var(--ink); background:var(--paper); }
+.stock #views, .stock #support, .stock .a-count { display:flex; flex-wrap:wrap; align-items:baseline; gap:.15rem 1.3rem; }
+.stock #views { justify-content:space-between; margin-top:.72rem; }
+.stock #support a { display:inline-flex; min-height:40px; align-items:center; gap:.35rem; font-size:.9rem; color:var(--muted); }
+.stock #support a span { font:normal .72rem/1.25 var(--mono); letter-spacing:-.035em; }
+.stock #support a[aria-current] { font-weight:580; color:var(--ink); }
+.stock #support a[aria-current] span, .stock #support a:hover, .stock #reset { color:var(--scarlet); }
+.stock #reset { font-size:.84rem; padding:.55rem 0; }
+.stock .a-count { gap:.8rem; }
+.stock #scope { max-width:85ch; margin:.18rem 0 1.48rem; }
+.stock #notice { padding:.5rem 0 1rem; color:var(--scarlet); }
+.stock .a-caption strong, .stock .a-sub, .stock .a-status { overflow-wrap:anywhere; }
+.stock .a-caption strong { text-wrap:pretty; line-height:1.22; }
+.stock .a-caption i { flex:none; }
+.stock .a-picture.a-diagram { background:color-mix(in srgb,var(--ink) 3%,var(--paper)); }
+.stock .a-status { display:flex; flex-wrap:wrap; gap:.13rem .62rem; margin-top:.5rem; font-size:.77rem; line-height:1.4; color:var(--muted); }
+.stock .a-status b { color:var(--ink); font-weight:550; }
+.stock .a-status b.a-active { color:var(--scarlet); }
+.stock .a-register { border-top:var(--hairline); }
+.stock .a-register .a-link { padding-top:.73rem; }
+.stock .a-collection { display:block; color:var(--muted); font:normal .75rem/1.36 var(--mono); }
+.stock .a-register .a-caption { margin-top:.48rem; }
+.stock #items:not(:has(.a-picture)) { row-gap:1.4rem; }
+.stock #pages { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.25rem;
+  margin-top:clamp(1.7rem,4vw,3rem); border-top:var(--hairline); padding-top:1rem; }
+.stock #pages a { display:grid; place-items:center; min-width:41px; min-height:42px; font-size:.95rem;
+  font-variant-numeric:tabular-nums; border-bottom:2px solid transparent; }
+.stock #pages a[aria-current] { border-color:currentColor; color:var(--scarlet); font-weight:575; }
+.stock #pages span { color:var(--muted); }
+.a-loading, .a-diagram .a-unavailable, .a-profile .a-unavailable { display:grid; place-content:center; aspect-ratio:3/2;
+  color:var(--muted); text-align:center; font-size:.87rem; padding:.45rem; }
+.a-profile .a-unavailable button { padding:.65rem; color:var(--scarlet); }
+#reader #sheet { grid-template-areas:"head" "visual" "body"; row-gap:1rem; }
+#reader .a-record-head { grid-area:head; }
+#reader .a-left { grid-area:visual; }
+#reader .a-body { grid-area:body; }
+#reader .a-mast, #reader .a-command h3, #reader .a-usage, #reader .a-outcome, #reader .a-body, #reader .a-left { overflow-wrap:anywhere; }
+#reader .a-mast { line-height:1.37; }
+#reader .a-command { margin-top:.2rem; }
+#reader .a-command h3 { min-width:0; letter-spacing:-.02em; }
+#reader .a-attributes > div { grid-template-columns:minmax(0,1fr) minmax(0,2.3fr); }
+#reader .a-attributes :is(dt,dd) { min-width:0; margin:0; overflow-wrap:anywhere; }
+#reader .a-attributes a, #reader .a-refs a, #reader .a-tasks a:hover { text-decoration:underline; text-underline-offset:.18em; }
+#reader .a-links { margin-top:1rem; column-gap:.95rem; }
+#reader .a-note { margin-top:.32rem; border-top:var(--hairline); }
+#reader .a-note[open] { padding-bottom:.7rem; }
+#reader .a-note summary { min-height:44px; }
+#reader .a-note .a-attributes { margin-top:.12rem; }
+#reader .a-refs, #reader .a-tasks ul { list-style:none; margin:.65rem 0 0; padding:0; }
+#reader .a-refs li { padding:.6rem 0; border-top:var(--hairline); line-height:1.4; font-size:.86rem; }
+#reader .a-refs small { display:block; color:var(--muted); margin-top:.15rem; font-size:.81rem; }
+#reader .a-tasks h3 { font-size:1.03rem; letter-spacing:-.018em; }
+#reader .a-tasks li { border-top:var(--hairline); }
+#reader .a-tasks li a { display:flex; justify-content:space-between; align-items:center; gap:.65rem;
+  min-height:42px; font:normal .81rem/1.5 var(--mono); padding:.5rem 0; overflow-wrap:anywhere; }
+#reader .a-tasks li a::after { content:"↗"; flex:none; color:var(--scarlet); }
+#reader .a-plate .a-unavailable { color:var(--muted); }
+#reader .lsrv-box .lsrv-nav button { text-align:center; }
+@media (min-width:740px) {
+  #reader #sheet { grid-template-areas:"visual head" "visual body"; grid-template-rows:auto 1fr; }
+  #reader .a-left { align-self:start; }
+}
+@media (max-width:770px) {
+  .stock .m-filters { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:.75rem; row-gap:.55rem; }
+  .stock .m-search { grid-column:1/-1; }
+  .stock #overview a { flex-direction:column; align-items:start; gap:.45rem; }
+  .stock #overview small { display:none; }
+  .stock #views { gap:.2rem .75rem; }
+  .stock #support { gap:.18rem .85rem; }
+}
+@media (max-width:525px) {
+  .stock #overview a { padding:.85rem .35rem .85rem 0; }
+  .stock #overview strong { font-size:1.75rem; }
+  .stock #overview b { font-size:.83rem; line-height:1.2; }
+  .stock #kinds a, .stock #support a { gap:.25rem; min-height:40px; }
+  .stock #support { gap:0 .72rem; }
+  .stock #support a { font-size:.81rem; }
+  .stock #support a span { display:none; }
+  .stock #family, .stock #group { font-size:.88rem; }
+  .stock #scope { margin:.65rem 0 1.25rem; }
+  .stock #pages { gap:0 .13rem; }
+  .stock #pages a { min-width:35px; }
+  #reader .m-toolbar { padding-block:.14rem; }
+  #reader .m-toolbar #where { margin-right:.25rem; font-size:.72rem; }
+  #reader .m-toolbar .m-pager button { min-width:39px; }
+  #reader .a-attributes > div { gap:.45rem; }
+}
+@media (max-width:370px) {
+  .stock #overview b { font-size:.78rem; }
+  .stock #support { justify-content:space-between; width:100%; gap:.12rem; }
+  .stock #support a { font-size:.78rem; }
+  .stock #pages a { min-width:32px; }
+  .stock #pages span { font-size:.8rem; }
+}
+@media (forced-colors:active) {
+  .stock #pages a[aria-current], .stock #support a[aria-current] { outline:2px solid Highlight; }
+}

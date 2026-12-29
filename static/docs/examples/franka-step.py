@@ -1,4 +1,4 @@
-import leansim as ls
+import leapsim as ls
 arm = ls.make("franka", num_envs=2, device="cpu", T=100)
 try:
     start, _ = ls.reset(arm, seed=0)

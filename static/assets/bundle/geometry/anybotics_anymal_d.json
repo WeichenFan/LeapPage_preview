@@ -1,0 +1,1 @@
+{"id":"anybotics_anymal_d","kind":"lengths","units":"m","points":[[0.0,0.0,0.0],[0.285,0.0,0.0],[0.6606322821161585,0.0,0.0]],"segments":[[0,1],[1,2]],"labels":["Hip","Knee","Ankle or foot"],"q":[],"limits":"End-to-end dimensions for one leg. This ruler makes no straight-leg pose claim.","dimensions":[0.285,0.3756322821161586]}

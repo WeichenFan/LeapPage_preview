@@ -1,0 +1,1 @@
+{"id":"boston_dynamics_spot","kind":"lengths","units":"m","points":[[0.0,0.0,0.0],[0.32097507691408067,0.0,0.0],[0.6574750769140807,0.0,0.0]],"segments":[[0,1],[1,2]],"labels":["Hip","Knee","Ankle or foot"],"q":[],"limits":"End-to-end dimensions for one leg. This ruler makes no straight-leg pose claim.","dimensions":[0.32097507691408067,0.3365]}

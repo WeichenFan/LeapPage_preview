@@ -7,20 +7,20 @@ DATA="$PWD/robot-inputs"
 export LEAPSIM_FRANKA_SPEC="$DATA/tasks42/franka_spec.json"
 export LEAPSIM_BAKED="$DATA/baked"`;
 
-const prepare = String.raw`python -m leansim.examples.prepare_object --demo --out NEW --name cube \
+const prepare = String.raw`python -m leapsim.examples.prepare_object --demo --out NEW --name cube \
   --scale-m .001 --mass .05 --friction .8 --xy .4 0 --expect-m .04 .04 .04`;
 
 const proxy = String.raw`D="$(mktemp -d)"
 printf '%s\n' 'v 0 0 0' 'v 40 0 0' 'v 40 30 0' 'v 0 30 0' 'f 1 2 3 4' > "$D/panel.obj"
-python -m leansim.examples.prepare_object "$D/panel.obj" --out BOX --name panel \
+python -m leapsim.examples.prepare_object "$D/panel.obj" --out BOX --name panel \
   --scale-m .001 --mass .012 --friction .5 --xy .4 0 \
   --box-m .04 .03 .005 --expect-m .04 .03 .005 \
   --provenance "Assumed 5 mm thickness for a planar example"`;
 
 const inspect = `import json
 from pathlib import Path
-import leansim as ls
-from leansim.examples.own_table import build_world
+import leapsim as ls
+from leapsim.examples.own_table import build_world
 
 w = build_world("NEW/object.json", robot="panda", lift_m=.03, hold_steps=3)
 scene = ls.validate(w)
@@ -37,11 +37,11 @@ for values in zip(spec["names"], spec["units"], spec["limits"],
                   spec["suggested_max_delta"]):
     print(*values)`;
 
-const train = String.raw`python -m leansim.examples.own_table --object NEW/object.json --robot panda \
+const train = String.raw`python -m leapsim.examples.own_table --object NEW/object.json --robot panda \
   --lift-m .03 --hold-steps 3 --num-envs 4 --horizon 16 --seed 7 \
   --updates 2 --learn-gripper --output learned.npz`;
 
-const replay = String.raw`python -m leansim.examples.own_table --object NEW/object.json --robot panda \
+const replay = String.raw`python -m leapsim.examples.own_table --object NEW/object.json --robot panda \
   --lift-m .03 --hold-steps 3 --num-envs 4 --horizon 16 --seed 9 \
   --actor learned.npz --output replay.npz`;
 
@@ -70,8 +70,8 @@ for path in ("learned.npz", "replay.npz"):
                 print(m["action_names"][j], m["action_units"][j], a.min(), a.max())`;
 
 const custom = `import numpy as np
-import leansim as ls
-from leansim.examples import own_table, policy_batch
+import leapsim as ls
+from leapsim.examples import own_table, policy_batch
 
 world = own_table.build_world("NEW/object.json", robot="panda")
 world.set_goal(ls.Goal.lifted("cube", by=.04, hold_steps=4))
@@ -90,10 +90,10 @@ batch = policy_batch.run(world, num_envs=4, horizon=16, seed=7,
                          reward=reward, policy=policy, output="custom.npz")
 print(batch.lengths, batch.returns)`;
 
-const native = String.raw`python -m leansim.examples.policy_batch --task kitchen/put_middle_bowl_on_plate \
+const native = String.raw`python -m leapsim.examples.policy_batch --task kitchen/put_middle_bowl_on_plate \
   --num-envs 4 --horizon 16 --seed 7 --reward dense --updates 2 --output kitchen.npz
 
-python -m leansim.examples.policy_batch --task table/put_banana_in_bowl \
+python -m leapsim.examples.policy_batch --task table/put_banana_in_bowl \
   --num-envs 4 --horizon 16 --seed 7 --reward dense --updates 2 --output bowl.npz`;
 
 const tests = String.raw`python -m unittest -v tests.sim.test_prepare_object \
@@ -146,7 +146,7 @@ export function ownTask(header) {
 details('Check a Panda trajectory before training',
       `<p>After the cube inspection, save this code as <code>path_demo.py</code> in a writable directory beside <code>NEW</code> and run <code>python path_demo.py</code>. The first run writes <code>panda-targets.npz</code> if absent. Further runs read the file. Use a different file name to try your own targets.</p>
       <p>Supply <code>action</code> as a numeric array with one row per 0.05 s and eight columns. Include the matching <code>names</code> and <code>units</code> as string arrays, plus <code>dt_s</code> as a scalar. Give seven absolute angles in radians and one opening fraction. The first row is the first command after reset.</p>` +
-      sample('Python · read and check joint commands', "\"\"\"Run this file after preparing NEW/object.json and the Panda inputs.\"\"\"\nfrom pathlib import Path\nimport numpy as np\nimport leansim as ls\nfrom leansim.examples.own_table import build_world\n\n\ndef read_targets(path, spec, start):\n    with np.load(path, allow_pickle=False) as z:\n        rows = z[\"action\"]\n        if (z[\"names\"].tolist() != spec[\"names\"] or z[\"units\"].tolist() != spec[\"units\"]\n                or z[\"dt_s\"].item() != spec[\"control_dt_s\"]):\n            raise ValueError(\"Check command names, units and time step\")\n    if (rows.ndim != 2 or rows.shape[1] != 8 or len(rows) < 3\n            or rows.dtype.kind not in \"iuf\" or not np.isfinite(rows).all()):\n        raise ValueError(\"Supply at least three finite rows of eight absolute commands\")\n    lo, hi = np.asarray(spec[\"limits\"]).T\n    if np.any((rows < lo) | (rows > hi)):\n        raise ValueError(\"Command outside joint range\")\n    steps = np.diff(np.vstack([start, rows]), axis=0)\n    if np.any(np.abs(steps) > np.asarray(spec[\"suggested_max_delta\"]) + 1e-12):\n        raise ValueError(\"Reduce command increments or add intermediate samples\")\n    return rows\n\n\ndef run(path):\n    world = build_world(\"NEW/object.json\", robot=\"panda\")\n    scene = ls.validate(world)\n    spec = scene[\"action_spec\"]\n    start = np.r_[scene[\"q0\"][:7], 1.0]  # This Panda resets fully open.\n    if not path.exists():\n        rows = np.tile(start, (64, 1))\n        rows[:, 7] = np.linspace(1.0, .48, len(rows))\n        with path.open(\"xb\") as out:\n            np.savez(out, action=rows, names=spec[\"names\"],\n                     units=spec[\"units\"], dt_s=spec[\"control_dt_s\"])\n    rows = read_targets(path, spec, start)\n    world = build_world(\"NEW/object.json\", robot=\"panda\", horizon=len(rows))\n    with ls.make(world, num_envs=1, device=\"cuda\", auto_reset=False) as env:\n        env.reset(seed=7)\n        for k, row in enumerate(rows):\n            sent = env.limit_action(row[None, :])\n            np.testing.assert_allclose(sent[0], row, rtol=0, atol=1e-9)\n            obs, reward, success, timeout, info = env.step(sent)\n            if success[0] or timeout[0]:\n                break\n        print(k + 1, success[0], timeout[0], sent[0, 7], obs[0, 7:9])\n\n\nif __name__ == \"__main__\":\n    run(Path(\"panda-targets.npz\"))", 'py') +
+      sample('Python · read and check joint commands', "\"\"\"Run this file after preparing NEW/object.json and the Panda inputs.\"\"\"\nfrom pathlib import Path\nimport numpy as np\nimport leapsim as ls\nfrom leapsim.examples.own_table import build_world\n\n\ndef read_targets(path, spec, start):\n    with np.load(path, allow_pickle=False) as z:\n        rows = z[\"action\"]\n        if (z[\"names\"].tolist() != spec[\"names\"] or z[\"units\"].tolist() != spec[\"units\"]\n                or z[\"dt_s\"].item() != spec[\"control_dt_s\"]):\n            raise ValueError(\"Check command names, units and time step\")\n    if (rows.ndim != 2 or rows.shape[1] != 8 or len(rows) < 3\n            or rows.dtype.kind not in \"iuf\" or not np.isfinite(rows).all()):\n        raise ValueError(\"Supply at least three finite rows of eight absolute commands\")\n    lo, hi = np.asarray(spec[\"limits\"]).T\n    if np.any((rows < lo) | (rows > hi)):\n        raise ValueError(\"Command outside joint range\")\n    steps = np.diff(np.vstack([start, rows]), axis=0)\n    if np.any(np.abs(steps) > np.asarray(spec[\"suggested_max_delta\"]) + 1e-12):\n        raise ValueError(\"Reduce command increments or add intermediate samples\")\n    return rows\n\n\ndef run(path):\n    world = build_world(\"NEW/object.json\", robot=\"panda\")\n    scene = ls.validate(world)\n    spec = scene[\"action_spec\"]\n    start = np.r_[scene[\"q0\"][:7], 1.0]  # This Panda resets fully open.\n    if not path.exists():\n        rows = np.tile(start, (64, 1))\n        rows[:, 7] = np.linspace(1.0, .48, len(rows))\n        with path.open(\"xb\") as out:\n            np.savez(out, action=rows, names=spec[\"names\"],\n                     units=spec[\"units\"], dt_s=spec[\"control_dt_s\"])\n    rows = read_targets(path, spec, start)\n    world = build_world(\"NEW/object.json\", robot=\"panda\", horizon=len(rows))\n    with ls.make(world, num_envs=1, device=\"cuda\", auto_reset=False) as env:\n        env.reset(seed=7)\n        for k, row in enumerate(rows):\n            sent = env.limit_action(row[None, :])\n            np.testing.assert_allclose(sent[0], row, rtol=0, atol=1e-9)\n            obs, reward, success, timeout, info = env.step(sent)\n            if success[0] or timeout[0]:\n                break\n        print(k + 1, success[0], timeout[0], sent[0, 7], obs[0, 7:9])\n\n\nif __name__ == \"__main__\":\n    run(Path(\"panda-targets.npz\"))", 'py') +
       `<p>The file fixes the horizon. The example takes up to 64 controls, or 3.2 s, to go from fully open to 48% open at the initial arm pose. It tests the command path only. The final line gives the number of controls, success, timeout, last requested opening and both measured finger slides in metres.</p>
       <p>The reader checks the reset-to-first step and every later change against <code>suggested_max_delta</code>. These increments are exploration settings. They give no guarantee of collision clearance or actual joint speed. Recheck with the intended scene and compare against the <a href="#tabletop">paired lift</a> for a moving arm.</p>`) +
     details('Write your own goal, reward and policy',

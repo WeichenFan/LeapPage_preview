@@ -1,0 +1,186 @@
+/* LeanSim instrument plates. Theme values are inherited from the asset page. */
+.lsrv-box {
+  --rv-paper:var(--paper,#faf9f5);
+  --rv-ink:var(--ink,#161819);
+  --rv-sub:var(--muted,#636667);
+  --rv-mark:var(--scarlet,#a93439);
+  --rv-field:color-mix(in srgb,var(--rv-ink) 3.3%,var(--rv-paper));
+  --rv-line:color-mix(in srgb,var(--rv-ink) 23%,var(--rv-paper));
+  --rv-quiet:color-mix(in srgb,var(--rv-ink) 55%,var(--rv-paper));
+  --rv-font:var(--mono,ui-monospace,SFMono-Regular,Consolas,monospace);
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  color:var(--rv-ink);
+  background:var(--rv-paper);
+  font-variant-numeric:tabular-nums;
+  text-align:left;
+  line-height:1.4;
+  container-type:inline-size;
+}
+.lsrv-box, .lsrv-box * { box-sizing:border-box; }
+.lsrv-box .lsrv-header, .lsrv-box .lsrv-views {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.25rem .8rem;
+}
+.lsrv-box .lsrv-header { border-top:1px solid var(--rv-line); padding:.56rem 0; }
+.lsrv-box .lsrv-title { font-size:.98rem; font-weight:570; letter-spacing:-.02em; }
+.lsrv-box .lsrv-views { gap:.15rem; }
+.lsrv-box button, .lsrv-box select {
+  cursor:pointer;
+  margin:0;
+  font:inherit;
+  color:inherit;
+  padding:.5rem;
+  letter-spacing:normal;
+  overflow-wrap:normal;
+  border:1px solid var(--rv-line);
+  min-width:0;
+  min-height:40px;
+  border-radius:2px;
+  background:var(--rv-paper);
+}
+.lsrv-box .lsrv-views .lsrv-view { font-size:.81rem; color:var(--rv-sub); border-color:transparent; }
+.lsrv-box .lsrv-views .lsrv-view[aria-pressed=true] {
+  color:var(--rv-mark);
+  border-bottom-color:currentColor;
+  font-weight:550;
+}
+.lsrv-box :is(button,select,summary):focus-visible { outline:2px solid var(--rv-mark); outline-offset:1px; }
+.lsrv-box .lsrv-frame {
+  display:grid;
+  place-items:center;
+  position:relative;
+  width:100%;
+  background:var(--rv-field);
+  color:var(--rv-ink);
+  overflow:hidden;
+}
+.lsrv-box .lsrv-frame svg.lsrv-canvas {
+  display:block;
+  width:100%;
+  height:auto;
+  max-width:45rem;
+  aspect-ratio:3/2;
+  overflow:hidden;
+  font:normal 16px/1 var(--rv-font);
+  letter-spacing:-.035em;
+  user-select:none;
+  color:inherit;
+}
+.lsrv-box.lsrv-small .lsrv-frame { aspect-ratio:3/2; }
+.lsrv-box.lsrv-small .lsrv-frame svg.lsrv-canvas { max-width:none; }
+.lsrv-box .lsrv-tag {
+  position:absolute;
+  top:.38rem;
+  left:.5rem;
+  font-size:clamp(.62rem,4cqi,.81rem);
+  letter-spacing:0;
+  line-height:1.05;
+  color:var(--rv-sub);
+  background:var(--rv-field);
+  padding:.13rem;
+  font-weight:480;
+}
+.lsrv-box .lsrv-frame .lsrv-grid { stroke:var(--rv-line); opacity:.32; stroke-width:1; }
+.lsrv-box .lsrv-rule { stroke:var(--rv-quiet); stroke-width:1.2; }
+.lsrv-box .lsrv-guide { stroke:var(--rv-quiet); stroke-width:1.05; stroke-dasharray:4 4; }
+.lsrv-box .lsrv-ink, .lsrv-box .lsrv-accent { stroke-width:1.7; stroke:var(--rv-ink); fill:none; }
+.lsrv-box .lsrv-accent { stroke:var(--rv-mark); }
+.lsrv-box polygon.lsrv-ink { fill:var(--rv-ink); }
+.lsrv-box polygon.lsrv-accent, .lsrv-box .lsrv-target { fill:var(--rv-mark); }
+.lsrv-box .lsrv-column { fill:var(--rv-ink); opacity:.79; }
+.lsrv-box .lsrv-solid {
+  fill:color-mix(in srgb,var(--rv-ink) 13%,var(--rv-paper));
+  stroke:var(--rv-quiet);
+  stroke-width:1.4;
+  stroke-linejoin:round;
+}
+.lsrv-box .lsrv-link { stroke:var(--rv-ink); stroke-width:14; }
+.lsrv-box .lsrv-inlay { stroke:var(--rv-paper); stroke-width:9; }
+.lsrv-box .lsrv-spine { stroke:var(--rv-line); stroke-width:5; }
+.lsrv-box .lsrv-skeleton { stroke:var(--rv-ink); stroke-width:2.5; }
+.lsrv-box .lsrv-joint { stroke:var(--rv-ink); stroke-width:2.6; fill:var(--rv-field); }
+.lsrv-box .lsrv-bore { fill:var(--rv-ink); }
+.lsrv-box .lsrv-axis { stroke:var(--rv-ink); stroke-width:1.45; }
+.lsrv-box .lsrv-halo {
+  fill:none;
+  stroke:var(--rv-mark);
+  stroke-width:1.65;
+  stroke-dasharray:4 3;
+}
+.lsrv-box .lsrv-frame .lsrv-hit { fill:transparent; pointer-events:all; cursor:crosshair; }
+.lsrv-box .lsrv-frame .lsrv-type, .lsrv-box .lsrv-frame .lsrv-redtype {
+  fill:var(--rv-sub);
+  paint-order:stroke;
+  stroke:var(--rv-field);
+  stroke-width:5;
+  stroke-linejoin:round;
+}
+.lsrv-box .lsrv-frame .lsrv-redtype { fill:var(--rv-mark); font-weight:580; }
+.lsrv-box .lsrv-nav {
+  display:grid;
+  grid-template-columns:42px minmax(0,1fr) 42px;
+  gap:.35rem;
+  margin:.65rem 0 .25rem;
+}
+.lsrv-box .lsrv-nav .lsrv-step { font-size:1.05rem; padding-inline:0; }
+.lsrv-box .lsrv-nav .lsrv-picker {
+  font-size:.85rem;
+  width:100%;
+  text-overflow:ellipsis;
+  overflow:hidden;
+}
+.lsrv-box .lsrv-value {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:.25rem .6rem;
+  flex-wrap:wrap;
+  padding:.55rem 0;
+  font:normal .84rem/1.5 var(--rv-font);
+  color:var(--rv-sub);
+}
+.lsrv-box .lsrv-value strong { color:var(--rv-mark); font-weight:560; }
+.lsrv-box .lsrv-reading { overflow-wrap:anywhere; }
+.lsrv-box p.lsrv-limits { font-size:.85rem; color:var(--rv-sub); margin:0; line-height:1.48; }
+.lsrv-box .lsrv-example { margin:.8rem 0 0; border-top:1px solid var(--rv-line); }
+.lsrv-box .lsrv-example summary { font-size:.92rem; cursor:pointer; padding:.7rem 0; min-height:42px; }
+.lsrv-box .lsrv-example .lsrv-code {
+  padding:.76rem;
+  color:var(--rv-ink);
+  background:var(--rv-field);
+  margin:0;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  max-width:100%;
+  text-align:left;
+}
+.lsrv-box .lsrv-example .lsrv-code code {
+  font:normal .8rem/1.52 var(--rv-font);
+  letter-spacing:normal;
+  color:inherit;
+  background:transparent;
+  white-space:inherit;
+  overflow-wrap:inherit;
+  padding:0;
+}
+.lsrv-box .lsrv-missing { display:grid; place-items:center; aspect-ratio:3/2; color:var(--rv-sub); font-size:.83rem; }
+@container (max-width:325px) {
+  .lsrv-box .lsrv-header { gap:.2rem; }
+  .lsrv-box .lsrv-views { flex:1 1 100%; }
+  .lsrv-box .lsrv-views .lsrv-view { min-height:40px; flex:1; }
+  .lsrv-box .lsrv-value { font-size:.81rem; }
+}
+@media (hover:hover) {
+  .lsrv-box .lsrv-nav button:hover, .lsrv-box .lsrv-views .lsrv-view:hover,
+  .lsrv-box .lsrv-example summary:hover { color:var(--rv-mark); }
+}
+@media (forced-colors:active) {
+  .lsrv-box { --rv-paper:Canvas; --rv-ink:CanvasText; --rv-mark:LinkText; --rv-sub:CanvasText; }
+  .lsrv-box button[aria-pressed=true] { outline:1px solid Highlight; }
+}

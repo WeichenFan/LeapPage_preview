@@ -2,7 +2,7 @@
 
 > Python examples and API metadata for simulation and model analysis. The reference uses LeanSim 0.1.6 at source revision a411ff19a5fdedc1efc97f1293bbd2020795549d.
 
-Install the source distribution in a clean environment with `python -m pip install -e .`. Use `import leansim as ls` for tasks and `from leancore.thermal import Body` for physics. Run `leansim-check --packages-only`. Older `leapsim` and `leapcore` imports remain compatible. Read API entries by id or alias. Source paths, cache variables and historical result schemas keep their original names.
+Install the source distribution in a clean environment with `python -m pip install -e .`. Use `import leapsim as ls` for tasks and `from leapcore.thermal import Body` for physics. Run `leapsim-check --packages-only`. Read API entries by id or alias. Source paths, cache variables and historical result schemas keep their original names.
 
 ## Start here
 
@@ -46,10 +46,10 @@ For the current imports use [checkout 8a19d6be72](https://github.com/WeichenFan/
 ## Compare a prediction with evidence
 
 1. Open [Prediction error](https://leansim.org/realism.html) and select the specimen, model and tolerance. Download study.json.
-2. In the installed environment, run python -m leansim.agentic realism study.json --require-complete --details > report.json.
+2. In the installed environment, run python -m leapsim.agentic realism study.json --require-complete --details > report.json.
 3. Read evidence, n_expected, n_valid, measurement_rows, holdouts, the worst residual per split and next_checks. Treat the exit code as a completeness check. Keep decision limits and individual reading uncertainty separate.
 4. Check [cross-specimen transfer](https://leansim.org/transfer.html) without fitting the second rod. Both heating cycles use the same reference specimen. Inspect the [calculation controls](https://leansim.org/thermal.html), [wear observations](https://leansim.org/graphite.html) and [step-size example](https://leansim.org/oscillator.html) as separate evidence.
-5. For DualX5 task defaults run python -m leansim.hub.physics_report table/push_t_block_onto_target. Inspect the effective drive and contact settings before loading an asset. This reports requested and effective settings and warnings. An offline report cannot validate a trajectory.
+5. For DualX5 task defaults run python -m leapsim.hub.physics_report table/push_t_block_onto_target. Inspect the effective drive and contact settings before loading an asset. This reports requested and effective settings and warnings. An offline report cannot validate a trajectory.
 
 ## How far does a physical model transfer?
 
@@ -64,9 +64,9 @@ For the current imports use [checkout 8a19d6be72](https://github.com/WeichenFan/
 
 From a checkout, open the materials project in the guide and select “Account for uncertainty”. Use a fresh output directory. Save predictions and a split before reading held responses. Keep observed quantities, units, calibration groups, independent specimens and thresholds explicit.
 
-1. Write the budget with python -m leansim.agentic agreement study.json --template > budget.json.
+1. Write the budget with python -m leapsim.agentic agreement study.json --template > budget.json.
 2. Record the source review and defended absolute bounds for readings, input effects and numerical errors. Keep unknown bounds unset. Preserve estimates as estimates.
-3. Run python -m leansim.agentic agreement study.json --budget budget.json > decision.json. Read result, blocked_by, n_unknown and holdouts. Append --require-within before redirection for an exit-code gate.
+3. Run python -m leapsim.agentic agreement study.json --budget budget.json > decision.json. Read result, blocked_by, n_unknown and holdouts. Append --require-within before redirection for an exit-code gate.
 4. Report each split independently. A retrospective comparison cannot establish a prospective tolerance. Keep a mesh trend check separate from numerical error bounds. The Monel example returns five unknown intervals.
 
 ## Inspect a different claim
@@ -106,7 +106,7 @@ The run command returns a JSON record with the expected and observed stdout, err
 - [Walkthroughs](https://leansim.org/static/docs/recipes.json) — select by id, read requires, then compare the complete stdout with expected. Use apis to find related entries.
 - [Subject examples](https://leansim.org/static/docs/subjects.json) — inspect parameter limits, units and response.limit. The script and checker name is subject- followed by the id.
 - [API index](https://leansim.org/static/docs/api.json) — resolve items by id or aliases. The status contract denotes an interface. The status declared records a source definition and does not establish that the example ran.
-- [Reach tube](https://leansim.org/static/docs/reach.json) — compare output from the installed module leansim.examples.kernelir_reach_tube with output, low and high. The interval applies to the specified load law and horizon.
+- [Reach tube](https://leansim.org/static/docs/reach.json) — compare output from the installed module leapsim.examples.kernelir_reach_tube with output, low and high. The interval applies to the specified load law and horizon.
 
 ## Reproduce one result
 

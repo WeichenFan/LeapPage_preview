@@ -1,4 +1,4 @@
-from leansim.research.subjects import observe
+from leapsim.research.subjects import observe
 
 small = observe("mechanics", 0)
 large = observe("mechanics", 90)
