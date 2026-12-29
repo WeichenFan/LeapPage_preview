@@ -132,13 +132,13 @@ function mission(V) {
   if (!paused && t > STEPS[step][1]) { if (user && step === 5) { if (t > 40) leave(); } else next(); }
 }
 function menu(V, t) {
-  const c = V.cell; V.text("LEAPSIM", c * 1.6, c * 1.4, c * 1.5, HOT, 1); V.text("SEE EVERY FUTURE. CHOOSE ONE.", c * 1.6, c * 4.6, c, AMBER, .75);
+  const c = V.cell; V.text("LEANSIM", c * 1.6, c * 1.4, c * 1.5, HOT, 1); V.text("SEE EVERY FUTURE. CHOOSE ONE.", c * 1.6, c * 4.6, c, AMBER, .75);
   list.forEach((m, i) => { if (t < .25 + i * .09) return; const y = c * (8.3 + i * 3.15), on = i === hover; V.text((i + 1) + "  " + m.menu.padEnd(on ? 41 : 0), c * 1.6, y, c, on ? AMBER : HOT, on ? 1 : .85, on); });
   V.text("> " + typed, c * 1.6, c * 28.4, c, HOT, .9); if (Math.floor(t * 2) % 2 === 0) V.text(" ", c * (3.6 + typed.length), c * 28.4, c, AMBER, 1, true);
   if (!user && !calm && t > 5 && !typed) begin(cur);
 }
 function boot(V, t) {
-  const c = V.cell, s = "LEAPSIM"; V.text(s.slice(0, Math.floor(t * 9)), V.W / 2 - c * 4.2 * 3.5, V.H * .36, c * 4.2, HOT, 1.1); if (t > 1.1) V.text("ONE LAW. MANY WORLDS.".slice(0, Math.floor((t - 1.1) * 30)), V.W / 2 - c * 10.5, V.H * .58, c, AMBER, .85); if (t > 2.9) go("menu");
+  const c = V.cell, s = "LEANSIM"; V.text(s.slice(0, Math.floor(t * 9)), V.W / 2 - c * 4.2 * 3.5, V.H * .36, c * 4.2, HOT, 1.1); if (t > 1.1) V.text("ONE LAW. MANY WORLDS.".slice(0, Math.floor((t - 1.1) * 30)), V.W / 2 - c * 10.5, V.H * .58, c, AMBER, .85); if (t > 2.9) go("menu");
 }
 // ---- hands
 function other(s) { const d = DATA[list[cur].id]; if (!d || !user) return; const n = d.candidates.length; sel = clamp((sel ?? d.chosen) + s, 0, n - 1); if (sel === d.chosen) sel = null; if (step < 4) { step = 4; } at = now(); say.textContent = d.candidates[sel ?? d.chosen].label; }

@@ -5,7 +5,7 @@
  async function transcript(f,stamp){
    el('transcript').replaceChildren();
    try{
-     const response=await fetch(f.caption+'?v=tower55b');
+     const response=await fetch(f.caption+'?v=jupiter2');
      if(!response.ok)throw new Error();
      const text=await response.text();
      if(stamp!==generation)return;
@@ -30,7 +30,7 @@
    el('direct').href=path;v.poster=vertical?row.vertical:row.image;
    el('media-status').hidden=true;
    const caption=document.createElement('track');
-   Object.assign(caption,{kind:'captions',label:'English descriptions',srclang:'en',src:row.caption+'?v=tower55b'});
+   Object.assign(caption,{kind:'captions',label:'English descriptions',srclang:'en',src:row.caption+'?v=jupiter2'});
    v.replaceChildren(caption);
    v.src=path;v.load();
    if(old>0)v.currentTime=old;

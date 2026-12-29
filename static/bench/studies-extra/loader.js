@@ -132,6 +132,7 @@ function install() {
     const {key, request, slot, status} = view;
     try {
       const url = new URL(key + '.json', import.meta.url);
+      if (key === 'missions') url.searchParams.set('v', 'jupiter2');
       if (url.origin !== location.origin) throw Error('origin');
       const response = await fetch(url, {signal:request.signal, redirect:'error', mode:'same-origin'});
       if (!response.ok) throw Error('unavailable');

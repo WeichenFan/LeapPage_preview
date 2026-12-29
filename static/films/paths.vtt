@@ -1,13 +1,24 @@
 WEBVTT
 
 00:00:00.000 --> 00:00:04.000
-A Jupiter-to-Saturn path appears.
+A gold line passes beneath Jupiter.
+It traces JPL’s reconstruction of Voyager 1’s flyby.
 
-00:00:04.000 --> 00:00:09.000
-More simulated approaches spread out around the initial path.
+00:00:04.000 --> 00:00:05.917
+A white pulse follows the simulated path.
 
-00:00:09.000 --> 00:00:14.000
-The count reaches 1,048,576 simulated approaches.
+00:00:05.917 --> 00:00:09.000
+Blue paths spread out as the number of
+starting positions grows from 100 to 10,000.
 
-00:00:14.000 --> 00:00:20.000
-Computation took a median 0.195 seconds in five warm trials on one H100.
+00:00:09.000 --> 00:00:12.500
+The full set of 1,048,576 starts appears
+as 1,024 weighted groups and selected paths.
+
+00:00:12.500 --> 00:00:16.250
+Starting positions shift up to 10,000 km
+either way along one axis.
+
+00:00:16.250 --> 00:00:20.000
+Each simulation begins with the same velocity.
+Flight data and images come from NASA/JPL-Caltech.
