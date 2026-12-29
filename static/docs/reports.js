@@ -1,4 +1,4 @@
-import {comparisons as compare} from './head-to-head.js?v=public6';
+import {comparisons as compare} from './head-to-head.js?v=public7';
 import {emps} from './emps-data.js?v=public5';
 import {heat} from './heat-data.js?v=public4';
 import {scores,seconds,exportError} from './steel-data.js?v=public3';
@@ -14,19 +14,19 @@ const methods=[['extra_trees','Extra Trees'],['blend','Ensemble'],['relu','Neura
 const fmt=n=>n.toFixed(2);
 function overview(header){
  const {fragment,native}=compare.s66;
- const water=compare.water[2];
+ const water=compare.water[5];
  const test=(id,name)=>'<a href="#benchmarks/'+id+'">'+name+' ↗</a>';
  return header('Public benchmarks','Overview','LeanSim vs other methods','Can a better starting point save solver time? Can a learned term predict a new experiment? Compare the results, then open a test to see how we measured it.')+
  '<div class="science" id="public-index">'+
  table('Table 1. Lower is better. The first two rows measure time at matched settings. The last three show prediction error. An asterisk marks a result reported by another team.',
  ['Public test','LeanSim','Reference','Method'],
  [[test('s66','S66'),'<b>'+fragment.total.toFixed(1)+' s</b>',native.total.toFixed(1)+' s','GPU4PySCF'],
- [test('water','64 waters'),'<b>'+water.lean.toFixed(3)+' s</b>',water.stock.toFixed(3)+' s','GPU4PySCF'],
+ [test('water','128 waters'),'<b>'+water.lean.toFixed(3)+' s</b>',water.stock.toFixed(3)+' s','GPU4PySCF'],
  [test('steels','Steel · MAE'),'<b>'+fmt(scores.extra_trees.mean_fold_mae)+' MPa</b>','75.38 MPa*','TabPFN-MatSelect-HYD'],
  [test('heat','TCLab · RMSE'),'<b>'+heat.learned.rmse_K.toFixed(3)+' K</b>','0.898 K','Park et al.'],
  [test('emps','EMPS · RMSE'),'<b>'+fmt(emps.tied.rmse_mm)+' mm</b>','2.65 mm*','Polynomial NARX']],'overview')+
  '<h3>Where the time went</h3>'+
- '<p>For 66 molecular pairs, LeanSim started each calculation from the two isolated electron densities. This saved '+(native.total-fragment.total).toFixed(1)+' seconds in total. Both methods reached '+fragment.mae.toFixed(3)+' kcal/mol mean absolute error. For water, the table shows the median time for one 64-molecule cluster. LeanSim uses GPU4PySCF for both tests.</p>'+
+ '<p>For 66 molecular pairs, LeanSim started each calculation from the two isolated electron densities. This saved '+(native.total-fragment.total).toFixed(1)+' seconds in total. Both methods reached '+fragment.mae.toFixed(3)+' kcal/mol mean absolute error. For water, the table shows the median time for the largest of six cases, a cluster of 128 molecules. LeanSim uses GPU4PySCF for both tests.</p>'+
  '<h3>Which model was chosen first?</h3>'+
  '<p>The table shows the lowest errors we observed. The models we selected before testing scored 82.87 MPa for steel, '+heat.constant.rmse_K.toFixed(3)+' K for the two heaters and 5.33 mm for the motor. The individual reports include both sets of results.</p>'+
  '<p class="small">These are research comparisons. We ran the Park equations on the same inputs. The steel and motor references come from published work. We have made no leaderboard submission. <a href="#checks">Formula checks ↗</a> cover 36 separate teaching examples.</p></div>';
@@ -34,25 +34,29 @@ function overview(header){
 function waterClusters(header){
  const rows=compare.water;
  const seconds=s=>s.toFixed(3);
- const recipes=['r²SCAN / SVP','ωB97M-V / TZVP','B3LYP / SVP'];
+ const recipes=rows.map(r=>({r2scan:'r²SCAN','wb97m-v':'ωB97M-V',b3lyp:'B3LYP'})[r.xc]+' / '+r.basis_set.split('-')[1].toUpperCase());
+ const tag=r=>r.n===64?(r.basis===1536?'64a':'64b'):r.n;
+ const total=rows.reduce((s,r)=>s+r.pairs,0);
+ const last=rows.at(-1);
+ const drop=100*(1-last.lean/last.stock);
  const github='https://github.com/guoqing-chem/adaqc/tree/19696eda43b4c6470e592467a3d70aefadc31012';
  const wins=rows.reduce((s,r)=>s+r.faster,0);
  const gap=Math.max(...rows.map(r=>r.gap));
  return header('Public benchmarks','Electronic structure','Water clusters','Can the electron density of a single water molecule help solve an entire cluster?')+
  '<div class="science" id="water-results">'+links('water')+
- '<p>LeanSim finished first in <b>'+wins+' of 24</b> paired runs. Both paths used the same electronic structure solver. The largest difference in final energy was '+(gap*1e11).toFixed(2)+' × 10⁻¹¹ hartree. This measures agreement between calculations. Physical accuracy requires a separate reference.</p>'+
- '<p class="small"><a href="'+github+'/tasks">AdaQC geometries ↗</a> &nbsp; · &nbsp; <a href="static/docs/water-pairs.csv" download>All 24 pairs ↓</a> &nbsp; · &nbsp; <a href="static/docs/water-protocol.csv" download>Separate package runs ↓</a></p>'+
- table('Table 1. Median wall time in seconds on H100. Each geometry has eight paired measurements. Wins count shorter LeanSim times.',
- ['Waters','LeanSim','GPU4PySCF','Wins'],rows.map(r=>[r.n,'<b>'+seconds(r.lean)+'</b>',seconds(r.stock),r.faster+' / 8']),'overview')+
+ '<p>LeanSim finished first in <b>'+wins+' of '+total+'</b> paired runs with GPU4PySCF. For 128 waters, the median time fell from '+seconds(last.stock)+' to '+seconds(last.lean)+' seconds, a <b>'+drop.toFixed(1)+'% reduction</b>.</p>'+
+ '<p class="small"><a href="'+github+'/tasks">AdaQC geometries ↗</a> &nbsp; · &nbsp; <a href="static/docs/water-pairs.csv?v=public7" download="water-pairs.csv">All 48 pairs ↓</a> &nbsp; · &nbsp; <a href="static/docs/water-protocol.csv" download>Separate package runs ↓</a></p>'+
+ table('Table 1. Median wall time in seconds on H100. Each case has eight pairs. Wins count shorter LeanSim times. Cases 64a and 64b use the same geometry with different bases.',
+ ['Waters','LeanSim','GPU4PySCF','Wins'],rows.map(r=>[tag(r),'<b>'+seconds(r.lean)+'</b>',seconds(r.stock),r.faster+' / 8']),'overview')+
  '<h3>One molecule as a starting point</h3>'+
  '<p>LeanSim solves one water molecule. LeanCore rotates its electron density into the frame of each neighbour and combines the copies. GPU4PySCF then solves the full cluster to convergence. The standard path starts with the solver’s default guess.</p>'+
  table('Table 2. All basis sets belong to the def2 family. The final column gives full-cluster iterations in the standard and LeanSim runs. The one-molecule solve adds its own iterations.',
- ['Waters','Method','Functions','Cycles'],rows.map((r,i)=>[r.n,recipes[i],r.basis.toLocaleString('en-US'),r.nc+' → <b>'+r.lc+'</b>']),'overview')+
- '<p>LeanSim used fewer cluster iterations in every pair. Preparing the initial guess adds '+rows.map(r=>r.mc).join(', ').replace(/, (\d+)$/, ' and $1')+' single-molecule iterations respectively. At 32 waters the median saving was only '+Math.round((rows[1].stock-rows[1].lean)*1000)+' ms. The three tasks use different functionals and basis sets, so time does not isolate the effect of cluster size.</p>'+
+ ['Waters','Method','Functions','Cycles'],rows.map((r,i)=>[tag(r),recipes[i],r.basis.toLocaleString('en-US'),r.nc+' → <b>'+r.lc+'</b>']),'overview')+
+ '<p>LeanSim saved at least one cluster iteration in every pair. The initial density costs seven or eight single-molecule iterations. At 32 waters the median saving was only '+Math.round((rows[1].stock-rows[1].lean)*1000)+' ms. The largest difference in final energy was '+(gap*1e10).toFixed(2)+' × 10⁻¹⁰ hartree. This measures agreement between calculations. Physical accuracy requires a separate reference.</p>'+
  '<h3>Timing protocol</h3>'+
- '<p>We timed both paths with PySCF 2.15.1 and GPU4PySCF 1.9.3. Each run warmed both paths and alternated the order of four pairs. The second run started in reverse order. The synchronized timer includes the single-molecule solve and rotation. Both paths requested a level 3 integration grid and an SCF energy tolerance of 10⁻⁹ hartree.</p>'+
- table('Table 3. Separate runs with the AdaQC 1.0 package. Each row gives one steady time per path in seconds. This clock has a different scope from Table 1.',
- ['Waters','AdaQC','Stock path'],rows.map(r=>[r.n,seconds(r.aq),seconds(r.baseline)]),'overview')+
+ '<p>We timed both paths with PySCF 2.15.1 and GPU4PySCF 1.9.3. Each run warmed both paths and alternated the order of four pairs. The second run started in reverse order. LeanSim finished sooner in 23 of 24 pairs when it ran first and 20 of 24 when it ran second. The synchronized timer includes the single-molecule solve and rotation. Both paths requested a level 3 integration grid and an SCF energy tolerance of 10⁻⁹ hartree.</p>'+
+ table('Table 3. Separate runs with the AdaQC 1.0 package on the first three cases. Each row gives one steady time per path in seconds. This clock has a different scope from Table 1.',
+ ['Waters','AdaQC','Stock path'],rows.slice(0,3).map(r=>[tag(r),seconds(r.aq),seconds(r.baseline)]),'overview')+
  '<p class="small">We ran the package on H100. Its reported time and the outer call time, including setup and warm-up, appear separately in the CSV. The <a href="'+github+'/output/benchmark/A100">authors’ A100 measurements ↗</a> used another device. The timings above do not establish a LeanSim speedup over AdaQC.</p>'+
  '<p class="small">We credit <a href="'+github+'">AdaQC</a> for the benchmark, <a href="https://pyscf.org/">PySCF</a> and <a href="https://github.com/pyscf/gpu4pyscf">GPU4PySCF</a> for the electronic structure calculation. LeanSim supplies the density transfer and the paired timing procedure.</p></div>';
 }

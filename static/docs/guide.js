@@ -1,5 +1,5 @@
 import {benchmarks,wireBenchmarks} from './benchmarks.js?v=public2';
-import {reportPage,wireReports} from './reports.js?v=public6';
+import {reportPage,wireReports} from './reports.js?v=public7';
 import {resolution} from './resolution.js?v=aliases-8a19d6be72cf';
 import {motion} from './motion.js?v=aliases-8a19d6be72cf';
 import {ownTask} from './own-task.js?v=aliases-8a19d6be72cf-paths1';
