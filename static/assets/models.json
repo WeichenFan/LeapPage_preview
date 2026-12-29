@@ -1,0 +1,275 @@
+{
+  "solid_box": {
+    "action": "Calculate the block volume",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('solid_box', {\n    'width': 0.083, 'depth': 0.079, 'height': 0.083,\n})\nvalue = 1e6 * m['solid_volume']\nprint(f\"{value:.2f} cm³\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 83 × 79 × 83 mm",
+    "result": "Solid volume — 544.23 cm³."
+  },
+  "rounded_block": {
+    "action": "Find the corner radius",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('rounded_block', {\n    'width': 0.102, 'depth': 0.086, 'height': 0.067,\n    'rounding': 0.32,\n})\np = m['params']\nvalue = 1000 * min(p['width'], p['depth'], p['height']) * p['rounding']\nprint(f\"{value:.2f} mm\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 102 × 86 × 67 mm",
+    "result": "Nominal rounding radius before triangulation — 21.44 mm."
+  },
+  "cylinder": {
+    "action": "Calculate the cylinder volume",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('cylinder', {'radius': 0.04, 'height': 0.1})\nvalue = 1e6 * m['solid_volume']\nprint(f\"{value:.2f} cm³\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 80 × 80 × 100 mm",
+    "result": "Analytic cylinder volume — 502.65 cm³."
+  },
+  "sphere": {
+    "action": "Compare the faceted ball with a sphere",
+    "code": "from math import pi\nfrom leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('sphere', {'radius': 0.04})\nideal = 4 * pi * m['params']['radius']**3 / 3\nvalue = 100 * m['solid_volume'] / ideal\nprint(f\"{value:.2f}%\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 80 × 80 × 80 mm",
+    "result": "Hull volume as a share of the ideal sphere — 90.92%."
+  },
+  "capsule": {
+    "action": "Include the rounded ends",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('capsule', {'radius': 0.021, 'length': 0.109})\nlow, high = m['bounds']\nvalue = 1000 * (high[0] - low[0])\nprint(f\"{value:.2f} mm\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 151 × 42 × 42 mm",
+    "result": "Total length along X — 151.00 mm."
+  },
+  "plate": {
+    "action": "Measure one face of the plate",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('plate', {\n    'width': 0.081, 'depth': 0.075, 'thickness': 0.006,\n})\nx, y, _ = m['parts'][0]['half']\nvalue = 1e4 * (2*x) * (2*y)\nprint(f\"{value:.2f} cm²\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 81 × 75 × 6 mm",
+    "result": "Area of one broad face — 60.75 cm²."
+  },
+  "open_box": {
+    "action": "Find the space inside the box",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('open_box', {\n    'width': 0.096, 'depth': 0.091, 'height': 0.082,\n    'wall_fraction': 0.08,\n})\nvalue = 1e6 * m['cavity']['volume']\nprint(f\"{value:.2f} mL\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 96 × 91 × 82 mm",
+    "result": "Geometric cavity volume — 486.94 mL."
+  },
+  "tray": {
+    "action": "Measure from the floor to the rim",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('tray', {\n    'width': 0.12, 'depth': 0.1, 'height': 0.025,\n    'wall_fraction': 0.08,\n})\nvalue = 1000 * m['cavity']['depth']\nprint(f\"{value:.2f} mm\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 120 × 100 × 25 mm",
+    "result": "Inside depth — 23.00 mm."
+  },
+  "basket": {
+    "action": "Count the wall slats",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('basket', {\n    'width': 0.12, 'depth': 0.1, 'height': 0.079,\n    'wall_fraction': 0.08, 'slats': 6,\n})\nfloor, *walls = m['parts']\nvalue = len(walls)\nprint(f\"{value:.0f} slats\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 120 × 100 × 79 mm",
+    "result": "Wall members across all four sides — 24 slats."
+  },
+  "mug": {
+    "action": "Check the handle opening",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('mug', {\n    'radius': 0.04, 'height': 0.09, 'wall_fraction': 0.08,\n    'handle_thickness': 0.009, 'base_ratio': 0.82,\n})\nloop = next(f for f in m['features'] if f['type'] == 'handle')\nvalue = 1000 * loop['opening'][1]\nprint(f\"{value:.2f} mm\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 95.7 × 80 × 90 mm",
+    "result": "Vertical gap inside the loop — 40.83 mm."
+  },
+  "bowl": {
+    "action": "Estimate the tapered cavity volume",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('bowl', {\n    'radius': 0.056, 'height': 0.052, 'wall_fraction': 0.08,\n})\nvalue = 1e6 * m['cavity']['volume']\nprint(f\"{value:.2f} mL\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 112 × 112 × 52 mm",
+    "result": "Ideal frustum volume to the rim — 211.45 mL."
+  },
+  "bottle": {
+    "action": "Measure the bottle mouth",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('bottle', {\n    'radius': 0.034, 'height': 0.158, 'wall_fraction': 0.08,\n    'neck_ratio': 0.39,\n})\nxs = [x for x, y in m['cavity']['footprint']]\nvalue = 1000 * (max(xs) - min(xs))\nprint(f\"{value:.2f} mm\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 68 × 68 × 158 mm",
+    "result": "Inside span between opposing rim vertices — 21.08 mm."
+  },
+  "opening_container": {
+    "action": "Measure the keyhole bore",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('opening_container', {\n    'width': 0.086, 'depth': 0.086, 'height': 0.064,\n    'wall_fraction': 0.08, 'shape': 'round',\n    'opening_shape': 'keyhole',\n})\nbore = next(f for f in m['features'] if f['type'] == 'bore')\nvalue = 2000 * bore['radius']\nprint(f\"{value:.2f} mm\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 86 × 86 × 64 mm",
+    "result": "Nominal diameter of the circular opening — 45.46 mm."
+  },
+  "tube": {
+    "action": "Read the bore of the hexagonal tube",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('tube', {\n    'radius': 0.02, 'height': 0.018, 'wall_fraction': 0.08,\n    'section': 'hex', 'bore': 0.011,\n})\nvalue = 2000 * m['bore_radius']\nprint(f\"{value:.2f} mm\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 40 × 34.6 × 18 mm",
+    "result": "Nominal bore diameter — 22.00 mm."
+  },
+  "headed_shaft": {
+    "action": "Measure the shaft diameter",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('headed_shaft', {'radius': 0.02, 'height': 0.053})\nvalue = 2000 * m['shaft_radius']\nprint(f\"{value:.2f} mm\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 40 × 34.6 × 53 mm",
+    "result": "Shaft diameter — 22.00 mm."
+  },
+  "keyed_shaft": {
+    "action": "Locate the tip relative to the key bow",
+    "code": "from math import dist\nfrom leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('keyed_shaft', {\n    'length': 0.065, 'thickness': 0.004, 'bit_count': 3,\n})\npoints = {f['type']: f['p'] for f in m['features']}\nvalue = 1000 * dist(points['bow'], points['tip'])\nprint(f\"{value:.2f} mm\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 20 × 4 × 65 mm",
+    "result": "Distance from bow centre to tip — 55.00 mm."
+  },
+  "screw_cap": {
+    "action": "Calculate the full axial travel",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('screw_cap', {\n    'radius': 0.022, 'height': 0.022, 'wall_fraction': 0.16,\n})\njoint = m['articulations'][0]\nlo, hi = joint['range']\nvalue = 1000 * joint['pitch'] * (hi - lo)\nprint(f\"{value:.2f} mm\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 44 × 44 × 22 mm",
+    "result": "Axial advance over the modelled turns — 4.00 mm."
+  },
+  "ring": {
+    "action": "Read the ring opening",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('ring', {\n    'radius': 0.04, 'thickness': 0.012, 'tube_ratio': 0.22,\n})\nhole = next(f for f in m['features'] if f['type'] == 'through_hole')\nvalue = 2000 * hole['radius']\nprint(f\"{value:.2f} mm\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 80 × 80 × 17.6 mm",
+    "result": "Nominal inner diameter — 44.80 mm."
+  },
+  "star": {
+    "action": "Check the centre hole across flats",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('star', {\n    'radius': 0.043, 'inner_ratio': 0.61, 'thickness': 0.014,\n})\nbore = next(f for f in m['features'] if f['type'] == 'through_hole')\nvalue = 2000 * bore['radius']\nprint(f\"{value:.2f} mm\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 77.8 × 81.8 × 14 mm",
+    "result": "Diameter of the circle inscribed in the bore — 25.46 mm."
+  },
+  "composite_block": {
+    "action": "Measure the U-shaped channel",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('composite_block', {\n    'width': 0.086, 'depth': 0.062, 'height': 0.051, 'profile': 'U',\n})\nbase, left, right = m['parts']\na = left['pose']['p'][0] + left['half'][0]\nb = right['pose']['p'][0] - right['half'][0]\nvalue = 1000 * (b - a)\nprint(f\"{value:.2f} mm\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 86 × 62 × 51 mm",
+    "result": "Clear width between the two arms — 34.40 mm."
+  },
+  "slab_row": {
+    "action": "Check the spacing between slabs",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('slab_row', {\n    'count': 5, 'pitch': 0.02, 'thickness': 0.012, 'depth': 0.071,\n    'height': 0.079,\n})\na, b = m['parts'][:2]\npitch = b['pose']['p'][0] - a['pose']['p'][0]\nvalue = 1000 * (pitch - a['half'][0] - b['half'][0])\nprint(f\"{value:.2f} mm\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 92 × 71 × 79 mm",
+    "result": "Gap between the first two faces — 8.00 mm."
+  },
+  "peg_rack": {
+    "action": "Measure the peg spacing",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('peg_rack', {\n    'width': 0.132, 'depth': 0.016, 'height': 0.092,\n    'peg_length': 0.046,\n})\nxs = sorted(f['p'][0] for f in m['features'] if f['type'] == 'peg')\nvalue = 1000 * (xs[1] - xs[0])\nprint(f\"{value:.2f} mm\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 132 × 62 × 92 mm",
+    "result": "Centre spacing along X — 33.00 mm."
+  },
+  "peg_stand": {
+    "action": "Count the hanging positions",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('peg_stand', {\n    'radius': 0.047, 'height': 0.164, 'post_radius': 0.009,\n    'peg_length': 0.048, 'peg_radius': 0.004,\n})\nvalue = sum(f['type'] == 'peg' for f in m['features'])\nprint(f\"{value:.0f} seats\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 98.2 × 98.2 × 168.1 mm",
+    "result": "Modelled seats on opposing pegs — 6 seats."
+  },
+  "hole_holder": {
+    "action": "Check the narrowest aperture",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('hole_holder', {\n    'width': 0.12, 'depth': 0.083, 'height': 0.029, 'rows': 2,\n    'hole_ratio': 0.69, 'hole_shape': 'ellipse',\n})\nholes = [f for f in m['features'] if f['type'] == 'through_hole']\nvalue = 1000 * min(f['width'] for f in holes)\nprint(f\"{value:.2f} mm\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 120 × 83 × 29 mm",
+    "result": "Smallest recorded aperture width — 27.07 mm."
+  },
+  "bar_array": {
+    "action": "Compare the end bars",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('bar_array', {\n    'width': 0.12, 'depth': 0.09, 'height': 0.028, 'bars': 7,\n    'taper': 0.69, 'bar_gap': 0.36,\n})\nbars = [f['polygon'] for f in m['features'] if f['type'] == 'bbox']\nlengths = [abs(b[2][1] - b[0][1]) for b in bars]\nvalue = 100 * lengths[-1] / lengths[0]\nprint(f\"{value:.2f}%\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 120 × 90 × 28 mm",
+    "result": "Length of the last bar relative to the first — 69.00%."
+  },
+  "drawer_cabinet": {
+    "action": "Read the first drawer extension",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('drawer_cabinet', {\n    'width': 0.12, 'depth': 0.1, 'height': 0.139,\n    'wall_fraction': 0.08, 'drawer_count': 3,\n    'joint_fraction': 0.38,\n})\nvalue = 1000 * m['articulations'][0]['position']\nprint(f\"{value:.2f} mm\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 120 × 131.2 × 139 mm",
+    "result": "Travel along the opening axis in this pose — 29.13 mm."
+  },
+  "hinged_box": {
+    "action": "Read the lid angle",
+    "code": "from math import degrees\nfrom leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('hinged_box', {\n    'width': 0.12, 'depth': 0.1, 'height': 0.042,\n    'wall_fraction': 0.08, 'hinge_edge': '+y',\n    'joint_fraction': 0.65,\n})\nvalue = degrees(m['articulations'][0]['position'])\nprint(f\"{value:.2f}°\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 120 × 103.2 × 137.5 mm",
+    "result": "Opening angle at the hinge — 70.76°."
+  },
+  "hinged_panel": {
+    "action": "Check the panel’s remaining travel",
+    "code": "from math import degrees\nfrom leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('hinged_panel', {\n    'width': 0.082, 'depth': 0.012, 'height': 0.103,\n    'joint_fraction': 0.22,\n})\nj = m['articulations'][0]\nvalue = degrees(j['range'][1] - j['position'])\nprint(f\"{value:.2f}°\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 79.8 × 44.3 × 103 mm",
+    "result": "Angle left before the upper stop — 84.91°."
+  },
+  "linkage": {
+    "action": "Measure the panel joint angle",
+    "code": "from math import degrees\nfrom leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('linkage', {\n    'width': 0.085, 'depth': 0.058, 'height': 0.016,\n    'child_width': 0.085, 'child_depth': 0.058,\n    'child_height': 0.009, 'joint_fraction': 0.68,\n})\nvalue = degrees(m['articulations'][0]['position'])\nprint(f\"{value:.2f}°\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 85 × 66.8 × 74.6 mm",
+    "result": "Joint rotation relative to the closed pose — 77.92°."
+  },
+  "button": {
+    "action": "Check the cap stroke",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('button', {\n    'radius': 0.016, 'height': 0.029, 'travel': 0.003, 'columns': 2,\n    'base_fraction': 0.62,\n})\npressed, released = m['articulations'][0]['range']\nvalue = 1000 * (released - pressed)\nprint(f\"{value:.2f} mm\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 70.4 × 32 × 29 mm",
+    "result": "Full stroke of the first button — 3.00 mm."
+  },
+  "knob": {
+    "action": "Read the dial’s rotation range",
+    "code": "from math import degrees\nfrom leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('knob', {'radius': 0.025, 'height': 0.036})\nlow, high = m['articulations'][0]['range']\nvalue = degrees(high - low)\nprint(f\"{value:.2f}°\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 50 × 50 × 36 mm",
+    "result": "Rotation from stop to stop — 360.00°."
+  },
+  "lever": {
+    "action": "Find the signed lever angle",
+    "code": "from math import degrees\nfrom leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('lever', {\n    'width': 0.052, 'depth': 0.052, 'height': 0.071,\n    'joint_fraction': 0.78,\n})\nvalue = degrees(m['articulations'][0]['position'])\nprint(f\"{value:.2f}°\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 52 × 52 × 70.7 mm",
+    "result": "Rotation about local X from the neutral pose — 12.83°."
+  },
+  "tool": {
+    "action": "Locate the head relative to the grip",
+    "code": "from math import dist\nfrom leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('tool', {\n    'length': 0.148, 'handle_radius': 0.01, 'head_width': 0.064,\n    'head_depth': 0.02, 'head_height': 0.036, 'wall_fraction': 0.08,\n})\npt = {f['type']: f['p'] for f in m['features']}\nvalue = 1000 * dist(pt['handle'], pt['head'])\nprint(f\"{value:.2f} mm\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 64 × 20 × 184 mm",
+    "result": "Distance between handle and head features — 92.00 mm."
+  },
+  "cloth_sheet": {
+    "action": "Count the triangles in the flat sheet",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('cloth_sheet', {\n    'width': 0.32, 'depth': 0.37, 'thickness': 0.002, 'grid': 32,\n})\nvalue = len(m['cloth']['faces'])\nprint(f\"{value:.0f} triangles\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Flat X × Y ≈ 320 × 370 mm · Thickness 2 mm",
+    "result": "Rest mesh size — 1674 triangles."
+  },
+  "garment_top": {
+    "action": "Measure the sleeves laid flat",
+    "code": "from math import dist\nfrom leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('garment_top', {\n    'width': 0.4, 'depth': 0.5, 'thickness': 0.002, 'grid': 38,\n    'sleeve_length': 0.45, 'sleeve_angle': 0.47,\n})\ncloth = m['cloth']\nk = cloth['keypoints']\na = cloth['rest'][k['left_sleeve']]\nb = cloth['rest'][k['right_sleeve']]\nvalue = 1000 * dist(a, b)\nprint(f\"{value:.2f} mm\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Flat X × Y ≈ 682 × 506.6 mm · Thickness 2 mm",
+    "result": "Distance between the two sleeve landmarks — 643.02 mm."
+  },
+  "filled_container": {
+    "action": "Read the initial fill volume",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('filled_container', {\n    'width': 0.12, 'depth': 0.1, 'height': 0.07,\n    'wall_fraction': 0.08, 'fill_fraction': 0.65,\n})\nvalue = 1e6 * m['contents']['volume']\nprint(f\"{value:.2f} mL\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 120 × 100 × 70 mm",
+    "result": "Assigned liquid volume before motion — 404.43 mL."
+  },
+  "particle_volume": {
+    "action": "Count the individual particles",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('particle_volume', {\n    'width': 0.09, 'depth': 0.09, 'height': 0.085, 'shape': 'round',\n    'particle_radius': 0.005,\n})\nvalue = len(m['particles']['local'])\nprint(f\"{value:.0f} particles\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Rest envelope X × Y × Z ≈ 80 × 80 × 80 mm",
+    "result": "Initial lattice size — 376 particles."
+  },
+  "conveyor": {
+    "action": "Locate the fixed support surface",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('conveyor', {\n    'width': 0.176, 'depth': 0.094, 'height': 0.021,\n})\ntop = next(f for f in m['features'] if f['type'] == 'support_surface')\nvalue = 1000 * top['p'][2]\nprint(f\"{value:.2f} mm\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 176 × 94 × 21 mm",
+    "result": "Height above the local origin — 10.50 mm."
+  },
+  "profile_sweep": {
+    "action": "Measure the tapered rim",
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nm = build_template('profile_sweep', {\n    'width': 0.092, 'depth': 0.089, 'height': 0.122,\n    'wall_fraction': 0.08, 'hollow': 'yes', 'bend_x': 0.12,\n    'section_0': 0.68, 'section_1': 0.99, 'section_2': 0.94,\n    'section_3': 0.61, 'section_4': 0.48,\n})\nxs = [x for x, y in m['cavity']['footprint']]\nvalue = 1000 * (max(xs) - min(xs))\nprint(f\"{value:.2f} mm\")",
+    "requires": "LeanSim on CPU. Omitted settings use the packaged defaults.",
+    "dimensions": "Local X × Y × Z ≈ 91.3 × 87.4 × 122 mm",
+    "result": "Opening width along X between polygon vertices — 40.28 mm."
+  }
+}

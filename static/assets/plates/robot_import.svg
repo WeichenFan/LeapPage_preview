@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="title desc"><title id="title">Your robot</title><desc id="desc">The URDF pad at −0.2, 0 and +0.2 m along X. Total travel is 400 mm. Three positions of a single 20 × 60 × 40 mm collision box. No physical rail or dynamics are inferred.</desc><defs>
+<radialGradient id="studio" cx="47%" cy="35%" r="75%">
+  <stop stop-color="#323941"/><stop offset=".62" stop-color="#1c2228"/>
+  <stop offset="1" stop-color="#0f1318"/>
+</radialGradient>
+<linearGradient id="silver" x2=".95" y2=".2">
+  <stop stop-color="#b5c0c5"/><stop offset=".27" stop-color="#f3f3ef"/>
+  <stop offset=".62" stop-color="#c7ced3"/><stop offset="1" stop-color="#87969f"/>
+</linearGradient>
+<linearGradient id="steel" x2=".2" y2="1">
+  <stop stop-color="#bcc6cd"/><stop offset=".15" stop-color="#e1e6e5"/>
+  <stop offset=".6" stop-color="#89989f"/><stop offset="1" stop-color="#39444c"/>
+</linearGradient>
+<linearGradient id="dark" x2=".7" y2="1">
+  <stop stop-color="#6e7b85"/><stop offset=".35" stop-color="#48535a"/>
+  <stop offset="1" stop-color="#222930"/>
+</linearGradient>
+<radialGradient id="shade"><stop stop-color="#04070a" stop-opacity=".8"/>
+  <stop offset="1" stop-color="#0a0d0f" stop-opacity="0"/></radialGradient>
+<radialGradient id="cap" cx=".3" cy=".25" r=".85">
+  <stop stop-color="#f0f2ed"/><stop offset=".7" stop-color="#9ba9af"/>
+  <stop offset="1" stop-color="#596873"/>
+</radialGradient>
+</defs>
+<rect width="1200" height="800" fill="url(#studio)"/><line x1="210.00" y1="184.00" x2="990.00" y2="184.00" stroke="#9da9b0" stroke-width="2" stroke-linecap="round"/><line x1="202.00" y1="196.00" x2="218.00" y2="172.00" stroke="#e8ebea" stroke-width="3" stroke-linecap="round"/><line x1="982.00" y1="196.00" x2="998.00" y2="172.00" stroke="#e8ebea" stroke-width="3" stroke-linecap="round"/><text x="600" y="146" fill="#e8ebea" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="500" font-size="55">400 mm</text><line x1="105.00" y1="353.00" x2="1095.00" y2="353.00" stroke="#9da9b0" stroke-width="3" stroke-linecap="round" stroke-dasharray="9 12"/><ellipse cx="209.99999999999997" cy="435.25" rx="144" ry="33" fill="url(#shade)"/><line x1="210.00" y1="191.00" x2="210.00" y2="271.25" stroke="#859599" stroke-width="2" stroke-linecap="round" stroke-dasharray="9 12"/><polygon points="149.55,420.16 149.55,342.16 188.55,342.16 188.55,420.16" fill="url(#steel)" stroke="#d7dddf" stroke-width="2" stroke-linejoin="round"/><polygon points="188.55,420.16 188.55,342.16 270.45,288.34 270.45,366.34" fill="url(#dark)" stroke="#d7dddf" stroke-width="2" stroke-linejoin="round"/><polygon points="149.55,342.16 231.45,288.34 270.45,288.34 188.55,342.16" fill="url(#silver)" stroke="#d7dddf" stroke-width="2" stroke-linejoin="round"/><line x1="210.00" y1="440.25" x2="210.00" y2="490.00" stroke="#859599" stroke-width="2" stroke-linecap="round"/><text x="209.99999999999997" y="544" fill="#e8ebea" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="500" font-size="38">−0.2 m</text><ellipse cx="600.0" cy="435.25" rx="144" ry="33" fill="url(#shade)"/><polygon points="539.55,420.16 539.55,342.16 578.55,342.16 578.55,420.16" fill="url(#steel)" stroke="#d7dddf" stroke-width="2" stroke-linejoin="round"/><polygon points="578.55,420.16 578.55,342.16 660.45,288.34 660.45,366.34" fill="url(#dark)" stroke="#d7dddf" stroke-width="2" stroke-linejoin="round"/><polygon points="539.55,342.16 621.45,288.34 660.45,288.34 578.55,342.16" fill="url(#silver)" stroke="#d7dddf" stroke-width="2" stroke-linejoin="round"/><line x1="600.00" y1="440.25" x2="600.00" y2="490.00" stroke="#859599" stroke-width="2" stroke-linecap="round"/><text x="600.0" y="544" fill="#e8ebea" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="500" font-size="38">0</text><ellipse cx="990.0" cy="435.25" rx="144" ry="33" fill="url(#shade)"/><line x1="990.00" y1="191.00" x2="990.00" y2="271.25" stroke="#859599" stroke-width="2" stroke-linecap="round" stroke-dasharray="9 12"/><polygon points="929.55,420.16 929.55,342.16 968.55,342.16 968.55,420.16" fill="url(#steel)" stroke="#d7dddf" stroke-width="2" stroke-linejoin="round"/><polygon points="968.55,420.16 968.55,342.16 1050.45,288.34 1050.45,366.34" fill="url(#dark)" stroke="#d7dddf" stroke-width="2" stroke-linejoin="round"/><polygon points="929.55,342.16 1011.45,288.34 1050.45,288.34 968.55,342.16" fill="url(#silver)" stroke="#d7dddf" stroke-width="2" stroke-linejoin="round"/><line x1="990.00" y1="440.25" x2="990.00" y2="490.00" stroke="#859599" stroke-width="2" stroke-linecap="round"/><text x="990.0" y="544" fill="#e8ebea" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="500" font-size="38">+0.2 m</text><text x="600" y="674" fill="#9da9b0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="500" font-size="29">PRISMATIC   /   X</text></svg>

@@ -1,0 +1,592 @@
+[
+  {
+    "id": "panda",
+    "name": "Franka Panda",
+    "kind": "robot",
+    "availability": "Local link data for tabletop use",
+    "summary": "Command seven arm angles and one opening fraction. Replay the same reach with the fingers open or closed.",
+    "setup": "guide.html#tabletop",
+    "media": "static/tabletop/lift.webp",
+    "preview": "tabletop.html",
+    "roles": [
+      "reach",
+      "grasp",
+      "place"
+    ],
+    "materials": [],
+    "limits": "The standalone arm example runs on CPU. A tabletop World needs a Franka specification and link bakes. The illustrated transfer is a separate recorded trial.",
+    "attribution": "Franka Robotics. LeanSim rendered the shell around the simulated motion.",
+    "source": "static/docs/own-task.js"
+  },
+  {
+    "id": "g1",
+    "name": "Unitree G1",
+    "kind": "robot",
+    "availability": "Browser replay and robot sheet",
+    "summary": "Watch the same walking command at different stages of training. Inspect the leg drive assumptions separately.",
+    "setup": "g1.html",
+    "media": "static/humanoid/g1-1000-05.webp",
+    "preview": "project-g1.html",
+    "roles": [
+      "gait",
+      "command following"
+    ],
+    "materials": [],
+    "limits": "The viewer plays sampled body poses. Its display mesh does not supply a training scene or measured motor temperatures.",
+    "attribution": "Unitree Robotics. Viewer geometry derived from MuJoCo Menagerie.",
+    "license": "static/humanoid/LICENSE-G1.txt",
+    "source": "static/humanoid/g1-viewer.js"
+  },
+  {
+    "id": "cube",
+    "name": "40 mm cube",
+    "kind": "object",
+    "availability": "Included",
+    "summary": "Generate a cube locally, check its size and assign mass and friction before a lift.",
+    "setup": "guide.html#own-task",
+    "media": "static/assets/studies/cube.webp",
+    "preview": "tabletop.html",
+    "roles": [
+      "push",
+      "lift",
+      "contact"
+    ],
+    "materials": [],
+    "example": "import leansim as ls\ncube = ls.example_assets()['mesh']",
+    "limits": "The paired transfer assigns 50 g and friction 0.8. The OBJ specifies geometry only. The film illustrates a separate trial with the same dimensions.",
+    "attribution": "LeanSim quickstart geometry and tabletop study.",
+    "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/leapsim/hub/examples.py"
+  },
+  {
+    "id": "drawer_birch",
+    "name": "Yellow birch drawer",
+    "kind": "object",
+    "availability": "Included",
+    "summary": "Follow heat from a copper plate into the pull. Compare full and adaptive resolution on the same drawer.",
+    "setup": "guide.html#resolution",
+    "media": "static/assets/studies/drawer_birch.webp",
+    "preview": "resolution.html#drawer",
+    "roles": [
+      "slider",
+      "guided motion",
+      "thermal contact"
+    ],
+    "materials": [
+      "Yellow birch",
+      "Copper"
+    ],
+    "example": "python -m leansim.examples.observe_drawer --mode adaptive --work 400",
+    "limits": "The design specifies a 110 × 90 × 50 mm tray, 5 mm walls and 80 mm travel. The thermal study holds it at a fixed opening and insulates adjacent wood sections.",
+    "attribution": "LeanSim drawer design. Wood properties use the USDA Forest Products Laboratory Wood Handbook.",
+    "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/leapsim/examples/observe_drawer.py"
+  },
+  {
+    "id": "slide",
+    "name": "Linear slide",
+    "kind": "robot",
+    "availability": "Included",
+    "summary": "Push a tile along one axis. Compare a moving pad with a stationary control.",
+    "setup": "guide.html#tabletop",
+    "media": "static/assets/studies/slide.webp",
+    "roles": [
+      "push",
+      "position control",
+      "model import"
+    ],
+    "materials": [],
+    "example": "import leansim as ls\nrobot = ls.example_assets()['urdf']",
+    "limits": "One prismatic joint with 300 mm of travel. The URDF, MJCF and USDA examples describe the same device. It cannot lift the tile.",
+    "attribution": "Original LeanSim example.",
+    "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/leapsim/hub/examples.py"
+  },
+  {
+    "id": "droid",
+    "name": "Franka with Robotiq",
+    "kind": "robot",
+    "availability": "Local robot files required",
+    "summary": "Set seven arm angles and a gripper closure fraction. Use an object of your own or a prepared RoboLab scene.",
+    "setup": "guide.html#own-task",
+    "media": "static/assets/plates/droid.svg",
+    "roles": [
+      "grasp",
+      "replay",
+      "policy training"
+    ],
+    "materials": [],
+    "limits": "Requires droid_spec.json and link bakes. A command of one closes the gripper. Panda uses the opposite convention.",
+    "attribution": "Franka Robotics and Robotiq. Supply the licensed DROID description and collision data.",
+    "source": "static/docs/own-task.js"
+  },
+  {
+    "id": "x5",
+    "name": "ARX X5",
+    "kind": "robot",
+    "availability": "Local robot files required",
+    "summary": "Control one arm with six joint angles and two finger travels, or use paired arms in a prepared household task.",
+    "setup": "guide.html#own-task",
+    "media": "static/assets/plates/x5.svg",
+    "roles": [
+      "parallel grasp",
+      "two-arm manipulation"
+    ],
+    "materials": [],
+    "limits": "Provide X5A.urdf and its meshes. The default drive setup also requires the pitch-drive package. Task files and demonstrations are separate.",
+    "attribution": "ARX X5A description. RoboDojo supplies the benchmark layout.",
+    "source": "static/docs/own-task.js"
+  },
+  {
+    "id": "robot_sheets",
+    "name": "Motor and drive sheets",
+    "kind": "collection",
+    "availability": "Included",
+    "summary": "Inspect printed ratings, derived quantities and assumptions for arms, grippers, hands and legged robots.",
+    "setup": "guide.html#robotics",
+    "media": "static/assets/plates/robot_sheets.svg",
+    "roles": [
+      "joint limits",
+      "torque",
+      "heating",
+      "overload"
+    ],
+    "materials": [],
+    "example": "from leansim.robots.sheets import list_sheets\nfrom leansim.robots import load\nprint(list_sheets())\nprint(load('panda').source_counts)",
+    "limits": "A sheet supplies a standalone model. It does not imply that a tabletop scene, complete mesh or measured thermal response is available for that robot.",
+    "attribution": "LeanSim robot sheets cite the manufacturers and identify estimates for individual quantities.",
+    "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/leapsim/robots/sheets/README.md"
+  },
+  {
+    "id": "apple_ct",
+    "name": "Kanzi apple",
+    "kind": "object",
+    "availability": "Study preview",
+    "summary": "Cut through a three-dimensional reconstruction from 28 CT sections. The area calculation excludes the enclosed air pocket.",
+    "setup": "materials.html#card/apple",
+    "media": "static/matter/apple/vertical.webp",
+    "preview": "materials.html#card/apple",
+    "roles": [
+      "section area",
+      "recut",
+      "geometry"
+    ],
+    "materials": [
+      "Apple tissue"
+    ],
+    "limits": "One specimen. The blade path is prescribed and surface finishes are illustrated. The study supplies no cutting-force prediction or importable robot scene.",
+    "attribution": "Adapted from D. E. Schut, A. K. Trull and M. Couvée (2023), specimen 1. LeanSim segmented, interpolated, smoothed and cut the scan. CC BY 4.0.",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://doi.org/10.5281/zenodo.8167285"
+  },
+  {
+    "id": "banana_nendran",
+    "name": "Green Nendran banana",
+    "kind": "object",
+    "availability": "Study preview",
+    "summary": "Compare straight and oblique blade paths through a curved fruit and track the area swept by each cut.",
+    "setup": "materials.html#card/banana",
+    "media": "static/matter/lab/banana/oblique.webp",
+    "preview": "materials.html#card/banana",
+    "roles": [
+      "cross section",
+      "recut"
+    ],
+    "materials": [
+      "Green banana"
+    ],
+    "limits": "Published mean dimensions guide the geometry. Curvature and taper are authored. The film cannot establish ripeness or cutting force.",
+    "attribution": "Green Nendran dimensions from Krishikosh, Tables 4.3 and 4.4. Model and rendering by LeanSim.",
+    "source": "https://krishikosh.egranth.ac.in/server/api/core/bitstreams/081d71a9-246e-4e26-9175-2bc64d7bd93f/content#page=111"
+  },
+  {
+    "id": "vessel",
+    "name": "Glass bottle",
+    "kind": "object",
+    "availability": "Study preview",
+    "summary": "Tilt a sealed bottle with 54% fill and compare the level surface with a separate open-bottle pour.",
+    "setup": "materials.html#card/water",
+    "media": "static/matter/vessels/water.webp",
+    "preview": "materials.html#card/water",
+    "roles": [
+      "free surface",
+      "volume",
+      "pouring"
+    ],
+    "materials": [
+      "Glass",
+      "Water"
+    ],
+    "limits": "The sealed tilt shows equilibrium poses. The open pour follows a prescribed bottle path and omits air entering the bottle. The clips do not supply a robot grasp model.",
+    "attribution": "LeanSim vessel study. The material card gives the property sources.",
+    "source": "static/matter/index.js"
+  },
+  {
+    "id": "libero",
+    "name": "LIBERO kitchen",
+    "kind": "collection",
+    "availability": "External inputs",
+    "summary": "Combine a Franka arm, kitchen objects, a task definition and its prescribed initial states.",
+    "setup": "guide.html#coverage/libero",
+    "media": "static/assets/plates/libero.svg",
+    "roles": [
+      "kitchen manipulation",
+      "task replay"
+    ],
+    "materials": [],
+    "limits": "Use an authorized checkout with matching objects, BDDL and initial states. The adapter needs local preparation. A task listing gives no policy result.",
+    "attribution": "Lifelong Robot Learning and the LIBERO contributors.",
+    "source": "https://github.com/Lifelong-Robot-Learning/LIBERO"
+  },
+  {
+    "id": "robodojo",
+    "name": "RoboDojo",
+    "kind": "collection",
+    "availability": "External inputs",
+    "summary": "Prepare dual X5 tasks such as inserting a charger into a socket. The fixture, charger and socket have separate collision geometry.",
+    "setup": "guide.html#coverage/robodojo",
+    "media": "static/assets/plates/robodojo.svg",
+    "roles": [
+      "two-arm manipulation",
+      "insertion",
+      "task replay"
+    ],
+    "materials": [],
+    "limits": "Local layouts, robot and object files, traces and demonstrations have separate requirements. Check asset-specific terms before sharing.",
+    "attribution": "RoboDojo Benchmark. The upstream dataset is distributed separately.",
+    "source": "https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo"
+  },
+  {
+    "id": "robolab",
+    "name": "RoboLab",
+    "kind": "collection",
+    "availability": "External inputs",
+    "summary": "Inspect tabletop layouts with a Franka arm and Robotiq gripper using matching scene exports and traces.",
+    "setup": "guide.html#coverage/robolab",
+    "media": "static/assets/plates/robolab.svg",
+    "roles": [
+      "tabletop manipulation",
+      "layout inspection"
+    ],
+    "materials": [],
+    "limits": "The adapter expects a licensed export with scene files, traces, robot specification and bakes. Terms vary by component.",
+    "attribution": "NVIDIA and the RoboLab contributors. Individual objects retain their own credits.",
+    "source": "https://github.com/NVlabs/RoboLab"
+  },
+  {
+    "id": "libero_pro",
+    "name": "LIBERO-PRO replacements",
+    "kind": "collection",
+    "availability": "External inputs",
+    "summary": "Inspect the upstream object substitutions used by the separate generalization benchmark.",
+    "setup": "https://github.com/Zxy-MLlab/LIBERO-PRO",
+    "media": "static/assets/plates/libero_pro.svg",
+    "roles": [
+      "object substitution",
+      "generalization"
+    ],
+    "materials": [],
+    "limits": "The harness uses a separate checkout and a specified dataset revision. Keep these evaluation assets separate from the ordinary demonstration corpus.",
+    "attribution": "LIBERO-PRO authors. Upstream dataset hosted by zhouxueyang.",
+    "source": "https://huggingface.co/datasets/zhouxueyang/LIBERO-Pro"
+  },
+  {
+    "id": "object_import",
+    "name": "Your object",
+    "kind": "import",
+    "availability": "Bring your own geometry",
+    "summary": "Set metres per coordinate, check expected dimensions and record the assumptions behind mass and friction.",
+    "setup": "guide.html#own-task",
+    "media": "static/assets/plates/object_import.svg",
+    "roles": [
+      "mesh inspection",
+      "collision approximation",
+      "custom tasks"
+    ],
+    "materials": [],
+    "limits": "Use a right-handed, Z-up model. An explicit box approximation changes geometry. Check the collision shape and motion in the assembled scene.",
+    "attribution": "Retain the original creator, permission and scale in your asset record.",
+    "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/docs/object_policy.md"
+  },
+  {
+    "id": "robot_import",
+    "name": "Your robot",
+    "kind": "import",
+    "availability": "Bring your own description",
+    "summary": "Provide one supported URDF, MJCF or USD robot description and its referenced geometry. Inspect limits and joint order before rollout.",
+    "setup": "guide.html#tabletop",
+    "media": "static/assets/plates/robot_import.svg",
+    "roles": [
+      "fixed-base motion",
+      "joint positions",
+      "custom tasks"
+    ],
+    "materials": [],
+    "limits": "Custom Worlds support a restricted fixed-base model with position control. Check the model against the local loader. A file extension alone does not imply compatibility.",
+    "attribution": "Original robot description and mesh creators. Check the terms of every component.",
+    "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/docs/quickstart.md"
+  },
+  {
+    "id": "hardwood",
+    "name": "Machined hardwood",
+    "kind": "template",
+    "availability": "Included",
+    "summary": "Specify a block, bar, plate, frame, channel, tray or drawer in millimetres, centimetres or metres.",
+    "setup": "guide.html#resolution",
+    "media": "static/assets/studies/hardwood.webp",
+    "roles": [
+      "solid modelling",
+      "mass and inertia",
+      "clearance"
+    ],
+    "materials": [
+      "Yellow birch",
+      "American beech",
+      "Sugar maple",
+      "Northern red oak"
+    ],
+    "example": "from leansim.agentic.asset_gate.requests import parse, propose\nasset, design = propose(parse('A yellow birch drawer, 110 x 90 x 50 mm, 5 mm walls, 8 cm travel.'), motion=False)",
+    "limits": "This generates an asset proposal. Static checks and device motion tests are separate. A wood species alone cannot specify friction for a particular surface.",
+    "attribution": "LeanSim stock builder and USDA Forest Products Laboratory references.",
+    "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/leapsim/agentic/asset_gate/README.md"
+  },
+  {
+    "id": "solids",
+    "name": "Blocks, rods and spheres",
+    "kind": "template",
+    "availability": "Included",
+    "summary": "Change the profile of a block, lay a capsule along its axis or start with a thin plate.",
+    "setup": "guide.html#setup",
+    "media": "static/assets/studies/solids.webp",
+    "roles": [
+      "grasp geometry",
+      "stacking"
+    ],
+    "materials": [],
+    "templates": [
+      "solid_box",
+      "rounded_block",
+      "cylinder",
+      "sphere",
+      "capsule",
+      "plate"
+    ],
+    "example": "from leansim.agentic.asset_gate.templates import build_template\npart = build_template('solid_box', {'width': .04, 'depth': .04, 'height': .04})",
+    "limits": "Dimensions are in metres. Curved surfaces use convex approximations. Material and contact parameters need separate evidence.",
+    "attribution": "LeanSim procedural collision library.",
+    "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/leapsim/agentic/asset_gate/templates/library.py"
+  },
+  {
+    "id": "containers",
+    "name": "Cups, trays and vessels",
+    "kind": "template",
+    "availability": "Included",
+    "summary": "Keep the mouth open for placement. Vary the rim, handle or opening shape for a different fit.",
+    "setup": "guide.html#setup",
+    "media": "static/assets/studies/containers.webp",
+    "roles": [
+      "containment",
+      "insertion",
+      "handle grasp"
+    ],
+    "materials": [],
+    "templates": [
+      "open_box",
+      "tray",
+      "basket",
+      "mug",
+      "bowl",
+      "bottle",
+      "opening_container"
+    ],
+    "limits": "These models describe collision surfaces. They do not include tested sealing, leakage or liquid behaviour.",
+    "attribution": "LeanSim procedural collision library.",
+    "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/leapsim/agentic/asset_gate/templates/library.py"
+  },
+  {
+    "id": "fasteners",
+    "name": "Shafts, keys and caps",
+    "kind": "template",
+    "availability": "Included",
+    "summary": "Set the bore of a tube, change a shaft head or vary the teeth on a flat key.",
+    "setup": "guide.html#setup",
+    "media": "static/assets/studies/fasteners.webp",
+    "roles": [
+      "insertion",
+      "orientation",
+      "opening"
+    ],
+    "materials": [],
+    "templates": [
+      "tube",
+      "headed_shaft",
+      "keyed_shaft",
+      "screw_cap"
+    ],
+    "limits": "The screw cap follows a helical constraint. Its thread flanks do not make individual contact.",
+    "attribution": "LeanSim procedural collision library.",
+    "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/leapsim/agentic/asset_gate/templates/library.py"
+  },
+  {
+    "id": "stacking",
+    "name": "Rings, stars and beams",
+    "kind": "template",
+    "availability": "Included",
+    "summary": "Explore how a central hole, an open arc or an asymmetric beam changes a placement.",
+    "setup": "guide.html#setup",
+    "media": "static/assets/studies/stacking.webp",
+    "roles": [
+      "stacking",
+      "alignment",
+      "sorting"
+    ],
+    "materials": [],
+    "templates": [
+      "ring",
+      "star",
+      "composite_block",
+      "slab_row"
+    ],
+    "limits": "The geometric opening matters at the scale of the contact sampling. Verify clearance at the resolution used.",
+    "attribution": "LeanSim procedural collision library.",
+    "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/leapsim/agentic/asset_gate/templates/library.py"
+  },
+  {
+    "id": "fixtures",
+    "name": "Pegs, racks and holders",
+    "kind": "template",
+    "availability": "Included",
+    "summary": "Arrange rods on a stand, cut a pattern of holes or change the spacing of a rack.",
+    "setup": "guide.html#setup",
+    "media": "static/assets/studies/fixtures.webp",
+    "roles": [
+      "hanging",
+      "fixture design",
+      "fit"
+    ],
+    "materials": [],
+    "templates": [
+      "peg_rack",
+      "peg_stand",
+      "hole_holder",
+      "bar_array"
+    ],
+    "limits": "Confirm the mounting, contact resolution and part clearances before testing a controller.",
+    "attribution": "LeanSim procedural collision library.",
+    "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/leapsim/agentic/asset_gate/templates/library.py"
+  },
+  {
+    "id": "mechanisms",
+    "name": "Drawers, lids and linkages",
+    "kind": "template",
+    "availability": "Included",
+    "summary": "Define a sliding tray, a lid with an edge hinge or a pair of linked parts.",
+    "setup": "guide.html#setup",
+    "media": "static/assets/studies/mechanisms.webp",
+    "roles": [
+      "opening",
+      "joint travel",
+      "clearance"
+    ],
+    "materials": [],
+    "templates": [
+      "drawer_cabinet",
+      "hinged_box",
+      "hinged_panel",
+      "linkage"
+    ],
+    "limits": "The articulation describes geometry and motion constraints. Loads, joint resistance and stops need their own checks. This cabinet differs from the birch thermal study.",
+    "attribution": "LeanSim procedural collision library.",
+    "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/leapsim/agentic/asset_gate/templates/library.py"
+  },
+  {
+    "id": "controls",
+    "name": "Buttons, knobs and tools",
+    "kind": "template",
+    "availability": "Included",
+    "summary": "Locate a pressable cap, a dial, a pivoting lever or a tool head relative to the hand.",
+    "setup": "guide.html#setup",
+    "media": "static/assets/studies/controls.webp",
+    "roles": [
+      "press",
+      "turn",
+      "lever actuation"
+    ],
+    "materials": [],
+    "templates": [
+      "button",
+      "knob",
+      "lever",
+      "tool"
+    ],
+    "limits": "Specify force, resistance and success criteria separately. A geometric button does not include an electrical circuit.",
+    "attribution": "LeanSim procedural collision library.",
+    "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/leapsim/agentic/asset_gate/templates/library.py"
+  },
+  {
+    "id": "textiles",
+    "name": "Cloth and garments",
+    "kind": "template",
+    "availability": "Included",
+    "summary": "Generate a triangulated sheet or a flat shirt with named keypoints and two sleeves.",
+    "setup": "guide.html#setup",
+    "media": "static/assets/studies/textiles.webp",
+    "roles": [
+      "draping",
+      "folding",
+      "keypoints"
+    ],
+    "materials": [
+      "Fabric"
+    ],
+    "templates": [
+      "cloth_sheet",
+      "garment_top"
+    ],
+    "limits": "Choose the mesh spacing and cloth model separately. The template supplies no measured weave, stiffness or damping.",
+    "attribution": "LeanSim procedural cloth geometry.",
+    "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/leapsim/agentic/asset_gate/templates/library.py"
+  },
+  {
+    "id": "contents",
+    "name": "Fills and particle regions",
+    "kind": "template",
+    "availability": "Included",
+    "summary": "Choose the fill level inside a hollow vessel or define the initial volume occupied by a group of particles.",
+    "setup": "guide.html#setup",
+    "media": "static/assets/studies/contents.webp",
+    "roles": [
+      "fill",
+      "initial placement"
+    ],
+    "materials": [
+      "Granular material",
+      "Liquid"
+    ],
+    "templates": [
+      "filled_container",
+      "particle_volume"
+    ],
+    "limits": "A particle region sets initial geometry. A dynamics model, particle spacing and material parameters are still required.",
+    "attribution": "LeanSim procedural particle geometry.",
+    "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/leapsim/agentic/asset_gate/templates/library.py"
+  },
+  {
+    "id": "surfaces",
+    "name": "Belt supports and swept profiles",
+    "kind": "template",
+    "availability": "Included",
+    "summary": "Use a flat support for placement or build a curved part from a sequence of elliptical sections.",
+    "setup": "guide.html#setup",
+    "media": "static/assets/studies/surfaces.webp",
+    "roles": [
+      "support",
+      "tapered geometry"
+    ],
+    "materials": [],
+    "templates": [
+      "conveyor",
+      "profile_sweep"
+    ],
+    "limits": "The belt is stationary. A swept profile approximates the shape with five sections.",
+    "attribution": "LeanSim procedural collision library.",
+    "source": "https://github.com/WeichenFan/LeanSim/blob/8a19d6be72cf9f83b135721986a4ca9cc07652c4/leapsim/agentic/asset_gate/templates/library.py"
+  }
+]

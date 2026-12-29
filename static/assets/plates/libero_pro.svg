@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="title desc"><title id="title">LIBERO-PRO replacements</title><desc id="desc">LIBERO-PRO V1 swap harness step limits. Spatial 220, Object 280, Goal 300, LIBERO-10 520. Arc angles show each local cap relative to the longest. They do not show performance or assets.</desc><defs>
+<radialGradient id="studio" cx="47%" cy="35%" r="75%">
+  <stop stop-color="#323941"/><stop offset=".62" stop-color="#1c2228"/>
+  <stop offset="1" stop-color="#0f1318"/>
+</radialGradient>
+<linearGradient id="silver" x2=".95" y2=".2">
+  <stop stop-color="#b5c0c5"/><stop offset=".27" stop-color="#f3f3ef"/>
+  <stop offset=".62" stop-color="#c7ced3"/><stop offset="1" stop-color="#87969f"/>
+</linearGradient>
+<linearGradient id="steel" x2=".2" y2="1">
+  <stop stop-color="#bcc6cd"/><stop offset=".15" stop-color="#e1e6e5"/>
+  <stop offset=".6" stop-color="#89989f"/><stop offset="1" stop-color="#39444c"/>
+</linearGradient>
+<linearGradient id="dark" x2=".7" y2="1">
+  <stop stop-color="#6e7b85"/><stop offset=".35" stop-color="#48535a"/>
+  <stop offset="1" stop-color="#222930"/>
+</linearGradient>
+<radialGradient id="shade"><stop stop-color="#04070a" stop-opacity=".8"/>
+  <stop offset="1" stop-color="#0a0d0f" stop-opacity="0"/></radialGradient>
+<radialGradient id="cap" cx=".3" cy=".25" r=".85">
+  <stop stop-color="#f0f2ed"/><stop offset=".7" stop-color="#9ba9af"/>
+  <stop offset="1" stop-color="#596873"/>
+</radialGradient>
+</defs>
+<rect width="1200" height="800" fill="url(#studio)"/><ellipse cx="378" cy="665" rx="356" ry="96" fill="url(#shade)"/><circle cx="378.00" cy="392.00" r="282.00" fill="url(#steel)" stroke="#9da9b0" stroke-width="1.5"/><circle cx="378.00" cy="392.00" r="273.00" fill="#171d22" stroke="#10171e" stroke-width="3"/><text x="722" y="212" fill="#e8ebea" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-weight="600" font-size="51">Step limits</text><text x="722" y="265" fill="#9da9b0" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-weight="500" font-size="28">SWAP SUITES</text><line x1="725.00" y1="299.00" x2="1094.00" y2="299.00" stroke="#626f76" stroke-width="2" stroke-linecap="round"/><path d="M323.50 486.40 A109 109 0 1 1 432.50 486.40" fill="none" stroke="#374249" stroke-width="23" stroke-linecap="round"/><path d="M323.50 486.40 A109 109 0 0 1 335.28 291.72" fill="none" stroke="#788b97" stroke-width="21" stroke-linecap="round"/><circle cx="734.00" cy="349.00" r="11.00" fill="#788b97" stroke="none" stroke-width="1.5"/><text x="763" y="360" fill="#e8ebea" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-weight="500" font-size="35">Spatial</text><text x="1093" y="360" fill="#e8ebea" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-weight="600" font-size="38">220</text><path d="M302.00 523.64 A152 152 0 1 1 454.00 523.64" fill="none" stroke="#374249" stroke-width="23" stroke-linecap="round"/><path d="M302.00 523.64 A152 152 0 0 1 408.40 243.07" fill="none" stroke="#a1b2b9" stroke-width="21" stroke-linecap="round"/><circle cx="734.00" cy="432.00" r="11.00" fill="#a1b2b9" stroke="none" stroke-width="1.5"/><text x="763" y="443" fill="#e8ebea" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-weight="500" font-size="35">Object</text><text x="1093" y="443" fill="#e8ebea" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-weight="600" font-size="38">280</text><path d="M280.50 560.87 A195 195 0 1 1 475.50 560.87" fill="none" stroke="#374249" stroke-width="23" stroke-linecap="round"/><path d="M280.50 560.87 A195 195 0 0 1 454.43 212.60" fill="none" stroke="#cad6d9" stroke-width="21" stroke-linecap="round"/><circle cx="734.00" cy="515.00" r="11.00" fill="#cad6d9" stroke="none" stroke-width="1.5"/><text x="763" y="526" fill="#e8ebea" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-weight="500" font-size="35">Goal</text><text x="1093" y="526" fill="#e8ebea" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-weight="600" font-size="38">300</text><path d="M259.00 598.11 A238 238 0 1 1 497.00 598.11" fill="none" stroke="#374249" stroke-width="23" stroke-linecap="round"/><path d="M259.00 598.11 A238 238 0 1 1 497.00 598.11" fill="none" stroke="#f6f6f4" stroke-width="21" stroke-linecap="round"/><circle cx="734.00" cy="598.00" r="11.00" fill="#f6f6f4" stroke="none" stroke-width="1.5"/><text x="763" y="609" fill="#e8ebea" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-weight="500" font-size="35">LIBERO-10</text><text x="1093" y="609" fill="#e8ebea" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-weight="600" font-size="38">520</text><text x="378" y="405" fill="#e8ebea" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="600" font-size="45">V1</text></svg>

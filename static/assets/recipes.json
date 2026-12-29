@@ -1,0 +1,170 @@
+{
+  "panda": {
+    "code": "import numpy as np\nfrom leansim.robots import load\n\narm = load('panda').point_model()\nq = np.array([[0., -.5, 0., -2., 0., 1.6, .8]])\n_, xyz = arm.fk(q)\nprint(xyz[0, -1].round(4))",
+    "action": "Locate the Panda’s last arm link",
+    "result": "Prints the last link’s frame origin in metres. The standalone model omits the fingers.",
+    "requires": "LeanSim and NumPy on CPU. The seven angles are in radians."
+  },
+  "g1": {
+    "code": "from leansim.robots import load\n\njoints = load('unitree_g1').sheet['joints']\nknee = next(j for j in joints if j['name'] == 'left_knee')\nfor key in ('peak', 'rated'):\n    t = knee[key]\n    print(key, t['value'], t['unit'], t['kind'])",
+    "action": "Check the G1 knee torque assumptions",
+    "result": "The left knee has a printed peak of 90 N·m. The sheet assumes a 28 N·m sustained rating.",
+    "requires": "LeanSim on CPU. Uses the standard 23-joint sheet."
+  },
+  "cube": {
+    "code": "import leansim as ls\n\nfiles = ls.example_assets()\nw = ls.World().add_robot('slide', urdf=files['urdf'])\nw.add_object('cube', mesh=files['mesh'], mass=.05, friction=.8)\ncube = ls.validate(w)['objects']['cube']\nprint(cube['aabb_body_m'])",
+    "action": "Check the cube before a lift",
+    "result": "Each axis spans −0.02 to +0.02 m. The 50 g mass and 0.8 friction coefficient are inputs.",
+    "requires": "LeanSim on CPU with a writable cache."
+  },
+  "drawer_birch": {
+    "code": "from leansim.examples.observe_drawer import run\n\nfor mode, work in [('adaptive', 400), ('full', 20000)]:\n    r = run(mode=mode, steps=8, work=work)\n    print(mode, r['heat_to_pull_J'], r['total_work'])",
+    "action": "Compare heat transfer at two resolutions",
+    "result": "Prints heat delivered to the pull in joules and the number of face evaluations over eight intervals.",
+    "requires": "LeanSim on CPU. The drawer stays open by 40 mm."
+  },
+  "slide": {
+    "code": "import leansim as ls\nfrom leansim.hub.assets import import_robot\n\nslide = import_robot(ls.example_assets()['urdf']).art\nfor name, lo, hi in zip(slide.names, slide.lower, slide.upper):\n    print(name, float(lo), float(hi))",
+    "action": "Read the slide’s travel limits",
+    "result": "The single joint x travels from 0 to 0.3 m.",
+    "requires": "LeanSim on CPU with a writable cache."
+  },
+  "droid": {
+    "code": "import os, sys\nos.environ['LEAPSIM_FRANKA_ROBOTIQ_DATA'] = sys.argv[1]\nos.environ['LEAPSIM_DROID_BAKED'] = sys.argv[2]\nimport leansim as ls\n\nworld = ls.World().add_robot('droid')\nworld.add_object('block', size=[.04]*3, xy=(.4, 0.))\ncmd = ls.validate(world)['action_spec']\nprint(list(zip(cmd['names'], cmd['units'])))",
+    "action": "Inspect the Robotiq closure command",
+    "result": "Lists seven arm angles and one closure fraction. A value of 1 requests a closed gripper.",
+    "requires": "LeanSim on CPU. Save as check.py and run python check.py DATA BAKES. DATA must contain droid_spec.json and BAKES the matching DROID link files."
+  },
+  "x5": {
+    "code": "import numpy as np\nfrom leansim.robots import load\n\narm = load('arx_x5')\nq = np.zeros((1, arm.dof))\ntau = arm.point_model().rnea(q, q, q)\nprint(tau[0].round(3))",
+    "action": "Calculate X5 gravity compensation",
+    "result": "Prints six model torques in N·m for a stationary arm at zero joint angles, without a payload.",
+    "requires": "LeanSim and NumPy on CPU. Uses the fixed-base model without moving fingers."
+  },
+  "robot_sheets": {
+    "code": "from leansim.robots import load\nfrom leansim.robots.sheets import list_sheets\n\nprint(len(list_sheets()), 'sheets')\nfor name in ('panda', 'arx_x5', 'unitree_g1'):\n    robot = load(name)\n    print(robot.name, robot.source_counts)",
+    "action": "Compare the evidence behind three drive models",
+    "result": "Lists counts of printed, derived and assumed quantities. The bounds count tracks separate range endpoints.",
+    "requires": "LeanSim on CPU with its packaged robot sheets."
+  },
+  "apple_ct": {
+    "code": "import csv, sys\n\nwith open(sys.argv[1], newline='', encoding='utf-8') as f:\n    end = list(csv.DictReader(f))[-1]\nfor key in ('vertical_cm2', 'oblique_cm2', 'second_only_cm2'):\n    print(key, round(float(end[key]), 2))",
+    "action": "Read the apple’s three section areas",
+    "result": "The vertical and oblique cuts sweep 34.10 and 35.93 cm². The second cut alone adds 14.50 cm².",
+    "requires": "Save as check.py and run python check.py areas.csv with the local apple study table."
+  },
+  "banana_nendran": {
+    "code": "import csv, sys\nfrom pathlib import Path\n\nfor cut in ('straight', 'oblique'):\n    path = Path(sys.argv[1]) / (cut + '.csv')\n    with path.open(newline='', encoding='utf-8') as f:\n        end = list(csv.DictReader(f))[-1]\n    print(cut, round(float(end['value']), 1), 'mm²')",
+    "action": "Compare the two banana cut areas",
+    "result": "The model gives 1003.1 and 1145.2 mm². The two paths differ in both location and angle.",
+    "requires": "Save as check.py and run python check.py FOLDER with straight.csv and oblique.csv from the banana study in FOLDER."
+  },
+  "vessel": {
+    "code": "import csv, sys\n\nwith open(sys.argv[1], newline='', encoding='utf-8') as f:\n    water = [r for r in csv.DictReader(f) if r['material'] == 'water']\nend = water[-1]\nfor mm in ('1.6', '2.0'):\n    fraction = float(end[f'fraction_left_{mm}mm'])\n    print(mm, 'mm', round(100 * fraction, 2), '% left')",
+    "action": "Compare the water left after pouring",
+    "result": "After 6.5 s the model retains 11.09% of the water at 1.6 mm resolution and 11.13% at 2.0 mm.",
+    "requires": "Save as check.py and run python check.py retention.csv with the local pour study table."
+  },
+  "libero": {
+    "code": "from leansim.hub.tasks import describe, resolve\n\ntask = 'kitchen/put_middle_bowl_on_plate'\nprint(describe(task)['goal'])\nprint(resolve(task, layout=0, robot='franka'))",
+    "action": "Match a kitchen instruction to a source task",
+    "result": "Prints the instruction and its internal key franka_kitchen/spatial/0. This only reads the catalog.",
+    "requires": "LeanSim on CPU. The packaged task index works without LIBERO data."
+  },
+  "robodojo": {
+    "code": "from leansim.hub.tasks import describe, resolve\n\ntask = 'desk/plug_charger_into_socket'\ninfo = describe(task)\nprint(info['status'], info['goal'])\nprint(resolve(task, robot='dual_x5'))",
+    "action": "Read the dual-arm insertion target",
+    "result": "Shows the preview status, depth and orientation conditions, and the dual_x5/plug_in_charger key.",
+    "requires": "LeanSim on CPU. The packaged index works without the scene or demonstration."
+  },
+  "robolab": {
+    "code": "from leansim.hub.tasks import layout_robots, resolve\n\ntask = 'table/put_banana_in_bowl'\nfor i, robot in enumerate(layout_robots(task)):\n    print(i, robot, resolve(task, layout=i))",
+    "action": "Identify the robot for each banana task layout",
+    "result": "Layout 0 maps to franka_robotiq/BananaInBowlTask. This inspects the loader mapping only.",
+    "requires": "LeanSim on CPU. The packaged layout index works without a RoboLab export."
+  },
+  "libero_pro": {
+    "code": "from leapharness.libero_pro.prepare import ASSETS, DATASET, REVISION\n\nprint('Upstream checkout', REVISION)\nprint('Swap assets', DATASET, ASSETS)",
+    "action": "Read the swap suite’s pinned revisions",
+    "result": "Prints the checkout revision and the separate dataset revision. It does not fetch assets or open an evaluation episode.",
+    "requires": "LeanSim with its leapharness package on CPU."
+  },
+  "object_import": {
+    "code": "import sys\nfrom leansim.examples.prepare_object import prepare_object\n\nsrc, out, scale, kg, mu, x, y, z = sys.argv[1:]\npart = prepare_object(src, out, name='part',\n    scale_m=float(scale), mass=float(kg), friction=float(mu),\n    expected_m=[float(x), float(y), float(z)])\nprint(part['mesh'])",
+    "action": "Check scale and package a mesh",
+    "result": "Writes object.obj, object.json and report.json to a new folder if the dimensions match. World uses a convex hull.",
+    "requires": "LeanSim on CPU. Save as check.py and run python check.py MESH NEW SCALE KG MU X Y Z. Supply a Z-up OBJ, STL or numeric NPZ, a new output folder, metres per unit, mass, friction and expected spans in metres."
+  },
+  "robot_import": {
+    "code": "import sys\nfrom leansim.hub.assets import import_robot\n\narm = import_robot(sys.argv[1]).art\nfor joint, lo, hi in zip(arm.joints, arm.lower, arm.upper):\n    unit = 'm' if joint.kind == 'P' else 'rad'\n    print(joint.name, float(lo), float(hi), unit)",
+    "action": "Check the moving joints before rollout",
+    "result": "Prints joint order, lower and upper limits and units for a supported fixed-base robot.",
+    "requires": "LeanSim on CPU. Save as check.py and run python check.py ROBOT with a local URDF and meshes. MJCF needs render-mujoco and USD needs render-usd."
+  },
+  "hardwood": {
+    "code": "from leansim.agentic.asset_gate.requests import parse, propose\n\nfor mm in (3, 5):\n    text = f'A yellow birch tray, 110 x 90 x 50 mm, {mm} mm walls.'\n    asset, design = propose(parse(text), motion=False)\n    print(mm, 'mm walls', round(1000 * asset['parts'][0]['mass'], 1), 'g')",
+    "action": "Compare two birch wall thicknesses",
+    "result": "Prints model mass in grams for identical outside dimensions. Both trays use the same stock density.",
+    "requires": "LeanSim on CPU. Generates two static proposals."
+  },
+  "solids": {
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nblock = build_template('solid_box', {\n    'width': .04, 'depth': .03, 'height': .02\n})\nprint(round(block['solid_volume'] * 1e6, 2), 'cm³')",
+    "action": "Calculate the volume of a rectangular block",
+    "result": "The 40 × 30 × 20 mm block occupies 24 cm³.",
+    "requires": "LeanSim on CPU. Template lengths are in metres."
+  },
+  "containers": {
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\ntray = build_template('tray', {\n    'width': .12, 'depth': .10, 'height': .025,\n    'wall_fraction': .10\n})\nprint(round(tray['cavity']['volume'] * 1e6, 1), 'mL')",
+    "action": "Measure the space inside a tray",
+    "result": "The open cavity holds a geometric volume of 245.8 mL up to the rim.",
+    "requires": "LeanSim on CPU. Template lengths are in metres."
+  },
+  "fasteners": {
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nfor bore in (.007, .009):\n    tube = build_template('tube', {\n        'radius': .012, 'height': .04, 'bore': bore\n    })\n    print(round(tube['wall_thickness'] * 1000, 2), 'mm')",
+    "action": "Change the bore of a tube",
+    "result": "With a 12 mm outer radius, bore radii of 7 and 9 mm leave walls of 5 and 3 mm.",
+    "requires": "LeanSim on CPU. Template lengths are in metres."
+  },
+  "stacking": {
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nfor arc in (1., .75):\n    ring = build_template('ring', {\n        'radius': .04, 'arc_fraction': arc\n    })\n    print(arc, [f['type'] for f in ring['features']])",
+    "action": "Turn a closed ring into an open arc",
+    "result": "The opening changes from a through_hole to an open_arc as one quarter of the ring is removed.",
+    "requires": "LeanSim on CPU. Template lengths are in metres."
+  },
+  "fixtures": {
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nrack = build_template('peg_rack', {\n    'width': .24, 'peg_count': 3\n})\nprint([round(f['p'][0] * 1000) for f in rack['features']\n       if f['type'] == 'peg'])",
+    "action": "Locate three pegs on a rack",
+    "result": "The peg centers lie at −80, 0 and +80 mm along the rack’s local x axis.",
+    "requires": "LeanSim on CPU. Template lengths are in metres."
+  },
+  "mechanisms": {
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nbox = build_template('hinged_box', {\n    'hinge_edge': '-x', 'joint_range': 1.6,\n    'joint_fraction': .5\n})\nhinge = box['articulations'][0]\nprint(hinge['type'], hinge['position'], 'rad')",
+    "action": "Set a lid halfway through its swing",
+    "result": "The revolute joint is at 0.8 rad on the negative x edge.",
+    "requires": "LeanSim on CPU. Template lengths are in metres."
+  },
+  "controls": {
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nfor fraction in (1., 0.):\n    button = build_template('button', {\n        'travel': .006, 'joint_fraction': fraction\n    })\n    pos = button['articulations'][0]['position']\n    print(round(pos * 1000), 'mm')",
+    "action": "Read the button’s two end positions",
+    "result": "The button moves along local z from 0 mm when released to −6 mm when pressed.",
+    "requires": "LeanSim on CPU. Template lengths are in metres."
+  },
+  "textiles": {
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nshirt = build_template('garment_top', {'grid': 24})\ncloth = shirt['cloth']\nfor name in ('left_sleeve', 'right_sleeve'):\n    i = cloth['keypoints'][name]\n    print(name, i, cloth['rest'][i])",
+    "action": "Find both sleeve landmarks",
+    "result": "Prints the mesh vertex and resting coordinates nearest each cuff center.",
+    "requires": "LeanSim on CPU. Template lengths are in metres."
+  },
+  "contents": {
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nvessel = build_template('filled_container', {\n    'width': .1, 'depth': .1, 'height': .1,\n    'wall_fraction': .1, 'fill_fraction': .5\n})\nprint(round(vessel['contents']['volume'] * 1e6), 'mL')",
+    "action": "Estimate an initial fill volume",
+    "result": "The half-filled cavity starts with 288 mL of contents. This is initial geometry only.",
+    "requires": "LeanSim on CPU. Template lengths are in metres."
+  },
+  "surfaces": {
+    "code": "from leansim.agentic.asset_gate.templates import build_template\n\nbelt = build_template('conveyor', {\n    'width': .6, 'depth': .2, 'height': .04\n})\ntop = next(f for f in belt['features']\n           if f['type'] == 'support_surface')\nprint(belt['body'], top['p'])",
+    "action": "Find the top of a stationary support",
+    "result": "The fixed support surface is centered 20 mm above the local origin.",
+    "requires": "LeanSim on CPU. Template lengths are in metres."
+  }
+}

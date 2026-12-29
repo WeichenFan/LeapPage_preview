@@ -1,0 +1,87 @@
+{
+  "droid": {
+    "file": "droid.svg",
+    "alt": "Opposed pads mark the 85 mm stroke on the Robotiq 2F-85 sheet.",
+    "sources": [
+      "leapsim/robots/sheets/robotiq_2f_85.json",
+      "leapsim/adapters/franka_robotiq/tasks.py"
+    ],
+    "limits": "The pad outlines are symbolic. The drawing does not map DROID closure to a measured gap."
+  },
+  "x5": {
+    "file": "x5.svg",
+    "alt": "Six joint origins on the packaged X5 follower model, from base to tool.",
+    "sources": [
+      "leapsim/robots/sheets/arx_x5.json",
+      "leapsim/robots/small_arms.py",
+      "leapcore/assets/urdf.py",
+      "leapcore/assets/articulation.py"
+    ],
+    "limits": "Forward kinematics at [0, 1.99, 1.5, −0.1, 0.2, −0.15] rad. Illustrative link widths. This view does not use the separate X5A mesh or dual-arm configuration."
+  },
+  "robot_sheets": {
+    "file": "robot_sheets.svg",
+    "alt": "Panda, X5 and G1 sheet entries grouped by their source.",
+    "sources": [
+      "leapsim/robots/named.py",
+      "leapsim/robots/sheets/franka_panda.json",
+      "leapsim/robots/sheets/arx_x5.json",
+      "leapsim/robots/sheets/unitree_g1.json"
+    ],
+    "limits": "Bars show the share of printed, derived and assumed quantities on each sheet, excluding range endpoints."
+  },
+  "libero": {
+    "file": "libero.svg",
+    "alt": "First panel of the LIBERO bowl-to-plate replay at 2.4 s. Goal unmet at this instant.",
+    "sources": [
+      "docs/images/many/franka_kitchen_rollout_poster.png",
+      "docs/images/many/franka_kitchen_rollout.json",
+      "docs/images/many/LIBERO-credits.md"
+    ],
+    "limits": "A simulated open-loop example with a −18 mm target offset. It gives no policy score."
+  },
+  "robodojo": {
+    "file": "robodojo.svg",
+    "alt": "Two charger checks require depth greater than 15 mm and tilt below 10°.",
+    "sources": [
+      "leapsim/adapters/dual_x5/scene_ext_checks.py",
+      "leapsim/adapters/dual_x5/checker.py",
+      "leapsim/adapters/dual_x5/geom.py",
+      "leapsim/hub/_sources.json"
+    ],
+    "limits": "Schematic of socket top minus charger bottom and charger Y relative to world Z. The checker also requires containment and a return to origin. No scene geometry is shown."
+  },
+  "robolab": {
+    "file": "robolab.svg",
+    "alt": "RoboLab entries in the local task index, with a dot for each source mapping.",
+    "sources": [
+      "leapsim/hub/_sources.json",
+      "leapsim/adapters/franka_robotiq/asset_source.json"
+    ],
+    "limits": "Grouped by local task prefix. Counts refer to mappings and do not measure trials or asset availability."
+  },
+  "libero_pro": {
+    "file": "libero_pro.svg",
+    "alt": "LIBERO-PRO V1 swap harness step limits. Spatial 220, Object 280, Goal 300, LIBERO-10 520.",
+    "sources": [
+      "leapharness/libero_pro/episode.py"
+    ],
+    "limits": "Arc angles show each local cap relative to the longest. They do not show performance or assets."
+  },
+  "object_import": {
+    "file": "object_import.svg",
+    "alt": "A tetrahedral OBJ fixture with a 40 × 30 × 20 mm bounding box.",
+    "sources": [
+      "tests/sim/test_prepare_object.py"
+    ],
+    "limits": "Projection of the four input vertices at 0.001 m per coordinate. Shading is illustrative."
+  },
+  "robot_import": {
+    "file": "robot_import.svg",
+    "alt": "The URDF pad at −0.2, 0 and +0.2 m along X. Total travel is 400 mm.",
+    "sources": [
+      "tests/sim/distributed_slide.urdf"
+    ],
+    "limits": "Three positions of a single 20 × 60 × 40 mm collision box. No physical rail or dynamics are inferred."
+  }
+}
