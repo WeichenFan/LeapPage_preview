@@ -1,0 +1,147 @@
+/* Shared paper colours. All sizing follows the available column, including on split views. */
+.tp-flight {
+  --tp-paper: var(--paper, #faf9f6);
+  --tp-ink: var(--ink, #17191b);
+  --tp-muted: var(--text, #575957);
+  --tp-rule: var(--hair, var(--rule, #d1cec7));
+  --tp-accent: var(--ink-red, var(--scarlet, #a32c30));
+  --tp-mono: var(--mono, "SFMono-Regular", Consolas, monospace);
+  container: tower-path / inline-size;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  color: var(--tp-ink);
+  background: var(--tp-paper);
+  font: 400 1rem/1.3 var(--tab, "Helvetica Neue", Helvetica, Arial, sans-serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -.013em;
+}
+[data-theme=dark] .tp-flight {
+  --tp-paper: var(--paper, #111416);
+  --tp-ink: var(--ink, #faf6ee);
+  --tp-muted: var(--text, #c6c9ca);
+  --tp-rule: var(--rule, #414549);
+  --tp-accent: var(--scarlet, #ff9389);
+}
+.tp-flight *, .tp-flight *::before { box-sizing: border-box }
+.tp-flight [hidden] { display: none !important }
+.tp-flight .tp-help {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.tp-flight .tp-top {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  padding: 0 0 11px; margin: 0 0 12px;
+  color: var(--tp-ink); border-bottom: 1px solid var(--tp-rule);
+  font: inherit;
+}
+.tp-flight .tp-key {
+  display: grid; align-items: start; gap: 2px; min-width: 111px;
+  font-size: .91rem; font-weight: 550; line-height: 1.15;
+}
+.tp-flight .tp-key > span { display: flex; align-items: center; gap: 7px }
+.tp-flight .tp-key > span::before {
+  content: ""; width: 22px; height: 0; border-top: 2px solid var(--tp-accent);
+}
+.tp-flight .tp-base > span::before { border-top: 2px dashed var(--tp-ink) }
+.tp-flight .tp-key small {
+  color: var(--tp-muted); white-space: nowrap;
+  font: 400 .74rem/1.24 var(--tp-mono); letter-spacing: -.03em;
+}
+.tp-flight .tp-toggle {
+  display: inline-flex; gap: 15px; margin-left: auto; align-self: center;
+}
+.tp-flight .tp-toggle button {
+  position: relative; cursor: pointer; touch-action: manipulation;
+  min-width: 0; min-height: 36px; padding: 4px 1px; margin: 0; appearance: none;
+  background: transparent; color: var(--tp-muted);
+  border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+  font: inherit; font-weight: 500; font-size: .86rem; letter-spacing: -.016em;
+}
+.tp-flight .tp-toggle button[aria-pressed=true] {
+  color: var(--tp-ink); border-bottom-color: var(--tp-accent);
+}
+.tp-flight .tp-toggle button:hover:not(:disabled) { color: var(--tp-accent) }
+.tp-flight .tp-toggle button:focus-visible { outline: 2px solid var(--tp-ink); outline-offset: 3px }
+.tp-flight .tp-toggle button:disabled { opacity: .6; cursor: default }
+.tp-flight .tp-frame {
+  display: grid; grid-template-columns: minmax(0, 1fr) 121px;
+  column-gap: 16px; align-items: stretch;
+}
+.tp-flight .tp-graph { min-width: 0; align-self: center }
+.tp-flight .tp-range, .tp-flight .tp-height {
+  display: block; font-size: .81rem; line-height: 1.3; color: var(--tp-muted);
+}
+.tp-flight .tp-range { text-align: center; margin-top: 3px }
+.tp-flight .tp-height { margin-bottom: 3px }
+.tp-flight .tp-chart, .tp-flight .tp-dial {
+  display: block; width: 100%; max-width: none; background: none;
+  overflow: visible; fill: none; stroke: none; pointer-events: none;
+}
+.tp-flight .tp-tick {
+  fill: var(--tp-muted); font: 400 11.5px/1 var(--tp-mono); letter-spacing: -.035em;
+}
+.tp-flight .tp-grid { stroke: var(--tp-rule); stroke-width: .8 }
+.tp-flight .tp-cross { stroke: var(--tp-rule); stroke-dasharray: 1.5 3.5 }
+.tp-flight .tp-zero { stroke: var(--tp-muted); opacity: .67 }
+.tp-flight .tp-chart path { fill: none; stroke-linejoin: round }
+.tp-flight .tp-path { stroke: var(--tp-accent); stroke-width: 2.15; stroke-linecap: round }
+.tp-flight .tp-guide { stroke: var(--tp-accent); stroke-dasharray: 2 3; opacity: .65 }
+.tp-flight .tp-under, .tp-flight .tp-reference { stroke-dasharray: 5.5 5.5 }
+.tp-flight .tp-under, .tp-flight .tp-ring { stroke: var(--tp-paper); stroke-width: 3.8 }
+.tp-flight .tp-reference, .tp-flight .tp-outline { stroke: var(--tp-ink); stroke-width: 1.6 }
+.tp-flight .tp-dot { stroke: var(--tp-paper); stroke-width: 1.6; fill: var(--tp-accent) }
+.tp-flight .tp-read {
+  padding-left: 14px; border-left: 1px solid var(--tp-rule);
+  display: grid; align-content: space-evenly; align-items: center; gap: 8px;
+  min-width: 0;
+}
+.tp-flight .tp-read > span {
+  display: grid; gap: 3px; color: var(--tp-muted);
+  font-size: .76rem; line-height: 1.15;
+}
+.tp-flight .tp-read b {
+  color: var(--tp-ink); font: 500 .93rem/1.17 var(--tp-mono); letter-spacing: -.045em;
+  white-space: nowrap;
+}
+.tp-flight .tp-tilt b { color: var(--tp-accent) }
+.tp-flight .tp-dial { width: 81px; height: 81px; margin: 0 auto }
+.tp-flight .tp-rim { stroke: var(--tp-rule); stroke-width: 1.35 }
+.tp-flight .tp-upright { stroke: var(--tp-muted); stroke-width: 1; stroke-dasharray: 3 3 }
+.tp-flight .tp-arc { stroke: var(--tp-accent); stroke-width: 2.8 }
+.tp-flight .tp-fin, .tp-flight .tp-shell { fill: var(--tp-ink) }
+.tp-flight .tp-ribs { stroke: var(--tp-paper); stroke-width: .9 }
+.tp-flight .tp-tip { fill: var(--tp-accent) }
+
+@container tower-path (max-width: 525px) {
+  .tp-flight .tp-frame { grid-template-columns: minmax(0, 1fr) }
+  .tp-flight .tp-read {
+    grid-template-columns: 60px minmax(0, 1.13fr) repeat(2, minmax(0, 1fr));
+    column-gap: 10px; margin-top: 10px; padding: 8px 0 0;
+    border-left: 0; border-top: 1px solid var(--tp-rule);
+  }
+  .tp-flight .tp-dial { width: 60px; height: 60px }
+  .tp-flight .tp-read b { font-size: .83rem }
+  .tp-flight .tp-read > span { font-size: .72rem }
+}
+@container tower-path (max-width: 460px) {
+  .tp-flight .tp-top { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding-bottom: 0 }
+  .tp-flight .tp-toggle { grid-column: 1/-1; margin-left: 0; gap: 18px }
+  .tp-flight .tp-toggle button { min-height: 38px }
+}
+@container tower-path (max-width: 375px) {
+  .tp-flight .tp-read { grid-template-columns: 46px repeat(3, minmax(0, 1fr)); column-gap: 4px }
+  .tp-flight .tp-read b { font-size: .75rem }
+  .tp-flight .tp-dial { width: 46px; height: 46px }
+  .tp-flight .tp-read > span { font-size: .69rem }
+}
+@container tower-path (max-width: 317px) {
+  .tp-flight .tp-read { grid-template-columns: 54px minmax(0, 1fr) minmax(0, 1fr); row-gap: 6px }
+  .tp-flight .tp-dial { grid-row: 1/3; width: 54px; height: 54px }
+  .tp-flight .tp-tilt { grid-column: 2/4; display: flex !important; align-items: center; gap: 9px !important }
+  .tp-flight .tp-read b { font-size: .82rem }
+}
+@media (forced-colors: active) {
+  .tp-flight { --tp-ink: CanvasText; --tp-paper: Canvas; --tp-accent: LinkText; --tp-rule: GrayText; --tp-muted: CanvasText }
+}
