@@ -1,0 +1,42 @@
+.manual .science {min-width:0;font-variant-numeric:tabular-nums lining-nums}
+.manual .science-table {margin:20px 0; font-size:14px;line-height:1.4}
+.manual .science-table caption {max-width:76ch;line-height:1.5;margin-bottom:11px}
+.manual .science-table :is(th,td) {text-align:right;padding:10px 8px;vertical-align:middle}
+.manual .science-table th[scope=row] {border-top:0;color:var(--ink);font-weight:500;font-size:inherit}
+.manual .science-table tr>:first-child {text-align:left;padding-left:0}
+.manual .science-table tr>:last-child {padding-right:0}
+.manual .science-table :is(thead th,td) {white-space:nowrap}
+.manual .science-table tbody tr:hover th {background:var(--doc-hover)}
+.manual .science-table small {display:block;font-weight:400;line-height:1.4;color:var(--dim)}
+.manual .science-table b {color:var(--accent);font-weight:650}
+.manual .science-table a {color:var(--ink);text-decoration:none}
+.manual .science-table a:is(:hover,:focus-visible) {color:var(--accent);text-decoration:underline}
+.manual .science-table .budget {display:block;position:relative;padding-bottom:5px;min-width:56px}
+.manual .budget i {background:var(--accent);display:block;right:0;bottom:0;position:absolute;height:2px}
+.manual .bench-controls {display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:20px 0 12px}
+.manual .bench-controls fieldset {display:flex;margin:0;border:1px solid var(--doc-control);padding:0;border-radius:5px;overflow:hidden}
+.manual .bench-controls :is(input,select,button) {background:var(--bg);border:1px solid var(--doc-control);border-radius:5px;color:var(--ink);padding:7px 11px;font:inherit;font-size:14px;min-height:40px;width:100%;min-width:0}
+.manual .bench-controls button {border:none;width:auto;cursor:pointer;border-radius:0;min-height:38px}
+.manual .bench-controls button[aria-pressed=true] {background:var(--ink);color:var(--bg)}
+.manual .bench-controls :focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
+.manual .bench-controls label {flex:1 1 160px}
+.manual .bench-controls input::placeholder {opacity:1;color:var(--dim)}
+.bench-hidden {position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%)}
+@media (max-width:1100px) { .manual .science-table {font-size:13px} .manual .science-table :is(th,td) {padding:9px 5px} }
+@media (max-width:735px) {
+ .manual .science-table {display:block}
+ .manual .science-table caption,.manual .science-table tbody {display:block;width:100%}
+ .manual .science-table thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+ .manual .science-table tbody tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 8px;border-top:1px solid var(--line);padding:13px 0 16px}
+ .manual .science-table tbody tr>:is(th,td) {display:block;text-align:left;padding:0;border:0;font-size:14px;white-space:normal;background:none}
+ .manual .science-table th[scope=row] {grid-column:1/-1;font-size:16px}
+ .manual .science-table td::before {content:attr(data-th);display:block;color:var(--dim);font-size:12px}
+ .manual .science-table .budget i {left:0}
+ .manual .bench-controls label {flex:1 1 100%}
+ .manual .bench-controls fieldset {flex:1 1 100%}
+ .manual .bench-controls button {flex:1}
+}
+.manual .science > p + p {margin-top:10px}
+.manual .science > h3 {margin:30px 0 12px}
+.manual .science > details {margin-top:22px}
+.manual .science-table.overview {margin-top:6px}

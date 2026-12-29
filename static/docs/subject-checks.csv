@@ -1,0 +1,361 @@
+subject,backend,subset,input,input_unit,output_unit,reference_method,kind,reference_value,batch_value,absolute_error,absolute_limit,within,reference_stable
+mechanics,cpu,controls,0,°,s,angle crossing,solver,2.006066680710699,2.006066680710647,5.1958437552457326e-14,4.112133361421398e-08,True,True
+mechanics,cpu,controls,60,°,s,angle crossing,solver,2.152874666880617,2.1528746668805154,1.0169642905566434e-13,4.405749333761235e-08,True,True
+mechanics,cpu,controls,165,°,s,angle crossing,solver,4.384145689097159,4.384145689097219,5.950795411990839e-14,8.868291378194318e-08,True,True
+mechanics,cpu,held_out,17.25,°,s,angle crossing,solver,2.0174907602923997,2.017490760292201,1.98507876802978e-13,4.1349815205848e-08,True,True
+mechanics,cpu,held_out,155.75,°,s,angle crossing,solver,3.7913331244841144,3.791333124484295,1.8074430840897548e-13,7.682666248968229e-08,True,True
+astronomy,cpu,controls,0,,AU²/yr,inverse-radius orbit,solver,3.141592653589793,3.141592653589793,0.0,6.383185307179586e-08,True,True
+astronomy,cpu,controls,0.6,,AU²/yr,inverse-radius orbit,solver,2.513274122870368,2.5132741228718345,1.4663825709249068e-12,5.1265482457407365e-08,True,True
+astronomy,cpu,controls,0.9,,AU²/yr,inverse-radius orbit,solver,1.3693884898760924,1.3693884898767688,6.763478666016454e-13,2.8387769797521848e-08,True,True
+astronomy,cpu,held_out,0.173,,AU²/yr,inverse-radius orbit,solver,3.094223167608775,3.0942231676091425,3.6770586575585185e-13,6.288446335217549e-08,True,True
+astronomy,cpu,held_out,0.847,,AU²/yr,inverse-radius orbit,solver,1.6700483158596915,1.6700483158604253,7.338574192772285e-13,3.4400966317193835e-08,True,True
+vibrations,cpu,controls,0.1,Hz,s,two oscillator phases,solver,10.000000000012577,10.0,1.2576606422953773e-11,2.0100000000025153e-07,True,True
+vibrations,cpu,controls,0.5,Hz,s,two oscillator phases,solver,2.0000000000023452,2.0,2.3452351172181807e-12,4.100000000004691e-08,True,True
+vibrations,cpu,controls,2,Hz,s,two oscillator phases,solver,0.5000000000003435,0.5,3.4350300381902343e-13,1.1000000000006871e-08,True,True
+vibrations,cpu,held_out,0.233,Hz,s,two oscillator phases,solver,4.291845493567551,4.291845493562231,5.31930055558405e-12,8.683690987135101e-08,True,True
+vibrations,cpu,held_out,1.417,Hz,s,two oscillator phases,solver,0.7057163020471675,0.7057163020465772,5.903055821931957e-13,1.511432604094335e-08,True,True
+waves,cpu,controls,1,,Hz,fixed-end spectrum,solver,49.99998039007181,50.0,1.9609928187946934e-05,0.0015000004117021544,True,True
+waves,cpu,controls,3,,Hz,fixed-end spectrum,solver,149.9994705536991,150.0,0.0005294463009022365,0.004499985116610973,True,True
+waves,cpu,controls,8,,Hz,fixed-end spectrum,solver,399.98996019482877,400.0,0.01003980517123182,0.011999699805844862,True,True
+waves,cpu,held_out,2,,Hz,fixed-end spectrum,solver,99.99984312671967,100.0,0.0001568732803320927,0.00299999629380159,True,True
+waves,cpu,held_out,7,,Hz,fixed-end spectrum,solver,349.99327410286463,350.0,0.006725897135368086,0.01049979922308594,True,True
+acoustics,cpu,controls,1,,Hz,mixed-end spectrum,solver,171.4999831745324,171.5,1.6825467611170097e-05,0.003430000663490648,True,True
+acoustics,cpu,controls,2,,Hz,mixed-end spectrum,solver,514.4995460027593,514.5,0.0004539972406973902,0.010289991920055187,True,True
+acoustics,cpu,controls,6,,Hz,mixed-end spectrum,solver,1886.477619528691,1886.5,0.022380471308906635,0.03772955339057382,True,True
+acoustics,cpu,held_out,3,,Hz,mixed-end spectrum,solver,857.4978981456245,857.5,0.0021018543754962593,0.017149958962912493,True,True
+acoustics,cpu,held_out,5,,Hz,mixed-end spectrum,solver,1543.4877420110533,1543.5,0.01225798894665786,0.03086975584022107,True,True
+chaos,cpu,controls,2.5,,,fixed point and secant,algebraic,-0.6931471805599453,-0.6931471805599453,0.0,1.4862943611198906e-08,True,True
+chaos,cpu,controls,3.6,,,fixed point and secant,algebraic,0.47000362924567873,0.47000362924573563,5.689893001203927e-14,1.0400072584913576e-08,True,True
+chaos,cpu,controls,4,,,fixed point and secant,algebraic,0.6931471805599453,0.6931471805599453,0.0,1.4862943611198906e-08,True,True
+chaos,cpu,held_out,2.993,,,fixed point and secant,algebraic,-0.007024614937026741,-0.007024614936964578,6.21629483998909e-14,1.140492298740535e-09,True,True
+chaos,cpu,held_out,3.787,,,fixed point and secant,algebraic,0.5805382361776921,0.580538236177291,4.0112357879706906e-13,1.2610764723553843e-08,True,True
+molecular,cpu,controls,1,,THz,periodic stiffness spectrum,solver,0.7234667815002224,0.7234667815002231,7.771561172376096e-16,1.1446933563000445e-09,True,True
+molecular,cpu,controls,3,,THz,periodic stiffness spectrum,solver,2.14259792181246,2.142597921812461,8.881784197001252e-16,1.428519584362492e-09,True,True
+molecular,cpu,controls,16,,THz,periodic stiffness spectrum,solver,7.381023146234716,7.381023146234717,8.881784197001252e-16,2.4762046292469434e-09,True,True
+molecular,cpu,held_out,7,,THz,periodic stiffness spectrum,solver,4.682471514227725,4.682471514227725,0.0,1.936494302845545e-09,True,True
+molecular,cpu,held_out,13,,THz,periodic stiffness spectrum,solver,7.063198767605053,7.063198767605055,1.7763568394002505e-15,2.412639753521011e-09,True,True
+materials,cpu,controls,0,MPa,µε,isotropic stiffness solve,algebraic,0.0,-0.0,0.0,1e-09,True,True
+materials,cpu,controls,100,MPa,µε,isotropic stiffness solve,algebraic,-150.0,-150.0,0.0,3.1000000000000006e-08,True,True
+materials,cpu,controls,200,MPa,µε,isotropic stiffness solve,algebraic,-300.0,-300.0,0.0,6.1e-08,True,True
+materials,cpu,held_out,37.25,MPa,µε,isotropic stiffness solve,algebraic,-55.875,-55.87499999999999,7.105427357601002e-15,1.2175000000000001e-08,True,True
+materials,cpu,held_out,183.5,MPa,µε,isotropic stiffness solve,algebraic,-275.25,-275.25,0.0,5.605e-08,True,True
+contact,cpu,controls,0,µm,N,elastic half-space rings,solver,0.0,0.0,0.0,1e-09,True,True
+contact,cpu,controls,10,µm,N,elastic half-space rings,solver,4.216536612630158,4.2163702135578385,0.00016639907231930096,0.008433074225260314,True,True
+contact,cpu,controls,20,µm,N,elastic half-space rings,solver,11.926166527648558,11.925695879998877,0.0004706476496814105,0.023852334055297117,True,True
+contact,cpu,held_out,2.175,µm,N,elastic half-space rings,solver,0.427705433639861,0.42768855490882607,1.6878731034952743e-05,0.000855411867279722,True,True
+contact,cpu,held_out,18.625,µm,N,elastic half-space rings,solver,10.717667950892475,10.717244994763242,0.00042295612923304304,0.021435336901784948,True,True
+thermo,cpu,controls,0,s,K,insulated heat operator,solver,10.000000000000014,10.0,1.4210854715202004e-14,0.00040000100000000063,True,True
+thermo,cpu,controls,2500,s,K,insulated heat operator,solver,3.727124552950883,3.727078388534379,4.6164416504179684e-05,0.00014908598211803533,True,True
+thermo,cpu,controls,6000,s,K,insulated heat operator,solver,0.9360463949102007,0.9360185697101708,2.7825200029862884e-05,3.7442855796408035e-05,True,True
+thermo,cpu,held_out,423,s,K,insulated heat operator,solver,8.462067103632851,8.462049369396059,1.7734236791966396e-05,0.00033848368414531407,True,True
+thermo,cpu,held_out,4923,s,K,insulated heat operator,solver,1.4320213607138186,1.431986432999952,3.4927713866483856e-05,5.728185442855275e-05,True,True
+fluids,cpu,controls,0,Pa,mL/s,radial flux balance,solver,0.0,0.0,0.0,1e-09,True,True
+fluids,cpu,controls,1000,Pa,mL/s,radial flux balance,solver,0.3927050738111767,0.3926990816987242,5.992112452501974e-06,1.1782152214335302e-05,True,True
+fluids,cpu,controls,2000,Pa,mL/s,radial flux balance,solver,0.7854101476223534,0.7853981633974484,1.1984224905003948e-05,2.35633044286706e-05,True,True
+fluids,cpu,held_out,193,Pa,mL/s,radial flux balance,solver,0.07579207924555716,0.07579092276785378,1.1564777033790108e-06,2.274762377366715e-06,True,True
+fluids,cpu,held_out,1876,Pa,mL/s,radial flux balance,solver,0.736714718469768,0.7367034772668066,1.1241202961365104e-05,2.210244155409304e-05,True,True
+granular,cpu,controls,60,°,%,Voronoi cell,algebraic,90.6899682117109,90.6899682117109,0.0,1.913799364234218e-08,True,True
+granular,cpu,controls,75,°,%,Voronoi cell,algebraic,81.31040107032045,81.31040107032045,0.0,1.726208021406409e-08,True,True
+granular,cpu,controls,90,°,%,Voronoi cell,algebraic,78.53981633974483,78.53981633974483,0.0,1.6707963267948964e-08,True,True
+granular,cpu,held_out,63.4,°,%,Voronoi cell,algebraic,87.83698953031329,87.83698953031328,1.4210854715202004e-14,1.8567397906062658e-08,True,True
+granular,cpu,held_out,82.7,°,%,Voronoi cell,algebraic,79.18162756781062,79.18162756781061,1.4210854715202004e-14,1.6836325513562125e-08,True,True
+plasma,cpu,controls,0,,,exponential from feedback ODE,identity,1.0000000000000007,1.0,6.661338147750939e-16,2.1000000000000013e-08,True,True
+plasma,cpu,controls,1.5,,,exponential from feedback ODE,identity,-0.4999999999999996,-0.5,3.885780586188048e-16,1.0999999999999993e-08,True,True
+plasma,cpu,controls,3,,,exponential from feedback ODE,identity,-2.0,-2.0,0.0,4.1e-08,True,True
+plasma,cpu,held_out,1.0,,,exponential from feedback ODE,identity,0.0,0.0,0.0,1e-09,True,True
+plasma,cpu,held_out,2.713,,,exponential from feedback ODE,identity,-1.7130000000000003,-1.713,2.220446049250313e-16,3.5260000000000006e-08,True,True
+electrical,cpu,controls,0,ms,V,capacitor charge IVP,solver,0.0,0.0,0.0,1e-09,True,True
+electrical,cpu,controls,10,ms,V,capacitor charge IVP,solver,3.1606027941427883,3.1606027941427883,0.0,6.421205588285576e-08,True,True
+electrical,cpu,controls,50,ms,V,capacitor charge IVP,solver,4.966310265004573,4.966310265004573,0.0,1.0032620530009146e-07,True,True
+electrical,cpu,held_out,0.37,ms,V,capacitor charge IVP,solver,0.18161932325473273,0.18161932325473273,0.0,4.6323864650946545e-09,True,True
+electrical,cpu,held_out,28.29,ms,V,capacitor charge IVP,solver,4.704640519803089,4.704640519803089,0.0,9.509281039606178e-08,True,True
+magnetism,cpu,controls,0.25,T,m,Lorentz orbit fit,solver,4.000000000000006,4.0,6.217248937900877e-15,8.100000000000012e-08,True,True
+magnetism,cpu,controls,1,T,m,Lorentz orbit fit,solver,0.9999999999999988,1.0,1.2212453270876722e-15,2.0999999999999976e-08,True,True
+magnetism,cpu,controls,3,T,m,Lorentz orbit fit,solver,0.33333333333327003,0.3333333333333333,6.328271240363392e-14,7.6666666666654e-09,True,True
+magnetism,cpu,held_out,0.437,T,m,Lorentz orbit fit,solver,2.2883295194507993,2.288329519450801,1.7763568394002505e-15,4.676659038901599e-08,True,True
+magnetism,cpu,held_out,2.612,T,m,Lorentz orbit fit,solver,0.38284839203667015,0.3828483920367534,8.326672684688674e-14,8.656967840733403e-09,True,True
+optics,cpu,controls,0,°,%,complex boundary amplitudes,algebraic,3.999999999999995,4.000000000000001,5.773159728050814e-15,8.999999999999991e-09,True,True
+optics,cpu,controls,30,°,%,complex boundary amplitudes,algebraic,10.577279114504321,10.577279114504314,7.105427357601002e-15,2.2154558229008642e-08,True,True
+optics,cpu,controls,80,°,%,complex boundary amplitudes,algebraic,100.0,100.0,0.0,2.01e-07,True,True
+optics,cpu,held_out,41.8102,°,%,complex boundary amplitudes,algebraic,99.2452661362506,99.24526613624612,4.490630090003833e-12,1.994905322725012e-07,True,True
+optics,cpu,held_out,41.8104,°,%,complex boundary amplitudes,algebraic,100.0,100.0,0.0,2.01e-07,True,True
+photonics,cpu,controls,-3,,%,aperture quadrature,solver,3.135726913078382e-27,0.0,3.135726913078382e-27,1e-09,True,True
+photonics,cpu,controls,0.5,,%,aperture quadrature,solver,40.52847345693558,40.52847345693512,4.618527782440651e-13,8.205694691387116e-08,True,True
+photonics,cpu,controls,3,,%,aperture quadrature,solver,3.135726913078382e-27,0.0,3.135726913078382e-27,1e-09,True,True
+photonics,cpu,held_out,0,,%,aperture quadrature,solver,100.0,100.0,0.0,2.01e-07,True,True
+photonics,cpu,held_out,-1.3725,,%,aperture quadrature,solver,4.560884453732215,4.560884453732284,6.927791673660977e-14,1.0121768907464432e-08,True,True
+energy,cpu,controls,300,K,%,closed gas cycle work,solver,-1.3667953082943648e-14,0.0,1.3667953082943648e-14,1.0000000000000274e-09,True,True
+energy,cpu,controls,600,K,%,closed gas cycle work,solver,49.999999999999936,50.0,6.394884621840902e-14,1.0099999999999987e-07,True,True
+energy,cpu,controls,1000,K,%,closed gas cycle work,solver,70.00000000000003,70.0,2.842170943040401e-14,1.4100000000000006e-07,True,True
+energy,cpu,held_out,332.7,K,%,closed gas cycle work,solver,9.828674481514865,9.828674481514877,1.2434497875801753e-14,2.065734896302973e-08,True,True
+energy,cpu,held_out,914.6,K,%,closed gas cycle work,solver,67.19877542094915,67.19877542094905,9.947598300641403e-14,1.353975508418983e-07,True,True
+robotics,cpu,controls,0,°,m,planar transform chain,algebraic,1.75,1.75,0.0,1.35e-09,True,True
+robotics,cpu,controls,90,°,m,planar transform chain,algebraic,1.25,1.25,0.0,1.25e-09,True,True
+robotics,cpu,controls,180,°,m,planar transform chain,algebraic,0.25000000000000006,0.25,5.551115123125783e-17,1.05e-09,True,True
+robotics,cpu,held_out,33.7,°,m,planar transform chain,algebraic,1.6764340676554277,1.676434067655428,2.220446049250313e-16,1.3352868135310857e-09,True,True
+robotics,cpu,held_out,137.12,°,m,planar transform chain,algebraic,0.6806829615586515,0.6806829615586516,1.1102230246251565e-16,1.1361365923117304e-09,True,True
+control,cpu,controls,0,,%,velocity turning point,solver,100.00000000001212,100.0,1.2121859072067309e-11,2.0050000000002425e-05,True,True
+control,cpu,controls,0.5,,%,velocity turning point,solver,16.303353482286308,16.303353482158048,1.2826006923205568e-10,3.3106706964572613e-06,True,True
+control,cpu,controls,1.5,,%,velocity turning point,solver,0.0,0.0,0.0,5e-08,True,True
+control,cpu,held_out,0.283,,%,velocity turning point,solver,39.57529444101817,39.57529444100484,1.332978172285948e-11,7.965058888203634e-06,True,True
+control,cpu,held_out,0.973,,%,velocity turning point,solver,0.00017710418793726035,0.00017710418794183116,4.570806623818702e-15,5.003542083758745e-08,True,True
+dynamics,cpu,controls,0,N·m/rad,rad/s,coupled generalized spectrum,solver,3.132091952673165,3.132091952673165,0.0,1.6264183905346332e-09,True,True
+dynamics,cpu,controls,1,N·m/rad,rad/s,coupled generalized spectrum,solver,3.4365680554879168,3.4365680554879168,0.0,1.6873136110975835e-09,True,True
+dynamics,cpu,controls,5,N·m/rad,rad/s,coupled generalized spectrum,solver,4.450842616853578,4.450842616853578,0.0,1.890168523370716e-09,True,True
+dynamics,cpu,held_out,0.313,N·m/rad,rad/s,coupled generalized spectrum,solver,3.2304798405190525,3.230479840519052,4.440892098500626e-16,1.6460959681038104e-09,True,True
+dynamics,cpu,held_out,3.771,N·m/rad,rad/s,coupled generalized spectrum,solver,4.165573189850347,4.165573189850347,0.0,1.8331146379700695e-09,True,True
+geometry,cpu,controls,0,°,mm,angular velocity IVP,solver,3.0,3.0,0.0,6.1e-08,True,True
+geometry,cpu,controls,90,°,mm,angular velocity IVP,solver,0.33333333333333254,0.3333333333333335,9.43689570931383e-16,7.666666666666651e-09,True,True
+geometry,cpu,controls,360,°,mm,angular velocity IVP,solver,3.0,3.0,0.0,6.1e-08,True,True
+geometry,cpu,held_out,52.83,°,mm,angular velocity IVP,solver,1.944485253105302,1.944485253105303,8.881784197001252e-16,3.988970506210605e-08,True,True
+geometry,cpu,held_out,171.09,°,mm,angular velocity IVP,solver,-2.3011542631086854,-2.3011542631086868,1.3322676295501878e-15,4.702308526217371e-08,True,True
+estimation,cpu,controls,0,m²,m,posterior quadrature,solver,0.0,0.0,0.0,1e-09,True,True
+estimation,cpu,controls,1,m²,m,posterior quadrature,solver,0.8944271909999159,0.8944271909999159,0.0,1.8888543819998317e-08,True,True
+estimation,cpu,controls,16,m²,m,posterior quadrature,solver,1.7888543819998315,1.7888543819998317,2.220446049250313e-16,3.677708763999663e-08,True,True
+estimation,cpu,held_out,0.013,m²,m,posterior quadrature,solver,0.11383271440003548,0.11383271440003545,2.7755575615628914e-17,3.2766542880007096e-09,True,True
+estimation,cpu,held_out,13.47,m²,m,posterior quadrature,solver,1.7561731825993279,1.7561731825993283,4.440892098500626e-16,3.612346365198656e-08,True,True
+learning,cpu,controls,0,s⁻¹,m²,noise enumeration,algebraic,1.0004,1.0004,0.0,1.20008e-09,True,True
+learning,cpu,controls,5,s⁻¹,m²,noise enumeration,algebraic,0.2504,0.2504,0.0,1.0500800000000002e-09,True,True
+learning,cpu,controls,20,s⁻¹,m²,noise enumeration,algebraic,1.0004,1.0004,0.0,1.20008e-09,True,True
+learning,cpu,held_out,10.0,s⁻¹,m²,noise enumeration,algebraic,0.000399999999999999,0.0004,1.0299920638612292e-18,1.0000800000000001e-09,True,True
+learning,cpu,held_out,17.33,s⁻¹,m²,noise enumeration,algebraic,0.5376889999999998,0.5376889999999998,0.0,1.1075378e-09,True,True
+probability,cpu,controls,0.1,s,%,absorbing diffusion,solver,0.15654174578356717,0.15654022580025478,1.5199833123813455e-06,3.2308349156713432e-06,True,True
+probability,cpu,controls,1,s,%,absorbing diffusion,solver,31.731050786291448,31.731050786291416,3.197442310920451e-14,0.0006347210157258289,True,True
+probability,cpu,controls,5,s,%,absorbing diffusion,solver,65.47208455250659,65.47208460185769,4.935110098358564e-08,0.0013095416910501318,True,True
+probability,cpu,held_out,0.173,s,%,absorbing diffusion,solver,1.6206372539418812,1.6206343279532174,2.9259886638044463e-06,3.2512745078837626e-05,True,True
+probability,cpu,held_out,3.417,s,%,absorbing diffusion,solver,58.85245431742907,58.852454394109365,7.668029411433963e-08,0.0011771490863485817,True,True
+computation,cpu,controls,0,,,explicit Euler steps,identity,1.0,1.0,0.0,1.2e-09,True,True
+computation,cpu,controls,30,,,explicit Euler steps,identity,3.2433975100275396,3.2433975100275414,1.7763568394002505e-15,1.648679502005508e-09,True,True
+computation,cpu,controls,80,,,explicit Euler steps,identity,23.049799069873245,23.04979906987329,4.618527782440651e-14,5.609959813974649e-09,True,True
+computation,cpu,held_out,13,,,explicit Euler steps,identity,1.6650735073103882,1.6650735073103888,6.661338147750939e-16,1.3330147014620777e-09,True,True
+computation,cpu,held_out,67,,,explicit Euler steps,identity,13.843112011977077,13.843112011977105,2.842170943040401e-14,3.768622402395416e-09,True,True
+optimization,cpu,controls,0,,,update Jacobian,algebraic,1.0,1.0,0.0,1.2e-09,True,True
+optimization,cpu,controls,0.2,,,update Jacobian,algebraic,0.5999999999999999,0.6,1.1102230246251565e-16,1.12e-09,True,True
+optimization,cpu,controls,0.5,,,update Jacobian,algebraic,1.5,1.5,0.0,1.3e-09,True,True
+optimization,cpu,held_out,0.286,,,update Jacobian,algebraic,0.4299999999999997,0.42999999999999994,2.220446049250313e-16,1.086e-09,True,True
+optimization,cpu,held_out,0.437,,,update Jacobian,algebraic,1.1850000000000003,1.185,2.220446049250313e-16,1.2370000000000002e-09,True,True
+differential,cpu,controls,0,s,,two-rate decay IVP,solver,1.0,1.0,0.0,2.1e-08,True,True
+differential,cpu,controls,5,s,,two-rate decay IVP,solver,0.6065306597126334,0.6065306597126334,0.0,1.3130613194252669e-08,True,True
+differential,cpu,controls,30,s,,two-rate decay IVP,solver,0.04978706836786391,0.049787068367863944,3.469446951953614e-17,1.9957413673572784e-09,True,True
+differential,cpu,held_out,1.23,s,,two-rate decay IVP,solver,0.8842636625608208,0.8842636625608209,1.1102230246251565e-16,1.8685273251216416e-08,True,True
+differential,cpu,held_out,21.67,s,,two-rate decay IVP,solver,0.11452066407502987,0.11452066407502992,5.551115123125783e-17,3.290413281500597e-09,True,True
+signals,cpu,controls,0,Hz,Hz,sample recurrence,algebraic,0.0,0.0,0.0,1e-09,True,True
+signals,cpu,controls,900,Hz,Hz,sample recurrence,algebraic,100.0000000000001,100.0,9.947598300641403e-14,2.010000000000002e-07,True,True
+signals,cpu,controls,1500,Hz,Hz,sample recurrence,algebraic,499.99999999999994,500.0,5.684341886080802e-14,1.001e-06,True,True
+signals,cpu,held_out,171.375,Hz,Hz,sample recurrence,algebraic,171.375,171.375,0.0,3.4375000000000004e-07,True,True
+signals,cpu,held_out,1304.625,Hz,Hz,sample recurrence,algebraic,304.6250000000001,304.625,1.1368683772161603e-13,6.102500000000002e-07,True,True
+verification,cpu,controls,0,,,rational endpoints,definition,2.0,2.0,0.0,1.004e-09,True,True
+verification,cpu,controls,5,,,rational endpoints,definition,0.0625,0.0625,0.0,1.000125e-09,True,True
+verification,cpu,controls,10,,,rational endpoints,definition,0.001953125,0.001953125,0.0,1.00000390625e-09,True,True
+verification,cpu,held_out,3,,,rational endpoints,definition,0.25,0.25,0.0,1.0005e-09,True,True
+verification,cpu,held_out,8,,,rational endpoints,definition,0.0078125,0.0078125,0.0,1.000015625e-09,True,True
+quantum,cpu,controls,1,,,well spectrum,solver,1.0,1.0,0.0,6.0001000000000004e-05,True,True
+quantum,cpu,controls,2,,,well spectrum,solver,3.999990587727929,4.0,9.412272071074312e-06,0.00024000043526367572,True,True
+quantum,cpu,controls,8,,,well spectrum,solver,63.99683750082332,64.0,0.0031624991766818766,0.003839811250049399,True,True
+quantum,cpu,held_out,3,,,well spectrum,solver,8.99994352608448,9.0,5.6473915520882656e-05,0.0005399976115650687,True,True
+quantum,cpu,held_out,7,,,well spectrum,solver,48.998155200901834,49.0,0.0018447990981655948,0.00293989031205411,True,True
+solidstate,cpu,controls,0,π/a,THz,Bloch incidence SVD,solver,1.0243227302801245e-16,0.0,1.0243227302801245e-16,1.0000000000000003e-09,True,True
+solidstate,cpu,controls,0.5,π/a,THz,Bloch incidence SVD,solver,5.219171518797435,5.219171518797434,8.881784197001252e-16,1.143834303759487e-08,True,True
+solidstate,cpu,controls,1,π/a,THz,Bloch incidence SVD,solver,7.3810231462347184,7.381023146234717,1.7763568394002505e-15,1.5762046292469436e-08,True,True
+solidstate,cpu,held_out,0.137,π/a,THz,Bloch incidence SVD,solver,1.576157979071262,1.5761579790712617,4.440892098500626e-16,4.152315958142525e-09,True,True
+solidstate,cpu,held_out,0.713,π/a,THz,Bloch incidence SVD,solver,6.643590744551111,6.643590744551115,3.552713678800501e-15,1.4287181489102224e-08,True,True
+statmech,cpu,controls,100,K,m/s,radial density maximum,solver,203.92600046140325,203.9259994532626,1.0081406571771367e-06,0.00010196400023070162,True,True
+statmech,cpu,controls,300,K,m/s,radial density maximum,solver,353.2101927706314,353.2101920373139,7.333175062740338e-07,0.00017660609638531569,True,True
+statmech,cpu,controls,900,K,m/s,radial density maximum,solver,611.7779983704381,611.7779983597877,1.0650410331436433e-08,0.00030588999918521905,True,True
+statmech,cpu,held_out,243.3,K,m/s,radial density maximum,solver,318.08534005131384,318.08534019124227,1.3992843150845147e-07,0.0001590436700256569,True,True
+statmech,cpu,held_out,786.9,K,m/s,radial density maximum,solver,572.0478700567642,572.0478690528895,1.0038746722784708e-06,0.0002860249350283821,True,True
+relativity,cpu,controls,0,,,boost exponential,algebraic,1.0,1.0,0.0,3.0000000000000004e-09,True,True
+relativity,cpu,controls,0.6,,,boost exponential,algebraic,1.2499999999999998,1.25,2.220446049250313e-16,3.5e-09,True,True
+relativity,cpu,controls,0.99,,,boost exponential,algebraic,7.088812050083477,7.088812050083356,1.2079226507921703e-13,1.5177624100166954e-08,True,True
+relativity,cpu,held_out,0.173,,,boost exponential,algebraic,1.0153090075972937,1.0153090075972937,0.0,3.030618015194587e-09,True,True
+relativity,cpu,held_out,0.983,,,boost exponential,algebraic,5.4464582917002335,5.446458291700192,4.1744385725905886e-14,1.1892916583400468e-08,True,True
+earth,cpu,controls,0,km,s,arrival time difference,identity,0.0,0.0,0.0,1e-09,True,True
+earth,cpu,controls,60,km,s,arrival time difference,identity,7.142857142857142,7.142857142857142,0.0,2.4285714285714285e-09,True,True
+earth,cpu,controls,300,km,s,arrival time difference,identity,35.71428571428571,35.714285714285715,7.105427357601002e-15,8.142857142857142e-09,True,True
+earth,cpu,held_out,43.35,km,s,arrival time difference,identity,5.1607142857142865,5.160714285714286,8.881784197001252e-16,2.0321428571428573e-09,True,True
+earth,cpu,held_out,193.75,km,s,arrival time difference,identity,23.06547619047619,23.06547619047619,0.0,5.613095238095238e-09,True,True
+climate,cpu,controls,0,,K,hemispheric energy balance,solver,278.3213993584008,278.32139935840047,3.410605131648481e-13,5.576427987168016e-07,True,True
+climate,cpu,controls,0.3,,K,hemispheric energy balance,solver,254.57814011657152,254.57814011657166,1.4210854715202004e-13,5.101562802331431e-07,True,True
+climate,cpu,controls,0.9,,K,hemispheric energy balance,solver,156.51162454403527,156.51162454403527,0.0,3.140232490880706e-07,True,True
+climate,cpu,held_out,0.173,,K,hemispheric energy balance,solver,265.4134802257371,265.41348022573703,5.684341886080802e-14,5.318269604514742e-07,True,True
+climate,cpu,held_out,0.812,,K,hemispheric energy balance,solver,183.26775575145766,183.2677557514575,1.4210854715202004e-13,3.6753551150291537e-07,True,True
+mechanics,cuda,controls,0,°,s,angle crossing,solver,2.006066680710699,2.006066680710647,5.1958437552457326e-14,4.112133361421398e-08,True,True
+mechanics,cuda,controls,60,°,s,angle crossing,solver,2.152874666880617,2.1528746668805154,1.0169642905566434e-13,4.405749333761235e-08,True,True
+mechanics,cuda,controls,165,°,s,angle crossing,solver,4.384145689097159,4.384145689097219,5.950795411990839e-14,8.868291378194318e-08,True,True
+mechanics,cuda,held_out,17.25,°,s,angle crossing,solver,2.0174907602923997,2.017490760292201,1.98507876802978e-13,4.1349815205848e-08,True,True
+mechanics,cuda,held_out,155.75,°,s,angle crossing,solver,3.7913331244841144,3.791333124484295,1.8074430840897548e-13,7.682666248968229e-08,True,True
+astronomy,cuda,controls,0,,AU²/yr,inverse-radius orbit,solver,3.141592653589793,3.141592653589793,0.0,6.383185307179586e-08,True,True
+astronomy,cuda,controls,0.6,,AU²/yr,inverse-radius orbit,solver,2.513274122870368,2.5132741228718345,1.4663825709249068e-12,5.1265482457407365e-08,True,True
+astronomy,cuda,controls,0.9,,AU²/yr,inverse-radius orbit,solver,1.3693884898760924,1.3693884898767688,6.763478666016454e-13,2.8387769797521848e-08,True,True
+astronomy,cuda,held_out,0.173,,AU²/yr,inverse-radius orbit,solver,3.0942231676087744,3.0942231676091425,3.681499549657019e-13,6.288446335217549e-08,True,True
+astronomy,cuda,held_out,0.847,,AU²/yr,inverse-radius orbit,solver,1.6700483158596915,1.6700483158604253,7.338574192772285e-13,3.4400966317193835e-08,True,True
+vibrations,cuda,controls,0.1,Hz,s,two oscillator phases,solver,10.000000000012577,10.0,1.2576606422953773e-11,2.0100000000025153e-07,True,True
+vibrations,cuda,controls,0.5,Hz,s,two oscillator phases,solver,2.0000000000023452,2.0,2.3452351172181807e-12,4.100000000004691e-08,True,True
+vibrations,cuda,controls,2,Hz,s,two oscillator phases,solver,0.5000000000003435,0.5,3.4350300381902343e-13,1.1000000000006871e-08,True,True
+vibrations,cuda,held_out,0.233,Hz,s,two oscillator phases,solver,4.291845493567551,4.291845493562231,5.31930055558405e-12,8.683690987135101e-08,True,True
+vibrations,cuda,held_out,1.417,Hz,s,two oscillator phases,solver,0.7057163020471675,0.7057163020465772,5.903055821931957e-13,1.511432604094335e-08,True,True
+waves,cuda,controls,1,,Hz,fixed-end spectrum,solver,49.99998039007181,50.0,1.9609928187946934e-05,0.0015000004117021544,True,True
+waves,cuda,controls,3,,Hz,fixed-end spectrum,solver,149.9994705536991,150.0,0.0005294463009022365,0.004499985116610973,True,True
+waves,cuda,controls,8,,Hz,fixed-end spectrum,solver,399.98996019482877,400.0,0.01003980517123182,0.011999699805844862,True,True
+waves,cuda,held_out,2,,Hz,fixed-end spectrum,solver,99.99984312671967,100.0,0.0001568732803320927,0.00299999629380159,True,True
+waves,cuda,held_out,7,,Hz,fixed-end spectrum,solver,349.99327410286463,350.0,0.006725897135368086,0.01049979922308594,True,True
+acoustics,cuda,controls,1,,Hz,mixed-end spectrum,solver,171.4999831745324,171.5,1.6825467611170097e-05,0.003430000663490648,True,True
+acoustics,cuda,controls,2,,Hz,mixed-end spectrum,solver,514.4995460027593,514.5,0.0004539972406973902,0.010289991920055187,True,True
+acoustics,cuda,controls,6,,Hz,mixed-end spectrum,solver,1886.477619528691,1886.5,0.022380471308906635,0.03772955339057382,True,True
+acoustics,cuda,held_out,3,,Hz,mixed-end spectrum,solver,857.4978981456245,857.5,0.0021018543754962593,0.017149958962912493,True,True
+acoustics,cuda,held_out,5,,Hz,mixed-end spectrum,solver,1543.4877420110533,1543.5,0.01225798894665786,0.03086975584022107,True,True
+chaos,cuda,controls,2.5,,,fixed point and secant,algebraic,-0.6931471805599453,-0.6931471805599453,0.0,1.4862943611198906e-08,True,True
+chaos,cuda,controls,3.6,,,fixed point and secant,algebraic,0.47000362924567873,0.47000362924573563,5.689893001203927e-14,1.0400072584913576e-08,True,True
+chaos,cuda,controls,4,,,fixed point and secant,algebraic,0.6931471805599453,0.6931471805599453,0.0,1.4862943611198906e-08,True,True
+chaos,cuda,held_out,2.993,,,fixed point and secant,algebraic,-0.007024614937026741,-0.007024614936964578,6.21629483998909e-14,1.140492298740535e-09,True,True
+chaos,cuda,held_out,3.787,,,fixed point and secant,algebraic,0.5805382361776921,0.580538236177291,4.0112357879706906e-13,1.2610764723553843e-08,True,True
+molecular,cuda,controls,1,,THz,periodic stiffness spectrum,solver,0.7234667815002224,0.7234667815002231,7.771561172376096e-16,1.1446933563000445e-09,True,True
+molecular,cuda,controls,3,,THz,periodic stiffness spectrum,solver,2.14259792181246,2.142597921812461,8.881784197001252e-16,1.428519584362492e-09,True,True
+molecular,cuda,controls,16,,THz,periodic stiffness spectrum,solver,7.381023146234716,7.381023146234717,8.881784197001252e-16,2.4762046292469434e-09,True,True
+molecular,cuda,held_out,7,,THz,periodic stiffness spectrum,solver,4.682471514227725,4.682471514227725,0.0,1.936494302845545e-09,True,True
+molecular,cuda,held_out,13,,THz,periodic stiffness spectrum,solver,7.063198767605053,7.063198767605055,1.7763568394002505e-15,2.412639753521011e-09,True,True
+materials,cuda,controls,0,MPa,µε,isotropic stiffness solve,algebraic,0.0,-0.0,0.0,1e-09,True,True
+materials,cuda,controls,100,MPa,µε,isotropic stiffness solve,algebraic,-150.0,-150.0,0.0,3.1000000000000006e-08,True,True
+materials,cuda,controls,200,MPa,µε,isotropic stiffness solve,algebraic,-300.0,-300.0,0.0,6.1e-08,True,True
+materials,cuda,held_out,37.25,MPa,µε,isotropic stiffness solve,algebraic,-55.875,-55.87499999999999,7.105427357601002e-15,1.2175000000000001e-08,True,True
+materials,cuda,held_out,183.5,MPa,µε,isotropic stiffness solve,algebraic,-275.25,-275.25,0.0,5.605e-08,True,True
+contact,cuda,controls,0,µm,N,elastic half-space rings,solver,0.0,0.0,0.0,1e-09,True,True
+contact,cuda,controls,10,µm,N,elastic half-space rings,solver,4.216536612630159,4.2163702135578385,0.00016639907232018913,0.008433074225260318,True,True
+contact,cuda,controls,20,µm,N,elastic half-space rings,solver,11.926166527648558,11.925695879998877,0.0004706476496814105,0.023852334055297117,True,True
+contact,cuda,held_out,2.175,µm,N,elastic half-space rings,solver,0.4277054336398611,0.42768855490882607,1.6878731035008254e-05,0.0008554118672797221,True,True
+contact,cuda,held_out,18.625,µm,N,elastic half-space rings,solver,10.717667950892476,10.717244994763242,0.0004229561292348194,0.02143533690178495,True,True
+thermo,cuda,controls,0,s,K,insulated heat operator,solver,10.000000000000004,10.0,3.552713678800501e-15,0.0004000010000000002,True,True
+thermo,cuda,controls,2500,s,K,insulated heat operator,solver,3.7271245529470454,3.727078388534379,4.616441266636073e-05,0.0001490859821178818,True,True
+thermo,cuda,controls,6000,s,K,insulated heat operator,solver,0.9360463949087161,0.9360185697101708,2.7825198545272656e-05,3.744285579634865e-05,True,True
+thermo,cuda,held_out,423,s,K,insulated heat operator,solver,8.462067103631234,8.462049369396059,1.7734235175481672e-05,0.00033848368414524945,True,True
+thermo,cuda,held_out,4923,s,K,insulated heat operator,solver,1.4320213607115153,1.431986432999952,3.492771156321517e-05,5.728185442846062e-05,True,True
+fluids,cuda,controls,0,Pa,mL/s,radial flux balance,solver,0.0,0.0,0.0,1e-09,True,True
+fluids,cuda,controls,1000,Pa,mL/s,radial flux balance,solver,0.3927050738111767,0.3926990816987242,5.992112452501974e-06,1.1782152214335302e-05,True,True
+fluids,cuda,controls,2000,Pa,mL/s,radial flux balance,solver,0.7854101476223534,0.7853981633974484,1.1984224905003948e-05,2.35633044286706e-05,True,True
+fluids,cuda,held_out,193,Pa,mL/s,radial flux balance,solver,0.07579207924555716,0.07579092276785378,1.1564777033790108e-06,2.274762377366715e-06,True,True
+fluids,cuda,held_out,1876,Pa,mL/s,radial flux balance,solver,0.736714718469768,0.7367034772668066,1.1241202961365104e-05,2.210244155409304e-05,True,True
+granular,cuda,controls,60,°,%,Voronoi cell,algebraic,90.6899682117109,90.6899682117109,0.0,1.913799364234218e-08,True,True
+granular,cuda,controls,75,°,%,Voronoi cell,algebraic,81.31040107032045,81.31040107032045,0.0,1.726208021406409e-08,True,True
+granular,cuda,controls,90,°,%,Voronoi cell,algebraic,78.53981633974483,78.53981633974483,0.0,1.6707963267948964e-08,True,True
+granular,cuda,held_out,63.4,°,%,Voronoi cell,algebraic,87.83698953031329,87.83698953031328,1.4210854715202004e-14,1.8567397906062658e-08,True,True
+granular,cuda,held_out,82.7,°,%,Voronoi cell,algebraic,79.18162756781062,79.18162756781061,1.4210854715202004e-14,1.6836325513562125e-08,True,True
+plasma,cuda,controls,0,,,exponential from feedback ODE,identity,1.0000000000000007,1.0,6.661338147750939e-16,2.1000000000000013e-08,True,True
+plasma,cuda,controls,1.5,,,exponential from feedback ODE,identity,-0.4999999999999996,-0.5,3.885780586188048e-16,1.0999999999999993e-08,True,True
+plasma,cuda,controls,3,,,exponential from feedback ODE,identity,-2.0,-2.0,0.0,4.1e-08,True,True
+plasma,cuda,held_out,1.0,,,exponential from feedback ODE,identity,0.0,0.0,0.0,1e-09,True,True
+plasma,cuda,held_out,2.713,,,exponential from feedback ODE,identity,-1.7130000000000003,-1.713,2.220446049250313e-16,3.5260000000000006e-08,True,True
+electrical,cuda,controls,0,ms,V,capacitor charge IVP,solver,0.0,0.0,0.0,1e-09,True,True
+electrical,cuda,controls,10,ms,V,capacitor charge IVP,solver,3.1606027941427883,3.1606027941427883,0.0,6.421205588285576e-08,True,True
+electrical,cuda,controls,50,ms,V,capacitor charge IVP,solver,4.966310265004573,4.966310265004573,0.0,1.0032620530009146e-07,True,True
+electrical,cuda,held_out,0.37,ms,V,capacitor charge IVP,solver,0.18161932325473273,0.18161932325473273,0.0,4.6323864650946545e-09,True,True
+electrical,cuda,held_out,28.29,ms,V,capacitor charge IVP,solver,4.704640519803089,4.704640519803089,0.0,9.509281039606178e-08,True,True
+magnetism,cuda,controls,0.25,T,m,Lorentz orbit fit,solver,4.000000000000006,4.0,6.217248937900877e-15,8.100000000000012e-08,True,True
+magnetism,cuda,controls,1,T,m,Lorentz orbit fit,solver,0.9999999999999988,1.0,1.2212453270876722e-15,2.0999999999999976e-08,True,True
+magnetism,cuda,controls,3,T,m,Lorentz orbit fit,solver,0.33333333333327003,0.3333333333333333,6.328271240363392e-14,7.6666666666654e-09,True,True
+magnetism,cuda,held_out,0.437,T,m,Lorentz orbit fit,solver,2.2883295194507993,2.288329519450801,1.7763568394002505e-15,4.676659038901599e-08,True,True
+magnetism,cuda,held_out,2.612,T,m,Lorentz orbit fit,solver,0.38284839203667015,0.3828483920367534,8.326672684688674e-14,8.656967840733403e-09,True,True
+optics,cuda,controls,0,°,%,complex boundary amplitudes,algebraic,3.999999999999995,4.000000000000001,5.773159728050814e-15,8.999999999999991e-09,True,True
+optics,cuda,controls,30,°,%,complex boundary amplitudes,algebraic,10.577279114504321,10.577279114504314,7.105427357601002e-15,2.2154558229008642e-08,True,True
+optics,cuda,controls,80,°,%,complex boundary amplitudes,algebraic,100.0,100.0,0.0,2.01e-07,True,True
+optics,cuda,held_out,41.8102,°,%,complex boundary amplitudes,algebraic,99.2452661362506,99.24526613624612,4.490630090003833e-12,1.994905322725012e-07,True,True
+optics,cuda,held_out,41.8104,°,%,complex boundary amplitudes,algebraic,100.0,100.0,0.0,2.01e-07,True,True
+photonics,cuda,controls,-3,,%,aperture quadrature,solver,1.1279208719303845e-27,0.0,1.1279208719303845e-27,1e-09,True,True
+photonics,cuda,controls,0.5,,%,aperture quadrature,solver,40.52847345693482,40.52847345693511,2.913225216616411e-13,8.205694691386964e-08,True,True
+photonics,cuda,controls,3,,%,aperture quadrature,solver,1.1279208719303845e-27,0.0,1.1279208719303845e-27,1e-09,True,True
+photonics,cuda,held_out,0,,%,aperture quadrature,solver,100.0,100.0,0.0,2.01e-07,True,True
+photonics,cuda,held_out,-1.3725,,%,aperture quadrature,solver,4.560884453732324,4.560884453732284,3.9968028886505635e-14,1.012176890746465e-08,True,True
+energy,cuda,controls,300,K,%,closed gas cycle work,solver,0.0,0.0,0.0,1e-09,True,True
+energy,cuda,controls,600,K,%,closed gas cycle work,solver,49.999999999999986,50.0,1.4210854715202004e-14,1.0099999999999998e-07,True,True
+energy,cuda,controls,1000,K,%,closed gas cycle work,solver,70.0,70.0,0.0,1.41e-07,True,True
+energy,cuda,held_out,332.7,K,%,closed gas cycle work,solver,9.828674481514875,9.828674481514877,1.7763568394002505e-15,2.065734896302975e-08,True,True
+energy,cuda,held_out,914.6,K,%,closed gas cycle work,solver,67.19877542094909,67.19877542094905,4.263256414560601e-14,1.353975508418982e-07,True,True
+robotics,cuda,controls,0,°,m,planar transform chain,algebraic,1.75,1.75,0.0,1.35e-09,True,True
+robotics,cuda,controls,90,°,m,planar transform chain,algebraic,1.25,1.25,0.0,1.25e-09,True,True
+robotics,cuda,controls,180,°,m,planar transform chain,algebraic,0.25000000000000006,0.25,5.551115123125783e-17,1.05e-09,True,True
+robotics,cuda,held_out,33.7,°,m,planar transform chain,algebraic,1.6764340676554277,1.676434067655428,2.220446049250313e-16,1.3352868135310857e-09,True,True
+robotics,cuda,held_out,137.12,°,m,planar transform chain,algebraic,0.6806829615586515,0.6806829615586516,1.1102230246251565e-16,1.1361365923117304e-09,True,True
+control,cuda,controls,0,,%,velocity turning point,solver,100.00000000001212,100.0,1.2121859072067309e-11,2.0050000000002425e-05,True,True
+control,cuda,controls,0.5,,%,velocity turning point,solver,16.303353482286308,16.303353482158045,1.2826362194573449e-10,3.3106706964572613e-06,True,True
+control,cuda,controls,1.5,,%,velocity turning point,solver,0.0,0.0,0.0,5e-08,True,True
+control,cuda,held_out,0.283,,%,velocity turning point,solver,39.57529444101817,39.57529444100484,1.332978172285948e-11,7.965058888203634e-06,True,True
+control,cuda,held_out,0.973,,%,velocity turning point,solver,0.00017710418793726035,0.00017710418794183116,4.570806623818702e-15,5.003542083758745e-08,True,True
+dynamics,cuda,controls,0,N·m/rad,rad/s,coupled generalized spectrum,solver,3.132091952673165,3.132091952673165,0.0,1.6264183905346332e-09,True,True
+dynamics,cuda,controls,1,N·m/rad,rad/s,coupled generalized spectrum,solver,3.4365680554879168,3.4365680554879168,0.0,1.6873136110975835e-09,True,True
+dynamics,cuda,controls,5,N·m/rad,rad/s,coupled generalized spectrum,solver,4.450842616853578,4.450842616853578,0.0,1.890168523370716e-09,True,True
+dynamics,cuda,held_out,0.313,N·m/rad,rad/s,coupled generalized spectrum,solver,3.2304798405190525,3.230479840519052,4.440892098500626e-16,1.6460959681038104e-09,True,True
+dynamics,cuda,held_out,3.771,N·m/rad,rad/s,coupled generalized spectrum,solver,4.165573189850347,4.165573189850347,0.0,1.8331146379700695e-09,True,True
+geometry,cuda,controls,0,°,mm,angular velocity IVP,solver,3.0,3.0,0.0,6.1e-08,True,True
+geometry,cuda,controls,90,°,mm,angular velocity IVP,solver,0.33333333333333254,0.3333333333333335,9.43689570931383e-16,7.666666666666651e-09,True,True
+geometry,cuda,controls,360,°,mm,angular velocity IVP,solver,3.0,3.0,0.0,6.1e-08,True,True
+geometry,cuda,held_out,52.83,°,mm,angular velocity IVP,solver,1.944485253105302,1.944485253105303,8.881784197001252e-16,3.988970506210605e-08,True,True
+geometry,cuda,held_out,171.09,°,mm,angular velocity IVP,solver,-2.3011542631086854,-2.3011542631086868,1.3322676295501878e-15,4.702308526217371e-08,True,True
+estimation,cuda,controls,0,m²,m,posterior quadrature,solver,0.0,0.0,0.0,1e-09,True,True
+estimation,cuda,controls,1,m²,m,posterior quadrature,solver,0.8944271909999161,0.8944271909999159,2.220446049250313e-16,1.888854381999832e-08,True,True
+estimation,cuda,controls,16,m²,m,posterior quadrature,solver,1.7888543819998315,1.7888543819998317,2.220446049250313e-16,3.677708763999663e-08,True,True
+estimation,cuda,held_out,0.013,m²,m,posterior quadrature,solver,0.11383271440003548,0.11383271440003545,2.7755575615628914e-17,3.2766542880007096e-09,True,True
+estimation,cuda,held_out,13.47,m²,m,posterior quadrature,solver,1.756173182599328,1.7561731825993283,2.220446049250313e-16,3.612346365198656e-08,True,True
+learning,cuda,controls,0,s⁻¹,m²,noise enumeration,algebraic,1.0004,1.0004,0.0,1.20008e-09,True,True
+learning,cuda,controls,5,s⁻¹,m²,noise enumeration,algebraic,0.2504,0.2504,0.0,1.0500800000000002e-09,True,True
+learning,cuda,controls,20,s⁻¹,m²,noise enumeration,algebraic,1.0004,1.0004,0.0,1.20008e-09,True,True
+learning,cuda,held_out,10.0,s⁻¹,m²,noise enumeration,algebraic,0.000399999999999999,0.0004,1.0299920638612292e-18,1.0000800000000001e-09,True,True
+learning,cuda,held_out,17.33,s⁻¹,m²,noise enumeration,algebraic,0.5376889999999998,0.5376889999999998,0.0,1.1075378e-09,True,True
+probability,cuda,controls,0.1,s,%,absorbing diffusion,solver,0.15654174578356717,0.1565402258002549,1.5199833122703232e-06,3.2308349156713432e-06,True,True
+probability,cuda,controls,1,s,%,absorbing diffusion,solver,31.731050786291448,31.731050786291426,2.1316282072803006e-14,0.0006347210157258289,True,True
+probability,cuda,controls,5,s,%,absorbing diffusion,solver,65.47208455250659,65.47208460185769,4.935110098358564e-08,0.0013095416910501318,True,True
+probability,cuda,held_out,0.173,s,%,absorbing diffusion,solver,1.62063725394187,1.620634327953217,2.9259886531463053e-06,3.251274507883741e-05,True,True
+probability,cuda,held_out,3.417,s,%,absorbing diffusion,solver,58.85245431742907,58.85245439410936,7.668028700891227e-08,0.0011771490863485817,True,True
+computation,cuda,controls,0,,,explicit Euler steps,identity,1.0,1.0,0.0,1.2e-09,True,True
+computation,cuda,controls,30,,,explicit Euler steps,identity,3.2433975100275396,3.2433975100275414,1.7763568394002505e-15,1.648679502005508e-09,True,True
+computation,cuda,controls,80,,,explicit Euler steps,identity,23.049799069873245,23.04979906987329,4.618527782440651e-14,5.609959813974649e-09,True,True
+computation,cuda,held_out,13,,,explicit Euler steps,identity,1.6650735073103882,1.6650735073103888,6.661338147750939e-16,1.3330147014620777e-09,True,True
+computation,cuda,held_out,67,,,explicit Euler steps,identity,13.843112011977077,13.843112011977105,2.842170943040401e-14,3.768622402395416e-09,True,True
+optimization,cuda,controls,0,,,update Jacobian,algebraic,1.0,1.0,0.0,1.2e-09,True,True
+optimization,cuda,controls,0.2,,,update Jacobian,algebraic,0.5999999999999999,0.6,1.1102230246251565e-16,1.12e-09,True,True
+optimization,cuda,controls,0.5,,,update Jacobian,algebraic,1.5,1.5,0.0,1.3e-09,True,True
+optimization,cuda,held_out,0.286,,,update Jacobian,algebraic,0.4299999999999997,0.42999999999999994,2.220446049250313e-16,1.086e-09,True,True
+optimization,cuda,held_out,0.437,,,update Jacobian,algebraic,1.1850000000000003,1.185,2.220446049250313e-16,1.2370000000000002e-09,True,True
+differential,cuda,controls,0,s,,two-rate decay IVP,solver,1.0,1.0,0.0,2.1e-08,True,True
+differential,cuda,controls,5,s,,two-rate decay IVP,solver,0.6065306597126334,0.6065306597126334,0.0,1.3130613194252669e-08,True,True
+differential,cuda,controls,30,s,,two-rate decay IVP,solver,0.04978706836786391,0.049787068367863944,3.469446951953614e-17,1.9957413673572784e-09,True,True
+differential,cuda,held_out,1.23,s,,two-rate decay IVP,solver,0.8842636625608208,0.8842636625608209,1.1102230246251565e-16,1.8685273251216416e-08,True,True
+differential,cuda,held_out,21.67,s,,two-rate decay IVP,solver,0.11452066407502987,0.11452066407502992,5.551115123125783e-17,3.290413281500597e-09,True,True
+signals,cuda,controls,0,Hz,Hz,sample recurrence,algebraic,0.0,0.0,0.0,1e-09,True,True
+signals,cuda,controls,900,Hz,Hz,sample recurrence,algebraic,100.0000000000001,100.0,9.947598300641403e-14,2.010000000000002e-07,True,True
+signals,cuda,controls,1500,Hz,Hz,sample recurrence,algebraic,499.99999999999994,500.0,5.684341886080802e-14,1.001e-06,True,True
+signals,cuda,held_out,171.375,Hz,Hz,sample recurrence,algebraic,171.375,171.375,0.0,3.4375000000000004e-07,True,True
+signals,cuda,held_out,1304.625,Hz,Hz,sample recurrence,algebraic,304.6250000000001,304.625,1.1368683772161603e-13,6.102500000000002e-07,True,True
+verification,cuda,controls,0,,,rational endpoints,definition,2.0,2.0,0.0,1.004e-09,True,True
+verification,cuda,controls,5,,,rational endpoints,definition,0.0625,0.0625,0.0,1.000125e-09,True,True
+verification,cuda,controls,10,,,rational endpoints,definition,0.001953125,0.001953125,0.0,1.00000390625e-09,True,True
+verification,cuda,held_out,3,,,rational endpoints,definition,0.25,0.25,0.0,1.0005e-09,True,True
+verification,cuda,held_out,8,,,rational endpoints,definition,0.0078125,0.0078125,0.0,1.000015625e-09,True,True
+quantum,cuda,controls,1,,,well spectrum,solver,1.0,1.0,0.0,6.0001000000000004e-05,True,True
+quantum,cuda,controls,2,,,well spectrum,solver,3.999990587727929,4.0,9.412272071074312e-06,0.00024000043526367572,True,True
+quantum,cuda,controls,8,,,well spectrum,solver,63.99683750082332,64.0,0.0031624991766818766,0.003839811250049399,True,True
+quantum,cuda,held_out,3,,,well spectrum,solver,8.99994352608448,9.0,5.6473915520882656e-05,0.0005399976115650687,True,True
+quantum,cuda,held_out,7,,,well spectrum,solver,48.998155200901834,49.0,0.0018447990981655948,0.00293989031205411,True,True
+solidstate,cuda,controls,0,π/a,THz,Bloch incidence SVD,solver,1.0243227302801245e-16,0.0,1.0243227302801245e-16,1.0000000000000003e-09,True,True
+solidstate,cuda,controls,0.5,π/a,THz,Bloch incidence SVD,solver,5.219171518797435,5.219171518797434,8.881784197001252e-16,1.143834303759487e-08,True,True
+solidstate,cuda,controls,1,π/a,THz,Bloch incidence SVD,solver,7.3810231462347184,7.381023146234717,1.7763568394002505e-15,1.5762046292469436e-08,True,True
+solidstate,cuda,held_out,0.137,π/a,THz,Bloch incidence SVD,solver,1.576157979071262,1.5761579790712617,4.440892098500626e-16,4.152315958142525e-09,True,True
+solidstate,cuda,held_out,0.713,π/a,THz,Bloch incidence SVD,solver,6.643590744551111,6.643590744551115,3.552713678800501e-15,1.4287181489102224e-08,True,True
+statmech,cuda,controls,100,K,m/s,radial density maximum,solver,203.92600046140325,203.9259994532626,1.0081406571771367e-06,0.00010196400023070162,True,True
+statmech,cuda,controls,300,K,m/s,radial density maximum,solver,353.2101927706314,353.2101920373139,7.333175062740338e-07,0.00017660609638531569,True,True
+statmech,cuda,controls,900,K,m/s,radial density maximum,solver,611.7779983704381,611.7779983597877,1.0650410331436433e-08,0.00030588999918521905,True,True
+statmech,cuda,held_out,243.3,K,m/s,radial density maximum,solver,318.08534005131384,318.08534019124227,1.3992843150845147e-07,0.0001590436700256569,True,True
+statmech,cuda,held_out,786.9,K,m/s,radial density maximum,solver,572.0478700567642,572.0478690528895,1.0038746722784708e-06,0.0002860249350283821,True,True
+relativity,cuda,controls,0,,,boost exponential,algebraic,1.0,1.0,0.0,3.0000000000000004e-09,True,True
+relativity,cuda,controls,0.6,,,boost exponential,algebraic,1.2499999999999998,1.25,2.220446049250313e-16,3.5e-09,True,True
+relativity,cuda,controls,0.99,,,boost exponential,algebraic,7.088812050083477,7.088812050083356,1.2079226507921703e-13,1.5177624100166954e-08,True,True
+relativity,cuda,held_out,0.173,,,boost exponential,algebraic,1.0153090075972937,1.0153090075972937,0.0,3.030618015194587e-09,True,True
+relativity,cuda,held_out,0.983,,,boost exponential,algebraic,5.4464582917002335,5.446458291700192,4.1744385725905886e-14,1.1892916583400468e-08,True,True
+earth,cuda,controls,0,km,s,arrival time difference,identity,0.0,0.0,0.0,1e-09,True,True
+earth,cuda,controls,60,km,s,arrival time difference,identity,7.142857142857142,7.142857142857142,0.0,2.4285714285714285e-09,True,True
+earth,cuda,controls,300,km,s,arrival time difference,identity,35.71428571428571,35.714285714285715,7.105427357601002e-15,8.142857142857142e-09,True,True
+earth,cuda,held_out,43.35,km,s,arrival time difference,identity,5.1607142857142865,5.160714285714286,8.881784197001252e-16,2.0321428571428573e-09,True,True
+earth,cuda,held_out,193.75,km,s,arrival time difference,identity,23.06547619047619,23.06547619047619,0.0,5.613095238095238e-09,True,True
+climate,cuda,controls,0,,K,hemispheric energy balance,solver,278.32139935840075,278.32139935840047,2.8421709430404007e-13,5.576427987168015e-07,True,True
+climate,cuda,controls,0.3,,K,hemispheric energy balance,solver,254.57814011657143,254.5781401165717,2.5579538487363607e-13,5.101562802331429e-07,True,True
+climate,cuda,controls,0.9,,K,hemispheric energy balance,solver,156.51162454403524,156.51162454403527,2.842170943040401e-14,3.1402324908807055e-07,True,True
+climate,cuda,held_out,0.173,,K,hemispheric energy balance,solver,265.413480225737,265.41348022573703,5.684341886080802e-14,5.31826960451474e-07,True,True
+climate,cuda,held_out,0.812,,K,hemispheric energy balance,solver,183.26775575145763,183.26775575145754,8.526512829121202e-14,3.675355115029153e-07,True,True

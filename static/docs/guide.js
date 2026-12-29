@@ -1,3 +1,4 @@
+import {benchmarks,wireBenchmarks} from './benchmarks.js?v=subjects1';
 import {resolution} from './resolution.js?v=aliases-8a19d6be72cf';
 import {motion} from './motion.js?v=aliases-8a19d6be72cf';
 import {ownTask} from './own-task.js?v=aliases-8a19d6be72cf-paths1';
@@ -13,7 +14,7 @@ const run='python -m leansim.examples.kernelir_reach_tube';
 const extra={'leansim[crystal]':"python -m pip install -e '.[crystal]'",'leansim[first-order]':"python -m pip install -e '.[first-order]'",'lap[g4]':"python -m pip install -e './leapharness/leap[g4]'"};
 const groupNames={'pendulum':'Pendulum period','shared-heat':'Heat transfer','crystal-modes':'Crystal vibration','flyby':'Gravitational flyby','spring-step':'Two springs','kettle':'Kettle controller','bounded-factor':'Uncertainty bounds','scene-fork':'Branch a scene','lift-goal':'Lift detection','workcell-names':'Workcell names','pose-slack':'Pose constraints','policy-update':'Policy update','franka-step':'Arm response','held-control':'Action gradients'};
 const groups=[
-  ['Getting started',[['start','Quickstart'],['setup','Installation'],['subjects','Explore by subject'],['robotics','Robotics'],['coverage','Task coverage'],['agents','For agents']]],
+  ['Getting started',[['start','Quickstart'],['setup','Installation'],['subjects','Explore by subject'],['benchmarks','Science benchmarks'],['robotics','Robotics'],['coverage','Task coverage'],['agents','For agents']]],
   ['Worked projects',[["gpu", "GPU batches"], ["own-task", "Train on your own object"], ["resolution", "Adaptive resolution"], ["motion", "Air and inertia"], ["tabletop", "Tabletop manipulation"], ["cloning", "Behavior cloning"], ["rl", "Train with PPO"], ["materials", "Material accuracy"], ["extend", "Extend LeanSim"]]],
   ['Physics',['pendulum','shared-heat','crystal-modes','flyby','spring-step','kettle']],
   ['Simulation',['bounded-factor','scene-fork','lift-goal','workcell-names','pose-slack','franka-step']],
@@ -44,7 +45,8 @@ function projectDoors(){
  <a href="#rl"><b>Train with PPO</b><span>Control ↗</span></a><a href="#materials"><b>Measure error</b><span>Materials ↗</span></a>
  <a href="#resolution"><b>Choose detail</b><span>Physics ↗</span></a>
  <a href="#motion"><b>Wing and seat</b><span>Dynamics ↗</span></a>
- <a href="#extend"><b>Add a law</b><span>Python ↗</span></a></div>`;
+ <a href="#extend"><b>Add a law</b><span>Python ↗</span></a>
+ <a href="#benchmarks"><b>Compare 36 subjects</b><span>Benchmarks ↗</span></a></div>`;
 }
 function start(){
  return header('Quickstart','CPU · Linux · Python 3.10+','Will the servo cross its limit?','Run one feedback controller under 513 different loads. Then bound the probability that its position crosses 0.25 at any of 12 control steps.')+
@@ -120,7 +122,7 @@ function directory(slug){
  const p=s.parameter;const v=s.response;
  const result=esc(String(s.expected).trim()+' '+v.result_unit);
  return header('Subject examples','36 worked values','Explore by subject','Choose a discipline, run the same example in Python or the terminal, then compare it with the web experiment.')+
- `<p>Try eight questions with worked answers in the <a href="library.html">reading guide</a>.</p><div class="chooser"><label>Division<select id="division">${divisions.map(k=>op(k,k,s.division===k)).join('')}</select></label><label>Subject<select id="subject">${subjects.filter(k=>k.division===s.division).map(k=>op(k.id,k.name,k.id===s.id)).join('')}</select></label></div><h3>${esc(s.name)}</h3><p>${esc(s.title)}</p>`+
+ `<p><a href="#benchmarks">Compare accuracy and speed across all 36 subjects</a> or try eight questions in the <a href="library.html">reading guide</a>.</p><div class="chooser"><label>Division<select id="division">${divisions.map(k=>op(k,k,s.division===k)).join('')}</select></label><label>Subject<select id="subject">${subjects.filter(k=>k.division===s.division).map(k=>op(k.id,k.name,k.id===s.id)).join('')}</select></label></div><h3>${esc(s.name)}</h3><p>${esc(s.title)}</p>`+
  table(['Input','Supported range','Example','Expected '+s.result.label.toLowerCase()],[[esc(p.label),esc(p.min+' to '+p.max+' '+p.unit),esc(p.value+' '+p.unit),'<b>'+result+'</b>']])+
  sample('Python',s.code,'py','subject-'+s.id)+sample('Expected output',s.expected.trimEnd(),'out')+
  details('Command and JSON response',sample('Terminal',s.command)+sample('Reference response',JSON.stringify(s.response,null,2),'out'))+
@@ -305,8 +307,9 @@ function show(move=false){
  const previousFocus=document.activeElement?.id;
  plot?.disconnect();fresh();
  const p=workbook.projects.find(x=>x.id===id);
- doc.innerHTML=(p?projectPage(p,header):r?tutorial(r):({start,setup,subjects:()=>directory(sub),agents:()=>agents(sub),robotics,'own-task':()=>ownTask(header),resolution:()=>resolution(header),motion:()=>motion(header),tabletop:()=>tabletop(header),coverage:()=>coverage(header,sub),help})[id]())+pager;
+ doc.innerHTML=(p?projectPage(p,header):r?tutorial(r):({start,setup,benchmarks:()=>benchmarks(header,subjects),subjects:()=>directory(sub),agents:()=>agents(sub),robotics,'own-task':()=>ownTask(header),resolution:()=>resolution(header),motion:()=>motion(header),tabletop:()=>tabletop(header),coverage:()=>coverage(header,sub),help})[id]())+pager;
  document.title=pages[pos][1]+' · LeanSim user guide';
+ if(id==='benchmarks')wireBenchmarks(subjects);
  pick.value=id;
  for(const a of nav.querySelectorAll('a')){
     if(a.hash==='#'+id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
