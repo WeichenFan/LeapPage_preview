@@ -257,3 +257,31 @@ html:has(#reader[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .m-pour-legend > *::before { content: ""; width: 1.1rem; margin: 0 .35rem .2em 0; display:inline-block; border-top: 2px solid; }
 .m-pour-legend a::before { border-top-style: dashed; }
 #pour-scope a { display:inline-block; font-size:.84rem; padding:.36rem 0 .72rem; }
+
+/* Apple shares the catalogue player, tabs and page theme. */
+.m-film-choices.m-apple-tabs {
+  display: grid; grid-template-columns: repeat(5,minmax(0,1fr));
+  column-gap: .25rem; align-items: stretch;
+}
+.m-apple-tabs button {
+  padding: .4rem 0; font-size: .846rem; overflow-wrap: anywhere;
+}
+.m-apple-tabs button[aria-selected=true] {
+  border-color: var(--accent); font-weight: 650; color: var(--ink);
+}
+.m-apple-film { min-width: 0; container-type: inline-size; }
+.m-apple-counts dd { font-size: clamp(.925rem,1.35vw,1.06rem); overflow-wrap: anywhere; }
+.m-apple-counts > div:first-child dd { color: var(--accent); }
+.m-apple-counts > div + div { padding-left: .55rem; border-left: var(--hairline); }
+@container (max-width: 23rem) {
+  .m-film-choices.m-apple-tabs { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .m-apple-tabs button { grid-column: span 2; }
+  .m-apple-tabs button:nth-child(n+4) { grid-column: span 3; }
+}
+@container (max-width: 17rem) {
+  .m-apple-counts { grid-template-columns: 1fr; }
+  .m-apple-counts > div + div { padding-left: 0; border: 0; }
+}
+@media (forced-colors: active) {
+  .m-apple-tabs button[aria-selected=true] { border-bottom-color: Highlight; text-decoration: underline; }
+}

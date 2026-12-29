@@ -87,7 +87,71 @@ for (const key of vesselKeys) {
     pourData.set(key,{remaining,change,trace});
   }
 }
+// One CT specimen, shared among three prescribed section planes.
+const applePath = (key, suffix) => 'static/matter/apple/' + key + '.' + suffix + '?v=ct1';
+const appleCuts = [
+  ['vertical','Vertical','Through the core','A vertical cut opens the central air pocket.', '34.1044'],
+  ['oblique','Oblique','Across the core','Tilting the blade exposes a larger section of the same apple.', '35.9348'],
+  ['recut','Recut','A second cut','After the vertical cut, the blade divides one piece again. The area below counts only the second cut.', '14.5012']
+].map(([key,label,title,line,area]) => ({
+  prefix:key + '-',label,
+  film:{key,title,line,rate:'Guided · 24 fps',metrics:[
+    {label:key === 'recut' ? 'Second cut' : 'Section area',value:area + ' cm²'},
+    {label:'Whole fruit tissue',value:'185.28 mL'}
+  ],method:'LeanSim reconstructed the exterior and an enclosed air pocket from 28 X-ray CT sections of a single Kanzi apple. The section area counts tissue in one plane, once. The volume excludes the pocket. Reported precision describes the calculation on this mesh.',
+  refs:[
+    {label:'Original CT dataset · Zenodo',url:'https://doi.org/10.5281/zenodo.8167285'},
+    {label:'Dataset record · CWI',url:'https://ir.cwi.nl/pub/33295'},
+    {label:'Creative Commons Attribution 4.0',url:'https://creativecommons.org/licenses/by/4.0/'}
+  ]}
+}));
+const isSection = (key,prefix) => key === 'apple' && appleCuts.some(v => v.prefix === prefix);
+const appleId = prefix => prefix ? prefix.slice(0,-1) : 'fall';
+
+const sectionArea = {"vertical":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3.5e-05,0.001037,0.0062,0.018169,0.040756,0.079272,0.149603,0.281402,0.478686,0.745818,1.098158,1.56035,2.111725,2.779763,3.542056,4.401554,5.348267,6.383258,7.508705,8.712232,9.98472,11.317997,12.702797,14.12808,15.580928,16.967919,18.254976,19.493172,20.692975,21.926343,23.199705,24.523239,25.786494,26.978274,28.091229,29.119783,30.05971,30.907451,31.660269,32.318949,32.854864,33.267848,33.576946,33.8018,33.944892,34.012035,34.054333,34.079518,34.093399,34.10031,34.103224,34.104198,34.104386,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439],"oblique":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.3e-05,0.000673,0.004354,0.016526,0.044866,0.098186,0.187812,0.323539,0.514579,0.770318,1.101783,1.522232,2.040336,2.658529,3.378663,4.198874,5.119968,6.145842,7.269462,8.483898,9.780673,11.150528,12.58379,14.071188,15.601187,17.100391,18.445529,19.750232,21.02999,22.383175,23.804251,25.257053,26.645411,27.950479,29.12875,30.206122,31.186527,32.086544,32.909406,33.622722,34.218536,34.703544,35.085325,35.376195,35.586801,35.731727,35.826686,35.884645,35.915992,35.929763,35.933543,35.934593,35.934807,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816],"recut":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0001,0.008485,0.049262,0.180286,0.550036,1.232731,2.318617,3.822271,5.701944,7.940868,10.485047,13.260657,16.155716,18.781827,21.227477,23.802264,26.349816,28.594582,30.489286,32.00566,33.084487,33.707106,33.985475,34.070233,34.098028,34.103943,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10445,34.108459,34.13184,34.20474,34.36333,34.641263,35.060893,35.634375,36.363692,37.2445,38.261455,39.38683,40.584251,41.686947,42.757731,43.920674,44.983006,45.916036,46.704625,47.343742,47.837288,48.192593,48.416886,48.540723,48.591479,48.60435,48.605545,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546]};
+function traceSection(caption,film,clip) {
+  const trace = sectionArea[film.key];
+  const chart = el('div',undefined,'m-pour-trace m-cut-curve');
+  const axis = el('div',undefined,'m-pour-axis');
+  const read = el('span');
+  axis.append(el('span',film.key === 'recut' ? 'Both cuts' : 'Area cut'),read);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 320 52');
+  svg.setAttribute('preserveAspectRatio','none');
+  svg.setAttribute('aria-hidden','true');
+  function draw(d,kind) {
+    const p=document.createElementNS(svg.namespaceURI,'path');
+    p.setAttribute('class',kind);
+    p.setAttribute('d',d);
+    svg.append(p);
+    return p;
+  }
+  const x=i=>(4+i*312/143).toFixed(2);
+  draw('M4 4H316 M4 48H316','trace-guide');
+  draw(trace.map((a,i)=>(i?'L':'M')+x(i)+' '+(48-44*a/50).toFixed(2)).join(' '),'trace-current');
+  const marker=draw('M4 3V49','trace-marker');
+  chart.append(axis,svg);
+  caption.querySelector('.m-apple-counts').before(chart);
+  const details=caption.querySelector('details');
+  details.append(el('p','The curve counts the tissue crossed by the blade in each cut, excluding air. Each plot spans 0 to 50 cm². The second cut adds to the first. The reference geometry assumes a plane of zero thickness. Local compression around the blade is illustrated.'),
+    link('Download the three curves (CSV)','static/matter/apple/areas.csv'));
+  function track(){
+    const i=Math.min(143,Math.max(0,Math.floor((clip.currentTime || 0)*24+1e-5)));
+    marker.setAttribute('d','M'+x(i)+' 3V49');
+    read.textContent=trace[i].toFixed(2)+' cm² · '+(i/24).toFixed(2)+' s';
+  }
+  track();
+  return track;
+}
+
+function appleNotes(notes) {
+  notes.append(el('p','We compared tissue masks on seven sections of that apple left out of the reconstruction. The mean intersection over union was 0.9496 for the reconstruction and 0.8269 for an earlier procedural model scaled to the same dimensions. A score of 1 means the masks overlap exactly.'),
+    el('p','This checks shape on one specimen. The blade and pieces follow prescribed paths. The films do not predict cutting force or fracture. The skin colour, flesh texture, stalk and calyx are illustrations. The properties on the card come from a separate reference.'),
+    el('p','Adapted from D. E. Schut, A. K. Trull and M. Couvée (2023), Dataset of CT scans, slice photographs, and visual browning scores of 120 ‘Kanzi’ apples, CC BY 4.0. LeanSim segmented, interpolated and smoothed the scan of specimen 1, then cut and rendered the resulting mesh.'));
+}
+
 function posterFor(key,prefix) {
+  if (isSection(key,prefix)) return applePath(appleId(prefix),'webp');
   if (prefix === pour.prefix) return pourPath(key) + '.webp' + pourVersion;
   return (prefix === vessel.prefix ? vesselPath : 'static/matter/specimens/') + key + '.webp';
 }
@@ -217,18 +281,21 @@ async function filmFor(key) {
 }
 
 function describeFilm(caption,film) {
+  const cut = appleCuts.some(variant => variant.film === film);
   const heading = el('div',undefined,'m-film-heading');
   const rate = el('span',film.rate,'m-film-rate');
-  rate.prepend(el('span','Playback speed ','unseen'));
+  rate.prepend(el('span',cut ? 'Film rate ' : 'Playback speed ','unseen'));
   heading.append(el('h3',film.title),rate);
   const line = el('p',film.line,'m-film-line');
   line.id = 'film-outcome';
   const stats = el('dl',undefined,'m-film-stats');
-  stats.setAttribute('aria-label','Simulated quantities');
+  stats.setAttribute('aria-label',cut ? 'Reconstructed geometry' : 'Simulated quantities');
+  if (cut) stats.classList.add('m-apple-counts');
   for (const metric of film.metrics) pair(stats,metric.label,metric.value);
 
   const notes = el('details',undefined,'m-film-notes');
-  notes.append(el('summary','Simulation method and sources'),el('p',film.method));
+  notes.append(el('summary',cut ? 'Shape check and CT source' : 'Simulation method and sources'),el('p',film.method));
+  if (cut) appleNotes(notes);
   const refs = el('ul',undefined,'m-links');
   for (const entry of film.refs) {
     const li = el('li'), a = link(entry.label,entry.url);
@@ -249,6 +316,7 @@ function mountFilm(figure,row) {
   const clip = el('video');
   clip.id = 'study-video';
   const hasBottle = vesselKeys.has(row.key);
+  const apple = row.id === 'card:apple';
   const hasPour = pourData.has(row.key);
   clip.preload = 'none';
   clip.playsInline = clip.loop = clip.defaultMuted = clip.muted = true;
@@ -263,6 +331,12 @@ function mountFilm(figure,row) {
   caption.id = 'study-caption';
   stage.append(clip,play);
   figure.append(stage,status,caption);
+  if (apple) {
+    figure.classList.add('m-apple-film');
+    stage.id = 'apple-playback';
+    stage.setAttribute('role','tabpanel');
+    stage.setAttribute('aria-describedby','film-outcome');
+  }
 
   const lifetime = new AbortController();
   const {signal} = lifetime;
@@ -275,6 +349,8 @@ function mountFilm(figure,row) {
   const defaultPrefix = hasPour ? pour.prefix : hasBottle ? vessel.prefix : '';
   let prefix = !requested || requested === 'pour' ? defaultPrefix :
     hasBottle && requested === 'vessel' ? vessel.prefix : '';
+  if (apple) prefix = appleCuts.find(v => v.prefix === requested + '-')?.prefix ??
+    (['drop','fall','test'].includes(requested) ? '' : appleCuts[0].prefix);
   let ready = false, needsClick = manual();
   clip.poster = posterFor(row.key,prefix);
 
@@ -292,7 +368,10 @@ function mountFilm(figure,row) {
       const note = el('p','Film notes are unavailable. See the card for material data.','m-legend');
       note.id = 'film-outcome';
       caption.replaceChildren(note);
-    } else describeFilm(caption,film);
+    } else {
+      describeFilm(caption,film);
+      if (apple && isSection(row.key,prefix)) scrub=traceSection(caption,film,clip);
+    }
     clip.setAttribute('aria-label',row.name + ' · ' + film.title);
     clip.setAttribute('aria-describedby',inPour ? 'film-outcome pour-readings pour-scope' :
       inBottle ? 'film-outcome vessel-scope' : 'film-outcome');
@@ -305,7 +384,9 @@ function mountFilm(figure,row) {
     if (signal.aborted) return;
     if (hasBottle) variants.unshift(hasPour ? {...vessel,label:'Sealed'} : vessel);
     if (hasPour) variants.unshift(pour);
-    const wanted = hasBottle && requested === 'drop' ? '' : requested + '-';
+    if (apple) variants.unshift(...appleCuts);
+    const wanted = (apple && ['drop','fall'].includes(requested)) ||
+      (hasBottle && requested === 'drop') ? '' : requested + '-';
     const first = variants.find(v => v.prefix === wanted) || variants[0];
     prefix = first.prefix;
     describe(first.film);
@@ -314,30 +395,48 @@ function mountFilm(figure,row) {
     if (variants.length === 1) return;
     const choices = el('div',undefined,'m-film-choices');
     if (hasPour) choices.classList.add('m-pour-choices');
-    choices.setAttribute('role','group');
+    if (apple) choices.classList.add('m-apple-tabs');
+    choices.setAttribute('role',apple ? 'tablist' : 'group');
     choices.setAttribute('aria-label','Choose a film for ' + row.name);
     const buttons = variants.map((option,i) => {
       const button = el('button',option.label);
       button.type = 'button';
       button.title = option.film.title;
       if (hasBottle) button.dataset.film = option.prefix ? option.prefix.slice(0,-1) : 'drop';
-      button.setAttribute('aria-pressed',String(option === first));
-      button.setAttribute('aria-controls','study-video study-caption');
+      if (apple) {
+        button.dataset.film = appleId(option.prefix);
+        button.id = 'apple-tab-' + button.dataset.film;
+        button.setAttribute('role','tab');
+        button.setAttribute('aria-controls',stage.id);
+        button.setAttribute('aria-selected',String(option === first));
+        button.tabIndex = option === first ? 0 : -1;
+        if (option === first) stage.setAttribute('aria-labelledby',button.id);
+      } else {
+        button.setAttribute('aria-pressed',String(option === first));
+        button.setAttribute('aria-controls','study-video study-caption');
+      }
       button.addEventListener('click',() => {
         if (option.prefix === prefix) return;
         unload();
         status.textContent = '';
         waitForClick = false;
         prefix = option.prefix;
-        if (hasBottle || requested) {
+        if (apple || hasBottle || requested) {
           const [stem,query] = location.hash.split('?');
           const params = new URLSearchParams(query);
-          if (option === variants[0]) params.delete('film');
+          if (apple) params.set('film',appleId(prefix));
+          else if (option === variants[0]) params.delete('film');
           else params.set('film',prefix ? prefix.slice(0,-1) : 'drop');
           const suffix = params.toString();
           history.replaceState(history.state,'',stem + (suffix ? '?' + suffix : ''));
         }
-        buttons.forEach(b => b.setAttribute('aria-pressed',String(b === button)));
+        if (apple) {
+          stage.setAttribute('aria-labelledby',button.id);
+          buttons.forEach(b => {
+            b.setAttribute('aria-selected',String(b === button));
+            b.tabIndex = b === button ? 0 : -1;
+          });
+        } else buttons.forEach(b => b.setAttribute('aria-pressed',String(b === button)));
         describe(option.film);
         sync();
       },{signal});
@@ -346,9 +445,11 @@ function mountFilm(figure,row) {
     choices.addEventListener('keydown',event => {
       if (event.altKey || event.metaKey || event.ctrlKey) return;
       const direction = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
-      if (!direction) return;
+      const jump = apple && ['Home','End'].includes(event.key);
+      if (!direction && !jump) return;
       event.preventDefault();
-      const target = buttons[(buttons.indexOf(event.target) + direction + buttons.length) % buttons.length];
+      const target = jump ? buttons[event.key === 'Home' ? 0 : buttons.length - 1] :
+        buttons[(buttons.indexOf(event.target) + direction + buttons.length) % buttons.length];
       target.focus();
       target.click();
     },{signal});
@@ -387,7 +488,8 @@ function mountFilm(figure,row) {
     clip.controls = true;
     clip.tabIndex = 0;
     clip.muted = true;
-    if (prefix === pour.prefix) clip.src = pourPath(row.key) + '.mp4' + pourVersion;
+    if (isSection(row.key,prefix)) clip.src = applePath(appleId(prefix),'mp4');
+    else if (prefix === pour.prefix) clip.src = pourPath(row.key) + '.mp4' + pourVersion;
     else if (prefix === vessel.prefix) clip.src = vesselPath + row.key + '.mp4';
     else clip.src = motionPath + prefix + row.key + '.mp4?v=plate7';
     clip.play().catch(error => { if (attempt === ticket) fallback(error); });
@@ -458,8 +560,9 @@ function specimen(row) {
   }, {once:true});
   const hasBottle = vesselKeys.has(row.key), hasPour = pourData.has(row.key);
   if (hasBottle) image.classList.add('m-bottle');
-  image.src = posterFor(row.key,hasPour ? pour.prefix : hasBottle ? vessel.prefix : '');
-  const cue = el('span',hasPour ? 'Pour · 6.5 s' : '0:06','m-film-cue');
+  const apple = row.id === 'card:apple';
+  image.src = posterFor(row.key,apple ? appleCuts[0].prefix : hasPour ? pour.prefix : hasBottle ? vessel.prefix : '');
+  const cue = el('span',apple ? '3 cuts' : hasPour ? 'Pour · 6.5 s' : '0:06','m-film-cue');
   cue.setAttribute('aria-hidden','true');
   view.append(image,cue);
   return view;
@@ -485,7 +588,9 @@ function tile(row) {
     const density = el('p',number(row.properties.rho_kg_m3) + ' kg/m³');
     density.prepend(el('span','Density ','unseen'));
     a.setAttribute('aria-haspopup','dialog');
-    a.append(density,el('span',pourData.has(row.key)
+    a.append(density,el('span',row.id === 'card:apple'
+      ? 'Explore three guided cuts, two material films and the apple card'
+      : pourData.has(row.key)
       ? 'Open the pouring simulation and material details'
       : 'Open the six-second film and material details','unseen'));
   } else {
@@ -647,7 +752,12 @@ function openRecord(row) {
   title.id = 'record-title';
   const category = link(human(row.family) + ' ↗',familyRoute(row.kind,row.family),'m-tag');
   category.setAttribute('aria-label','Browse ' + human(row.family) + ' ' + names[row.kind].toLowerCase());
-  overview.append(category,title,el('p',row.key,'m-key'),el('p',row.summary,'m-abstract'));
+  const intro = row.id === 'card:apple'
+    ? 'Explore three cuts through one apple reconstructed from CT scans. The blade and pieces follow guided paths. LeanSim does not calculate cutting force here.'
+    : row.summary;
+  overview.append(category,title);
+  if (row.key !== 'apple') overview.append(el('p',row.key,'m-key'));
+  overview.append(el('p',intro,'m-abstract'));
   let film;
   if (row.kind === 'card') {
     film = el('figure',undefined,'m-display m-film');
@@ -740,11 +850,12 @@ function setup(data) {
         values.push('sealed bottle tilt');
         if (pourData.has(row.key)) values.push('open bottle pour');
       }
+      if (row.id === 'card:apple') values.push('apple cutting slice CT X-ray tomography fruit Kanzi vertical oblique recut');
       index.set(row,{position:i+1,text:clean(values.join(' '))});
     });
   }
   $('total').textContent = data.counts.card;
-  $('film-total').textContent = 154 + pourData.size;
+  $('film-total').textContent = 154 + pourData.size + appleCuts.length;
   $('water-pour').hidden = !pourData.has('water');
   $('all-pours').hidden = !pourData.size;
   document.querySelector('.m-filters').hidden = false;
