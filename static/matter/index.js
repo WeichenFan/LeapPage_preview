@@ -70,6 +70,35 @@ function external(href) {
   return null;
 }
 const motionPath = 'static/matter/motion/';
+const vesselPath = 'static/matter/vessels/';
+const vesselKeys = new Set(["water","olive_oil","milk","glycerol","ethylene_glycol","ethanol","ester_oil","honey","yogurt"]);
+const vessel = {prefix:'vessel-',label:'Bottle',film:{title:'A level surface'}};
+
+function describeBottle(caption,row,figure) {
+  const heading = el('div',undefined,'m-film-heading');
+  heading.append(el('h3',vessel.film.title),el('span','6 s · 144 frames','m-film-rate'));
+  const line = el('p','As the sealed bottle tilts, the liquid surface stays level. Each equilibrium pose preserves the same volume, 54% of the bottle.','m-film-line');
+  line.id = 'film-outcome';
+  const limits = el('p','We set the appearance in Blender. These poses omit transient flow, viscosity and sloshing.','m-vessel-scope');
+  if (row.key === 'yogurt') limits.append(' Yogurt is an idealized fluidized reference.');
+  limits.id = 'vessel-scope';
+
+  // Keep a copyable link while switching the current player in place.
+  const linkToDrop = link('Open the drop experiment',route(row) + '?film=drop','m-vessel-drop');
+  linkToDrop.setAttribute('aria-controls','study-video study-caption');
+  const arrow = el('span','→');
+  arrow.setAttribute('aria-hidden','true');
+  linkToDrop.append(arrow);
+  linkToDrop.onclick = event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const option = figure.querySelector('button[data-film="drop"]');
+    if (!option) return;
+    event.preventDefault();
+    option.focus();
+    option.click();
+  };
+  caption.replaceChildren(heading,line,limits,linkToDrop);
+}
 let filmIndex, releaseFilm;
 
 async function filmFor(key) {
@@ -138,7 +167,8 @@ function mountFilm(figure,row) {
   const stage = el('div',undefined,'m-film-stage');
   const clip = el('video');
   clip.id = 'study-video';
-  clip.poster = 'static/matter/specimens/' + row.key + '.webp';
+  const hasBottle = vesselKeys.has(row.key);
+  const poster = isBottle => (isBottle ? vesselPath : 'static/matter/specimens/') + row.key + '.webp';
   clip.preload = 'none';
   clip.playsInline = clip.loop = clip.defaultMuted = clip.muted = true;
   clip.tabIndex = -1;
@@ -161,18 +191,25 @@ function mountFilm(figure,row) {
   const manual = () => motion.matches || data.matches || network?.saveData === true;
   let visible = false, suspended = false, waitForClick = false, attempt = 0;
   const requested = new URLSearchParams(location.hash.split('?')[1] || '').get('film');
-  let prefix = '', ready = false, needsClick = manual();
+  let prefix = hasBottle && (!requested || requested === 'vessel') ? vessel.prefix : '';
+  let ready = false, needsClick = manual();
+  clip.poster = poster(prefix === vessel.prefix);
 
   function describe(film) {
-    describeFilm(caption,film);
+    const inBottle = prefix === vessel.prefix;
+    clip.poster = poster(inBottle);
+    if (inBottle) describeBottle(caption,row,figure);
+    else describeFilm(caption,film);
     clip.setAttribute('aria-label',row.name + ' · ' + film.title);
-    clip.setAttribute('aria-describedby','film-outcome');
+    clip.setAttribute('aria-describedby',inBottle ? 'film-outcome vessel-scope' : 'film-outcome');
     play.setAttribute('aria-label','Play ' + film.title + ' for ' + row.name);
   }
 
   filmFor(row.key).then(variants => {
     if (signal.aborted) return;
-    const first = variants.find(v => v.prefix === requested + '-') || variants[0];
+    if (hasBottle) variants.unshift(vessel);
+    const wanted = hasBottle && requested === 'drop' ? '' : requested + '-';
+    const first = variants.find(v => v.prefix === wanted) || variants[0];
     prefix = first.prefix;
     describe(first.film);
     ready = true;
@@ -185,6 +222,7 @@ function mountFilm(figure,row) {
       const button = el('button',option.label);
       button.type = 'button';
       button.title = option.film.title;
+      if (hasBottle && !option.prefix) button.dataset.film = 'drop';
       button.setAttribute('aria-pressed',String(option === first));
       button.setAttribute('aria-controls','study-video study-caption');
       button.addEventListener('click',() => {
@@ -193,9 +231,13 @@ function mountFilm(figure,row) {
         status.textContent = '';
         waitForClick = false;
         prefix = option.prefix;
-        if (requested) {
-          const stem = location.hash.split('?')[0];
-          history.replaceState(history.state,'',stem + (prefix ? '?film=' + prefix.slice(0,-1) : ''));
+        if (hasBottle || requested) {
+          const [stem,query] = location.hash.split('?');
+          const params = new URLSearchParams(query);
+          if (option === variants[0]) params.delete('film');
+          else params.set('film',prefix ? prefix.slice(0,-1) : 'drop');
+          const suffix = params.toString();
+          history.replaceState(history.state,'',stem + (suffix ? '?' + suffix : ''));
         }
         buttons.forEach(b => b.setAttribute('aria-pressed',String(b === button)));
         describe(option.film);
@@ -216,6 +258,7 @@ function mountFilm(figure,row) {
     figure.prepend(choices);
   }).catch(() => {
     if (signal.aborted) return;
+    if (prefix === vessel.prefix) describe(vessel.film);
     ready = true;
     sync();
     caption.append(el('p','Film notes are unavailable. See the card for material data.','m-legend'));
@@ -252,7 +295,9 @@ function mountFilm(figure,row) {
     clip.controls = true;
     clip.tabIndex = 0;
     clip.muted = true;
-    clip.src = motionPath + prefix + row.key + '.mp4?v=plate7';
+    clip.src = prefix === vessel.prefix
+      ? vesselPath + row.key + '.mp4'
+      : motionPath + prefix + row.key + '.mp4?v=plate7';
     clip.play().catch(error => { if (attempt === ticket) fallback(error); });
     if (explicit) clip.focus({preventScroll:true});
   }
@@ -319,7 +364,9 @@ function specimen(row) {
   image.addEventListener('error', () => {
     image.replaceWith(el('span','Illustration unavailable','m-missing'));
   }, {once:true});
-  image.src = 'static/matter/specimens/' + row.key + '.webp';
+  const hasBottle = vesselKeys.has(row.key);
+  if (hasBottle) image.classList.add('m-bottle');
+  image.src = (hasBottle ? vesselPath : 'static/matter/specimens/') + row.key + '.webp';
   const cue = el('span','0:06','m-film-cue');
   cue.setAttribute('aria-hidden','true');
   view.append(image,cue);

@@ -221,3 +221,12 @@ html:has(#reader[open]) { overflow: hidden; scrollbar-gutter: stable; }
 @media (forced-colors: active) {
   .m-film-choices button[aria-pressed=true] { border-bottom-color: Highlight; text-decoration: underline; }
 }
+
+/* The bottle poster, like the film, must keep the entire vessel in view. */
+.m-specimen img.m-bottle { object-fit: contain; background: #090a0b; }
+.m-vessel-scope { margin-top: .65rem; padding-top: .6rem; border-top: var(--hairline);
+  color: var(--text); font-size: .85rem; line-height: 1.5; }
+.m-vessel-drop { display: inline-flex; align-items: center; gap: .5em; min-height: 44px;
+  font-size: .9rem; font-weight: 550; color: var(--ink); }
+.m-vessel-drop span, .m-vessel-drop:hover { color: var(--accent); }
+.m-vessel-drop:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: .2em; }
