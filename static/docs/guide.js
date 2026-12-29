@@ -2,14 +2,14 @@ import {benchmarks,wireBenchmarks} from './benchmarks.js?v=public2';
 import {reportPage,wireReports} from './reports.js?v=modules1';
 import {resolution} from './resolution.js?v=modules1';
 import {motion} from './motion.js?v=modules1';
-import {ownTask} from './own-task.js?v=modules1';
+import {ownTask} from './own-task.js?v=exports3';
 import {projectPage,wireProject,projectJump} from './projects.js?v=1228v';
-import {tabletop,coverage,wireCoverage} from './tabletop.js?v=modules1';
+import {tabletop,coverage,wireCoverage} from './tabletop.js?v=exports3';
 import {$,copy,esc,load,uri,sample,table,apiLink,linked,linkButton,details,fresh,unavailable} from './shared.js';
 const doc=$('article'),nav=$('guide-nav'),pick=$('choose-topic');
-const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=modules1'))).catch(err=>{unavailable(err);return []});
+const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=exports3'))).catch(err=>{unavailable(err);return []});
 const basic='python -m pip install -e .';
-const clone='git clone https://github.com/WeichenFan/LeanSim.git\ncd LeanSim\ngit checkout --detach 8a19d6be72cf9f83b135721986a4ca9cc07652c4';
+const clone='git clone https://github.com/WeichenFan/LeanSim.git\ncd LeanSim\ngit checkout --detach 64bae4d7f0f31573da6392706d1964d78c50b544';
 const venv='python -m venv .venv\n. .venv/bin/activate\n'+basic;
 const run='python -m leapsim.examples.kernelir_reach_tube';
 const extra={'leansim[crystal]':"python -m pip install -e '.[crystal]'",'leansim[first-order]':"python -m pip install -e '.[first-order]'",'lap[g4]':"python -m pip install -e './leapharness/leap[g4]'"};
@@ -91,7 +91,7 @@ function draw(){
  $('value').textContent=t+' / 12';
 }
 function setup(){
- return header('Installation','Local checkout','Choose the smallest install for your task','The examples below use checkout 8a19d6be72. The reference documents LeanSim 0.1.6 at a411ff1. The core package supports Python 3.10 and later. Python 3.11 or 3.12 is a convenient choice for the optional examples here.')+
+ return header('Installation','Local checkout','Choose the smallest install for your task','The CPU examples and API reference use LeanSim 0.1.6 at checkout 64bae4d7. The separate robotics tutorials use revision a411ff1. The core package supports Python 3.10 and later. Python 3.11 or 3.12 is a convenient choice for the optional examples here.')+
  `<h3>1. Open the repository</h3><p>Use an existing checkout if you have one. Cloning requires access to the <a href="https://github.com/WeichenFan/LeanSim">LeanSim repository</a>. You can explore the <a href="./#subjects">web experiments</a> without an account.</p>`+
  sample('Linux shell',clone)+`<h3>2. Create a clean environment</h3><p>Use a fresh environment when switching from the earlier distribution. Installing LeanSim provides LeapSim (<code>leapsim</code>) for tasks and LeapCore (<code>leapcore</code>) for physics. Source directories and <code>LEAPSIM_*</code> variables keep their original names.</p>`+sample('Terminal',venv)+
  sample('Python imports','import leapsim as ls\nfrom leapcore.thermal import Body','py')+
@@ -107,7 +107,7 @@ function setup(){
  details('LEAP inside LeapHarness',`<p>Run these commands at the repository root. The pose examples only need the Python planner. For motion checks, install Lean 4.19.0 with Lake and build the checker in the same checkout.</p>`+
  sample('Terminal',extra['lap[g4]']+'\npython -c "import lap; print(lap.__file__)"')+
  sample('Lean motion checks','(cd leapharness/leap/lean && lake build leaplib-check)\nexport LEAPLIB_CHECK="$PWD/leapharness/leap/lean/.lake/build/bin/leaplib-check"\ntest -x "$LEAPLIB_CHECK"')+
- `<p>After updating an editable installation, run the install line again. Check that the printed path ends in <code>leapharness/leap/python/lap/__init__.py</code>. Prepare a fresh <a href="https://github.com/WeichenFan/LeanSim/tree/a411ff19a5fdedc1efc97f1293bbd2020795549d/leapharness#prepare-the-bundle">observer bundle</a> to keep the planner, checker and source aligned.</p><p>Keep older traces intact. When reading mixed runs, accept both sets of labels.</p>`+
+ `<p>After updating an editable installation, run the install line again. Check that the printed path ends in <code>leapharness/leap/python/lap/__init__.py</code>. Prepare a fresh <a href="https://github.com/WeichenFan/LeanSim/tree/64bae4d7f0f31573da6392706d1964d78c50b544/leapharness#prepare-the-bundle">observer bundle</a> to keep the planner, checker and source aligned.</p><p>Keep older traces intact. When reading mixed runs, accept both sets of labels.</p>`+
  table(['Field','Earlier traces','Current traces'],[
    ['Plan event','<code>leap_plus_plan</code>','<code>leap_plan</code>'],
    ['Controller','<code>leap_plus</code>','<code>leap</code>'],
@@ -198,7 +198,7 @@ ${sample('Audit a walking reward', 'Follow guide.html#rl/tracking. Read all four
  <nav aria-label="Agent cases" id="case-list">${taskLinks(t.id)}</nav></div>
  ${taskBody(t)}</div>
  <h3>Run and report</h3>
- <ol class="instructions"><li>Use an environment with <a href="#setup">LeanSim installed</a>. Extract the kit, enter its directory and inspect the named scripts.</li><li>Read the task, then run it. A match checks the complete printed result. Verify the task’s arithmetic and interpretation separately.</li><li>Record the installed revision and versions. Keep the original inputs, units, observed output and any discrepancy. The reference revision in the kit is <code>${esc(catalog.revision.slice(0,7))}</code>.</li></ol>`+
+ <ol class="instructions"><li>Use an environment with <a href="#setup">LeanSim installed</a>. Extract the kit, enter its directory and inspect the named scripts.</li><li>Read the task, then run it. A match checks the complete printed result. Verify the task’s arithmetic and interpretation separately.</li><li>Record the installed revision and versions. Keep the original inputs, units, observed output and any discrepancy. The kit uses checkout <code>${esc(catalog.revision.slice(0,8))}</code>.</li></ol>`+
  details('Commands and JSON results','<div id="case-commands">'+sample('Terminal',commandText(t.id))+'</div>'+
  table(['Exit code','Meaning'],[['0','Each named script matched its reference stdout.'],['1','Inspect error, stderr, exit_code and both outputs in examples[].'],['2','Check the case ID, catalog and kit integrity.']])+
  `<p>The run command emits a JSON object containing <code>passed</code>, <code>environment</code> and <code>examples</code>. Run only trusted local scripts and packages. The command checks file digests. It does not isolate arbitrary code.</p>`)+

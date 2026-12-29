@@ -101,7 +101,7 @@ const tests = String.raw`python -m unittest -v tests.sim.test_prepare_object \
 
 function assets() {
   return details('Set up Panda, DROID or X5',
-    `<p>For Panda, use the <a href="#tabletop">Franka specification and link bakes</a> from an authorized installation. Adjust <code>DATA</code> before importing LeanSim. For CUDA 13 change <code>cuda12</code> to <code>cuda13</code>. Run commands from the checkout root in one shell.</p>` +
+    `<p>For Panda, use the <a href="#tabletop">Franka specification and link bakes</a> from an authorized installation. Adjust <code>DATA</code> before importing <code>leapsim</code>. For CUDA 13 change <code>cuda12</code> to <code>cuda13</code>. Run commands from the checkout root in one shell.</p>` +
     sample('Shell · CUDA 12 and PyTorch', install) +
     `<p>Check the CUDA runtime, headers, NVRTC and cuBLAS before training. A fresh replay process can still need cuBLAS even when the actor runs on CPU. If Linux cannot locate <code>libcudart</code>, <code>libnvrtc</code> or <code>libcublas</code>, add the matching library directories to <code>LD_LIBRARY_PATH</code> before starting Python. A toolkit may use <code>$CUDA_HOME/lib64</code>. NVIDIA wheels may store each library separately.</p>` +
     table(['World robot','Local input','Absolute command'],[

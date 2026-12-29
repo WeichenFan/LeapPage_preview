@@ -1,6 +1,6 @@
 # LeanSim
 
-> Python examples and API metadata for simulation and model analysis. The reference uses LeanSim 0.1.6 at source revision a411ff19a5fdedc1efc97f1293bbd2020795549d.
+> Python examples and API metadata for simulation and model analysis. The API reference and CPU examples use LeanSim 0.1.6 at [revision 64bae4d7](https://github.com/WeichenFan/LeanSim/tree/64bae4d7f0f31573da6392706d1964d78c50b544).
 
 Install the source distribution in a clean environment with `python -m pip install -e .`. Use `import leapsim as ls` for tasks and `from leapcore.thermal import Body` for physics. Run `leapsim-check --packages-only`. Read API entries by id or alias. Source paths, cache variables and historical result schemas keep their original names.
 
@@ -23,7 +23,7 @@ Install the source distribution in a clean environment with `python -m pip insta
 
 ## Worked projects
 
-For the current imports use [checkout 8a19d6be72](https://github.com/WeichenFan/LeanSim/tree/8a19d6be72cf9f83b135721986a4ca9cc07652c4). The API and case references retain source revision a411ff19a5fdedc1efc97f1293bbd2020795549d. Access to the source repository is required. The CPU kit includes the same API revision. The LEAP planner is inside LeapHarness. From the source root run `python -m pip install -e './leapharness/leap[g4]'` and import `lap`. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
+Use [checkout 64bae4d7](https://github.com/WeichenFan/LeanSim/tree/64bae4d7f0f31573da6392706d1964d78c50b544) for the CPU kit and API. Access to the source repository is required. The [robotics tutorials](https://leansim.org/static/docs/robotics.json) retain their original source revision a411ff19a5fdedc1efc97f1293bbd2020795549d. Report the installed revision alongside the reference used for each comparison. The LEAP planner is inside LeapHarness. From the source root run `python -m pip install -e './leapharness/leap[g4]'` and import `lap`. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
 
 - [GPU batches](https://leansim.org/guide.html#gpu)
 - [Behavior cloning](https://leansim.org/guide.html#cloning)
