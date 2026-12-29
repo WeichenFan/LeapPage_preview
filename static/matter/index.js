@@ -73,6 +73,87 @@ const motionPath = 'static/matter/motion/';
 const vesselPath = 'static/matter/vessels/';
 const vesselKeys = new Set(["water","olive_oil","milk","glycerol","ethylene_glycol","ethanol","ester_oil","honey","yogurt"]);
 const vessel = {prefix:'vessel-',label:'Bottle',film:{title:'A level surface'}};
+const pour = {prefix:'pour-',label:'Pour',film:{title:'Open bottle pour'}};
+const pourPath = key => 'static/matter/pours/' + key;
+const pourVersion = '?v=pours1';
+const pourData = new Map();
+
+// A partial release (or a missing optional module) leaves the original films available.
+const {pours} = await import('./pours.js?v=pours1').catch(() => ({}));
+for (const key of vesselKeys) {
+  if (!pours || !has(pours,key)) continue;
+  const {remaining,change,trace} = pours[key] || {};
+  if (Array.isArray(trace) && trace.length === 157 && [remaining,change,...trace].every(n => Number.isFinite(n) && n >= 0 && n <= 100)) {
+    pourData.set(key,{remaining,change,trace});
+  }
+}
+function posterFor(key,prefix) {
+  if (prefix === pour.prefix) return pourPath(key) + '.webp' + pourVersion;
+  return (prefix === vessel.prefix ? vesselPath : 'static/matter/specimens/') + key + '.webp';
+}
+function share(value) {
+  if (value > 0 && value < .01) return '<0.01';
+  if (value > 99.99 && value < 100) return '>99.99';
+  return String(Number(value.toFixed(2)));
+}
+function describePour(caption,row,clip) {
+  const {remaining,change,trace} = pourData.get(row.key);
+  const heading = el('div',undefined,'m-film-heading');
+  heading.append(el('h3',pour.film.title),el('span','Simulation · 24 fps','m-film-rate'));
+  const line = el('p','Each bottle starts 54% full. The gripper tips it to 105° from upright, then lifts it away.','m-film-line');
+  line.id = 'film-outcome';
+  const stats = el('dl',undefined,'m-film-stats m-pour-stats');
+  stats.id = 'pour-readings';
+  const otherKey = row.key === 'water' ? 'honey' : 'water';
+  const other = pourData.get(otherKey);
+  pair(stats,'Left at 6.5 s',share(remaining) + '%');
+  if (other) pair(stats,otherKey === 'honey' ? 'Honey, same tilt' : 'Water, same tilt',share(other.remaining) + '%');
+  else pair(stats,'Resolution difference',share(change) + ' pp');
+
+  const chart = el('div',undefined,'m-pour-trace');
+  const read = el('span');
+  const axis = el('div',undefined,'m-pour-axis');
+  axis.append(el('span','Volume in bottle'),read);
+  chart.append(axis);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 320 52');
+  svg.setAttribute('preserveAspectRatio','none');
+  svg.setAttribute('aria-hidden','true');
+  const draw = (path,cls) => {
+    const node = document.createElementNS(svg.namespaceURI,'path');
+    node.setAttribute('d',path);
+    node.setAttribute('class',cls);
+    svg.append(node);
+    return node;
+  };
+  draw('M4 4H316 M4 48H316','trace-guide');
+  const y = value => (48 - .44 * value).toFixed(2);
+  const series = data => data.map((v,i) => (i?'L':'M')+(4+2*i)+' '+y(v)).join(' ');
+  if (other) draw(series(other.trace),'trace-other');
+  draw(series(trace),'trace-current');
+  const marker = draw('M4 4V48','trace-marker');
+  chart.append(svg);
+  const note = el('div',undefined,'m-pour-legend');
+  note.append(el('span',row.name));
+  if (other) note.append(link((otherKey === 'honey' ? 'Honey' : 'Water') + ' ↗','#card/'+otherKey+'?film=pour'));
+  chart.append(note);
+  const detail = el('details',undefined,'m-film-notes');
+  detail.id = 'pour-scope';
+  const limits = 'The liquid interacts with the glass and table through wetting and drag. The gripper follows a fixed path. The model omits airflow back into the bottle.' +
+    (row.key === 'yogurt' ? ' Yogurt represents a fluidized sample.' : '');
+  detail.append(el('summary','Model and resolution'),
+    el('p',limits),el('p','The curves show the fraction of the initial liquid volume remaining in each bottle. Changing the particle spacing from 2.0 to 1.6 mm shifted the final reading for '+row.name+' by '+share(change)+' percentage points. This measures numerical sensitivity. Physical accuracy is still untested.'),
+    link('Download both resolutions (CSV)','static/matter/pours/retention.csv'));
+  caption.replaceChildren(heading,line,chart,stats,detail);
+  function track() {
+    const i = Math.max(0,Math.min(156,Math.floor((clip.currentTime || 0)*24+1e-5)));
+    const x = 4 + 2*i;
+    marker.setAttribute('d','M'+x+' 3V49');
+    read.textContent = trace[i].toFixed(1)+'% · '+(i/24).toFixed(2)+' s';
+  }
+  track();
+  return track;
+}
 
 function describeBottle(caption,row,figure) {
   const heading = el('div',undefined,'m-film-heading');
@@ -168,7 +249,7 @@ function mountFilm(figure,row) {
   const clip = el('video');
   clip.id = 'study-video';
   const hasBottle = vesselKeys.has(row.key);
-  const poster = isBottle => (isBottle ? vesselPath : 'static/matter/specimens/') + row.key + '.webp';
+  const hasPour = pourData.has(row.key);
   clip.preload = 'none';
   clip.playsInline = clip.loop = clip.defaultMuted = clip.muted = true;
   clip.tabIndex = -1;
@@ -191,23 +272,39 @@ function mountFilm(figure,row) {
   const manual = () => motion.matches || data.matches || network?.saveData === true;
   let visible = false, suspended = false, waitForClick = false, attempt = 0;
   const requested = new URLSearchParams(location.hash.split('?')[1] || '').get('film');
-  let prefix = hasBottle && (!requested || requested === 'vessel') ? vessel.prefix : '';
+  const defaultPrefix = hasPour ? pour.prefix : hasBottle ? vessel.prefix : '';
+  let prefix = !requested || requested === 'pour' ? defaultPrefix :
+    hasBottle && requested === 'vessel' ? vessel.prefix : '';
   let ready = false, needsClick = manual();
-  clip.poster = poster(prefix === vessel.prefix);
+  clip.poster = posterFor(row.key,prefix);
 
+  let scrub;
+  for (const type of ['timeupdate','loadedmetadata','seeked','playing']) {
+    clip.addEventListener(type,() => scrub?.(),{signal});
+  }
   function describe(film) {
-    const inBottle = prefix === vessel.prefix;
-    clip.poster = poster(inBottle);
-    if (inBottle) describeBottle(caption,row,figure);
-    else describeFilm(caption,film);
+    scrub = null;
+    const inBottle = prefix === vessel.prefix, inPour = prefix === pour.prefix;
+    clip.poster = posterFor(row.key,prefix);
+    if (inPour) scrub = describePour(caption,row,clip);
+    else if (inBottle) describeBottle(caption,row,figure);
+    else if (film.missing) {
+      const note = el('p','Film notes are unavailable. See the card for material data.','m-legend');
+      note.id = 'film-outcome';
+      caption.replaceChildren(note);
+    } else describeFilm(caption,film);
     clip.setAttribute('aria-label',row.name + ' · ' + film.title);
-    clip.setAttribute('aria-describedby',inBottle ? 'film-outcome vessel-scope' : 'film-outcome');
+    clip.setAttribute('aria-describedby',inPour ? 'film-outcome pour-readings pour-scope' :
+      inBottle ? 'film-outcome vessel-scope' : 'film-outcome');
     play.setAttribute('aria-label','Play ' + film.title + ' for ' + row.name);
   }
 
-  filmFor(row.key).then(variants => {
+  filmFor(row.key).catch(() => [
+    {film:{title:'Motion study',missing:true},prefix:'',label:hasBottle ? 'Drop' : 'Film'}
+  ]).then(variants => {
     if (signal.aborted) return;
-    if (hasBottle) variants.unshift(vessel);
+    if (hasBottle) variants.unshift(hasPour ? {...vessel,label:'Sealed'} : vessel);
+    if (hasPour) variants.unshift(pour);
     const wanted = hasBottle && requested === 'drop' ? '' : requested + '-';
     const first = variants.find(v => v.prefix === wanted) || variants[0];
     prefix = first.prefix;
@@ -216,13 +313,14 @@ function mountFilm(figure,row) {
     sync();
     if (variants.length === 1) return;
     const choices = el('div',undefined,'m-film-choices');
+    if (hasPour) choices.classList.add('m-pour-choices');
     choices.setAttribute('role','group');
     choices.setAttribute('aria-label','Choose a film for ' + row.name);
     const buttons = variants.map((option,i) => {
       const button = el('button',option.label);
       button.type = 'button';
       button.title = option.film.title;
-      if (hasBottle && !option.prefix) button.dataset.film = 'drop';
+      if (hasBottle) button.dataset.film = option.prefix ? option.prefix.slice(0,-1) : 'drop';
       button.setAttribute('aria-pressed',String(option === first));
       button.setAttribute('aria-controls','study-video study-caption');
       button.addEventListener('click',() => {
@@ -256,12 +354,6 @@ function mountFilm(figure,row) {
     },{signal});
     choices.append(...buttons);
     figure.prepend(choices);
-  }).catch(() => {
-    if (signal.aborted) return;
-    if (prefix === vessel.prefix) describe(vessel.film);
-    ready = true;
-    sync();
-    caption.append(el('p','Film notes are unavailable. See the card for material data.','m-legend'));
   });
 
   function unload() {
@@ -295,9 +387,9 @@ function mountFilm(figure,row) {
     clip.controls = true;
     clip.tabIndex = 0;
     clip.muted = true;
-    clip.src = prefix === vessel.prefix
-      ? vesselPath + row.key + '.mp4'
-      : motionPath + prefix + row.key + '.mp4?v=plate7';
+    if (prefix === pour.prefix) clip.src = pourPath(row.key) + '.mp4' + pourVersion;
+    else if (prefix === vessel.prefix) clip.src = vesselPath + row.key + '.mp4';
+    else clip.src = motionPath + prefix + row.key + '.mp4?v=plate7';
     clip.play().catch(error => { if (attempt === ticket) fallback(error); });
     if (explicit) clip.focus({preventScroll:true});
   }
@@ -364,10 +456,10 @@ function specimen(row) {
   image.addEventListener('error', () => {
     image.replaceWith(el('span','Illustration unavailable','m-missing'));
   }, {once:true});
-  const hasBottle = vesselKeys.has(row.key);
+  const hasBottle = vesselKeys.has(row.key), hasPour = pourData.has(row.key);
   if (hasBottle) image.classList.add('m-bottle');
-  image.src = (hasBottle ? vesselPath : 'static/matter/specimens/') + row.key + '.webp';
-  const cue = el('span','0:06','m-film-cue');
+  image.src = posterFor(row.key,hasPour ? pour.prefix : hasBottle ? vessel.prefix : '');
+  const cue = el('span',hasPour ? 'Pour · 6.5 s' : '0:06','m-film-cue');
   cue.setAttribute('aria-hidden','true');
   view.append(image,cue);
   return view;
@@ -393,7 +485,9 @@ function tile(row) {
     const density = el('p',number(row.properties.rho_kg_m3) + ' kg/m³');
     density.prepend(el('span','Density ','unseen'));
     a.setAttribute('aria-haspopup','dialog');
-    a.append(density,el('span','Open the six-second film and material details','unseen'));
+    a.append(density,el('span',pourData.has(row.key)
+      ? 'Open the pouring simulation and material details'
+      : 'Open the six-second film and material details','unseen'));
   } else {
     a.append(el('p',row.summary));
   }
@@ -642,10 +736,17 @@ function setup(data) {
       const values = [row.name,row.key,row.family,row.summary,...row.assets,...(row.uses || []),
         ...Object.keys(row.properties).flatMap(k => [k,field(k)]),
         ...(row.series || []).flatMap(s => [s.id,s.property,s.status]),...row.pages];
+      if (kind === 'card' && vesselKeys.has(row.key)) {
+        values.push('sealed bottle tilt');
+        if (pourData.has(row.key)) values.push('open bottle pour');
+      }
       index.set(row,{position:i+1,text:clean(values.join(' '))});
     });
   }
   $('total').textContent = data.counts.card;
+  $('film-total').textContent = 154 + pourData.size;
+  $('water-pour').hidden = !pourData.has('water');
+  $('all-pours').hidden = !pourData.size;
   document.querySelector('.m-filters').hidden = false;
   search.addEventListener('input',updateFilter);
   family.addEventListener('change',updateFilter);

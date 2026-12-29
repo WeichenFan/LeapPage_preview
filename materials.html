@@ -6,8 +6,8 @@
 <meta name="description" content="Explore 100 material cards in LeanSim. Inspect physical properties, temperature limits and sources, then find related models and experiments.">
 <link rel="icon" href="static/img/brand.svg?v=29" type="image/svg+xml">
 <link rel="stylesheet" href="static/paper/edition.css">
-<link rel="stylesheet" href="static/matter/index.css?v=vessels1">
-<script type="module" src="static/matter/index.js?v=vessels1"></script>
+<link rel="stylesheet" href="static/matter/index.css?v=pours1">
+<script type="module" src="static/matter/index.js?v=pours1"></script>
 
 <link rel="stylesheet" href="static/themes/theme.css?v=29">
 <link rel="canonical" href="https://leansim.org/materials.html">
@@ -28,12 +28,12 @@
 <section class="m-opening" aria-labelledby="title">
   <div>
     <h1 id="title">Materials</h1>
-    <p>Watch sand fall, a sealed bottle tilt or a drop spread on a table. Each of the <span id="total">100</span> specimens pairs a short film with physical properties and sources.</p>
-    <div style="display:flex;gap:0 1.75rem;flex-wrap:wrap"><a href="#card" class="m-start">Browse the cards <span aria-hidden="true">↓</span></a><a class="m-start" href="#card/dry_sand">Falling sand <span aria-hidden="true">↗</span></a><a class="m-start" href="#card/water">Bottle tilt <span aria-hidden="true">↗</span></a><a class="m-start" href="#card/olive_oil?film=nozzle">Oil drop <span aria-hidden="true">↗</span></a><a class="m-start" href="#scales">Inside matter <span aria-hidden="true">↓</span></a></div>
+    <p>Watch sand fall, liquid pour from a bottle or a single drop spread on a table. Each of the <span id="total">100</span> specimens pairs a short film with physical properties and sources.</p>
+    <div style="display:flex;gap:0 1.75rem;flex-wrap:wrap"><a href="#card" class="m-start">Browse the cards <span aria-hidden="true">↓</span></a><a class="m-start" href="#card/dry_sand">Falling sand <span aria-hidden="true">↗</span></a><a class="m-start" id="water-pour" href="#card/water?film=pour" hidden>Water pour <span aria-hidden="true">↗</span></a><a class="m-start" href="#card/water?film=vessel">Sealed bottle <span aria-hidden="true">↗</span></a><a class="m-start" href="#card/olive_oil?film=nozzle">Oil drop <span aria-hidden="true">↗</span></a><a class="m-start" href="#scales">Inside matter <span aria-hidden="true">↓</span></a></div>
   </div>
   <figure>
     <img src="static/matter/plate.webp" width="1600" height="900" fetchpriority="high" alt="A studio rendering of the material collection">
-    <figcaption>154 specimen films and 12 views inside matter. Each names the model, the assumptions and the quantities it illustrates.</figcaption>
+    <figcaption><span id="film-total">154</span> specimen films and 12 views inside matter. <a id="all-pours" href="#card?q=bottle+pour" hidden>Browse all pours <span aria-hidden="true">↗</span></a></figcaption>
   </figure>
 </section>
 <section id="collection" aria-labelledby="list-title">
