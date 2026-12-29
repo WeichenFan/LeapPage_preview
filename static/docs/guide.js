@@ -1,5 +1,5 @@
 import {benchmarks,wireBenchmarks} from './benchmarks.js?v=public2';
-import {published,wirePublished} from './s66.js?v=public2';
+import {reportPage,wireReports} from './reports.js?v=public3';
 import {resolution} from './resolution.js?v=aliases-8a19d6be72cf';
 import {motion} from './motion.js?v=aliases-8a19d6be72cf';
 import {ownTask} from './own-task.js?v=aliases-8a19d6be72cf-paths1';
@@ -47,7 +47,7 @@ function projectDoors(){
  <a href="#resolution"><b>Choose detail</b><span>Physics ↗</span></a>
  <a href="#motion"><b>Wing and seat</b><span>Dynamics ↗</span></a>
  <a href="#extend"><b>Add a law</b><span>Python ↗</span></a>
- <a href="#benchmarks"><b>Public benchmarks</b><span>S66 ↗</span></a></div>`;
+ <a href="#benchmarks"><b>Public benchmarks</b><span>View results ↗</span></a></div>`;
 }
 function start(){
  return header('Quickstart','CPU · Linux · Python 3.10+','Will the servo cross its limit?','Run one feedback controller under 513 different loads. Then bound the probability that its position crosses 0.25 at any of 12 control steps.')+
@@ -308,10 +308,10 @@ function show(move=false){
  const previousFocus=document.activeElement?.id;
  plot?.disconnect();fresh();
  const p=workbook.projects.find(x=>x.id===id);
- doc.innerHTML=(p?projectPage(p,header):r?tutorial(r):({start,setup,benchmarks:()=>published(header),checks:()=>benchmarks(header,subjects),subjects:()=>directory(sub),agents:()=>agents(sub),robotics,'own-task':()=>ownTask(header),resolution:()=>resolution(header),motion:()=>motion(header),tabletop:()=>tabletop(header),coverage:()=>coverage(header,sub),help})[id]())+pager;
+ doc.innerHTML=(p?projectPage(p,header):r?tutorial(r):({start,setup,benchmarks:()=>reportPage(header,sub),checks:()=>benchmarks(header,subjects),subjects:()=>directory(sub),agents:()=>agents(sub),robotics,'own-task':()=>ownTask(header),resolution:()=>resolution(header),motion:()=>motion(header),tabletop:()=>tabletop(header),coverage:()=>coverage(header,sub),help})[id]())+pager;
  document.title=pages[pos][1]+' · LeanSim user guide';
  if(id==='checks')wireBenchmarks(subjects);
- if(id==='benchmarks')wirePublished();
+ if(id==='benchmarks')wireReports(sub);
  pick.value=id;
  for(const a of nav.querySelectorAll('a')){
     if(a.hash==='#'+id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
