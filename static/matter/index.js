@@ -79,7 +79,10 @@ const pourVersion = '?v=pours1';
 const pourData = new Map();
 
 // A partial release (or a missing optional module) leaves the original films available.
-const {pours} = await import('./pours.js?v=pours1').catch(() => ({}));
+const [{pours},{experiments}] = await Promise.all([
+  import('./pours.js?v=pours1').catch(() => ({})),
+  import('./lab/catalog.js?v=lab1').catch(() => ({}))
+]);
 for (const key of vesselKeys) {
   if (!pours || !has(pours,key)) continue;
   const {remaining,change,trace} = pours[key] || {};
@@ -87,12 +90,40 @@ for (const key of vesselKeys) {
     pourData.set(key,{remaining,change,trace});
   }
 }
+// Optional object studies share one manifest for the tile, player and chart.
+const studies = new Map();
+const legacySlugs = new Set(['fall','drop','test','pour','vessel','nozzle']);
+const labPath = (key,slug,ext) => 'static/matter/lab/' + key + '/' + slug + '.' + ext;
+const studyFor = (key,prefix) => studies.get(key)?.find(v => v.prefix === prefix);
+function registerStudies(key) {
+  if (key === 'apple' || vesselKeys.has(key) || !experiments || !has(experiments,key)) return;
+  const rows = experiments[key];
+  if (!Array.isArray(rows) || !rows.length) return;
+  const choices = [], slugs = new Set();
+  const text = s => typeof s === 'string' && s.trim().length > 0;
+  for (const e of rows) {
+    // Reject the whole group if its primary or a comparison is incomplete.
+    if (!e || ![e.slug,e.label,e.title,e.line,e.rate,e.method,e.quantity,e.unit].every(text) ||
+        !/^[a-z0-9][a-z0-9_-]*$/.test(e.slug) || legacySlugs.has(e.slug) || slugs.has(e.slug) ||
+        !Array.isArray(e.metrics) || e.metrics.length !== 2 ||
+        !Array.from(e.metrics).every(m => text(m?.label) && text(m?.value)) ||
+        !Array.isArray(e.refs) || !e.refs.length ||
+        !Array.from(e.refs).every(r => Array.isArray(r) && r.length === 2 &&
+          text(r[0]) && text(r[1]) && external(r[1])?.protocol === 'https:') ||
+        !Array.isArray(e.series) || e.series.length !== 144 ||
+        !Array.from(e.series).every(Number.isFinite)) return;
+    slugs.add(e.slug);
+    const refs = e.refs.map(([label,url]) => ({label,url}));
+    choices.push({prefix:e.slug + '-',label:e.label,film:{...e,refs}});
+  }
+  studies.set(key,choices);
+}
 // One CT specimen, shared among three prescribed section planes.
 const applePath = (key, suffix) => 'static/matter/apple/' + key + '.' + suffix + '?v=ct1';
 const appleCuts = [
   ['vertical','Vertical','Through the core','A vertical cut opens the central air pocket.', '34.1044'],
   ['oblique','Oblique','Across the core','Tilting the blade exposes a larger section of the same apple.', '35.9348'],
-  ['recut','Recut','A second cut','After the vertical cut, the blade divides one piece again. The area below counts only the second cut.', '14.5012']
+  ['recut','Recut','A second cut','After the vertical cut, the blade divides one piece again. The chart adds both cuts. The section figure counts only the second cut.', '14.5012']
 ].map(([key,label,title,line,area]) => ({
   prefix:key + '-',label,
   film:{key,title,line,rate:'Guided · 24 fps',metrics:[
@@ -106,7 +137,7 @@ const appleCuts = [
   ]}
 }));
 const isSection = (key,prefix) => key === 'apple' && appleCuts.some(v => v.prefix === prefix);
-const appleId = prefix => prefix ? prefix.slice(0,-1) : 'fall';
+const filmId = prefix => prefix ? prefix.slice(0,-1) : 'fall';
 
 const sectionArea = {"vertical":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3.5e-05,0.001037,0.0062,0.018169,0.040756,0.079272,0.149603,0.281402,0.478686,0.745818,1.098158,1.56035,2.111725,2.779763,3.542056,4.401554,5.348267,6.383258,7.508705,8.712232,9.98472,11.317997,12.702797,14.12808,15.580928,16.967919,18.254976,19.493172,20.692975,21.926343,23.199705,24.523239,25.786494,26.978274,28.091229,29.119783,30.05971,30.907451,31.660269,32.318949,32.854864,33.267848,33.576946,33.8018,33.944892,34.012035,34.054333,34.079518,34.093399,34.10031,34.103224,34.104198,34.104386,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439],"oblique":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.3e-05,0.000673,0.004354,0.016526,0.044866,0.098186,0.187812,0.323539,0.514579,0.770318,1.101783,1.522232,2.040336,2.658529,3.378663,4.198874,5.119968,6.145842,7.269462,8.483898,9.780673,11.150528,12.58379,14.071188,15.601187,17.100391,18.445529,19.750232,21.02999,22.383175,23.804251,25.257053,26.645411,27.950479,29.12875,30.206122,31.186527,32.086544,32.909406,33.622722,34.218536,34.703544,35.085325,35.376195,35.586801,35.731727,35.826686,35.884645,35.915992,35.929763,35.933543,35.934593,35.934807,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816,35.934816],"recut":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0001,0.008485,0.049262,0.180286,0.550036,1.232731,2.318617,3.822271,5.701944,7.940868,10.485047,13.260657,16.155716,18.781827,21.227477,23.802264,26.349816,28.594582,30.489286,32.00566,33.084487,33.707106,33.985475,34.070233,34.098028,34.103943,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10439,34.10445,34.108459,34.13184,34.20474,34.36333,34.641263,35.060893,35.634375,36.363692,37.2445,38.261455,39.38683,40.584251,41.686947,42.757731,43.920674,44.983006,45.916036,46.704625,47.343742,47.837288,48.192593,48.416886,48.540723,48.591479,48.60435,48.605545,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546,48.605546]};
 function traceSection(caption,film,clip) {
@@ -151,7 +182,9 @@ function appleNotes(notes) {
 }
 
 function posterFor(key,prefix) {
-  if (isSection(key,prefix)) return applePath(appleId(prefix),'webp');
+  const study = studyFor(key,prefix);
+  if (study) return labPath(key,study.film.slug,'webp');
+  if (isSection(key,prefix)) return applePath(filmId(prefix),'webp');
   if (prefix === pour.prefix) return pourPath(key) + '.webp' + pourVersion;
   return (prefix === vessel.prefix ? vesselPath : 'static/matter/specimens/') + key + '.webp';
 }
@@ -280,21 +313,21 @@ async function filmFor(key) {
   return variants;
 }
 
-function describeFilm(caption,film) {
+function describeFilm(caption,film,lab = false) {
   const cut = appleCuts.some(variant => variant.film === film);
   const heading = el('div',undefined,'m-film-heading');
   const rate = el('span',film.rate,'m-film-rate');
-  rate.prepend(el('span',cut ? 'Film rate ' : 'Playback speed ','unseen'));
+  rate.prepend(el('span',cut || lab ? 'Film rate ' : 'Playback speed ','unseen'));
   heading.append(el('h3',film.title),rate);
   const line = el('p',film.line,'m-film-line');
   line.id = 'film-outcome';
   const stats = el('dl',undefined,'m-film-stats');
-  stats.setAttribute('aria-label',cut ? 'Reconstructed geometry' : 'Simulated quantities');
+  stats.setAttribute('aria-label',cut ? 'Reconstructed geometry' : lab ? 'Study quantities' : 'Simulated quantities');
   if (cut) stats.classList.add('m-apple-counts');
   for (const metric of film.metrics) pair(stats,metric.label,metric.value);
 
   const notes = el('details',undefined,'m-film-notes');
-  notes.append(el('summary',cut ? 'Shape check and CT source' : 'Simulation method and sources'),el('p',film.method));
+  notes.append(el('summary',cut ? 'Shape check and CT source' : lab ? 'Method, limits and sources' : 'Simulation method and sources'),el('p',film.method));
   if (cut) appleNotes(notes);
   const refs = el('ul',undefined,'m-links');
   for (const entry of film.refs) {
@@ -311,6 +344,86 @@ function describeFilm(caption,film) {
   caption.replaceChildren(heading,line,stats,notes);
 }
 
+// Media time can be rounded to microseconds in either direction.
+const frameAt = t => Math.max(0,Math.min(143,Math.floor((t || 0)*24 + 1e-4)));
+function studyChart(caption,key,film,seek) {
+  const {series,unit,quantity,slug} = film;
+  // Same film clock, same observable, fixed scale when switching tabs.
+  const peers = studies.get(key).map(v => v.film).filter(
+    f => f.quantity === quantity && f.unit === unit && f !== film);
+  let lo = Math.min(...series), hi = Math.max(...series);
+  for (const f of peers) {
+    lo = Math.min(lo,...f.series);
+    hi = Math.max(hi,...f.series);
+  }
+  const chart = el('div',undefined,'m-pour-trace m-lab-chart');
+  const axis = el('div',undefined,'m-pour-axis');
+  const read = el('span',undefined,'m-lab-value');
+  axis.append(el('span',quantity),read);
+  const plot = el('div',undefined,'m-lab-plot');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 320 58');
+  svg.setAttribute('preserveAspectRatio','none');
+  svg.setAttribute('aria-hidden','true');
+  function draw(d,cls) {
+    const path = document.createElementNS(svg.namespaceURI,'path');
+    path.setAttribute('d',d);
+    path.setAttribute('class',cls);
+    svg.append(path);
+    return path;
+  }
+  const x = i => 3 + 314*i/143;
+  const y = v => hi === lo ? 29 : 53 - 48*((v-lo)/(hi-lo));
+  const curve = data => data.map((v,i) => (i?'L':'M') + x(i) + ' ' + y(v)).join(' ');
+  draw('M3 5H317 M3 53H317','trace-guide');
+  if (lo < 0 && hi > 0) draw('M3 '+y(0)+'H317','trace-guide');
+  if (peers.length) draw(curve(peers[0].series),'trace-other');
+  draw(curve(series),'trace-current');
+  const marker = draw('M3 1V57','trace-marker');
+  const slider = el('input');
+  slider.type = 'range';
+  slider.min = '0';
+  slider.max = '143';
+  slider.step = '1';
+  slider.setAttribute('aria-label','Seek by frame · ' + quantity);
+  slider.setAttribute('aria-controls','study-video');
+  slider.addEventListener('input',() => seek(slider.valueAsNumber));
+  plot.append(svg,slider);
+  const footer = el('div',undefined,'m-lab-footer');
+  const dl = link('CSV ↓',labPath(key,slug,'csv'));
+  dl.download = key + '-' + slug + '.csv';
+  dl.setAttribute('aria-label','Download ' + quantity + ' by frame (CSV)');
+  const extent = (hi === lo ? number(lo) : number(lo) + ' to ' + number(hi)) + ' ' + unit;
+  footer.append(el('span',extent),el('span','Drag to seek'),dl);
+  chart.append(axis,plot,footer);
+  if (peers.length) {
+    const legend = el('div',undefined,'m-pour-legend m-lab-legend');
+    const compare = el('button',peers[0].label);
+    compare.type = 'button';
+    compare.setAttribute('aria-label','Switch to ' + peers[0].title);
+    compare.addEventListener('click',() => {
+      const button = document.getElementById('lab-tab-' + peers[0].slug);
+      button?.focus();
+      button?.click();
+    });
+    legend.append(el('span',film.label),compare);
+    chart.append(legend);
+  }
+  caption.querySelector('.m-film-stats').before(chart);
+  let previous = -1;
+  return i => {
+    if (i === previous) return;
+    previous = i;
+    const value = number(series[i]) + ' ' + unit;
+    const stamp = (i/24).toFixed(2) + ' s';
+    marker.setAttribute('d','M' + x(i) + ' 1V57');
+    slider.value = String(i);
+    slider.setAttribute('aria-valuetext','Frame ' + (i+1) + ' of 144, ' + stamp + ' of film, ' + value);
+    read.dataset.frame = String(i);
+    read.textContent = value + ' · ' + stamp;
+  };
+}
+
 function mountFilm(figure,row) {
   const stage = el('div',undefined,'m-film-stage');
   const clip = el('video');
@@ -318,6 +431,7 @@ function mountFilm(figure,row) {
   const hasBottle = vesselKeys.has(row.key);
   const apple = row.id === 'card:apple';
   const hasPour = pourData.has(row.key);
+  const lab = studies.get(row.key), tabs = apple || !!lab;
   clip.preload = 'none';
   clip.playsInline = clip.loop = clip.defaultMuted = clip.muted = true;
   clip.tabIndex = -1;
@@ -331,9 +445,9 @@ function mountFilm(figure,row) {
   caption.id = 'study-caption';
   stage.append(clip,play);
   figure.append(stage,status,caption);
-  if (apple) {
-    figure.classList.add('m-apple-film');
-    stage.id = 'apple-playback';
+  if (tabs) {
+    figure.classList.add(apple ? 'm-apple-film' : 'm-lab-film');
+    stage.id = apple ? 'apple-playback' : 'lab-playback';
     stage.setAttribute('role','tabpanel');
     stage.setAttribute('aria-describedby','film-outcome');
   }
@@ -351,20 +465,69 @@ function mountFilm(figure,row) {
     hasBottle && requested === 'vessel' ? vessel.prefix : '';
   if (apple) prefix = appleCuts.find(v => v.prefix === requested + '-')?.prefix ??
     (['drop','fall','test'].includes(requested) ? '' : appleCuts[0].prefix);
+  if (lab) prefix = lab.find(v => v.film.slug === requested)?.prefix ??
+    (['drop','fall','test'].includes(requested) ? '' : lab[0].prefix);
   let ready = false, needsClick = manual();
   clip.poster = posterFor(row.key,prefix);
 
-  let scrub;
+  let scrub, readFrame, clock = null, pendingFrame = null;
+  const frameEvents = typeof clip.requestVideoFrameCallback === 'function';
+  function stopClock() {
+    if (clock === null) return;
+    if (frameEvents) clip.cancelVideoFrameCallback(clock);
+    else cancelAnimationFrame(clock);
+    clock = null;
+  }
+  function tick() {
+    if (clock !== null || !readFrame || clip.paused || signal.aborted) return;
+    const advance = (_,metadata) => {
+      clock = null;
+      if (!readFrame || clip.paused || signal.aborted) return;
+      readFrame(frameAt(metadata?.mediaTime ?? clip.currentTime));
+      tick();
+    };
+    clock = frameEvents ? clip.requestVideoFrameCallback(advance) : requestAnimationFrame(advance);
+  }
+  function seekStudy(i) {
+    if (!readFrame || signal.aborted) return;
+    // Seeking is explicit even for a reader who disabled autoplay.
+    ++attempt;
+    stopClock();
+    clip.pause();
+    readFrame(i);
+    if (!clip.hasAttribute('src')) start(true,true);
+    if (clip.readyState) {
+      pendingFrame = null;
+      clip.currentTime = i/24;
+    }
+    else pendingFrame = i;
+  }
+  clip.addEventListener('loadedmetadata',() => {
+    if (readFrame && pendingFrame !== null) {
+      clip.currentTime = pendingFrame/24;
+      pendingFrame = null;
+    }
+  },{signal});
+  clip.addEventListener('playing',tick,{signal});
+  clip.addEventListener('pause',stopClock,{signal});
   for (const type of ['timeupdate','loadedmetadata','seeked','playing']) {
-    clip.addEventListener(type,() => scrub?.(),{signal});
+    clip.addEventListener(type,() => {
+      scrub?.();
+      if (readFrame && pendingFrame === null && !clip.seeking &&
+          (clip.paused || !frameEvents || type !== 'timeupdate')) readFrame(frameAt(clip.currentTime));
+    },{signal});
   }
   function describe(film) {
-    scrub = null;
+    scrub = readFrame = null;
     const inBottle = prefix === vessel.prefix, inPour = prefix === pour.prefix;
     clip.poster = posterFor(row.key,prefix);
     if (inPour) scrub = describePour(caption,row,clip);
     else if (inBottle) describeBottle(caption,row,figure);
-    else if (film.missing) {
+    else if (studyFor(row.key,prefix)) {
+      describeFilm(caption,film,true);
+      readFrame = studyChart(caption,row.key,film,seekStudy);
+      readFrame(0);
+    } else if (film.missing) {
       const note = el('p','Film notes are unavailable. See the card for material data.','m-legend');
       note.id = 'film-outcome';
       caption.replaceChildren(note);
@@ -385,7 +548,11 @@ function mountFilm(figure,row) {
     if (hasBottle) variants.unshift(hasPour ? {...vessel,label:'Sealed'} : vessel);
     if (hasPour) variants.unshift(pour);
     if (apple) variants.unshift(...appleCuts);
-    const wanted = (apple && ['drop','fall'].includes(requested)) ||
+    if (lab) {
+      if (variants[0].film.title.includes('crosswind')) variants[0].label = 'Beads';
+      variants.unshift(...lab);
+    }
+    const wanted = (tabs && ['drop','fall'].includes(requested)) ||
       (hasBottle && requested === 'drop') ? '' : requested + '-';
     const first = variants.find(v => v.prefix === wanted) || variants[0];
     prefix = first.prefix;
@@ -396,16 +563,17 @@ function mountFilm(figure,row) {
     const choices = el('div',undefined,'m-film-choices');
     if (hasPour) choices.classList.add('m-pour-choices');
     if (apple) choices.classList.add('m-apple-tabs');
-    choices.setAttribute('role',apple ? 'tablist' : 'group');
+    if (lab) choices.classList.add('m-lab-tabs');
+    choices.setAttribute('role',tabs ? 'tablist' : 'group');
     choices.setAttribute('aria-label','Choose a film for ' + row.name);
     const buttons = variants.map((option,i) => {
       const button = el('button',option.label);
       button.type = 'button';
       button.title = option.film.title;
       if (hasBottle) button.dataset.film = option.prefix ? option.prefix.slice(0,-1) : 'drop';
-      if (apple) {
-        button.dataset.film = appleId(option.prefix);
-        button.id = 'apple-tab-' + button.dataset.film;
+      if (tabs) {
+        button.dataset.film = filmId(option.prefix);
+        button.id = (apple ? 'apple-tab-' : 'lab-tab-') + button.dataset.film;
         button.setAttribute('role','tab');
         button.setAttribute('aria-controls',stage.id);
         button.setAttribute('aria-selected',String(option === first));
@@ -421,16 +589,16 @@ function mountFilm(figure,row) {
         status.textContent = '';
         waitForClick = false;
         prefix = option.prefix;
-        if (apple || hasBottle || requested) {
+        if (tabs || hasBottle || requested) {
           const [stem,query] = location.hash.split('?');
           const params = new URLSearchParams(query);
-          if (apple) params.set('film',appleId(prefix));
+          if (tabs) params.set('film',filmId(prefix));
           else if (option === variants[0]) params.delete('film');
           else params.set('film',prefix ? prefix.slice(0,-1) : 'drop');
           const suffix = params.toString();
           history.replaceState(history.state,'',stem + (suffix ? '?' + suffix : ''));
         }
-        if (apple) {
+        if (tabs) {
           stage.setAttribute('aria-labelledby',button.id);
           buttons.forEach(b => {
             b.setAttribute('aria-selected',String(b === button));
@@ -445,7 +613,7 @@ function mountFilm(figure,row) {
     choices.addEventListener('keydown',event => {
       if (event.altKey || event.metaKey || event.ctrlKey) return;
       const direction = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
-      const jump = apple && ['Home','End'].includes(event.key);
+      const jump = tabs && ['Home','End'].includes(event.key);
       if (!direction && !jump) return;
       event.preventDefault();
       const target = jump ? buttons[event.key === 'Home' ? 0 : buttons.length - 1] :
@@ -458,6 +626,8 @@ function mountFilm(figure,row) {
   });
 
   function unload() {
+    stopClock();
+    pendingFrame = null;
     if (!clip.hasAttribute('src')) return;
     // A pending play() can reject after a fast page change. Invalidate it first.
     ++attempt;
@@ -466,7 +636,9 @@ function mountFilm(figure,row) {
     clip.controls = false;
     clip.tabIndex = -1;
     clip.removeAttribute('src');
+    clip.preload = 'none';
     clip.load();
+    readFrame?.(0);
     play.hidden = false;
   }
   function fallback(error) {
@@ -478,7 +650,7 @@ function mountFilm(figure,row) {
     }
     if (focused) play.focus({preventScroll:true});
   }
-  function start(explicit) {
+  function start(explicit,still = false) {
     if (!ready || signal.aborted || !reader.open || suspended || document.hidden || clip.hasAttribute('src')) return;
     if (!explicit && (manual() || waitForClick || !visible)) return;
     const ticket = ++attempt;
@@ -488,10 +660,14 @@ function mountFilm(figure,row) {
     clip.controls = true;
     clip.tabIndex = 0;
     clip.muted = true;
-    if (isSection(row.key,prefix)) clip.src = applePath(appleId(prefix),'mp4');
+    const active = studyFor(row.key,prefix);
+    if (still) clip.preload = 'metadata';
+    if (active) clip.src = labPath(row.key,active.film.slug,'mp4');
+    else if (isSection(row.key,prefix)) clip.src = applePath(filmId(prefix),'mp4');
     else if (prefix === pour.prefix) clip.src = pourPath(row.key) + '.mp4' + pourVersion;
     else if (prefix === vessel.prefix) clip.src = vesselPath + row.key + '.mp4';
     else clip.src = motionPath + prefix + row.key + '.mp4?v=plate7';
+    if (still) return;
     clip.play().catch(error => { if (attempt === ticket) fallback(error); });
     if (explicit) clip.focus({preventScroll:true});
   }
@@ -561,8 +737,9 @@ function specimen(row) {
   const hasBottle = vesselKeys.has(row.key), hasPour = pourData.has(row.key);
   if (hasBottle) image.classList.add('m-bottle');
   const apple = row.id === 'card:apple';
-  image.src = posterFor(row.key,apple ? appleCuts[0].prefix : hasPour ? pour.prefix : hasBottle ? vessel.prefix : '');
-  const cue = el('span',apple ? '3 cuts' : hasPour ? 'Pour · 6.5 s' : '0:06','m-film-cue');
+  const lab = studies.get(row.key);
+  image.src = posterFor(row.key,lab ? lab[0].prefix : apple ? appleCuts[0].prefix : hasPour ? pour.prefix : hasBottle ? vessel.prefix : '');
+  const cue = el('span',lab?.length > 1 ? lab.length + ' studies' : apple ? '3 cuts' : hasPour ? 'Pour · 6.5 s' : '0:06','m-film-cue');
   cue.setAttribute('aria-hidden','true');
   view.append(image,cue);
   return view;
@@ -590,6 +767,8 @@ function tile(row) {
     a.setAttribute('aria-haspopup','dialog');
     a.append(density,el('span',row.id === 'card:apple'
       ? 'Explore three guided cuts, two material films and the apple card'
+      : studies.has(row.key)
+      ? 'Explore ' + studies.get(row.key)[0].film.title + ' and material details'
       : pourData.has(row.key)
       ? 'Open the pouring simulation and material details'
       : 'Open the six-second film and material details','unseen'));
@@ -851,11 +1030,21 @@ function setup(data) {
         if (pourData.has(row.key)) values.push('open bottle pour');
       }
       if (row.id === 'card:apple') values.push('apple cutting slice CT X-ray tomography fruit Kanzi vertical oblique recut');
+      if (kind === 'card') {
+        registerStudies(row.key);
+        if (studies.has(row.key)) {
+          values.push('object study');
+          for (const {film} of studies.get(row.key)) values.push(film.label,film.title,film.quantity,film.slug);
+        }
+      }
       index.set(row,{position:i+1,text:clean(values.join(' '))});
     });
   }
   $('total').textContent = data.counts.card;
-  $('film-total').textContent = 154 + pourData.size + appleCuts.length;
+  const additionalFilms = Array.from(studies.values()).reduce((n,rows) => n + rows.length,0);
+  $('film-total').textContent = 154 + pourData.size + appleCuts.length + additionalFilms;
+  if ($('all-labs')) $('all-labs').hidden = !additionalFilms;
+  if ($('banana-study')) $('banana-study').hidden = !studies.has('banana');
   $('water-pour').hidden = !pourData.has('water');
   $('all-pours').hidden = !pourData.size;
   document.querySelector('.m-filters').hidden = false;
@@ -877,7 +1066,7 @@ function setup(data) {
   reader.addEventListener('click',event => { if (event.target === reader) dismiss(); });
   reader.addEventListener('keydown',event => {
     // Arrow keys on the native player belong to its seek and volume controls.
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.target.closest('video')) return;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.target.closest('video,input[type=range]')) return;
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       event.preventDefault();
       step(event.key === 'ArrowRight' ? 1 : -1);
