@@ -1,3 +1,4 @@
+import {emps} from './emps-data.js?v=public5';
 import {heat} from './heat-data.js?v=public4';
 import {scores,seconds,exportError} from './steel-data.js?v=public3';
 import {table} from './benchmarks.js?v=public2';
@@ -5,7 +6,7 @@ import {details} from './shared.js';
 import {published as molecules,wirePublished} from './s66.js?v=public2';
 
 const links=key=>'<nav class="action-links" aria-label="Public benchmark datasets">'+
- [['','Overview'],['s66','S66'],['steels','Matbench steels'],['heat','TCLab']].map(([id,label])=>
+ [['','Overview'],['s66','S66'],['steels','Matbench steels'],['heat','TCLab'],['emps','EMPS']].map(([id,label])=>
   id===key?'<strong aria-current="page">'+label+'</strong>':'<a href="#benchmarks'+(id?'/'+id:'')+'">'+label+'</a>').join('')+'</nav>';
 const lead='https://github.com/materialsproject/matbench/blob/102cff4f2765abf6222348b98e65f65957b6e77e/docs/Leaderboards%20Per-Task/matbench_v0.1_matbench_steels/index.html';
 const methods=[['extra_trees','Extra Trees'],['blend','Ensemble'],['relu','Neural map'],['ridge','Ridge regression'],['median','Training median']];
@@ -17,11 +18,13 @@ function overview(header){
  ['Public test','Scope','Method','Error'],
  [['<a href="#benchmarks/s66">S66 ↗</a>','66 molecular pairs','ωB97M-V · QZVP','<b>0.140 kcal/mol</b> MAE'],
  ['<a href="#benchmarks/steels">Matbench steels ↗</a>','312 measured alloys','Extra Trees','<b>'+fmt(scores.extra_trees.mean_fold_mae)+' MPa</b> MAE'],
- ['<a href="#benchmarks/heat">TCLab ↗</a>','1,198 sensor readings','Variable heat loss','<b>'+heat.learned.rmse_K.toFixed(3)+' K</b> RMSE']],'overview')+
+ ['<a href="#benchmarks/heat">TCLab ↗</a>','1,198 sensor readings','Variable heat loss','<b>'+heat.learned.rmse_K.toFixed(3)+' K</b> RMSE'],
+ ['<a href="#benchmarks/emps">EMPS ↗</a>','24,821 motor positions','Symmetric drag','<b>'+fmt(emps.tied.rmse_mm)+' mm</b> RMSE']],'overview')+
  '<h3>What did LeanCore change?</h3>'+
  '<p><a href="#benchmarks/s66">Molecular binding.</a> Starting the GPU4PySCF calculation from two isolated electron densities cut summed solver time from 475.8 to 434.1 seconds at the larger basis. The choice of basis accounted for the improvement in accuracy.</p>'+
  '<p><a href="#benchmarks/steels">Steel strength.</a> The Extra Trees baseline predicted the onset of plastic deformation more accurately than the preselected ensemble. The neural map ran inside KernelIR. The experiment measures yield strength from composition alone.</p>'+
  '<p><a href="#benchmarks/heat">Heat transfer.</a> We fitted a temperature-dependent heat loss to a two-heater experiment. On the separate validation run, this term slightly reduced the error across the two sensors.</p>'+
+ '<p><a href="#benchmarks/emps">Motor friction.</a> Learning how drag varies with speed reduced position error from 9.61 to 5.33 mm. On the held-out pulses, a simpler fit reached 4.70 mm.</p>'+
  '<p class="small">These are our measurements, with no official leaderboard submission. The separate <a href="#checks">formula checks</a> cover numerical agreement and batching for 36 teaching examples.</p></div>';
 }
 function materials(header){
@@ -105,10 +108,61 @@ function wireHeat(){
  }));
  draw();
 }
+const motorMethods=[
+ ['refined','Directional drag'],['source_coefficients','Fixed coefficients'],['tied','Symmetric drag'],
+ ['independent','Directional start'],['single','One transition'],['smooth','Smooth friction'],
+ ['impulse','Impulse · directional'],['shared','Impulse · symmetric'],['one_knee','Impulse · one transition']
+];
+function motor(header){
+ const row=([key,name])=>{
+  const s=emps[key], rms=s.rmse_mm.toFixed(2);
+  return [name,key==='refined'?'<b>'+rms+'</b>':rms,s.mae_mm.toFixed(2),s.peak_mm.toFixed(2)];
+ };
+ return header('Public benchmarks','Motor friction','EMPS · Motor position','Can a motor model follow a new sequence of pulses after its position sensor goes silent?')+
+ '<div class="science" id="motor-results">'+links('emps')+
+ '<p class="small"><a href="https://www.nonlinearbenchmark.org/benchmarks/emps">Original experiment ↗</a> &nbsp; · &nbsp; <a href="static/docs/emps-scores.csv" download>Scores ↓</a> &nbsp; · &nbsp; <a href="static/docs/emps-predictions.csv" download>Predictions ↓</a></p>'+
+ '<p>We gave each model the first 20 positions and the drive signal. The model we chose before testing reduced the root mean square error by <b>44.5%</b> over the next 24,821 positions, from 9.61 to 5.33 mm. A simpler model with the same friction in both directions reached 4.70 mm.</p>'+
+ '<h3>Where does the motor drift?</h3>'+
+ '<div class="bench-controls"><label><span class="bench-hidden">Compare directional drag with</span><select id="motor-model">'+
+ motorMethods.slice(1).map(([key,label])=>'<option value="'+key+'">'+label+'</option>').join('')+'</select></label></div>'+
+ '<figure style="margin:0"><div id="motor-chart"></div><figcaption class="small" id="motor-summary" aria-live="polite"></figcaption></figure>'+
+ '<p>Each point averages predicted minus measured position over 250 ms. The final window spans 71 ms. A positive error means the model placed the carriage too far along the positive axis.</p>'+
+ table('Table 1. Errors in millimetres at every scored millisecond. Bold marks the preselected model. Peak is the largest absolute error.',
+ ['Friction model','RMSE','MAE','Peak'],motorMethods.map(row),'overview')+
+ '<p>For context, a <a href="https://pure.tue.nl/ws/portalfiles/portal/342768133/1-s2.0-S2405896324013545-main.pdf#page=6">published comparison</a> reports 5.17 mm for polynomial NARX and 4.61 mm for CT-SUBNET (Tables 3 and 4). Both figures come from other studies.</p>'+
+ details('How we fitted and tested the models',
+ '<p>We fitted drag as a piecewise linear function of speed on <code>DATA_EMPS.mat</code>. The slope stays nonnegative. At each millisecond we apply the drive force, solve for velocity with friction and advance the carriage. Inverting the segments in advance lets LeanCore run this implicit step without a root search.</p>'+
+ '<p>The impulse models fit changes in momentum over short windows. We refined four models by reducing position errors across entire trajectories. Directional drag starts from a symmetric fit and then allows the two directions to differ. Directional start fits the two sides separately from the beginning. We also tested symmetric drag and a simpler curve with one transition on each side.</p>'+
+ '<p>We selected directional drag using the worst remaining error after fitting 10,000, 15,000 or 20,000 training samples. These intervals overlap. We then fitted the full training record and froze the models. We used the <a href="https://github.com/MaartenSchoukens/nonlinear_benchmarks/blob/f9fb3883086870a27b31917ccde1f78c95d53cb2/submission_examples/EMPS.py">EMPS scoring protocol</a> on <code>DATA_EMPS_PULSES.mat</code>. Each prediction uses the recorded drive signal scaled by the training calibration. No later measurement corrects the forecast.</p>'+
+ '<p>The fixed control uses the authors’ coefficients in our open-loop integrator. Their example uses feedback. Our seven piecewise linear models agreed with CPU forecasts within 1.8 × 10<sup>−14</sup> m on an H100. That checks the implementation. A single pulse experiment cannot establish a unique mechanism for friction.</p>')+
+ '<h3>Data and software</h3><p class="small">A. Janot, M. Gautier and M. Brunot, <a href="https://www.nonlinearbenchmark.org/benchmarks/emps">Electro-Mechanical Positioning System</a> (2019). The prediction file uses zero-based sample indices and metres.</p>'+
+ '<div class="action-links"><a href="#benchmarks">All public benchmarks ↗</a><a href="#checks">Internal formula checks ↗</a></div></div>';
+}
+function wireMotor(){
+ const root=document.getElementById('motor-results');
+ const menu=root.querySelector('#motor-model'), where=root.querySelector('#motor-chart');
+ function draw(){
+  const key=menu.value;
+  const label=motorMethods.find(m=>m[0]===key)[1];
+  const wide=where.clientWidth>520;
+  const w=wide?640:348,h=wide?206:180;
+  const x=s=>38+(w-60)*s/25, y=k=>22+(h-56)*(.5-k/60);
+  const path=(list,ink,dash)=>'<polyline stroke="'+ink+'" fill="none" stroke-width="2.1" stroke-linejoin="round" stroke-dasharray="'+dash+'" points="'+list.map((v,i)=>x(i===99?24.805:.1445+.25*i).toFixed(2)+','+y(v).toFixed(2)).join(' ')+'"/>';
+  const text=(a,b,label,anchor='end')=>'<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'" font-size="12" fill="currentColor">'+label+'</text>';
+  where.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" style="display:block;width:100%" role="img" aria-label="Signed motor position errors in millimetres over the pulse experiment">'+
+    [-30,-15,0,15,30].map(k=>'<path d="M38 '+y(k)+'H'+(w-22)+'" stroke="currentColor" opacity="'+(k===0 ? .6 : .16)+'"/>'+text(31,y(k)+4,k>0?'+'+k:k)).join('')+
+    [0,5,10,15,20,25].map(s=>text(x(s),h-12,s===25?'25 s':s,'middle')).join('')+text(5,14,'mm','start')+
+    path(emps[key].trace,'currentColor','5 4')+path(emps.refined.trace,'var(--accent)','none')+'</svg>';
+  root.querySelector('#motor-summary').innerHTML='<b style="color:var(--accent)">Directional drag</b> · '+fmt(emps.refined.rmse_mm)+' mm RMSE. Dashed line · '+label+' · '+fmt(emps[key].rmse_mm)+' mm RMSE.';
+ }
+ menu.addEventListener('change',draw);
+ draw();
+}
 export function reportPage(header,slug){
+ if(slug==='emps')return motor(header);
  if(slug==='heat')return heating(header);
  if(slug==='steels')return materials(header);
  if(slug==='s66')return molecules((...args)=>header(...args)+links('s66'));
  return overview(header);
 }
-export function wireReports(slug){if(slug==='heat')wireHeat();if(slug==='s66')wirePublished();}
+export function wireReports(slug){if(slug==='emps')wireMotor();if(slug==='heat')wireHeat();if(slug==='s66')wirePublished();}
