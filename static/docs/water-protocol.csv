@@ -1,0 +1,7 @@
+task,engine,adaqc_package,exchange,basis_functions,cycles,reported_s,run_many_wall_s,energy_Eh
+scale_water_016_df_dft_r2scan_def2_svp,adaqc,1.0,none,384,12,3.506631,117.13495159056038,-1221.1503557302576
+scale_water_016_df_dft_r2scan_def2_svp,stock,1.0,none,384,12,3.378396,58.86754673719406,-1221.1503557302567
+scale_water_032_df_dft_wb97m_v_def2_tzvp,adaqc,1.0,density-fitted,1376,11,11.373169,99.11707227025181,-2445.814914333646
+scale_water_032_df_dft_wb97m_v_def2_tzvp,stock,1.0,density-fitted,1376,11,10.642763,66.37334316968918,-2445.814914333643
+scale_water_064_df_dft_b3lyp_def2_svp,adaqc,1.0,density-fitted,1536,12,13.361639,88.79754751361907,-4887.283231710004
+scale_water_064_df_dft_b3lyp_def2_svp,stock,1.0,density-fitted,1536,12,13.156932,118.49866480380297,-4887.28323171
