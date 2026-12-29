@@ -79,9 +79,10 @@ const pourVersion = '?v=pours1';
 const pourData = new Map();
 
 // A partial release (or a missing optional module) leaves the original films available.
-const [{pours},{experiments}] = await Promise.all([
+const [{pours},{experiments},{thermal}] = await Promise.all([
   import('./pours.js?v=pours1').catch(() => ({})),
-  import('./lab/catalog.js?v=lab1').catch(() => ({}))
+  import('./lab/catalog.js?v=lab1').catch(() => ({})),
+  import('./lab/thermal.js?v=foundry1').catch(() => ({}))
 ]);
 for (const key of vesselKeys) {
   if (!pours || !has(pours,key)) continue;
@@ -90,14 +91,28 @@ for (const key of vesselKeys) {
     pourData.set(key,{remaining,change,trace});
   }
 }
-// Optional object studies share one manifest for the tile, player and chart.
+// The tile, player and chart use the same accepted entries.
 const studies = new Map();
 const legacySlugs = new Set(['fall','drop','test','pour','vessel','nozzle']);
 const labPath = (key,slug,ext) => 'static/matter/lab/' + key + '/' + slug + '.' + ext;
 const studyFor = (key,prefix) => studies.get(key)?.find(v => v.prefix === prefix);
-function registerStudies(key) {
-  if (key === 'apple' || vesselKeys.has(key) || !experiments || !has(experiments,key)) return;
-  const rows = experiments[key];
+const meltFor = key => studies.get(key)?.find(v => v.film.thermal)?.film;
+function validMelt(e) {
+  // Constant absorbed power at the phase boundary, with uniform model-time samples.
+  return e.slug === 'melt' && e.unit === '%' && e.quantity === 'Liquid mass' &&
+    Number.isFinite(e.melt_K) && e.melt_K > 0 && Number.isFinite(e.duration_s) && e.duration_s > 0 &&
+    Number.isInteger(e.poster_frame) && e.poster_frame >= 0 && e.poster_frame < 144 &&
+    Array.isArray(e.time_s) && e.time_s.length === 144 &&
+    e.series.every((value,i) => Number.isFinite(e.time_s[i]) && e.time_s[i] >= 0 &&
+      (!i || e.time_s[i] > e.time_s[i-1]) && Math.abs(e.time_s[i]/e.duration_s - i/143) < 1e-7 &&
+      value >= 0 && value <= 100 && Math.abs(value - 100*i/143) < 1e-5);
+}
+function registerStudies({key,family}) {
+  if (key === 'apple' || vesselKeys.has(key)) return;
+  const melt = family === 'metal' && !!thermal && has(thermal,key);
+  const source = melt ? thermal : experiments;
+  if (!source || !has(source,key)) return;
+  const rows = source[key];
   if (!Array.isArray(rows) || !rows.length) return;
   const choices = [], slugs = new Set();
   const text = s => typeof s === 'string' && s.trim().length > 0;
@@ -111,10 +126,11 @@ function registerStudies(key) {
         !Array.from(e.refs).every(r => Array.isArray(r) && r.length === 2 &&
           text(r[0]) && text(r[1]) && external(r[1])?.protocol === 'https:') ||
         !Array.isArray(e.series) || e.series.length !== 144 ||
-        !Array.from(e.series).every(Number.isFinite)) return;
+        !Array.from(e.series).every(Number.isFinite) ||
+        (melt ? !validMelt(e) : e.slug === 'melt')) return;
     slugs.add(e.slug);
     const refs = e.refs.map(([label,url]) => ({label,url}));
-    choices.push({prefix:e.slug + '-',label:e.label,film:{...e,refs}});
+    choices.push({prefix:e.slug + '-',label:e.label,film:{...e,refs,thermal:melt}});
   }
   studies.set(key,choices);
 }
@@ -324,7 +340,10 @@ function describeFilm(caption,film,lab = false) {
   const stats = el('dl',undefined,'m-film-stats');
   stats.setAttribute('aria-label',cut ? 'Reconstructed geometry' : lab ? 'Study quantities' : 'Simulated quantities');
   if (cut) stats.classList.add('m-apple-counts');
-  for (const metric of film.metrics) pair(stats,metric.label,metric.value);
+  for (const metric of film.metrics) {
+    const label = film.thermal && metric.label === 'Melting point' ? 'Model temperature' : metric.label;
+    pair(stats,label,metric.value);
+  }
 
   const notes = el('details',undefined,'m-film-notes');
   notes.append(el('summary',cut ? 'Shape check and CT source' : lab ? 'Method, limits and sources' : 'Simulation method and sources'),el('p',film.method));
@@ -350,7 +369,7 @@ function studyChart(caption,key,film,seek) {
   const {series,unit,quantity,slug} = film;
   // Same film clock, same observable, fixed scale when switching tabs.
   const peers = studies.get(key).map(v => v.film).filter(
-    f => f.quantity === quantity && f.unit === unit && f !== film);
+    f => f.quantity === quantity && f.unit === unit && f !== film && !film.thermal && !f.thermal);
   let lo = Math.min(...series), hi = Math.max(...series);
   for (const f of peers) {
     lo = Math.min(lo,...f.series);
@@ -359,7 +378,20 @@ function studyChart(caption,key,film,seek) {
   const chart = el('div',undefined,'m-pour-trace m-lab-chart');
   const axis = el('div',undefined,'m-pour-axis');
   const read = el('span',undefined,'m-lab-value');
-  axis.append(el('span',quantity),read);
+  const time = el('span',undefined,'m-model-time');
+  const bookmark = link('Link to frame','#','m-frame-link');
+  if (film.thermal) {
+    chart.classList.add('m-melt-chart');
+    const mass = el('div'), clock = el('div');
+    mass.append(el('span','Liquid by mass'),read);
+    clock.append(el('span','Model time'),time);
+    axis.append(mass,clock);
+    bookmark.addEventListener('click',event => {
+      if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      seek(Number(read.dataset.frame));
+    });
+  } else axis.append(el('span',quantity),read);
   const plot = el('div',undefined,'m-lab-plot');
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 320 58');
@@ -385,7 +417,7 @@ function studyChart(caption,key,film,seek) {
   slider.min = '0';
   slider.max = '143';
   slider.step = '1';
-  slider.setAttribute('aria-label','Seek by frame · ' + quantity);
+  slider.setAttribute('aria-label',film.thermal ? 'Seek melting by frame. Use left and right arrows.' : 'Seek by frame · ' + quantity);
   slider.setAttribute('aria-controls','study-video');
   slider.addEventListener('input',() => seek(slider.valueAsNumber));
   plot.append(svg,slider);
@@ -394,7 +426,11 @@ function studyChart(caption,key,film,seek) {
   dl.download = key + '-' + slug + '.csv';
   dl.setAttribute('aria-label','Download ' + quantity + ' by frame (CSV)');
   const extent = (hi === lo ? number(lo) : number(lo) + ' to ' + number(hi)) + ' ' + unit;
-  footer.append(el('span',extent),el('span','Drag to seek'),dl);
+  if (film.thermal) {
+    footer.append(el('span','0–' + number(film.duration_s) + ' s'),bookmark,dl);
+    bookmark.title = 'Pause here and put this frame in the address bar';
+    plot.title = 'Drag or use the left and right arrows to inspect each frame';
+  } else footer.append(el('span',extent),el('span','Drag to seek'),dl);
   chart.append(axis,plot,footer);
   if (peers.length) {
     const legend = el('div',undefined,'m-pour-legend m-lab-legend');
@@ -418,9 +454,17 @@ function studyChart(caption,key,film,seek) {
     const stamp = (i/24).toFixed(2) + ' s';
     marker.setAttribute('d','M' + x(i) + ' 1V57');
     slider.value = String(i);
-    slider.setAttribute('aria-valuetext','Frame ' + (i+1) + ' of 144, ' + stamp + ' of film, ' + value);
     read.dataset.frame = String(i);
-    read.textContent = value + ' · ' + stamp;
+    const frame = 'Frame ' + (i+1) + ' of 144, ' + stamp + ' of film, ';
+    if (film.thermal) {
+      time.textContent = number(film.time_s[i]) + ' s';
+      read.textContent = share(series[i]) + '%';
+      slider.setAttribute('aria-valuetext',frame + time.textContent + ' model time, ' + read.textContent + ' liquid by mass');
+      bookmark.href = '#card/' + key + '?film=' + slug + '&frame=' + i;
+    } else {
+      slider.setAttribute('aria-valuetext',frame + value);
+      read.textContent = value + ' · ' + stamp;
+    }
   };
 }
 
@@ -459,7 +503,8 @@ function mountFilm(figure,row) {
   const network = navigator.connection;
   const manual = () => motion.matches || data.matches || network?.saveData === true;
   let visible = false, suspended = false, waitForClick = false, attempt = 0;
-  const requested = new URLSearchParams(location.hash.split('?')[1] || '').get('film');
+  const params = new URLSearchParams(location.hash.split('?')[1] || '');
+  const requested = params.get('film');
   const defaultPrefix = hasPour ? pour.prefix : hasBottle ? vessel.prefix : '';
   let prefix = !requested || requested === 'pour' ? defaultPrefix :
     hasBottle && requested === 'vessel' ? vessel.prefix : '';
@@ -471,6 +516,19 @@ function mountFilm(figure,row) {
   clip.poster = posterFor(row.key,prefix);
 
   let scrub, readFrame, clock = null, pendingFrame = null;
+  let pinnedFrame = null, posterFrame = 0;
+  function pin(i) {
+    if (i === pinnedFrame) return;
+    pinnedFrame = i;
+    const [stem,query] = location.hash.split('?');
+    const state = new URLSearchParams(query);
+    if (i === null) state.delete('frame');
+    else {
+      state.set('film',filmId(prefix));
+      state.set('frame',String(i));
+    }
+    history.replaceState(history.state,'',stem + (state.size ? '?' + state : ''));
+  }
   const frameEvents = typeof clip.requestVideoFrameCallback === 'function';
   function stopClock() {
     if (clock === null) return;
@@ -491,6 +549,7 @@ function mountFilm(figure,row) {
   function seekStudy(i) {
     if (!readFrame || signal.aborted) return;
     // Seeking is explicit even for a reader who disabled autoplay.
+    if (studyFor(row.key,prefix)?.film.thermal) pin(i);
     ++attempt;
     stopClock();
     clip.pause();
@@ -508,17 +567,22 @@ function mountFilm(figure,row) {
       pendingFrame = null;
     }
   },{signal});
-  clip.addEventListener('playing',tick,{signal});
+  clip.addEventListener('playing',() => { pin(null); tick(); },{signal});
   clip.addEventListener('pause',stopClock,{signal});
-  for (const type of ['timeupdate','loadedmetadata','seeked','playing']) {
+  for (const type of ['timeupdate','loadeddata','seeked','playing']) {
     clip.addEventListener(type,() => {
       scrub?.();
-      if (readFrame && pendingFrame === null && !clip.seeking &&
-          (clip.paused || !frameEvents || type !== 'timeupdate')) readFrame(frameAt(clip.currentTime));
+      if (readFrame && clip.hasAttribute('src') && clip.readyState >= 2 &&
+          pendingFrame === null && !clip.seeking && (clip.paused || !frameEvents || type !== 'timeupdate')) {
+        const i = frameAt(clip.currentTime);
+        readFrame(i);
+        if (type === 'seeked' && clip.paused && pinnedFrame !== null) pin(i);
+      }
     },{signal});
   }
   function describe(film) {
     scrub = readFrame = null;
+    posterFrame = film.thermal ? film.poster_frame : 0;
     const inBottle = prefix === vessel.prefix, inPour = prefix === pour.prefix;
     clip.poster = posterFor(row.key,prefix);
     if (inPour) scrub = describePour(caption,row,clip);
@@ -526,7 +590,7 @@ function mountFilm(figure,row) {
     else if (studyFor(row.key,prefix)) {
       describeFilm(caption,film,true);
       readFrame = studyChart(caption,row.key,film,seekStudy);
-      readFrame(0);
+      readFrame(posterFrame);
     } else if (film.missing) {
       const note = el('p','Film notes are unavailable. See the card for material data.','m-legend');
       note.id = 'film-outcome';
@@ -557,6 +621,10 @@ function mountFilm(figure,row) {
     const first = variants.find(v => v.prefix === wanted) || variants[0];
     prefix = first.prefix;
     describe(first.film);
+    const frame = params.get('frame');
+    if (first.film.thermal && /^(0|[1-9][0-9]{0,2})$/.test(frame) && Number(frame) < 144) {
+      pinnedFrame = Number(frame);
+    }
     ready = true;
     sync();
     if (variants.length === 1) return;
@@ -588,10 +656,12 @@ function mountFilm(figure,row) {
         unload();
         status.textContent = '';
         waitForClick = false;
+        pinnedFrame = null;
         prefix = option.prefix;
         if (tabs || hasBottle || requested) {
           const [stem,query] = location.hash.split('?');
           const params = new URLSearchParams(query);
+          params.delete('frame');
           if (tabs) params.set('film',filmId(prefix));
           else if (option === variants[0]) params.delete('film');
           else params.set('film',prefix ? prefix.slice(0,-1) : 'drop');
@@ -638,12 +708,13 @@ function mountFilm(figure,row) {
     clip.removeAttribute('src');
     clip.preload = 'none';
     clip.load();
-    readFrame?.(0);
+    readFrame?.(posterFrame);
     play.hidden = false;
   }
   function fallback(error) {
     const focused = document.activeElement === clip;
     waitForClick = true;
+    pin(null);
     unload();
     if (error?.name !== 'NotAllowedError' && error?.name !== 'AbortError') {
       status.textContent = 'The film could not load. Try again or inspect the material data.';
@@ -661,7 +732,7 @@ function mountFilm(figure,row) {
     clip.tabIndex = 0;
     clip.muted = true;
     const active = studyFor(row.key,prefix);
-    if (still) clip.preload = 'metadata';
+    if (still) clip.preload = active?.film.thermal ? 'auto' : 'metadata';
     if (active) clip.src = labPath(row.key,active.film.slug,'mp4');
     else if (isSection(row.key,prefix)) clip.src = applePath(filmId(prefix),'mp4');
     else if (prefix === pour.prefix) clip.src = pourPath(row.key) + '.mp4' + pourVersion;
@@ -675,6 +746,7 @@ function mountFilm(figure,row) {
     if (signal.aborted) return;
     const fullscreen = document.fullscreenElement === clip || clip.webkitDisplayingFullscreen;
     if (!reader.open || suspended || document.hidden || (!visible && !fullscreen)) unload();
+    else if (ready && pinnedFrame !== null && !clip.hasAttribute('src')) seekStudy(pinnedFrame);
     else start(false);
   }
   function preferenceChanged() {
@@ -739,7 +811,7 @@ function specimen(row) {
   const apple = row.id === 'card:apple';
   const lab = studies.get(row.key);
   image.src = posterFor(row.key,lab ? lab[0].prefix : apple ? appleCuts[0].prefix : hasPour ? pour.prefix : hasBottle ? vessel.prefix : '');
-  const cue = el('span',lab?.length > 1 ? lab.length + ' studies' : apple ? '3 cuts' : hasPour ? 'Pour · 6.5 s' : '0:06','m-film-cue');
+  const cue = el('span',meltFor(row.key) ? 'Melt' : lab?.length > 1 ? lab.length + ' studies' : apple ? '3 cuts' : hasPour ? 'Pour · 6.5 s' : '0:06','m-film-cue');
   cue.setAttribute('aria-hidden','true');
   view.append(image,cue);
   return view;
@@ -780,9 +852,11 @@ function tile(row) {
 }
 
 function filter() {
-  const tokens = clean(search.value).split(' ');
+  const query = clean(search.value), tokens = query.split(' ');
+  // A melting-point property alone does not imply a melting film.
+  const melts = current === 'card' && query === 'metal melting';
   shown = source.items.filter(row => row.kind === current && (!family.value || row.family === family.value)
-    && tokens.every(t => index.get(row).text.includes(t)));
+    && (melts ? meltFor(row.key) : tokens.every(t => index.get(row).text.includes(t))));
   list.classList.toggle('m-list',current !== 'card');
   list.replaceChildren(...shown.map(tile));
   $('found').textContent = shown.length + ' of ' + source.counts[current];
@@ -839,6 +913,7 @@ function properties(parent,row) {
   const dl = el('dl');
   for (const k of keys) {
     let value = row.properties[k], title = field(k);
+    if (k === 'melt_K' && row.kind === 'card' && meltFor(row.key)) title = 'Card melting point';
     if (k === 'enabled' && row.id.startsWith('curve:glass:')) {
       title = 'Dispersion fit';
       value = value ? 'Available' : 'Lookup only';
@@ -1031,9 +1106,9 @@ function setup(data) {
       }
       if (row.id === 'card:apple') values.push('apple cutting slice CT X-ray tomography fruit Kanzi vertical oblique recut');
       if (kind === 'card') {
-        registerStudies(row.key);
+        registerStudies(row);
         if (studies.has(row.key)) {
-          values.push('object study');
+          values.push(meltFor(row.key) ? 'metal melting latent heat liquid fraction' : 'object study');
           for (const {film} of studies.get(row.key)) values.push(film.label,film.title,film.quantity,film.slug);
         }
       }
@@ -1043,7 +1118,10 @@ function setup(data) {
   $('total').textContent = data.counts.card;
   const additionalFilms = Array.from(studies.values()).reduce((n,rows) => n + rows.length,0);
   $('film-total').textContent = 154 + pourData.size + appleCuts.length + additionalFilms;
-  if ($('all-labs')) $('all-labs').hidden = !additionalFilms;
+  const melts = [...studies.keys()].filter(meltFor).length;
+  if ($('all-labs')) $('all-labs').hidden = additionalFilms === melts;
+  $('all-melts').hidden = $('melt-intro').hidden = !melts;
+  $('tin-study').hidden = !meltFor('tin');
   if ($('banana-study')) $('banana-study').hidden = !studies.has('banana');
   $('water-pour').hidden = !pourData.has('water');
   $('all-pours').hidden = !pourData.size;
