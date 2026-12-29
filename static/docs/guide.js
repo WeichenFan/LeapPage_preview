@@ -1,16 +1,17 @@
+import {gripperGaps,wireGaps,stateChecks} from './probability.js?v=steps1';
 import {benchmarks,wireBenchmarks} from './benchmarks.js?v=public2';
 import {reportPage,wireReports} from './reports.js?v=systems2';
 import {lawStudies,wireLawStudies} from './law-studies.js?v=series3';
 import {resolution} from './resolution.js?v=modules1';
 import {motion} from './motion.js?v=modules1';
-import {ownTask} from './own-task.js?v=studies4';
+import {ownTask} from './own-task.js?v=steps1';
 import {projectPage,wireProject,projectJump} from './projects.js?v=1228v';
-import {tabletop,coverage,wireCoverage} from './tabletop.js?v=studies4';
+import {tabletop,coverage,wireCoverage} from './tabletop.js?v=steps1';
 import {$,copy,esc,load,uri,sample,table,apiLink,linked,linkButton,details,fresh,unavailable} from './shared.js';
 const doc=$('article'),nav=$('guide-nav'),pick=$('choose-topic');
-const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=studies4'))).catch(err=>{unavailable(err);return []});
+const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=steps1'))).catch(err=>{unavailable(err);return []});
 const basic='python -m pip install -e .';
-const clone='git clone https://github.com/WeichenFan/LeanSim.git\ncd LeanSim\ngit checkout --detach 10e1339524c71cac72723ee10a4fc386b7f7c45b';
+const clone='git clone https://github.com/WeichenFan/LeanSim.git\ncd LeanSim\ngit checkout --detach 3311b014409e4c0ddbf5ee186bfa2b2195ced884';
 const venv='python -m venv .venv\n. .venv/bin/activate\n'+basic;
 const run='python -m leapsim.examples.kernelir_reach_tube';
 const extra={'leansim[crystal]':"python -m pip install -e '.[crystal]'",'leansim[first-order]':"python -m pip install -e '.[first-order]'",'lap[g4]':"python -m pip install -e './leapharness/leap[g4]'"};
@@ -19,9 +20,9 @@ const groups=[
   ['Getting started',[['start','Quickstart'],['setup','Installation'],['subjects','Explore by subject'],['benchmarks','Public benchmarks'],['robotics','Robotics'],['coverage','Task coverage'],['agents','For agents']]],
   ['Worked projects',[["gpu", "GPU batches"], ["own-task", "Train on your own object"], ["resolution", "Adaptive resolution"], ["motion", "Air and inertia"], ["tabletop", "Tabletop manipulation"], ["cloning", "Behavior cloning"], ["rl", "Train with PPO"], ["materials", "Material accuracy"], ["extend", "Extend LeanSim"]]],
   ['Physics',[['law-studies','Physical laws'],'pendulum','shared-heat','crystal-modes','flyby','spring-step','kettle']],
-  ['Simulation',['bounded-factor','scene-fork','lift-goal','workcell-names','pose-slack','franka-step']],
+  ['Simulation',[['gripper-gaps','Gripper gaps'],'bounded-factor','scene-fork','lift-goal','workcell-names','pose-slack','franka-step']],
   ['Learning',['held-control','policy-update']],
-  ['Reference',[['checks','Formula checks'],['help','Troubleshooting']]]
+  ['Reference',[['state-checks','State checks'],['checks','Formula checks'],['help','Troubleshooting']]]
 ];
 const pages=groups.flatMap(([section,items])=>items.map(x=>Array.isArray(x)?x:[x,groupNames[x]]));
 const current=()=>uri(location.hash.slice(1)).replace(/^materials\/comparing-with-leancore$/, 'materials/comparing-with-leapcore')||'start';
@@ -93,7 +94,7 @@ function draw(){
  $('value').textContent=t+' / 12';
 }
 function setup(){
- return header('Installation','Local checkout','Choose the smallest install for your task','The CPU examples and API reference use LeanSim 0.1.6 at checkout 10e13395. The separate robotics tutorials use revision a411ff1. The core package supports Python 3.10 and later. Python 3.11 or 3.12 is a convenient choice for the optional examples here.')+
+ return header('Installation','Local checkout','Choose the smallest install for your task','The CPU examples and API reference use LeanSim 0.1.6 at checkout 3311b014. The separate robotics tutorials use revision a411ff1. The core package supports Python 3.10 and later. Python 3.11 or 3.12 is a convenient choice for the optional examples here.')+
  `<h3>1. Open the repository</h3><p>Use an existing checkout if you have one. Cloning requires access to the <a href="https://github.com/WeichenFan/LeanSim">LeanSim repository</a>. You can explore the <a href="./#subjects">web experiments</a> without an account.</p>`+
  sample('Linux shell',clone)+`<h3>2. Create a clean environment</h3><p>Use a fresh environment when switching from the earlier distribution. Installing LeanSim provides LeapSim (<code>leapsim</code>) for tasks and LeapCore (<code>leapcore</code>) for physics. Source directories and <code>LEAPSIM_*</code> variables keep their original names.</p>`+sample('Terminal',venv)+
  sample('Python imports','import leapsim as ls\nfrom leapcore.thermal import Body','py')+
@@ -109,7 +110,7 @@ function setup(){
  details('LEAP inside LeapHarness',`<p>Run these commands at the repository root. The pose examples only need the Python planner. For motion checks, install Lean 4.19.0 with Lake and build the checker in the same checkout.</p>`+
  sample('Terminal',extra['lap[g4]']+'\npython -c "import lap; print(lap.__file__)"')+
  sample('Lean motion checks','(cd leapharness/leap/lean && lake build leaplib-check)\nexport LEAPLIB_CHECK="$PWD/leapharness/leap/lean/.lake/build/bin/leaplib-check"\ntest -x "$LEAPLIB_CHECK"')+
- `<p>After updating an editable installation, run the install line again. Check that the printed path ends in <code>leapharness/leap/python/lap/__init__.py</code>. Prepare a fresh <a href="https://github.com/WeichenFan/LeanSim/tree/10e1339524c71cac72723ee10a4fc386b7f7c45b/leapharness#prepare-the-bundle">observer bundle</a> to keep the planner, checker and source aligned.</p><p>Keep older traces intact. When reading mixed runs, accept both sets of labels.</p>`+
+ `<p>After updating an editable installation, run the install line again. Check that the printed path ends in <code>leapharness/leap/python/lap/__init__.py</code>. Prepare a fresh <a href="https://github.com/WeichenFan/LeanSim/tree/3311b014409e4c0ddbf5ee186bfa2b2195ced884/leapharness#prepare-the-bundle">observer bundle</a> to keep the planner, checker and source aligned.</p><p>Keep older traces intact. When reading mixed runs, accept both sets of labels.</p>`+
  table(['Field','Earlier traces','Current traces'],[
    ['Plan event','<code>leap_plus_plan</code>','<code>leap_plan</code>'],
    ['Controller','<code>leap_plus</code>','<code>leap</code>'],
@@ -209,7 +210,7 @@ ${sample('Audit a walking reward', 'Follow guide.html#rl/tracking. Read all four
  ['<a href="static/docs/recipes.json">recipes.json</a>','14 tutorials with output, dependencies and API identifiers.'],
  ['<a href="static/docs/robotics.json">robotics.json</a>','Robot commands and data requirements with verification status.'],
  ['<a href="static/docs/subjects.json">subjects.json</a>','36 examples with units, input ranges and limits.'],
- ['<a href="static/docs/api.json">api.json</a>','1,325 entries in the web index. The example kit includes the same API reference.'],
+ ['<a href="static/docs/api.json">api.json</a>','1,333 entries in the web index. The example kit includes the same API reference.'],
  ['<a href="static/docs/reach.json">reach.json</a>','The quickstart probability bounds and numerical checks.']
  ]))+details('Read API metadata',`<p><code>contract</code> marks an interface. A <code>declared</code> entry appears in source. Look for examples before assuming a call has been tested. A JSON null denotes a missing default. The string <code>None</code> records an explicit Python default.</p>`+
  sample('Python','import json\nfrom pathlib import Path\n\napi = json.loads(Path("static/docs/api.json").read_text())\nentries = {key: x for x in api["items"] for key in [x["id"], *x["aliases"]]}\nprint(entries["leapsim.research.subjects.observe"]["signature"])','py'));
@@ -263,7 +264,7 @@ function robotics(){
  <p><b>${i<2?'Reference result':'Fields to inspect'}</b> &nbsp;${esc(r.metrics)}</p>
  <p>${esc(r.check)}</p><p class="small">${esc(r.scope)}</p></div>`;
  return header('Robotics','Simulation · Research use','How much of the motion did we command?','Run two identical Franka arms. Keep one at its initial targets and ask the other to move joint q1 by 0.10 rad. Both move under gravity.')+
- `<div class="action-links"><a href="#franka-step">Run the Python example ↗</a><a href="#tabletop">Carry a cube to a tray ↗</a><a href="#coverage">Find a task layout ↗</a><a href="#agents/arm-motion">Give it to an agent ↗</a><a href="./#learning">See G1 policy learning ↗</a></div>
+ `<div class="action-links"><a href="#franka-step">Run the Python example ↗</a><a href="#gripper-gaps">Test finger clearance ↗</a><a href="#tabletop">Carry a cube to a tray ↗</a><a href="#coverage">Find a task layout ↗</a><a href="#agents/arm-motion">Give it to an agent ↗</a><a href="./#learning">See G1 policy learning ↗</a></div>
  <figure class="arm-figure">
  <div class="arm-sheet" role="img" aria-label="After 0.20 seconds the held arm drifts 0.03898 radians. The second arm moves 0.12744 radians in total. Its motion relative to the first arm is 0.08846 radians. Its tracking error is positive 0.02744 radians.">
  <div class="arm-label"><span>Joint q1</span><span>Change in angle &nbsp; / &nbsp; rad</span></div>
@@ -310,11 +311,12 @@ function show(move=false){
  const previousFocus=document.activeElement?.id;
  plot?.disconnect();fresh();
  const p=workbook.projects.find(x=>x.id===id);
- doc.innerHTML=(p?projectPage(p,header):r?tutorial(r):({start,setup,'law-studies':()=>lawStudies(header),benchmarks:()=>reportPage(header,sub),checks:()=>benchmarks(header,subjects),subjects:()=>directory(sub),agents:()=>agents(sub),robotics,'own-task':()=>ownTask(header),resolution:()=>resolution(header),motion:()=>motion(header),tabletop:()=>tabletop(header),coverage:()=>coverage(header,sub),help})[id]())+pager;
+ doc.innerHTML=(p?projectPage(p,header):r?tutorial(r):({start,setup,'gripper-gaps':()=>gripperGaps(header),'state-checks':()=>stateChecks(header),'law-studies':()=>lawStudies(header),benchmarks:()=>reportPage(header,sub),checks:()=>benchmarks(header,subjects),subjects:()=>directory(sub),agents:()=>agents(sub),robotics,'own-task':()=>ownTask(header),resolution:()=>resolution(header),motion:()=>motion(header),tabletop:()=>tabletop(header),coverage:()=>coverage(header,sub),help})[id]())+pager;
  document.title=pages[pos][1]+' · LeanSim user guide';
  if(id==='checks')wireBenchmarks(subjects);
  if(id==='benchmarks')wireReports(sub);
  if(id==='law-studies')wireLawStudies();
+ if(id==='gripper-gaps')wireGaps();
  pick.value=id;
  for(const a of nav.querySelectorAll('a')){
     if(a.hash==='#'+id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');

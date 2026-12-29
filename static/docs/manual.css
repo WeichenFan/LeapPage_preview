@@ -332,3 +332,23 @@ details .robot-route{margin:0 0 15px}
 .law-warning strong{color:var(--rose)}
 .law-warning p{margin-top:7px}
 @media(max-width:600px){.manual .law-studies .chooser{grid-template-columns:minmax(0,1fr);gap:10px}}
+
+.gap-figure{margin:1.5rem 0 2rem;border-block:1px solid var(--rule);padding:1.3rem 0 1rem}
+.gap-body{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(12px,3vw,44px);align-items:center}
+.gap-body svg{width:100%;display:block;max-width:330px;margin:auto;color:var(--ink);font-variant-numeric:tabular-nums}
+.gap-ctrl{font-size:.875rem;font-variant-numeric:tabular-nums}
+.gap-ctrl label{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:baseline;gap:.25rem;line-height:1.5}
+.gap-ctrl strong{font-weight:600;color:var(--accent)}
+.gap-ctrl input{width:100%;margin:.4rem 0 0;height:1.6rem;cursor:pointer;accent-color:var(--accent)}
+.gap-ctrl select{box-sizing:border-box;font:inherit;display:block;max-width:100%;width:100%;margin-top:.4rem;padding:.48rem .35rem;border:1px solid var(--doc-control);border-radius:3px;background:var(--doc-fill);color:var(--ink);text-overflow:ellipsis}
+.gap-ctrl :is(input,select):focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.gap-axis{display:flex;justify-content:space-between;font-size:.76rem;margin-bottom:1.2rem;color:var(--quiet)}
+.gap-read{display:grid;gap:.25rem;border-top:1px solid var(--rule);padding-top:.75rem;margin-top:1.25rem;color:var(--quiet)}
+.gap-read output{font-size:clamp(1.4rem,2.6vw,1.95rem);font-weight:600;letter-spacing:-.035em;line-height:1.25;color:var(--ink)}
+.gap-figure figcaption{margin:.8rem 0 0;line-height:1.5;font-size:.88rem;color:var(--quiet)}
+@media(max-width:990px) and (min-width:756px),(max-width:595px){
+ .gap-body{grid-template-columns:1fr;gap:.8rem}
+ .gap-body svg{max-width:280px}
+ .gap-ctrl{font-size:.86rem}
+ .gap-ctrl select{font-size:1rem}
+}

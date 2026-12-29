@@ -1,13 +1,13 @@
 # LeanSim
 
-> Python examples and API metadata for simulation and model analysis. The API reference and CPU examples use LeanSim 0.1.6 at [revision 10e13395](https://github.com/WeichenFan/LeanSim/tree/10e1339524c71cac72723ee10a4fc386b7f7c45b).
+> Python examples and API metadata for simulation and model analysis. The API reference and CPU examples use LeanSim 0.1.6 at [revision 3311b014](https://github.com/WeichenFan/LeanSim/tree/3311b014409e4c0ddbf5ee186bfa2b2195ced884).
 
 Install the source distribution in a clean environment with `python -m pip install -e .`. Use `import leapsim as ls` for tasks and `from leapcore.thermal import Body` for physics. Run `leapsim-check --packages-only`. Read API entries by id or alias. Source paths, cache variables and historical result schemas keep their original names.
 
 ## Start here
 
 - [Guide](https://leansim.org/guide.html) gives installation steps, short walkthroughs and their assumptions.
-- [API reference](https://leansim.org/api.html) lists 1,325 entries with signatures, aliases and source locations.
+- [API reference](https://leansim.org/api.html) lists 1,333 entries with signatures, aliases and source locations.
 - [Agent instructions](https://leansim.org/guide.html#agents) cover 57 cases. The [robotics guide](https://leansim.org/guide.html#robotics) separates tested CPU commands from source-reviewed CUDA examples.
 - [Example kit](https://leansim.org/leansim-examples.zip) contains 50 Python scripts, expected output, a checker, an agent runner and six JSON references. Install the package separately from a checkout you can access.
 
@@ -17,6 +17,8 @@ Install the source distribution in a clean environment with `python -m pip insta
 
 ## Physical laws and measured benchmarks
 
+- [Gripper gaps](https://leansim.org/guide.html#gripper-gaps) uses LeapCore to compute the probability of passing two geometric tests. It covers independent uniform errors and an unknown lateral offset.
+- [State checks](https://leansim.org/guide.html#state-checks) shows how to use `entry.guarded(row, backend="cpu", numerical=True)` in LeapSim. Only use a returned state after checking `ok`. A local numerical check gives no bound on accumulated error.
 - [Check a physical law](https://leansim.org/guide.html#law-studies) with one of 165 cases across 22 laws. The installed library has 73 registered laws. Use `from leapsim.agentic import registry` and `entry = registry.load("ohmic_heater")`. Call `entry.guarded(row, backend="cpu")` with SI inputs. Read `state` only when `ok` is true and `status` equals `agreed`. Otherwise keep the reason and withhold the decision. Numerical agreement with a formula does not establish real-world validity.
 - [Wiener–Hammerstein](https://leansim.org/guide.html#benchmarks/circuit) and [Cascaded tanks](https://leansim.org/guide.html#benchmarks/tanks) compare open-loop predictions with measured output voltages. Each page shows the fixed control on the same recording separately from a published baseline.
 
@@ -28,7 +30,7 @@ Install the source distribution in a clean environment with `python -m pip insta
 
 ## Worked projects
 
-Use [checkout 10e13395](https://github.com/WeichenFan/LeanSim/tree/10e1339524c71cac72723ee10a4fc386b7f7c45b) for the CPU kit and API. Access to the source repository is required. The [robotics tutorials](https://leansim.org/static/docs/robotics.json) retain their original source revision a411ff19a5fdedc1efc97f1293bbd2020795549d. Report the installed revision alongside the reference used for each comparison. The LEAP planner is inside LeapHarness. From the source root run `python -m pip install -e './leapharness/leap[g4]'` and import `lap`. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
+Use [checkout 3311b014](https://github.com/WeichenFan/LeanSim/tree/3311b014409e4c0ddbf5ee186bfa2b2195ced884) for the CPU kit and API. Access to the source repository is required. The [robotics tutorials](https://leansim.org/static/docs/robotics.json) retain their original source revision a411ff19a5fdedc1efc97f1293bbd2020795549d. Report the installed revision alongside the reference used for each comparison. The LEAP planner is inside LeapHarness. From the source root run `python -m pip install -e './leapharness/leap[g4]'` and import `lap`. Only use accelerators assigned to the task. Keep the full run directory and report any skipped checks.
 
 - [GPU batches](https://leansim.org/guide.html#gpu)
 - [Behavior cloning](https://leansim.org/guide.html#cloning)

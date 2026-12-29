@@ -31,11 +31,11 @@ export function tabletop(header) {
     <p>Use a compatible NVIDIA GPU. For CUDA 13, select <code>cuda13</code> in place of <code>cuda12</code>.</p>` +
     sample('Shell · run both trials', runSlide) +
     `<p>The slide holds at zero for the first trial. After reset, its absolute target advances 5 mm per control up to 150 mm. The tile must stay within 15 mm of (80, 0, 20) mm for three consecutive controls. Each trial has at most 48 controls, or 2.4 s.</p>
-    <p>Check for a timeout on hold, success on push and <code>reset verified</code>. A positive final margin alone cannot establish the full hold. <a href="https://github.com/WeichenFan/LeanSim/blob/10e1339524c71cac72723ee10a4fc386b7f7c45b/docs/custom_task.md">See the scene and step loop ↗</a></p>
+    <p>Check for a timeout on hold, success on push and <code>reset verified</code>. A positive final margin alone cannot establish the full hold. <a href="https://github.com/WeichenFan/LeanSim/blob/3311b014409e4c0ddbf5ee186bfa2b2195ced884/docs/custom_task.md">See the scene and step loop ↗</a></p>
     <h3>3. Compare two gripper commands</h3>
     <p>This optional test needs an authorized Panda specification and collision files. A URDF alone is insufficient. If you have only the checkout, you can <a href="#cloning">fit a slide policy</a> or <a href="#rl">train on a drawer</a> without external robot data.</p>` +
     details('Prepare the Panda and run the lift',
-      `<p>Set <code>DATA</code> to your local installation. Set the two robot paths before importing <code>leapsim</code> and use a writable cache. See the <a href="https://github.com/WeichenFan/LeanSim/blob/10e1339524c71cac72723ee10a4fc386b7f7c45b/docs/quickstart.md#lift-a-mesh-with-franka">Franka lift instructions ↗</a>.</p>` +
+      `<p>Set <code>DATA</code> to your local installation. Set the two robot paths before importing <code>leapsim</code> and use a writable cache. See the <a href="https://github.com/WeichenFan/LeanSim/blob/3311b014409e4c0ddbf5ee186bfa2b2195ced884/docs/quickstart.md#lift-a-mesh-with-franka">Franka lift instructions ↗</a>.</p>` +
       sample('Shell · local robot inputs', robotPaths) +
       `<p>Under <code>Robots/franka/</code> in the bake directory, check for both <code>.sdf.npz</code> and <code>.samples.npz</code> for each of the eight links from <code>panda_link0</code> to <code>panda_link7</code>, the hand and both fingers.</p>
       <p>The cube has a 40 mm edge and mass of 50 g. The tool offset is 100 mm along the hand’s local z axis. Both arms receive the same approach, descent, pause and lift.</p>` +
