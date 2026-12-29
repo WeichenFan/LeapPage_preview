@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en" class="ls-paper">
+<head>
+<meta charset="utf-8">
+<script src="static/themes/theme.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading guide · LeanSim</title>
+<meta name="description" content="Explore eight questions about robots, materials and motion. Try a LeanSim experiment, check your prediction and follow the mathematics in a textbook.">
+<link rel="canonical" href="https://leansim.org/library.html">
+<meta property="og:title" content="Reading guide · LeanSim">
+<meta property="og:image" content="https://leansim.org/static/bench/studies/robotics-1.webp">
+<meta name="theme-color" content="#faf9f6">
+<link rel="icon" href="static/img/brand.svg?v=29" type="image/svg+xml">
+<link rel="stylesheet" href="static/paper/edition.css">
+<link rel="stylesheet" href="static/themes/theme.css?v=29">
+<link rel="stylesheet" href="static/docs/reading.css">
+</head>
+<body class="reading">
+<a class="skip" href="#main">Skip to reading guide</a>
+<header class="bar bound" id="top">
+  <a class="mark" href="./" aria-label="LeanSim home"><svg class="ls-boundary" viewBox="-9 -4 121 121" width="36" height="36" fill="none" focusable="false" aria-hidden="true"><g><path d="M66 21H8V100H87V42" stroke="currentColor" stroke-width="4.25" fill="none"/><circle cx="87" cy="21" r="15.55" fill="#dd3127"/></g></svg>LeanSim</a>
+  <nav aria-label="Sections"><a href="./#projects">Projects</a><a href="./#subjects">Subjects</a><a href="./#archive">Law library</a><a href="materials.html">Materials</a><a href="films.html">Films</a></nav>
+  <button type="button" hidden class="ls-theme" aria-label="Switch appearance">
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
+  </button>
+  <a class="manual" href="guide.html">User manual <i aria-hidden="true">↗</i></a>
+</header>
+<main id="main" class="bound" tabindex="-1">
+  <div class="reading-title">
+    <h1>Reading guide</h1>
+    <p>Make a prediction, try it in LeanSim, then check the calculation. Follow the reading links to explore the theory behind each result.</p>
+  </div>
+  <nav class="reading-index" aria-label="Jump to a question">
+    <a href="#robotics"><span>01</span>Robotics</a>
+    <a href="#mass"><span>02</span>Mass properties</a>
+    <a href="#contact"><span>03</span>Contact</a>
+    <a href="#materials"><span>04</span>Materials</a>
+    <a href="#mechanics"><span>05</span>Mechanics</a>
+    <a href="#control"><span>06</span>Control</a>
+    <a href="#optimization"><span>07</span>Optimization</a>
+    <a href="#proof"><span>08</span>Proof</a>
+  </nav>
+
+  <article id="robotics" aria-labelledby="arm-title">
+    <img src="static/bench/studies/robotics-1.webp" width="480" height="270" alt="">
+    <div class="question">
+      <p><span>01</span> Robotics</p>
+      <h2 id="arm-title">Can the tip touch the shoulder?</h2>
+    </div>
+    <p class="prompt">The two links measure 1&nbsp;m and 0.75&nbsp;m. <a href="subject-robotics.html#experiment">Set the elbow angle</a> to 0°, 90° and 180°. What distance remains when the arm folds back on itself?</p>
+    <div class="reading-source">
+      <p>John J. Craig</p>
+      <a href="https://www.pearson.com/en-ca/subject-catalog/p/introduction-to-robotics-mechanics-and-control/P200000003304?view=educator"><cite>Introduction to Robotics: Mechanics and Control</cite></a>
+      <p>4th ed. · Ch. 3<br> Forward kinematics</p>
+    </div>
+    <details>
+      <summary>Check your answer<span class="unseen"> for the robot arm</span></summary>
+      <p>The reach falls from <strong>1.75&nbsp;m</strong> to <strong>1.25&nbsp;m</strong> at a right angle. At full fold the shorter link cancels only 0.75&nbsp;m of the longer one, leaving <strong>0.25&nbsp;m</strong>. The <a href="subject-robotics.html#theory">cosine law</a> gives all three distances.</p>
+    </details>
+  </article>
+
+  <article id="mass" aria-labelledby="cube-title">
+    <img src="static/tabletop/zoom.webp" width="480" height="270" alt="">
+    <div class="question">
+      <p><span>02</span> Mass properties</p>
+      <h2 id="cube-title">What changes when the axis moves?</h2>
+    </div>
+    <p class="prompt">Use the cube dimensions and mass in <a href="guide.html#own-task">steps 1–2 of the lift tutorial</a>. Assume uniform density. Move a vertical axis from the center to the middle of a side face. How much rotational inertia does that add?</p>
+    <div class="reading-source">
+      <p>OpenStax</p>
+      <a href="https://openstax.org/books/university-physics-volume-1/pages/10-5-calculating-moments-of-inertia"><cite>University Physics, Vol. 1</cite><span class="unseen"> on moments of inertia</span></a>
+      <p>§10.5 · Eq. 10.20<br> Parallel-axis theorem</p>
+    </div>
+    <details>
+      <summary>Check your answer<span class="unseen"> for the cube</span></summary>
+      <p>The tutorial’s 40&nbsp;mm cube has a mass of 50&nbsp;g. The axes are half an edge apart. By hand, the increase is <strong>Md² = 0.05 × 0.02² = 0.000020&nbsp;kg·m²</strong>. This gives the change in inertia alone.</p>
+    </details>
+  </article>
+
+  <article id="contact" aria-labelledby="sphere-title">
+    <img src="static/bench/studies/contact-1.webp" width="480" height="270" loading="lazy" alt="">
+    <div class="question">
+      <p><span>03</span> Contact</p>
+      <h2 id="sphere-title">Does double the depth take double the force?</h2>
+    </div>
+    <p class="prompt"><a href="subject-contact.html#experiment">Press the steel ball</a> into the pad by 10&nbsp;µm, then 20&nbsp;µm. Divide the second load by the first. What would the ratio be for a linear spring?</p>
+    <div class="reading-source">
+      <p>K. L. Johnson</p>
+      <a href="https://www.cambridge.org/core/books/abs/contact-mechanics/normal-contact-of-elastic-solids-hertz-theory/5CEDA95E252B9CFE3FDDA16AB328A744"><cite>Contact Mechanics</cite></a>
+      <p>Ch. 4 · pp. 84–106<br> Hertz contact theory</p>
+    </div>
+    <details>
+      <summary>Check your answer<span class="unseen"> for the steel ball</span></summary>
+      <p>A linear spring gives a ratio of 2. The ball needs about 4.22&nbsp;N and 11.93&nbsp;N. In the <a href="subject-contact.html#theory">elastic contact model</a>, load grows with depth to the power 3/2. Doubling depth multiplies force by <strong>2√2 ≈ 2.83</strong>.</p>
+    </details>
+  </article>
+
+  <article id="materials" aria-labelledby="strip-title">
+    <img src="static/bench/studies/materials-1.webp" width="480" height="270" loading="lazy" alt="">
+    <div class="question">
+      <p><span>04</span> Materials</p>
+      <h2 id="strip-title">How many micrometers does the strip lose?</h2>
+    </div>
+    <p class="prompt">Suppose the strip starts 20&nbsp;mm wide. <a href="subject-materials.html#experiment">Apply 100&nbsp;MPa of tension</a>, then 200&nbsp;MPa. Use the transverse strain reading to find the change in width. The film magnifies the deformation.</p>
+    <div class="reading-source">
+      <p>Barry J. Goodno and James M. Gere</p>
+      <a href="https://www.cengage.com/c/mechanics-of-materials-enhanced-edition-9e-goodno-gere/9780357377840"><cite>Mechanics of Materials</cite></a>
+      <p>Enhanced 9th ed. · §1.7<br> Elasticity and Poisson’s ratio</p>
+    </div>
+    <details>
+      <summary>Check your answer<span class="unseen"> for the strip</span></summary>
+      <p>The readings are −150 and −300 microstrain. Multiply each by 10<sup>−6</sup> and by the original width. The strip narrows by <strong>3&nbsp;µm</strong> and <strong>6&nbsp;µm</strong> under the two loads. The <a href="subject-materials.html#theory">linear elastic model</a> assumes small strains.</p>
+    </details>
+  </article>
+
+  <article id="mechanics" aria-labelledby="clock-title">
+    <img src="static/bench/studies/mechanics-1.webp" width="480" height="270" loading="lazy" alt="">
+    <div class="question">
+      <p><span>05</span> Mechanics</p>
+      <h2 id="clock-title">How much time does a wide swing cost?</h2>
+    </div>
+    <p class="prompt"><a href="subject-mechanics.html#experiment">Set the release angle</a> to 0° for the small-angle limit, then 60°. How much longer do ten full swings take at 60° than the small-angle formula predicts?</p>
+    <div class="reading-source">
+      <p>OpenStax</p>
+      <a href="https://openstax.org/books/university-physics-volume-1/pages/15-4-pendulums"><cite>University Physics, Vol. 1</cite><span class="unseen"> on pendulums</span></a>
+      <p>§15.4 · Eq. 15.19<br> Small-angle period</p>
+    </div>
+    <details>
+      <summary>Check your answer<span class="unseen"> for the clock</span></summary>
+      <p>The small-angle period is 2.00607&nbsp;s. At 60° the <a href="subject-mechanics.html#theory">finite-angle calculation</a> gives 2.15287&nbsp;s. Ten cycles take about <strong>1.47&nbsp;s longer</strong>. A bob released exactly at rest at 0° stays still.</p>
+    </details>
+  </article>
+
+  <article id="control" aria-labelledby="damper-title">
+    <img src="static/bench/studies/control-1.webp" width="480" height="270" loading="lazy" alt="">
+    <div class="question">
+      <p><span>06</span> Control</p>
+      <h2 id="damper-title">Will the mass pass the 110&nbsp;mm mark?</h2>
+    </div>
+    <p class="prompt">Imagine a target 100&nbsp;mm above the starting point. <a href="subject-control.html#experiment">Try damping ratios of 0.5 and 1.5</a>. Which setting lets the mass travel more than 10&nbsp;mm past the target?</p>
+    <div class="reading-source">
+      <p>Katsuhiko Ogata</p>
+      <a href="https://www.pearson.com/en-ca/subject-catalog/p/modern-control-engineering/P200000003521?view=educator"><cite>Modern Control Engineering</cite></a>
+      <p>5th ed. · §5–3<br> Second-order response</p>
+    </div>
+    <details>
+      <summary>Check your answer<span class="unseen"> for the damper</span></summary>
+      <p>At 0.5, the 16.3% overshoot puts the first peak at <strong>116.3&nbsp;mm</strong>. At 1.5, the mass approaches 100&nbsp;mm without overshoot. The <a href="subject-control.html#theory">response model</a> measures the peak over the entire response, even if it falls outside the film.</p>
+    </details>
+  </article>
+
+  <article id="optimization" aria-labelledby="lens-title">
+    <img src="static/bench/studies/optimization-1.webp" width="480" height="270" loading="lazy" alt="">
+    <div class="question">
+      <p><span>07</span> Optimization</p>
+      <h2 id="lens-title">When does the lens keep missing?</h2>
+    </div>
+    <p class="prompt"><a href="subject-optimization.html#experiment">Compare fixed steps</a> of 0.20, 0.40 and 0.50. At which setting can the lens cross the target again and again without getting closer?</p>
+    <div class="reading-source">
+      <p>Stephen Boyd and Lieven Vandenberghe</p>
+      <a href="https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf#page=480"><cite>Convex Optimization</cite></a>
+      <p>§9.3 · p. 466 · PDF<br> Gradient descent with line search</p>
+    </div>
+    <details>
+      <summary>Check your answer<span class="unseen"> for the lens</span></summary>
+      <p>At <strong>0.40</strong>, the error along the steeper axis multiplies by 1 − 5 × 0.40 = −1. Its sign flips and its magnitude stays fixed. The <a href="subject-optimization.html#theory">spectral radius</a> is 0.6, 1 and 1.5 in order. The reading explores how a line search can choose the step.</p>
+    </details>
+  </article>
+
+  <article id="proof" aria-labelledby="servo-title">
+    <img src="static/bench/studies/verification-1.webp" width="480" height="270" loading="lazy" alt="">
+    <div class="question">
+      <p><span>08</span> Proof</p>
+      <h2 id="servo-title">When is every start close enough?</h2>
+    </div>
+    <p class="prompt">A servo starts anywhere in [0, 2]. Each command halves the distance to 2. <a href="subject-verification.html#experiment">Try four and five commands</a>. How many commands guarantee a final gap of at most 0.1 for every start?</p>
+    <div class="reading-source">
+      <p>Benjamin C. Pierce and collaborators</p>
+      <a href="https://softwarefoundations.cis.upenn.edu/lf-current/Induction.html"><cite>Logical Foundations</cite></a>
+      <p>Software Foundations, Vol. 1<br> Proof by induction</p>
+    </div>
+    <details>
+      <summary>Check your answer<span class="unseen"> for the servo</span></summary>
+      <p><strong>Five commands.</strong> The largest gap starts at 2. If it is 2/2<sup>n</sup> after n commands, halving gives 2/2<sup>n+1</sup> at the next step. The gap falls from 0.125 to 0.0625 between steps four and five. The <a href="subject-verification.html#theory">interval argument</a> covers every start in this model.</p>
+      <p>Now <a href="subject-verification.html#worlds">compare steps 0 through 10</a> with a width threshold of 0.1. Five of eleven settings meet or exceed that threshold. This fraction weights the command counts equally. It says nothing about how likely each starting position is.</p>
+    </details>
+  </article>
+</main>
+<footer class="bound">
+  <a href="#top">LeanSim <i aria-hidden="true">↑</i></a>
+  <nav aria-label="More resources"><a href="guide.html">User manual</a><a href="api.html">API</a><a href="materials.html">Materials</a><a href="theory.html">Proofs</a><a href="films.html">Films</a><a href="experiments.html#measurements">All experiments</a></nav>
+</footer>
+</body>
+</html>

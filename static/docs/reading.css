@@ -1,0 +1,170 @@
+/* The masthead, typeface, focus rings and palette come from the research edition. */
+.reading .skip:focus { color: var(--paper); }
+.reading-title {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  gap: var(--gap);
+  align-items: end;
+  margin-block: clamp(32px, 4.5vw, 62px) clamp(24px, 3.8vw, 44px);
+}
+.reading-title h1 {
+  margin-left: -.052em;
+  font-size: clamp(3rem, 5.1vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -.068em;
+}
+.reading-title p {
+  color: var(--text);
+  max-width: 53ch;
+  font-size: clamp(1rem, 1.5vw, 1.18rem);
+  line-height: 1.4;
+  letter-spacing: -.02em;
+}
+.reading-index {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 1em;
+  padding-block: 5px;
+  border-block: 1px solid var(--ink);
+}
+.reading-index a {
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  min-height: 44px;
+  font-size: .91rem;
+  letter-spacing: -.016em;
+}
+.reading-index span, .reading .question span {
+  font: 500 .79rem/1.4 var(--mono);
+  color: var(--scarlet);
+}
+.reading article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.86fr) minmax(0, 1.06fr);
+  grid-template-areas: "image question book" "image prompt book" "image answer book";
+  align-items: start;
+  gap: 0 var(--gap);
+  padding-block: clamp(22px, 2.8vw, 34px);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.reading article + article { border-top: 1px solid var(--rule); }
+.reading article:target { box-shadow: inset 0 2px var(--scarlet); }
+.reading article img {
+  grid-area: image;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--night);
+}
+.reading .question { grid-area: question; }
+.reading .question p {
+  display: flex;
+  align-items: baseline;
+  gap: .65rem;
+  margin-bottom: .55rem;
+  color: var(--text);
+  font-size: .87rem;
+  line-height: 1.25;
+  font-weight: 500;
+}
+.reading .question h2 {
+  font-size: clamp(1.38rem, 2.18vw, 1.81rem);
+  line-height: 1.12;
+  letter-spacing: -.043em;
+}
+.reading .prompt { grid-area: prompt; margin-top: .63rem; }
+.reading .prompt, .reading details p {
+  font-size: 1rem;
+  color: var(--text);
+  line-height: 1.48;
+  letter-spacing: -.012em;
+  max-width: 58ch;
+}
+.reading article a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .17em;
+}
+.reading article a:is(:hover,:focus-visible) {
+  color: var(--scarlet);
+  text-decoration-color: currentColor;
+}
+.reading-source {
+  grid-area: book;
+  padding-inline-start: clamp(16px, 2vw, 26px);
+  border-inline-start: 1px solid var(--rule);
+  font-size: .89rem;
+  color: var(--text);
+  line-height: 1.4;
+  letter-spacing: -.008em;
+}
+.reading-source a { display: inline-block; margin-block: .32rem .52rem; }
+.reading-source cite { font: italic 1.09rem/1.24 Georgia, "Times New Roman", serif; }
+.reading details { grid-area: answer; }
+.reading summary {
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+  gap: .5rem;
+  font-size: .925rem;
+  line-height: 1.35;
+  letter-spacing: -.012em;
+}
+.reading details p {
+  margin-top: .1rem;
+  border-inline-start: 2px solid var(--scarlet);
+  padding-inline-start: .85rem;
+}
+.reading details strong { color: var(--ink); font-weight: 600; }
+.reading details p + p { padding-top: .7rem; margin: 0; }
+.reading footer { margin-top: 1rem; }
+
+@media (max-width: 1080px) {
+  .reading-index { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .reading .reading-title { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 920px) {
+  .reading article {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.86fr);
+    grid-template-areas: "image question" "image prompt" ". book" ". answer";
+  }
+  .reading-source {
+    padding: .65rem 0 0;
+    margin-top: .85rem;
+    border: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .reading-source a { margin: .15rem 0; }
+  .reading-source br { display: none; }
+}
+@media (max-width: 760px) {
+  .reading .reading-title { grid-template-columns: 1fr; gap: 1rem; }
+  .reading-title h1 { font-size: clamp(2.45rem, 10.1vw, 4rem); }
+  .reading-index { grid-template-columns: 1fr 1fr; column-gap: .65rem; }
+}
+@media (max-width: 640px) {
+  .reading article {
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.8fr);
+    grid-template-areas: "image question" "prompt prompt" "book book" "answer answer";
+    column-gap: 14px;
+  }
+  .reading .question p { font-size: .8rem; gap: .4rem; margin-bottom: .36rem; }
+  .reading .question h2 { font-size: clamp(1.12rem, 4.7vw, 1.44rem); }
+  .reading .prompt { margin-top: .95rem; }
+  .reading-source { line-height: 1.42; }
+}
+@media (max-width: 370px) {
+  .reading-index a { font-size: .83rem; gap: .32rem; }
+  .reading-index span { font-size: .7rem; }
+}
+@media print {
+  .reading .bar, .reading-index, .reading footer { display: none; }
+  .reading article { break-inside: avoid; }
+}

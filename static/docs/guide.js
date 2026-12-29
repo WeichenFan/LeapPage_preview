@@ -119,7 +119,7 @@ function directory(slug){
  const p=s.parameter;const v=s.response;
  const result=esc(String(s.expected).trim()+' '+v.result_unit);
  return header('Subject examples','36 worked values','Explore by subject','Choose a discipline, run the same example in Python or the terminal, then compare it with the web experiment.')+
- `<div class="chooser"><label>Division<select id="division">${divisions.map(k=>op(k,k,s.division===k)).join('')}</select></label><label>Subject<select id="subject">${subjects.filter(k=>k.division===s.division).map(k=>op(k.id,k.name,k.id===s.id)).join('')}</select></label></div><h3>${esc(s.name)}</h3><p>${esc(s.title)}</p>`+
+ `<p>Try eight questions with worked answers in the <a href="library.html">reading guide</a>.</p><div class="chooser"><label>Division<select id="division">${divisions.map(k=>op(k,k,s.division===k)).join('')}</select></label><label>Subject<select id="subject">${subjects.filter(k=>k.division===s.division).map(k=>op(k.id,k.name,k.id===s.id)).join('')}</select></label></div><h3>${esc(s.name)}</h3><p>${esc(s.title)}</p>`+
  table(['Input','Supported range','Example','Expected '+s.result.label.toLowerCase()],[[esc(p.label),esc(p.min+' to '+p.max+' '+p.unit),esc(p.value+' '+p.unit),'<b>'+result+'</b>']])+
  sample('Python',s.code,'py','subject-'+s.id)+sample('Expected output',s.expected.trimEnd(),'out')+
  details('Command and JSON response',sample('Terminal',s.command)+sample('Reference response',JSON.stringify(s.response,null,2),'out'))+
