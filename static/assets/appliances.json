@@ -250,6 +250,101 @@
       "tick_s": 0.04
     },
     {
+      "name": "KitchenAid K400 · KSB4027",
+      "family": "blender",
+      "summary": "Choose a manual speed or timed program and press Start/Stop. For Pulse, press at O and hold the dial at P. Release it to stop.",
+      "evidence": "The KSB4027 product guide specifies a three-minute manual limit, 30 s for Ice Crush and Icy Drink, 45 s for Smoothie and 13 s for Clean. Sleep follows ten idle minutes.",
+      "electrical": [
+        "North American guide · 120 V AC, 60 Hz",
+        "Input power · see the individual serial plate. The simulation includes no electrical load estimate."
+      ],
+      "rated_outputs": [
+        "Separate motor test · 1.5 peak hp by dynamometer. Delivered blade power remains unknown."
+      ],
+      "materials": [
+        "Standard K400 jar · 56 oz BPA-free plastic, polymer grade unspecified",
+        "The 48 oz glass jar is a different accessory."
+      ],
+      "limits": "Active marks a command interval. A zero-watt signal leaves energy and motor dynamics unspecified. The model assumes a 100 ms clock, external setup and overload signals, and reset rules for ambiguous gestures. It predicts no RPM, blending result or ingredient temperature.",
+      "sources": [
+        {
+          "label": "KitchenAid · KSB4027 product guide, pp. 2, 5–8 and 13",
+          "href": "https://www.kitchenaid.com/content/dam/global/documents/202412/product-guide-w11669030-reva.pdf#page=5"
+        },
+        {
+          "label": "KitchenAid · K400 jar types, p. 2",
+          "href": "https://www.kitchenaid.com/content/dam/global/documents/201909/accessory-guide-w11352078-revd.pdf#page=2"
+        },
+        {
+          "label": "KitchenAid US · KSB4027 package and motor features",
+          "href": "https://www.kitchenaid.com/p.KSB4027WH.html"
+        },
+        {
+          "label": "KitchenAid · motor test and serial plate, p. 4",
+          "href": "https://www.kitchenaid.com/content/dam/business-unit/kitchenaid/es-mx/manuales/KSB4027CU_Manual%20de%20uso.pdf#page=4"
+        }
+      ],
+      "scope": "manual",
+      "id": "blender_ksb4027",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "setup_ok",
+        "overload",
+        "start_stop",
+        "dial_code"
+      ],
+      "outputs": [
+        "active",
+        "cycle_code",
+        "manual_speed",
+        "ice_crush",
+        "icy_drink",
+        "smoothie",
+        "clean",
+        "pulse",
+        "pulse_armed",
+        "started",
+        "completed",
+        "stopped",
+        "interrupted",
+        "return_to_zero",
+        "overload_hold",
+        "sleeping",
+        "woke",
+        "unmodeled",
+        "invalid_state",
+        "ticks_left",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "start stop · level",
+        "selector · dial"
+      ],
+      "params": {
+        "button_travel_m": 0.002
+      },
+      "obligations": [
+        "permission",
+        "stop_dominates",
+        "pulse_held",
+        "entered",
+        "no_restart",
+        "exclusive",
+        "idle_safe",
+        "countdown",
+        "complete",
+        "manual_reset",
+        "overload_cuts",
+        "remaining",
+        "running_age"
+      ],
+      "tick_s": 0.1
+    },
+    {
       "family": "charger",
       "name": "Charger",
       "scope": "family",

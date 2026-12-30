@@ -22,7 +22,7 @@ function add(index, key, item) {
 }
 
 async function read() {
-  const response = await fetch(new URL('./material-links.json?v=appliances1', import.meta.url));
+  const response = await fetch(new URL('./material-links.json?v=body1', import.meta.url));
   if (!response.ok) throw Error('Missing relationships');
   const data = await response.json();
   if (data.schema !== 'leansim.asset-material/1' || !Array.isArray(data.links)) throw Error('Unknown format');

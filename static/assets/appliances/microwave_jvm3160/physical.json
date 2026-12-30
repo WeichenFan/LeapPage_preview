@@ -1,0 +1,1178 @@
+{
+  "spec": {
+    "id": "microwave_jvm3160",
+    "label": "GE JVM3160RFSS over-the-range microwave",
+    "dimensions_mm": [
+      758.825,
+      395.2875,
+      409.575
+    ],
+    "mass_kg": 22.6,
+    "sources": [
+      {
+        "url": "https://www.geappliances.com/appliance/GE-1-6-Cu-Ft-Over-the-Range-Microwave-Oven-JVM3160RFSS",
+        "claim": "GE lists a 49.82 lb net mass, 12.75 in glass turntable, cabinet dimensions and stainless finish."
+      }
+    ],
+    "materials": {
+      "case": "Dark graphite metallic cabinet",
+      "frame": "Satin black molded surround",
+      "seal": "Black elastomer",
+      "steel": "Satin stainless steel",
+      "polish": "Polished stainless steel",
+      "tint": "Glossy black appliance glass",
+      "mesh": "Graphite viewing screen",
+      "hole": "Perforation and vent shadow",
+      "enamel": "Warm white cavity enamel",
+      "liner": "Shaded pressed enamel",
+      "mica": "Mica-colored guide cover",
+      "tray": "Pale aqua glass approximation",
+      "rim": "Deep tinted glass edge",
+      "nylon": "Warm ivory engineering plastic",
+      "key": "Black electronic touch panel",
+      "rule": "Muted silver printed line",
+      "ink": "Warm white printed legend",
+      "led": "Mint digital display"
+    },
+    "joints": [
+      {
+        "part": "door",
+        "parent": "body",
+        "kind": "hinge",
+        "pivot_mm": [
+          -371.5,
+          -174,
+          193
+        ],
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "limits": [
+          0,
+          1.5707963267948966
+        ],
+        "signal": "door_open",
+        "threshold": 0.01
+      },
+      {
+        "part": "popcorn",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          231.5,
+          -197.64,
+          292
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "popcorn"
+      },
+      {
+        "part": "potato",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          285.5,
+          -197.64,
+          292
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "potato"
+      },
+      {
+        "part": "beverage",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          339.5,
+          -197.64,
+          292
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "beverage"
+      },
+      {
+        "part": "reheat",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          231.5,
+          -197.64,
+          262
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "reheat"
+      },
+      {
+        "part": "defrost",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          285.5,
+          -197.64,
+          262
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "defrost"
+      },
+      {
+        "part": "cook_time",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          339.5,
+          -197.64,
+          262
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "cook_time"
+      },
+      {
+        "part": "vent_fan",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          231.5,
+          -197.64,
+          82
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "vent_fan"
+      },
+      {
+        "part": "timer",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          285.5,
+          -197.64,
+          82
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "timer"
+      },
+      {
+        "part": "surface_light",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          339.5,
+          -197.64,
+          82
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "surface_light"
+      },
+      {
+        "part": "digit_1",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          231.5,
+          -197.64,
+          216
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "digit_1"
+      },
+      {
+        "part": "digit_2",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          285.5,
+          -197.64,
+          216
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "digit_2"
+      },
+      {
+        "part": "digit_3",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          339.5,
+          -197.64,
+          216
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "digit_3"
+      },
+      {
+        "part": "digit_4",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          231.5,
+          -197.64,
+          182
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "digit_4"
+      },
+      {
+        "part": "digit_5",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          285.5,
+          -197.64,
+          182
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "digit_5"
+      },
+      {
+        "part": "digit_6",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          339.5,
+          -197.64,
+          182
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "digit_6"
+      },
+      {
+        "part": "digit_7",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          231.5,
+          -197.64,
+          148
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "digit_7"
+      },
+      {
+        "part": "digit_8",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          285.5,
+          -197.64,
+          148
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "digit_8"
+      },
+      {
+        "part": "digit_9",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          339.5,
+          -197.64,
+          148
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "digit_9"
+      },
+      {
+        "part": "power_level",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          231.5,
+          -197.64,
+          114
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "power_level"
+      },
+      {
+        "part": "digit_0",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          285.5,
+          -197.64,
+          114
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "digit_0"
+      },
+      {
+        "part": "add_30",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          339.5,
+          -197.64,
+          114
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "add_30"
+      },
+      {
+        "part": "cancel",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          245,
+          -197.64,
+          42
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "cancel"
+      },
+      {
+        "part": "start",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          326,
+          -197.64,
+          42
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1
+        ],
+        "signal": "start"
+      }
+    ],
+    "contacts": [
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          0,
+          20.821875,
+          34
+        ],
+        "size_mm": [
+          758.825,
+          353.64375,
+          60
+        ],
+        "material": "case"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          0,
+          20.821875,
+          368.7875
+        ],
+        "size_mm": [
+          758.825,
+          353.64375,
+          81.575
+        ],
+        "material": "case"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          -362.20625,
+          20.821875,
+          196
+        ],
+        "size_mm": [
+          34.4125,
+          353.64375,
+          264
+        ],
+        "material": "case"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          267.20625,
+          20.821875,
+          196
+        ],
+        "size_mm": [
+          224.4125,
+          353.64375,
+          264
+        ],
+        "material": "case"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          -95,
+          191.821875,
+          196
+        ],
+        "size_mm": [
+          500,
+          11.64375,
+          264
+        ],
+        "material": "enamel"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          0,
+          -175.821875,
+          6
+        ],
+        "size_mm": [
+          758.825,
+          39.64375,
+          4
+        ],
+        "material": "case"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          0,
+          -175.821875,
+          393.7875
+        ],
+        "size_mm": [
+          758.825,
+          39.64375,
+          31.575
+        ],
+        "material": "frame"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          285.5,
+          -176.821875,
+          193
+        ],
+        "size_mm": [
+          184,
+          41.64375,
+          366
+        ],
+        "material": "tint"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          -326,
+          -120,
+          2
+        ],
+        "size_mm": [
+          26,
+          26,
+          4
+        ],
+        "material": "seal"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          326,
+          -120,
+          2
+        ],
+        "size_mm": [
+          26,
+          26,
+          4
+        ],
+        "material": "seal"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          -326,
+          120,
+          2
+        ],
+        "size_mm": [
+          26,
+          26,
+          4
+        ],
+        "material": "seal"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          326,
+          120,
+          2
+        ],
+        "size_mm": [
+          26,
+          26,
+          4
+        ],
+        "material": "seal"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          -95,
+          15,
+          70
+        ],
+        "size_mm": [
+          34,
+          34,
+          12
+        ],
+        "material": "nylon"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          -95,
+          15,
+          82
+        ],
+        "size_mm": [
+          323.85,
+          323.85,
+          12
+        ],
+        "material": "tray"
+      },
+      {
+        "part": "door",
+        "shape": "box",
+        "center_mm": [
+          -93.5,
+          -178.321875,
+          193
+        ],
+        "size_mm": [
+          568,
+          38.64375,
+          366
+        ],
+        "material": "tint"
+      },
+      {
+        "part": "door",
+        "shape": "box",
+        "center_mm": [
+          150,
+          -222.64375,
+          42.5
+        ],
+        "size_mm": [
+          32,
+          50,
+          39
+        ],
+        "material": "steel"
+      },
+      {
+        "part": "door",
+        "shape": "box",
+        "center_mm": [
+          150,
+          -242.64375,
+          193
+        ],
+        "size_mm": [
+          24,
+          30,
+          262
+        ],
+        "material": "steel"
+      },
+      {
+        "part": "door",
+        "shape": "box",
+        "center_mm": [
+          150,
+          -222.64375,
+          343.5
+        ],
+        "size_mm": [
+          32,
+          50,
+          39
+        ],
+        "material": "steel"
+      },
+      {
+        "part": "popcorn",
+        "shape": "box",
+        "center_mm": [
+          231.5,
+          -197.28375,
+          292
+        ],
+        "size_mm": [
+          48,
+          1.2,
+          23
+        ],
+        "material": "key"
+      },
+      {
+        "part": "potato",
+        "shape": "box",
+        "center_mm": [
+          285.5,
+          -197.28375,
+          292
+        ],
+        "size_mm": [
+          48,
+          1.2,
+          23
+        ],
+        "material": "key"
+      },
+      {
+        "part": "beverage",
+        "shape": "box",
+        "center_mm": [
+          339.5,
+          -197.28375,
+          292
+        ],
+        "size_mm": [
+          48,
+          1.2,
+          23
+        ],
+        "material": "key"
+      },
+      {
+        "part": "reheat",
+        "shape": "box",
+        "center_mm": [
+          231.5,
+          -197.28375,
+          262
+        ],
+        "size_mm": [
+          48,
+          1.2,
+          23
+        ],
+        "material": "key"
+      },
+      {
+        "part": "defrost",
+        "shape": "box",
+        "center_mm": [
+          285.5,
+          -197.28375,
+          262
+        ],
+        "size_mm": [
+          48,
+          1.2,
+          23
+        ],
+        "material": "key"
+      },
+      {
+        "part": "cook_time",
+        "shape": "box",
+        "center_mm": [
+          339.5,
+          -197.28375,
+          262
+        ],
+        "size_mm": [
+          48,
+          1.2,
+          23
+        ],
+        "material": "key"
+      },
+      {
+        "part": "vent_fan",
+        "shape": "box",
+        "center_mm": [
+          231.5,
+          -197.28375,
+          82
+        ],
+        "size_mm": [
+          48,
+          1.2,
+          23
+        ],
+        "material": "key"
+      },
+      {
+        "part": "timer",
+        "shape": "box",
+        "center_mm": [
+          285.5,
+          -197.28375,
+          82
+        ],
+        "size_mm": [
+          48,
+          1.2,
+          23
+        ],
+        "material": "key"
+      },
+      {
+        "part": "surface_light",
+        "shape": "box",
+        "center_mm": [
+          339.5,
+          -197.28375,
+          82
+        ],
+        "size_mm": [
+          48,
+          1.2,
+          23
+        ],
+        "material": "key"
+      },
+      {
+        "part": "digit_1",
+        "shape": "box",
+        "center_mm": [
+          231.5,
+          -197.28375,
+          216
+        ],
+        "size_mm": [
+          48,
+          1.2,
+          28
+        ],
+        "material": "key"
+      },
+      {
+        "part": "digit_2",
+        "shape": "box",
+        "center_mm": [
+          285.5,
+          -197.28375,
+          216
+        ],
+        "size_mm": [
+          48,
+          1.2,
+          28
+        ],
+        "material": "key"
+      },
+      {
+        "part": "digit_3",
+        "shape": "box",
+        "center_mm": [
+          339.5,
+          -197.28375,
+          216
+        ],
+        "size_mm": [
+          48,
+          1.2,
+          28
+        ],
+        "material": "key"
+      },
+      {
+        "part": "digit_4",
+        "shape": "box",
+        "center_mm": [
+          231.5,
+          -197.28375,
+          182
+        ],
+        "size_mm": [
+          48,
+          1.2,
+          28
+        ],
+        "material": "key"
+      },
+      {
+        "part": "digit_5",
+        "shape": "box",
+        "center_mm": [
+          285.5,
+          -197.28375,
+          182
+        ],
+        "size_mm": [
+          48,
+          1.2,
+          28
+        ],
+        "material": "key"
+      },
+      {
+        "part": "digit_6",
+        "shape": "box",
+        "center_mm": [
+          339.5,
+          -197.28375,
+          182
+        ],
+        "size_mm": [
+          48,
+          1.2,
+          28
+        ],
+        "material": "key"
+      },
+      {
+        "part": "digit_7",
+        "shape": "box",
+        "center_mm": [
+          231.5,
+          -197.28375,
+          148
+        ],
+        "size_mm": [
+          48,
+          1.2,
+          28
+        ],
+        "material": "key"
+      },
+      {
+        "part": "digit_8",
+        "shape": "box",
+        "center_mm": [
+          285.5,
+          -197.28375,
+          148
+        ],
+        "size_mm": [
+          48,
+          1.2,
+          28
+        ],
+        "material": "key"
+      },
+      {
+        "part": "digit_9",
+        "shape": "box",
+        "center_mm": [
+          339.5,
+          -197.28375,
+          148
+        ],
+        "size_mm": [
+          48,
+          1.2,
+          28
+        ],
+        "material": "key"
+      },
+      {
+        "part": "power_level",
+        "shape": "box",
+        "center_mm": [
+          231.5,
+          -197.28375,
+          114
+        ],
+        "size_mm": [
+          48,
+          1.2,
+          28
+        ],
+        "material": "key"
+      },
+      {
+        "part": "digit_0",
+        "shape": "box",
+        "center_mm": [
+          285.5,
+          -197.28375,
+          114
+        ],
+        "size_mm": [
+          48,
+          1.2,
+          28
+        ],
+        "material": "key"
+      },
+      {
+        "part": "add_30",
+        "shape": "box",
+        "center_mm": [
+          339.5,
+          -197.28375,
+          114
+        ],
+        "size_mm": [
+          48,
+          1.2,
+          28
+        ],
+        "material": "key"
+      },
+      {
+        "part": "cancel",
+        "shape": "box",
+        "center_mm": [
+          245,
+          -197.28375,
+          42
+        ],
+        "size_mm": [
+          74,
+          1.2,
+          37
+        ],
+        "material": "key"
+      },
+      {
+        "part": "start",
+        "shape": "box",
+        "center_mm": [
+          326,
+          -197.28375,
+          42
+        ],
+        "size_mm": [
+          74,
+          1.2,
+          37
+        ],
+        "material": "key"
+      }
+    ],
+    "assumptions": [
+      "The cabinet uses the nominal depth. The illustrated grip extends 60 mm. GE separately lists 23.75 in with the handle. Do not use the grip projection for clearance planning.",
+      "Rigid-body kinematics uses millimetres, +X right, -Y front and +Z up. The floor is Z=0. Opening rotates about −Z. The 0.01 rad switch threshold and 1 mm pad strokes are model assumptions.",
+      "The hinge location, 90 degree stop, cavity, grip, support pads, legends, vent layout and internal dimensions are modeling approximations.",
+      "Glass and perforations use opaque material and surface-detail approximations. The clock is a static example.",
+      "Closed collision proxies approximate structural volumes. Fine hardware is omitted. Cylinder sizes are diameter, diameter, height. The tray is fixed."
+    ]
+  },
+  "objects": 275,
+  "bounds_m": [
+    [
+      -0.37941253185272217,
+      -0.25764375925064087,
+      0.0
+    ],
+    [
+      0.37941253185272217,
+      0.19764377176761627,
+      0.40957504510879517
+    ]
+  ],
+  "materials": [
+    "case",
+    "frame",
+    "seal",
+    "steel",
+    "polish",
+    "tint",
+    "mesh",
+    "hole",
+    "enamel",
+    "liner",
+    "mica",
+    "tray",
+    "rim",
+    "nylon",
+    "key",
+    "rule",
+    "ink",
+    "led"
+  ]
+}

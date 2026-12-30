@@ -1,0 +1,779 @@
+{
+  "spec": {
+    "id": "rice_cooker_ns_tsc10",
+    "label": "Micom rice cooker · 5.5 cup",
+    "dimensions_mm": [
+      257.175,
+      355.6,
+      215.9
+    ],
+    "mass_kg": 3.4,
+    "sources": [
+      {
+        "url": "https://store.zojirushi.com/products/nstsc/",
+        "claim": "NS-TSC10 listing, Stainless Brown. Closed W × D × H 10⅛ × 14 × 8½ in. 5.5 cups or 1.0 L uncooked rice. Clear-coated stainless exterior, removable inner lid and black pan."
+      },
+      {
+        "url": "https://www.zojirushi.com/servicesupport/manuals/manual_pdf/nstsc_10_18.pdf#page=6",
+        "claim": "Original NS-TSC10/18 manual p. 6. Lid, steam cap, controls, tactile marks, carry handle, retractable cord, pan, lid heater, heating plate and center sensor."
+      },
+      {
+        "url": "https://www.zojirushi.com/servicesupport/manuals/manual_pdf/nstsc_10_18.pdf#page=27",
+        "claim": "Original manual p. 27, NS-TSC10 column. Approximate mass 3.4 kg. Width rounded to 10 inches there. Direct heating, 120 V 60 Hz and 610 W."
+      },
+      {
+        "url": "https://store.zojirushi.com/products/8-nst-p173",
+        "claim": "The compatible replacement pan is B362 for the 5.5 cup model."
+      }
+    ],
+    "materials": {
+      "rice_shell": "Clear-coated stainless exterior, warm satin appearance",
+      "rice_bright": "Rolled metal highlights",
+      "rice_drum": "Deep drawn liner, alloy unspecified",
+      "rice_plate": "Brushed inner shield and plate",
+      "rice_switch": "Metal sensor cap finish",
+      "rice_cocoa": "Dark brown molded housing",
+      "rice_cap": "Lustrous brown molded lid",
+      "rice_bail": "Carry handle and hinge covers",
+      "rice_seam": "Recessed joints and vent shadows",
+      "rice_rubber": "Elastomer feet and grip pad",
+      "rice_seal": "Compliant lid gasket appearance",
+      "rice_pot": "Dark nonstick pan finish",
+      "rice_foil": "Champagne control overlay",
+      "rice_key": "Warm grey membrane key",
+      "rice_start": "Amber start key",
+      "rice_ink": "Printed panel legends",
+      "rice_light": "Pan graduations and light legends",
+      "rice_lcd": "Reflective LCD polarizer",
+      "rice_digit": "Active LCD segments",
+      "rice_sleep": "Inactive LCD segments",
+      "rice_lamp": "Amber indicator lens, illustrative state"
+    },
+    "joints": [
+      {
+        "part": "lid",
+        "parent": "body",
+        "kind": "hinge",
+        "pivot_mm": [
+          0,
+          145.25,
+          170.5
+        ],
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "limits": [
+          0,
+          1.68
+        ],
+        "signal": "manual"
+      },
+      {
+        "part": "handle",
+        "parent": "body",
+        "kind": "hinge",
+        "pivot_mm": [
+          0,
+          23,
+          146
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "limits": [
+          0,
+          1.5707963267948966
+        ],
+        "signal": "manual"
+      },
+      {
+        "part": "pan",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          0,
+          28.0,
+          46.5
+        ],
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "limits": [
+          0,
+          165.0
+        ],
+        "signal": "manual"
+      },
+      {
+        "part": "cancel",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          -70,
+          -121.21281405109512,
+          146.22937566463204
+        ],
+        "axis": [
+          0,
+          0.6689647316224496,
+          -0.7432941462471664
+        ],
+        "limits": [
+          0,
+          2.0
+        ],
+        "signal": "cancel"
+      },
+      {
+        "part": "warm",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          -68,
+          -137.5652852685328,
+          131.51215156893815
+        ],
+        "axis": [
+          0,
+          0.6689647316224496,
+          -0.7432941462471664
+        ],
+        "limits": [
+          0,
+          2.0
+        ],
+        "signal": "keep_warm"
+      },
+      {
+        "part": "menu",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          -40,
+          -128.6457555135668,
+          139.53972834840755
+        ],
+        "axis": [
+          0,
+          0.6689647316224496,
+          -0.7432941462471664
+        ],
+        "limits": [
+          0,
+          2.0
+        ],
+        "signal": "menu"
+      },
+      {
+        "part": "timer",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          40,
+          -120.46951990484796,
+          146.8983403962545
+        ],
+        "axis": [
+          0,
+          0.6689647316224496,
+          -0.7432941462471664
+        ],
+        "limits": [
+          0,
+          2.0
+        ],
+        "signal": "timer"
+      },
+      {
+        "part": "time_less",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          35,
+          -136.82199112228562,
+          132.1811163005606
+        ],
+        "axis": [
+          0,
+          0.6689647316224496,
+          -0.7432941462471664
+        ],
+        "limits": [
+          0,
+          2.0
+        ],
+        "signal": "reverse"
+      },
+      {
+        "part": "time_more",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          47,
+          -136.82199112228562,
+          132.1811163005606
+        ],
+        "axis": [
+          0,
+          0.6689647316224496,
+          -0.7432941462471664
+        ],
+        "limits": [
+          0,
+          2.0
+        ],
+        "signal": "advance"
+      },
+      {
+        "part": "start",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          71,
+          -127.90246136731962,
+          140.20869308003
+        ],
+        "axis": [
+          0,
+          0.6689647316224496,
+          -0.7432941462471664
+        ],
+        "limits": [
+          0,
+          2.0
+        ],
+        "signal": "start_reheat"
+      }
+    ],
+    "contacts": [
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          0,
+          -114,
+          57
+        ],
+        "size_mm": [
+          144,
+          65,
+          94
+        ],
+        "material": "rice_shell"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          0,
+          28.0,
+          25.25
+        ],
+        "size_mm": [
+          192,
+          192,
+          42.5
+        ],
+        "material": "rice_plate"
+      },
+      {
+        "part": "lid",
+        "shape": "cylinder",
+        "center_mm": [
+          0,
+          28.0,
+          182
+        ],
+        "size_mm": [
+          217,
+          217,
+          32
+        ],
+        "material": "rice_cap"
+      },
+      {
+        "part": "pan",
+        "shape": "cylinder",
+        "center_mm": [
+          0,
+          28.0,
+          47.75
+        ],
+        "size_mm": [
+          142,
+          142,
+          2.5
+        ],
+        "material": "rice_pot"
+      },
+      {
+        "part": "handle",
+        "shape": "box",
+        "center_mm": [
+          0,
+          167.8,
+          146
+        ],
+        "size_mm": [
+          78,
+          19,
+          21
+        ],
+        "material": "rice_bail"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          -70,
+          -102,
+          2.25
+        ],
+        "size_mm": [
+          20,
+          20,
+          4.5
+        ],
+        "material": "rice_rubber"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          -67,
+          99,
+          2.25
+        ],
+        "size_mm": [
+          20,
+          20,
+          4.5
+        ],
+        "material": "rice_rubber"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          70,
+          -102,
+          2.25
+        ],
+        "size_mm": [
+          20,
+          20,
+          4.5
+        ],
+        "material": "rice_rubber"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          67,
+          99,
+          2.25
+        ],
+        "size_mm": [
+          20,
+          20,
+          4.5
+        ],
+        "material": "rice_rubber"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          -108,
+          -2,
+          87
+        ],
+        "size_mm": [
+          11,
+          122,
+          139
+        ],
+        "material": "rice_shell"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          108,
+          -2,
+          87
+        ],
+        "size_mm": [
+          11,
+          122,
+          139
+        ],
+        "material": "rice_shell"
+      },
+      {
+        "part": "handle",
+        "shape": "box",
+        "center_mm": [
+          -121.5,
+          49,
+          146
+        ],
+        "size_mm": [
+          11,
+          50,
+          18
+        ],
+        "material": "rice_bail"
+      },
+      {
+        "part": "handle",
+        "shape": "box",
+        "center_mm": [
+          121.5,
+          49,
+          146
+        ],
+        "size_mm": [
+          11,
+          50,
+          18
+        ],
+        "material": "rice_bail"
+      },
+      {
+        "part": "pan",
+        "shape": "box",
+        "center_mm": [
+          96,
+          28.0,
+          134
+        ],
+        "size_mm": [
+          2,
+          16,
+          48
+        ],
+        "material": "rice_pot"
+      },
+      {
+        "part": "pan",
+        "shape": "box",
+        "center_mm": [
+          -96,
+          28.0,
+          134
+        ],
+        "size_mm": [
+          2,
+          16,
+          48
+        ],
+        "material": "rice_pot"
+      },
+      {
+        "part": "pan",
+        "shape": "box",
+        "center_mm": [
+          0,
+          124.0,
+          134
+        ],
+        "size_mm": [
+          16,
+          2,
+          48
+        ],
+        "material": "rice_pot"
+      },
+      {
+        "part": "pan",
+        "shape": "box",
+        "center_mm": [
+          0,
+          -68.0,
+          134
+        ],
+        "size_mm": [
+          16,
+          2,
+          48
+        ],
+        "material": "rice_pot"
+      },
+      {
+        "part": "cancel",
+        "shape": "box",
+        "center_mm": [
+          -70,
+          -121.21281405109512,
+          146.22937566463204
+        ],
+        "size_mm": [
+          17.360000000000003,
+          9.520000000000001,
+          2.65
+        ],
+        "material": "rice_key",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.7432941462471664,
+            -0.6689647316224496
+          ],
+          [
+            0.0,
+            0.6689647316224496,
+            0.7432941462471664
+          ]
+        ]
+      },
+      {
+        "part": "warm",
+        "shape": "box",
+        "center_mm": [
+          -68,
+          -137.5652852685328,
+          131.51215156893815
+        ],
+        "size_mm": [
+          18.48,
+          9.520000000000001,
+          2.65
+        ],
+        "material": "rice_key",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.7432941462471664,
+            -0.6689647316224496
+          ],
+          [
+            0.0,
+            0.6689647316224496,
+            0.7432941462471664
+          ]
+        ]
+      },
+      {
+        "part": "menu",
+        "shape": "box",
+        "center_mm": [
+          -40,
+          -128.6457555135668,
+          139.53972834840755
+        ],
+        "size_mm": [
+          11.760000000000002,
+          12.88,
+          2.65
+        ],
+        "material": "rice_key",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.7432941462471664,
+            -0.6689647316224496
+          ],
+          [
+            0.0,
+            0.6689647316224496,
+            0.7432941462471664
+          ]
+        ]
+      },
+      {
+        "part": "timer",
+        "shape": "box",
+        "center_mm": [
+          40,
+          -120.46951990484796,
+          146.8983403962545
+        ],
+        "size_mm": [
+          11.760000000000002,
+          8.96,
+          2.65
+        ],
+        "material": "rice_key",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.7432941462471664,
+            -0.6689647316224496
+          ],
+          [
+            0.0,
+            0.6689647316224496,
+            0.7432941462471664
+          ]
+        ]
+      },
+      {
+        "part": "time_less",
+        "shape": "box",
+        "center_mm": [
+          35,
+          -136.82199112228562,
+          132.1811163005606
+        ],
+        "size_mm": [
+          5.6000000000000005,
+          6.720000000000001,
+          2.65
+        ],
+        "material": "rice_key",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.7432941462471664,
+            -0.6689647316224496
+          ],
+          [
+            0.0,
+            0.6689647316224496,
+            0.7432941462471664
+          ]
+        ]
+      },
+      {
+        "part": "time_more",
+        "shape": "box",
+        "center_mm": [
+          47,
+          -136.82199112228562,
+          132.1811163005606
+        ],
+        "size_mm": [
+          5.6000000000000005,
+          6.720000000000001,
+          2.65
+        ],
+        "material": "rice_key",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.7432941462471664,
+            -0.6689647316224496
+          ],
+          [
+            0.0,
+            0.6689647316224496,
+            0.7432941462471664
+          ]
+        ]
+      },
+      {
+        "part": "start",
+        "shape": "box",
+        "center_mm": [
+          71,
+          -127.90246136731962,
+          140.20869308003
+        ],
+        "size_mm": [
+          17.360000000000003,
+          19.040000000000003,
+          2.65
+        ],
+        "material": "rice_start",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.7432941462471664,
+            -0.6689647316224496
+          ],
+          [
+            0.0,
+            0.6689647316224496,
+            0.7432941462471664
+          ]
+        ]
+      }
+    ],
+    "assumptions": [
+      "Dimensions refer to the nominal closed foot envelope with handle stowed. Interior profiles, hinge angles, key travel, cavity, finishes and component positions are estimates.",
+      "All pivots are in the closed rest frame. Stow the handle before opening the lid. Open the lid fully before lifting the pan. The pan slide illustrates removal.",
+      "A central planar region follows each key on the inclined panel. The 2 mm travel uses the controller model. No travel measurement, compliance, tactile relief or clearance between moving meshes is represented by these contact proxies.",
+      "The whole-unit nominal mass does not identify individual masses or inertia. Contacts are sparse task surfaces in rest coordinates, not a complete collision model. Cylinder sizes are diameter, diameter, height. Grip the center of the raised bail.",
+      "The LCD and water level marks are illustrative. The 1 L rating concerns dry rice. The heater, sensor and cord geometry do not specify an electrical circuit or thermal response."
+    ]
+  },
+  "objects": 334,
+  "bounds_m": [
+    [
+      -0.1285875141620636,
+      -0.1778000146150589,
+      0.0
+    ],
+    [
+      0.1285875141620636,
+      0.1778000146150589,
+      0.2159000039100647
+    ]
+  ],
+  "materials": [
+    "rice_shell",
+    "rice_bright",
+    "rice_drum",
+    "rice_plate",
+    "rice_switch",
+    "rice_cocoa",
+    "rice_cap",
+    "rice_bail",
+    "rice_seam",
+    "rice_rubber",
+    "rice_seal",
+    "rice_pot",
+    "rice_foil",
+    "rice_key",
+    "rice_start",
+    "rice_ink",
+    "rice_light",
+    "rice_lcd",
+    "rice_digit",
+    "rice_sleep",
+    "rice_lamp"
+  ]
+}

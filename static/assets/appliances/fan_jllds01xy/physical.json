@@ -1,0 +1,302 @@
+{
+  "spec": {
+    "id": "fan_jllds01xy",
+    "label": "Mi Smart Standing Fan 2 Lite · JLLDS01XY",
+    "dimensions_mm": [
+      343,
+      330,
+      1000
+    ],
+    "mass_kg": 3.5,
+    "sources": [
+      {
+        "url": "https://www.mi.com/sg/product/mi-smart-standing-fan-2-lite/specs/",
+        "claim": "Overall dimensions, weight, blade diameter, poles and assemblies."
+      },
+      {
+        "url": "https://www.mi.com/sg/product/mi-smart-standing-fan-2-lite/",
+        "claim": "Floor configuration, guard, blade shape, controls and sweep."
+      }
+    ],
+    "materials": {
+      "shell": "Satin ivory molded housing, polymer grade unknown",
+      "metal": "Coated tube, substrate unverified",
+      "rim": "White molded guard, grade unverified",
+      "blade": "Light rotor, polymer grade unknown",
+      "ink": "Printed markings",
+      "joint": "Shaded joints and feet",
+      "light_dot": "Indicator lens"
+    },
+    "joints": [
+      {
+        "part": "head",
+        "parent": "body",
+        "kind": "hinge",
+        "pivot_mm": [
+          0,
+          27,
+          828.5
+        ],
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "limits": [
+          -0.7853981633974483,
+          0.7853981633974483
+        ],
+        "signal": "manual"
+      },
+      {
+        "part": "impeller",
+        "parent": "head",
+        "kind": "hinge",
+        "pivot_mm": [
+          0,
+          -29,
+          828.5
+        ],
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "limits": [
+          0,
+          6.283185307179586
+        ],
+        "signal": "manual"
+      },
+      {
+        "part": "power",
+        "parent": "head",
+        "kind": "slide",
+        "pivot_mm": [
+          0,
+          35,
+          879.3
+        ],
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "limits": [
+          0,
+          2
+        ],
+        "signal": "power"
+      },
+      {
+        "part": "speed_mode",
+        "parent": "head",
+        "kind": "slide",
+        "pivot_mm": [
+          0,
+          54,
+          879.3
+        ],
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "limits": [
+          0,
+          2
+        ],
+        "signal": "speed_mode"
+      },
+      {
+        "part": "swing",
+        "parent": "head",
+        "kind": "slide",
+        "pivot_mm": [
+          0,
+          73,
+          879.3
+        ],
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "limits": [
+          0,
+          2
+        ],
+        "signal": "swing"
+      },
+      {
+        "part": "delay",
+        "parent": "head",
+        "kind": "slide",
+        "pivot_mm": [
+          0,
+          92,
+          879.3
+        ],
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "limits": [
+          0,
+          2
+        ],
+        "signal": "delay"
+      }
+    ],
+    "contacts": [
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          0,
+          0,
+          11
+        ],
+        "size_mm": [
+          330,
+          330,
+          22
+        ],
+        "material": "shell"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          0,
+          27,
+          364
+        ],
+        "size_mm": [
+          31,
+          31,
+          688
+        ],
+        "material": "metal"
+      },
+      {
+        "part": "head",
+        "shape": "box",
+        "center_mm": [
+          0,
+          -29,
+          828.5
+        ],
+        "size_mm": [
+          343,
+          85,
+          343
+        ],
+        "material": "rim"
+      },
+      {
+        "part": "head",
+        "shape": "box",
+        "center_mm": [
+          0,
+          72,
+          828.5
+        ],
+        "size_mm": [
+          102,
+          118,
+          95
+        ],
+        "material": "shell"
+      },
+      {
+        "part": "power",
+        "shape": "cylinder",
+        "center_mm": [
+          0,
+          35,
+          879.3
+        ],
+        "size_mm": [
+          14,
+          14,
+          3.8
+        ],
+        "material": "shell"
+      },
+      {
+        "part": "speed_mode",
+        "shape": "cylinder",
+        "center_mm": [
+          0,
+          54,
+          879.3
+        ],
+        "size_mm": [
+          14,
+          14,
+          3.8
+        ],
+        "material": "shell"
+      },
+      {
+        "part": "swing",
+        "shape": "cylinder",
+        "center_mm": [
+          0,
+          73,
+          879.3
+        ],
+        "size_mm": [
+          14,
+          14,
+          3.8
+        ],
+        "material": "shell"
+      },
+      {
+        "part": "delay",
+        "shape": "cylinder",
+        "center_mm": [
+          0,
+          92,
+          879.3
+        ],
+        "size_mm": [
+          14,
+          14,
+          3.8
+        ],
+        "material": "shell"
+      }
+    ],
+    "assumptions": [
+      "Internal dimensions, joints, clearances, material grades and button travel are visual or mechanical estimates.",
+      "The front guard uses a conservative box proxy. No finger can enter this proxy. Blade geometry is visual only.",
+      "The total mass gives no component inertia. Sweep angle, rotor speed and power follow different signals. No flow field is inferred."
+    ]
+  },
+  "objects": 302,
+  "bounds_m": [
+    [
+      -0.17139722406864166,
+      -0.16500000655651093,
+      0.0
+    ],
+    [
+      0.17139722406864166,
+      0.16500000655651093,
+      0.9998972415924072
+    ]
+  ],
+  "materials": [
+    "shell",
+    "metal",
+    "rim",
+    "blade",
+    "ink",
+    "joint",
+    "light_dot"
+  ]
+}

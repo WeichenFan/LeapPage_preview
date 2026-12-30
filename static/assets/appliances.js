@@ -1,12 +1,11 @@
 // A controller preview never confers product qualification or a physical rating.
-import {frontPanel} from './appliance-panels.js?v=panel2';
+import {frontPanel} from './appliance-panels.js?v=body1';
+import {hasSpecimen, specimen} from './appliance-room.js?v=body1';
 
 const scopes={manual:'Product manual',family:'Family example',example:'Example'};
 const publicHosts=new Set(['products.geappliances.com','www.geappliances.com','www.breville.com',
   'www.documents.philips.com','www.philips.com','www.philips.ng',
-  'www.zojirushi.com','ams-go.buy.mi.com','www.mi.com']);
-const traceIds=new Set(['kettle_bke820_us','toaster_hd2581_01','microwave_jvm3160',
-  'rice_cooker_ns_tsc10','fan_jllds01xy']);
+  'www.zojirushi.com','ams-go.buy.mi.com','www.mi.com','www.kitchenaid.com']);
 const panels={
   kettle_bke820_us:{
     keys:'Choose 175, 185, 195, 200 or 212 °F. Keep Warm can be armed before or during heating, or within a minute of completion.',
@@ -27,6 +26,10 @@ const panels={
   fan_jllds01xy:{
     keys:'Press Power to start, then hold it on a separate press to stop. Tap Speed to change levels or hold it for Sleep. Sweep requests oscillation. Timer selects one, two or three hours, then clears.',
     signals:'The lights show the timer setting for five seconds, then speed. The 90° sweep is a command. The drawing does not measure blade speed, head position or airflow.'
+  },
+  blender_ksb4027:{
+    keys:'Choose speed 1–5 or select a program and press Start/Stop. For Pulse, press at O, hold the dial at P and release it to stop.',
+    signals:'The active interval includes the final sample of a program. The timer reports how many intervals remain after that step. Blade speed and energy use are unknown.'
   }
 };
 const text=v=>typeof v==='string'&&v.trim();
@@ -57,6 +60,7 @@ export function entries(data) {
     const sources=Array.isArray(d.sources)?d.sources.filter(official):[];
     const subgroup=d.family.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
     return {key,path:key,id:d.id,kind:'appliance',origin:'appliance',name:d.name,summary:d.summary,
+      ...(hasSpecimen(d)?{media:'static/assets/appliances/'+d.id+'/studio.webp'}:{}),
       family:d.family,subgroup,tag,availability:tag,working:false,sourceType:'study',
       materials:d.materials,roles:d.controls,capabilities:[...d.inputs,...d.outputs,...d.electrical],
       aliases:[d.id.replaceAll('_',' '),'household appliances'],device:{...d,sources}};
@@ -111,7 +115,7 @@ export function documentation({device:d}) {
 
 let traces;
 async function readTrace(id) {
-  if(!traces) traces=fetch(new URL('./appliance-traces.json?v=panel2',import.meta.url))
+  if(!traces) traces=fetch(new URL('./appliance-traces.json?v=body1',import.meta.url))
     .then(r=>r.ok?r.json():null);
   const all=await traces;
   const t=all?.schema==='leansim.appliance-traces/1'&&all.items?.[id];
@@ -228,9 +232,10 @@ function timeline(box,t,id,urls,panel) {
   return pause;
 }
 export function detail({device:d},left,body) {
-  let active=true, stop=null;
+  let active=true, stop=null, retire=null;
   const urls=[];
-  if(d.scope==='manual'&&traceIds.has(d.id)) {
+  if(hasSpecimen(d)) {
+    retire=specimen(left,d,publicHosts);
     const box=section(left,'Simulated cycle'), status=node('p','Loading samples…','ap-small');
     const bind=frontPanel(box,d.id);
     box.append(status);
@@ -243,7 +248,7 @@ export function detail({device:d},left,body) {
   interfaceList(left,'Controls',d.controls,panels[d.id]?.keys);
   interfaceList(left,'Input signals',d.inputs);
   lines(body,'Electrical input',d.electrical,'No input rating specified.');
-  if(d.rated_outputs.length) lines(body,'Rated output',d.rated_outputs);
+  if(d.rated_outputs.length&&d.id!=='blender_ksb4027') lines(body,'Rated output',d.rated_outputs);
   interfaceList(body,'Model outputs',d.outputs,panels[d.id]?.signals);
   section(body,'Model limits').append(node('p',d.limits));
   if(d.materials.length) lines(body,'Construction notes',d.materials);
@@ -252,5 +257,5 @@ export function detail({device:d},left,body) {
     'rated_outputs','outputs','materials','limits','evidence','sources']) record[key]=d[key];
   download(left,d.id+'.json','Download model summary · JSON',
     JSON.stringify(record,null,2)+'\n','application/json;charset=utf-8',urls);
-  return ()=>{active=false;stop?.();urls.forEach(url=>URL.revokeObjectURL(url));};
+  return ()=>{active=false;stop?.();retire?.();urls.forEach(url=>URL.revokeObjectURL(url));};
 }

@@ -1,4 +1,4 @@
-const linksReady = import('../assets/material-links.js?v=appliances1').catch(() => null);
+const linksReady = import('../assets/material-links.js?v=body1').catch(() => null);
 let atlas;
 const $ = id => document.getElementById(id);
 const reader = $('reader'), list = $('items'), search = $('find'), family = $('family');

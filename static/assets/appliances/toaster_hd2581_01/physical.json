@@ -1,0 +1,640 @@
+{
+  "spec": {
+    "id": "toaster_hd2581_01",
+    "label": "Philips Daily Collection HD2581/01 White Toaster",
+    "dimensions_mm": [
+      188,
+      275,
+      156
+    ],
+    "mass_kg": null,
+    "sources": [
+      {
+        "url": "https://www.documents.philips.com/assets/20220922/5d8440fcb3bb46b78cbcaf1800578b60.pdf",
+        "claim": "Page 3 lists dimensions of 188 × 275 × 156 mm and a plastic housing. The control end faces forward."
+      }
+    ],
+    "materials": {
+      "white": "Glossy warm-white molded casing",
+      "pearl": "Satin white molded controls and plinth",
+      "seal": "Recessed graphite polymer and seam shadows",
+      "rubber": "Dark elastomer feet and rack stops",
+      "satin": "Fine satin stainless steel deck",
+      "steel": "Stamped steel chamber and drawer",
+      "chrome": "Polished spring wire and hinge hardware",
+      "mica": "Dark insulating heater support",
+      "coil": "Unpowered resistance ribbon appearance",
+      "ink": "Charcoal control markings",
+      "accent": "Warm orange cancel accent"
+    },
+    "joints": [
+      {
+        "part": "carriage",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          0,
+          -130.5,
+          129.5
+        ],
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "limits": [
+          0,
+          40
+        ],
+        "signal": "carriage"
+      },
+      {
+        "part": "knob",
+        "parent": "body",
+        "kind": "hinge",
+        "pivot_mm": [
+          0,
+          -119,
+          45
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          4.39822971502571
+        ],
+        "signal": "manual"
+      },
+      {
+        "part": "cancel",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          0,
+          -133.4,
+          45
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          3
+        ],
+        "signal": "cancel"
+      },
+      {
+        "part": "crumb_tray",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          0,
+          133.9,
+          13.4
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          196
+        ],
+        "signal": "manual"
+      },
+      {
+        "part": "rack_left",
+        "parent": "body",
+        "kind": "hinge",
+        "pivot_mm": [
+          -18,
+          6,
+          153.7
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          0,
+          1.3962634015954636
+        ],
+        "signal": "manual"
+      },
+      {
+        "part": "rack_right",
+        "parent": "body",
+        "kind": "hinge",
+        "pivot_mm": [
+          18,
+          6,
+          153.7
+        ],
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "limits": [
+          0,
+          1.3962634015954636
+        ],
+        "signal": "manual"
+      }
+    ],
+    "contacts": [
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          -62,
+          -81,
+          2.5
+        ],
+        "size_mm": [
+          18.4,
+          18.4,
+          5
+        ],
+        "material": "rubber"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          62,
+          -81,
+          2.5
+        ],
+        "size_mm": [
+          18.4,
+          18.4,
+          5
+        ],
+        "material": "rubber"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          -62,
+          93,
+          2.5
+        ],
+        "size_mm": [
+          18.4,
+          18.4,
+          5
+        ],
+        "material": "rubber"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          62,
+          93,
+          2.5
+        ],
+        "size_mm": [
+          18.4,
+          18.4,
+          5
+        ],
+        "material": "rubber"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          0,
+          6,
+          7.25
+        ],
+        "size_mm": [
+          158,
+          220,
+          4.5
+        ],
+        "material": "pearl"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          -70,
+          6,
+          14
+        ],
+        "size_mm": [
+          28,
+          182,
+          9
+        ],
+        "material": "pearl"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          70,
+          6,
+          14
+        ],
+        "size_mm": [
+          28,
+          182,
+          9
+        ],
+        "material": "pearl"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          -69,
+          6,
+          84.5
+        ],
+        "size_mm": [
+          34,
+          158,
+          132
+        ],
+        "material": "white"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          69,
+          6,
+          84.5
+        ],
+        "size_mm": [
+          34,
+          158,
+          132
+        ],
+        "material": "white"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          0,
+          6,
+          84.5
+        ],
+        "size_mm": [
+          22,
+          158,
+          132
+        ],
+        "material": "steel"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          -35.5,
+          -96,
+          84.5
+        ],
+        "size_mm": [
+          59,
+          46,
+          132
+        ],
+        "material": "white"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          35.5,
+          -96,
+          84.5
+        ],
+        "size_mm": [
+          59,
+          46,
+          132
+        ],
+        "material": "white"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          0,
+          108,
+          84.5
+        ],
+        "size_mm": [
+          130,
+          46,
+          132
+        ],
+        "material": "white"
+      },
+      {
+        "part": "carriage",
+        "shape": "box",
+        "center_mm": [
+          0,
+          -130.5,
+          129.5
+        ],
+        "size_mm": [
+          41.5,
+          14,
+          10.6
+        ],
+        "actuator": true,
+        "material": "white"
+      },
+      {
+        "part": "carriage",
+        "shape": "box",
+        "center_mm": [
+          0,
+          -104.5,
+          129.5
+        ],
+        "size_mm": [
+          6,
+          38,
+          6
+        ],
+        "material": "steel"
+      },
+      {
+        "part": "carriage",
+        "shape": "box",
+        "center_mm": [
+          -31.5,
+          6,
+          79.8
+        ],
+        "size_mm": [
+          5.2,
+          137,
+          7.6
+        ],
+        "material": "steel"
+      },
+      {
+        "part": "carriage",
+        "shape": "box",
+        "center_mm": [
+          31.5,
+          6,
+          79.8
+        ],
+        "size_mm": [
+          5.2,
+          137,
+          7.6
+        ],
+        "material": "steel"
+      },
+      {
+        "part": "knob",
+        "shape": "box",
+        "center_mm": [
+          -15.5,
+          -126.1,
+          45
+        ],
+        "size_mm": [
+          9,
+          11.8,
+          18
+        ],
+        "material": "pearl"
+      },
+      {
+        "part": "knob",
+        "shape": "box",
+        "center_mm": [
+          15.5,
+          -126.1,
+          45
+        ],
+        "size_mm": [
+          9,
+          11.8,
+          18
+        ],
+        "material": "pearl"
+      },
+      {
+        "part": "knob",
+        "shape": "box",
+        "center_mm": [
+          0,
+          -126.1,
+          60.5
+        ],
+        "size_mm": [
+          18,
+          11.8,
+          9
+        ],
+        "material": "pearl"
+      },
+      {
+        "part": "knob",
+        "shape": "box",
+        "center_mm": [
+          0,
+          -126.1,
+          29.5
+        ],
+        "size_mm": [
+          18,
+          11.8,
+          9
+        ],
+        "material": "pearl"
+      },
+      {
+        "part": "cancel",
+        "shape": "box",
+        "center_mm": [
+          0,
+          -133.4,
+          45
+        ],
+        "size_mm": [
+          13.4,
+          3.4,
+          13.4
+        ],
+        "material": "pearl"
+      },
+      {
+        "part": "crumb_tray",
+        "shape": "box",
+        "center_mm": [
+          0,
+          18.65,
+          13.25
+        ],
+        "size_mm": [
+          109,
+          223.3,
+          7.5
+        ],
+        "material": "steel"
+      },
+      {
+        "part": "crumb_tray",
+        "shape": "box",
+        "center_mm": [
+          0,
+          133.9,
+          13.4
+        ],
+        "size_mm": [
+          52,
+          7.2,
+          5.6
+        ],
+        "material": "pearl"
+      },
+      {
+        "part": "rack_left",
+        "shape": "box",
+        "center_mm": [
+          -59.5,
+          6,
+          153.7
+        ],
+        "size_mm": [
+          3,
+          162,
+          3
+        ],
+        "material": "chrome"
+      },
+      {
+        "part": "rack_left",
+        "shape": "box",
+        "center_mm": [
+          -38.25,
+          -80.5,
+          153.7
+        ],
+        "size_mm": [
+          31.5,
+          3,
+          3
+        ],
+        "material": "chrome"
+      },
+      {
+        "part": "rack_left",
+        "shape": "box",
+        "center_mm": [
+          -38.25,
+          92.5,
+          153.7
+        ],
+        "size_mm": [
+          31.5,
+          3,
+          3
+        ],
+        "material": "chrome"
+      },
+      {
+        "part": "rack_right",
+        "shape": "box",
+        "center_mm": [
+          59.5,
+          6,
+          153.7
+        ],
+        "size_mm": [
+          3,
+          162,
+          3
+        ],
+        "material": "chrome"
+      },
+      {
+        "part": "rack_right",
+        "shape": "box",
+        "center_mm": [
+          38.25,
+          -80.5,
+          153.7
+        ],
+        "size_mm": [
+          31.5,
+          3,
+          3
+        ],
+        "material": "chrome"
+      },
+      {
+        "part": "rack_right",
+        "shape": "box",
+        "center_mm": [
+          38.25,
+          92.5,
+          153.7
+        ],
+        "size_mm": [
+          31.5,
+          3,
+          3
+        ],
+        "material": "chrome"
+      }
+    ],
+    "assumptions": [
+      "Euclidean geometry uses millimetres, +X right, -Y front, +Z up. Multiply lengths by 0.001 for SI metres. The nominal envelope applies with the tray closed and rack folded.",
+      "The requested feature inventory and orientation are inputs. All local dimensions, profiles, finishes, internal construction and joint limits are authored approximations.",
+      "Ideal rigid-body kinematics uses nonnegative slide displacement in mm and right-handed hinge rotation in radians. The lever and cancel key provide controller inputs. The dial, rack and tray have manual motion only.",
+      "The rear drawer, concentric cancel button and independently hinged rack wires are design closures. The eight dial positions are evenly spaced.",
+      "Contacts are closed approximate solids in the neutral assembly frame. Cylinder sizes give full X and Y diameters and Z height. Render wires and thin detailing are simplified for contact.",
+      "No thermal insulation performance, heater power, spring stiffness, friction, mass distribution or electrical behavior is inferred. Lean declaration open."
+    ]
+  },
+  "objects": 174,
+  "bounds_m": [
+    [
+      -0.09400000423192978,
+      -0.13750000298023224,
+      0.0
+    ],
+    [
+      0.09400000423192978,
+      0.13750000298023224,
+      0.15600000321865082
+    ]
+  ],
+  "materials": [
+    "white",
+    "pearl",
+    "seal",
+    "rubber",
+    "satin",
+    "steel",
+    "chrome",
+    "mica",
+    "coil",
+    "ink",
+    "accent"
+  ]
+}

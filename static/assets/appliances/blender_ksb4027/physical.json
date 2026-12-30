@@ -1,0 +1,572 @@
+{
+  "spec": {
+    "id": "blender_ksb4027",
+    "label": "KitchenAid K400 KSB4027BM - Matte Black",
+    "dimensions_mm": [
+      193,
+      228,
+      401
+    ],
+    "mass_kg": 5.4,
+    "sources": [
+      {
+        "url": "https://www.kitchenaid.com/countertop-appliances/blenders/blender-products/p.k400-variable-speed-blender.KSB4027BM.html",
+        "claim": "Black Matte product variant. The handle points toward the dial as shown in the product guide on page 7."
+      },
+      {
+        "url": "https://content.syndigo.com/asset/3add47fa-86dd-49d6-8927-51cfbfdbd071/original.pdf#page=2",
+        "claim": "The sheet lists product dimensions and mass separately from the shipping carton."
+      },
+      {
+        "url": "https://www.kitchenaid.com/content/dam/global/documents/202412/product-guide-w11669030-reva.pdf",
+        "claim": "The KSB4027 guide shows part names, jar seating and controls on pages 2, 7 and 8."
+      }
+    ],
+    "materials": {
+      "enamel": "Matte black motor housing finish",
+      "trim": "Satin black molded trim",
+      "rubber": "Dark compliant-looking feet, seals and grip",
+      "shadow": "Recessed charcoal surfaces",
+      "chrome": "Polished bright metal finish",
+      "satin": "Fine satin metal finish",
+      "steel": "Reflective blade and bearing metal",
+      "glass": "Clear BPA-free plastic, polymer grade unknown",
+      "ink": "Dark graduation printing",
+      "white": "Warm white control markings"
+    },
+    "joints": [
+      {
+        "part": "jug",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          -9,
+          14,
+          151
+        ],
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "limits": [
+          0,
+          180
+        ],
+        "signal": "manual"
+      },
+      {
+        "part": "blade",
+        "parent": "jug",
+        "kind": "hinge",
+        "pivot_mm": [
+          -9,
+          14,
+          194
+        ],
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "limits": [
+          0,
+          6.283185307179586
+        ],
+        "signal": "manual"
+      },
+      {
+        "part": "lid",
+        "parent": "jug",
+        "kind": "slide",
+        "pivot_mm": [
+          -9,
+          14,
+          377
+        ],
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "limits": [
+          0,
+          85
+        ],
+        "signal": "manual"
+      },
+      {
+        "part": "cap",
+        "parent": "lid",
+        "kind": "slide",
+        "pivot_mm": [
+          -9,
+          14,
+          393
+        ],
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "limits": [
+          0,
+          45
+        ],
+        "signal": "manual"
+      },
+      {
+        "part": "dial",
+        "parent": "body",
+        "kind": "hinge",
+        "pivot_mm": [
+          0,
+          -89,
+          70
+        ],
+        "axis": [
+          0,
+          0.9805806756909202,
+          -0.19611613513818404
+        ],
+        "limits": [
+          0,
+          4.1887902047863905
+        ],
+        "signal": "manual"
+      },
+      {
+        "part": "start",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          -56,
+          -89,
+          70
+        ],
+        "axis": [
+          0,
+          0.9805806756909202,
+          -0.19611613513818404
+        ],
+        "limits": [
+          0,
+          2
+        ],
+        "signal": "start_stop"
+      }
+    ],
+    "contacts": [
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          0,
+          10,
+          60
+        ],
+        "size_mm": [
+          178,
+          184,
+          108
+        ],
+        "material": "enamel"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          -9,
+          14,
+          132.5
+        ],
+        "size_mm": [
+          128,
+          128,
+          37
+        ],
+        "material": "trim"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          -67,
+          -62,
+          3
+        ],
+        "size_mm": [
+          29,
+          29,
+          6
+        ],
+        "material": "rubber"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          67,
+          -62,
+          3
+        ],
+        "size_mm": [
+          29,
+          29,
+          6
+        ],
+        "material": "rubber"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          -67,
+          82,
+          3
+        ],
+        "size_mm": [
+          29,
+          29,
+          6
+        ],
+        "material": "rubber"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          67,
+          82,
+          3
+        ],
+        "size_mm": [
+          29,
+          29,
+          6
+        ],
+        "material": "rubber"
+      },
+      {
+        "part": "dial",
+        "shape": "box",
+        "center_mm": [
+          0,
+          -100,
+          72
+        ],
+        "size_mm": [
+          40,
+          11,
+          40
+        ],
+        "material": "chrome"
+      },
+      {
+        "part": "start",
+        "shape": "box",
+        "center_mm": [
+          -56,
+          -92.92232270276368,
+          70.78446454055273
+        ],
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0.19611613513818404,
+            -0.9805806756909202
+          ],
+          [
+            0,
+            0.9805806756909202,
+            0.19611613513818404
+          ]
+        ],
+        "size_mm": [
+          15,
+          15,
+          3
+        ],
+        "material": "trim"
+      },
+      {
+        "part": "jug",
+        "shape": "cylinder",
+        "center_mm": [
+          -9,
+          14,
+          166
+        ],
+        "size_mm": [
+          108,
+          108,
+          30
+        ],
+        "material": "trim"
+      },
+      {
+        "part": "jug",
+        "shape": "cylinder",
+        "center_mm": [
+          -9,
+          14,
+          183
+        ],
+        "size_mm": [
+          24,
+          24,
+          4
+        ],
+        "material": "steel"
+      },
+      {
+        "part": "jug",
+        "shape": "box",
+        "center_mm": [
+          -57.5,
+          14,
+          228
+        ],
+        "size_mm": [
+          9,
+          106,
+          94
+        ],
+        "material": "glass"
+      },
+      {
+        "part": "jug",
+        "shape": "box",
+        "center_mm": [
+          39.5,
+          14,
+          228
+        ],
+        "size_mm": [
+          9,
+          106,
+          94
+        ],
+        "material": "glass"
+      },
+      {
+        "part": "jug",
+        "shape": "box",
+        "center_mm": [
+          -9,
+          62.5,
+          228
+        ],
+        "size_mm": [
+          88,
+          9,
+          94
+        ],
+        "material": "glass"
+      },
+      {
+        "part": "jug",
+        "shape": "box",
+        "center_mm": [
+          -9,
+          -34.5,
+          228
+        ],
+        "size_mm": [
+          88,
+          9,
+          94
+        ],
+        "material": "glass"
+      },
+      {
+        "part": "jug",
+        "shape": "box",
+        "center_mm": [
+          -67.5,
+          14,
+          326
+        ],
+        "size_mm": [
+          13,
+          130,
+          102
+        ],
+        "material": "glass"
+      },
+      {
+        "part": "jug",
+        "shape": "box",
+        "center_mm": [
+          49.5,
+          14,
+          326
+        ],
+        "size_mm": [
+          13,
+          130,
+          102
+        ],
+        "material": "glass"
+      },
+      {
+        "part": "jug",
+        "shape": "box",
+        "center_mm": [
+          -9,
+          72.5,
+          326
+        ],
+        "size_mm": [
+          104,
+          13,
+          102
+        ],
+        "material": "glass"
+      },
+      {
+        "part": "jug",
+        "shape": "box",
+        "center_mm": [
+          -9,
+          -44.5,
+          326
+        ],
+        "size_mm": [
+          104,
+          13,
+          102
+        ],
+        "material": "glass"
+      },
+      {
+        "part": "jug",
+        "shape": "box",
+        "center_mm": [
+          -9,
+          -80,
+          290
+        ],
+        "size_mm": [
+          26,
+          18,
+          110
+        ],
+        "material": "rubber"
+      },
+      {
+        "part": "jug",
+        "shape": "box",
+        "center_mm": [
+          -9,
+          -70,
+          354
+        ],
+        "size_mm": [
+          26,
+          38,
+          18
+        ],
+        "material": "trim"
+      },
+      {
+        "part": "jug",
+        "shape": "box",
+        "center_mm": [
+          -9,
+          -63,
+          225
+        ],
+        "size_mm": [
+          26,
+          48,
+          20
+        ],
+        "material": "trim"
+      },
+      {
+        "part": "blade",
+        "shape": "cylinder",
+        "center_mm": [
+          -9,
+          14,
+          199
+        ],
+        "size_mm": [
+          78,
+          78,
+          28
+        ],
+        "material": "steel"
+      },
+      {
+        "part": "lid",
+        "shape": "box",
+        "center_mm": [
+          -9,
+          14,
+          385
+        ],
+        "size_mm": [
+          138,
+          138,
+          16
+        ],
+        "material": "trim"
+      },
+      {
+        "part": "cap",
+        "shape": "cylinder",
+        "center_mm": [
+          -9,
+          14,
+          397
+        ],
+        "size_mm": [
+          64,
+          64,
+          8
+        ],
+        "material": "trim"
+      }
+    ],
+    "assumptions": [
+      "Euclidean geometry uses mm with +X right, -Y front, +Z up and floor Z=0. The assembled envelope is centered in XY.",
+      "Rigid-body kinematics uses positive translation along each axis and right-hand rotation in radians. All coordinates describe the assembled home pose.",
+      "Contours, finishes, moving parts and joint limits are estimated. The four small program labels replace the original icons for legibility.",
+      "Closed box and Z-cylinder contacts approximate occupied regions. Sizes are full extents. The blade contact bounds its rotational sweep.",
+      "Geometric volume integration assumes US fluid ounces and horizontal fill planes. The illustrative scale omits displacement by the blade and bearing.",
+      "Nominal mass is an input. No inertia distribution, friction, motor speed, fluid dynamics or electrical behavior is established."
+    ]
+  },
+  "objects": 151,
+  "bounds_m": [
+    [
+      -0.09650000184774399,
+      -0.11400000751018524,
+      0.0
+    ],
+    [
+      0.09650000184774399,
+      0.11400000751018524,
+      0.4010000228881836
+    ]
+  ],
+  "materials": [
+    "enamel",
+    "trim",
+    "rubber",
+    "shadow",
+    "chrome",
+    "satin",
+    "steel",
+    "glass",
+    "ink",
+    "white"
+  ]
+}
