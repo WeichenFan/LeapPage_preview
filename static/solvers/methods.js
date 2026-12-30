@@ -20,6 +20,7 @@ function listing(data,label){
   return pre;
 }
 const base='static/solvers/';
+const methodIndex=base+'methods.json?v=2';
 const article=$('#sl-output');
 const tabs=[...document.querySelectorAll('[data-kind]')];
 const links=[...document.querySelectorAll('[data-method]')];
@@ -51,11 +52,16 @@ function model(c,r){
     if(equation.childElementCount)equation.append(el("span","   ·   ","sl-sep"));
     equation.append(el("span",term,"sl-expression"));
   }
-  article.append(p(c.what),equation,p(c.scope),
-    counters([[r.facts.length,'Lean facts'],[r.tested,'H100 rows'],[r.valid,'Accepted rows']]),
+  article.append(p(c.what),equation,p(c.scope));
+  const pair=['exchange.euler','exchange.heun'];
+  if(pair.includes(c.id)){
+    const other=methods.find(m=>m.id!==c.id&&pair.includes(m.id));
+    if(other)article.append(link('Compare '+other.title,'#'+other.id+'/model'));
+  }
+  article.append(counters([[r.facts.length,'Lean facts'],[r.tested,'H100 rows'],[r.valid,'Accepted rows']]),
     el('h4','What the step checks'),facts,
     p(r.tested===r.valid?'All rows passed the range tests. The accepted outputs matched the reference graph bit for bit.':
-      'All validity flags agreed. The '+r.valid+' accepted rows matched the reference graph bit for bit. The '+(r.tested-r.valid)+' remaining rows were outside the supported range.'),
+      'All validity flags agreed. The '+r.valid+' accepted rows matched the reference graph bit for bit. Discard the outputs of the '+(r.tested-r.valid)+' rows that failed the validity check.'),
     link('Related source ↗','#source/'+c.path));
 }
 function kernelir(c,v){
@@ -79,7 +85,7 @@ function gpu(c,code){
 }
 function lean(c,code){
   const path=base+c.id+'/';
-  article.append(p('The theorem refines relates the expanded KernelIR expressions and tests to the primitive graph. The law theorem checks the step, the declared facts and the floating-point bounds under its assumptions.'),
+  article.append(p('The correspondence theorem relates the expanded KernelIR expressions and tests to the primitive graph. The step theorem checks the declared facts and floating-point bounds under its assumptions.'),
     link('Download correspondence proof',path+'Refinement.lean',c.id+'-refinement.lean'),
     link('Shared theorem',base+'KernelIRRefinement.lean','KernelIRRefinement.lean'),
     el('h4','Combined Lean file'),listing(code,'Lean proofs'),
@@ -132,9 +138,9 @@ async function route(initial=false){
 mountGap($('#exchange'));
 mountSources($('#source-index')).catch(()=>$('#source-index').replaceChildren(link('Open source index',base+'index.json')));
 try{
-  methods=JSON.parse(await file(base+'methods.json'));
+  methods=JSON.parse(await file(methodIndex));
   addEventListener('hashchange',()=>route(false));
   await route(true);
 }catch(e){
-  article.replaceChildren(p('The worked methods could not load.'),link('Open method index',base+'methods.json'));
+  article.replaceChildren(p('The worked methods could not load.'),link('Open method index',methodIndex));
 }

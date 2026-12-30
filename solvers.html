@@ -48,9 +48,9 @@
 <section id="methods" class="sl-part">
   <p class="sl-tag">02 &nbsp; / &nbsp; Worked methods</p>
   <h2>Inspect a calculation</h2>
-  <p>These eight examples link a specific update to its program, GPU source and Lean proofs. Select a method to see its assumptions and the rows its checks accepted.</p>
+  <p>These ten examples link each update to its program, GPU source and Lean proofs. Select a method to see its assumptions and test results. Examples 09 and 10 compare Euler and Heun on equal cells over a quarter second.</p>
   <div id="workbench">
-  <nav id="sl-list" aria-label="Select a numerical method"><a href="#contact_heun" data-method="contact_heun"><small>01</small>Two cells in contact</a><a href="#spd2" data-method="spd2"><small>02</small>A two-variable solve</a><a href="#thermal_pair" data-method="thermal_pair"><small>03</small>A heater and its case</a><a href="#thermal_pair_loop" data-method="thermal_pair_loop"><small>04</small>Eight thermal substeps</a><a href="#material_grid_floor" data-method="material_grid_floor"><small>05</small>A sliding grid node</a><a href="#material_normal_contact" data-method="material_normal_contact"><small>06</small>A moving plane</a><a href="#pure_bending" data-method="pure_bending"><small>07</small>A beam under load</a><a href="#flyby" data-method="flyby"><small>08</small>A gravity assist</a></nav>
+  <nav id="sl-list" aria-label="Select a numerical method"><a href="#contact_heun" data-method="contact_heun"><small>01</small>Two cells in contact</a><a href="#spd2" data-method="spd2"><small>02</small>A two-variable solve</a><a href="#thermal_pair" data-method="thermal_pair"><small>03</small>A heater and its case</a><a href="#thermal_pair_loop" data-method="thermal_pair_loop"><small>04</small>Eight thermal substeps</a><a href="#material_grid_floor" data-method="material_grid_floor"><small>05</small>A sliding grid node</a><a href="#material_normal_contact" data-method="material_normal_contact"><small>06</small>A moving plane</a><a href="#pure_bending" data-method="pure_bending"><small>07</small>A beam under load</a><a href="#flyby" data-method="flyby"><small>08</small>A gravity assist</a><a href="#exchange.euler" data-method="exchange.euler"><small>09</small>Euler on equal cells</a><a href="#exchange.heun" data-method="exchange.heun"><small>10</small>Heun on equal cells</a></nav>
   <div id="sl-reader">
    <p id="sl-area"></p><h3 id="sl-ask"></h3>
    <div class="sl-views" role="group" aria-label="Calculation views"><a href="#contact_heun/model" data-kind="model">Model</a><a href="#contact_heun/kernelir" data-kind="kernelir">KernelIR</a><a href="#contact_heun/gpu" data-kind="gpu">GPU</a><a href="#contact_heun/lean" data-kind="lean">Lean</a></div>
@@ -86,7 +86,7 @@
   <details class="sl-case"><summary>How much does a checked operator cover?</summary><div>
     <p>In this release, Lean checked 1,213 declared facts across 116 operators. The source correspondence proof checks how the step maps into the lower-level graph. The step proof states the input restrictions, real-number facts and numerical bounds under the modeled arithmetic.</p>
     <p>The generated kernels also ran on 735 test inputs. The H100 outputs matched the graph evaluator bit for bit on those inputs. The runtime test covers that finite sample. It cannot establish accuracy against physical measurements, stability over longer runs or a guarantee for a whole solver assembled from these parts.</p>
-    <p>These counts describe the operator library. The eight teaching examples above and the <a href="equations.html">physical law catalog</a> are separate views with overlapping topics. <a href="static/solvers/operators.json">Download the operator index</a>.</p>
+    <p>These counts describe the operator library. The ten worked examples above and the <a href="equations.html">physical law catalog</a> are separate views with overlapping topics. <a href="static/solvers/operators.json">Download the operator index</a>.</p>
   </div></details>
 </section>
 <section id="bridge" class="sl-part">
@@ -98,8 +98,9 @@
    <div><h3>Translate</h3><p>Expand the KernelIR operations into a graph of simpler instructions. Lean checks how the expanded terms correspond to graph nodes, including output order and the tests for a valid row.</p></div>
    <div><h3>Execute</h3><p>Generate CUDA, compile to PTX and check that PTX against the graph. The proof uses a model of double precision. On the GPU, compare flags and accepted outputs against an independent graph evaluation.</p></div>
   </div>
-  <details class="sl-case"><summary>What was verified for these eight steps?</summary><div>
-   <p>Lean checked 53 declared facts in real arithmetic, alongside the graph correspondence and the numerical claims in each proof. On an H100, all 1,288 validity flags matched. The 1,278 accepted rows matched the reference graph bit for bit. Ten bending inputs fell outside the allowed range.</p>
+  <details class="sl-case"><summary>What was verified for these ten steps?</summary><div>
+   <p>Lean checked 61 declared facts in real arithmetic, alongside the graph correspondence and the numerical claims in each proof. Across the ten examples, all 2,546 H100 validity flags agreed with the reference graph. The outputs on all 2,528 accepted rows matched bit for bit.</p>
+   <p>The first eight examples account for 53 facts, 1,288 flag comparisons and 1,278 accepted rows. Ten bending inputs were out of range. Euler and Heun on equal cells each contribute four facts, 629 flag comparisons and 625 accepted rows. Tests shared by both methods count once per method.</p>
    <p>Each bound applies to the stated inputs, step count and branch conditions. An invalid row has no usable result. The Python translation of physical labels and compound expressions, GPU driver, hardware and experimental validity still require separate evidence.</p>
    <p>Open a method’s Lean view to read the specific statement. The <a href="static/solvers/KernelIRRefinement.lean" download>shared Lean theorem</a> connects an expanded step to its primitive graph. For the <a href="equations.html#ohmic_heater/lean">73 registered laws</a>, this check supplements each law’s existing proof. Those entries have their own GPU evidence.</p></div></details>
   <h3 class="sl-sub">Three questions about the same update</h3>
@@ -108,6 +109,7 @@
    <div><h3>Set</h3><p>Which gaps could occur if the inputs lie in a range? An enclosure may use intervals or zonotopes. Its validity depends on the operations the set method supports.</p></div>
    <div><h3>Probability</h3><p>How likely is a gap above 14 K? Specify the input distribution, dependencies and event first. A range alone gives no frequency. A sampled rate and a proven probability bound have different meanings.</p></div>
   </div>
+  <p class="sl-caption"><strong>A two-point example.</strong> In examples 09 and 10, give (400, 300) K and (300, 400) K equal weight. After 0.25 s, the probability that the first cell is at least 380 K is 0 for Euler and ½ for Heun. These values follow from the two specified starting states and measure only the endpoint.</p>
 </section>
 <section id="examples" class="sl-part">
   <p class="sl-tag">05 &nbsp; / &nbsp; Python</p><h2>Try the methods</h2>
@@ -173,6 +175,6 @@ reach([[0.5, 0.], [0., -0.5]], ("u", "w"))</code></pre>
 <div class="eq-more"><a href="equations.html#ohmic_heater">Physical laws ↗</a><a href="guide.html#start">Setup ↗</a><a href="api.html">API reference ↗</a><a href="static/solvers/methods.json">Method index ↗</a><a href="static/equations/NOTICE.txt">Notices ↗</a></div>
 </main>
 <footer class="manual-foot wrap"><span>LeanSim &nbsp; / &nbsp; Research software</span><a href="./">Home</a><a href="theory.html">Theory</a><a href="llms.txt">llms.txt</a><a href="https://github.com/WeichenFan/LeanSim">GitHub ↗</a></footer>
-<script type="module" src="static/solvers/methods.js?v=1"></script>
+<script type="module" src="static/solvers/methods.js?v=2"></script>
 <script type="module" src="static/solvers/operators.js?v=1"></script>
 </body></html>

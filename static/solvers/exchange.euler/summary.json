@@ -1,0 +1,82 @@
+{
+  "id": "exchange.euler",
+  "terms": 9,
+  "nodes": 7,
+  "tested": 629,
+  "valid": 625,
+  "theorem": "LeapLib.Law.verified",
+  "graph_sha256": "654dd90389d4d89f28bea9828f927410a0ec9d720fed99861f9039dd7ab4a944",
+  "source_sha256": "35298c40b9fb2da702e48b990ed73397b0792d4a83c3c8bfaa729ea085e95b99",
+  "ptx_sha256": "2a8e1393de2b364d50cf01229deab35def6507f40defe60d99c686cd8f7a9852",
+  "refinement": {
+    "theorem": "LeapLib.Law.KernelIR.sound",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "source_sha256": "cb1dea5bd70eb7564c9dca83df30a0c6909e8a1089b159038be55ca1026130d4",
+    "terms": 9,
+    "n_inp": 0,
+    "n_act": 0
+  },
+  "facts": [
+    {
+      "label": "energy in the two cells",
+      "kind": "equal",
+      "verdict": "proved",
+      "detail": ""
+    },
+    {
+      "label": "symmetric heat transfer",
+      "kind": "equal",
+      "verdict": "proved",
+      "detail": ""
+    },
+    {
+      "label": "first cell follows its own initial temperature",
+      "kind": "grows",
+      "verdict": "proved",
+      "detail": ""
+    },
+    {
+      "label": "second cell responds to the first",
+      "kind": "grows",
+      "verdict": "proved",
+      "detail": ""
+    }
+  ],
+  "rounding": {
+    "states": [
+      "T0",
+      "T1"
+    ],
+    "one_step": [
+      8.04912777055411e-14,
+      8.04912777055411e-14
+    ],
+    "steps": 1,
+    "many_steps": [
+      8.04912777055411e-14,
+      8.04912777055411e-14
+    ],
+    "range_tests": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "ties": []
+  },
+  "statement": "For every arithmetic that rounds each FP64 operation to the nearest even number, every launch (rows, steps, block shape, thread) and every initial content of the registers the thread ends. The thread of an existing row has loaded nothing but states and inputs of its own row. It has stored exactly the states after TT steps of the graph, and the flag 1 if and only if every range test, evaluated in FP64, held at the start of every step (TT = 0 tests nothing). Other threads load and store nothing. If the flag is 1, then in each of these steps the states and inputs the law reads are finite, the range tests hold in real numbers up to the stated room, the declared facts hold for the step in real numbers from the state this step starts with, and the FP64 step ends within the stated distance of a step in real numbers from there. If TT is not above the stated number of steps, the stored states are within the stated distance of a run in real numbers from the same start. Where the two sides of a comparison are closer than the stated distance, such a step or run may take either branch, everywhere else it is the law itself.",
+  "outside": [
+    "the translation of the PTX to machine code by the driver, and the hardware. Whether the driver takes the text at all shows when it is loaded",
+    "other threads and programs: none may write the rows a thread reads (xO may be x0)",
+    "launches of 2^31 threads or more and arrays of other shapes: `run` refuses them, `kernel` does not look",
+    "Python serialization, expansion of composite KernelIR operations and conversion of range endpoints. Correspondence covers the expanded real step and its ordered guards. Host labels are separate.",
+    "the evaluator of Lean prints the text of the checked kernel, Python compares it with the loaded text",
+    "code in the same process that means harm, and a forged receipt: this is a check against mistakes",
+    "that the FP64 instructions of the GPU round to the nearest even number, as the manual of PTX says",
+    "the translation of the declared facts by law_facts: `Fact0`, `Fact1`, ... in the claim are the texts Lean proved (tested against the declarations). In them 1/0 and the root of a negative number count as 0"
+  ]
+}

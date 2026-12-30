@@ -86,5 +86,27 @@
     "scope": "The relative-speed and energy identities include a correction when the supplied normal is slightly imperfect. The encounter omits other bodies and atmospheric forces.",
     "path": "leapcore/orbit/encounter/law.py",
     "ports": "Initial spacecraft and planet velocities in m/s, three components of the normal, encounter distance, gravitational parameter and spacecraft mass fraction f."
+  },
+  {
+    "id": "exchange.euler",
+    "area": "Heat transfer",
+    "title": "Euler on equal cells",
+    "ask": "Does Euler put the first cell at or above 380 K after 0.25 s?",
+    "what": "Two insulated cells start at 400 K and 300 K. Each has heat capacity C = 1 J/K. With conductance G = 1 W/K, heat initially flows at 100 W. Euler uses this rate for the full step h = 0.25 s, transferring 25 J. The cells end at 375 K and 325 K.",
+    "equation": "Δ = T₀ − T₁    ·    z = 2hG/C = 0.5    ·    Δ′ = (1 − z) Δ = 50 K",
+    "scope": "The exact continuous gap is 100 exp(−0.5) K ≈ 60.65 K. The first cell ends at about 380.33 K. Euler conserves energy but puts that cell below 380 K. The range checks accept this step even though it misses the threshold.",
+    "path": "leapcore/kernelir/exchange.py",
+    "ports": "State slots (T0, T1) hold the initial temperatures of the first and second cells, each in [200, 500] K. The outputs replace those temperatures in the same order, in K. The step fixes h = 0.25 s, C = 1 J/K per cell and G = 1 W/K. No additional inputs or actions are required."
+  },
+  {
+    "id": "exchange.heun",
+    "area": "Heat transfer",
+    "title": "Heun on equal cells",
+    "ask": "How does a second estimate of heat flow change the 380 K decision?",
+    "what": "Two insulated cells start at 400 K and 300 K. Each has heat capacity C = 1 J/K and the link has conductance G = 1 W/K. Over h = 0.25 s, Heun averages the initial 100 W with the 50 W predicted by Euler. The transfer is 18.75 J, leaving the cells at 381.25 K and 318.75 K.",
+    "equation": "Δ = T₀ − T₁    ·    z = 2hG/C = 0.5    ·    Δ′ = (1 − z + z²/2) Δ = 62.5 K",
+    "scope": "The exact continuous gap is 100 exp(−0.5) K ≈ 60.65 K. The first cell ends at about 380.33 K. Heun conserves energy and correctly places that cell above 380 K at the endpoint. This comparison gives no error bound for other inputs.",
+    "path": "leapcore/kernelir/exchange.py",
+    "ports": "State slots (T0, T1) hold the initial temperatures of the first and second cells, each in [200, 500] K. The outputs replace those temperatures in the same order, in K. The step fixes h = 0.25 s, C = 1 J/K per cell and G = 1 W/K. No additional inputs or actions are required."
   }
 ]

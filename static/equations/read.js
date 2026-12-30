@@ -412,6 +412,59 @@ async function theoryViews(x,v){
 }
 
 // Build the selected view off screen. The reader commits only the latest request.
+function exchangeDemo(key){
+  const wrap=el("section",undefined,"exchange-demo");
+  wrap.setAttribute("aria-labelledby","exchange-question");
+  const question=el("h3","Is the first cell at least 380 K after one step?");
+  question.id="exchange-question";
+  const label=el("label","Initial temperature of cell A");
+  label.htmlFor="exchange-initial";
+  const value=el("output");
+  value.setAttribute("for",label.htmlFor);
+  const input=el("input");
+  input.id=label.htmlFor;input.type="range";
+  input.min="380";input.max="420";input.step="1";input.value="400";
+  const controls=el("div",undefined,"exchange-controls");
+  controls.append(label,value,input);
+  const clear=el("button","Reset to 400 K");clear.type="button";
+  const list=el("div",undefined,"exchange-list");
+  const rows=["Euler","Heun","Exact"].map(name=>{
+    const row=el("div",undefined,"exchange-row");
+    const scale=el("span",undefined,"exchange-scale");
+    scale.setAttribute("aria-hidden","true");
+    const dot=el("span");scale.append(dot);
+    const number=el("span"),status=el("span");
+    row.append(el("span",name),scale,number,status);
+    if("exchange."+name.toLowerCase()===key)row.classList.add("selected");
+    list.append(row);
+    return {dot,number,status};
+  });
+  const summary=p("");summary.setAttribute("role","status");
+  function redraw(){
+    const initial=Number(input.value), gap=initial-300;
+    input.setAttribute("aria-valuetext",initial+" kelvin");
+    value.textContent=initial+" K";
+    // The equal cells are insulated. One step uses hG/C = 1/4.
+    const T=[initial-gap/4,initial-3*gap/16,300+gap*(1+Math.exp(-.5))/2];
+    rows.forEach(({dot,number,status},i)=>{
+      dot.style.left=(T[i]-350)/55*100+"%";
+      number.textContent=T[i].toFixed(2)+" K";
+      status.textContent=T[i]>=380?"Yes":"No";
+    });
+    const answers=T.map(t=>t>=380);
+    summary.textContent=answers.every(x=>x===answers[2])?
+      "Both give the correct yes or no answer. Their predicted temperatures still differ.":
+      (answers[0]===answers[2]?"Euler":"Heun")+" gives the correct yes or no answer. Both methods conserve energy.";
+    clear.disabled=initial===400;
+  }
+  input.addEventListener("input",redraw);
+  clear.addEventListener("click",()=>{input.value="400";redraw();input.focus()});
+  wrap.append(question,p("Compare cell A after 0.25 s. Cell B starts at 300 K. The vertical mark shows 380 K."),
+    controls,list,summary,clear,p("The browser evaluates the formulas in this example. The GPU tests below use a separate, fixed set of inputs.","exchange-note"));
+  redraw();
+  return wrap;
+}
+
 async function methodViews(x,v){
   const out=document.createDocumentFragment();
   const r=x.item, worked=x.kind==="method", ref=!worked&&r.scope==="reference";
@@ -420,7 +473,7 @@ async function methodViews(x,v){
   const files={model:worked?"summary.json":"operators.json",kernelir:"kernelir.json",gpu:"kernel.cu",lean:"Step.lean"};
   const count=n=>Number.isSafeInteger(n)&&n>=0, text=s=>typeof s==="string"&&s.trim();
   function check(ok){if(!ok)throw Error("Incomplete or inconsistent solver record")}
-  check(Object.hasOwn(files,v)&&text(key)&&(worked?/^\w+$/.test(key):
+  check(Object.hasOwn(files,v)&&text(key)&&(worked?/^(?:\w+|exchange\.(?:euler|heun))$/.test(key):
     x.kind==="operator"&&/^\w+\.\w+$/.test(key)&&Object.hasOwn(scopes,r.scope)));
   check(text(source)&&/^leapcore\/[a-zA-Z0-9_./]+$/.test(source)&&
         source.split("/").every(t=>t&&t!=="."&&t!==".."));
@@ -497,7 +550,13 @@ async function methodViews(x,v){
     facts([[r.cases,"GPU test inputs"],[claims.length,"Declared statements"]]);
 
   function modelView(){
-    out.append(p(worked?r.what:r.description,"lead"),heading("Equations"));
+    out.append(p(worked?r.what:r.description,"lead"));
+    if(worked&&key.startsWith("exchange.")){
+      out.append(exchangeDemo(key));
+      const partner=key==="exchange.euler"?"heun":"euler";
+      out.append(link("Inspect "+(partner==="heun"?"Heun":"Euler")+" on the same problem ↗","#method.exchange."+partner));
+    }
+    out.append(heading("Equations"));
     const eq=worked?r.equation.split(/\s+·\s+/):[r.equation];
     out.append(table([[worked?r.area:scopes[r.scope],code(eq.join("\n"))]]));
     if(worked)out.append(el("h4","State and inputs"),p(r.ports));
@@ -774,7 +833,7 @@ $("#permalink").onclick=async function(){
 };
 async function start(){
   try{
-    const resources=[base+"overview.json","static/solvers/operators.json","static/solvers/methods.json",base+"catalog.json?v=lib1"];
+    const resources=[base+"overview.json","static/solvers/operators.json","static/solvers/methods.json?v=2",base+"catalog.json?v=lib2"];
     const values=await Promise.all(resources.map(async url=>JSON.parse(await loadText(url))));
     catalog=normalize(...values);
     for(const group of new Set(catalog.map(x=>x.group)))select.add(new Option(group,group));

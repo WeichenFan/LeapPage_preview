@@ -11,7 +11,7 @@
 #matches .eq-section span{color:var(--ink)}
 .equations #content #matches a{align-items:baseline;gap:9px;justify-content:space-between;padding:8px 5px 8px 9px}
 #matches a b{font-weight:inherit;overflow-wrap:anywhere}
-#matches a small{font:11px/1.4 var(--mono);color:var(--fine)}
+#matches a small{flex-shrink:0;white-space:nowrap;word-break:normal;overflow-wrap:normal;font:11px/1.4 var(--mono);color:var(--fine)}
 #matches a[aria-current] small{color:var(--accent)}
 #picker .eq-all{display:flex;justify-content:space-between;align-items:center;padding-top:12px}
 #picker .eq-all a{text-decoration:none}
@@ -54,3 +54,21 @@
   #kinds button{padding:8px 0}
   #reading{padding-top:9px}
 }
+
+/* Same inputs, two integrators and a continuous solution. */
+.exchange-demo{margin:22px 0 28px;padding:0 0 17px;border-block:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.exchange-controls{display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:center;margin-top:16px;font-size:14px}
+.exchange-controls output{font-weight:600}
+.exchange-controls input{grid-column:1/-1;width:100%;height:26px;margin:0;accent-color:var(--accent);cursor:pointer}
+.exchange-list{margin:14px 0}
+.exchange-row{display:grid;grid-template-columns:3.5em minmax(32px,1fr) 5.9em 2.3em;align-items:center;text-align:right;gap:10px;border-bottom:1px solid var(--rule);padding:9px 0;font-size:clamp(12px,1.1vw,15px)}
+.exchange-row>span:first-child{text-align:left}
+.exchange-row.selected{font-weight:650}
+.exchange-scale{display:block;height:1px;background:var(--rule);position:relative}
+.exchange-scale::before{content:"";height:25px;position:absolute;top:-12px;width:1px;background:var(--muted);left:54.5454545%}
+.exchange-scale span{position:absolute;left:50%;top:0;width:8px;height:8px;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%)}
+.selected .exchange-scale span{background:var(--accent);width:10px;height:10px}
+.exchange-demo button{border:0;background:none;color:var(--accent);font:inherit;font-size:14px;cursor:pointer;padding:5px 0}
+.exchange-demo button:disabled{color:var(--muted);cursor:default}
+.exchange-demo p.exchange-note{font-size:13px;line-height:1.48;color:var(--muted);margin-bottom:0}
+@media(max-width:410px){.exchange-row{gap:6px}}

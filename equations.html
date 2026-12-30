@@ -14,7 +14,7 @@
 <link rel="canonical" href="https://leansim.org/equations.html">
 <link rel="stylesheet" href="static/equations/paper.css?v=lib1">
 <link rel="stylesheet" href="static/equations/step.css?v=eq1">
-<link rel="stylesheet" href="static/equations/library.css?v=lib1">
+<link rel="stylesheet" href="static/equations/library.css?v=lib2">
 </head>
 <body class="manual equations">
 <a class="skip" href="#content">Skip to documentation</a>
@@ -35,7 +35,7 @@
 </div>
 <section class="eq-grid" aria-label="Equation library">
   <aside id="picker">
-    <div class="eq-picker-line"><label for="filter">Find an entry</label><span id="match-count" aria-live="polite">362 entries</span></div>
+    <div class="eq-picker-line"><label for="filter">Find an entry</label><span id="match-count" aria-live="polite">364 entries</span></div>
     <div class="eq-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input id="filter" type="search" placeholder="Search by name or symbol" autocomplete="off" aria-controls="matches"></div>
     <label class="eq-hide" for="domain">Subject</label><select id="domain"><option value="">All subjects</option></select>
     <label class="eq-hide" for="topic">Subsubject</label><select id="topic"><option value="">All subsubjects</option></select>
@@ -140,7 +140,7 @@ PY</code></pre>
   <p>KernelIR records how a calculation uses its inputs. Each operation reads earlier values, so a physical quantity can be computed once and used in several places. The ordered outputs specify which results become the next state.</p>
   <figure class="eq-plate">
     <a href="static/equations/kernelir.svg"><img src="static/equations/kernelir.svg" width="1404" height="642" alt="One Euler step transfers 25 joules between two cells. The shared change of 25 kelvin is subtracted from 400 and added to 300." loading="lazy"></a>
-    <figcaption>Both updates conserve energy. After 0.25 seconds the exact temperature gap is 60.65 K. Euler predicts 50 K and Heun predicts 62.5 K.</figcaption>
+    <figcaption>Both updates conserve energy. After 0.25 seconds the exact temperature gap is 60.65 K. <a href="#method.exchange.euler">Euler</a> predicts 50 K and <a href="#method.exchange.heun">Heun</a> predicts 62.5 K.</figcaption>
   </figure>
   <p>For this example, each cell stores 1 J/K and the interface conducts 1 W/K. Euler predicts a drop below 380 K. Heun leaves the first cell above the threshold, as the continuous solution does. Try a <a href="equations.html#method.contact_heun">second pair of cells</a> with different heat capacities.</p>
   <details><summary>Inspect both methods in LeapCore</summary><pre><code>from leapcore.kernelir import default_registry
@@ -164,5 +164,5 @@ for name in ("exchange.euler", "exchange.heun"):
 <div class="eq-more"><a href="solvers.html#experiment">Interactive solver comparison ↗</a><a href="solvers.html#source">Source index ↗</a><a href="guide.html#law-studies">Worked examples ↗</a><a href="theory.html">Statements by subject ↗</a><a href="./#archive">Experiment gallery ↗</a><a href="static/equations/overview.json">Catalog JSON ↗</a></div>
 </main>
 <footer class="manual-foot wrap"><span>LeanSim &nbsp; / &nbsp; Research software</span><a href="./">Home</a><a href="theory.html">Theory</a><a href="llms.txt">llms.txt</a><a href="https://github.com/WeichenFan/LeanSim">GitHub ↗</a></footer>
-<script type="module" src="static/equations/read.js?v=lib1"></script>
+<script type="module" src="static/equations/read.js?v=lib2"></script>
 </body></html>

@@ -4,7 +4,7 @@
 
 - [Solvers and verification](https://leansim.org/solvers.html) compares numerical steps and links KernelIR, CUDA and Lean. Each proof has a specific scope.
 - [LeapCore source index](https://leansim.org/solvers.html#source) lists source locations, declarations and static test references. These counts do not measure verification.
-- [Equations, mechanisms and solvers](https://leansim.org/equations.html#ohmic_heater) groups laws, numerical methods, worked examples and research by subject and subsubject. [Catalog](https://leansim.org/static/equations/catalog.json). Use #ohmic_heater, #thermal.cooling, #method.contact_heun or #theory.subject_mechanics and append /kernelir, /gpu or /lean. Source references do not imply an executable program.
+- [Equations, mechanisms and solvers](https://leansim.org/equations.html#ohmic_heater) groups laws, numerical methods, worked examples and research by subject and subsubject. [Catalog](https://leansim.org/static/equations/catalog.json). Use #ohmic_heater, #thermal.cooling, #method.exchange.euler, #method.exchange.heun, #method.contact_heun or #theory.subject_mechanics and append /kernelir, /gpu or /lean. Source references do not imply an executable program.
 - [Source and verification](https://leansim.org/equations.html#verification) explains what was checked and which assumptions remain.
 - [Machine-readable index](https://leansim.org/static/equations/overview.json) lists each ID, ordered slots, evidence, file checksums and source revision. Under static/equations/laws/{id}/ get contract.json, kernelir.json, kernel.cu or Step.lean. Check the digest before interpreting the file. Evidence is archived. An unresolved provenance record is not a fresh GPU replay.
 
