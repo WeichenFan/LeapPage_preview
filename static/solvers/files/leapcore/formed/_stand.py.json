@@ -1,0 +1,1 @@
+{"path":"leapcore/formed/_stand.py","sha256":"cd1b1dfadaaf9b31394cb975d3dc53c8e9203e4c95d69419d1f3a054e6d2a66b","symbols":[{"name":"stand_mesh","kind":"function","line":12,"end":93,"signature":"(a, b, h, deck, shelf, foot, holes, posts, corner)"}],"tests":[]}

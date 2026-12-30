@@ -1,0 +1,1 @@
+{"path":"leapcore/appliance/proof/pushbutton.py","sha256":"7763d3fee740d7be618acf767396dd9d6bf831a2bb42a22a7f34baaf5034a154","symbols":[{"name":"check","kind":"function","line":10,"end":32,"signature":"(device, slot, guards, table, *, hot_K)"}],"tests":[]}

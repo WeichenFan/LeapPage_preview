@@ -1,0 +1,1 @@
+{"path":"leapcore/appliance/proof/cooking/behavior.py","sha256":"504486a41cb88bb1caba52d9b3917af3a5c04480eebb2818a42618807af36bdb","symbols":[{"name":"behavior","kind":"function","line":94,"end":134,"signature":"(name, machine)"},{"name":"main","kind":"function","line":137,"end":150,"signature":"()"}],"tests":[]}

@@ -1,0 +1,1 @@
+{"path":"leapcore/gas/radiation/surface.py","sha256":"6ff6ff00dfcfb2b651f258d41ff374c406b8e1defe725d9b0299b1f345593d00","symbols":[{"name":"sample_surface","kind":"function","line":12,"end":35,"signature":"(primitive, *, start, stop, rings, ambient)"}],"tests":["tests/core/test_gas_overlap.py"]}

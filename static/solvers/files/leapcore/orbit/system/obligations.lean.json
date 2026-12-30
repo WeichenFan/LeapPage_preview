@@ -1,0 +1,1 @@
+{"path":"leapcore/orbit/system/obligations.lean","sha256":"f8f60c276479d92aa4876ea3e1f4be25500a1c6d1f8be0f02f2779353e4dcec4","source":"lean/LeapLib/OrbitSystem.lean","symbols":[{"name":"pair_momentum","kind":"theorem","line":7,"end":7},{"name":"pair_angular","kind":"theorem","line":10,"end":10},{"name":"rotating","kind":"theorem","line":17,"end":17}],"tests":[]}

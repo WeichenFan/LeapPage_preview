@@ -1,0 +1,1 @@
+{"path":"leapcore/flight/hover/obligations.lean","sha256":"54706f33cda6ccd40e88f3cc32554b989b431e77a7d7142620ba636d412b35b5","symbols":[{"name":"hold","kind":"theorem","line":6,"end":6},{"name":"delayed","kind":"theorem","line":14,"end":14}],"tests":[]}

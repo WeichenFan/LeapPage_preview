@@ -1,0 +1,86 @@
+/* Source index in the manual. Use the host page's paper and ink palette. */
+.ksrc {
+  --ks-paper: var(--page,var(--bg,#111416));
+  --ks-faint: var(--muted,var(--quiet,#bec3c4));
+  --ks-line: var(--rule,#393e41);
+  --ks-active: var(--accent,#f1978e);
+  --ks-wash: var(--surface,color-mix(in srgb,currentColor 5%,transparent));
+  --ks-font: var(--mono,ui-monospace,monospace);
+  color: var(--ink,inherit);
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.48;
+  scroll-margin-top: 20px;
+}
+.ksrc *, .ksrc *::before, .ksrc *::after {box-sizing:border-box;min-width:0}
+.ksrc :where(a,button,summary,input,select):focus-visible {outline:2px solid var(--ks-active);outline-offset:2px}
+.ksrc :where(a,button,summary) {color:inherit;cursor:pointer;text-decoration:none}
+.ksrc :where(a,button,summary):hover {color:var(--ks-active)}
+.ksrc .ksrc-browser {border-block:1px solid var(--ks-line)}
+.ksrc .ksrc-toggle, .ksrc .ksrc-bar, .ksrc .ksrc-refs>summary {
+  display:flex;align-items:center;gap:12px;line-height:1.3;list-style:none;
+}
+.ksrc summary::-webkit-details-marker {display:none}
+.ksrc .ksrc-toggle {font-size:17px;font-weight:550;letter-spacing:-.018em;padding:17px 1px}
+.ksrc .ksrc-toggle::after, .ksrc .ksrc-refs>summary::after {
+  content:"+";font:20px/1 var(--ks-font);color:var(--ks-active);
+}
+.ksrc details[open]>summary::after {content:"−"}
+.ksrc .ksrc-count {margin-left:auto;text-align:right;font:12px/1.4 var(--ks-font);color:var(--ks-faint)}
+.ksrc .ksrc-scope {color:var(--ks-faint);max-width:88ch;margin:0 0 15px;text-wrap:pretty}
+.ksrc .ksrc-filters {display:grid;grid-template-columns:minmax(0,1.75fr) repeat(2,minmax(0,1fr));gap:10px}
+.ksrc .ksrc-filters :is(input,select) {
+  width:100%;border:1px solid var(--ks-line);border-radius:5px;padding:8px 11px;
+  min-height:41px;background:var(--ks-paper);color:inherit;font:inherit;
+}
+.ksrc .ksrc-search::placeholder {color:var(--ks-faint);opacity:1}
+.ksrc .ksrc-grid {display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:clamp(18px,3vw,44px);padding:16px 0 22px}
+.ksrc .ksrc-bar {min-height:36px;justify-content:space-between;font-size:13px;font-weight:550}
+.ksrc .ksrc-bar label {font-weight:400;color:var(--ks-faint);cursor:pointer}
+.ksrc .ksrc-bar input {accent-color:var(--ks-active);vertical-align:middle}
+.ksrc .ksrc-retry, .ksrc .ksrc-clear {font:inherit;border:none;background:none;padding:0 3px;text-decoration:underline;text-underline-offset:.24em}
+.ksrc .ksrc-clear:disabled {visibility:hidden}
+.ksrc .ksrc-jump:not(:focus) {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.ksrc .ksrc-jump:focus {margin:3px 0 8px}
+.ksrc .ksrc-files, .ksrc .ksrc-symbols, .ksrc .ksrc-tests {
+  display:block;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ks-line) transparent;
+  max-height:min(54vh,32rem);border-top:1px solid var(--ks-line);
+}
+.ksrc .ksrc-file, .ksrc .ksrc-link {
+  display:block;font:12.5px/1.5 var(--ks-font);letter-spacing:0;overflow-wrap:anywhere;
+  padding:9px 7px;text-decoration:none;
+}
+.ksrc .ksrc-file {border-left:2px solid transparent;padding-left:10px}
+.ksrc .ksrc-file[aria-current] {border-color:var(--ks-active);font-weight:650}
+.ksrc .ksrc-file[aria-current], .ksrc .ksrc-file:hover, .ksrc .ksrc-link:hover {background:var(--ks-wash)}
+.ksrc .ksrc-file:focus-visible, .ksrc .ksrc-link:focus-visible {outline-offset:-2px!important}
+.ksrc .ksrc-right {scroll-margin-top:18px}
+.ksrc .ksrc-path .ksrc-link {font-size:14px;font-weight:600;padding:7px 0}
+.ksrc .ksrc-arrow, .ksrc .ksrc-line {color:var(--ks-active)}
+.ksrc .ksrc-status, .ksrc .ksrc-empty, .ksrc .ksrc-meta {font-size:13px;color:var(--ks-faint);padding:6px 0 10px;overflow-wrap:anywhere}
+.ksrc .ksrc-status:empty {display:none}
+.ksrc .ksrc-meta {padding-top:0}
+.ksrc .ksrc-refs {border-block:1px solid var(--ks-line);margin:2px 0 6px}
+.ksrc .ksrc-refs>summary {font-size:13px;min-height:38px;justify-content:space-between}
+.ksrc .ksrc-tests {max-height:10rem}
+.ksrc .ksrc-symbols {max-height:min(44vh,26rem)}
+.ksrc .ksrc-symbols .ksrc-link {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px 12px;align-items:baseline;border-bottom:1px solid var(--ks-line)}
+.ksrc .ksrc-kind {font:12px/1.35 system-ui,sans-serif;color:var(--ks-faint)}
+.ksrc .ksrc-line {font-size:11.5px}
+.ksrc .ksrc-signature {display:none;grid-column:1/-1;white-space:pre-wrap;color:var(--ks-faint)}
+.ksrc .ksrc-expanded .ksrc-signature {display:block}
+.ksrc .ksrc-error {border-left:2px solid var(--ks-active);padding:6px 12px;overflow-wrap:anywhere}
+.ksrc .ksrc-retry {margin-left:.6em}
+@media(max-width:760px) {
+  .ksrc .ksrc-filters {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .ksrc .ksrc-filters :is(input,select) {font-size:16px;padding:7px;min-height:44px}
+  .ksrc .ksrc-search {grid-column:1/-1}
+  .ksrc .ksrc-grid {grid-template-columns:minmax(0,1fr);gap:13px;padding-top:6px}
+  .ksrc .ksrc-files {max-height:min(25vh,12rem);border-bottom:1px solid var(--ks-line)}
+  .ksrc .ksrc-file, .ksrc .ksrc-link {padding-block:12px}
+  .ksrc .ksrc-symbols .ksrc-link {grid-template-columns:minmax(0,1fr) auto;gap:3px 8px}
+  .ksrc .ksrc-line {grid-column:2;grid-row:1}
+  .ksrc .ksrc-kind {grid-column:1/-1}
+  .ksrc .ksrc-count {font-size:11px}
+  .ksrc .ksrc-bar, .ksrc .ksrc-refs>summary {min-height:42px}
+}

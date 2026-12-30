@@ -1,0 +1,1 @@
+{"path":"leapcore/materials/grains.py","sha256":"f0f205c5732654dc5d98ab2d9bd0fef8092fe5db9afe41b10c27cd3d1b6c706c","symbols":[{"name":"Beads","kind":"class","line":10,"end":14},{"name":"solid_beads","kind":"function","line":17,"end":32,"signature":"(card, count, radius_m, *, xp)"}],"tests":["tests/core/test_material_particles.py"]}

@@ -46,7 +46,7 @@
 .guide .equation-note strong{font-size:13px;font-weight:560;color:var(--dim)}
 .guide .equation-note span{flex:1 1 40ch;min-width:0}
 .guide .equation-note a{text-decoration:underline;text-decoration-color:var(--rose)}
-.guide .toc a[href^="equations.html#"] span{margin-inline-start:auto;color:var(--rose)}
+.guide .toc :is(a[href^="equations.html#"],a[href^="solvers.html#"]) span{margin-inline-start:auto;color:var(--rose)}
 @media(max-width:760px){.guide .equation-note{display:block;padding:10px 12px}.guide .equation-note strong{display:block;margin-bottom:3px}.guide .mobile-picker select{flex:1 1 0;min-width:0}}
 .manual article{min-width:0;padding:26px 0 54px clamp(26px,3.4vw,57px);border-left:1px solid var(--line);min-height:65vh}
 .manual article>*{max-width:1000px}

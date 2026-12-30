@@ -1,0 +1,1 @@
+{"path":"leapcore/continuum/research/continuum/newton_port.py","sha256":"450b272774c0f27c72903cf4e465434c25e01749a686cc608bd36d13911f6da9","symbols":[{"name":"spring_port","kind":"function","line":9,"end":20,"signature":"(record, *, allow_reduced)"}],"tests":["tests/core/test_lc_continuum_ops.py"]}

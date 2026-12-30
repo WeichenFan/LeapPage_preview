@@ -1,0 +1,1 @@
+{"path":"leapcore/flight/slosh/obligations.lean","sha256":"a68d2f6c5e81c2e6a349af5ec7f387ed3f3bf5c300b46e590fef095f6c4b4403","symbols":[{"name":"free_surface","kind":"theorem","line":6,"end":6},{"name":"energy_rate","kind":"theorem","line":12,"end":12},{"name":"eliminate","kind":"theorem","line":19,"end":19},{"name":"bob_balance","kind":"theorem","line":30,"end":30}],"tests":[]}

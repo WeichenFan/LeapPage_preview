@@ -1,0 +1,1 @@
+{"path":"leapcore/appliance/proof/TemplateABI.lean","sha256":"df489d366e6ccdc696c774db14ae05ddee79572ac01f0779b0e94fad52ff7fc8","symbols":[{"name":"abiRow","kind":"def","line":7,"end":7},{"name":"abiTraces","kind":"theorem","line":10,"end":10}],"tests":[]}

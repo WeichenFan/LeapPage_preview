@@ -1,0 +1,1 @@
+{"path":"leapcore/gas/boom/law.py","sha256":"4d714cc47dfb59a54e4c84fcd3fcfbd034e01d82dc2e7b24555525d906a59ff0","symbols":[{"name":"segment","kind":"function","line":5,"end":12,"signature":"()"}],"tests":["tests/core/test_gas_boom.py"]}

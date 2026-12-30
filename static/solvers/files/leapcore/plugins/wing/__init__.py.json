@@ -1,0 +1,1 @@
+{"path":"leapcore/plugins/wing/__init__.py","sha256":"4af864f12a97d4e65ff885b201c67c51fa71b81f24444eece0b107005574d2e1","symbols":[],"tests":["tests/core/test_wing_gust.py","tests/core/test_wing_law.py","tests/core/test_wing_modal.py","tests/core/test_wing_speed.py","tests/core/test_wing_stability.py"]}

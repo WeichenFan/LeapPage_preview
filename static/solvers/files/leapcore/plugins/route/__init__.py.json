@@ -1,0 +1,1 @@
+{"path":"leapcore/plugins/route/__init__.py","sha256":"f82a27d17cd18490539833a71748f8decac540629cc80ef9fc546a6fbfd44b20","symbols":[{"name":"family","kind":"function","line":11,"end":24,"signature":"(*, xp)"},{"name":"register_lambert","kind":"function","line":27,"end":30,"signature":"()"}],"tests":["tests/core/test_route_lambert.py"]}

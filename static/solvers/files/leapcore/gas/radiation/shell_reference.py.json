@@ -1,0 +1,1 @@
+{"path":"leapcore/gas/radiation/shell_reference.py","sha256":"4782866e8f873839f6034b20d6294f5e0e03cdbf365dca254d691ab6884c5c73","symbols":[{"name":"source","kind":"function","line":24,"end":45,"signature":"(data, order, *, hermite)"},{"name":"shell","kind":"function","line":48,"end":61,"signature":"(offset, arrival, weights)"}],"tests":["tests/core/test_gas_volume.py"]}

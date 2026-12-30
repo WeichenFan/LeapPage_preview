@@ -1,0 +1,1 @@
+{"path":"leapcore/gas/panel/obligations.lean","sha256":"051217de8881d13c0cfe841eb7be0134f68f1a07016dda65fbd209d403e9415b","symbols":[{"name":"panelPair","kind":"theorem","line":7,"end":7},{"name":"panelPositive","kind":"theorem","line":13,"end":13},{"name":"panelGrowth","kind":"theorem","line":19,"end":19},{"name":"panelSign","kind":"theorem","line":28,"end":28}],"tests":[]}

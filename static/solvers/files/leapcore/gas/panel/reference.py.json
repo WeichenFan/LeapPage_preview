@@ -1,0 +1,1 @@
+{"path":"leapcore/gas/panel/reference.py","sha256":"118f12ba68ef443494faa683d0d9fc3e142db0bde5a205e9f41df59aada9c509","symbols":[{"name":"projection","kind":"function","line":20,"end":26,"signature":"(modes, load)"},{"name":"continuum","kind":"function","line":29,"end":49,"signature":"()"}],"tests":["tests/core/test_gas_panel.py","tests/core/test_gas_panel_binding.py"]}

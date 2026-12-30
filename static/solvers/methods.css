@@ -1,0 +1,79 @@
+.solvers #content :where(.sl-nav,#sl-list,.sl-views) a{text-decoration:none}
+.sl-nav,.sl-views{display:flex;flex-wrap:wrap;align-items:center;gap:10px clamp(16px,2.6vw,40px);font-size:14px;font-weight:540;border-bottom:1px solid var(--rule)}
+.sl-nav{padding:14px 0}
+.sl-part{scroll-margin-top:1.6rem;padding-top:44px;margin-top:42px;border-top:1px solid var(--rule)}
+.sl-part.sl-first{border:0;padding-top:0;margin-top:32px}
+.solvers #content .sl-tag,.solvers #content #sl-area{color:var(--accent);font-size:13px;font-weight:550;letter-spacing:.016em;line-height:1.5}
+.sl-part h2{font-size:clamp(25px,2.16vw,36px);padding:6px 0 12px}
+.sl-part>p{max-width:92ch;font-size:clamp(15px,1.1vw,17px)}
+.sl-part strong{font-weight:600;color:var(--ink)}
+.sl-part .sl-caption{padding-top:14px;font-size:14px;max-width:96ch}
+.solvers #exchange{margin-top:16px}
+#workbench{display:grid;grid-template-columns:minmax(220px,24%) minmax(0,1fr);gap:clamp(30px,4vw,70px);margin-top:25px;align-items:start}
+#workbench>*{min-width:0}
+#sl-list{display:grid;position:sticky;top:17px;border-top:1px solid var(--rule)}
+#sl-list a{padding:13px 8px 13px 11px;border-bottom:1px solid var(--rule);display:flex;align-items:baseline;gap:1em;font-size:clamp(14px,1.09vw,17px)}
+#sl-list small{font-size:11px;font-variant-numeric:tabular-nums;color:var(--fine)}
+#sl-list a[aria-current]{font-weight:600;background:var(--surface);box-shadow:inset 3px 0 var(--accent)}
+#sl-list a[aria-current] small{color:var(--accent)}
+#sl-reader{scroll-margin-top:18px}
+.solvers #content #sl-ask{font-size:clamp(22px,1.8vw,30px);padding:5px 0 11px;letter-spacing:-.025em}
+.sl-views{gap:0 28px;line-height:1.4}
+.solvers #content .sl-views a{padding:10px 0 9px;color:var(--muted);border-bottom:2px solid transparent}
+.solvers #content .sl-views [aria-current]{border-color:var(--accent);color:var(--ink);font-weight:600}
+#sl-output{font-size:clamp(14px,1.08vw,17px);padding-top:17px;overflow-wrap:anywhere}
+.solvers #content :is(#sl-output,.sl-case>div)>*+*{margin-top:14px}
+.solvers #content .sl-eq{color:var(--ink);font:clamp(17px,1.44vw,22px)/1.6 Georgia,serif;letter-spacing:.002em;padding:15px 18px;border-left:2px solid var(--accent);background:var(--surface);white-space:pre-wrap;overflow-wrap:anywhere}
+.solvers #content .sl-file{display:inline-block;font-size:14px;text-decoration:underline;margin-right:1.4em;overflow-wrap:anywhere}
+.solvers #content .sl-small{font-size:13px;line-height:1.55}
+.solvers #content .sl-counters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:14px 0;border-block:1px solid var(--rule);gap:16px;list-style:none}
+.sl-counters li{font-size:13px}
+.sl-counters strong{display:block;font-size:clamp(19px,1.82vw,28px);letter-spacing:-.04em;line-height:1.16;font-variant-numeric:tabular-nums;margin-bottom:5px}
+.sl-counters li:last-child strong{color:var(--accent)}
+.solvers #content .sl-part pre{display:block;line-height:1.56;letter-spacing:0;background:var(--surface);color:var(--codeink);margin:0;padding:14px 16px;max-width:100%;max-height:min(485px,63vh);overflow:auto;white-space:pre;overflow-wrap:normal;tab-size:3;font:13px/1.58 ui-monospace,SFMono-Regular,Consolas,monospace}
+.solvers #content .sl-part pre code{color:inherit;background:none;white-space:inherit;font:inherit;padding:0}
+.solvers #content .sl-part pre:focus-visible{outline:2px solid var(--accent)}
+#sl-output h4{font-size:18px;padding-top:4px}
+#sl-output ol{font-size:14px;columns:2;column-gap:35px;padding-left:20px}
+#sl-output ol li{break-inside:avoid;margin-bottom:6px}
+#sl-output ol li::marker{color:var(--fine)}
+.sl-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,55px);margin:22px 0}
+.sl-track div{padding-top:15px;border-top:1px solid var(--rule)}
+.sl-track h3{font-size:20px;padding-bottom:7px}
+.sl-track p,.sl-case p{font-size:15px}
+.sl-sub{font-size:clamp(21px,1.86vw,26px);padding-top:34px}
+.sl-examples{margin-top:24px}
+.sl-case{border-block:1px solid var(--rule);font-size:15px;scroll-margin-top:14px}
+.sl-case+.sl-case{border-top:0}
+.sl-case summary{display:flex;align-items:baseline;gap:16px;padding:16px 0;cursor:pointer;font-size:clamp(15px,1.2vw,18px);font-weight:550;line-height:1.32;list-style:none}
+.sl-case summary::-webkit-details-marker{display:none}
+.sl-case summary span{color:var(--fine);font-size:12px}
+.sl-case summary::after{content:'+';margin-left:auto;font-weight:400;color:var(--accent)}
+.sl-case[open] summary::after{content:'−'}
+.sl-case>div{max-width:88ch;padding-bottom:20px}
+.sl-case>div a{display:inline-block}
+#source-index{margin-top:18px}
+@media(max-width:820px){
+ #workbench{display:block}
+ #sl-list{grid-template-columns:repeat(2,minmax(0,1fr));position:static;margin-bottom:24px}
+ #sl-list a{gap:8px;padding:10px 6px 10px 8px;font-size:14px;line-height:1.3}
+ .sl-track{grid-template-columns:1fr;gap:14px;margin-top:16px}
+ .sl-track div{padding-top:12px}
+ .sl-track h3{font-size:18px}
+ .sl-part{margin-top:28px;padding-top:25px}
+ .sl-views{justify-content:space-between;gap:10px}
+ .sl-case summary{gap:10px}
+ .solvers #content .sl-part pre{font-size:12px}
+ .solvers #content .sl-counters{gap:7px}
+ #sl-output ol{columns:1}
+}
+@media(max-width:440px){#sl-list small{display:none}.sl-nav{font-size:13px;gap:9px 14px}.sl-part.sl-first{margin-top:22px}.sl-counters li{font-size:12px}}
+.solvers #content #sl-output{padding:17px 0 0;min-height:0;border:0}
+.solvers #content .sl-counters li{margin:0;padding:0;line-height:1.45}
+.solvers #content #sl-output ol{list-style:decimal outside}
+.solvers #content #sl-output ol li{margin:0 0 7px;padding:0;line-height:1.45}
+.solvers #content .sl-eq .sl-expression{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:740px){
+ .solvers #content .sl-eq .sl-expression{display:block}
+ .sl-sep{display:none}
+}

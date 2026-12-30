@@ -1,0 +1,1 @@
+{"path":"leapcore/appliance/proof/graph.py","sha256":"96a1140074c6c17c0abc7e2f88686c03f2f8088d248bebcfe874a87defb4e187","symbols":[{"name":"emit","kind":"function","line":11,"end":55,"signature":"(m, *, template)"}],"tests":["tests/core/appliance/test_appliance_graph.py"]}

@@ -1,0 +1,1 @@
+{"path":"leapcore/gas/radiation/spacing_study.py","sha256":"c9826e285545920294e285958d13da04da57ab808a41e2a33a9edd97bdb910c3","symbols":[{"name":"check","kind":"function","line":12,"end":33,"signature":"(fine, *, gpu)"}],"tests":["tests/core/test_gas_spacing.py"]}

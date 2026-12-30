@@ -1,0 +1,1 @@
+{"path":"leapcore/flight/hover/law.py","sha256":"746b4629fd866bf46c793589b5c783e3de301dc300d05751fc1e5b5f98ee1a84","symbols":[{"name":"law","kind":"function","line":12,"end":26,"signature":"()"}],"tests":["tests/core/test_descent_hover.py"]}

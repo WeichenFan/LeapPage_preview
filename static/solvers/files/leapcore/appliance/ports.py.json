@@ -1,0 +1,1 @@
+{"path":"leapcore/appliance/ports.py","sha256":"f997ebdc5a89e2149fb8a9edaac996417739592fb516c8dadcab96966efe8ffb","symbols":[{"name":"insulated_plant","kind":"function","line":7,"end":42,"signature":"(circuit, network, initial_K, inertia, torque)"}],"tests":["tests/core/appliance/test_cooking_templates.py"]}

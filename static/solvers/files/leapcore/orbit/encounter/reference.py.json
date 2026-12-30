@@ -1,0 +1,1 @@
+{"path":"leapcore/orbit/encounter/reference.py","sha256":"af8aef5113e3c8c49965634dd0fe513ebe8549cdad406f0ab188d06e8b89564c","symbols":[{"name":"reference","kind":"function","line":42,"end":51,"signature":"(case)"},{"name":"check","kind":"function","line":54,"end":79,"signature":"(pair)"}],"tests":["tests/core/test_orbit.py"]}

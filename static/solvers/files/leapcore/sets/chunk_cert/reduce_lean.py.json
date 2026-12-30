@@ -1,0 +1,1 @@
+{"path":"leapcore/sets/chunk_cert/reduce_lean.py","sha256":"6f2a8d9e5650afe192a944708655f229bf5ff5bb06e2015b94125a27c44f610e","symbols":[{"name":"lean_source","kind":"function","line":16,"end":26,"signature":"(src, D)"},{"name":"lean_reduce","kind":"function","line":29,"end":42,"signature":"(batch)"}],"tests":[]}

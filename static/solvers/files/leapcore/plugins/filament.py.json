@@ -1,0 +1,1 @@
+{"path":"leapcore/plugins/filament.py","sha256":"287fe9efe050bc8b12d459508d1b64489cd8e71e2975f6d861e938d1fafbf712","symbols":[{"name":"family","kind":"function","line":11,"end":32,"signature":"(*, cuda)"}],"tests":["tests/core/test_filament_law.py"]}

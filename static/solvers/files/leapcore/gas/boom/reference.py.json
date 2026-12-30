@@ -1,0 +1,1 @@
+{"path":"leapcore/gas/boom/reference.py","sha256":"895a43db1068019944e9169da5fbac964f599d37d3a1aa7b82331e3d1c2eb8c9","symbols":[{"name":"exact","kind":"function","line":30,"end":48,"signature":"(gamma, mach, radius)"}],"tests":["tests/core/test_gas_boom.py","tests/core/test_gas_level.py"]}

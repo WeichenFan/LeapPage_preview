@@ -1,0 +1,1 @@
+{"path":"leapcore/orbit/system/events.py","sha256":"d3d3d59d6288f10da14c22f19a39513e25e4afed1a401dfc42383011725ab852","symbols":[{"name":"locate_event","kind":"function","line":11,"end":79,"signature":"(position, velocity, mu, dt, steps, *, center, craft, radius, xp)"}],"tests":[]}

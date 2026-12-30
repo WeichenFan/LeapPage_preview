@@ -1,0 +1,1 @@
+{"path":"leapcore/sets/setgrasp/planar.py","sha256":"56d987d0d0c779f4467d89385920b71169f201ec45a709cbf04f8e93903fad66","symbols":[{"name":"pad_task","kind":"function","line":20,"end":83,"signature":"(vertices, center, half, commands, dt, stiffness, damping, tight_mass, floor)"}],"tests":["tests/core/test_setgrasp_floor.py","tests/core/test_setmode_mass.py"]}

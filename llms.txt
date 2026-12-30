@@ -2,6 +2,8 @@
 
 ## Equations and mechanisms
 
+- [Solvers and verification](https://leansim.org/solvers.html) compares numerical steps and links KernelIR, CUDA and Lean. Each proof has a specific scope.
+- [LeapCore source index](https://leansim.org/solvers.html#source) lists source locations, declarations and static test references. These counts do not measure verification.
 - [Equation reference](https://leansim.org/equations.html#ohmic_heater) covers 73 registered laws. Switch the fragment to #ohmic_heater/kernelir, #ohmic_heater/gpu or #ohmic_heater/lean.
 - [Source and verification](https://leansim.org/equations.html#verification) explains what was checked and which assumptions remain.
 - [Machine-readable index](https://leansim.org/static/equations/overview.json) lists each ID, ordered slots, evidence, file checksums and source revision. Under static/equations/laws/{id}/ get contract.json, kernelir.json, kernel.cu or Step.lean. Check the digest before interpreting the file. Evidence is archived. An unresolved provenance record is not a fresh GPU replay.

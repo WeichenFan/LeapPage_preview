@@ -1,0 +1,1 @@
+{"path":"leapcore/sets/setgrasp/opposed_faces.py","sha256":"7d43935b63ab1883c6e3e27c36a511f618ccefadc4097293d72b6893cbedaf50","symbols":[{"name":"opposed_margin","kind":"function","line":14,"end":86,"signature":"(x_lo, x_hi, y_lo, y_hi, yaw, dx, dy, pad_lo, pad_hi, opening, mu_lo, mu_hi)"}],"tests":[]}

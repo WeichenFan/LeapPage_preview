@@ -1,0 +1,1 @@
+{"path":"leapcore/flight/twin/obligations.lean","sha256":"c81a64e2876c523cae71ed35a0a4b48598036aeeebba524479e21f71e340c81e","symbols":[{"name":"positiveScale","kind":"theorem","line":5,"end":5},{"name":"relative","kind":"theorem","line":12,"end":12},{"name":"mismatch","kind":"theorem","line":16,"end":16},{"name":"weak","kind":"theorem","line":20,"end":20}],"tests":[]}

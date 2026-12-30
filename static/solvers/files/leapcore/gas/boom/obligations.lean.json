@@ -1,0 +1,1 @@
+{"path":"leapcore/gas/boom/obligations.lean","sha256":"618245bfda0e417b733e137e67a1529c6ec3a9c280e18f01b33d06a37048c593","symbols":[{"name":"score","kind":"def","line":6,"end":6},{"name":"segmentMaximum","kind":"theorem","line":9,"end":9},{"name":"rayImpulse","kind":"theorem","line":28,"end":28}],"tests":[]}

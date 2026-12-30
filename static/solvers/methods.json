@@ -1,0 +1,90 @@
+[
+  {
+    "id": "contact_heun",
+    "area": "Heat transfer",
+    "title": "Two cells in contact",
+    "ask": "How much heat moves across the interface in one second?",
+    "what": "The cells store 4 and 8 J/K. Heun’s method estimates the heat flow twice, at the start and at a predicted endpoint, then averages the two rates.",
+    "equation": "ΔT₁ = (1 − z + z²/2) ΔT₀    ·    z = hG (1/C₁ + 1/C₂)",
+    "scope": "For the gap formula above, set both absorbed powers to zero. The proof also covers constant powers up to 16 W per cell. It bounds rounding in the discrete update. The difference from the continuous curve is a separate error.",
+    "path": "leapcore/thermal/network.py",
+    "ports": "T₁, T₂ in K. Two powers in W, four bath temperatures in K, then G in W/K. The bath temperatures are checked even with the insulation in place."
+  },
+  {
+    "id": "spd2",
+    "area": "Linear algebra",
+    "title": "A two-variable solve",
+    "ask": "How far is a proposed answer from the solution?",
+    "what": "Solve a symmetric system with diagonal entries between 3 and 8 and coupling from −1 to 1. Substitute a trial vector y into the original equations to measure its residual.",
+    "equation": "Ax = b    ·    r = Ay − b    ·    ‖y − x‖₂² ≤ ‖r‖₂² / 4",
+    "scope": "The bound uses the minimum diagonal margin of 2 in this family. Rounding affects the returned squared radius. A direct comparison with a tolerance must account for this error.",
+    "path": "leapcore/solvers/linear.py",
+    "ports": "A₁₁, A₁₂, A₂₂, b₁, b₂, y₁, y₂. All five output slots are overwritten."
+  },
+  {
+    "id": "thermal_pair",
+    "area": "Thermal systems",
+    "title": "A heater and its case",
+    "ask": "Where does the electrical input go when the casing loses heat to air?",
+    "what": "A 500 J/K load and an 800 J/K case exchange heat through a 5 W/K link. Air at 293.15 K cools each body. The step takes 0.1 s.",
+    "equation": "ΔE = 0.1 s × (P₁ + P₂ + P₃ − Q̇air)",
+    "scope": "Air loss uses the average of the initial and predicted heat rates. The capacities and transfer coefficients are fixed model inputs.",
+    "path": "leapcore/appliance/thermal_pair.py",
+    "ports": "Load and case temperatures in K, followed by three powers in W. The last two powers enter the case."
+  },
+  {
+    "id": "thermal_pair_loop",
+    "area": "Time integration",
+    "title": "Eight thermal substeps",
+    "ask": "Does splitting a time step preserve the energy balance?",
+    "what": "Insulate both bodies from the air. Apply the same power over eight Heun substeps and check the end temperatures after 0.1 s.",
+    "equation": "500 ΔT₁ + 800 ΔT₂ = 0.1 (P₁ + P₂ + P₃)",
+    "scope": "The identity uses joules, kelvin, watts and seconds. These eight substeps are expanded in the program. A change to the count needs its own check.",
+    "path": "leapcore/appliance/thermal_pair.py",
+    "ports": "Load and case temperatures in K, then three input powers in W. The total step duration stays fixed."
+  },
+  {
+    "id": "material_grid_floor",
+    "area": "Friction",
+    "title": "A sliding grid node",
+    "ask": "How much lateral momentum can the floor absorb?",
+    "what": "Resolve a single node’s velocity against a rigid floor. The contact impulse is limited by Coulomb friction. The update also records the kinetic energy lost.",
+    "equation": "m v′ + J = m v    ·    ‖Jₜ‖² ≤ μ² Jₙ²",
+    "scope": "J is the impulse on the floor. This calculation resolves one node. The full material transfer and deformation need their own checks.",
+    "path": "leapcore/continuum/material_floor.py",
+    "ports": "Initial velocity in m/s, mass in kg and friction coefficient μ. The last four state slots receive impulse and energy loss."
+  },
+  {
+    "id": "material_normal_contact",
+    "area": "Contact",
+    "title": "A moving plane",
+    "ask": "Can a node hit a moving plane without gaining energy?",
+    "what": "The node and plane have finite masses. If they meet during the step they continue with one normal velocity. Each body records its own displacement and impulse.",
+    "equation": "g′ = g + Δxnode − Δxplane    ·    Jnode + Jplane = 0",
+    "scope": "The gap stays nonnegative in the real update. The model treats normal motion and inelastic contact. It excludes tangential friction and bounce.",
+    "path": "leapcore/continuum/material_contact.py",
+    "ports": "Initial gap in m, two normal velocities in m/s, two masses in kg and a step duration in s."
+  },
+  {
+    "id": "pure_bending",
+    "area": "Solid mechanics",
+    "title": "A beam under load",
+    "ask": "What happens as the applied moment approaches the plastic limit?",
+    "what": "A rectangular beam first bends elastically. As its outer layers yield, the remaining elastic core narrows and the curvature becomes sensitive to small changes in the moment.",
+    "equation": "Mᵧ = σᵧ b h² / 6    ·    κelastic = 12M / (E b h³)",
+    "scope": "The program guards the distance from the plastic limit. Ten test rows failed the validity check. Their computed values must be discarded.",
+    "path": "leapcore/continuum/material_beam.py",
+    "ports": "Young’s modulus and yield stress in Pa, length, width and depth in m, then end moment in N·m."
+  },
+  {
+    "id": "flyby",
+    "area": "Orbital mechanics",
+    "title": "A gravity assist",
+    "ask": "How can a spacecraft gain speed while the pair conserves momentum?",
+    "what": "Resolve a two-body hyperbolic encounter in relative velocity coordinates, then transform back to the original frame. The planet takes the opposite momentum change.",
+    "equation": "f v′ + (1 − f) u′ = f v + (1 − f) u",
+    "scope": "The relative-speed and energy identities include a correction when the supplied normal is slightly imperfect. The encounter omits other bodies and atmospheric forces.",
+    "path": "leapcore/orbit/encounter/law.py",
+    "ports": "Initial spacecraft and planet velocities in m/s, three components of the normal, encounter distance, gravitational parameter and spacecraft mass fraction f."
+  }
+]

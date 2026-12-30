@@ -1,0 +1,1 @@
+{"path":"leapcore/gas/tip/lab.py","sha256":"0e2f5b061ffd5f0f4813904d07422be7d975cceeae6490616b6358106e3c2f7b","symbols":[{"name":"discrepancy","kind":"function","line":9,"end":15,"signature":"(speed)"},{"name":"step","kind":"function","line":18,"end":82,"signature":"(q, speed, closed)"}],"tests":[]}

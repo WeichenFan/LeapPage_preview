@@ -1,0 +1,1 @@
+{"path":"leapcore/appliance/proof/cooking/compare.py","sha256":"abe7c7fba6bd1194c6b17445b5b3e89f7eba098bc225b85c243136e786036e7b","symbols":[{"name":"samples","kind":"function","line":30,"end":53,"signature":"(name, device)"},{"name":"main","kind":"function","line":56,"end":87,"signature":"()"}],"tests":[]}

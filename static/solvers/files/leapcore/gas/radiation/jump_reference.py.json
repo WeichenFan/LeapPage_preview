@@ -1,0 +1,1 @@
+{"path":"leapcore/gas/radiation/jump_reference.py","sha256":"84bd4c999aada0eb56f11752b16c078e6ee06a776dec59bf512d1dd28077e0f6","symbols":[{"name":"planar","kind":"function","line":16,"end":25,"signature":"(mach, axial, gamma)"}],"tests":["tests/core/test_gas_jump.py"]}

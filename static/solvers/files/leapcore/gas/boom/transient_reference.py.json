@@ -1,0 +1,1 @@
+{"path":"leapcore/gas/boom/transient_reference.py","sha256":"8894b9b61122964aa1bb1553b6c44390ced386429c202acc76ca3a51d7f5b018","symbols":[{"name":"triangle","kind":"function","line":18,"end":23,"signature":"()"},{"name":"accepted","kind":"function","line":26,"end":28,"signature":"(t, prediction, direct)"}],"tests":["tests/core/test_gas_transient.py"]}

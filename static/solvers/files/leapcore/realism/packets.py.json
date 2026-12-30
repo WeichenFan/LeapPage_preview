@@ -1,0 +1,1 @@
+{"path":"leapcore/realism/packets.py","sha256":"bac6526ece1ae8ad3f412a97e9cae3b86a81bdd5e49dfd3ba2ce680bfec26328","symbols":[{"name":"arrival_ticks","kind":"function","line":9,"end":15,"signature":"(latency, dt, depth, timeout)"},{"name":"receive","kind":"function","line":18,"end":31,"signature":"(history, arrivals, q, target, kp, kd, feedforward, lag, depth)"}],"tests":[]}

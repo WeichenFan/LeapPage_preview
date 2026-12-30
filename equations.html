@@ -18,7 +18,7 @@
 <body class="manual equations">
 <a class="skip" href="#content">Skip to documentation</a>
 <header class="manual-head wrap"><a class="manual-brand" href="./" aria-label="LeanSim home"><svg class="ls-boundary" viewBox="-9 -4 121 121" width="36" height="36" fill="none" focusable="false" aria-hidden="true"><g><path d="M66 21H8V100H87V42" stroke="currentColor" stroke-width="4.25" fill="none"/><circle cx="87" cy="21" r="15.55" fill="#dd3127"/></g></svg>LeanSim</a>
-<nav aria-label="Documentation"><a href="guide.html">User guide</a><a href="api.html">API reference</a><a href="assets.html">Assets</a><a href="guide.html#agents">For agents</a></nav>
+<nav aria-label="Documentation"><a href="guide.html">User guide</a><a href="api.html">API reference</a><a href="solvers.html">Solvers</a><a href="guide.html#agents">For agents</a></nav>
 <a class="hub-link" href="./#subjects">Experiments ↗</a>
 <button type="button" hidden class="ls-theme" aria-label="Switch appearance">
 <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
@@ -63,6 +63,7 @@
 <div class="eq-method">
 <section id="verification">
   <h2>How verification works</h2>
+  <p>All 73 laws have a separate Lean check that links the expanded KernelIR terms to the primitive graph. Open the Lean view of any law to download it. The <a href="solvers.html#bridge">solver guide</a> explains how this check relates to the physical claim, numerical errors and GPU code.</p>
   <p>LeanSim is an agentic simulator. An agent can translate a known mechanism, compare ways to compute it or propose a relation from data. Each task needs its own test.</p>
   <h3>Translate a known law</h3>
   <p>Send −3 A through an ideal 4 Ω resistor for 0.25 s. Under the passive sign convention, <a href="https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law">Ohm’s law</a> gives a drop of −12 V. Reversing the current also reverses the voltage. In either direction, <a href="https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power">power</a> stays positive at 36 W. The resistor absorbs <strong>9 J per pulse</strong>. Predicting a temperature rise would also require heat capacity and heat loss.</p>
@@ -137,8 +138,8 @@ PY</code></pre>
 </section>
 
 </div>
-<div class="eq-more"><a href="guide.html#law-studies">Worked examples ↗</a><a href="theory.html">Statements by subject ↗</a><a href="./#archive">Experiment gallery ↗</a><a href="static/equations/overview.json">Catalog JSON ↗</a></div>
+<div class="eq-more"><a href="solvers.html#methods">Solvers and proofs ↗</a><a href="solvers.html#source">Source index ↗</a><a href="guide.html#law-studies">Worked examples ↗</a><a href="theory.html">Statements by subject ↗</a><a href="./#archive">Experiment gallery ↗</a><a href="static/equations/overview.json">Catalog JSON ↗</a></div>
 </main>
 <footer class="manual-foot wrap"><span>LeanSim &nbsp; / &nbsp; Research software</span><a href="./">Home</a><a href="theory.html">Theory</a><a href="llms.txt">llms.txt</a><a href="https://github.com/WeichenFan/LeanSim">GitHub ↗</a></footer>
-<script type="module" src="static/equations/read.js?v=eq1"></script>
+<script type="module" src="static/equations/read.js?v=eq2"></script>
 </body></html>

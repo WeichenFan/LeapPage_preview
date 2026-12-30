@@ -8,6 +8,34 @@ const el=(tag,txt,cls)=>{
   return e;
 };
 const base="static/equations/";
+const notes={
+  "bolted_wrist_junker_loosening": "The screw loses clamping force only if it is moving sideways and its initial bending force exceeds the friction limit. Axial stiffness enters the energy check but does not change the loss in this step.",
+  "caster_wheel_shimmy_align": "With the sideways pull in the first example, the caster aligns around 0.2792 rad, where the turning forces balance. The 0.2 rad angle applies when the pull is straight ahead.",
+  "drawer_offcenter_wedging_jam": "The jam test uses how far the hand leads or trails the drawer at the start of the step. The wrist force uses the difference after both move.",
+  "heave_buoy": "In still water without outside support, a buoy heavier than the water its whole hull displaces sinks. At equal weights, any fully submerged depth balances the weight.",
+  "joint_dwell_stiction_breakaway": "The first example uses a 1 s ageing time, 1 mm of slip to renew contact and 3.8 N·m of torque. At 1 mm/s the contact age stays at 1 s.",
+  "piezo_stack": "The current changes the charge first. The reported force uses that charge before the tip moves, while the reported voltage uses the tip’s new position.",
+  "swollen_bushing_interference_drag": "The friction reading has the same sign as the rod’s updated velocity. The force this friction exerts on the rod has the opposite sign, with viscous drag counted separately.",
+  "wood_screw_pullout": "The resistance and warning use the length embedded at the start of the step and the speed at the end. The model leaves at least 2 mm of the fastener in the wood.",
+  "zipper_slider_closure": "The horizontal example needs a 2.365 N pull to maintain 9.5 mm/s. This balances 2.175 N at the slider opening and 0.190 N of drag.",
+  "tyre_relaxation": "The slip warning turns on at about 96.4% of peak traction in either direction. Equality counts and the warning stays on if traction later falls.",
+  "bistable_snap_latch": "The hook helps insertion only when the travel halfway through the step is between one and two times the distance to the crest. Beyond twice that distance the hook pushes back again.",
+  "buck_converter_lc": "In the lossless example the continuous circuit keeps its stored energy. The first 10 µs step takes the computed energy from 288 mJ to about 287.9712 mJ.",
+  "dusty_fingertip_grip_loss": "With a 415 N clamp, the model gives a grip limit of 173.47 N at 80% dust coverage. The 136.95 N value assumes complete coverage.",
+  "foam_plateau_drainage": "The quarter time estimates when a continuously draining foam would lose 25% of its initial liquid under fixed conditions. The first example advances 30.46 s in one step and drains about 25.15%.",
+  "granular_food_scooping": "The first example accelerates the scoop from 0.08 to about 0.1043 m/s. Its cutting force is 3.9631 N, and grain drag raises the total resistance to 4.7974 N.",
+  "hepa_filter_clogging": "The first example uses an effective diameter of 11 µm to model air resistance. The quoted microscope measurement of 6.57 ± 3.92 µm has an upper endpoint of 10.49 µm.",
+  "plunger_pump_reflux": "The delivery valve opens only if chamber pressure starts above rail pressure. At equality it stays closed for that step even if pressure rises, and fluid can still leave through the bypass.",
+  "thermal_spring": "The step requires at least 20% of the reference stiffness. It rejects 700 K with a softening coefficient of 0.005 per kelvin even though each input falls within its individual range.",
+  "timing_belt_creep_stretch": "The first example starts with 215 N of pretension and 0.2 mm of accumulated creep. The slack side carries about 206.123 N after the step.",
+  "wet_microhex_pad_friction": "The film moves toward the thickness set by humidity. It thins above that level and thickens below it.",
+  "carpet_pile_wheel_drag": "The user supplies the target carpet depth. In the first example, rolling resistance is about 23.1754 N and the speed rises slightly from 1 to 1.00000894 m/s.",
+  "erlang_delay_line": "At one mean delay, the eight terms in the continuous solution sum to 47259/35. This gives about 1.09408 V for the first example, which the discrete calculation approximates.",
+  "gripper_pad_glazing_ageing": "The 60% check applies to elastic compression after subtracting permanent deformation. To stay within the stated limit on total jaw closure, check that closure separately against the original pad thickness.",
+  "screw_cap_torque_uncap": "The reported thread and gasket torque uses the initial clamping force for friction and the updated gasket compression for thread motion. The example models a turning cap and gives no measured torque threshold for starting it.",
+  "spalled_bearing_defect_drag": "The warning records whether the total drag limit has reached 0.15 N·m. A high radial load can trigger it even with an undamaged bearing at rest and zero friction torque.",
+  "thermoelectric_cooler": "A valid step need not lead to a steady temperature. With zero current and no heat loss to the surroundings, a 10 W load adds 10 J of stored energy per second."
+};
 const files={model:"contract.json",kernelir:"kernelir.json",gpu:"kernel.cu",lean:"Step.lean"};
 const panel=$("#law-panel"), tabs=[...document.querySelectorAll("#views button")];
 const select=$("#domain"), find=$("#filter"), list=$("#matches"), browse=$("#open-list");
@@ -78,7 +106,7 @@ function model(x,c){
     panel.append(p("Reverse the current and the voltage drop reverses too. The work is the same in either direction. At zero current it falls to zero.","lead"));
     const v=el("div");panel.append(v);heater(v);
   }else{
-    const a=x.explanation||c.about.split(/(?:Source:|References?:|https?:\/\/)/)[0].trim();
+    const a=notes[x.id]||x.explanation||c.about.split(/(?:Source:|References?:|https?:\/\/)/)[0].trim();
     panel.append(p(a||c.title,"lead"));
     if(x.check)panel.append(limit("Try this.",x.check));
   }
@@ -91,16 +119,18 @@ function model(x,c){
   const r=x.slots.map(v=>[code(v.name),v.unit,v.meaning||pretty(v.role),(v.lower===null&&v.upper===null)?"—":[v.lower??"−∞",v.upper??"∞"].join(" to ")]);
   panel.append(disclosure("Inputs, outputs and units",table(r,["Name","Unit","Meaning","Limits"])));
   const scope=disclosure("Assumptions and limits");
-  if(c.frame)scope.append(note(c.frame));
+  if(x.id==="caster_wheel_shimmy_align"){
+    scope.append(p("The towing force acts along +x. The sideways force acts along +y. The equilibrium angle is τ₀ / K, where τ₀ = l Fᵧ + d Fₓ and K = l Fₓ − d Fᵧ. The next angle is compared to this value, including equality at the tolerance."));
+  } else if(c.frame)scope.append(note(c.frame));
   for(const v of c.limits||[])scope.append(note(v));
   if(c.require?.length)scope.append(table(c.require.map(([n,v])=>[n,code(v)]),["Requirement","Test"]));
   panel.append(scope);
   const ex=c.cases?.find(v=>v.kind==="closed_form")||c.cases?.[0];
   if(ex){
-    const d=disclosure("A reference case",p("Read the input, expected result and tolerance recorded with the contract. This is a reference calculation, separate from a device run."),block(JSON.stringify(ex,null,2),"Reference case"));
+    const d=disclosure("A reference case",p("Read the input, expected result and tolerance recorded with the contract. This is a reference calculation, separate from a device run."),block(JSON.stringify(notes[x.id]?Object.fromEntries(entries(ex).filter(([k])=>k!=="source")):ex,null,2),"Reference case"));
     panel.append(d);
   }
-  panel.append(disclosure("Original description and specification",note(c.about),block(currentData,"Physical contract")));
+  panel.append(disclosure("Original description and specification",notes[x.id]?p("This is the archived text. For the interpretation of this step and its numerical settings, use the model note above."):note(c.about),block(currentData,"Physical contract")));
 }
 function program(x,g){
   panel.append(p("The step names each output and states when it is valid. KernelIR stores the operations in a graph. An operation can supply several later calculations.","lead"));
@@ -135,6 +165,14 @@ function gpu(x,s){
                disclosure("From CUDA to the device",p("The CUDA compiler produces PTX, a virtual instruction set. For supported operations, the instruction check compares the PTX computation with the primitive graph under common operation semantics. The driver then translates the PTX for a particular device."),p("This source matches the registration. The measurement above comes from the archived test of the stored module. Opening this tab performs no compilation or GPU execution.")));
 }
 function lean(x,s){
+  const check=el("a","Download the KernelIR correspondence proof ↗","sl-proof");
+  check.href="static/solvers/laws/"+x.id+".lean";
+  check.download=x.id+"-refinement.lean";
+  const support=el("a","shared Lean theorem");
+  support.href="static/solvers/KernelIRRefinement.lean";
+  const text=p("A separate proof checks that the expanded KernelIR expressions, outputs and range tests map to this graph. It imports the ");
+  text.append(support,".");
+  panel.append(el("h3","From KernelIR to the graph"),text,check,el("h3","From the graph to the law"));
   const statement="theorem verdict : "+x.goal+" := judged";
   panel.append(p("Over the real numbers, the graph must compute the declared outputs on every valid step. On a refused step it must preserve the old values and set the invalid flag.","lead"),block(statement,"Statement of the step theorem"));
   const n=x.states;

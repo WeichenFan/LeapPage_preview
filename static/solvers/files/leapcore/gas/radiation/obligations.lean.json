@@ -1,0 +1,1 @@
+{"path":"leapcore/gas/radiation/obligations.lean","sha256":"819677dc3fb073cba6b00750fd05b02f922ce24d2e4a7d2076015dbdc73d0c4b","symbols":[{"name":"pulseMass","kind":"theorem","line":6,"end":6},{"name":"pulseDerivative","kind":"theorem","line":11,"end":11},{"name":"pulseMean","kind":"theorem","line":16,"end":16},{"name":"sideFlux","kind":"theorem","line":20,"end":20}],"tests":[]}

@@ -1,0 +1,1 @@
+{"path":"leapcore/sets/core1/slope.py","sha256":"9e9f0bed25146c45ac21bc614d3e27d0e58cbc3fefce96faeaeb4f2909330d46","symbols":[{"name":"force_slope","kind":"function","line":11,"end":15,"signature":"(d)"},{"name":"slope_program","kind":"function","line":18,"end":47,"signature":"(n, dt)"}],"tests":["tests/core/test_lc_core1_slope.py"]}

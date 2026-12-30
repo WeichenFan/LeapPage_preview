@@ -1,0 +1,1 @@
+{"path":"leapcore/realism/supply.py","sha256":"3cf5ffc001ffbe1b7abeb8b102559f660800b27946563b137a7ba2e4a51a16f3","symbols":[{"name":"allocate","kind":"function","line":5,"end":34,"signature":"(mechanical, copper, budget, ops)"}],"tests":[]}

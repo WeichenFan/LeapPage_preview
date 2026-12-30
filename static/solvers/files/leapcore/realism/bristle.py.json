@@ -1,0 +1,1 @@
+{"path":"leapcore/realism/bristle.py","sha256":"0aa866eb3c50fe55ce2d3fbe0425b7dad2d1b29a141b192e948dbe0afe306fb3","symbols":[{"name":"relaxation","kind":"function","line":4,"end":11,"signature":"(h, xp)"},{"name":"update","kind":"function","line":14,"end":27,"signature":"(previous, stiffness, velocity, envelope, viscous, dt, ops)"}],"tests":[]}

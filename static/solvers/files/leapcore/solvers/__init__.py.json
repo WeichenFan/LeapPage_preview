@@ -1,0 +1,1 @@
+{"path":"leapcore/solvers/__init__.py","sha256":"f1cf5edf4003f38094e016f7f2498bf1d8ccb2429ffb2c61536c13d1d9fdb59c","symbols":[],"tests":["tests/core/test_solver_certificate.py","tests/core/test_solver_lcp.py","tests/core/test_solver_limits.py","tests/core/test_solver_policy.py","tests/core/test_solver_polynomial.py","tests/sim/test_solver_polynomial_gate.py"]}

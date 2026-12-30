@@ -1,0 +1,1 @@
+{"path":"leapcore/gas/law.py","sha256":"2be6f6d9ce7fa62bc449beed0c325551147a09d42ee6ab4b5446b28ac6fe6726","symbols":[{"name":"face","kind":"function","line":5,"end":20,"signature":"()"},{"name":"cell","kind":"function","line":23,"end":26,"signature":"()"}],"tests":["tests/core/test_gas.py"]}

@@ -1,0 +1,1 @@
+{"path":"leapcore/gas/boom/level.py","sha256":"67a0e85420179eca7969f2c23f5ea99eef7368dabfa64dc81b90ad7175114ca7","symbols":[{"name":"sample","kind":"function","line":10,"end":14,"signature":"(q, n, r)"},{"name":"study","kind":"function","line":17,"end":51,"signature":"(n)"}],"tests":["tests/core/test_gas_level.py"]}

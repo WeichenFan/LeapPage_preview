@@ -10,7 +10,7 @@ import {tabletop,coverage,wireCoverage} from './tabletop.js?v=steps1';
 import {$,copy,esc,load,uri,sample,table,apiLink,linked,linkButton,details,fresh,unavailable} from './shared.js';
 const doc=$('article'),nav=$('guide-nav'),pick=$('choose-topic');
 // Keep full-page links out of the tutorial route list and the previous/next pager.
-const equations=[...nav.querySelectorAll('a[href^="equations.html#"]')];
+const equations=[...nav.querySelectorAll('a[href^="equations.html#"],a[href^="solvers.html#"]')];
 const equationNote=doc.querySelector('.equation-note');
 const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=steps1'))).catch(err=>{unavailable(err);return []});
 const basic='python -m pip install -e .';

@@ -1,0 +1,1 @@
+{"path":"leapcore/assets/truth_shell.py","sha256":"1a6b0a77f795259e3ae5e852fe32d182d88b1ff3cde222083464f5c15f1c06bc","symbols":[{"name":"thin_shell_body","kind":"function","line":12,"end":74,"signature":"(body, vertices_m, triangles, *, thickness_m, density_kg_m3, fill_kg_m3)"}],"tests":["tests/core/test_asset_truth_shell.py"]}

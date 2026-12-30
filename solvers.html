@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en" class="ls-docs" data-report="solvers">
+<head>
+<script src="static/themes/theme.js?v=aliases-8a19d6be72cf"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solvers and verification · LeanSim</title>
+<meta name="description" content="Compare numerical methods, inspect KernelIR, CUDA and Lean side by side, and search the LeapCore source index.">
+<meta name="theme-color" content="#111416"><link rel="icon" href="static/img/brand.svg?v=29" type="image/svg+xml">
+<link rel="stylesheet" href="static/style.css?v=1227p">
+<link rel="stylesheet" href="static/docs/manual.css?v=steps1">
+
+<link rel="stylesheet" href="static/themes/theme.css?v=29">
+<link rel="stylesheet" href="static/themes/docs.css">
+<link rel="canonical" href="https://leansim.org/solvers.html">
+<link rel="stylesheet" href="static/equations/paper.css?v=eq1">
+<link rel="stylesheet" href="static/solvers/methods.css?v=1">
+<link rel="stylesheet" href="static/solvers/gap.css?v=1">
+<link rel="stylesheet" href="static/solvers/source.css?v=1">
+</head>
+<body class="manual equations solvers">
+<a class="skip" href="#content">Skip to documentation</a>
+<header class="manual-head wrap"><a class="manual-brand" href="./" aria-label="LeanSim home"><svg class="ls-boundary" viewBox="-9 -4 121 121" width="36" height="36" fill="none" focusable="false" aria-hidden="true"><g><path d="M66 21H8V100H87V42" stroke="currentColor" stroke-width="4.25" fill="none"/><circle cx="87" cy="21" r="15.55" fill="#dd3127"/></g></svg>LeanSim</a>
+<nav aria-label="Documentation"><a href="guide.html">User guide</a><a href="api.html">API reference</a><a href="equations.html#ohmic_heater">Equations</a><a href="guide.html#agents">For agents</a></nav>
+<a class="hub-link" href="./#subjects">Experiments ↗</a>
+<button type="button" hidden class="ls-theme" aria-label="Switch appearance">
+<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
+<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
+</button>
+</header>
+<main id="content" class="wrap" tabindex="-1">
+<div class="eq-heading">
+  <div><p class="eq-kicker"><a href="guide.html">User guide</a><span>/</span> Methods</p>
+  <h1>Solvers and verification</h1>
+  <p>A law describes what changes. A solver tells us how to calculate the next state. What can we check about that calculation?</p></div>
+  <a class="eq-jump" href="#source">Search LeapCore source <span aria-hidden="true">↓</span></a>
+</div>
+<nav class="sl-nav" aria-label="Methods on this page">
+<a href="#experiment">Heat experiment</a><a href="#methods">Checked steps</a><a href="#bridge">How it works</a><a href="#examples">Python examples</a><a href="#source">Source index</a>
+</nav>
+<section id="experiment" class="sl-part sl-first">
+  <p class="sl-tag">01 &nbsp; / &nbsp; Numerical error</p>
+  <h2>Both methods conserve energy. Why do they disagree?</h2>
+  <p>Two insulated cells start 20 K apart. Increase the conductance to move more heat between them. Compare the predicted temperature gap with the exact solution after one second.</p>
+  <div id="exchange"></div>
+  <p class="sl-caption"><strong>What changed?</strong> Euler uses the starting heat flow for the entire second. Heun averages it with the flow at a predicted endpoint. At 1 W/K, Heun predicts a temperature gap about 0.16 K above the exact solution. Euler falls about 1.25 K below it.</p>
+</section>
+<section id="methods" class="sl-part">
+  <p class="sl-tag">02 &nbsp; / &nbsp; Worked methods</p>
+  <h2>Inspect a calculation</h2>
+  <p>These eight examples link a specific update to its program, GPU source and Lean proofs. Select a method to see its assumptions and the rows its checks accepted.</p>
+  <div id="workbench">
+  <nav id="sl-list" aria-label="Select a numerical method"><a href="#contact_heun" data-method="contact_heun"><small>01</small>Two cells in contact</a><a href="#spd2" data-method="spd2"><small>02</small>A two-variable solve</a><a href="#thermal_pair" data-method="thermal_pair"><small>03</small>A heater and its case</a><a href="#thermal_pair_loop" data-method="thermal_pair_loop"><small>04</small>Eight thermal substeps</a><a href="#material_grid_floor" data-method="material_grid_floor"><small>05</small>A sliding grid node</a><a href="#material_normal_contact" data-method="material_normal_contact"><small>06</small>A moving plane</a><a href="#pure_bending" data-method="pure_bending"><small>07</small>A beam under load</a><a href="#flyby" data-method="flyby"><small>08</small>A gravity assist</a></nav>
+  <div id="sl-reader">
+   <p id="sl-area"></p><h3 id="sl-ask"></h3>
+   <div class="sl-views" role="group" aria-label="Calculation views"><a href="#contact_heun/model" data-kind="model">Model</a><a href="#contact_heun/kernelir" data-kind="kernelir">KernelIR</a><a href="#contact_heun/gpu" data-kind="gpu">GPU</a><a href="#contact_heun/lean" data-kind="lean">Lean</a></div>
+   <article id="sl-output" aria-live="polite"><p>Loading the example…</p></article>
+  </div></div>
+  <noscript>Turn on JavaScript to switch views, or <a href="static/solvers/methods.json">download the worked method index</a>.</noscript>
+</section>
+<section id="bridge" class="sl-part">
+  <p class="sl-tag">03 &nbsp; / &nbsp; Evidence</p>
+  <h2>From an equation to a checked step</h2>
+  <p>KernelIR is LeapCore’s intermediate representation. It records the state, inputs, actions and operations for a single update. A separate specification states what that update must accomplish. Two solvers can share the same problem and use different programs.</p>
+  <div class="sl-track">
+   <div><h3>Specify</h3><p>Write down the quantity, units, valid inputs, time interval and testable claim. For the two cells, one claim is that the increase in stored energy equals the energy supplied.</p></div>
+   <div><h3>Translate</h3><p>Expand the KernelIR operations into a graph of simpler instructions. Lean checks how the expanded terms correspond to graph nodes, including output order and the tests for a valid row.</p></div>
+   <div><h3>Execute</h3><p>Generate CUDA, compile to PTX and check that PTX against the graph. The proof uses a model of double precision. On the GPU, compare flags and accepted outputs against an independent graph evaluation.</p></div>
+  </div>
+  <details class="sl-case"><summary>What was verified for these eight steps?</summary><div>
+   <p>Lean checked 53 declared facts in real arithmetic, alongside the graph correspondence and the numerical claims in each proof. On an H100, all 1,288 validity flags matched. The 1,278 accepted rows matched the reference graph bit for bit. Ten bending inputs fell outside the allowed range.</p>
+   <p>Each bound applies to the stated inputs, step count and branch conditions. An invalid row has no usable result. The Python translation of physical labels and compound expressions, GPU driver, hardware and experimental validity still require separate evidence.</p>
+   <p>Open a method’s Lean view to read the specific statement. The <a href="static/solvers/KernelIRRefinement.lean" download>shared Lean theorem</a> connects an expanded step to its primitive graph. For the <a href="equations.html#ohmic_heater/lean">73 registered laws</a>, this check supplements each law’s existing proof. Those entries have their own GPU evidence.</p></div></details>
+  <h3 class="sl-sub">Three questions about the same update</h3>
+  <div class="sl-track">
+   <div><h3>Point</h3><p>Given two initial temperatures and one conductance, what gap does this method predict? A batch gives one answer per row.</p></div>
+   <div><h3>Set</h3><p>Which gaps could occur if the inputs lie in a range? An enclosure may use intervals or zonotopes. Its validity depends on the operations the set method supports.</p></div>
+   <div><h3>Probability</h3><p>How likely is a gap above 14 K? Specify the input distribution, dependencies and event first. A range alone gives no frequency. A sampled rate and a proven probability bound have different meanings.</p></div>
+  </div>
+</section>
+<section id="examples" class="sl-part">
+  <p class="sl-tag">04 &nbsp; / &nbsp; Python</p><h2>Try the methods</h2>
+  <p>After <a href="guide.html#start">setting up LeanSim</a>, run these examples separately. The GPU example requires CuPy and a compatible CUDA device. Each example tests one question.</p>
+  <div class="sl-examples"><details id="linear-spd" class="sl-case">
+<summary><span>GPU</span>Check a proposed linear solution</summary><div><p>certify_spd checks a supplied answer for a symmetric positive definite system. For the first two rows the smallest diagonal margin is 2. The second answer is 1/8 from the exact solution, exceeding the absolute tolerance of 1/16. The third matrix is positive definite but its first margin is −1, so the checker declines even the exact answer.</p><p class="sl-eq">m = minᵢ(Aᵢᵢ − Σⱼ≠ᵢ |Aᵢⱼ|). For symmetric A and m &gt; 0, ‖x − x*‖₂ ≤ ‖Ax − b‖₂ / m.</p>
+<p>Three dimensionless 2 × 2 systems in binary64. Each exact solution is (1, 2). Keep the arrays unchanged until the device finishes.</p><pre tabindex="0" aria-label="Python example"><code>import cupy as cp
+from leapcore.solvers import certify_spd
+
+A = cp.asarray([[[4., -1.], [-1., 3.]],
+                [[4., -1.], [-1., 3.]],
+                [[1.,  2.], [ 2., 5.]]])
+b = cp.asarray([[2., 5.], [2., 5.], [5., 12.]])
+x = cp.asarray([[1., 2.], [1.125, 2.], [1., 2.]])
+c = certify_spd(A, b, x, 0.0625)
+print(c.solved.get().tolist())
+print(cp.isfinite(c.bound).get().tolist())</code></pre>
+<strong>Expected output</strong><pre tabindex="0" aria-label="Expected output"><code>[True, False, False]
+[True, True, False]</code></pre><p>The bound applies to the system encoded by the supplied doubles. A finite bound above tolerance is inconclusive in general. An infinite bound here records an unsupported matrix. Neither diagnoses physical model error.</p><a href="#source/leapcore/solvers/linear.py">Source reference ↗</a></div></details>
+<details id="thermal-heun" class="sl-case">
+<summary><span>CPU</span>Check heat conservation and time-step error separately</summary><div><p>Two insulated cells exchange heat through a fixed link. Equal capacities keep the mean at 310 K. The temperature difference decays exponentially. Heun’s method multiplies that difference by 1 − λh + (λh)²/2 per step. Compare one step of 1 s with two of 0.5 s over the same interval.</p><p class="sl-eq">λ = G(1/C₁ + 1/C₂) = 0.5 s⁻¹. ΔT(t) = 20 exp(−λt) K. T₁(t) = 310 K + ΔT(t)/2.</p>
+<p>Capacities 4 J/K each, conductance 1 W/K, initial temperatures 320 K and 300 K. No external power, radiation or convection.</p><pre tabindex="0" aria-label="Python example"><code>from math import exp
+from leapcore.thermal import Body, Link, Network
+
+net = Network([Body(4.), Body(4.)], [Link(0, 1, 1.)])
+initial = [[320., 300.]]
+coarse = net.step(initial, 1.)
+fine = net.step(net.step(initial, 0.5), 0.5)
+for T in (coarse, fine):
+    print(T[0].tolist(), float(4 * (T[0] - initial[0]).sum()))
+print(round(310 + 10 * exp(-0.5), 6))</code></pre>
+<strong>Expected output</strong><pre tabindex="0" aria-label="Expected output"><code>[316.25, 303.75] 0.0
+[316.103515625, 303.896484375] 0.0
+316.065307</code></pre><p>The zeros are net energy changes in joules. The final number is the analytic hot-cell temperature in kelvin. Refinement reduces the error here. Energy balance alone does not bound temperature error or establish a real contact conductance.</p><a href="#source/leapcore/thermal/network.py">Source reference ↗</a></div></details>
+<details id="shared-factor-reach" class="sl-case">
+<summary><span>CPU</span>Preserve shared uncertainty across two steps</summary><div><p>A cart moves at constant velocity. A shared bounded offset cancels from its final position after one second. Separating the two offsets leaves the same initial coordinate ranges but permits combinations that the shared model excludes. Propagate the full set through both steps before taking coordinate bounds.</p><p class="sl-eq">x₀ = 0.5u m, v₀ = (1 − 0.5w) m/s. After two half-second steps, x₂ = [1 + 0.5(u − w)] m.</p>
+<p>Each factor ranges from −1 to 1. First set w = u, then allow every pair (u, w) in the square. Run in a fresh Python process.</p><pre tabindex="0" aria-label="Python example"><code>from leapcore.compiler import ir
+from leapcore.sets.probabilistic import ProbZonotope
+from leapcore.sets.poly_pz import from_affine, step
+
+ir.reset()
+x, v = ir.var(0), ir.var(1)
+move = ir.Program("drift", 2, [x + 0.5 * v, v])
+
+def reach(generators, names):
+    factors = tuple((k, "bounded") for k in names)
+    start = ProbZonotope([0., 1.], generators, [0., 0.], factors)
+    s = from_affine(start)
+    s = step(move, step(move, s))
+    lo, hi = s.hull()
+    print(float(lo[0]), float(hi[0]))
+
+reach([[0.5], [-0.5]], ("u",))
+reach([[0.5, 0.], [0., -0.5]], ("u", "w"))</code></pre>
+<strong>Expected output</strong><pre tabindex="0" aria-label="Expected output"><code>1.0 1.0
+0.0 2.0</code></pre><p>These endpoints bound position in metres at the final tick under the real-valued update. They do not describe the swept path, an event probability, or per-operation rounding of a point solver. Use shared factors only when the dependence is justified.</p><a href="#source/leapcore/sets/poly_pz.py">Source reference ↗</a></div></details></div>
+</section>
+<section id="source" class="sl-part">
+  <p class="sl-tag">05 &nbsp; / &nbsp; LeapCore</p><h2>Source index</h2>
+  <p>Search 890 source files for a solver, integrator or helper. The index records where definitions and test references appear. A file can contain several methods. A test reference alone says nothing about whether a method passed.</p>
+  <div id="source-index"></div>
+</section>
+<div class="eq-more"><a href="equations.html#ohmic_heater">Physical laws ↗</a><a href="guide.html#start">Setup ↗</a><a href="api.html">API reference ↗</a><a href="static/solvers/methods.json">Method index ↗</a><a href="static/equations/NOTICE.txt">Notices ↗</a></div>
+</main>
+<footer class="manual-foot wrap"><span>LeanSim &nbsp; / &nbsp; Research software</span><a href="./">Home</a><a href="theory.html">Theory</a><a href="llms.txt">llms.txt</a><a href="https://github.com/WeichenFan/LeanSim">GitHub ↗</a></footer>
+<script type="module" src="static/solvers/methods.js?v=1"></script>
+</body></html>

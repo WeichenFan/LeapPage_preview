@@ -1,0 +1,1 @@
+{"path":"leapcore/sets/setgrasp/contact_trace.py","sha256":"bb9d32c6f0fc734281130fd236b78af4b60423b48f9a7929d2d39f9eeb454f78","symbols":[{"name":"diagnose","kind":"function","line":5,"end":62,"signature":"(cover)"}],"tests":[]}

@@ -1,0 +1,1 @@
+{"path":"leapcore/sets/endpoint_json.py","sha256":"c9ac3026dbe5affd7e927bd9c23e7d6f10157fd56ef42d2c0b4421d2e018fff6","symbols":[{"name":"dumps","kind":"function","line":9,"end":45,"signature":"(record, *, fields, indent, ensure_ascii)"}],"tests":["tests/core/test_endpoint_json.py"]}

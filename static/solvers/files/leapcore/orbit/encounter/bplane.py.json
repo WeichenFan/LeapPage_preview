@@ -1,0 +1,1 @@
+{"path":"leapcore/orbit/encounter/bplane.py","sha256":"e37daa25654d7aa7a1a709ef6b96744b3db60c69f56ac1882648a410e78a10c1","symbols":[{"name":"bplane","kind":"function","line":9,"end":54,"signature":"(relative_velocity, north, b_t, b_r, mu, *, xp)"},{"name":"asymptotes","kind":"function","line":57,"end":96,"signature":"(position, velocity, mu, *, xp)"}],"tests":[]}

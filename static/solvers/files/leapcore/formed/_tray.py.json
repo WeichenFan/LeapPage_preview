@@ -1,0 +1,1 @@
+{"path":"leapcore/formed/_tray.py","sha256":"7f976142a5c41303f6f28841514a68d69ec6c0f08eae8f3d77bda4e0077e9980","symbols":[{"name":"tray_mesh","kind":"function","line":11,"end":166,"signature":"(size, depth, rim, wall, floor, corner, fillet, width, shoulder, bend, splay, span)"}],"tests":[]}

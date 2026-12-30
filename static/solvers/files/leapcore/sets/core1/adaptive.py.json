@@ -1,0 +1,1 @@
+{"path":"leapcore/sets/core1/adaptive.py","sha256":"1c2e632ebf089b246afb946d18d215dbb1a1d7381401e134e82f135a4f10fafd","symbols":[{"name":"split_affine","kind":"function","line":9,"end":38,"signature":"(c, g, e, row_weights)"}],"tests":["tests/core/test_lc_core1_adaptive.py"]}

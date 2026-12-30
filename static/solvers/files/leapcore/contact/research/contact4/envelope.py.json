@@ -1,0 +1,1 @@
+{"path":"leapcore/contact/research/contact4/envelope.py","sha256":"25ab1b7484cb4dc8e31982cb84ffbf08632e6dba42b0aa80ff35c309031d9993","symbols":[{"name":"force_envelope","kind":"function","line":10,"end":30,"signature":"(lo, hi, steps, dt)"}],"tests":["tests/core/contact/test_lc_contact5_rules.py","tests/core/test_lc_contact5_rules.py"]}

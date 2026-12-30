@@ -1,0 +1,1 @@
+{"path":"leapcore/gas/axis/__init__.py","sha256":"f3407750bb985e6bd90db307442dcc3863e1ff7e6be950d374da233be21b4e55","symbols":[{"name":"evolve_axis","kind":"function","line":12,"end":20,"signature":"(primitive, *, dx, dr, duration, gamma, order, axial, outer, cfl, max_steps)"}],"tests":["tests/core/test_gas_transport.py"]}

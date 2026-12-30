@@ -1,0 +1,130 @@
+{
+  "id": "material_grid_floor",
+  "terms": 44,
+  "nodes": 39,
+  "tested": 65,
+  "valid": 65,
+  "theorem": "LeapLib.Law.verified",
+  "graph_sha256": "acb52531197b656ecdf1c83c1695212aac8b8a0a0da6c53dfb63f4412f5a3dbb",
+  "source_sha256": "461e1c6486992157c868c9d96cbdea300917d789276f44e1c3366f82b194d853",
+  "ptx_sha256": "14b9615d5f2e2180479ac726f799de3ec47664ad59931320418a9c954cff50c8",
+  "refinement": {
+    "theorem": "LeapLib.Law.KernelIR.sound",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "source_sha256": "fd3fa5f277ffff36fd27627d28225f8e016879a4f22406ace93e2288861c4c44",
+    "terms": 44,
+    "n_inp": 2,
+    "n_act": 0
+  },
+  "facts": [
+    {
+      "label": "momentum x",
+      "kind": "equal",
+      "verdict": "proved",
+      "detail": ""
+    },
+    {
+      "label": "momentum y",
+      "kind": "equal",
+      "verdict": "proved",
+      "detail": ""
+    },
+    {
+      "label": "momentum z",
+      "kind": "equal",
+      "verdict": "proved",
+      "detail": ""
+    },
+    {
+      "label": "energy balance",
+      "kind": "equal",
+      "verdict": "proved",
+      "detail": ""
+    },
+    {
+      "label": "energy is only lost",
+      "kind": "at most",
+      "verdict": "proved",
+      "detail": ""
+    },
+    {
+      "label": "friction cone",
+      "kind": "at most",
+      "verdict": "proved",
+      "detail": ""
+    },
+    {
+      "label": "leaves the floor",
+      "kind": "at most",
+      "verdict": "proved",
+      "detail": ""
+    }
+  ],
+  "rounding": {
+    "states": [
+      "vx",
+      "vy",
+      "vz",
+      "Jx_Ns",
+      "Jy_Ns",
+      "Jz_Ns",
+      "loss_J"
+    ],
+    "one_step": [
+      8.881795039022977e-14,
+      8.881795039022977e-14,
+      1.1102243798778721e-14,
+      1.332268766418565e-07,
+      1.332268766418565e-07,
+      2.220448891421256e-08,
+      6.994407158344984e-05
+    ],
+    "steps": 1000,
+    "many_steps": [
+      1.1179959735763134e-11,
+      1.1179959735763134e-11,
+      1.1102244124039373e-11,
+      1.332268766418565e-07,
+      1.332268766418565e-07,
+      1.1124444426968694e-05,
+      0.006730176508426666
+    ],
+    "range_tests": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "ties": [
+      {
+        "value": 18,
+        "distance": 2.2391311027547545e-11
+      },
+      {
+        "value": 23,
+        "distance": 1.1102244124039373e-11
+      }
+    ]
+  },
+  "statement": "For every arithmetic that rounds each FP64 operation to the nearest even number, every launch (rows, steps, block shape, thread) and every initial content of the registers the thread ends. The thread of an existing row has loaded nothing but states and inputs of its own row. It has stored exactly the states after TT steps of the graph, and the flag 1 if and only if every range test, evaluated in FP64, held at the start of every step (TT = 0 tests nothing). Other threads load and store nothing. If the flag is 1, then in each of these steps the states and inputs the law reads are finite, the range tests hold in real numbers up to the stated room, the declared facts hold for the step in real numbers from the state this step starts with, and the FP64 step ends within the stated distance of a step in real numbers from there. If TT is not above the stated number of steps, the stored states are within the stated distance of a run in real numbers from the same start. Where the two sides of a comparison are closer than the stated distance, such a step or run may take either branch, everywhere else it is the law itself.",
+  "outside": [
+    "the translation of the PTX to machine code by the driver, and the hardware. Whether the driver takes the text at all shows when it is loaded",
+    "other threads and programs: none may write the rows a thread reads (xO may be x0)",
+    "launches of 2^31 threads or more and arrays of other shapes: `run` refuses them, `kernel` does not look",
+    "Python serialization, expansion of composite KernelIR operations and conversion of range endpoints. Correspondence covers the expanded real step and its ordered guards. Host labels are separate.",
+    "the evaluator of Lean prints the text of the checked kernel, Python compares it with the loaded text",
+    "code in the same process that means harm, and a forged receipt: this is a check against mistakes",
+    "that the FP64 instructions of the GPU round to the nearest even number, as the manual of PTX says",
+    "the translation of the declared facts by law_facts: `Fact0`, `Fact1`, ... in the claim are the texts Lean proved (tested against the declarations). In them 1/0 and the root of a negative number count as 0"
+  ]
+}

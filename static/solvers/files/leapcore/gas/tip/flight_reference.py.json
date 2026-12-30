@@ -1,0 +1,1 @@
+{"path":"leapcore/gas/tip/flight_reference.py","sha256":"25b679f10476fe917a6810daaeb0b4a3b86a897e23d33cc905837843f9125c11","symbols":[{"name":"density","kind":"function","line":19,"end":22,"signature":"(n, distance)"}],"tests":["tests/core/test_gas_flight.py","tests/core/test_gas_volume.py"]}

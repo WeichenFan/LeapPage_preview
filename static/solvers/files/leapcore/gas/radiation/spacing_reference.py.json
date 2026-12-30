@@ -1,0 +1,1 @@
+{"path":"leapcore/gas/radiation/spacing_reference.py","sha256":"f1ef570036e8d18da7bda1df3d69ce604d0af10533e5dd4ee336fa95511e874a","symbols":[{"name":"modes","kind":"function","line":15,"end":18,"signature":"(factor)"}],"tests":["tests/core/test_gas_spacing.py"]}

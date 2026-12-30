@@ -1,0 +1,1 @@
+{"path":"leapcore/sets/core1/cover.py","sha256":"551ea2b2c163a065c367202cb2dac20b51c46d9be8c2b940864f9bfd49a1a26a","symbols":[{"name":"split_cover","kind":"function","line":5,"end":28,"signature":"(lo, hi, depth, axes)"}],"tests":["tests/core/test_lc_core1_cover.py","tests/core/test_lc_core1_residual.py"]}

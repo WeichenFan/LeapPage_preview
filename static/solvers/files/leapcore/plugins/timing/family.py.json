@@ -1,0 +1,1 @@
+{"path":"leapcore/plugins/timing/family.py","sha256":"81175e82d60cb1a23d4d1a2968183652e98fec2d2fbd2e21e9114486d399639a","symbols":[{"name":"family","kind":"function","line":20,"end":55,"signature":"(*, design, substeps, split, gpu)"}],"tests":[]}

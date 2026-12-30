@@ -1,0 +1,1 @@
+{"path":"leapcore/contact/momentum.py","sha256":"92adff955aa883e332ad69f9c6a669eb8fa4f793cd3e28c0df08721bc9e081ca","symbols":[{"name":"momentum_bound","kind":"function","line":29,"end":37,"signature":"(v_prev, v_partners, dt, restitution, tol, g, w_prev, gyration2)"}],"tests":["tests/core/test_lc_sim2sim_contact.py","tests/core/test_momentum_bound_rotation.py"]}

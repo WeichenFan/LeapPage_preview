@@ -1,0 +1,1 @@
+{"path":"leapcore/continuum/research/continuum2/certification.py","sha256":"0f4ff5eae12abc7ab5c72a29eb1c2a38a6a507de8ad4af1fdf39a91592fbe1ba","symbols":[{"name":"set_step","kind":"function","line":9,"end":12,"signature":"(family, *args, **kwargs)"}],"tests":["tests/core/contact/test_extraction.py"]}

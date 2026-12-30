@@ -1,0 +1,1 @@
+{"path":"leapcore/sets/setgrasp/point_stability.py","sha256":"e907ae7ce588f0d8c7dba5daedac3b76109f47a39aa9f15378e54c8c7fd1ce89","symbols":[{"name":"diagnostics","kind":"function","line":11,"end":23,"signature":"(state, vertices, phase, dt)"},{"name":"step","kind":"function","line":26,"end":72,"signature":"(state, u, vertices, phase, dt, correct_finger_damping)"}],"tests":[]}

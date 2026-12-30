@@ -1,0 +1,1 @@
+{"path":"leapcore/appliance/devices/remote.fsm","sha256":"723c7198a5cc005ec59525efb16e174fcb34866c895b8352d0548135170fafc6","symbols":[{"name":"key_edge","kind":"bit","line":1,"end":1},{"name":"powered","kind":"bit","line":1,"end":1},{"name":"transmit","kind":"out","line":2,"end":2},{"name":"dead","kind":"check","line":3,"end":3}],"tests":[]}

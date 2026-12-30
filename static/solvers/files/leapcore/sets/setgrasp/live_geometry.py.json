@@ -1,0 +1,1 @@
+{"path":"leapcore/sets/setgrasp/live_geometry.py","sha256":"23d46c823a855d42f65e8cfa96b6510916ddeb4cdb89d40afd8054d57513fd46","symbols":[{"name":"observed_solids","kind":"function","line":4,"end":27,"signature":"(core)"}],"tests":[]}

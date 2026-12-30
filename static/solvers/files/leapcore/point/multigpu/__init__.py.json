@@ -1,0 +1,1 @@
+{"path":"leapcore/point/multigpu/__init__.py","sha256":"35438fb568d6a38643624944c24915150365721778316a92f3d0e15db516704f","symbols":[],"tests":["tests/core/test_multigpu_native_lc7c.py","tests/core/test_multigpu_split.py","tests/core/test_rf_point.py"]}

@@ -1,0 +1,1 @@
+{"path":"leapcore/compiler/law_faults.py","sha256":"ab16246005b3403fe422fd467c5047ae0606bfd28149584f1c137eaa2d7e2f6d","symbols":[{"name":"_graphs","kind":"function","line":19,"end":44,"signature":"(g)"},{"name":"in_source","kind":"function","line":47,"end":55,"signature":"(g)"},{"name":"in_text","kind":"function","line":58,"end":90,"signature":"(text)"}],"tests":[]}

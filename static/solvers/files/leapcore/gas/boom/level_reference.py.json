@@ -1,0 +1,1 @@
+{"path":"leapcore/gas/boom/level_reference.py","sha256":"0428ed1ce340c0ce3527a1e5573f52e60fbff0de28fc702f2e3abff5f051abc4","symbols":[{"name":"fan","kind":"function","line":23,"end":40,"signature":"(n, radius, pad)"}],"tests":["tests/core/test_gas_level.py"]}

@@ -1,0 +1,1 @@
+{"path":"leapcore/thermal/slab.py","sha256":"fc14191a2a1433ea86ccca0bf59b3d9f47da786394c7deac99a092844811450c","symbols":[{"name":"_stage","kind":"function","line":9,"end":18,"signature":"(curve, k, dx)"},{"name":"advance_slab","kind":"function","line":21,"end":65,"signature":"(curve, h_J_kg, duration_s, *, rho, k, dx, face_K)"}],"tests":["tests/core/thermal/test_stefan.py"]}

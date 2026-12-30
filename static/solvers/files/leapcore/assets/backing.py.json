@@ -1,0 +1,1 @@
+{"path":"leapcore/assets/backing.py","sha256":"35f6aefc110f68d10ac8a440f4c8f66f20d3ae4f9da607773c5075cf5a922a4e","symbols":[{"name":"back_patch","kind":"function","line":10,"end":48,"signature":"(vertices, faces, *, axis, offset_m)"}],"tests":["tests/core/test_asset_backing.py"]}

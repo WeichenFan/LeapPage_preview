@@ -1,0 +1,1 @@
+{"path":"leapcore/gas/radiation/dense_study.py","sha256":"345ae8a20da41c3de8bf1384902638d6411eee27589b9d1778261886f8c36ba2","symbols":[{"name":"check","kind":"function","line":11,"end":29,"signature":"(coarse, fine, *, gpu)"}],"tests":["tests/core/test_gas_dense.py"]}

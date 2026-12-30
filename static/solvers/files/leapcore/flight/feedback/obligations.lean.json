@@ -1,0 +1,1 @@
+{"path":"leapcore/flight/feedback/obligations.lean","sha256":"22718a970574494dac49640515c79194b7a2b88d7399ce38d1162bcf276e9ca1","symbols":[{"name":"correction","kind":"theorem","line":6,"end":6},{"name":"tracking","kind":"theorem","line":14,"end":14},{"name":"missing_tail","kind":"theorem","line":20,"end":20}],"tests":[]}

@@ -1,0 +1,1 @@
+{"path":"leapcore/flight/arrival/reference.py","sha256":"3c1494306d0c85fbbac3c87f28d737d70621a8fb49555c2d359b1f1af5bb30a2","symbols":[{"name":"enumerate_holds","kind":"function","line":7,"end":27,"signature":"()"}],"tests":["tests/core/test_descent_arrival.py"]}

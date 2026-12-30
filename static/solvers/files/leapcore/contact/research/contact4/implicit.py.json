@@ -1,0 +1,1 @@
+{"path":"leapcore/contact/research/contact4/implicit.py","sha256":"bcdbb26ab03389803297f91676c8e043c47febaca1dfbd3da0886c5ea7afd373","symbols":[{"name":"stiff_program","kind":"function","line":9,"end":20,"signature":"(n, dt)"}],"tests":["tests/core/test_lc_core1_slope.py"]}

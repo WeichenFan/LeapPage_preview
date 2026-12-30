@@ -1,0 +1,1 @@
+{"path":"leapcore/gas/radiation/split_reference.py","sha256":"f4d07a90235618cb6c2e5dfe738f80f04b1926ca976d3b654f866cfb73fcb7a4","symbols":[{"name":"planar","kind":"function","line":27,"end":42,"signature":"()"}],"tests":["tests/core/test_gas_split.py"]}

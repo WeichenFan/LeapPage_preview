@@ -1,0 +1,1 @@
+{"path":"leapcore/gas/radiation/curve_extended.py","sha256":"ac782ff34f6f508cab393505cc206456ac3ddb63a0f915551a8c9055eb9d4872","symbols":[{"name":"reference","kind":"function","line":14,"end":27,"signature":"(mach, order)"}],"tests":["tests/core/test_gas_volume.py"]}

@@ -1,0 +1,1 @@
+{"path":"leapcore/continuum/section_shear.py","sha256":"2b4c64e35f5c89325d5cf9a554d9a0c5fc20803f9c52e2ed1ffa73f84297a3ba","symbols":[{"name":"clamped_shear","kind":"function","line":7,"end":41,"signature":"(sizes_m, E_Pa, nu, force_N, points_m)"}],"tests":["tests/core/test_clamped_shear.py"]}

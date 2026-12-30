@@ -1,0 +1,1 @@
+{"path":"leapcore/plugins/eqir/__init__.py","sha256":"47ed379cc1db6ee65f57a661a20013445eda5f6fb558bdb676c5090e306cd34a","symbols":[],"tests":["tests/core/test_lc_eqir_frontend.py"]}

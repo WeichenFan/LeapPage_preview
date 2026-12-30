@@ -1,0 +1,1 @@
+{"path":"leapcore/sets/isaac_compact.py","sha256":"063170ac0db77aed8c501eb464fb67b8bff8a44cf22f0b7945cf9724cb460503","symbols":[{"name":"compact","kind":"function","line":5,"end":31,"signature":"(xp, modes, steps)"},{"name":"project_point","kind":"function","line":34,"end":41,"signature":"(point, xp, steps)"}],"tests":[]}

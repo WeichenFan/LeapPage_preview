@@ -1,0 +1,1 @@
+{"path":"leapcore/gas/radiation/overlap.py","sha256":"2196edaa0cb56a7d4d3b47913f320a394246b6f61ae1cbdcc80a372ae4839b40","symbols":[{"name":"run","kind":"function","line":9,"end":35,"signature":"(level)"},{"name":"check","kind":"function","line":38,"end":40,"signature":"()"}],"tests":["tests/core/test_gas_overlap.py"]}

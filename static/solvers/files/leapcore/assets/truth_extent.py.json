@@ -1,0 +1,1 @@
+{"path":"leapcore/assets/truth_extent.py","sha256":"ef4fabf09eddddf3f834e960ee231f0f32e61c9a46edad1fcaa004eb59992ad6","symbols":[{"name":"InertialExtent","kind":"class","line":13,"end":19},{"name":"inertial_extent","kind":"function","line":22,"end":73,"signature":"(body, *, inertia_half_unit_kg_m2)"}],"tests":["tests/core/test_asset_truth_extent.py"]}
