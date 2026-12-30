@@ -1,0 +1,541 @@
+{
+  "format": "leapsim-law/1",
+  "name": "blade_slice_push_cutting",
+  "title": "Atkins slice-push soft-material blade cutting and flank adhesive shear",
+  "about": "One-step downward blade penetration depth z_cut, signed tangential slice travel s_slice, and cumulative cutting work W_cut for a robot knife cutting a soft food or elastomer block under downward feed speed v_push > 0 and signed tangential draw speed v_slice. Event branch rule: closed upper boundary next.z_cut >= H_mat - z_board_c counts as through_cut = 1.",
+  "frame": "Downward cut coordinate +z_cut >= 0 advances perpendicular to the blade edge toward the cutting board at H_mat; tangential coordinate s_slice and velocity v_slice are signed along the cutting edge (+ pull-slice, - push-slice).",
+  "limits": [
+    "Active downward feed v_push in [0.001, 0.25] m/s so denominator v_push^2 + v_slice^2 >= 1e-6 m^2/s^2 > 0",
+    "Atkins crack-tip fracture scales as 1/(1 + xi^2) while two-sided flank adhesive shear 2*tau_adh*w_cut*z_cut opposes velocity as v/sqrt(v_push^2 + v_slice^2) with flank power growing as sqrt(1 + xi^2)",
+    "Workpiece thickness H_mat >= 2*z_board_c with step cut bounded inside remaining thickness H_mat - z_cut"
+  ],
+  "const": {
+    "z_max_c": [
+      "m",
+      0.08,
+      "maximum vertical blade penetration stroke"
+    ],
+    "s_min_c": [
+      "m",
+      -0.5,
+      "minimum signed tangential blade draw position"
+    ],
+    "s_max_c": [
+      "m",
+      0.5,
+      "maximum signed tangential blade draw position"
+    ],
+    "W_max_c": [
+      "J",
+      80.0,
+      "maximum cumulative cutting mechanical work"
+    ],
+    "z_board_c": [
+      "m",
+      0.0005,
+      "cutting-board anvil clearance threshold for through-cut"
+    ]
+  },
+  "state": {
+    "z_cut": [
+      "m",
+      0.0,
+      0.08,
+      "downward blade penetration depth into workpiece"
+    ],
+    "s_slice": [
+      "m",
+      -0.5,
+      0.5,
+      "signed tangential blade draw displacement along edge"
+    ],
+    "W_cut": [
+      "J",
+      0.0,
+      80.0,
+      "cumulative fracture, flank-adhesion, and viscous cutting work"
+    ]
+  },
+  "param": {
+    "R_frac": [
+      "N/m",
+      20.0,
+      2000.0,
+      "workpiece specific cutting fracture toughness G_c"
+    ],
+    "tau_adh": [
+      "Pa",
+      0.0,
+      80000.0,
+      "pressure-independent blade-flank adhesive and wear shear strength"
+    ],
+    "c_coh": [
+      "N*s/m^2",
+      5.0,
+      2000.0,
+      "viscous cohesive-zone opening damping per unit cut width"
+    ],
+    "w_cut": [
+      "m",
+      0.005,
+      0.15,
+      "active blade engagement width across sample"
+    ],
+    "H_mat": [
+      "m",
+      0.005,
+      0.08,
+      "undeformed workpiece height above cutting board"
+    ],
+    "dt": [
+      "s",
+      0.0001,
+      0.05,
+      "time step"
+    ]
+  },
+  "action": {
+    "v_push": [
+      "m/s",
+      0.001,
+      0.25,
+      "downward blade feed velocity perpendicular to edge"
+    ],
+    "v_slice": [
+      "m/s",
+      -0.8,
+      0.8,
+      "signed tangential blade draw velocity parallel to edge"
+    ]
+  },
+  "observable": {
+    "F_vert": [
+      "N",
+      "downward normal blade cutting resistance reduced by slice-push"
+    ],
+    "F_slice": [
+      "N",
+      "signed tangential blade draw resistance parallel to cutting edge"
+    ],
+    "P_cut": [
+      "W",
+      "total mechanical cutting and flank-dissipation power"
+    ]
+  },
+  "event": {
+    "through_cut": [
+      "next.z_cut >= H_mat - z_board_c",
+      "blade tip reached within 0.5 mm of cutting board (closed upper boundary >= counts as 1)"
+    ]
+  },
+  "let": [
+    [
+      "v_sq",
+      "m^2/s^2",
+      "v_push**2 + v_slice**2"
+    ],
+    [
+      "v_mag",
+      "m/s",
+      "sqrt(v_sq)"
+    ],
+    [
+      "Fv_n",
+      "N",
+      "w_cut*(R_frac*v_push**2/v_sq + 2*tau_adh*z_cut*v_push/v_mag + c_coh*v_push)"
+    ],
+    [
+      "Fs_n",
+      "N",
+      "w_cut*(R_frac*v_push*v_slice/v_sq + 2*tau_adh*z_cut*v_slice/v_mag + c_coh*v_slice)"
+    ],
+    [
+      "Pc_n",
+      "W",
+      "Fv_n*v_push + Fs_n*v_slice"
+    ],
+    [
+      "r_z",
+      "m/s",
+      "v_push"
+    ],
+    [
+      "r_s",
+      "m/s",
+      "v_slice"
+    ],
+    [
+      "r_W",
+      "W",
+      "Pc_n"
+    ]
+  ],
+  "rate": {
+    "z_cut": "r_z",
+    "s_slice": "r_s",
+    "W_cut": "r_W"
+  },
+  "observe": {
+    "F_vert": "Fv_n",
+    "F_slice": "Fs_n",
+    "P_cut": "Pc_n"
+  },
+  "require": [
+    [
+      "nonzero_normal_fracture_slope",
+      "v_slice**2 <= 100.0*v_push**2"
+    ],
+    [
+      "sterbenz_depth_step_and_anvil",
+      "4*dt*r_z <= H_mat and dt*r_z <= H_mat - z_cut"
+    ],
+    [
+      "sterbenz_slice_floor_and_ceiling",
+      "-dt*r_s <= s_slice - s_min_c and dt*r_s <= s_max_c - s_slice"
+    ],
+    [
+      "sterbenz_work_ceiling",
+      "dt*r_W <= W_max_c - W_cut"
+    ]
+  ],
+  "conserve": [
+    [
+      "vertical_cut_kinematics",
+      "m",
+      "z_cut",
+      "dt*v_push"
+    ],
+    [
+      "signed_slice_kinematics",
+      "m",
+      "s_slice",
+      "dt*v_slice"
+    ],
+    [
+      "cutting_mechanical_work",
+      "J",
+      "W_cut",
+      "dt*next.P_cut"
+    ]
+  ],
+  "ensure": [
+    [
+      "state_bounds_preserved",
+      "z_cut <= next.z_cut and next.z_cut <= H_mat and next.z_cut <= z_max_c and s_min_c <= next.s_slice and next.s_slice <= s_max_c and W_cut <= next.W_cut and next.W_cut <= W_max_c"
+    ],
+    [
+      "atkins_vertical_force_rounded_closure",
+      "(1 - 1e-12)*w_cut*(R_frac*v_push**2/(v_push**2 + v_slice**2) + 2*tau_adh*z_cut*v_push/sqrt(v_push**2 + v_slice**2) + c_coh*v_push) <= next.F_vert and next.F_vert <= (1 + 1e-12)*w_cut*(R_frac*v_push**2/(v_push**2 + v_slice**2) + 2*tau_adh*z_cut*v_push/sqrt(v_push**2 + v_slice**2) + c_coh*v_push)"
+    ],
+    [
+      "signed_slice_force_rounded_closure",
+      "v_slice*next.F_slice >= 0 and (next.F_slice - w_cut*(R_frac*v_push*v_slice/(v_push**2 + v_slice**2) + 2*tau_adh*z_cut*v_slice/sqrt(v_push**2 + v_slice**2) + c_coh*v_slice)) <= 1e-12*w_cut*(R_frac + 2*tau_adh*z_cut + c_coh*sqrt(v_push**2 + v_slice**2)) and -1e-12*w_cut*(R_frac + 2*tau_adh*z_cut + c_coh*sqrt(v_push**2 + v_slice**2)) <= (next.F_slice - w_cut*(R_frac*v_push*v_slice/(v_push**2 + v_slice**2) + 2*tau_adh*z_cut*v_slice/sqrt(v_push**2 + v_slice**2) + c_coh*v_slice))"
+    ],
+    [
+      "atkins_fracture_and_flank_power_closure",
+      "(1 - 1e-12)*w_cut*(R_frac*v_push + 2*tau_adh*z_cut*sqrt(v_push**2 + v_slice**2) + c_coh*(v_push**2 + v_slice**2)) <= next.P_cut and next.P_cut <= (1 + 1e-12)*w_cut*(R_frac*v_push + 2*tau_adh*z_cut*sqrt(v_push**2 + v_slice**2) + c_coh*(v_push**2 + v_slice**2))"
+    ],
+    [
+      "through_cut_event_latch_and_closed_edge",
+      "through_cut <= next.through_cut and next.through_cut <= 1 and (next.z_cut < H_mat - z_board_c or next.through_cut >= 1) and (next.z_cut >= H_mat - z_board_c or next.through_cut <= through_cut)"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "atkins_xi1_equal_slice_push_food_block",
+      "kind": "closed_form",
+      "source": "Atkins 2016 (PMC4843631 Sec. 1 Fig. 1: xi = 1 gives V/(R*w) = H/(R*w) = 0.5) on 25 mm meat-food sample (PMC12789027 Table 2: w = 0.025 m, H = 0.021 m, plateau 14 N)",
+      "state": {
+        "z_cut": 0.008,
+        "s_slice": 0.01,
+        "W_cut": 0.05,
+        "through_cut": 0
+      },
+      "param": {
+        "R_frac": 560.0,
+        "tau_adh": 0.0,
+        "c_coh": 10.0,
+        "w_cut": 0.025,
+        "H_mat": 0.021,
+        "dt": 0.01
+      },
+      "action": {
+        "v_push": 0.02,
+        "v_slice": 0.02
+      },
+      "steps": 1,
+      "value": {
+        "z_cut": 0.0082,
+        "s_slice": 0.0102,
+        "W_cut": 0.052802,
+        "F_vert": 7.005,
+        "F_slice": 7.005,
+        "P_cut": 0.2802,
+        "through_cut": 0
+      },
+      "tolerance": {
+        "z_cut": 1e-12,
+        "s_slice": 1e-12,
+        "W_cut": 1e-12,
+        "F_vert": 7.005e-11,
+        "F_slice": 7.005e-11,
+        "P_cut": 2.802e-12,
+        "through_cut": 0
+      }
+    },
+    {
+      "name": "elastomer_adhesive_reverse_slice_crossing_board",
+      "kind": "closed_form",
+      "source": "Moreno-Mateos 2026 (PMC12789027 Table 2: elastomer w = 0.03 m, H = 0.021 m, tau_W = 40 kPa) reverse push-slice crossing H_mat - z_board_c = 0.0205 m mid-step",
+      "state": {
+        "z_cut": 0.0198,
+        "s_slice": -0.04,
+        "W_cut": 0.4,
+        "through_cut": 0
+      },
+      "param": {
+        "R_frac": 300.0,
+        "tau_adh": 40000.0,
+        "c_coh": 25.0,
+        "w_cut": 0.03,
+        "H_mat": 0.021,
+        "dt": 0.02
+      },
+      "action": {
+        "v_push": 0.05,
+        "v_slice": -0.15
+      },
+      "steps": 1,
+      "value": {
+        "z_cut": 0.0208,
+        "s_slice": -0.043,
+        "W_cut": 0.559646434411201,
+        "F_vert": 15.9646434411201,
+        "F_slice": -47.8939303233604,
+        "P_cut": 7.98232172056007,
+        "through_cut": 1
+      },
+      "tolerance": {
+        "z_cut": 1e-12,
+        "s_slice": 1e-12,
+        "W_cut": 5.596464e-12,
+        "F_vert": 1.596464e-10,
+        "F_slice": 4.789393e-10,
+        "P_cut": 7.982322e-11,
+        "through_cut": 0
+      }
+    },
+    {
+      "name": "gelatin_hydrogel_high_xi_gentle_draw",
+      "kind": "closed_form",
+      "source": "Moreno-Mateos 2026 (PMC12789027 Table 2: hydrogel w = 0.03 m, tau_W = 800 Pa) at high slice-push ratio xi = 8 reducing vertical force >60x",
+      "state": {
+        "z_cut": 0.005,
+        "s_slice": 0.02,
+        "W_cut": 0.01,
+        "through_cut": 0
+      },
+      "param": {
+        "R_frac": 80.0,
+        "tau_adh": 800.0,
+        "c_coh": 15.0,
+        "w_cut": 0.03,
+        "H_mat": 0.025,
+        "dt": 0.005
+      },
+      "action": {
+        "v_push": 0.025,
+        "v_slice": 0.2
+      },
+      "steps": 1,
+      "value": {
+        "z_cut": 0.005125,
+        "s_slice": 0.021,
+        "W_cut": 0.010633273982449,
+        "F_vert": 0.077941413224487,
+        "F_slice": 0.623531305795896,
+        "P_cut": 0.126654796489791,
+        "through_cut": 0
+      },
+      "tolerance": {
+        "z_cut": 1e-12,
+        "s_slice": 1e-12,
+        "W_cut": 1e-12,
+        "F_vert": 1e-12,
+        "F_slice": 6.235313e-12,
+        "P_cut": 1.266548e-12,
+        "through_cut": 0
+      }
+    },
+    {
+      "name": "latched_through_cut_shallow_repass",
+      "kind": "closed_form",
+      "source": "Previously latched through_cut = 1 persists on shallow trim pass with negative s_slice and negative v_slice",
+      "state": {
+        "z_cut": 0.004,
+        "s_slice": -0.02,
+        "W_cut": 0.2,
+        "through_cut": 1
+      },
+      "param": {
+        "R_frac": 200.0,
+        "tau_adh": 2000.0,
+        "c_coh": 20.0,
+        "w_cut": 0.02,
+        "H_mat": 0.03,
+        "dt": 0.008
+      },
+      "action": {
+        "v_push": 0.015,
+        "v_slice": -0.06
+      },
+      "steps": 1,
+      "value": {
+        "z_cut": 0.00412,
+        "s_slice": -0.02048,
+        "W_cut": 0.200650567256024,
+        "F_vert": 0.318905517658685,
+        "F_slice": -1.27562207063474,
+        "P_cut": 0.0813209070029648,
+        "through_cut": 1
+      },
+      "tolerance": {
+        "z_cut": 1e-12,
+        "s_slice": 1e-12,
+        "W_cut": 2.006506e-12,
+        "F_vert": 3.189055e-12,
+        "F_slice": 1.275622e-11,
+        "P_cut": 1e-12,
+        "through_cut": 0
+      }
+    },
+    {
+      "name": "refused_pure_rubbing_zero_penetration_slope",
+      "kind": "closed_form",
+      "source": "Violates nonzero_normal_fracture_slope (v_slice^2 <= 100*v_push^2) at v_push = 0.002 m/s, v_slice = 0.5 m/s (xi = 250)",
+      "state": {
+        "z_cut": 0.005,
+        "s_slice": 0.0,
+        "W_cut": 0.05,
+        "through_cut": 0
+      },
+      "param": {
+        "R_frac": 400.0,
+        "tau_adh": 1000.0,
+        "c_coh": 10.0,
+        "w_cut": 0.025,
+        "H_mat": 0.025,
+        "dt": 0.01
+      },
+      "action": {
+        "v_push": 0.002,
+        "v_slice": 0.5
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "z_cut": 0.005
+      },
+      "tolerance": {
+        "invalid": 0,
+        "z_cut": 0
+      }
+    },
+    {
+      "name": "refused_depth_overstep_into_cutting_board",
+      "kind": "closed_form",
+      "source": "Violates sterbenz_depth_step_and_anvil (dt*r_z <= H_mat - z_cut) when blade at z_cut = 0.0195 m advances 0.002 m past H_mat = 0.021 m",
+      "state": {
+        "z_cut": 0.0195,
+        "s_slice": 0.0,
+        "W_cut": 0.1,
+        "through_cut": 0
+      },
+      "param": {
+        "R_frac": 400.0,
+        "tau_adh": 1000.0,
+        "c_coh": 10.0,
+        "w_cut": 0.025,
+        "H_mat": 0.021,
+        "dt": 0.02
+      },
+      "action": {
+        "v_push": 0.1,
+        "v_slice": 0.1
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "z_cut": 0.0195
+      },
+      "tolerance": {
+        "invalid": 0,
+        "z_cut": 0
+      }
+    },
+    {
+      "name": "refused_work_accumulator_ceiling",
+      "kind": "closed_form",
+      "source": "Violates sterbenz_work_ceiling (dt*r_W <= W_max_c - W_cut) near 80 J work ceiling",
+      "state": {
+        "z_cut": 0.005,
+        "s_slice": 0.0,
+        "W_cut": 79.95,
+        "through_cut": 0
+      },
+      "param": {
+        "R_frac": 1500.0,
+        "tau_adh": 10000.0,
+        "c_coh": 100.0,
+        "w_cut": 0.1,
+        "H_mat": 0.04,
+        "dt": 0.02
+      },
+      "action": {
+        "v_push": 0.1,
+        "v_slice": 0.2
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "z_cut": 0.005
+      },
+      "tolerance": {
+        "invalid": 0,
+        "z_cut": 0
+      }
+    },
+    {
+      "name": "refused_sterbenz_slice_floor_and_ceiling",
+      "kind": "closed_form",
+      "source": "Dedicated refusal violating only require[sterbenz_slice_floor_and_ceiling] (-dt*r_s <= s_slice - s_min_c and dt*r_s <= s_max_c - s_slice)",
+      "state": {
+        "z_cut": 0.008,
+        "s_slice": 0.5,
+        "W_cut": 0.05,
+        "through_cut": 0
+      },
+      "param": {
+        "R_frac": 560.0,
+        "tau_adh": 0.0,
+        "c_coh": 10.0,
+        "w_cut": 0.025,
+        "H_mat": 0.021,
+        "dt": 0.01
+      },
+      "action": {
+        "v_push": 0.02,
+        "v_slice": 0.02
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "z_cut": 0.008
+      },
+      "tolerance": {
+        "invalid": 0,
+        "z_cut": 0
+      }
+    }
+  ]
+}

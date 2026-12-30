@@ -1,0 +1,693 @@
+{
+  "format": "leapsim-law/1",
+  "name": "screw_cap_torque_uncap",
+  "title": "Motosh screw-cap unscrewing torque, helical gasket decompression, and wrist torsional stiffness",
+  "about": "One-step cap unscrewing angle theta_cap, angular velocity omega_cap, and remaining liner gasket compression u_gasket for a robot wrist unscrewing a bottle or jar cap under torque T_wrist. Enforces strictly positive thread self-locking slope and net torsional stiffness slope on inputs; event seal_broken uses closed lower threshold next.u_gasket <= u_unseat_c.",
+  "frame": "Counterclockwise unscrewing angle +theta_cap >= 0 and angular speed +omega_cap >= 0 advance upward along thread lead l_lead, decompressing gasket interference u_gasket = u_0 - l_lead*theta_cap >= 0.",
+  "limits": [
+    "Strictly self-locking thread slope 1.05*l_lead <= mu_Teff*R_thread + mu_B*R_bear (no spontaneous spin-off)",
+    "Strictly positive net wrist-minus-gasket torsional tangent stiffness 1.05*k_gasket*l_lead*(r_fric - l_lead) <= k_wrist",
+    "Forward unscrewing omega_cap >= 0 with gasket remaining in compression u_next >= 0"
+  ],
+  "const": {
+    "theta_max_c": [
+      "rad",
+      12.0,
+      "maximum unscrewing rotation angle"
+    ],
+    "omega_max_c": [
+      "rad/s",
+      25.0,
+      "maximum unscrewing angular speed"
+    ],
+    "u_max_c": [
+      "m",
+      0.003,
+      "maximum initial liner gasket compression"
+    ],
+    "u_unseat_c": [
+      "m",
+      0.0001,
+      "gasket decompression threshold for hermetic seal release"
+    ],
+    "om_bevel_c": [
+      "rad/s",
+      0.02,
+      "corner bevel speed preventing simultaneous theta_cap=0 and omega_next=0 knife-edge"
+    ]
+  },
+  "state": {
+    "theta_cap": [
+      "rad",
+      0.0,
+      12.0,
+      "cumulative cap unscrewing angle"
+    ],
+    "omega_cap": [
+      "rad/s",
+      0.0,
+      25.0,
+      "cap unscrewing angular velocity"
+    ],
+    "u_gasket": [
+      "m",
+      0.0,
+      0.003,
+      "remaining axial elastic compression of cap sealing liner"
+    ]
+  },
+  "param": {
+    "I_cap": [
+      "kg*m^2",
+      1e-05,
+      0.02,
+      "rotational inertia of cap and robot gripper chuck"
+    ],
+    "k_gasket": [
+      "N/m",
+      50000.0,
+      10000000.0,
+      "axial compressive stiffness of cap liner gasket"
+    ],
+    "R_thread": [
+      "m",
+      0.005,
+      0.06,
+      "mean pitch radius of cap threads"
+    ],
+    "R_bear": [
+      "m",
+      0.005,
+      0.06,
+      "mean friction radius of gasket sealing land"
+    ],
+    "mu_Teff": [
+      "1",
+      0.08,
+      0.6,
+      "secant-corrected thread flank friction mu_T/cos(alpha)"
+    ],
+    "mu_B": [
+      "1",
+      0.08,
+      0.6,
+      "gasket face kinetic friction coefficient"
+    ],
+    "l_lead": [
+      "m",
+      0.0001,
+      0.0025,
+      "helical thread lead per radian P/(2*pi)"
+    ],
+    "k_wrist": [
+      "N*m",
+      0.5,
+      50.0,
+      "robot wrist torsional impedance stiffness preventing breakaway snap-spin"
+    ],
+    "c_rot": [
+      "N*m*s",
+      0.001,
+      1.0,
+      "viscous thread-grease torsional damping"
+    ],
+    "dt": [
+      "s",
+      1e-05,
+      0.01,
+      "time step"
+    ]
+  },
+  "action": {
+    "T_wrist": [
+      "N*m",
+      0.0,
+      30.0,
+      "applied counterclockwise robot wrist unscrewing torque"
+    ]
+  },
+  "observable": {
+    "F_preload": [
+      "N",
+      "post-step remaining axial gasket sealing preload k_gasket*next.u_gasket"
+    ],
+    "T_motosh": [
+      "N*m",
+      "Motosh loosening thread-and-gasket resistance torque at step start"
+    ],
+    "T_resist": [
+      "N*m",
+      "total resisting torque k_wrist*next.theta_cap + next.T_motosh + c_rot*next.omega_cap"
+    ],
+    "P_diss": [
+      "W",
+      "frictional and viscous rotational power dissipated in threads and gasket"
+    ]
+  },
+  "event": {
+    "seal_broken": [
+      "next.u_gasket <= u_unseat_c",
+      "gasket compression dropped to or below 0.1 mm seal-release threshold (closed lower boundary <= counts as 1)"
+    ]
+  },
+  "let": [
+    [
+      "F_cl",
+      "N",
+      "k_gasket*u_gasket"
+    ],
+    [
+      "r_fric",
+      "m",
+      "mu_Teff*R_thread + mu_B*R_bear"
+    ],
+    [
+      "K_eff",
+      "N*m",
+      "k_wrist + k_gasket*l_lead**2"
+    ],
+    [
+      "T_mot0",
+      "N*m",
+      "F_cl*(r_fric - l_lead)"
+    ],
+    [
+      "r_om",
+      "rad/s^2",
+      "(T_wrist - k_wrist*theta_cap - T_mot0 - (c_rot + dt*K_eff)*omega_cap)/(I_cap + dt*c_rot + dt**2*K_eff)"
+    ],
+    [
+      "om_next",
+      "rad/s",
+      "omega_cap + dt*r_om"
+    ],
+    [
+      "r_th",
+      "rad/s",
+      "om_next"
+    ],
+    [
+      "r_u",
+      "m/s",
+      "-l_lead*om_next"
+    ],
+    [
+      "th_next",
+      "rad",
+      "theta_cap + dt*r_th"
+    ],
+    [
+      "u_next",
+      "m",
+      "u_gasket + dt*r_u"
+    ],
+    [
+      "T_mot",
+      "N*m",
+      "F_cl*r_fric - k_gasket*u_next*l_lead"
+    ]
+  ],
+  "rate": {
+    "theta_cap": "r_th",
+    "omega_cap": "r_om",
+    "u_gasket": "r_u"
+  },
+  "observe": {
+    "F_preload": "k_gasket*u_next",
+    "T_motosh": "T_mot",
+    "T_resist": "k_wrist*th_next + T_mot + c_rot*om_next",
+    "P_diss": "(F_cl*r_fric + c_rot*om_next)*om_next"
+  },
+  "require": [
+    [
+      "strict_self_locking_thread_slope",
+      "1.05*l_lead <= r_fric"
+    ],
+    [
+      "strict_positive_wrist_tangent_slope",
+      "1.05*k_gasket*l_lead*(r_fric - l_lead) <= k_wrist"
+    ],
+    [
+      "stable_preload_coupling",
+      "4*dt**2*(k_wrist + k_gasket*l_lead*r_fric) <= I_cap"
+    ],
+    [
+      "unscrewing_no_reversal_and_corner_bevel",
+      "-4*dt*r_om <= omega_max_c and -dt*r_om <= omega_cap and (I_cap + dt*c_rot)*om_bevel_c <= (I_cap + dt*c_rot)*om_next + 2*dt*k_wrist*theta_cap"
+    ],
+    [
+      "sterbenz_omega_and_theta_ceilings",
+      "4*dt*r_om <= omega_max_c and dt*r_om <= omega_max_c - omega_cap and dt*r_th <= theta_max_c - theta_cap"
+    ],
+    [
+      "sterbenz_gasket_contact_floor",
+      "-dt*r_u <= u_gasket"
+    ]
+  ],
+  "conserve": [
+    [
+      "helical_thread_gasket_invariant",
+      "m",
+      "u_gasket + l_lead*theta_cap",
+      "0"
+    ],
+    [
+      "cap_angular_momentum",
+      "N*m*s",
+      "I_cap*omega_cap",
+      "dt*(T_wrist - next.T_resist)"
+    ],
+    [
+      "cap_rotation_kinematics",
+      "rad",
+      "theta_cap",
+      "dt*next.omega_cap"
+    ]
+  ],
+  "ensure": [
+    [
+      "state_bounds_preserved",
+      "theta_cap <= next.theta_cap and next.theta_cap <= theta_max_c and 0 <= next.omega_cap and next.omega_cap <= omega_max_c and 0 <= next.u_gasket and next.u_gasket <= u_gasket"
+    ],
+    [
+      "gasket_preload_hooke_rounded_closure",
+      "0 <= next.F_preload and (1 - 1e-12)*k_gasket*next.u_gasket <= next.F_preload and next.F_preload <= (1 + 1e-12)*k_gasket*next.u_gasket"
+    ],
+    [
+      "motosh_loosening_torque_rounded_closure",
+      "0 <= next.T_motosh and (1 - 1e-12)*(k_gasket*u_gasket*(mu_Teff*R_thread + mu_B*R_bear) - k_gasket*next.u_gasket*l_lead) <= next.T_motosh and next.T_motosh <= (1 + 1e-12)*(k_gasket*u_gasket*(mu_Teff*R_thread + mu_B*R_bear) - k_gasket*next.u_gasket*l_lead)"
+    ],
+    [
+      "resisting_torque_rounded_superposition",
+      "(1 - 1e-12)*(k_wrist*next.theta_cap + next.T_motosh + c_rot*next.omega_cap) <= next.T_resist and next.T_resist <= (1 + 1e-12)*(k_wrist*next.theta_cap + next.T_motosh + c_rot*next.omega_cap)"
+    ],
+    [
+      "interfacial_dissipation_rounded_closure",
+      "0 <= next.P_diss and (1 - 1e-12)*(k_gasket*u_gasket*(mu_Teff*R_thread + mu_B*R_bear) + c_rot*next.omega_cap)*next.omega_cap <= next.P_diss and next.P_diss <= (1 + 1e-12)*(k_gasket*u_gasket*(mu_Teff*R_thread + mu_B*R_bear) + c_rot*next.omega_cap)*next.omega_cap"
+    ],
+    [
+      "seal_event_latch_and_closed_edge",
+      "seal_broken <= next.seal_broken and next.seal_broken <= 1 and (next.u_gasket > u_unseat_c or next.seal_broken >= 1) and (next.u_gasket <= u_unseat_c or next.seal_broken <= seal_broken)"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "interior_steady_motosh_unscrew_stikvoort2019",
+      "kind": "closed_form",
+      "source": "Stikvoort 2019 (AJER 8(3):14-20 Sec. III: F_cl = 300 N, T_motosh = 1.71 N*m) at interior steady state theta_cap = 0.2 rad, omega_cap = 0.5 rad/s (two-sided legal finite slopes)",
+      "state": {
+        "theta_cap": 0.2,
+        "omega_cap": 0.5,
+        "u_gasket": 0.0006,
+        "seal_broken": 0
+      },
+      "param": {
+        "I_cap": 0.004,
+        "k_gasket": 500000.0,
+        "R_thread": 0.015,
+        "R_bear": 0.016,
+        "mu_Teff": 0.2,
+        "mu_B": 0.2,
+        "l_lead": 0.0005,
+        "k_wrist": 2.0,
+        "c_rot": 0.04,
+        "dt": 0.002
+      },
+      "action": {
+        "T_wrist": 2.13
+      },
+      "steps": 1,
+      "value": {
+        "theta_cap": 0.200997920997921,
+        "omega_cap": 0.498960498960499,
+        "u_gasket": 0.0005995010395010395,
+        "F_preload": 299.75051975051974,
+        "T_motosh": 1.7101247401247401,
+        "T_resist": 2.132079002079002,
+        "P_diss": 0.9380249912474444,
+        "seal_broken": 0
+      },
+      "tolerance": {
+        "theta_cap": 2.009979e-11,
+        "omega_cap": 4.989605e-11,
+        "u_gasket": 1e-12,
+        "F_preload": 2.997505e-08,
+        "T_motosh": 1.710125e-10,
+        "T_resist": 2.132079e-10,
+        "P_diss": 9.38025e-11,
+        "seal_broken": 0
+      }
+    },
+    {
+      "name": "active_unscrewing_crossing_seal_release",
+      "kind": "closed_form",
+      "source": "Active unscrewing crossing u_unseat_c = 0.0001 m mid-step (0.000108 -> 0.000095 m, seal_broken: 0 -> 1)",
+      "state": {
+        "theta_cap": 0.6,
+        "omega_cap": 3.5,
+        "u_gasket": 0.000108,
+        "seal_broken": 0
+      },
+      "param": {
+        "I_cap": 0.005,
+        "k_gasket": 400000.0,
+        "R_thread": 0.018,
+        "R_bear": 0.02,
+        "mu_Teff": 0.18,
+        "mu_B": 0.18,
+        "l_lead": 0.0008,
+        "k_wrist": 3.0,
+        "c_rot": 0.05,
+        "dt": 0.004
+      },
+      "action": {
+        "T_wrist": 3.2
+      },
+      "steps": 1,
+      "value": {
+        "theta_cap": 0.6167980844219146,
+        "omega_cap": 4.1995211054786505,
+        "u_gasket": 9.456153246246831e-05,
+        "F_preload": 37.824612984987326,
+        "T_motosh": 0.26522830961201016,
+        "T_resist": 2.3255986181516866,
+        "P_diss": 2.122706968183707,
+        "seal_broken": 1
+      },
+      "tolerance": {
+        "theta_cap": 6.167981e-11,
+        "omega_cap": 4.199521e-10,
+        "u_gasket": 1e-12,
+        "F_preload": 3.782461e-09,
+        "T_motosh": 2.652283e-11,
+        "T_resist": 2.325599e-10,
+        "P_diss": 2.122707e-10,
+        "seal_broken": 0
+      }
+    },
+    {
+      "name": "high_friction_jar_lid_coast_down",
+      "kind": "closed_form",
+      "source": "Wide-mouth jar lid decelerating smoothly under wrist spring restraint while remaining above seal threshold",
+      "state": {
+        "theta_cap": 0.35,
+        "omega_cap": 2.2,
+        "u_gasket": 0.0008,
+        "seal_broken": 0
+      },
+      "param": {
+        "I_cap": 0.008,
+        "k_gasket": 300000.0,
+        "R_thread": 0.035,
+        "R_bear": 0.038,
+        "mu_Teff": 0.25,
+        "mu_B": 0.22,
+        "l_lead": 0.001,
+        "k_wrist": 6.0,
+        "c_rot": 0.08,
+        "dt": 0.001
+      },
+      "action": {
+        "T_wrist": 4.0
+      },
+      "steps": 1,
+      "value": {
+        "theta_cap": 0.3519333440510493,
+        "omega_cap": 1.9333440510493056,
+        "u_gasket": 0.0007980666559489507,
+        "F_preload": 239.4199967846852,
+        "T_motosh": 3.866980003215315,
+        "T_resist": 6.133247591605555,
+        "P_diss": 8.238109548807088,
+        "seal_broken": 0
+      },
+      "tolerance": {
+        "theta_cap": 3.519333e-11,
+        "omega_cap": 1.933344e-10,
+        "u_gasket": 1e-12,
+        "F_preload": 2.3942e-08,
+        "T_motosh": 3.86698e-10,
+        "T_resist": 6.133248e-10,
+        "P_diss": 8.23811e-10,
+        "seal_broken": 0
+      }
+    },
+    {
+      "name": "latched_seal_broken_recompression_test",
+      "kind": "closed_form",
+      "source": "Previously latched seal_broken = 1 persists during check at u_gasket = 0.0004 m > u_unseat_c",
+      "state": {
+        "theta_cap": 0.1,
+        "omega_cap": 0.8,
+        "u_gasket": 0.0004,
+        "seal_broken": 1
+      },
+      "param": {
+        "I_cap": 0.003,
+        "k_gasket": 250000.0,
+        "R_thread": 0.012,
+        "R_bear": 0.014,
+        "mu_Teff": 0.15,
+        "mu_B": 0.16,
+        "l_lead": 0.0006,
+        "k_wrist": 1.8,
+        "c_rot": 0.03,
+        "dt": 0.0015
+      },
+      "action": {
+        "T_wrist": 1.2
+      },
+      "steps": 1,
+      "value": {
+        "theta_cap": 0.10167942799095844,
+        "omega_cap": 1.11961866063896,
+        "u_gasket": 0.00039899234320542494,
+        "F_preload": 99.74808580135624,
+        "T_motosh": 0.34415114851918627,
+        "T_resist": 0.5607626787220803,
+        "P_diss": 0.48993231725566916,
+        "seal_broken": 1
+      },
+      "tolerance": {
+        "theta_cap": 1.016794e-11,
+        "omega_cap": 1.119619e-10,
+        "u_gasket": 1e-12,
+        "F_preload": 9.974809e-09,
+        "T_motosh": 3.441511e-11,
+        "T_resist": 5.607627e-11,
+        "P_diss": 4.899323e-11,
+        "seal_broken": 0
+      }
+    },
+    {
+      "name": "refused_non_self_locking_steep_lead",
+      "kind": "closed_form",
+      "source": "Violates strict_self_locking_thread_slope (1.05*l_lead <= r_fric) at steep l_lead = 0.002 m, small radii 0.006 m, mu = 0.1",
+      "state": {
+        "theta_cap": 0.1,
+        "omega_cap": 0.5,
+        "u_gasket": 0.001,
+        "seal_broken": 0
+      },
+      "param": {
+        "I_cap": 0.005,
+        "k_gasket": 100000.0,
+        "R_thread": 0.006,
+        "R_bear": 0.006,
+        "mu_Teff": 0.1,
+        "mu_B": 0.1,
+        "l_lead": 0.002,
+        "k_wrist": 5.0,
+        "c_rot": 0.05,
+        "dt": 0.001
+      },
+      "action": {
+        "T_wrist": 1.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "theta_cap": 0.1
+      },
+      "tolerance": {
+        "invalid": 0,
+        "theta_cap": 0
+      }
+    },
+    {
+      "name": "refused_zero_or_negative_net_wrist_slope",
+      "kind": "closed_form",
+      "source": "Violates strict_positive_wrist_tangent_slope (1.05*k_gasket*l_lead*(r_fric - l_lead) <= k_wrist) when soft wrist cannot stabilize preload release",
+      "state": {
+        "theta_cap": 0.1,
+        "omega_cap": 0.5,
+        "u_gasket": 0.001,
+        "seal_broken": 0
+      },
+      "param": {
+        "I_cap": 0.01,
+        "k_gasket": 2000000.0,
+        "R_thread": 0.02,
+        "R_bear": 0.02,
+        "mu_Teff": 0.2,
+        "mu_B": 0.2,
+        "l_lead": 0.001,
+        "k_wrist": 2.0,
+        "c_rot": 0.05,
+        "dt": 0.0005
+      },
+      "action": {
+        "T_wrist": 15.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "theta_cap": 0.1
+      },
+      "tolerance": {
+        "invalid": 0,
+        "theta_cap": 0
+      }
+    },
+    {
+      "name": "refused_unscrewing_direction_reversal",
+      "kind": "closed_form",
+      "source": "Violates unscrewing_no_reversal (-dt*r_om <= omega_cap) when T_wrist = 0 N*m stalls low-speed cap",
+      "state": {
+        "theta_cap": 0.5,
+        "omega_cap": 0.01,
+        "u_gasket": 0.001,
+        "seal_broken": 0
+      },
+      "param": {
+        "I_cap": 0.005,
+        "k_gasket": 300000.0,
+        "R_thread": 0.015,
+        "R_bear": 0.015,
+        "mu_Teff": 0.2,
+        "mu_B": 0.2,
+        "l_lead": 0.0005,
+        "k_wrist": 2.0,
+        "c_rot": 0.05,
+        "dt": 0.002
+      },
+      "action": {
+        "T_wrist": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "theta_cap": 0.5
+      },
+      "tolerance": {
+        "invalid": 0,
+        "theta_cap": 0
+      }
+    },
+    {
+      "name": "refused_omega_or_theta_ceiling_overstep",
+      "kind": "closed_form",
+      "source": "Violates sterbenz_omega_and_theta_ceilings (dt*r_th <= theta_max_c - theta_cap) near 12.0 rad rotation stop",
+      "state": {
+        "theta_cap": 11.99,
+        "omega_cap": 10.0,
+        "u_gasket": 0.001,
+        "seal_broken": 0
+      },
+      "param": {
+        "I_cap": 0.005,
+        "k_gasket": 100000.0,
+        "R_thread": 0.015,
+        "R_bear": 0.015,
+        "mu_Teff": 0.2,
+        "mu_B": 0.2,
+        "l_lead": 0.0005,
+        "k_wrist": 2.0,
+        "c_rot": 0.05,
+        "dt": 0.002
+      },
+      "action": {
+        "T_wrist": 25.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "theta_cap": 11.99
+      },
+      "tolerance": {
+        "invalid": 0,
+        "theta_cap": 0
+      }
+    },
+    {
+      "name": "refused_gasket_liftoff_overstep",
+      "kind": "closed_form",
+      "source": "Violates sterbenz_gasket_contact_floor (-dt*r_u <= u_gasket) when fast spin decompresses gasket past zero",
+      "state": {
+        "theta_cap": 1.0,
+        "omega_cap": 15.0,
+        "u_gasket": 2e-05,
+        "seal_broken": 1
+      },
+      "param": {
+        "I_cap": 0.005,
+        "k_gasket": 100000.0,
+        "R_thread": 0.015,
+        "R_bear": 0.015,
+        "mu_Teff": 0.2,
+        "mu_B": 0.2,
+        "l_lead": 0.001,
+        "k_wrist": 2.0,
+        "c_rot": 0.05,
+        "dt": 0.005
+      },
+      "action": {
+        "T_wrist": 3.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "theta_cap": 1.0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "theta_cap": 0
+      }
+    },
+    {
+      "name": "refused_stable_preload_coupling",
+      "kind": "closed_form",
+      "source": "Dedicated refusal violating only require[stable_preload_coupling] (4*dt**2*(k_wrist + k_gasket*l_lead*r_fric) <= I_cap)",
+      "state": {
+        "theta_cap": 0.2,
+        "omega_cap": 0.5,
+        "u_gasket": 0.0006,
+        "seal_broken": 0
+      },
+      "param": {
+        "I_cap": 1e-05,
+        "k_gasket": 500000.0,
+        "R_thread": 0.015,
+        "R_bear": 0.016,
+        "mu_Teff": 0.2,
+        "mu_B": 0.2,
+        "l_lead": 0.0005,
+        "k_wrist": 2.0,
+        "c_rot": 0.04,
+        "dt": 0.002
+      },
+      "action": {
+        "T_wrist": 2.13
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "theta_cap": 0.2
+      },
+      "tolerance": {
+        "invalid": 0,
+        "theta_cap": 0
+      }
+    }
+  ]
+}

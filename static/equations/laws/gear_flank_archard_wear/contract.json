@@ -1,0 +1,407 @@
+{
+  "format": "leapsim-law/1",
+  "name": "gear_flank_archard_wear",
+  "title": "Involute gear-tooth Archard flank wear, double-flank backlash growth, and mesh softening",
+  "about": "One-step tooth-flank Archard wear depth h_wear, resulting two-flank backlash b_mesh, degraded mesh stiffness k_mesh, and frictional sliding loss P_diss of an involute robot reducer gear pair.",
+  "frame": "Wear depth h_wear >= 0 is measured inward normal to each mating involute flank; v_slide > 0 during approach action, v_slide = 0 at the pure-rolling pitch point, and v_slide < 0 during recess action.",
+  "limits": [
+    "Mild adhesive/abrasive running wear h_wear <= h_lim <= 0.001 m prior to macropitting spallation or tooth root bending fracture",
+    "Positive residual mesh stiffness k_mesh >= 0.65*k_m0 across beta_wear in [0.05, 0.35]",
+    "Macro duty step dt in [0.01, 100.0] s under quasi-steady torque T_pinion and local sliding speed v_slide"
+  ],
+  "const": {
+    "b_service_c": [
+      "m",
+      0.0004,
+      "maximum precision robot joint backlash before service"
+    ]
+  },
+  "state": {
+    "h_wear": [
+      "m",
+      0.0,
+      0.001,
+      "cumulative single-flank Archard tooth wear depth"
+    ]
+  },
+  "param": {
+    "k_arch": [
+      "1/Pa",
+      1e-14,
+      1e-11,
+      "dimensional Archard wear coefficient k/H"
+    ],
+    "b_face": [
+      "m",
+      0.005,
+      0.05,
+      "active gear tooth face width"
+    ],
+    "w_hertz": [
+      "m",
+      0.0001,
+      0.002,
+      "Hertzian line-contact band width"
+    ],
+    "r_base": [
+      "m",
+      0.01,
+      0.15,
+      "pinion base-circle radius"
+    ],
+    "b_0": [
+      "m",
+      1e-05,
+      0.0003,
+      "unworn manufacturing mesh backlash"
+    ],
+    "k_m0": [
+      "N/m",
+      10000000.0,
+      500000000.0,
+      "unworn mean involute mesh stiffness"
+    ],
+    "beta_wear": [
+      "1",
+      0.05,
+      0.35,
+      "fractional mesh stiffness reduction at h_wear = h_lim"
+    ],
+    "h_lim": [
+      "m",
+      0.0001,
+      0.001,
+      "allowable case-hardened flank wear depth limit"
+    ],
+    "mu_tooth": [
+      "1",
+      0.03,
+      0.2,
+      "lubricated flank kinetic friction coefficient"
+    ],
+    "dt": [
+      "s",
+      0.01,
+      100.0,
+      "duty-cycle integration time step"
+    ]
+  },
+  "action": {
+    "T_pinion": [
+      "N*m",
+      0.5,
+      50.0,
+      "transmitted pinion shaft torque"
+    ],
+    "v_slide": [
+      "m/s",
+      -2.0,
+      2.0,
+      "signed involute flank relative sliding velocity"
+    ]
+  },
+  "observable": {
+    "p_hertz": [
+      "Pa",
+      "mean Hertzian flank contact pressure"
+    ],
+    "b_mesh": [
+      "m",
+      "total double-flank mesh backlash b_0 + 2*next.h_wear"
+    ],
+    "k_mesh": [
+      "N/m",
+      "wear-attenuated mesh stiffness"
+    ],
+    "P_diss": [
+      "W",
+      "frictional power dissipated across sliding tooth contact"
+    ]
+  },
+  "event": {
+    "backlash_exceeded": [
+      "next.b_mesh >= b_service_c",
+      "total joint backlash reached precision service threshold 0.4 mm"
+    ]
+  },
+  "let": [
+    [
+      "F_tooth",
+      "N",
+      "T_pinion/r_base"
+    ],
+    [
+      "p_c",
+      "Pa",
+      "F_tooth/(b_face*w_hertz)"
+    ],
+    [
+      "v_abs",
+      "m/s",
+      "abs(v_slide)"
+    ],
+    [
+      "r_wear",
+      "m/s",
+      "k_arch*p_c*v_abs"
+    ],
+    [
+      "h_next",
+      "m",
+      "h_wear + dt*r_wear"
+    ]
+  ],
+  "rate": {
+    "h_wear": "r_wear"
+  },
+  "observe": {
+    "p_hertz": "p_c",
+    "b_mesh": "b_0 + 2*h_next",
+    "k_mesh": "k_m0*(1 - beta_wear*h_next/h_lim)",
+    "P_diss": "mu_tooth*F_tooth*v_abs"
+  },
+  "require": [
+    [
+      "wear_within_case_hardened_layer",
+      "dt*r_wear <= h_lim - h_wear"
+    ]
+  ],
+  "conserve": [
+    [
+      "archard_worn_volume",
+      "m^3",
+      "b_face*w_hertz*h_wear",
+      "dt*k_arch*(T_pinion/r_base)*abs(v_slide)"
+    ]
+  ],
+  "ensure": [
+    [
+      "wear_monotone_and_bounded",
+      "h_wear <= next.h_wear and next.h_wear <= h_lim"
+    ],
+    [
+      "hertz_pressure_constitutive",
+      "0 < next.p_hertz and next.p_hertz <= T_pinion/(r_base*b_face*w_hertz) and T_pinion/(r_base*b_face*w_hertz) <= next.p_hertz"
+    ],
+    [
+      "double_flank_backlash_closure",
+      "b_0 <= next.b_mesh and next.b_mesh <= b_0 + 2*next.h_wear and b_0 + 2*next.h_wear <= next.b_mesh"
+    ],
+    [
+      "mesh_stiffness_degradation_closure",
+      "0.65*k_m0 <= next.k_mesh and next.k_mesh <= k_m0*(1 - beta_wear*next.h_wear/h_lim) and k_m0*(1 - beta_wear*next.h_wear/h_lim) <= next.k_mesh"
+    ],
+    [
+      "sliding_dissipation_closure",
+      "0 <= next.P_diss and next.P_diss <= mu_tooth*(T_pinion/r_base)*abs(v_slide) and mu_tooth*(T_pinion/r_base)*abs(v_slide) <= next.P_diss"
+    ],
+    [
+      "backlash_event_latch_and_trigger",
+      "backlash_exceeded <= next.backlash_exceeded and next.backlash_exceeded <= 1 and (next.b_mesh < b_service_c or next.backlash_exceeded >= 1) and (next.b_mesh >= b_service_c or next.backlash_exceeded <= backlash_exceeded)"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "exact_archard_constant_load_mao2026",
+      "kind": "closed_form",
+      "source": "Mao et al. 2026 (PMC12881646 Eq. 1 & Table 2: T_in = 5.0 N*m, m_n = 4 mm, z_1 = 21 -> r_base ~ 0.04 m): exact constant-rate Archard integral dh = 2e-5 m and b_mesh = 0.14 mm",
+      "state": {
+        "h_wear": 0.0,
+        "backlash_exceeded": 0
+      },
+      "param": {
+        "k_arch": 4e-13,
+        "b_face": 0.02,
+        "w_hertz": 0.0005,
+        "r_base": 0.04,
+        "b_0": 0.0001,
+        "k_m0": 200000000.0,
+        "beta_wear": 0.2,
+        "h_lim": 0.0005,
+        "mu_tooth": 0.06,
+        "dt": 10.0
+      },
+      "action": {
+        "T_pinion": 5.0,
+        "v_slide": 0.4
+      },
+      "steps": 1,
+      "value": {
+        "h_wear": 2e-05,
+        "p_hertz": 12500000.0,
+        "b_mesh": 0.00014,
+        "k_mesh": 198400000.0,
+        "P_diss": 3.0,
+        "backlash_exceeded": 0
+      },
+      "tolerance": {
+        "h_wear": 1e-12,
+        "p_hertz": 0.000125,
+        "b_mesh": 1e-12,
+        "k_mesh": 0.001984,
+        "P_diss": 3e-11,
+        "backlash_exceeded": 0
+      }
+    },
+    {
+      "name": "recess_negative_sliding_crossing_service_backlash",
+      "kind": "closed_form",
+      "source": "High-torque recess sliding (v_slide = -0.8 m/s < 0, testing negative abs branch) pushing double-flank backlash past 0.40 mm to trigger backlash_exceeded = 1",
+      "state": {
+        "h_wear": 0.00012,
+        "backlash_exceeded": 0
+      },
+      "param": {
+        "k_arch": 5e-13,
+        "b_face": 0.015,
+        "w_hertz": 0.0004,
+        "r_base": 0.03,
+        "b_0": 0.00015,
+        "k_m0": 150000000.0,
+        "beta_wear": 0.25,
+        "h_lim": 0.0006,
+        "mu_tooth": 0.08,
+        "dt": 20.0
+      },
+      "action": {
+        "T_pinion": 9.0,
+        "v_slide": -0.8
+      },
+      "steps": 1,
+      "value": {
+        "h_wear": 0.00052,
+        "p_hertz": 50000000.0,
+        "b_mesh": 0.00119,
+        "k_mesh": 117500000.0,
+        "P_diss": 19.2,
+        "backlash_exceeded": 1
+      },
+      "tolerance": {
+        "h_wear": 1e-12,
+        "p_hertz": 0.0005,
+        "b_mesh": 1e-12,
+        "k_mesh": 0.001175,
+        "P_diss": 1.92e-10,
+        "backlash_exceeded": 0
+      }
+    },
+    {
+      "name": "pitch_point_pure_rolling_zero_wear",
+      "kind": "closed_form",
+      "source": "Exact pitch-point pure rolling (v_slide = 0.0 m/s) where Archard sliding wear rate and frictional sliding loss vanish identically (r_wear = 0, P_diss = 0)",
+      "state": {
+        "h_wear": 5e-05,
+        "backlash_exceeded": 0
+      },
+      "param": {
+        "k_arch": 2e-13,
+        "b_face": 0.025,
+        "w_hertz": 0.0006,
+        "r_base": 0.05,
+        "b_0": 8e-05,
+        "k_m0": 300000000.0,
+        "beta_wear": 0.15,
+        "h_lim": 0.0004,
+        "mu_tooth": 0.05,
+        "dt": 5.0
+      },
+      "action": {
+        "T_pinion": 12.0,
+        "v_slide": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "h_wear": 5e-05,
+        "p_hertz": 16000000.0,
+        "b_mesh": 0.00018,
+        "k_mesh": 294375000.0,
+        "P_diss": 0.0,
+        "backlash_exceeded": 0
+      },
+      "tolerance": {
+        "h_wear": 1e-12,
+        "p_hertz": 0.00016,
+        "b_mesh": 1e-12,
+        "k_mesh": 0.00294375,
+        "P_diss": 1e-12,
+        "backlash_exceeded": 0
+      }
+    },
+    {
+      "name": "latched_service_alert_light_duty",
+      "kind": "closed_form",
+      "source": "Previously latched backlash_exceeded = 1 persists during light-torque approach pass",
+      "state": {
+        "h_wear": 0.0001,
+        "backlash_exceeded": 1
+      },
+      "param": {
+        "k_arch": 1e-13,
+        "b_face": 0.01,
+        "w_hertz": 0.0003,
+        "r_base": 0.02,
+        "b_0": 0.0001,
+        "k_m0": 100000000.0,
+        "beta_wear": 0.1,
+        "h_lim": 0.0005,
+        "mu_tooth": 0.07,
+        "dt": 2.0
+      },
+      "action": {
+        "T_pinion": 2.0,
+        "v_slide": 0.25
+      },
+      "steps": 1,
+      "value": {
+        "h_wear": 0.000101666666666667,
+        "p_hertz": 33333333.3333333,
+        "b_mesh": 0.000303333333333333,
+        "k_mesh": 97966666.6666667,
+        "P_diss": 1.75,
+        "backlash_exceeded": 1
+      },
+      "tolerance": {
+        "h_wear": 1e-12,
+        "p_hertz": 0.0003333333,
+        "b_mesh": 1e-12,
+        "k_mesh": 0.0009796667,
+        "P_diss": 1.75e-11,
+        "backlash_exceeded": 0
+      }
+    },
+    {
+      "name": "refused_case_hardened_layer_breach",
+      "kind": "closed_form",
+      "source": "Violates wear_within_case_hardened_layer (dt*r_wear <= h_lim - h_wear) when worn tooth near h_lim = 0.0002 m runs a heavy 100 s step",
+      "state": {
+        "h_wear": 0.00019,
+        "backlash_exceeded": 1
+      },
+      "param": {
+        "k_arch": 2e-12,
+        "b_face": 0.01,
+        "w_hertz": 0.0002,
+        "r_base": 0.02,
+        "b_0": 0.0001,
+        "k_m0": 100000000.0,
+        "beta_wear": 0.2,
+        "h_lim": 0.0002,
+        "mu_tooth": 0.1,
+        "dt": 100.0
+      },
+      "action": {
+        "T_pinion": 20.0,
+        "v_slide": 1.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "h_wear": 0.00019
+      },
+      "tolerance": {
+        "invalid": 0,
+        "h_wear": 0
+      }
+    }
+  ]
+}

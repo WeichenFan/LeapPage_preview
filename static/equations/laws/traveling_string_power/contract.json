@@ -1,0 +1,225 @@
+{
+  "format": "leapsim-law/1",
+  "name": "traveling_string_power",
+  "title": "Mean transported power on a taut string",
+  "about": "One sinusoidal transverse disturbance carries energy in one direction on a taut uniform string. Differentiating the displacement gives the maximum transverse speed of a string element. The source is Moebs, Ling and Sanny, OpenStax University Physics Volume 1 (2016), §16.4 Eq. 16.10 https://openstax.org/books/university-physics-volume-1/pages/16-4-energy-and-power-of-a-wave, §16.2 Eqs. 16.3–16.4 for the traveling displacement https://openstax.org/books/university-physics-volume-1/pages/16-2-mathematics-of-waves",
+  "frame": "Propagation is along positive x. The displacement is transverse. Amplitude is a nonnegative peak displacement from rest. The rate is angular frequency in radians per second.",
+  "limits": [
+    "The string is flexible and effectively lossless. Wave speed and mass per length imply the compatible uniform tension. The peak slope amplitude*angular_rate/wave_speed is at most 0.01.",
+    "This is the mean flux of a single traveling component. Reflections, standing waves and bending stiffness are excluded."
+  ],
+  "param": {
+    "line_density": [
+      "kg/m",
+      0.005,
+      0.04,
+      "mass per length of the stretched string"
+    ],
+    "wave_speed": [
+      "m/s",
+      50,
+      125,
+      "transverse wave propagation speed"
+    ]
+  },
+  "action": {
+    "amplitude": [
+      "m",
+      0,
+      0.004,
+      "peak transverse displacement"
+    ],
+    "angular_rate": [
+      "rad/s",
+      25,
+      125,
+      "angular frequency of the wave"
+    ]
+  },
+  "observable": {
+    "peak_speed": [
+      "m/s",
+      "peak transverse speed of a string element"
+    ],
+    "mean_power": [
+      "W",
+      "energy crossing a section per unit time averaged over one cycle"
+    ]
+  },
+  "observe": {
+    "peak_speed": "amplitude*angular_rate",
+    "mean_power": "line_density*wave_speed*(amplitude*angular_rate)**2/2"
+  },
+  "cases": [
+    {
+      "name": "impedance balance",
+      "kind": "closed_form",
+      "source": "The peak speed is 0.2 m/s. Its mean square is 0.02 m^2/s^2. String impedance is 0.5 kg/s, giving 0.01 W.",
+      "param": {
+        "line_density": 0.01,
+        "wave_speed": 50
+      },
+      "action": {
+        "amplitude": 0.002,
+        "angular_rate": 100
+      },
+      "value": {
+        "peak_speed": 0.2,
+        "mean_power": 0.01
+      },
+      "tolerance": {
+        "peak_speed": 1e-11,
+        "mean_power": 1e-11
+      }
+    },
+    {
+      "name": "double displacement",
+      "kind": "closed_form",
+      "source": "At 25 N of tension the peak slope 0.008 gives 0.2 N transverse force. Multiplying by the 0.4 m/s peak speed and averaging gives 0.04 W.",
+      "param": {
+        "line_density": 0.01,
+        "wave_speed": 50
+      },
+      "action": {
+        "amplitude": 0.004,
+        "angular_rate": 100
+      },
+      "value": {
+        "peak_speed": 0.4,
+        "mean_power": 0.04
+      },
+      "tolerance": {
+        "peak_speed": 1e-11,
+        "mean_power": 1e-11
+      }
+    },
+    {
+      "name": "quiet string",
+      "kind": "closed_form",
+      "source": "A zero displacement amplitude yields zero transverse speed and zero propagated energy.",
+      "param": {
+        "line_density": 0.02,
+        "wave_speed": 100
+      },
+      "action": {
+        "amplitude": 0,
+        "angular_rate": 75
+      },
+      "value": {
+        "peak_speed": 0,
+        "mean_power": 0
+      },
+      "tolerance": {
+        "peak_speed": 1e-11,
+        "mean_power": 1e-11
+      }
+    },
+    {
+      "name": "maximum slope",
+      "kind": "closed_form",
+      "source": "Tension is 100 N. Peak slope 0.01 yields 1 N peak force. A 0.5 m/s peak speed gives half their product in mean watts.",
+      "param": {
+        "line_density": 0.04,
+        "wave_speed": 50
+      },
+      "action": {
+        "amplitude": 0.004,
+        "angular_rate": 125
+      },
+      "value": {
+        "peak_speed": 0.5,
+        "mean_power": 0.25
+      },
+      "tolerance": {
+        "peak_speed": 1e-11,
+        "mean_power": 1e-11
+      }
+    },
+    {
+      "name": "reject line_density 0",
+      "kind": "closed_form",
+      "source": "A massless string is outside this model. Reject before evaluating the observables.",
+      "param": {
+        "line_density": 0,
+        "wave_speed": 50
+      },
+      "action": {
+        "amplitude": 0.002,
+        "angular_rate": 100
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject wave_speed 0",
+      "kind": "closed_form",
+      "source": "A standing or stationary profile does not meet the traveling-wave assumption. Reject before evaluating the observables.",
+      "param": {
+        "line_density": 0.01,
+        "wave_speed": 0
+      },
+      "action": {
+        "amplitude": 0.002,
+        "angular_rate": 100
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject amplitude -0.001",
+      "kind": "closed_form",
+      "source": "Peak magnitude cannot encode a phase reversal by being negative. Reject before evaluating the observables.",
+      "param": {
+        "line_density": 0.01,
+        "wave_speed": 50
+      },
+      "action": {
+        "amplitude": -0.001,
+        "angular_rate": 100
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject angular_rate 0",
+      "kind": "closed_form",
+      "source": "A static offset has no cycle to average. Reject before evaluating the observables.",
+      "param": {
+        "line_density": 0.01,
+        "wave_speed": 50
+      },
+      "action": {
+        "amplitude": 0.002,
+        "angular_rate": 0
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    }
+  ],
+  "ensure": [
+    [
+      "nonnegative peak speed",
+      "next.peak_speed >= 0"
+    ],
+    [
+      "energy in the forward direction",
+      "next.mean_power >= 0"
+    ]
+  ]
+}

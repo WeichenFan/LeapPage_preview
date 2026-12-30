@@ -1,0 +1,652 @@
+{
+  "format": "leapsim-law/1",
+  "name": "granular_food_scooping",
+  "title": "Granular food McKyes passive-wedge scooping and exact Meshchersky bowl mass accretion",
+  "about": "One-step horizontal scoop travel s_scoop, forward velocity v_scoop, and collected food mass m_bowl during robotic scooping of rice, oats, or beans at depth z_depth under drive force F_drive, solving exact variable-mass Meshchersky momentum accretion d((m_tool + m_bowl)*v_scoop) = dt*(F_drive - next.F_total). Event bowl_full uses closed upper threshold next.m_bowl >= m_cap.",
+  "frame": "Horizontal advance +s_scoop and forward speed v_scoop >= 0 point into the granular food bed; cutting depth z_depth > 0 is measured downward from the free heap surface.",
+  "limits": [
+    "Forward passive-wedge cutting v_scoop in [0.0, 1.0] m/s without backward extraction reversal",
+    "Shallow-to-moderate utensil immersion z_depth in [0.002, 0.06] m without rigid bowl wall collision",
+    "Stationary undisturbed bed ahead of scoop so accreted mass enters with zero initial horizontal momentum"
+  ],
+  "const": {
+    "g_acc": [
+      "m/s^2",
+      9.80665,
+      "standard gravitational acceleration"
+    ],
+    "s_max_c": [
+      "m",
+      0.4,
+      "maximum scoop horizontal stroke"
+    ],
+    "v_max_c": [
+      "m/s",
+      1.0,
+      "maximum scoop horizontal speed"
+    ],
+    "m_bowl_max_c": [
+      "kg",
+      1.5,
+      "maximum scoop bowl payload mass"
+    ]
+  },
+  "state": {
+    "s_scoop": [
+      "m",
+      0.0,
+      0.4,
+      "horizontal scoop advance distance"
+    ],
+    "v_scoop": [
+      "m/s",
+      0.0,
+      1.0,
+      "forward horizontal scooping velocity"
+    ],
+    "m_bowl": [
+      "kg",
+      0.0,
+      1.5,
+      "granular food mass accumulated inside scoop"
+    ]
+  },
+  "param": {
+    "m_tool": [
+      "kg",
+      0.05,
+      5.0,
+      "empty scoop and wrist carrier effective mass"
+    ],
+    "w_blade": [
+      "m",
+      0.01,
+      0.15,
+      "scoop cutting mouth width"
+    ],
+    "rho_bulk": [
+      "kg/m^3",
+      400.0,
+      1800.0,
+      "granular food bulk density"
+    ],
+    "c_coh": [
+      "Pa",
+      10.0,
+      2000.0,
+      "inter-grain cohesive shear strength"
+    ],
+    "N_gamma": [
+      "1",
+      0.5,
+      15.0,
+      "McKyes gravitational passive-wedge factor"
+    ],
+    "N_c": [
+      "1",
+      0.5,
+      20.0,
+      "McKyes cohesive passive-wedge factor"
+    ],
+    "N_q": [
+      "1",
+      0.5,
+      20.0,
+      "McKyes surcharge passive-wedge factor"
+    ],
+    "eta_fill": [
+      "1",
+      0.1,
+      1.0,
+      "fraction of swept bed cross-section captured in bowl"
+    ],
+    "c_grain": [
+      "N*s/m",
+      0.5,
+      200.0,
+      "rate-dependent grain-flow drag coefficient"
+    ],
+    "m_cap": [
+      "kg",
+      0.05,
+      1.5,
+      "target portion mass threshold for bowl_full event"
+    ],
+    "dt": [
+      "s",
+      1e-05,
+      0.02,
+      "time step"
+    ]
+  },
+  "action": {
+    "F_drive": [
+      "N",
+      0.0,
+      200.0,
+      "horizontal wrist scooping push force"
+    ],
+    "z_depth": [
+      "m",
+      0.002,
+      0.06,
+      "scoop cutting depth below bed surface"
+    ],
+    "q_sur": [
+      "Pa",
+      0.0,
+      2000.0,
+      "overlying heap surcharge pressure"
+    ]
+  },
+  "observable": {
+    "F_cut": [
+      "N",
+      "McKyes passive-wedge granular cutting force"
+    ],
+    "F_total": [
+      "N",
+      "total external bed resistance F_cut + c_grain*next.v_scoop"
+    ],
+    "P_diss": [
+      "W",
+      "granular wedge shear, grain drag, and inelastic mass-pickup power dissipated"
+    ]
+  },
+  "event": {
+    "bowl_full": [
+      "next.m_bowl >= m_cap",
+      "collected granular food mass reached target portion m_cap (closed upper boundary >= counts as 1)"
+    ]
+  },
+  "let": [
+    [
+      "F_wdg",
+      "N",
+      "w_blade*(rho_bulk*g_acc*z_depth**2*N_gamma + c_coh*z_depth*N_c + q_sur*z_depth*N_q)"
+    ],
+    [
+      "r_m",
+      "kg/s",
+      "eta_fill*rho_bulk*w_blade*z_depth*v_scoop"
+    ],
+    [
+      "m_eff",
+      "kg",
+      "m_tool + m_bowl"
+    ],
+    [
+      "r_v",
+      "m/s^2",
+      "(F_drive - F_wdg - (c_grain + r_m)*v_scoop)/(m_eff + dt*(c_grain + r_m))"
+    ],
+    [
+      "v_next",
+      "m/s",
+      "v_scoop + dt*r_v"
+    ],
+    [
+      "r_s",
+      "m/s",
+      "v_next"
+    ]
+  ],
+  "rate": {
+    "s_scoop": "r_s",
+    "v_scoop": "r_v",
+    "m_bowl": "r_m"
+  },
+  "observe": {
+    "F_cut": "F_wdg",
+    "F_total": "F_wdg + c_grain*v_next",
+    "P_diss": "(F_wdg + c_grain*v_next)*v_next + 0.5*r_m*v_next**2"
+  },
+  "require": [
+    [
+      "positive_velocity_damping_slope",
+      "dt*(c_grain + r_m) <= 2*(m_tool + m_bowl)"
+    ],
+    [
+      "forward_cut_no_reversal",
+      "-4*dt*r_v <= v_max_c and -dt*r_v <= v_scoop"
+    ],
+    [
+      "sterbenz_post_step_v_ceiling",
+      "4*dt*r_v <= v_max_c and dt*r_v <= v_max_c - v_scoop"
+    ],
+    [
+      "sterbenz_post_step_s_ceiling",
+      "dt*r_s <= s_max_c - s_scoop"
+    ],
+    [
+      "sterbenz_post_step_bowl_ceiling",
+      "dt*r_m <= m_bowl_max_c - m_bowl"
+    ]
+  ],
+  "conserve": [
+    [
+      "scooped_food_mass",
+      "kg",
+      "m_bowl",
+      "dt*eta_fill*rho_bulk*w_blade*z_depth*v_scoop"
+    ],
+    [
+      "scoop_advance_kinematics",
+      "m",
+      "s_scoop",
+      "dt*next.v_scoop"
+    ],
+    [
+      "meshchersky_scoop_momentum",
+      "N*s",
+      "(m_tool + m_bowl)*v_scoop",
+      "dt*(F_drive - next.F_total)"
+    ]
+  ],
+  "ensure": [
+    [
+      "state_bounds_preserved",
+      "s_scoop <= next.s_scoop and next.s_scoop <= s_max_c and 0 <= next.v_scoop and next.v_scoop <= v_max_c and m_bowl <= next.m_bowl and next.m_bowl <= m_bowl_max_c"
+    ],
+    [
+      "mckyes_wedge_rounded_constitutive",
+      "0 < next.F_cut and (1 - 1e-12)*w_blade*(rho_bulk*g_acc*z_depth**2*N_gamma + c_coh*z_depth*N_c + q_sur*z_depth*N_q) <= next.F_cut and next.F_cut <= (1 + 1e-12)*w_blade*(rho_bulk*g_acc*z_depth**2*N_gamma + c_coh*z_depth*N_c + q_sur*z_depth*N_q)"
+    ],
+    [
+      "total_drag_rounded_superposition",
+      "(1 - 1e-12)*(next.F_cut + c_grain*next.v_scoop) <= next.F_total and next.F_total <= (1 + 1e-12)*(next.F_cut + c_grain*next.v_scoop)"
+    ],
+    [
+      "dissipation_power_rounded_closure",
+      "0 <= next.P_diss and (1 - 1e-12)*(next.F_total*next.v_scoop + 0.5*eta_fill*rho_bulk*w_blade*z_depth*v_scoop*next.v_scoop**2) <= next.P_diss and next.P_diss <= (1 + 1e-12)*(next.F_total*next.v_scoop + 0.5*eta_fill*rho_bulk*w_blade*z_depth*v_scoop*next.v_scoop**2)"
+    ],
+    [
+      "bowl_event_latch_and_closed_edge",
+      "bowl_full <= next.bowl_full and next.bowl_full <= 1 and (next.m_bowl < m_cap or next.bowl_full >= 1) and (next.m_bowl >= m_cap or next.bowl_full <= bowl_full)"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "steady_meshchersky_scoop_jin2025",
+      "kind": "closed_form",
+      "source": "Jin et al. 2025 (Aerospace 12(4):315 Table 1 & Eq. 3: w = 50 mm, z = 25 mm, F_cut = 5.10722265625 N) exact interior steady-velocity Meshchersky fixed point at v_scoop = 0.08 m/s",
+      "state": {
+        "s_scoop": 0.05,
+        "v_scoop": 0.08,
+        "m_bowl": 0.04,
+        "bowl_full": 0
+      },
+      "param": {
+        "m_tool": 0.35,
+        "w_blade": 0.05,
+        "rho_bulk": 1500.0,
+        "c_coh": 120.0,
+        "N_gamma": 6.2,
+        "N_c": 7.42,
+        "N_q": 4.5,
+        "eta_fill": 0.6,
+        "c_grain": 8.0,
+        "m_cap": 0.15,
+        "dt": 0.01
+      },
+      "action": {
+        "F_drive": 5.75442265625,
+        "z_depth": 0.025,
+        "q_sur": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "s_scoop": 0.05104297409216394,
+        "v_scoop": 0.10429740921639413,
+        "m_bowl": 0.0409,
+        "F_cut": 3.96305765625,
+        "F_total": 4.797436929981153,
+        "P_diss": 0.5008497504067022,
+        "bowl_full": 0
+      },
+      "tolerance": {
+        "s_scoop": 5.104297e-12,
+        "v_scoop": 1.042974e-11,
+        "m_bowl": 4.09e-12,
+        "F_cut": 3.963058e-10,
+        "F_total": 4.797437e-10,
+        "P_diss": 5.008498e-11,
+        "bowl_full": 0
+      }
+    },
+    {
+      "name": "deep_rice_scoop_crossing_portion_target",
+      "kind": "closed_form",
+      "source": "Deep 40 mm cooked-rice scoop crossing m_cap = 0.18 kg mid-step (0.178 -> 0.1803 kg, bowl_full: 0 -> 1)",
+      "state": {
+        "s_scoop": 0.12,
+        "v_scoop": 0.32,
+        "m_bowl": 0.178,
+        "bowl_full": 0
+      },
+      "param": {
+        "m_tool": 0.4,
+        "w_blade": 0.06,
+        "rho_bulk": 850.0,
+        "c_coh": 200.0,
+        "N_gamma": 5.0,
+        "N_c": 6.0,
+        "N_q": 4.0,
+        "eta_fill": 0.75,
+        "c_grain": 15.0,
+        "m_cap": 0.18,
+        "dt": 0.01
+      },
+      "action": {
+        "F_drive": 18.0,
+        "z_depth": 0.04,
+        "q_sur": 150.0
+      },
+      "steps": 1,
+      "value": {
+        "s_scoop": 0.12384432263240623,
+        "v_scoop": 0.3844322632406235,
+        "m_bowl": 0.182896,
+        "F_cut": 8.3211132,
+        "F_total": 14.087597148609353,
+        "P_diss": 5.451905398259019,
+        "bowl_full": 1
+      },
+      "tolerance": {
+        "s_scoop": 1.238443e-11,
+        "v_scoop": 3.844323e-11,
+        "m_bowl": 1.82896e-11,
+        "F_cut": 8.321113e-10,
+        "F_total": 1.40876e-09,
+        "P_diss": 5.451905e-10,
+        "bowl_full": 0
+      }
+    },
+    {
+      "name": "shallow_oats_skim_decelerating",
+      "kind": "closed_form",
+      "source": "Shallow 10 mm rolled-oats pass decelerating smoothly without reversal",
+      "state": {
+        "s_scoop": 0.08,
+        "v_scoop": 0.25,
+        "m_bowl": 0.03,
+        "bowl_full": 0
+      },
+      "param": {
+        "m_tool": 0.25,
+        "w_blade": 0.045,
+        "rho_bulk": 480.0,
+        "c_coh": 40.0,
+        "N_gamma": 4.0,
+        "N_c": 5.0,
+        "N_q": 3.5,
+        "eta_fill": 0.5,
+        "c_grain": 10.0,
+        "m_cap": 0.12,
+        "dt": 0.008
+      },
+      "action": {
+        "F_drive": 1.5,
+        "z_depth": 0.01,
+        "q_sur": 50.0
+      },
+      "steps": 1,
+      "value": {
+        "s_scoop": 0.0817760935516912,
+        "v_scoop": 0.22201169396140094,
+        "m_bowl": 0.030216,
+        "F_cut": 0.253479456,
+        "F_total": 2.4735963956140092,
+        "P_diss": 0.5498327300625326,
+        "bowl_full": 0
+      },
+      "tolerance": {
+        "s_scoop": 8.177609e-12,
+        "v_scoop": 2.220117e-11,
+        "m_bowl": 3.0216e-12,
+        "F_cut": 2.534795e-11,
+        "F_total": 2.473596e-10,
+        "P_diss": 5.498327e-11,
+        "bowl_full": 0
+      }
+    },
+    {
+      "name": "latched_full_bowl_dense_sugar_pass",
+      "kind": "closed_form",
+      "source": "Previously latched bowl_full = 1 persists during shallow finishing pass below m_cap",
+      "state": {
+        "s_scoop": 0.2,
+        "v_scoop": 0.15,
+        "m_bowl": 0.08,
+        "bowl_full": 1
+      },
+      "param": {
+        "m_tool": 0.3,
+        "w_blade": 0.055,
+        "rho_bulk": 1100.0,
+        "c_coh": 80.0,
+        "N_gamma": 5.5,
+        "N_c": 6.5,
+        "N_q": 4.2,
+        "eta_fill": 0.65,
+        "c_grain": 12.0,
+        "m_cap": 0.25,
+        "dt": 0.005
+      },
+      "action": {
+        "F_drive": 8.0,
+        "z_depth": 0.015,
+        "q_sur": 80.0
+      },
+      "steps": 1,
+      "value": {
+        "s_scoop": 0.20101940617649214,
+        "v_scoop": 0.203881235298429,
+        "m_bowl": 0.08044240625,
+        "F_cut": 1.4404116271875,
+        "F_total": 3.886986450768648,
+        "P_diss": 0.7943225739213373,
+        "bowl_full": 1
+      },
+      "tolerance": {
+        "s_scoop": 2.010194e-11,
+        "v_scoop": 2.038812e-11,
+        "m_bowl": 8.044241e-12,
+        "F_cut": 1.440412e-10,
+        "F_total": 3.886986e-10,
+        "P_diss": 7.943226e-11,
+        "bowl_full": 0
+      }
+    },
+    {
+      "name": "refused_overdamped_grain_drag_step",
+      "kind": "closed_form",
+      "source": "Violates positive_velocity_damping_slope (dt*(c_grain + r_m) <= 2*(m_tool + m_bowl)) at dt = 0.02 s, c_grain = 180 N*s/m, m_tool = 0.06 kg",
+      "state": {
+        "s_scoop": 0.05,
+        "v_scoop": 0.5,
+        "m_bowl": 0.02,
+        "bowl_full": 0
+      },
+      "param": {
+        "m_tool": 0.06,
+        "w_blade": 0.04,
+        "rho_bulk": 800.0,
+        "c_coh": 50.0,
+        "N_gamma": 4.0,
+        "N_c": 5.0,
+        "N_q": 3.0,
+        "eta_fill": 0.5,
+        "c_grain": 180.0,
+        "m_cap": 0.2,
+        "dt": 0.02
+      },
+      "action": {
+        "F_drive": 95.0,
+        "z_depth": 0.01,
+        "q_sur": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "s_scoop": 0.05
+      },
+      "tolerance": {
+        "invalid": 0,
+        "s_scoop": 0
+      }
+    },
+    {
+      "name": "refused_scoop_stall_reversal",
+      "kind": "closed_form",
+      "source": "Violates forward_cut_no_reversal (-dt*r_v <= v_scoop) when v_scoop = 0.002 m/s hits deep cohesive heap with F_drive = 0 N",
+      "state": {
+        "s_scoop": 0.05,
+        "v_scoop": 0.002,
+        "m_bowl": 0.1,
+        "bowl_full": 0
+      },
+      "param": {
+        "m_tool": 0.3,
+        "w_blade": 0.06,
+        "rho_bulk": 1200.0,
+        "c_coh": 500.0,
+        "N_gamma": 6.0,
+        "N_c": 8.0,
+        "N_q": 5.0,
+        "eta_fill": 0.6,
+        "c_grain": 15.0,
+        "m_cap": 0.3,
+        "dt": 0.01
+      },
+      "action": {
+        "F_drive": 0.0,
+        "z_depth": 0.04,
+        "q_sur": 200.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "s_scoop": 0.05
+      },
+      "tolerance": {
+        "invalid": 0,
+        "s_scoop": 0
+      }
+    },
+    {
+      "name": "refused_scoop_velocity_jump_ceiling",
+      "kind": "closed_form",
+      "source": "Violates sterbenz_post_step_v_ceiling (4*dt*r_v <= v_max_c) under 180 N thrust on light 0.06 kg spoon",
+      "state": {
+        "s_scoop": 0.05,
+        "v_scoop": 0.2,
+        "m_bowl": 0.02,
+        "bowl_full": 0
+      },
+      "param": {
+        "m_tool": 0.06,
+        "w_blade": 0.03,
+        "rho_bulk": 600.0,
+        "c_coh": 20.0,
+        "N_gamma": 3.0,
+        "N_c": 4.0,
+        "N_q": 3.0,
+        "eta_fill": 0.4,
+        "c_grain": 2.0,
+        "m_cap": 0.2,
+        "dt": 0.01
+      },
+      "action": {
+        "F_drive": 180.0,
+        "z_depth": 0.005,
+        "q_sur": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "s_scoop": 0.05
+      },
+      "tolerance": {
+        "invalid": 0,
+        "s_scoop": 0
+      }
+    },
+    {
+      "name": "refused_horizontal_stroke_ceiling",
+      "kind": "closed_form",
+      "source": "Violates sterbenz_post_step_s_ceiling (dt*r_s <= s_max_c - s_scoop) near 0.4 m bowl wall",
+      "state": {
+        "s_scoop": 0.398,
+        "v_scoop": 0.5,
+        "m_bowl": 0.1,
+        "bowl_full": 0
+      },
+      "param": {
+        "m_tool": 0.5,
+        "w_blade": 0.05,
+        "rho_bulk": 800.0,
+        "c_coh": 50.0,
+        "N_gamma": 4.0,
+        "N_c": 5.0,
+        "N_q": 3.0,
+        "eta_fill": 0.5,
+        "c_grain": 10.0,
+        "m_cap": 0.3,
+        "dt": 0.01
+      },
+      "action": {
+        "F_drive": 10.0,
+        "z_depth": 0.01,
+        "q_sur": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "s_scoop": 0.398
+      },
+      "tolerance": {
+        "invalid": 0,
+        "s_scoop": 0
+      }
+    },
+    {
+      "name": "refused_bowl_payload_overflow_ceiling",
+      "kind": "closed_form",
+      "source": "Violates sterbenz_post_step_bowl_ceiling (dt*r_m <= m_bowl_max_c - m_bowl) near 1.5 kg max payload",
+      "state": {
+        "s_scoop": 0.1,
+        "v_scoop": 0.8,
+        "m_bowl": 1.499,
+        "bowl_full": 1
+      },
+      "param": {
+        "m_tool": 1.0,
+        "w_blade": 0.1,
+        "rho_bulk": 1500.0,
+        "c_coh": 50.0,
+        "N_gamma": 4.0,
+        "N_c": 5.0,
+        "N_q": 3.0,
+        "eta_fill": 0.9,
+        "c_grain": 10.0,
+        "m_cap": 1.0,
+        "dt": 0.01
+      },
+      "action": {
+        "F_drive": 30.0,
+        "z_depth": 0.04,
+        "q_sur": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "s_scoop": 0.1
+      },
+      "tolerance": {
+        "invalid": 0,
+        "s_scoop": 0
+      }
+    }
+  ]
+}

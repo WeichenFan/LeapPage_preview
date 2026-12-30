@@ -1,0 +1,122 @@
+{
+  "format": "leapsim-law/1",
+  "name": "suction_cup",
+  "title": "Isothermal vacuum suction cup with line evacuation, rim leakage and pull-off latch",
+  "about": "A rigid-chamber vacuum gripper cup of internal volume Vc and effective sealing area Ac sits against a workpiece in ambient pressure p_atm. Isothermal gas exchange through vacuum supply conductance q_pump towards manifold pressure ps and perimeter gap leak conductance q_leak towards p_atm evolves internal absolute pressure p, determines normal vacuum clamping force F_hold, and latches event detached when tensile load F_pull exceeds F_hold.",
+  "frame": "The contact normal points away from the workpiece surface. Tensile pull force F_pull is positive pulling the cup off the surface; vacuum clamping force F_hold is positive pressing the cup onto the surface; net clamping margin F_margin = F_hold - F_pull is positive while sealed grip holds.",
+  "limits": [
+    "isothermal gas chamber with constant internal volume Vc (rigid cup body or compressed lip against hard stop)",
+    "linear laminar or sonic-linearized volumetric conductances q_pump and q_leak",
+    "uniform pressure inside the cup cavity (acoustic transit time negligible)",
+    "detachment event records pull-off exceedance without automatically opening q_leak unless caller increases leakage"
+  ],
+  "state": {
+    "p": ["Pa", 100, 150000, "absolute gas pressure inside the suction cup chamber"]
+  },
+  "param": {
+    "Vc": ["m^3", 1e-7, 0.01, "internal gas volume of the compressed suction cup"],
+    "Ac": ["m^2", 1e-5, 0.1, "effective vacuum-sealed contact area"],
+    "q_pump": ["m^3/s", 0, 0.1, "volumetric conductance of the vacuum supply line"],
+    "q_leak": ["m^3/s", 0, 0.1, "volumetric conductance of the perimeter seal leak"],
+    "dt": ["s", 1e-6, 1, "time step"]
+  },
+  "action": {
+    "ps": ["Pa", 500, 101325, "absolute pressure of the vacuum supply manifold"],
+    "F_pull": ["N", 0, 20000, "external normal tensile pull load applied to the cup"]
+  },
+  "observable": {
+    "F_hold": ["N", "normal vacuum clamping force after the pressure update"],
+    "F_margin": ["N", "remaining normal grip force margin after subtracting F_pull"]
+  },
+  "event": {
+    "detached": ["F_pull > next.F_hold", "external pull load exceeded the vacuum clamping force"]
+  },
+  "const": {
+    "p_atm": ["Pa", 101325, "standard sea-level atmospheric pressure, ISO 2533:1975 Table 1"]
+  },
+  "let": [
+    ["flow_pump", "W", "q_pump*(ps - p)"],
+    ["flow_leak", "W", "q_leak*(p_atm - p)"]
+  ],
+  "rate": {
+    "p": "(flow_pump + flow_leak)/Vc"
+  },
+  "observe": {
+    "F_hold": "max(0, (p_atm - next.p)*Ac)",
+    "F_margin": "next.F_hold - F_pull"
+  },
+  "require": [
+    ["stable chamber pressure step", "dt*(q_pump + q_leak) <= Vc"]
+  ],
+  "conserve": [
+    ["isothermal chamber pv energy", "J", "Vc*p", "dt*(flow_pump + flow_leak)"]
+  ],
+  "ensure": [
+    ["pressure not below minimum boundary", "next.p >= min(p, ps, p_atm)"],
+    ["pressure not above maximum boundary", "next.p <= max(p, ps, p_atm)"],
+    ["holding force is non-negative", "next.F_hold >= 0"]
+  ],
+  "cases": [
+    {
+      "name": "pump-down of a tight cup without rim leak",
+      "kind": "closed_form",
+      "source": "exact solution of Vc dp/dt = q_pump*(ps - p) for q_leak = 0",
+      "state": {"p": 101325},
+      "param": {"Vc": 2e-5, "Ac": 0.002, "q_pump": 1e-4, "q_leak": 0, "dt": 0.002},
+      "action": {"ps": 20000, "F_pull": 50},
+      "steps": 400,
+      "let": [["pend", "ps + (p - ps)*exp(-q_pump*t/Vc)"]],
+      "value": {
+        "p": "pend",
+        "F_hold": "(p_atm - pend)*Ac"
+      },
+      "tolerance": {"p": 50.0, "F_hold": 0.1},
+      "refine": 3,
+      "order": 0.9
+    },
+    {
+      "name": "leak-balanced steady vacuum and pull-off threshold",
+      "kind": "closed_form",
+      "source": "steady pressure balance q_pump*(p - ps) = q_leak*(p_atm - p) giving p_inf = (q_pump*ps + q_leak*p_atm)/(q_pump + q_leak)",
+      "state": {"p": 30000},
+      "param": {"Vc": 2e-5, "Ac": 0.002, "q_pump": 3e-4, "q_leak": 1e-4, "dt": 0.005},
+      "action": {"ps": 21325, "F_pull": [110, 130]},
+      "steps": 400,
+      "let": [["pinf", "(q_pump*ps + q_leak*p_atm)/(q_pump + q_leak)"]],
+      "value": {
+        "p": "pinf",
+        "F_hold": "(p_atm - pinf)*Ac",
+        "detached": [0, 1]
+      },
+      "tolerance": {"p": 1e-6, "F_hold": 1e-8, "detached": 0}
+    },
+    {
+      "name": "isolated cup venting through rim leak until detachment",
+      "kind": "closed_form",
+      "source": "exact solution of Vc dp/dt = q_leak*(p_atm - p) with isolated valve q_pump = 0",
+      "state": {"p": 21325},
+      "param": {"Vc": 4e-5, "Ac": 0.002, "q_pump": 0, "q_leak": 8e-5, "dt": 0.0025},
+      "action": {"ps": 21325, "F_pull": 90},
+      "steps": 300,
+      "let": [["pend", "p_atm - (p_atm - p)*exp(-q_leak*t/Vc)"]],
+      "value": {
+        "p": "pend",
+        "F_margin": "(p_atm - pend)*Ac - F_pull",
+        "detached": 1
+      },
+      "tolerance": {"p": 100.0, "F_margin": 0.2, "detached": 0},
+      "refine": 3,
+      "order": 0.9
+    },
+    {
+      "name": "refused unstable evacuation step",
+      "kind": "closed_form",
+      "source": "dt*(q_pump + q_leak) exceeds Vc",
+      "state": {"p": 101325},
+      "param": {"Vc": 1e-5, "Ac": 0.001, "q_pump": 2e-4, "q_leak": 1e-4, "dt": 0.05},
+      "action": {"ps": 20000, "F_pull": 0},
+      "value": {"invalid": 1, "p": 101325},
+      "tolerance": {"invalid": 0, "p": 0}
+    }
+  ]
+}

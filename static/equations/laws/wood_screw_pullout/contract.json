@@ -1,0 +1,629 @@
+{
+  "format": "leapsim-law/1",
+  "name": "wood_screw_pullout",
+  "title": "Orthotropic timber screw and nail progressive de-embedment withdrawal",
+  "about": "One-step axial withdrawal displacement u_pull, velocity v_pull, and tearing dissipation E_dissip of a smooth nail or threaded wood screw extracted from orthotropic timber using symplectic Euler with implicit viscous damping and positive-cone Hankinson grain-angle softening.",
+  "frame": "Outward withdrawal coordinate +u_pull advances along the fastener axis from initial embedment depth L_emb at velocity v_pull >= 0; grain cosine c_grain = cos(alpha_grain) in [0, 1] equals 0 perpendicular to grain (90 deg) and 1 parallel to end-grain (0 deg).",
+  "limits": [
+    "Monotonic outward fastener withdrawal v_pull >= 0 prior to complete extraction (L_rem >= 0.002 m)",
+    "Sound dry softwood/CLT below splitting brittle plug-shear failure",
+    "Constant grain orientation cosine c_grain in [0, 1] over the step"
+  ],
+  "const": {
+    "u_max_c": [
+      "m",
+      0.06,
+      "maximum withdrawal displacement"
+    ],
+    "v_min_c": [
+      "m/s",
+      0.0,
+      "minimum outward withdrawal speed"
+    ],
+    "v_max_c": [
+      "m/s",
+      2.5,
+      "maximum withdrawal speed"
+    ],
+    "L_rem_min": [
+      "m",
+      0.002,
+      "minimum remaining timber embedment floor"
+    ],
+    "E_max_c": [
+      "J",
+      2000.0,
+      "maximum cumulative dissipated energy"
+    ]
+  },
+  "state": {
+    "u_pull": [
+      "m",
+      0.0,
+      0.06,
+      "axial fastener withdrawal displacement"
+    ],
+    "v_pull": [
+      "m/s",
+      0.0,
+      2.5,
+      "outward axial withdrawal velocity"
+    ],
+    "E_dissip": [
+      "J",
+      0.0,
+      2000.0,
+      "cumulative wood-fiber shear and friction energy dissipated"
+    ]
+  },
+  "param": {
+    "m_joint": [
+      "kg",
+      0.1,
+      25.0,
+      "translating mass of fastener and pried bracket"
+    ],
+    "L_emb": [
+      "m",
+      0.015,
+      0.08,
+      "initial fastener embedment depth in timber"
+    ],
+    "f_shank": [
+      "Pa",
+      500000.0,
+      8000000.0,
+      "smooth-shank frictional withdrawal strength perpendicular to grain"
+    ],
+    "eta_end": [
+      "1",
+      0.0,
+      0.5,
+      "parallel-to-grain end-grain friction reduction fraction"
+    ],
+    "f_thread": [
+      "Pa",
+      5000000.0,
+      80000000.0,
+      "thread-flank wood-fiber shear strength parameter"
+    ],
+    "r_half": [
+      "1",
+      0.05,
+      0.45,
+      "half-saturation thread-depth ratio"
+    ],
+    "chi_L": [
+      "1",
+      0.0,
+      1.5,
+      "Hankinson parallel-to-grain thread shear softening excess (kappa_L - 1)"
+    ],
+    "c_vis": [
+      "N*s/m",
+      1.0,
+      1000.0,
+      "wood-fiber viscous shear damping"
+    ],
+    "F_warn": [
+      "N",
+      100.0,
+      8000.0,
+      "structural pullout alarm force threshold"
+    ],
+    "dt": [
+      "s",
+      0.0001,
+      0.02,
+      "time step"
+    ]
+  },
+  "action": {
+    "F_pull": [
+      "N",
+      0.0,
+      8000.0,
+      "applied outward axial pull force"
+    ],
+    "d_major": [
+      "m",
+      0.002,
+      0.014,
+      "fastener outer major thread diameter"
+    ],
+    "d_minor": [
+      "m",
+      0.001,
+      0.014,
+      "fastener inner root diameter (equal to d_major for smooth nails)"
+    ],
+    "c_grain": [
+      "1",
+      0.0,
+      1.0,
+      "cosine of fastener-to-wood-grain angle (0 = 90 deg perp, 1 = 0 deg end-grain)"
+    ]
+  },
+  "observable": {
+    "W_cap": [
+      "N/m",
+      "static withdrawal capacity per unit embedded length"
+    ],
+    "F_resist": [
+      "N",
+      "total resistive timber withdrawal force matching impulse balance"
+    ]
+  },
+  "event": {
+    "pullout_alarm": [
+      "next.F_resist >= F_warn",
+      "resistive timber load crossed structural warning threshold"
+    ]
+  },
+  "let": [
+    [
+      "c2",
+      "1",
+      "c_grain**2"
+    ],
+    [
+      "r_th",
+      "1",
+      "(d_major - d_minor)/d_major"
+    ],
+    [
+      "phi_th",
+      "1",
+      "r_th**2/(r_th**2 + r_half**2)"
+    ],
+    [
+      "W_sh",
+      "N/m",
+      "f_shank*d_major*(1 - eta_end*c2)"
+    ],
+    [
+      "W_th",
+      "N/m",
+      "f_thread*d_major*phi_th/(1 + chi_L*c2)"
+    ],
+    [
+      "W_line",
+      "N/m",
+      "W_sh + W_th"
+    ],
+    [
+      "L_rem",
+      "m",
+      "L_emb - u_pull"
+    ],
+    [
+      "dv",
+      "m/s",
+      "dt*(F_pull - W_line*L_rem - c_vis*v_pull)/(m_joint + dt*c_vis)"
+    ],
+    [
+      "v_next",
+      "m/s",
+      "v_pull + dv"
+    ],
+    [
+      "du",
+      "m",
+      "dt*v_next"
+    ],
+    [
+      "u_next",
+      "m",
+      "u_pull + du"
+    ],
+    [
+      "F_res",
+      "N",
+      "W_line*L_rem + c_vis*v_next"
+    ],
+    [
+      "dE",
+      "J",
+      "dt*F_res*v_next"
+    ],
+    [
+      "E_next",
+      "J",
+      "E_dissip + dE"
+    ]
+  ],
+  "next": {
+    "u_pull": "u_next",
+    "v_pull": "v_next",
+    "E_dissip": "E_next"
+  },
+  "observe": {
+    "W_cap": "W_line",
+    "F_resist": "F_res"
+  },
+  "require": [
+    [
+      "valid_thread_root_ratio",
+      "0.5*d_major <= d_minor and d_minor <= d_major"
+    ],
+    [
+      "remaining_embedment_floor",
+      "du <= L_emb - L_rem_min - u_pull"
+    ],
+    [
+      "stable_deembedment_step",
+      "dt**2*W_line <= m_joint"
+    ],
+    [
+      "post_step_u_within_range",
+      "du <= u_max_c - u_pull"
+    ],
+    [
+      "post_step_v_within_range",
+      "v_min_c - v_pull <= dv and dv <= v_max_c - v_pull"
+    ],
+    [
+      "post_step_E_within_range",
+      "dE <= E_max_c - E_dissip"
+    ]
+  ],
+  "conserve": [
+    [
+      "fastener_linear_momentum",
+      "kg*m/s",
+      "m_joint*v_pull",
+      "dt*(F_pull - next.F_resist)"
+    ],
+    [
+      "fastener_symplectic_kinematics",
+      "m",
+      "u_pull",
+      "dt*next.v_pull"
+    ],
+    [
+      "wood_tearing_dissipation",
+      "J",
+      "E_dissip",
+      "dt*next.F_resist*next.v_pull"
+    ]
+  ],
+  "ensure": [
+    [
+      "nondecreasing_withdrawal_displacement",
+      "u_pull <= next.u_pull and next.u_pull <= u_max_c"
+    ],
+    [
+      "velocity_and_energy_in_bounds",
+      "v_min_c <= next.v_pull and next.v_pull <= v_max_c and E_dissip <= next.E_dissip and next.E_dissip <= E_max_c"
+    ],
+    [
+      "hankinson_full_cylinder_shear_ceiling",
+      "(1 + chi_L*c_grain**2)*next.W_cap <= (1 + chi_L*c_grain**2)*f_shank*d_major + f_thread*d_major"
+    ],
+    [
+      "progressive_deembedment_capacity_reduction",
+      "next.F_resist <= next.W_cap*(L_emb - 0.5*u_pull) + c_vis*next.v_pull"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "fir_clt_smooth_nail_perpendicular_grain",
+      "kind": "closed_form",
+      "source": "Abdoli et al. 2022 (PMC9370617 Table 2 #0): 3.75 mm smooth steel nail in Fir CLT perpendicular to grain (c_grain = 0, W_cap = 10987.5 N/m = 10.99 N/mm vs printed 11 +- 2.4 N/mm)",
+      "state": {
+        "u_pull": 0.0,
+        "v_pull": 0.1,
+        "E_dissip": 0.0,
+        "pullout_alarm": 0
+      },
+      "param": {
+        "m_joint": 2.5,
+        "L_emb": 0.032,
+        "f_shank": 2930000.0,
+        "eta_end": 0.18,
+        "f_thread": 24200000.0,
+        "r_half": 0.15,
+        "chi_L": 0.6,
+        "c_vis": 100.0,
+        "F_warn": 1200.0,
+        "dt": 0.002
+      },
+      "action": {
+        "F_pull": 400.0,
+        "d_major": 0.00375,
+        "d_minor": 0.00375,
+        "c_grain": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "u_pull": 0.0002568888888888889,
+        "v_pull": 0.12844444444444444,
+        "E_dissip": 0.09362172839506173,
+        "W_cap": 10987.5,
+        "F_resist": 364.44444444444446,
+        "pullout_alarm": 0
+      },
+      "tolerance": {
+        "u_pull": 1e-11,
+        "v_pull": 1e-11,
+        "E_dissip": 1e-11,
+        "W_cap": 5.49e-07,
+        "F_resist": 1.82e-08,
+        "pullout_alarm": 0
+      }
+    },
+    {
+      "name": "fir_clt_wood_screw_perpendicular_grain",
+      "kind": "closed_form",
+      "source": "Abdoli et al. 2022 (PMC9370617 Table 2 #2): 4.70/3.90 mm wood screw perpendicular to grain (c_grain = 0, W_cap = 77792.11 N/m = 77.79 N/mm vs printed 75 +- 14.3 N/mm)",
+      "state": {
+        "u_pull": 0.0,
+        "v_pull": 0.1,
+        "E_dissip": 0.0,
+        "pullout_alarm": 0
+      },
+      "param": {
+        "m_joint": 2.5,
+        "L_emb": 0.032,
+        "f_shank": 2930000.0,
+        "eta_end": 0.18,
+        "f_thread": 24200000.0,
+        "r_half": 0.15,
+        "chi_L": 0.6,
+        "c_vis": 100.0,
+        "F_warn": 1200.0,
+        "dt": 0.002
+      },
+      "action": {
+        "F_pull": 2550.0,
+        "d_major": 0.0047,
+        "d_minor": 0.0039,
+        "c_grain": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "u_pull": 0.00027504081942235543,
+        "v_pull": 0.13752040971117774,
+        "E_dissip": 0.6884545342369753,
+        "W_cap": 77792.10771530968,
+        "F_resist": 2503.0994878610277,
+        "pullout_alarm": 1
+      },
+      "tolerance": {
+        "u_pull": 1e-11,
+        "v_pull": 1e-11,
+        "E_dissip": 3.44e-11,
+        "W_cap": 3.89e-06,
+        "F_resist": 1.25e-07,
+        "pullout_alarm": 0
+      }
+    },
+    {
+      "name": "fir_clt_coarse_screw_end_grain_near_root_and_step_limit",
+      "kind": "closed_form",
+      "source": "Abdoli et al. 2022 (PMC9370617 Table 2 #2) plus coarse-thread end-grain withdrawal (c_grain = 1.0, d_minor/d_major = 0.51 near 0.5 root floor and dt^2*W_line near m_joint)",
+      "state": {
+        "u_pull": 0.004,
+        "v_pull": 0.1,
+        "E_dissip": 0.5,
+        "pullout_alarm": 0
+      },
+      "param": {
+        "m_joint": 0.118,
+        "L_emb": 0.032,
+        "f_shank": 2930000.0,
+        "eta_end": 0.18,
+        "f_thread": 24200000.0,
+        "r_half": 0.15,
+        "chi_L": 1.0,
+        "c_vis": 100.0,
+        "F_warn": 1200.0,
+        "dt": 0.0012
+      },
+      "action": {
+        "F_pull": 2200.0,
+        "d_major": 0.005,
+        "d_minor": 0.00255,
+        "c_grain": 1.0
+      },
+      "steps": 1,
+      "value": {
+        "u_pull": 0.005964051335129635,
+        "v_pull": 1.636709445941362,
+        "E_dissip": 4.5241256071161295,
+        "W_cap": 67329.26047220107,
+        "F_resist": 2048.890237815766,
+        "pullout_alarm": 1
+      },
+      "tolerance": {
+        "u_pull": 1e-11,
+        "v_pull": 8.18e-11,
+        "E_dissip": 2.26e-10,
+        "W_cap": 3.37e-06,
+        "F_resist": 1.02e-07,
+        "pullout_alarm": 0
+      }
+    },
+    {
+      "name": "smooth_nail_progressive_deembedment_ode",
+      "kind": "closed_form",
+      "source": "Exact continuous-time analytical ODE solution of m_joint*u'' + c_vis*u' - W_line*u = F_pull - W_line*L_emb for progressive smooth-nail withdrawal",
+      "state": {
+        "u_pull": 0.0,
+        "v_pull": 0.0,
+        "E_dissip": 0.0,
+        "pullout_alarm": 0
+      },
+      "param": {
+        "m_joint": 2.5,
+        "L_emb": 0.032,
+        "f_shank": 2930000.0,
+        "eta_end": 0.18,
+        "f_thread": 24200000.0,
+        "r_half": 0.15,
+        "chi_L": 0.6,
+        "c_vis": 100.0,
+        "F_warn": 1200.0,
+        "dt": 0.001
+      },
+      "action": {
+        "F_pull": 450.0,
+        "d_major": 0.00375,
+        "d_minor": 0.00375,
+        "c_grain": 0.0
+      },
+      "steps": 20,
+      "let": [
+        [
+          "Wl",
+          "f_shank*d_major"
+        ],
+        [
+          "disc",
+          "sqrt(c_vis**2 + 4*m_joint*Wl)"
+        ],
+        [
+          "lam_p",
+          "(-c_vis + disc)/(2*m_joint)"
+        ],
+        [
+          "lam_m",
+          "(-c_vis - disc)/(2*m_joint)"
+        ],
+        [
+          "u_shift",
+          "(F_pull - Wl*L_emb)/Wl"
+        ],
+        [
+          "ep",
+          "exp(lam_p*t)"
+        ],
+        [
+          "em",
+          "exp(lam_m*t)"
+        ]
+      ],
+      "value": {
+        "u_pull": "-u_shift + u_shift*(lam_m*ep - lam_p*em)/(lam_m - lam_p)",
+        "v_pull": "u_shift*lam_p*lam_m*(ep - em)/(lam_m - lam_p)"
+      },
+      "tolerance": {
+        "u_pull": 0.0003,
+        "v_pull": 0.02
+      },
+      "refine": 2,
+      "order": 0.9
+    },
+    {
+      "name": "refused_thread_root_below_half_major",
+      "kind": "closed_form",
+      "source": "violates valid_thread_root_ratio because d_minor = 0.0024 m < 0.5*d_major = 0.0025 m",
+      "state": {
+        "u_pull": 0.0,
+        "v_pull": 0.0,
+        "E_dissip": 0.0
+      },
+      "param": {
+        "m_joint": 2.5,
+        "L_emb": 0.032,
+        "f_shank": 2930000.0,
+        "eta_end": 0.18,
+        "f_thread": 24200000.0,
+        "r_half": 0.15,
+        "chi_L": 0.6,
+        "c_vis": 100.0,
+        "F_warn": 1200.0,
+        "dt": 0.001
+      },
+      "action": {
+        "F_pull": 500.0,
+        "d_major": 0.005,
+        "d_minor": 0.0024,
+        "c_grain": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "u_pull": 0.0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "u_pull": 0
+      }
+    },
+    {
+      "name": "refused_remaining_embedment_floor",
+      "kind": "closed_form",
+      "source": "violates remaining_embedment_floor because u_next + L_rem_min exceeds L_emb = 0.032 m",
+      "state": {
+        "u_pull": 0.0305,
+        "v_pull": 0.1,
+        "E_dissip": 0.0
+      },
+      "param": {
+        "m_joint": 2.5,
+        "L_emb": 0.032,
+        "f_shank": 2930000.0,
+        "eta_end": 0.18,
+        "f_thread": 24200000.0,
+        "r_half": 0.15,
+        "chi_L": 0.6,
+        "c_vis": 100.0,
+        "F_warn": 1200.0,
+        "dt": 0.001
+      },
+      "action": {
+        "F_pull": 500.0,
+        "d_major": 0.0047,
+        "d_minor": 0.0039,
+        "c_grain": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "u_pull": 0.0305
+      },
+      "tolerance": {
+        "invalid": 0,
+        "u_pull": 0
+      }
+    },
+    {
+      "name": "refused_unstable_deembedment_step",
+      "kind": "closed_form",
+      "source": "violates stable_deembedment_step because dt^2*W_line = 0.1149 kg > m_joint = 0.108 kg",
+      "state": {
+        "u_pull": 0.0,
+        "v_pull": 0.0,
+        "E_dissip": 0.0
+      },
+      "param": {
+        "m_joint": 0.108,
+        "L_emb": 0.032,
+        "f_shank": 2930000.0,
+        "eta_end": 0.18,
+        "f_thread": 24200000.0,
+        "r_half": 0.15,
+        "chi_L": 1.0,
+        "c_vis": 100.0,
+        "F_warn": 1200.0,
+        "dt": 0.0012
+      },
+      "action": {
+        "F_pull": 500.0,
+        "d_major": 0.005,
+        "d_minor": 0.00255,
+        "c_grain": 1.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "u_pull": 0.0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "u_pull": 0
+      }
+    }
+  ]
+}

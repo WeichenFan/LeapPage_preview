@@ -1,0 +1,611 @@
+{
+  "format": "leapsim-law/1",
+  "name": "pavement_rolling_drag",
+  "title": "Thermo-mechanical tire rolling resistance and jointed-concrete suspension damper drag",
+  "about": "One-step wheel cruise speed v_wheel, tire rubber carcass temperature T_tire, and convected heat E_cool combining thermally softening rubber hysteresis with projected suspension shock-absorber energy loss excited by concrete pavement joints and road grade.",
+  "frame": "Forward rolling motion is along +x at speed v_wheel >= 0 on road incline sine grade_sin in [-0.2, 0.2]; positive F_drive accelerates the axle while F_rr_tot + m_load*g_acc*grade_sin opposes motion.",
+  "limits": [
+    "Forward rolling v_wheel >= 0 without gross longitudinal braking skid",
+    "Tire carcass temperature within linear thermal-softening window [270, 355] K",
+    "Small-angle road grade approximation sin(grade) ~ grade_sin in [-0.2, 0.2]",
+    "A wheel at rest with a drive below the rolling resistance is refused, not held at rest."
+  ],
+  "const": {
+    "g_acc": [
+      "m/s^2",
+      9.81,
+      "standard gravitational acceleration"
+    ],
+    "kg_per_t_scale": [
+      "1",
+      1000.0,
+      "1000 kg/tonne conversion factor for specific rolling resistance"
+    ],
+    "v_min_c": [
+      "m/s",
+      0.0,
+      "minimum forward rolling speed"
+    ],
+    "v_max_c": [
+      "m/s",
+      45.0,
+      "maximum rolling speed"
+    ],
+    "T_min_c": [
+      "K",
+      270.0,
+      "minimum tire temperature"
+    ],
+    "T_max_c": [
+      "K",
+      355.0,
+      "maximum tire temperature"
+    ],
+    "E_min_c": [
+      "J",
+      -1000000.0,
+      "minimum net convective heat transferred to air"
+    ],
+    "E_max_c": [
+      "J",
+      10000000.0,
+      "maximum net convective heat transferred to air"
+    ]
+  },
+  "state": {
+    "v_wheel": [
+      "m/s",
+      0.0,
+      45.0,
+      "forward wheel rolling speed"
+    ],
+    "T_tire": [
+      "K",
+      270.0,
+      355.0,
+      "bulk tire rubber carcass temperature"
+    ],
+    "E_cool": [
+      "J",
+      -1000000.0,
+      10000000.0,
+      "net cumulative heat convected from tire to ambient air"
+    ]
+  },
+  "param": {
+    "m_load": [
+      "kg",
+      10.0,
+      10000.0,
+      "supported axle or mobile-robot wheel mass"
+    ],
+    "kappa_rot": [
+      "1",
+      0.0,
+      0.3,
+      "rotational inertia mass factor of wheel and tire"
+    ],
+    "c_rr_ref": [
+      "1",
+      0.002,
+      0.03,
+      "reference tire rolling resistance coefficient at T_ref"
+    ],
+    "alpha_T": [
+      "1/K",
+      0.0,
+      0.0002,
+      "tire rolling-resistance thermal softening slope"
+    ],
+    "T_ref": [
+      "K",
+      290.0,
+      325.0,
+      "reference tire temperature"
+    ],
+    "T_amb": [
+      "K",
+      270.0,
+      325.0,
+      "ambient air temperature"
+    ],
+    "T_warm": [
+      "K",
+      305.0,
+      340.0,
+      "warm-tire low-drag regime threshold"
+    ],
+    "C_tire": [
+      "J/K",
+      100.0,
+      100000.0,
+      "tire carcass lumped heat capacity"
+    ],
+    "hA_conv": [
+      "W/K",
+      0.5,
+      500.0,
+      "convective cooling conductance to airstream"
+    ],
+    "c_susp": [
+      "N*s/m",
+      0.0,
+      100000.0,
+      "suspension shock-absorber viscous damping"
+    ],
+    "cos_phi": [
+      "1",
+      0.1,
+      1.0,
+      "cosine of suspension damper inclination to road"
+    ],
+    "a_joint": [
+      "m",
+      0.0,
+      0.08,
+      "effective pavement slab-joint excitation amplitude"
+    ],
+    "L_joint": [
+      "m",
+      1.0,
+      20.0,
+      "concrete slab-joint spacing"
+    ],
+    "dt": [
+      "s",
+      0.001,
+      2.0,
+      "time step"
+    ]
+  },
+  "action": {
+    "F_drive": [
+      "N",
+      -5000.0,
+      5000.0,
+      "hub tractive or gentle braking force"
+    ],
+    "grade_sin": [
+      "1",
+      -0.2,
+      0.2,
+      "sine of road incline angle"
+    ]
+  },
+  "observable": {
+    "F_rr_tot": [
+      "N",
+      "combined tire hysteresis plus projected suspension damper drag"
+    ],
+    "C_rr_kgt": [
+      "1",
+      "specific rolling resistance in kgf per tonne (1000 * F_rr_tot / (m_load*g_acc))"
+    ]
+  },
+  "event": {
+    "warm_tire": [
+      "next.T_tire >= T_warm",
+      "tire carcass reached warm low-hysteresis operating regime"
+    ]
+  },
+  "let": [
+    [
+      "m_eff",
+      "kg",
+      "m_load*(1 + kappa_rot)"
+    ],
+    [
+      "c_rr_T",
+      "1",
+      "c_rr_ref - alpha_T*(T_tire - T_ref)"
+    ],
+    [
+      "F_hyst",
+      "N",
+      "m_load*g_acc*c_rr_T"
+    ],
+    [
+      "k_damp",
+      "N*s/m",
+      "c_susp*cos_phi*(a_joint/L_joint)**2"
+    ],
+    [
+      "F_grade",
+      "N",
+      "m_load*g_acc*grade_sin"
+    ],
+    [
+      "dv",
+      "m/s",
+      "dt*(F_drive - F_hyst - F_grade - k_damp*v_wheel)/(m_eff + 0.5*dt*k_damp)"
+    ],
+    [
+      "v_next",
+      "m/s",
+      "v_wheel + dv"
+    ],
+    [
+      "v_mid",
+      "m/s",
+      "v_wheel + 0.5*dv"
+    ],
+    [
+      "F_damp_m",
+      "N",
+      "k_damp*v_mid"
+    ],
+    [
+      "F_rr",
+      "N",
+      "F_hyst + F_damp_m"
+    ],
+    [
+      "C_kgt",
+      "1",
+      "kg_per_t_scale*F_rr/(m_load*g_acc)"
+    ],
+    [
+      "P_hyst",
+      "W",
+      "F_hyst*v_mid"
+    ],
+    [
+      "Q_air",
+      "W",
+      "hA_conv*(T_tire - T_amb)"
+    ],
+    [
+      "dT",
+      "K",
+      "dt*(P_hyst - Q_air)/C_tire"
+    ],
+    [
+      "T_next",
+      "K",
+      "T_tire + dT"
+    ],
+    [
+      "dE",
+      "J",
+      "dt*Q_air"
+    ],
+    [
+      "E_next",
+      "J",
+      "E_cool + dE"
+    ]
+  ],
+  "next": {
+    "v_wheel": "v_next",
+    "T_tire": "T_next",
+    "E_cool": "E_next"
+  },
+  "observe": {
+    "F_rr_tot": "F_rr",
+    "C_rr_kgt": "C_kgt"
+  },
+  "require": [
+    [
+      "positive_rolling_resistance_coeff",
+      "c_rr_T >= 0.001"
+    ],
+    [
+      "stable_thermal_cooling_step",
+      "dt*hA_conv <= C_tire"
+    ],
+    [
+      "post_step_v_within_range",
+      "v_min_c - v_wheel <= dv and dv <= v_max_c - v_wheel"
+    ],
+    [
+      "post_step_T_within_range",
+      "T_min_c - T_tire <= dT and dT <= T_max_c - T_tire"
+    ],
+    [
+      "post_step_E_within_range",
+      "E_min_c - E_cool <= dE and dE <= E_max_c - E_cool"
+    ]
+  ],
+  "conserve": [
+    [
+      "axle_longitudinal_momentum",
+      "kg*m/s",
+      "m_load*(1 + kappa_rot)*v_wheel",
+      "dt*(F_drive - next.F_rr_tot - m_load*g_acc*grade_sin)"
+    ]
+  ],
+  "ensure": [
+    [
+      "wheel_speed_and_temp_in_bounds",
+      "v_min_c <= next.v_wheel and next.v_wheel <= v_max_c and T_min_c <= next.T_tire and next.T_tire <= T_max_c"
+    ],
+    [
+      "positive_total_rolling_drag",
+      "next.F_rr_tot > 0"
+    ],
+    [
+      "jointed_suspension_dissipation_work",
+      "0.5*dt*next.F_rr_tot*(v_wheel + next.v_wheel) >= C_tire*(next.T_tire - T_tire) + (next.E_cool - E_cool) + 0.125*dt*c_susp*cos_phi*(a_joint/L_joint)**2*(v_wheel + next.v_wheel)**2"
+    ],
+    [
+      "rubber_thermal_softening_sign_law",
+      "(T_tire - T_ref)*(C_tire*(next.T_tire - T_tire) + (next.E_cool - E_cool) - 0.5*dt*m_load*g_acc*c_rr_ref*(v_wheel + next.v_wheel)) <= 0"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "levesque_warm_smooth_asphalt_cruise",
+      "kind": "closed_form",
+      "source": "Levesque et al. 2024 (PMC11644256 Table 5): warm tire (319.15 K = 46 degC) on level smooth asphalt (a_joint = 0.004 m) at 26.389 m/s giving C_rr_kgt = 5.867 kg/t (printed 5.6-6.0 +- 0.1 kg/t)",
+      "state": {
+        "v_wheel": 26.389,
+        "T_tire": 319.15,
+        "E_cool": 0.0,
+        "warm_tire": 0
+      },
+      "param": {
+        "m_load": 3133.33,
+        "kappa_rot": 0.04,
+        "c_rr_ref": 0.0064,
+        "alpha_T": 9e-05,
+        "T_ref": 313.15,
+        "T_amb": 293.15,
+        "T_warm": 319.25,
+        "C_tire": 28000.0,
+        "hA_conv": 18.0,
+        "c_susp": 45000.0,
+        "cos_phi": 0.34202,
+        "a_joint": 0.004,
+        "L_joint": 5.5,
+        "dt": 1.0
+      },
+      "action": {
+        "F_drive": 200.0,
+        "grade_sin": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "v_wheel": 26.39503335247425,
+        "T_tire": 319.3030660178954,
+        "E_cool": 468.0,
+        "F_rr_tot": 180.33933631953377,
+        "C_rr_kgt": 5.866989660033043,
+        "warm_tire": 1
+      },
+      "tolerance": {
+        "v_wheel": 1.32e-09,
+        "T_tire": 1.6e-08,
+        "E_cool": 2.34e-08,
+        "F_rr_tot": 9.02e-09,
+        "C_rr_kgt": 2.93e-10,
+        "warm_tire": 0
+      }
+    },
+    {
+      "name": "levesque_cool_jointed_concrete_upgrade",
+      "kind": "closed_form",
+      "source": "Levesque et al. 2024 (PMC11644256 Table 5): cool tire (307.15 K = 34 degC) on 5.5 m jointed rigid concrete (a_joint = 0.041 m) climbing 2% upgrade (grade_sin = 0.02) giving C_rr_kgt = 7.674 kg/t (printed 7.6 +- 0.1 kg/t)",
+      "state": {
+        "v_wheel": 26.389,
+        "T_tire": 307.15,
+        "E_cool": 0.0,
+        "warm_tire": 0
+      },
+      "param": {
+        "m_load": 3133.33,
+        "kappa_rot": 0.04,
+        "c_rr_ref": 0.0064,
+        "alpha_T": 9e-05,
+        "T_ref": 313.15,
+        "T_amb": 293.15,
+        "T_warm": 315.15,
+        "C_tire": 28000.0,
+        "hA_conv": 18.0,
+        "c_susp": 45000.0,
+        "cos_phi": 0.34202,
+        "a_joint": 0.041,
+        "L_joint": 5.5,
+        "dt": 1.0
+      },
+      "action": {
+        "F_drive": 850.599346,
+        "grade_sin": 0.02
+      },
+      "steps": 1,
+      "value": {
+        "v_wheel": 26.38898423645404,
+        "T_tire": 307.3420478285379,
+        "E_cool": 252.0,
+        "F_rr_tot": 235.8913680871259,
+        "C_rr_kgt": 7.674266999663504,
+        "warm_tire": 0
+      },
+      "tolerance": {
+        "v_wheel": 1.32e-09,
+        "T_tire": 1.54e-08,
+        "E_cool": 1.26e-08,
+        "F_rr_tot": 1.18e-08,
+        "C_rr_kgt": 3.84e-10,
+        "warm_tire": 0
+      }
+    },
+    {
+      "name": "downgrade_near_crr_floor_warehouse_cart",
+      "kind": "closed_form",
+      "source": "Warehouse cart on 1% downgrade (grade_sin = -0.01) near c_rr_T = 0.00105 rolling-resistance floor and thermal step ceiling",
+      "state": {
+        "v_wheel": 5.0,
+        "T_tire": 329.5,
+        "E_cool": 10.0,
+        "warm_tire": 0
+      },
+      "param": {
+        "m_load": 200.0,
+        "kappa_rot": 0.05,
+        "c_rr_ref": 0.004,
+        "alpha_T": 0.0001,
+        "T_ref": 300.0,
+        "T_amb": 293.0,
+        "T_warm": 335.0,
+        "C_tire": 100.0,
+        "hA_conv": 49.0,
+        "c_susp": 8000.0,
+        "cos_phi": 0.5,
+        "a_joint": 0.02,
+        "L_joint": 2.0,
+        "dt": 2.0
+      },
+      "action": {
+        "F_drive": -15.5605,
+        "grade_sin": -0.01
+      },
+      "steps": 1,
+      "value": {
+        "v_wheel": 4.999994296577947,
+        "T_tire": 293.9360098825038,
+        "E_cool": 3587.0,
+        "F_rr_tot": 4.060098859315589,
+        "C_rr_kgt": 2.0693674104564677,
+        "warm_tire": 0
+      },
+      "tolerance": {
+        "v_wheel": 2.5e-10,
+        "T_tire": 1.47e-08,
+        "E_cool": 1.79e-07,
+        "F_rr_tot": 2.03e-10,
+        "C_rr_kgt": 1.03e-10,
+        "warm_tire": 0
+      }
+    },
+    {
+      "name": "tire_thermal_warmup_and_cruise_ode",
+      "kind": "closed_form",
+      "source": "Exact continuous-time analytical ODE solution of m_eff*dv/dt = F_net - k_damp*v and C_tire*dT/dt = P_hyst - hA_conv*(T - T_amb) at temperature-independent c_rr (alpha_T = 0) and steady speed",
+      "state": {
+        "v_wheel": 20.0,
+        "T_tire": 295.0,
+        "E_cool": 0.0,
+        "warm_tire": 0
+      },
+      "param": {
+        "m_load": 1000.0,
+        "kappa_rot": 0.05,
+        "c_rr_ref": 0.008,
+        "alpha_T": 0.0,
+        "T_ref": 300.0,
+        "T_amb": 295.0,
+        "T_warm": 320.0,
+        "C_tire": 4000.0,
+        "hA_conv": 40.0,
+        "c_susp": 10000.0,
+        "cos_phi": 0.5,
+        "a_joint": 0.02,
+        "L_joint": 2.0,
+        "dt": 2.0
+      },
+      "action": {
+        "F_drive": 186.58,
+        "grade_sin": 0.01
+      },
+      "steps": 25,
+      "let": [
+        [
+          "F_h",
+          "m_load*g_acc*c_rr_ref"
+        ],
+        [
+          "T_inf",
+          "T_amb + F_h*v_wheel/hA_conv"
+        ]
+      ],
+      "value": {
+        "v_wheel": "v_wheel",
+        "T_tire": "T_inf + (T_tire - T_inf)*exp(-hA_conv*t/C_tire)"
+      },
+      "tolerance": {
+        "v_wheel": 1e-10,
+        "T_tire": 0.25
+      },
+      "refine": 2,
+      "order": 0.9
+    },
+    {
+      "name": "refused_crr_below_minimum_floor",
+      "kind": "closed_form",
+      "source": "violates positive_rolling_resistance_coeff because c_rr_T = 0.004 - 0.0001*30.5 = 0.00095 < 0.001",
+      "state": {
+        "v_wheel": 5.0,
+        "T_tire": 330.5,
+        "E_cool": 0.0
+      },
+      "param": {
+        "m_load": 200.0,
+        "kappa_rot": 0.05,
+        "c_rr_ref": 0.004,
+        "alpha_T": 0.0001,
+        "T_ref": 300.0,
+        "T_amb": 293.0,
+        "T_warm": 335.0,
+        "C_tire": 2000.0,
+        "hA_conv": 10.0,
+        "c_susp": 8000.0,
+        "cos_phi": 0.5,
+        "a_joint": 0.02,
+        "L_joint": 2.0,
+        "dt": 0.5
+      },
+      "action": {
+        "F_drive": 10.0,
+        "grade_sin": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "v_wheel": 5.0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "v_wheel": 0
+      }
+    },
+    {
+      "name": "refused_unstable_tire_cooling_step",
+      "kind": "closed_form",
+      "source": "violates stable_thermal_cooling_step because dt*hA_conv = 104 J/K > C_tire = 100 J/K",
+      "state": {
+        "v_wheel": 5.0,
+        "T_tire": 310.0,
+        "E_cool": 0.0
+      },
+      "param": {
+        "m_load": 200.0,
+        "kappa_rot": 0.05,
+        "c_rr_ref": 0.006,
+        "alpha_T": 5e-05,
+        "T_ref": 310.0,
+        "T_amb": 295.0,
+        "T_warm": 320.0,
+        "C_tire": 100.0,
+        "hA_conv": 52.0,
+        "c_susp": 5000.0,
+        "cos_phi": 0.5,
+        "a_joint": 0.01,
+        "L_joint": 4.0,
+        "dt": 2.0
+      },
+      "action": {
+        "F_drive": 20.0,
+        "grade_sin": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "v_wheel": 5.0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "v_wheel": 0
+      }
+    }
+  ]
+}

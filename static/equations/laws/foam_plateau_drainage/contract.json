@@ -1,0 +1,404 @@
+{
+  "format": "leapsim-law/1",
+  "name": "foam_plateau_drainage",
+  "title": "Polysaccharide-thickened Plateau-border gravitational liquid drainage from aqueous foam",
+  "about": "One-step mass-conserving gravitational drainage of interstitial liquid m_foam from aqueous foam Plateau borders into drained bottom pool m_drained, stabilized by dilute intrinsic and semi-dilute Doi-Edwards cubic polymer entanglement thickening.",
+  "frame": "Total liquid mass m_foam + m_drained is conserved in a vessel tilted by cosine factor g_tilt in [0.1, 1.0] relative to vertical gravity; dm >= 0 transfers liquid from suspended foam borders to bottom drained pool.",
+  "limits": [
+    "Macroscopic Plateau-border capillary-gravity drainage before dry-foam film rupture coalescence",
+    "Isothermal aqueous surfactant-polymer solution w_poly in [0, 0.002] mass fraction",
+    "Time step dt <= tau_dr ensuring unconditionally positive remaining foam liquid"
+  ],
+  "const": {
+    "m_min_c": [
+      "kg",
+      0.001,
+      "minimum wet-foam liquid mass floor before dry-film collapse"
+    ],
+    "m_max_c": [
+      "kg",
+      2.0,
+      "maximum liquid mass ceiling"
+    ],
+    "ln_four_thirds": [
+      "1",
+      0.28768207245178085,
+      "exact ln(4/3) factor converting exponential tau_dr to 25% drainage time t_25"
+    ]
+  },
+  "state": {
+    "m_foam": [
+      "kg",
+      0.001,
+      2.0,
+      "liquid mass currently suspended in foam Plateau borders"
+    ],
+    "m_drained": [
+      "kg",
+      0.0,
+      2.0,
+      "cumulative liquid mass drained into bottom pool"
+    ]
+  },
+  "param": {
+    "tau_zero": [
+      "s",
+      5.0,
+      500.0,
+      "polymer-free baseline foam drainage time constant"
+    ],
+    "c_int": [
+      "1",
+      0.0,
+      20000.0,
+      "dilute intrinsic viscosity thickening coefficient"
+    ],
+    "c_ent": [
+      "1",
+      0.0,
+      500000000000.0,
+      "semi-dilute Doi-Edwards w^3 hydrogen-bond entanglement coefficient"
+    ],
+    "dt": [
+      "s",
+      0.01,
+      200.0,
+      "time step"
+    ]
+  },
+  "action": {
+    "w_poly": [
+      "1",
+      0.0,
+      0.002,
+      "polysaccharide stabilizer mass fraction"
+    ],
+    "g_tilt": [
+      "1",
+      0.1,
+      1.0,
+      "cosine of vessel tilt angle relative to vertical gravity"
+    ]
+  },
+  "observable": {
+    "eta_rel": [
+      "1",
+      "relative interstitial solution viscosity factor"
+    ],
+    "t_quarter": [
+      "s",
+      "predicted 25% liquid drainage time ln(4/3)*tau_dr"
+    ],
+    "f_drained": [
+      "1",
+      "drained liquid mass fraction next.m_drained/(m_foam + m_drained)"
+    ]
+  },
+  "event": {
+    "quarter_drained": [
+      "4*next.m_drained >= next.m_foam + next.m_drained",
+      "at least 25% of total foam liquid has drained"
+    ]
+  },
+  "let": [
+    [
+      "eta_r",
+      "1",
+      "1 + c_int*w_poly + c_ent*w_poly**3"
+    ],
+    [
+      "tau_dr",
+      "s",
+      "tau_zero*eta_r/g_tilt"
+    ],
+    [
+      "dm",
+      "kg",
+      "dt*m_foam/(tau_dr + 0.5*dt)"
+    ],
+    [
+      "mf_next",
+      "kg",
+      "m_foam - dm"
+    ],
+    [
+      "md_next",
+      "kg",
+      "m_drained + dm"
+    ],
+    [
+      "m_tot",
+      "kg",
+      "m_foam + m_drained"
+    ],
+    [
+      "f_dr",
+      "1",
+      "md_next/m_tot"
+    ],
+    [
+      "t_q",
+      "s",
+      "ln_four_thirds*tau_dr"
+    ]
+  ],
+  "next": {
+    "m_foam": "mf_next",
+    "m_drained": "md_next"
+  },
+  "observe": {
+    "eta_rel": "eta_r",
+    "t_quarter": "t_q",
+    "f_drained": "f_dr"
+  },
+  "require": [
+    [
+      "stable_monotone_drainage_step",
+      "dt <= tau_dr"
+    ],
+    [
+      "post_step_m_foam_floor",
+      "dm <= m_foam - m_min_c"
+    ],
+    [
+      "post_step_m_drained_ceiling",
+      "dm <= m_max_c - m_drained"
+    ]
+  ],
+  "conserve": [
+    [
+      "total_foam_plus_drained_liquid_mass",
+      "kg",
+      "m_foam + m_drained",
+      "0"
+    ]
+  ],
+  "ensure": [
+    [
+      "masses_nonnegative_and_bounded",
+      "m_min_c <= next.m_foam and next.m_foam <= m_foam and m_drained <= next.m_drained and next.m_drained <= m_max_c"
+    ],
+    [
+      "dilute_and_entangled_viscosity_bounds",
+      "next.eta_rel >= 1 + c_int*w_poly and next.eta_rel >= 1 + c_ent*w_poly**3"
+    ],
+    [
+      "exponential_drainage_rate_envelope",
+      "(next.m_drained - m_drained)*tau_zero*next.eta_rel <= dt*g_tilt*m_foam"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "zhao_polymer_free_surfactant_foam",
+      "kind": "closed_form",
+      "source": "Zhao et al. 2025 (PMC12693878 Table 4 #0, 0.00 wt.% XG): t_25 = 30.460 s vs printed 30.46 +- 4.13 s from 0.020 kg initial foam",
+      "state": {
+        "m_foam": 0.02,
+        "m_drained": 0.0,
+        "quarter_drained": 0
+      },
+      "param": {
+        "tau_zero": 105.88,
+        "c_int": 7200.0,
+        "c_ent": 43800000000.0,
+        "dt": 30.46
+      },
+      "action": {
+        "w_poly": 0.0,
+        "g_tilt": 1.0
+      },
+      "steps": 1,
+      "value": {
+        "m_foam": 0.014969862108826686,
+        "m_drained": 0.005030137891173314,
+        "eta_rel": 1.0,
+        "t_quarter": 30.459777831194558,
+        "f_drained": 0.25150689455866565,
+        "quarter_drained": 1
+      },
+      "tolerance": {
+        "m_foam": 1e-11,
+        "m_drained": 1e-11,
+        "eta_rel": 5e-11,
+        "t_quarter": 1.52e-09,
+        "f_drained": 1.26e-11,
+        "quarter_drained": 0
+      }
+    },
+    {
+      "name": "zhao_xanthan_004wt_entangled_foam",
+      "kind": "closed_form",
+      "source": "Zhao et al. 2025 (PMC12693878 Table 4 #2, 0.04 wt.% XG -> w_poly = 0.0004): t_quarter = 203.569 s vs printed 206.25 +- 8.15 s",
+      "state": {
+        "m_foam": 0.02,
+        "m_drained": 0.0,
+        "quarter_drained": 0
+      },
+      "param": {
+        "tau_zero": 105.88,
+        "c_int": 7200.0,
+        "c_ent": 43800000000.0,
+        "dt": 50.0
+      },
+      "action": {
+        "w_poly": 0.0004,
+        "g_tilt": 1.0
+      },
+      "steps": 1,
+      "value": {
+        "m_foam": 0.018635030711590596,
+        "m_drained": 0.001364969288409406,
+        "eta_rel": 6.6832,
+        "t_quarter": 203.56878720143945,
+        "f_drained": 0.06824846442047029,
+        "quarter_drained": 0
+      },
+      "tolerance": {
+        "m_foam": 1e-11,
+        "m_drained": 1e-11,
+        "eta_rel": 3.34e-10,
+        "t_quarter": 1.02e-08,
+        "f_drained": 1e-11,
+        "quarter_drained": 0
+      }
+    },
+    {
+      "name": "zhao_xanthan_008wt_60deg_tilted_bowl",
+      "kind": "closed_form",
+      "source": "Zhao et al. 2025 (PMC12693878 Table 4 #4, 0.08 wt.% XG -> upright t_quarter = 888.987 s vs printed 894.50 +- 3.90 s) in 60-deg tilted bowl g_tilt = 0.5 doubling t_quarter to 1777.974 s",
+      "state": {
+        "m_foam": 0.018,
+        "m_drained": 0.002,
+        "quarter_drained": 0
+      },
+      "param": {
+        "tau_zero": 105.88,
+        "c_int": 7200.0,
+        "c_ent": 43800000000.0,
+        "dt": 100.0
+      },
+      "action": {
+        "w_poly": 0.0008,
+        "g_tilt": 0.5
+      },
+      "steps": 1,
+      "value": {
+        "m_foam": 0.01771109133166752,
+        "m_drained": 0.002288908668332479,
+        "eta_rel": 29.1856,
+        "t_quarter": 1777.9737837402238,
+        "f_drained": 0.11444543341662394,
+        "quarter_drained": 0
+      },
+      "tolerance": {
+        "m_foam": 1e-11,
+        "m_drained": 1e-11,
+        "eta_rel": 1.46e-09,
+        "t_quarter": 8.89e-08,
+        "f_drained": 1e-11,
+        "quarter_drained": 0
+      }
+    },
+    {
+      "name": "plateau_border_exponential_drainage_ode",
+      "kind": "closed_form",
+      "source": "Exact continuous-time analytical solution of dm_foam/dt = -m_foam/tau_dr under constant polymer concentration and tilt",
+      "state": {
+        "m_foam": 0.02,
+        "m_drained": 0.001,
+        "quarter_drained": 0
+      },
+      "param": {
+        "tau_zero": 105.88,
+        "c_int": 7200.0,
+        "c_ent": 43800000000.0,
+        "dt": 8.0
+      },
+      "action": {
+        "w_poly": 0.0004,
+        "g_tilt": 0.8
+      },
+      "steps": 25,
+      "let": [
+        [
+          "eta",
+          "1 + c_int*w_poly + c_ent*w_poly**3"
+        ],
+        [
+          "tau",
+          "tau_zero*eta/g_tilt"
+        ],
+        [
+          "mf_end",
+          "m_foam*exp(-t/tau)"
+        ]
+      ],
+      "value": {
+        "m_foam": "mf_end",
+        "m_drained": "m_drained + (m_foam - mf_end)"
+      },
+      "tolerance": {
+        "m_foam": 1e-06,
+        "m_drained": 1e-06
+      },
+      "refine": 2,
+      "order": 0.9
+    },
+    {
+      "name": "refused_step_exceeds_drainage_time",
+      "kind": "closed_form",
+      "source": "violates stable_monotone_drainage_step because dt = 21.0 s > tau_dr = 20.0 s",
+      "state": {
+        "m_foam": 0.02,
+        "m_drained": 0.0
+      },
+      "param": {
+        "tau_zero": 20.0,
+        "c_int": 7200.0,
+        "c_ent": 43800000000.0,
+        "dt": 21.0
+      },
+      "action": {
+        "w_poly": 0.0,
+        "g_tilt": 1.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "m_foam": 0.02
+      },
+      "tolerance": {
+        "invalid": 0,
+        "m_foam": 0
+      }
+    },
+    {
+      "name": "refused_post_step_m_foam_below_floor",
+      "kind": "closed_form",
+      "source": "violates post_step_m_foam_floor because m_foam = 0.0011 kg drains below m_min_c = 0.001 kg in one step",
+      "state": {
+        "m_foam": 0.0011,
+        "m_drained": 0.0
+      },
+      "param": {
+        "tau_zero": 20.0,
+        "c_int": 7200.0,
+        "c_ent": 43800000000.0,
+        "dt": 10.0
+      },
+      "action": {
+        "w_poly": 0.0,
+        "g_tilt": 1.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "m_foam": 0.0011
+      },
+      "tolerance": {
+        "invalid": 0,
+        "m_foam": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,455 @@
+{
+  "format": "leapsim-law/1",
+  "name": "eccentric_grasp_torsional_slip",
+  "title": "Off-center grasp coupled tangential-torsional limit-surface rotational slip",
+  "about": "One-step in-hand rotational tilt phi_obj and angular velocity omega_obj of an off-center grasped object subject to coupled tangential-torsional fingertip limit-surface friction.",
+  "frame": "Angle phi_obj (rad) and rate omega_obj (rad/s) measure rotation about the finger pinch normal axis; F_grip > 0 is pinch normal force and F_tang is signed tangential shear across the pads.",
+  "limits": [
+    "Circular/axisymmetric pad limit-surface envelope with linear patch radius r_patch in [0.003, 0.03] m",
+    "In-hand rotational droop |phi_obj| <= 0.8 rad before complete part ejection from jaws",
+    "Rate-consistent viscous-Coulomb stick slope c_stick resolves sub-threshold pad micro-creep"
+  ],
+  "const": {
+    "phi_min_c": [
+      "rad",
+      -0.8,
+      "minimum in-hand tilt angle"
+    ],
+    "phi_max_c": [
+      "rad",
+      0.8,
+      "maximum in-hand tilt angle"
+    ],
+    "om_min_c": [
+      "rad/s",
+      -6.0,
+      "minimum rotational slip speed"
+    ],
+    "om_max_c": [
+      "rad/s",
+      6.0,
+      "maximum rotational slip speed"
+    ],
+    "tau_max_c": [
+      "N*m",
+      1.5,
+      "upper range bound on limit-surface holding torque"
+    ],
+    "P_max_c": [
+      "W",
+      75.0,
+      "upper range bound on rotational pad dissipation power"
+    ],
+    "phi_droop_c": [
+      "rad",
+      0.25,
+      "excessive in-hand rotational droop threshold (~14.3 deg)"
+    ]
+  },
+  "state": {
+    "phi_obj": [
+      "rad",
+      -0.8,
+      0.8,
+      "in-hand object torsional tilt angle"
+    ],
+    "omega_obj": [
+      "rad/s",
+      -6.0,
+      6.0,
+      "in-hand object torsional angular velocity"
+    ]
+  },
+  "param": {
+    "I_obj": [
+      "kg*m^2",
+      0.0001,
+      0.05,
+      "grasped payload moment of inertia about pinch axis"
+    ],
+    "mu_pad": [
+      "1",
+      0.25,
+      1.2,
+      "fingertip elastomer tangential friction coefficient"
+    ],
+    "r_patch": [
+      "m",
+      0.003,
+      0.03,
+      "effective torsional contact-patch limit radius"
+    ],
+    "c_rot": [
+      "N*m*s/rad",
+      0.001,
+      0.5,
+      "viscous pad torsional shear damping"
+    ],
+    "c_stick": [
+      "N*m*s/rad",
+      0.2,
+      50.0,
+      "viscous-Coulomb torsional stick slope"
+    ],
+    "dt": [
+      "s",
+      1e-05,
+      0.05,
+      "time step"
+    ]
+  },
+  "action": {
+    "F_grip": [
+      "N",
+      1.0,
+      40.0,
+      "normal fingertip pinch force"
+    ],
+    "F_tang": [
+      "N",
+      -30.0,
+      30.0,
+      "signed tangential gravity or pull shear load on pads"
+    ],
+    "tau_ext": [
+      "N*m",
+      -0.6,
+      0.6,
+      "applied eccentric center-of-mass overhang torque"
+    ]
+  },
+  "observable": {
+    "tau_hold": [
+      "N*m",
+      "tangential-load-reduced torsional limit-surface capacity"
+    ],
+    "tau_fric": [
+      "N*m",
+      "actual fingertip torsional friction reaction torque"
+    ],
+    "P_diss": [
+      "W",
+      "torsional pad slip and viscous power dissipated"
+    ]
+  },
+  "event": {
+    "grasp_drooped": [
+      "abs(next.phi_obj) >= phi_droop_c",
+      "in-hand rotational slip angle exceeded grasp droop limit"
+    ]
+  },
+  "let": [
+    [
+      "Ft_max",
+      "N",
+      "mu_pad*F_grip"
+    ],
+    [
+      "tn_max",
+      "N*m",
+      "r_patch*Ft_max"
+    ],
+    [
+      "u_ls",
+      "1",
+      "max(0.0, 1.0 - (F_tang/Ft_max)**2)"
+    ],
+    [
+      "s_ls",
+      "1",
+      "sqrt(u_ls)"
+    ],
+    [
+      "th_val",
+      "N*m",
+      "tn_max*s_ls"
+    ],
+    [
+      "R_imp",
+      "N*m*s",
+      "I_obj*omega_obj + dt*tau_ext"
+    ],
+    [
+      "t_st",
+      "N*m",
+      "c_stick*R_imp/(I_obj + dt*(c_rot + c_stick))"
+    ],
+    [
+      "tf_val",
+      "N*m",
+      "min(th_val, max(-th_val, t_st))"
+    ],
+    [
+      "r_om",
+      "rad/s^2",
+      "(tau_ext - tf_val - c_rot*omega_obj)/(I_obj + dt*c_rot)"
+    ],
+    [
+      "om_next",
+      "rad/s",
+      "omega_obj + dt*r_om"
+    ],
+    [
+      "r_phi",
+      "rad/s",
+      "om_next"
+    ]
+  ],
+  "rate": {
+    "phi_obj": "r_phi",
+    "omega_obj": "r_om"
+  },
+  "observe": {
+    "tau_hold": "th_val",
+    "tau_fric": "tf_val",
+    "P_diss": "tf_val*om_next + c_rot*om_next**2"
+  },
+  "require": [
+    [
+      "post_step_phi_floor",
+      "phi_min_c - phi_obj <= dt*r_phi"
+    ],
+    [
+      "post_step_phi_ceiling",
+      "dt*r_phi <= phi_max_c - phi_obj"
+    ],
+    [
+      "post_step_om_floor",
+      "om_min_c - omega_obj <= dt*r_om"
+    ],
+    [
+      "post_step_om_ceiling",
+      "dt*r_om <= om_max_c - omega_obj"
+    ]
+  ],
+  "conserve": [
+    [
+      "object_angular_momentum",
+      "N*m*s",
+      "I_obj*omega_obj",
+      "dt*(tau_ext - next.tau_fric - c_rot*next.omega_obj)"
+    ],
+    [
+      "object_tilt_kinematics",
+      "rad",
+      "phi_obj",
+      "dt*next.omega_obj"
+    ]
+  ],
+  "ensure": [
+    [
+      "state_and_observable_ranges",
+      "phi_min_c <= next.phi_obj and next.phi_obj <= phi_max_c and om_min_c <= next.omega_obj and next.omega_obj <= om_max_c and 0.0 <= next.tau_hold and next.tau_hold <= tau_max_c and -next.tau_hold <= next.tau_fric and next.tau_fric <= next.tau_hold and 0.0 <= next.P_diss and next.P_diss <= P_max_c"
+    ],
+    [
+      "limit_surface_constitutive_closure",
+      "next.tau_hold <= r_patch*mu_pad*F_grip*sqrt(max(0.0, 1.0 - (F_tang/(mu_pad*F_grip))**2)) and r_patch*mu_pad*F_grip*sqrt(max(0.0, 1.0 - (F_tang/(mu_pad*F_grip))**2)) <= next.tau_hold and next.tau_fric <= min(next.tau_hold, max(-next.tau_hold, c_stick*next.omega_obj)) and min(next.tau_hold, max(-next.tau_hold, c_stick*next.omega_obj)) <= next.tau_fric"
+    ],
+    [
+      "dissipation_constitutive_closure",
+      "next.P_diss <= next.tau_fric*next.omega_obj + c_rot*next.omega_obj**2 and next.tau_fric*next.omega_obj + c_rot*next.omega_obj**2 <= next.P_diss"
+    ],
+    [
+      "energy_never_made_from_nothing",
+      "0.5*I_obj*next.omega_obj**2 - 0.5*I_obj*omega_obj**2 <= tau_ext*(next.phi_obj - phi_obj) - dt*next.P_diss"
+    ],
+    [
+      "droop_event_latch_and_trigger",
+      "grasp_drooped <= next.grasp_drooped and next.grasp_drooped <= 1 and (abs(next.phi_obj) < phi_droop_c or next.grasp_drooped >= 1) and (abs(next.phi_obj) >= phi_droop_c or next.grasp_drooped <= grasp_drooped)"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "exact_costanzo2019_5N_limit_surface_rest",
+      "kind": "closed_form",
+      "source": "Exact rational limit-surface point matching Costanzo et al. 2019 (PMC6412380 Sec. 3.1 & 4.5: F_grip = 5.0 N, mu_pad = 0.85 -> F_t_max = 4.25 N, r_patch = 0.006 m -> tau_n_max = 0.0255 N*m; at F_tang = 2.55 N, q_tang = 9/25 = 0.36, tau_hold = 0.0204 N*m exact (sqrt(1 - 9/25) = 4/5), tau_ext = 0, omega = 0 -> omega_next = 0 exact)",
+      "state": {
+        "phi_obj": 0.05,
+        "omega_obj": 0.0,
+        "grasp_drooped": 0
+      },
+      "param": {
+        "I_obj": 0.0008,
+        "mu_pad": 0.85,
+        "r_patch": 0.006,
+        "c_rot": 0.005,
+        "c_stick": 2.0,
+        "dt": 0.01
+      },
+      "action": {
+        "F_grip": 5.0,
+        "F_tang": 2.55,
+        "tau_ext": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "phi_obj": 0.05,
+        "omega_obj": 0.0,
+        "tau_hold": 0.0204,
+        "tau_fric": 0.0,
+        "P_diss": 0.0,
+        "grasp_drooped": 0
+      },
+      "tolerance": {
+        "phi_obj": 5.0000000000000005e-12,
+        "omega_obj": 1e-12,
+        "tau_hold": 2.04e-12,
+        "tau_fric": 1e-12,
+        "P_diss": 1e-12,
+        "grasp_drooped": 0
+      }
+    },
+    {
+      "name": "costanzo2019_2p5N_low_pinch_positive_torsional_slip",
+      "kind": "closed_form",
+      "source": "Costanzo et al. 2019 Fig. 25 low-grip slip (F_grip = 2.5 N, F_tang = 1.416 N box + two 0.098 N weights, overhang tau_ext = +0.045 N*m > tau_hold) saturating +tau_hold and crossing phi_droop_c = 0.25 rad -> grasp_drooped = 1",
+      "state": {
+        "phi_obj": 0.22,
+        "omega_obj": 1.4,
+        "grasp_drooped": 0
+      },
+      "param": {
+        "I_obj": 0.0006,
+        "mu_pad": 0.85,
+        "r_patch": 0.006,
+        "c_rot": 0.004,
+        "c_stick": 1.5,
+        "dt": 0.025
+      },
+      "action": {
+        "F_grip": 2.5,
+        "F_tang": 1.416,
+        "tau_ext": 0.045
+      },
+      "steps": 1,
+      "value": {
+        "phi_obj": 0.281690299019247,
+        "omega_obj": 2.4676119607698808,
+        "tau_hold": 0.009506865098443335,
+        "tau_fric": 0.009506865098443335,
+        "P_diss": 0.04781568918208281,
+        "grasp_drooped": 1
+      },
+      "tolerance": {
+        "phi_obj": 2.8169029901924704e-11,
+        "omega_obj": 2.467611960769881e-10,
+        "tau_hold": 1e-12,
+        "tau_fric": 1e-12,
+        "P_diss": 4.781568918208281e-12,
+        "grasp_drooped": 0
+      }
+    },
+    {
+      "name": "negative_overhang_tangential_saturation_collapse",
+      "kind": "closed_form",
+      "source": "Reverse overhang (phi_obj < 0, omega_obj < 0, F_tang = -12.0 N saturating min(1.0, (F_tang/Ft_max)^2) = 1.0 at F_grip = 10.0 N, mu = 0.8) collapsing tau_hold = 0 and triggering negative grasp_drooped = 1",
+      "state": {
+        "phi_obj": -0.23,
+        "omega_obj": -1.2,
+        "grasp_drooped": 0
+      },
+      "param": {
+        "I_obj": 0.002,
+        "mu_pad": 0.8,
+        "r_patch": 0.008,
+        "c_rot": 0.01,
+        "c_stick": 2.5,
+        "dt": 0.02
+      },
+      "action": {
+        "F_grip": 10.0,
+        "F_tang": -12.0,
+        "tau_ext": -0.08
+      },
+      "steps": 1,
+      "value": {
+        "phi_obj": -0.26636363636363636,
+        "omega_obj": -1.8181818181818181,
+        "tau_hold": 0.0,
+        "tau_fric": 0.0,
+        "P_diss": 0.03305785123966942,
+        "grasp_drooped": 1
+      },
+      "tolerance": {
+        "phi_obj": 2.6636363636363637e-11,
+        "omega_obj": 1.8181818181818182e-10,
+        "tau_hold": 1e-12,
+        "tau_fric": 1e-12,
+        "P_diss": 3.3057851239669425e-12,
+        "grasp_drooped": 0
+      }
+    },
+    {
+      "name": "latched_grasp_drooped_persistence_after_regrasp",
+      "kind": "closed_form",
+      "source": "Previously latched grasp_drooped = 1 remains latched when |next.phi_obj| < phi_droop_c under firm 15 N Costanzo grasp",
+      "state": {
+        "phi_obj": -0.08,
+        "omega_obj": 0.1,
+        "grasp_drooped": 1
+      },
+      "param": {
+        "I_obj": 0.001,
+        "mu_pad": 0.9,
+        "r_patch": 0.007,
+        "c_rot": 0.008,
+        "c_stick": 3.0,
+        "dt": 0.005
+      },
+      "action": {
+        "F_grip": 15.0,
+        "F_tang": -1.318,
+        "tau_ext": 0.01
+      },
+      "steps": 1,
+      "value": {
+        "phi_obj": -0.07995324189526185,
+        "omega_obj": 0.009351620947630923,
+        "tau_hold": 0.09404855620369725,
+        "tau_fric": 0.02805486284289277,
+        "P_diss": 0.00026305806555929377,
+        "grasp_drooped": 1
+      },
+      "tolerance": {
+        "phi_obj": 7.995324189526184e-12,
+        "omega_obj": 1e-12,
+        "tau_hold": 9.404855620369724e-12,
+        "tau_fric": 2.805486284289277e-12,
+        "P_diss": 1e-12,
+        "grasp_drooped": 0
+      }
+    },
+    {
+      "name": "refused_post_step_tilt_escape",
+      "kind": "closed_form",
+      "source": "Violates post_step_phi_ceiling (dt*r_phi <= phi_max_c - phi_obj) when phi_obj = 0.78 rad with omega_obj = 4.0 rad/s over dt = 0.02 s",
+      "state": {
+        "phi_obj": 0.78,
+        "omega_obj": 4.0,
+        "grasp_drooped": 1
+      },
+      "param": {
+        "I_obj": 0.001,
+        "mu_pad": 0.85,
+        "r_patch": 0.006,
+        "c_rot": 0.005,
+        "c_stick": 2.0,
+        "dt": 0.02
+      },
+      "action": {
+        "F_grip": 5.0,
+        "F_tang": 1.3,
+        "tau_ext": 0.2
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "phi_obj": 0.78
+      },
+      "tolerance": {
+        "invalid": 0,
+        "phi_obj": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "format": "leapsim-law/1",
+  "name": "isotropic_power_spreading",
+  "title": "Mean intensity from an isotropic point source",
+  "about": "The total steady power crosses every concentric sphere once in a lossless unbounded medium. The local normal intensity is uniform on each sphere. The source is Moebs, Ling and Sanny, OpenStax University Physics Volume 1 (2016), §16.4 Eqs. 16.11–16.12 https://openstax.org/books/university-physics-volume-1/pages/16-4-energy-and-power-of-a-wave, §17.3 Eq. 17.9 as an independent ratio check https://openstax.org/books/university-physics-volume-1/pages/17-3-sound-intensity",
+  "frame": "The source is the origin. Radius is positive distance from it. Positive mean intensity denotes energy per unit area and time in the outward radial direction.",
+  "limits": [
+    "The source is isotropic and effectively pointlike relative to the nearest receiver. The medium neither absorbs nor reflects the radiation.",
+    "The circumference to diameter ratio uses the stated decimal approximation to pi. The result does not predict directional near fields or attenuation."
+  ],
+  "param": {
+    "power": [
+      "W",
+      0,
+      32,
+      "total steady radiated power"
+    ]
+  },
+  "action": {
+    "radius": [
+      "m",
+      0.5,
+      16,
+      "source to receiver distance"
+    ]
+  },
+  "observable": {
+    "intensity": [
+      "W/m^2",
+      "mean outward energy flux per unit area"
+    ]
+  },
+  "observe": {
+    "intensity": "power/(4*circle_ratio*radius**2)"
+  },
+  "cases": [
+    {
+      "name": "unit power per steradian",
+      "kind": "closed_form",
+      "source": "Power is approximately 1 W per steradian. At 2 m each steradian covers 4 square meters, giving 0.25 W per square meter.",
+      "param": {
+        "power": 12.566370614359172
+      },
+      "action": {
+        "radius": 2
+      },
+      "value": {
+        "intensity": 0.25
+      },
+      "tolerance": {
+        "intensity": 1e-11
+      }
+    },
+    {
+      "name": "doubled distance",
+      "kind": "closed_form",
+      "source": "The same source observed at twice the radius illuminates four times the area per steradian, reducing intensity to 0.0625 W per square meter.",
+      "param": {
+        "power": 12.566370614359172
+      },
+      "action": {
+        "radius": 4
+      },
+      "value": {
+        "intensity": 0.0625
+      },
+      "tolerance": {
+        "intensity": 1e-11
+      }
+    },
+    {
+      "name": "no radiated power",
+      "kind": "closed_form",
+      "source": "At a finite radius a silent source supplies no outward energy.",
+      "param": {
+        "power": 0
+      },
+      "action": {
+        "radius": 1
+      },
+      "value": {
+        "intensity": 0
+      },
+      "tolerance": {
+        "intensity": 1e-11
+      }
+    },
+    {
+      "name": "nearest receiver",
+      "kind": "closed_form",
+      "source": "A sphere of radius 0.5 m has area pi square meters. A total power of twice pi watts gives 2 W per square meter.",
+      "param": {
+        "power": 6.283185307179586
+      },
+      "action": {
+        "radius": 0.5
+      },
+      "value": {
+        "intensity": 2
+      },
+      "tolerance": {
+        "intensity": 1e-11
+      }
+    },
+    {
+      "name": "ordinary power",
+      "kind": "closed_form",
+      "source": "One quarter of a watt crosses one quarter of the unit sphere. That patch has area pi square meters.",
+      "param": {
+        "power": 1
+      },
+      "action": {
+        "radius": 1
+      },
+      "value": {
+        "intensity": 0.07957747154594767
+      },
+      "tolerance": {
+        "intensity": 1e-11
+      }
+    },
+    {
+      "name": "reject power -1",
+      "kind": "closed_form",
+      "source": "Negative emitted power would be a sink. Reject before evaluating the observables.",
+      "param": {
+        "power": -1
+      },
+      "action": {
+        "radius": 2
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject radius 0",
+      "kind": "closed_form",
+      "source": "A point emitter has no finite intensity at its own location. Reject before evaluating the observables.",
+      "param": {
+        "power": 12.566370614359172
+      },
+      "action": {
+        "radius": 0
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject radius 0.25",
+      "kind": "closed_form",
+      "source": "A positive radius below 0.5 m is outside this receiver window. Reject before evaluating the observables.",
+      "param": {
+        "power": 12.566370614359172
+      },
+      "action": {
+        "radius": 0.25
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    }
+  ],
+  "ensure": [
+    [
+      "outward flux",
+      "next.intensity >= 0"
+    ]
+  ],
+  "const": {
+    "circle_ratio": [
+      "1",
+      3.141592653589793,
+      "decimal approximation to pi"
+    ]
+  }
+}

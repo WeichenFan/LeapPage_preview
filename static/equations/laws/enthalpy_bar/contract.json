@@ -1,0 +1,131 @@
+{
+  "format": "leapsim-law/1",
+  "name": "enthalpy_bar",
+  "title": "Melting and freezing of a bar with latent heat",
+  "about": "Heat conduction along a bar of a pure material with a sharp melting point, on N equal cells. The state is the enthalpy per volume: 0 for the solid and L for the liquid at the melting point. A cell between the two keeps the melting temperature until its latent heat is paid. One explicit step of the finite-volume balance. The flow between two cells follows from the integral of the conductivity over the temperature, which is exact when solid and liquid conduct differently.",
+  "frame": "x runs along the bar. Cell 0 touches the wall at x = 0, the end behind cell N - 1 is insulated. Heat flows are positive towards larger x.",
+  "limits": [
+    "one space dimension, no heat loss through the side of the bar",
+    "equal density of solid and liquid, no flow of the liquid, no volume change",
+    "sharp melting point: no alloys, no undercooling",
+    "heat capacity and conductivity constant in each phase",
+    "first order in the time step; the front moves through a cell in steps, so its place is known to a fraction of a cell"
+  ],
+  "size": {"N": 16},
+  "state": {"H[N]": ["J/m^3", -1e11, 1e11, "enthalpy per volume, 0 for the solid at the melting point"]},
+  "observable": {
+    "T[N]": ["K", "temperature after the step"],
+    "liquid[N]": ["1", "liquid fraction after the step"],
+    "qw": ["W/m^2", "heat flow from the wall into the bar during the step"]
+  },
+  "param": {
+    "Tm": ["K", 1, 5000, "melting temperature"],
+    "L": ["J/m^3", 1e5, 5e10, "latent heat per volume"],
+    "cs": ["J/(m^3*K)", 1e4, 1e8, "heat capacity of the solid per volume"],
+    "cl": ["J/(m^3*K)", 1e4, 1e8, "heat capacity of the liquid per volume"],
+    "ks": ["W/(m*K)", 1e-3, 5000, "conductivity of the solid"],
+    "kl": ["W/(m*K)", 1e-3, 5000, "conductivity of the liquid"],
+    "dx": ["m", 1e-7, 1, "length of a cell"],
+    "dt": ["s", 1e-12, 1e5, "time step"]
+  },
+  "action": {"Tw": ["K", 0, 10000, "temperature of the wall"]},
+  "fun": {
+    "temperature(h)": ["K", "Tm + (h/cs if h < 0 else ((h - L)/cl if h > L else 0))"],
+    "potential(h)": ["W/m", "ks*(h/cs) if h < 0 else (kl*((h - L)/cl) if h > L else 0)"]
+  },
+  "let": [
+    ["w", "W/m", "ks*(Tw - Tm) if Tw < Tm else kl*(Tw - Tm)"],
+    ["q[0]", "W/m^2", "(w - potential(H[0]))/(dx/2)"],
+    ["q[i] for i in range(1, N)", "W/m^2", "(potential(H[i - 1]) - potential(H[i]))/dx"],
+    ["q[N]", "W/m^2", "0"]
+  ],
+  "rate": {"H[i] for i in range(N)": "(q[i] - q[i + 1])/dx"},
+  "observe": {
+    "T[i] for i in range(N)": "temperature(next.H[i])",
+    "liquid[i] for i in range(N)": "clamp(next.H[i]/L, 0, 1)",
+    "qw": "q[0]"
+  },
+  "require": [
+    ["stable step", "3*dt*max(ks/cs, kl/cl) <= dx**2"],
+    ["temperature not below 0 K", "H[i] >= -cs*Tm for i in range(N)"]
+  ],
+  "conserve": [["heat per area", "J/m^2", "sum(H[i]*dx for i in range(N))", "dt*q[0]"]],
+  "ensure": [["liquid fraction between 0 and 1", "0 <= next.liquid[i] and next.liquid[i] <= 1 for i in range(N)"]],
+  "measure": [
+    ["front", "m", "sum(liquid[i]*dx for i in range(N))"],
+    ["heat", "J/m^2", "sum(H[i]*dx for i in range(N))"]
+  ],
+  "cases": [
+    {
+      "name": "melting from the wall",
+      "kind": "closed_form",
+      "source": "similarity solution of the one-phase Stefan problem: front 2 lam sqrt(a t) with sqrt(pi) lam exp(lam^2) erf(lam) = cl (Tw - Tm)/L; water",
+      "state": {"H": 0},
+      "param": {"Tm": 273.15, "L": 3.34e8, "cs": 1.93e6, "cl": 4.18e6, "ks": 2.22, "kl": 0.6, "dx": 1e-3, "dt": 0.25},
+      "action": {"Tw": [283.15, 293.15, 313.15]},
+      "steps": 4000,
+      "let": [
+        ["a", "kl/cl"],
+        ["st", "cl*(Tw - Tm)/L"],
+        ["lam", {"solve": "sqrt(pi)*z*exp(z**2)*erf(z) - st", "for": "z", "between": [0.001, 3]}]
+      ],
+      "value": {"front": "2*lam*sqrt(a*t)", "heat": "2*kl*(Tw - Tm)*sqrt(t/(pi*a))/erf(lam)"},
+      "tolerance": {"front": "dx/10", "heat": "L*dx/10"}
+    },
+    {
+      "name": "freezing from the wall",
+      "kind": "closed_form",
+      "source": "the same similarity solution for the solid; water",
+      "state": {"H": "L"},
+      "param": {"Tm": 273.15, "L": 3.34e8, "cs": 1.93e6, "cl": 4.18e6, "ks": 2.22, "kl": 0.6, "dx": 1e-3, "dt": 0.25},
+      "action": {"Tw": [268.15, 253.15, 233.15]},
+      "steps": 800,
+      "let": [
+        ["a", "ks/cs"],
+        ["st", "cs*(Tm - Tw)/L"],
+        ["lam", {"solve": "sqrt(pi)*z*exp(z**2)*erf(z) - st", "for": "z", "between": [0.001, 3]}]
+      ],
+      "value": {"front": "N*dx - 2*lam*sqrt(a*t)", "heat": "N*dx*L - 2*ks*(Tm - Tw)*sqrt(t/(pi*a))/erf(lam)"},
+      "tolerance": {"front": "dx/10", "heat": "L*dx/10"}
+    },
+    {
+      "name": "melting of a cold solid",
+      "kind": "closed_form",
+      "source": "similarity solution of the two-phase Stefan problem (Neumann); gallium; the insulated end is still at the first temperature",
+      "param": {"Tm": 302.9, "L": 4.89e8, "cs": 2.2e6, "cl": 2.33e6, "ks": 33.5, "kl": 32, "dx": 1e-3, "dt": 0.02},
+      "state": {"H": "-cs*10"},
+      "action": {"Tw": 402.9},
+      "steps": 40,
+      "let": [
+        ["a", "kl/cl"],
+        ["b", "ks/cs"],
+        ["lam", {
+          "solve": "kl*(Tw - Tm)*exp(-z**2)/(sqrt(pi*a)*erf(z)) - ks*10*exp(-z**2*a/b)/(sqrt(pi*b)*erfc(z*sqrt(a/b))) - L*z*sqrt(a)",
+          "for": "z", "between": [0.001, 3]}]
+      ],
+      "value": {"front": "2*lam*sqrt(a*t)"},
+      "tolerance": {"front": "dx/10"}
+    },
+    {
+      "name": "melted completely",
+      "kind": "closed_form",
+      "source": "steady state: the whole bar has the temperature of the wall",
+      "param": {"Tm": 302.9, "L": 4.89e8, "cs": 2.2e6, "cl": 2.33e6, "ks": 33.5, "kl": 32, "dx": 1e-3, "dt": 0.02},
+      "state": {"H": "-cs*10"},
+      "action": {"Tw": 402.9},
+      "steps": 12000,
+      "value": {"T": "Tw", "liquid": 1, "heat": "N*dx*(L + cl*(Tw - Tm))", "qw": 0},
+      "tolerance": {"T": 1e-9, "liquid": 0, "heat": 1e-3, "qw": 1e-3}
+    },
+    {
+      "name": "too large a step",
+      "kind": "closed_form",
+      "source": "the time step is above dx^2/(3 a)",
+      "param": {"Tm": 273.15, "L": 3.34e8, "cs": 1.93e6, "cl": 4.18e6, "ks": 2.22, "kl": 0.6, "dx": 1e-3, "dt": 0.3},
+      "state": {"H": 0},
+      "action": {"Tw": 293.15},
+      "value": {"invalid": 1, "H": 0},
+      "tolerance": {"invalid": 0, "H": 0}
+    }
+  ]
+}

@@ -1,0 +1,307 @@
+{
+  "format": "leapsim-law/1",
+  "name": "subsonic_axial_doppler",
+  "title": "Crest separation and arrival rate for moving source and receiver",
+  "about": "Successive wavefronts leave a moving source one source period apart. The receiver crosses these fronts at the speed of sound plus its signed approach speed. Both velocities are relative to the medium. The source is Moebs, Ling and Sanny, OpenStax University Physics Volume 1 (2016), §17.7 Eqs. 17.18–17.20 https://openstax.org/books/university-physics-volume-1/pages/17-7-the-doppler-effect, §17.2 Eq. 17.3 for the frequency and wavelength relation https://openstax.org/books/university-physics-volume-1/pages/17-2-speed-of-sound",
+  "frame": "Take positive x from source to receiver. Source speed is positive along x and receiver speed is positive against x. Each speed is positive when that body moves toward the other.",
+  "limits": [
+    "Sound speed is uniform in a stationary medium. Both bodies move collinearly at constant subsonic velocities and keep their order over the measurement.",
+    "This bounded low-speed example permits each speed magnitude to reach one fifth of the lowest sound speed. It excludes wind, transverse geometry, crossing the source, sonic motion and relativistic shifts."
+  ],
+  "param": {
+    "sound_speed": [
+      "m/s",
+      300,
+      360,
+      "propagation speed relative to the stationary medium"
+    ],
+    "source_rate": [
+      "Hz",
+      100,
+      1000,
+      "cycles emitted per second"
+    ]
+  },
+  "action": {
+    "source_speed": [
+      "m/s",
+      -60,
+      60,
+      "signed source speed toward the receiver"
+    ],
+    "receiver_speed": [
+      "m/s",
+      -60,
+      60,
+      "signed receiver speed toward the source"
+    ]
+  },
+  "observable": {
+    "wavelength": [
+      "m",
+      "crest separation in the medium ahead of the source"
+    ],
+    "received_rate": [
+      "Hz",
+      "cycles arriving at the receiver per second"
+    ]
+  },
+  "observe": {
+    "wavelength": "(sound_speed - source_speed)/source_rate",
+    "received_rate": "source_rate*(sound_speed + receiver_speed)/(sound_speed - source_speed)"
+  },
+  "cases": [
+    {
+      "name": "approach",
+      "kind": "closed_form",
+      "source": "In 2 ms a crest travels 0.66 m and the source advances 0.06 m. The receiver meets crests spaced 0.6 m apart at 360 m/s, giving 600 Hz.",
+      "param": {
+        "sound_speed": 330,
+        "source_rate": 500
+      },
+      "action": {
+        "source_speed": 30,
+        "receiver_speed": 30
+      },
+      "value": {
+        "wavelength": 0.6,
+        "received_rate": 600
+      },
+      "tolerance": {
+        "wavelength": 1e-10,
+        "received_rate": 1e-08
+      }
+    },
+    {
+      "name": "retreat",
+      "kind": "closed_form",
+      "source": "During one source cycle the front and receding emitter separate by 0.6 m. At a closing speed of 300 m/s the receiver encounters 500 crests per second.",
+      "param": {
+        "sound_speed": 330,
+        "source_rate": 600
+      },
+      "action": {
+        "source_speed": -30,
+        "receiver_speed": -30
+      },
+      "value": {
+        "wavelength": 0.6,
+        "received_rate": 500
+      },
+      "tolerance": {
+        "wavelength": 1e-10,
+        "received_rate": 1e-08
+      }
+    },
+    {
+      "name": "stationary receiver",
+      "kind": "closed_form",
+      "source": "A source that advances 0.06 m between emissions leaves crest spacing 0.6 m. A fixed receiver at 330 m/s wave speed counts 550 cycles per second.",
+      "param": {
+        "sound_speed": 330,
+        "source_rate": 500
+      },
+      "action": {
+        "source_speed": 30,
+        "receiver_speed": 0
+      },
+      "value": {
+        "wavelength": 0.6,
+        "received_rate": 550
+      },
+      "tolerance": {
+        "wavelength": 1e-10,
+        "received_rate": 1e-08
+      }
+    },
+    {
+      "name": "stationary source",
+      "kind": "closed_form",
+      "source": "The spacing stays at 0.66 m. A receiver moving toward the source at 33 m/s crosses 363 m of the wave train per second, giving 550 Hz.",
+      "param": {
+        "sound_speed": 330,
+        "source_rate": 500
+      },
+      "action": {
+        "source_speed": 0,
+        "receiver_speed": 33
+      },
+      "value": {
+        "wavelength": 0.66,
+        "received_rate": 550
+      },
+      "tolerance": {
+        "wavelength": 1e-10,
+        "received_rate": 1e-08
+      }
+    },
+    {
+      "name": "moving together",
+      "kind": "closed_form",
+      "source": "Both bodies move along positive x at 60 m/s. The separation stays fixed and the received frequency equals the source frequency. Each crest gains 240 m on the source per second, so the spacing is 0.8 m.",
+      "param": {
+        "sound_speed": 300,
+        "source_rate": 300
+      },
+      "action": {
+        "source_speed": 60,
+        "receiver_speed": -60
+      },
+      "value": {
+        "wavelength": 0.8,
+        "received_rate": 300
+      },
+      "tolerance": {
+        "wavelength": 1e-10,
+        "received_rate": 1e-08
+      }
+    },
+    {
+      "name": "rest limit",
+      "kind": "closed_form",
+      "source": "At rest the observer receives every emitted cycle at the source rate. A crest moves 1 m in one period.",
+      "param": {
+        "sound_speed": 340,
+        "source_rate": 340
+      },
+      "action": {
+        "source_speed": 0,
+        "receiver_speed": 0
+      },
+      "value": {
+        "wavelength": 1,
+        "received_rate": 340
+      },
+      "tolerance": {
+        "wavelength": 1e-10,
+        "received_rate": 1e-08
+      }
+    },
+    {
+      "name": "different one-body shifts",
+      "kind": "closed_form",
+      "source": "An approaching receiver at 30 m/s crosses 360 m of a fixed source wave train per second. The 0.66 m spacing gives 6000/11 Hz, a different value from the equal-speed moving-source case.",
+      "param": {
+        "sound_speed": 330,
+        "source_rate": 500
+      },
+      "action": {
+        "source_speed": 0,
+        "receiver_speed": 30
+      },
+      "value": {
+        "wavelength": 0.66,
+        "received_rate": 545.4545454545455
+      },
+      "tolerance": {
+        "wavelength": 1e-10,
+        "received_rate": 1e-08
+      }
+    },
+    {
+      "name": "reject sound_speed 0",
+      "kind": "closed_form",
+      "source": "The medium must support propagation. Reject before evaluating the observables.",
+      "param": {
+        "sound_speed": 0,
+        "source_rate": 500
+      },
+      "action": {
+        "source_speed": 30,
+        "receiver_speed": 30
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject source_rate 0",
+      "kind": "closed_form",
+      "source": "A stationary pressure offset has no emitted period. Reject before evaluating the observables.",
+      "param": {
+        "sound_speed": 330,
+        "source_rate": 0
+      },
+      "action": {
+        "source_speed": 30,
+        "receiver_speed": 30
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject source_speed 330",
+      "kind": "closed_form",
+      "source": "A sonic emitter would make the forward crest spacing vanish. Reject before evaluating the observables.",
+      "param": {
+        "sound_speed": 330,
+        "source_rate": 500
+      },
+      "action": {
+        "source_speed": 330,
+        "receiver_speed": 30
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject receiver_speed -330",
+      "kind": "closed_form",
+      "source": "A receiver receding with the wave violates the speed window. Reject before evaluating the observables.",
+      "param": {
+        "sound_speed": 330,
+        "source_rate": 500
+      },
+      "action": {
+        "source_speed": 30,
+        "receiver_speed": -330
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject source_speed 61",
+      "kind": "closed_form",
+      "source": "Even a subsonic speed must stay inside the declared low-speed range. Reject before evaluating the observables.",
+      "param": {
+        "sound_speed": 330,
+        "source_rate": 500
+      },
+      "action": {
+        "source_speed": 61,
+        "receiver_speed": 30
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    }
+  ],
+  "ensure": [
+    [
+      "positive spacing",
+      "next.wavelength >= 0"
+    ],
+    [
+      "forward arrival rate",
+      "next.received_rate >= 0"
+    ]
+  ]
+}

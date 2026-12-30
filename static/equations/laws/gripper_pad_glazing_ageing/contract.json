@@ -1,0 +1,418 @@
+{
+  "format": "leapsim-law/1",
+  "name": "gripper_pad_glazing_ageing",
+  "title": "Elastomer gripper-pad thermo-oxidative stiffening, compression set, and pinch slip-margin loss",
+  "about": "One-step thermo-oxidative and frictional-slip ageing degree a_age of an elastomer robot gripper pad, tracking crosslinking modulus stiffening C10_eff, compression-set preload loss in F_pinch, and glazed slip capacity F_grip_max.",
+  "frame": "Scalar ageing progress a_age in [0, 0.95] advances from virgin elastomer (0) toward saturated aged network (1); jaw closure u_close > 0 compresses pad thickness H_pad along the normal pinch axis.",
+  "limits": [
+    "Small-to-moderate pad compression u_close <= 0.6*H_pad prior to elastomer tearing or backing-plate bottoming",
+    "Positive residual elastic interference u_close - u_set_max*next.a_age >= 0.0001 m (no complete air-gap loss of contact)",
+    "First-order irreversible thermo-oxidative network kinetics over a_age in [0.0, 0.95]"
+  ],
+  "const": {
+    "a_max_c": [
+      "1",
+      0.95,
+      "maximum service ageing degree before brittle cracking"
+    ],
+    "a_warn_c": [
+      "1",
+      0.5,
+      "pad replacement warning threshold"
+    ],
+    "u_min_el_c": [
+      "m",
+      0.0001,
+      "minimum positive residual elastic pad interference"
+    ]
+  },
+  "state": {
+    "a_age": [
+      "1",
+      0.0,
+      0.95,
+      "normalized thermo-oxidative crosslinking and compression-set ageing state"
+    ]
+  },
+  "param": {
+    "C10_0": [
+      "Pa",
+      500000.0,
+      5000000.0,
+      "virgin Neo-Hookean hyperelastic shear parameter C10"
+    ],
+    "alpha_stiff": [
+      "1",
+      0.05,
+      0.6,
+      "fractional C10 crosslinking stiffening at unit ageing"
+    ],
+    "A_pad": [
+      "m^2",
+      0.0001,
+      0.005,
+      "active finger-pad contact area"
+    ],
+    "H_pad": [
+      "m",
+      0.003,
+      0.02,
+      "unaged elastomer pad thickness"
+    ],
+    "u_set_max": [
+      "m",
+      0.0002,
+      0.004,
+      "saturated permanent compression-set thickness loss"
+    ],
+    "mu_0": [
+      "1",
+      0.4,
+      1.5,
+      "virgin dry elastomer friction coefficient"
+    ],
+    "beta_glaze": [
+      "1",
+      0.05,
+      0.5,
+      "fractional friction loss due to surface glazing"
+    ],
+    "tau_thermal": [
+      "s",
+      100.0,
+      1000000.0,
+      "baseline warm-operation thermal ageing time constant"
+    ],
+    "k_slip": [
+      "1/J",
+      1e-05,
+      0.05,
+      "slip-work accelerated surface glazing and ageing sensitivity"
+    ],
+    "dt": [
+      "s",
+      0.1,
+      500.0,
+      "duty-cycle integration step"
+    ]
+  },
+  "action": {
+    "u_close": [
+      "m",
+      0.0005,
+      0.008,
+      "commanded gripper jaw closure interference"
+    ],
+    "P_slip": [
+      "W",
+      0.0,
+      40.0,
+      "tangential micro-slip frictional heating power at pad face"
+    ]
+  },
+  "observable": {
+    "C10_eff": [
+      "Pa",
+      "aged Neo-Hookean modulus C10_0*(1 + alpha_stiff*next.a_age)"
+    ],
+    "F_pinch": [
+      "N",
+      "normal gripper pinch force accounting for stiffening and compression set"
+    ],
+    "F_grip_max": [
+      "N",
+      "maximum tangential payload slip resistance mu_eff*F_pinch"
+    ]
+  },
+  "event": {
+    "pad_replace_due": [
+      "next.a_age >= a_warn_c",
+      "pad ageing reached 50% service replacement threshold"
+    ]
+  },
+  "let": [
+    [
+      "lam_age",
+      "1/s",
+      "1/tau_thermal + k_slip*P_slip"
+    ],
+    [
+      "r_age",
+      "1/s",
+      "lam_age*(1 - a_age)/(1 + dt*lam_age)"
+    ],
+    [
+      "a_next",
+      "1",
+      "a_age + dt*r_age"
+    ],
+    [
+      "C10_n",
+      "Pa",
+      "C10_0*(1 + alpha_stiff*a_next)"
+    ],
+    [
+      "u_el",
+      "m",
+      "u_close - u_set_max*a_next"
+    ],
+    [
+      "H_def",
+      "m",
+      "H_pad - u_el"
+    ],
+    [
+      "Fp_n",
+      "N",
+      "2*C10_n*A_pad*u_el*(3*H_pad**2 - 3*H_pad*u_el + u_el**2)/(H_pad*H_def**2)"
+    ]
+  ],
+  "rate": {
+    "a_age": "r_age"
+  },
+  "observe": {
+    "C10_eff": "C10_n",
+    "F_pinch": "Fp_n",
+    "F_grip_max": "mu_0*(1 - beta_glaze*a_next)*Fp_n"
+  },
+  "require": [
+    [
+      "moderate_pad_strain",
+      "0.4*H_pad <= H_def"
+    ],
+    [
+      "positive_residual_interference",
+      "u_set_max*(a_age + dt*r_age) + u_min_el_c <= u_close"
+    ],
+    [
+      "post_step_age_ceiling",
+      "dt*r_age <= a_max_c - a_age"
+    ]
+  ],
+  "conserve": [
+    [
+      "unaged_elastomer_network_fraction",
+      "1",
+      "1 - a_age",
+      "-dt*(1/tau_thermal + k_slip*P_slip)*(1 - next.a_age)"
+    ]
+  ],
+  "ensure": [
+    [
+      "age_irreversible_and_bounded",
+      "a_age <= next.a_age and next.a_age <= a_max_c"
+    ],
+    [
+      "neo_hookean_stiffening_closure",
+      "C10_0 <= next.C10_eff and next.C10_eff <= C10_0*(1 + alpha_stiff*next.a_age) and C10_0*(1 + alpha_stiff*next.a_age) <= next.C10_eff"
+    ],
+    [
+      "pinch_force_compression_set_closure",
+      "0 < next.F_pinch and next.F_pinch <= 2*next.C10_eff*A_pad*(u_close - u_set_max*next.a_age)*(3*H_pad**2 - 3*H_pad*(u_close - u_set_max*next.a_age) + (u_close - u_set_max*next.a_age)**2)/(H_pad*(H_pad - (u_close - u_set_max*next.a_age))**2) and 2*next.C10_eff*A_pad*(u_close - u_set_max*next.a_age)*(3*H_pad**2 - 3*H_pad*(u_close - u_set_max*next.a_age) + (u_close - u_set_max*next.a_age)**2)/(H_pad*(H_pad - (u_close - u_set_max*next.a_age))**2) <= next.F_pinch"
+    ],
+    [
+      "glazed_grip_capacity_closure",
+      "0 < next.F_grip_max and next.F_grip_max <= mu_0*(1 - beta_glaze*next.a_age)*next.F_pinch and mu_0*(1 - beta_glaze*next.a_age)*next.F_pinch <= next.F_grip_max"
+    ],
+    [
+      "replace_event_latch_and_trigger",
+      "pad_replace_due <= next.pad_replace_due and next.pad_replace_due <= 1 and (next.a_age < a_warn_c or next.pad_replace_due >= 1) and (next.a_age >= a_warn_c or next.pad_replace_due <= pad_replace_due)"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "exact_shi2026_virgin_step_benchmark",
+      "kind": "closed_form",
+      "source": "Shi et al. 2026 (Polymers 18:350 Table 4 Days 0: C10_0 = 1.87289e6 Pa, alpha_stiff = 0.342, H_pad = 0.008 m, u_close = 0.002 m): exact rational 1-step network update from virgin a_age = 0 (lam_age = 0.001 1/s, dt = 100 s -> a_next = 1/11 exact)",
+      "state": {
+        "a_age": 0.0,
+        "pad_replace_due": 0
+      },
+      "param": {
+        "C10_0": 1872890.0,
+        "alpha_stiff": 0.342,
+        "A_pad": 0.0004,
+        "H_pad": 0.008,
+        "u_set_max": 0.0009,
+        "mu_0": 0.9,
+        "beta_glaze": 0.25,
+        "tau_thermal": 1000.0,
+        "k_slip": 0.001,
+        "dt": 100.0
+      },
+      "action": {
+        "u_close": 0.002,
+        "P_slip": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "a_age": 0.09090909090909091,
+        "C10_eff": 1931119.8527272728,
+        "F_pinch": 1498.6102808491335,
+        "F_grip_max": 1318.0958606559425,
+        "pad_replace_due": 0
+      },
+      "tolerance": {
+        "a_age": 9.090909e-12,
+        "C10_eff": 0.000193112,
+        "F_pinch": 1.49861e-07,
+        "F_grip_max": 1.318096e-07,
+        "pad_replace_due": 0
+      }
+    },
+    {
+      "name": "high_slip_accelerated_glazing_crossing_replace",
+      "kind": "closed_form",
+      "source": "Heavy carton slip heating (P_slip = 12.0 W) accelerating pad ageing across a_warn_c = 0.50 to trigger pad_replace_due = 1 with ~22% pinch force loss vs unaged pad",
+      "state": {
+        "a_age": 0.46,
+        "pad_replace_due": 0
+      },
+      "param": {
+        "C10_0": 1872890.0,
+        "alpha_stiff": 0.342,
+        "A_pad": 0.0004,
+        "H_pad": 0.008,
+        "u_set_max": 0.0015,
+        "mu_0": 0.9,
+        "beta_glaze": 0.3,
+        "tau_thermal": 5000.0,
+        "k_slip": 0.0005,
+        "dt": 20.0
+      },
+      "action": {
+        "u_close": 0.002,
+        "P_slip": 12.0
+      },
+      "steps": 1,
+      "value": {
+        "a_age": 0.5195729537366548,
+        "C10_eff": 2205691.2223487543,
+        "F_pinch": 961.8648131266527,
+        "F_grip_max": 730.7434174600635,
+        "pad_replace_due": 1
+      },
+      "tolerance": {
+        "a_age": 5.19573e-11,
+        "C10_eff": 0.0002205691,
+        "F_pinch": 9.618648e-08,
+        "F_grip_max": 7.307434e-08,
+        "pad_replace_due": 0
+      }
+    },
+    {
+      "name": "soft_silicone_finger_gentle_duty",
+      "kind": "closed_form",
+      "source": "Softer silicone finger pad (C10_0 = 8.0e5 Pa, H_pad = 0.01 m, u_close = 0.003 m) under low slip power P_slip = 1.5 W",
+      "state": {
+        "a_age": 0.2,
+        "pad_replace_due": 0
+      },
+      "param": {
+        "C10_0": 800000.0,
+        "alpha_stiff": 0.25,
+        "A_pad": 0.0006,
+        "H_pad": 0.01,
+        "u_set_max": 0.001,
+        "mu_0": 1.1,
+        "beta_glaze": 0.2,
+        "tau_thermal": 20000.0,
+        "k_slip": 0.0002,
+        "dt": 50.0
+      },
+      "action": {
+        "u_close": 0.003,
+        "P_slip": 1.5
+      },
+      "steps": 1,
+      "value": {
+        "a_age": 0.21375921375921375,
+        "C10_eff": 842751.8427518428,
+        "F_pinch": 1213.850684435389,
+        "F_grip_max": 1278.1519639352096,
+        "pad_replace_due": 0
+      },
+      "tolerance": {
+        "a_age": 2.137592e-11,
+        "C10_eff": 8.427518e-05,
+        "F_pinch": 1.213851e-07,
+        "F_grip_max": 1.278152e-07,
+        "pad_replace_due": 0
+      }
+    },
+    {
+      "name": "aged_pad_latched_maintenance_flag",
+      "kind": "closed_form",
+      "source": "Shi et al. 2026 56-day aged regime (a_age = 0.85, C10 ~ 2.42 MPa) keeping pad_replace_due = 1 latched under deeper jaw closure u_close = 0.004 m",
+      "state": {
+        "a_age": 0.35,
+        "pad_replace_due": 1
+      },
+      "param": {
+        "C10_0": 1872890.0,
+        "alpha_stiff": 0.342,
+        "A_pad": 0.0005,
+        "H_pad": 0.01,
+        "u_set_max": 0.0019,
+        "mu_0": 0.85,
+        "beta_glaze": 0.35,
+        "tau_thermal": 50000.0,
+        "k_slip": 0.0001,
+        "dt": 10.0
+      },
+      "action": {
+        "u_close": 0.004,
+        "P_slip": 2.0
+      },
+      "steps": 1,
+      "value": {
+        "a_age": 0.3514268609060068,
+        "C10_eff": 2097988.87790461,
+        "F_pinch": 3320.1179879480237,
+        "F_grip_max": 2474.983643659033,
+        "pad_replace_due": 1
+      },
+      "tolerance": {
+        "a_age": 3.514269e-11,
+        "C10_eff": 0.0002097989,
+        "F_pinch": 3.320118e-07,
+        "F_grip_max": 2.474984e-07,
+        "pad_replace_due": 0
+      }
+    },
+    {
+      "name": "refused_compression_set_contact_loss",
+      "kind": "closed_form",
+      "source": "Violates positive_residual_interference because u_set_max*a_next = 0.0027 m leaves < 0.1 mm interference under shallow u_close = 0.0025 m",
+      "state": {
+        "a_age": 0.9,
+        "pad_replace_due": 1
+      },
+      "param": {
+        "C10_0": 1872890.0,
+        "alpha_stiff": 0.342,
+        "A_pad": 0.0004,
+        "H_pad": 0.008,
+        "u_set_max": 0.003,
+        "mu_0": 0.9,
+        "beta_glaze": 0.3,
+        "tau_thermal": 5000.0,
+        "k_slip": 0.0005,
+        "dt": 1.0
+      },
+      "action": {
+        "u_close": 0.0025,
+        "P_slip": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "a_age": 0.9
+      },
+      "tolerance": {
+        "invalid": 0,
+        "a_age": 0
+      }
+    }
+  ]
+}

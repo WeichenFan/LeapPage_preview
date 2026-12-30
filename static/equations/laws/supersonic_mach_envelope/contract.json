@@ -1,0 +1,215 @@
+{
+  "format": "leapsim-law/1",
+  "name": "supersonic_mach_envelope",
+  "title": "Half-angle and geometry of a supersonic wavefront envelope",
+  "about": "A source moving faster than the sound speed outruns its earlier spherical wavefronts. A tangent drawn from the source to an earlier front defines the idealized cone. The tangent length follows from the right triangle in the construction. The source is Moebs, Ling and Sanny, OpenStax University Physics Volume 1 (2016), §17.8 Eqs. 17.21–17.22 and Figure 17.36 https://openstax.org/books/university-physics-volume-1/pages/17-8-shock-waves",
+  "frame": "The source moves straight ahead through the resting medium. Measure the half-angle from the backward trajectory axis to a cone generator. The returned sine is dimensionless.",
+  "limits": [
+    "Uniform speeds and a homogeneous medium. The declared source speed is at least 400 m/s and sound speed at most 360 m/s, leaving a gap to the sonic boundary.",
+    "The geometric Mach envelope gives neither shock pressure nor the deflection angle of flow around a finite wedge. The front age is positive."
+  ],
+  "param": {
+    "sound_speed": [
+      "m/s",
+      300,
+      360,
+      "wavefront propagation speed"
+    ],
+    "age": [
+      "s",
+      0.125,
+      2,
+      "elapsed time since the selected front was emitted"
+    ]
+  },
+  "action": {
+    "source_speed": [
+      "m/s",
+      400,
+      800,
+      "constant supersonic source speed"
+    ]
+  },
+  "observable": {
+    "sine": [
+      "1",
+      "sine of the cone half-angle"
+    ],
+    "tangent": [
+      "m",
+      "distance from the present source to tangency on the earlier front"
+    ]
+  },
+  "observe": {
+    "sine": "sound_speed/source_speed",
+    "tangent": "age*sqrt((source_speed - sound_speed)*(source_speed + sound_speed))"
+  },
+  "cases": [
+    {
+      "name": "Mach two",
+      "kind": "closed_form",
+      "source": "After one second the radius is 340 m and the source is 680 m from emission. The 30 degree half-angle gives a tangent of 340*sqrt(3) m.",
+      "param": {
+        "sound_speed": 340,
+        "age": 1
+      },
+      "action": {
+        "source_speed": 680
+      },
+      "value": {
+        "sine": 0.5,
+        "tangent": 588.8972745734183
+      },
+      "tolerance": {
+        "sine": 1e-11,
+        "tangent": 1e-08
+      }
+    },
+    {
+      "name": "three four five triangle",
+      "kind": "closed_form",
+      "source": "After one second the tangent, radius and total advance form a 255, 340, 425 m right triangle. The sine is four fifths.",
+      "param": {
+        "sound_speed": 340,
+        "age": 1
+      },
+      "action": {
+        "source_speed": 425
+      },
+      "value": {
+        "sine": 0.8,
+        "tangent": 255
+      },
+      "tolerance": {
+        "sine": 1e-11,
+        "tangent": 1e-08
+      }
+    },
+    {
+      "name": "older wavefront",
+      "kind": "closed_form",
+      "source": "In two seconds the source advances 1000 m and the front radius reaches 600 m, so the tangent has length 800 m.",
+      "param": {
+        "sound_speed": 300,
+        "age": 2
+      },
+      "action": {
+        "source_speed": 500
+      },
+      "value": {
+        "sine": 0.6,
+        "tangent": 800
+      },
+      "tolerance": {
+        "sine": 1e-11,
+        "tangent": 1e-08
+      }
+    },
+    {
+      "name": "shorter interval",
+      "kind": "closed_form",
+      "source": "In a quarter second the source advances 100 m. The old front has radius 80 m and the tangent length is 60 m.",
+      "param": {
+        "sound_speed": 320,
+        "age": 0.25
+      },
+      "action": {
+        "source_speed": 400
+      },
+      "value": {
+        "sine": 0.8,
+        "tangent": 60
+      },
+      "tolerance": {
+        "sine": 1e-11,
+        "tangent": 1e-08
+      }
+    },
+    {
+      "name": "reject sound_speed 0",
+      "kind": "closed_form",
+      "source": "The assumed wavefront requires a positive sound speed. Reject before evaluating the observables.",
+      "param": {
+        "sound_speed": 0,
+        "age": 1
+      },
+      "action": {
+        "source_speed": 680
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject age 0",
+      "kind": "closed_form",
+      "source": "At emission the tangent triangle is degenerate. Reject before evaluating the observables.",
+      "param": {
+        "sound_speed": 340,
+        "age": 0
+      },
+      "action": {
+        "source_speed": 680
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject source_speed 340",
+      "kind": "closed_form",
+      "source": "At the sound speed the source is on the front and the supersonic construction degenerates. Reject before evaluating the observables.",
+      "param": {
+        "sound_speed": 340,
+        "age": 1
+      },
+      "action": {
+        "source_speed": 340
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject source_speed 300",
+      "kind": "closed_form",
+      "source": "A subsonic source is inside its earlier front. Reject before evaluating the observables.",
+      "param": {
+        "sound_speed": 340,
+        "age": 1
+      },
+      "action": {
+        "source_speed": 300
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    }
+  ],
+  "ensure": [
+    [
+      "nonnegative sine",
+      "next.sine >= 0"
+    ],
+    [
+      "bounded sine",
+      "next.sine <= 1"
+    ],
+    [
+      "nonnegative length",
+      "next.tangent >= 0"
+    ]
+  ]
+}

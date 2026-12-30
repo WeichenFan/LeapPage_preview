@@ -1,5 +1,13 @@
 # LeanSim
 
+## Equations and mechanisms
+
+- [Equation reference](https://leansim.org/equations.html#ohmic_heater) covers 73 registered laws. Switch the fragment to #ohmic_heater/kernelir, #ohmic_heater/gpu or #ohmic_heater/lean.
+- [Source and verification](https://leansim.org/equations.html#verification) explains what was checked and which assumptions remain.
+- [Machine-readable index](https://leansim.org/static/equations/overview.json) lists each ID, ordered slots, evidence, file checksums and source revision. Under static/equations/laws/{id}/ get contract.json, kernelir.json, kernel.cu or Step.lean. Check the digest before interpreting the file. Evidence is archived. An unresolved provenance record is not a fresh GPU replay.
+
+## Installation and examples
+
 > Python examples and API metadata for simulation and model analysis. The API reference and CPU examples use LeanSim 0.1.6 at [revision 3311b014](https://github.com/WeichenFan/LeanSim/tree/3311b014409e4c0ddbf5ee186bfa2b2195ced884).
 
 Install the source distribution in a clean environment with `python -m pip install -e .`. Use `import leapsim as ls` for tasks and `from leapcore.thermal import Body` for physics. Run `leapsim-check --packages-only`. Read API entries by id or alias. Source paths, cache variables and historical result schemas keep their original names.

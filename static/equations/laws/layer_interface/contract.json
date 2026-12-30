@@ -1,0 +1,232 @@
+{
+  "format": "leapsim-law/1",
+  "name": "layer_interface",
+  "title": "Interface temperature in a bonded wall",
+  "about": "Apply the plane-wall relation separately to two layers. Equating the two heat rates yields the interface temperature and series resistance. This is a derivation from the cited single-layer law. Source: Ling, Sanny and Moebs, OpenStax University Physics Volume 2, §1.6 eq 1.9 P=kA(Th-Tc)/d at https://openstax.org/books/university-physics-volume-2/pages/1-6-mechanisms-of-heat-transfer",
+  "frame": "Heat flow and flux are positive from the left face to the right face. Reversing the temperature difference reverses both.",
+  "limits": [
+    "One-dimensional steady conduction. Both faces are isothermal. No internal source, storage or lateral heat loss.",
+    "Each conductivity is positive, constant and isotropic. Surface radiation, convection and contact resistance are excluded.",
+    "The two layers have the same area with perfect thermal contact. A gap can introduce a temperature jump."
+  ],
+  "param": {
+    "area": [
+      "m^2",
+      0.001,
+      1,
+      "cross-sectional area normal to heat flow"
+    ],
+    "da": [
+      "m",
+      0.001,
+      0.25,
+      "left layer thickness"
+    ],
+    "db": [
+      "m",
+      0.001,
+      0.25,
+      "right layer thickness"
+    ],
+    "ka": [
+      "W/(m*K)",
+      0.02,
+      10,
+      "left conductivity"
+    ],
+    "kb": [
+      "W/(m*K)",
+      0.02,
+      10,
+      "right conductivity"
+    ]
+  },
+  "action": {
+    "left": [
+      "K",
+      250,
+      500,
+      "left boundary temperature"
+    ],
+    "right": [
+      "K",
+      250,
+      500,
+      "right boundary temperature"
+    ]
+  },
+  "observable": {
+    "heat_rate": [
+      "W",
+      "common heat rate"
+    ],
+    "junction": [
+      "K",
+      "temperature of the shared interface"
+    ]
+  },
+  "observe": {
+    "heat_rate": "area*(left-right)/(ra+rb)",
+    "junction": "(left*rb + right*ra)/(ra+rb)"
+  },
+  "cases": [
+    {
+      "name": "independent case 1",
+      "kind": "closed_form",
+      "source": "At a 290 K junction, both 20 K across 0.1 K/W and 10 K across 0.05 K/W produce 200 W leftward.",
+      "param": {
+        "area": 0.2,
+        "da": 0.01,
+        "db": 0.02,
+        "ka": 0.5,
+        "kb": 2
+      },
+      "action": {
+        "left": 270,
+        "right": 300
+      },
+      "value": {
+        "heat_rate": -200,
+        "junction": 290
+      },
+      "tolerance": {
+        "heat_rate": 1e-08,
+        "junction": 1e-09
+      }
+    },
+    {
+      "name": "independent case 2",
+      "kind": "closed_form",
+      "source": "The spatially constant solution satisfies both boundaries and flux continuity.",
+      "param": {
+        "area": 0.2,
+        "da": 0.01,
+        "db": 0.02,
+        "ka": 0.5,
+        "kb": 2
+      },
+      "action": {
+        "left": 300,
+        "right": 300
+      },
+      "value": {
+        "heat_rate": 0,
+        "junction": 300
+      },
+      "tolerance": {
+        "heat_rate": 1e-08,
+        "junction": 1e-09
+      }
+    },
+    {
+      "name": "independent case 3",
+      "kind": "closed_form",
+      "source": "At 310 K the left layer loses 20 K and the right 10 K. Both carry 200 W.",
+      "param": {
+        "area": 0.2,
+        "da": 0.01,
+        "db": 0.02,
+        "ka": 0.5,
+        "kb": 2
+      },
+      "action": {
+        "left": 330,
+        "right": 300
+      },
+      "value": {
+        "heat_rate": 200,
+        "junction": 310
+      },
+      "tolerance": {
+        "heat_rate": 1e-08,
+        "junction": 1e-09
+      }
+    },
+    {
+      "name": "independent case 4",
+      "kind": "closed_form",
+      "source": "Symmetry places the junction halfway at 305 K. Each side carries 50 W.",
+      "param": {
+        "area": 0.1,
+        "da": 0.01,
+        "db": 0.01,
+        "ka": 1,
+        "kb": 1
+      },
+      "action": {
+        "left": 310,
+        "right": 300
+      },
+      "value": {
+        "heat_rate": 50,
+        "junction": 305
+      },
+      "tolerance": {
+        "heat_rate": 1e-08,
+        "junction": 1e-09
+      }
+    },
+    {
+      "name": "invalid da",
+      "kind": "closed_form",
+      "source": "Outside the stated range of da. Reject before evaluating the observable.",
+      "param": {
+        "area": 0.2,
+        "da": 0,
+        "db": 0.02,
+        "ka": 0.5,
+        "kb": 2
+      },
+      "action": {
+        "left": 270,
+        "right": 300
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "invalid kb",
+      "kind": "closed_form",
+      "source": "Outside the stated range of kb. Reject before evaluating the observable.",
+      "param": {
+        "area": 0.2,
+        "da": 0.01,
+        "db": 0.02,
+        "ka": 0.5,
+        "kb": 0
+      },
+      "action": {
+        "left": 270,
+        "right": 300
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    }
+  ],
+  "ensure": [
+    [
+      "positive interface temperature",
+      "next.junction > 0"
+    ]
+  ],
+  "let": [
+    [
+      "ra",
+      "m^2*K/W",
+      "da/ka"
+    ],
+    [
+      "rb",
+      "m^2*K/W",
+      "db/kb"
+    ]
+  ]
+}

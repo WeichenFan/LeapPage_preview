@@ -1,0 +1,167 @@
+{
+  "format": "leapsim-law/1",
+  "name": "coherent_wave_peak",
+  "title": "Peak displacement after coherent superposition",
+  "about": "Two equal traveling waves have the same direction, frequency and polarization. A signed sinusoidal coefficient can change sign as phase changes. The observable is its nonnegative peak magnitude. The source is Moebs, Ling and Sanny, OpenStax University Physics Volume 1 (2016), §16.5 Eq. 16.13, magnitude of the sinusoidal coefficient https://openstax.org/books/university-physics-volume-1/pages/16-5-interference-of-waves",
+  "frame": "Each input amplitude is a length measured from equilibrium. Phase is the phase of the second component relative to the first in radians.",
+  "limits": [
+    "The waves keep a constant relative phase. Both amplitudes equal the declared single-wave amplitude. Incoherent waves, beats and reflections are excluded.",
+    "The phase window from -8 to 8 radians includes a full turn in each direction. The cancellation target uses the ideal point pi, represented to finite precision in the case."
+  ],
+  "param": {
+    "amplitude": [
+      "m",
+      0,
+      0.01,
+      "common peak displacement of each wave"
+    ]
+  },
+  "action": {
+    "phase": [
+      "rad",
+      -8,
+      8,
+      "relative phase of the second wave"
+    ]
+  },
+  "observable": {
+    "peak": [
+      "m",
+      "magnitude of the combined displacement amplitude"
+    ]
+  },
+  "observe": {
+    "peak": "2*amplitude*abs(cos(phase/2))"
+  },
+  "cases": [
+    {
+      "name": "aligned waves",
+      "kind": "closed_form",
+      "source": "Two aligned 3 mm displacements sum to a 6 mm peak.",
+      "param": {
+        "amplitude": 0.003
+      },
+      "action": {
+        "phase": 0
+      },
+      "value": {
+        "peak": 0.006
+      },
+      "tolerance": {
+        "peak": 1e-11
+      }
+    },
+    {
+      "name": "one third turn",
+      "kind": "closed_form",
+      "source": "The vectors form a 120 degree angle. Their resultant has the same 3 mm length as either component by the cosine rule.",
+      "param": {
+        "amplitude": 0.003
+      },
+      "action": {
+        "phase": 2.0943951023931953
+      },
+      "value": {
+        "peak": 0.003
+      },
+      "tolerance": {
+        "peak": 1e-11
+      }
+    },
+    {
+      "name": "opposition",
+      "kind": "closed_form",
+      "source": "Opposing vectors cancel in the ideal real model. The decimal phase approximation leaves an insignificant residual relative to the stated tolerance.",
+      "param": {
+        "amplitude": 0.003
+      },
+      "action": {
+        "phase": 3.141592653589793
+      },
+      "value": {
+        "peak": 0
+      },
+      "tolerance": {
+        "peak": 1e-11
+      }
+    },
+    {
+      "name": "two thirds turn",
+      "kind": "closed_form",
+      "source": "A 240 degree phase difference is equivalent to negative 120 degrees. The resultant is positive 3 mm despite the negative signed coefficient.",
+      "param": {
+        "amplitude": 0.003
+      },
+      "action": {
+        "phase": 4.1887902047863905
+      },
+      "value": {
+        "peak": 0.003
+      },
+      "tolerance": {
+        "peak": 1e-11
+      }
+    },
+    {
+      "name": "negative quarter turn",
+      "kind": "closed_form",
+      "source": "Two orthogonal components of 5 mm each produce a peak of sqrt(50) mm.",
+      "param": {
+        "amplitude": 0.005
+      },
+      "action": {
+        "phase": -1.5707963267948966
+      },
+      "value": {
+        "peak": 0.007071067811865475
+      },
+      "tolerance": {
+        "peak": 1e-11
+      }
+    },
+    {
+      "name": "reject amplitude -0.002",
+      "kind": "closed_form",
+      "source": "A negative peak would conflate phase and amplitude. Reject before evaluating the observables.",
+      "param": {
+        "amplitude": -0.002
+      },
+      "action": {
+        "phase": 0
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject phase 8.125",
+      "kind": "closed_form",
+      "source": "The measurement falls outside the declared phase window. Reject before evaluating the observables.",
+      "param": {
+        "amplitude": 0.003
+      },
+      "action": {
+        "phase": 8.125
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    }
+  ],
+  "ensure": [
+    [
+      "nonnegative magnitude",
+      "next.peak >= 0"
+    ],
+    [
+      "triangle bound",
+      "next.peak <= 2*amplitude"
+    ]
+  ]
+}

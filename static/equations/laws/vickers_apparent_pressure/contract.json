@@ -1,0 +1,233 @@
+{
+  "format": "leapsim-law/1",
+  "name": "vickers_apparent_pressure",
+  "title": "Pressure inferred from a Vickers impression",
+  "about": "The two projected diagonals determine an ideal sloping face area for a 136-degree Vickers pyramid. Dividing peak load by that area gives an apparent contact pressure in SI. Source: University of Cambridge DoITPoMS, Mechanical Testing of Metals (2018), Indentation Hardness Measurement, Eq. (12), ideal pyramid geometry. Inputs here are in N and m and the result in Pa. https://www.doitpoms.ac.uk/tlplib/mechanical_testing_metals/indentation.php",
+  "frame": "Compression is positive. The normal load is the peak test force. Both positive lengths are measured in the sample plane after release, along the two diagonals of the same impression.",
+  "limits": [
+    "Flat metal sample and rigid indenter. Ignore elastic recovery, substrate effects, material pile-up and sink-in. This geometric estimate cannot determine yield strength or friction.",
+    "The larger diagonal may exceed the smaller by at most one sixteenth in this demonstration. This is a chosen shape filter, not a metrology standard.",
+    "Use a calibrated residual imprint and newtons. A conventional Vickers hardness number uses kgf and square millimetres."
+  ],
+  "param": {
+    "load": [
+      "N",
+      2,
+      12,
+      "peak compressive load"
+    ]
+  },
+  "action": {
+    "diagonal_a": [
+      "m",
+      5e-05,
+      0.0002,
+      "first projected residual diagonal"
+    ],
+    "diagonal_b": [
+      "m",
+      5e-05,
+      0.0002,
+      "second projected residual diagonal"
+    ]
+  },
+  "const": {
+    "face_factor": [
+      "1",
+      1.8543677091335748,
+      "Rounded value of twice the sine of 68 degrees from the 136-degree face angle."
+    ]
+  },
+  "require": [
+    [
+      "near square imprint",
+      "16*max(diagonal_a,diagonal_b) <= 17*min(diagonal_a,diagonal_b)"
+    ]
+  ],
+  "let": [
+    [
+      "mean_diagonal",
+      "m",
+      "(diagonal_a+diagonal_b)/2"
+    ]
+  ],
+  "observable": {
+    "diagonal": [
+      "m",
+      "mean projected diagonal"
+    ],
+    "pressure": [
+      "Pa",
+      "force per inferred sloping contact area"
+    ]
+  },
+  "observe": {
+    "diagonal": "mean_diagonal",
+    "pressure": "face_factor*load/mean_diagonal**2"
+  },
+  "ensure": [
+    [
+      "positive pressure",
+      "next.pressure >= 0"
+    ],
+    [
+      "mean within measured range",
+      "min(diagonal_a,diagonal_b) <= next.diagonal <= max(diagonal_a,diagonal_b)"
+    ]
+  ],
+  "bounds": "next/1",
+  "cases": [
+    {
+      "name": "two diagonals",
+      "kind": "closed_form",
+      "source": "The 98 and 102 micrometre readings average to 100 micrometres. Four triangular faces span a total sloped area of (100 micrometres)^2 divided by twice sin(68 degrees). Ten newtons give 1.854367709 GPa.",
+      "param": {
+        "load": 10
+      },
+      "action": {
+        "diagonal_a": 9.8e-05,
+        "diagonal_b": 0.000102
+      },
+      "value": {
+        "diagonal": 0.0001,
+        "pressure": 1854367709.1335747
+      },
+      "tolerance": {
+        "diagonal": 1e-15,
+        "pressure": 0.0001
+      }
+    },
+    {
+      "name": "swapped diagonals at half load",
+      "kind": "closed_form",
+      "source": "Interchanging the diagonal labels preserves the area. Halving the force halves the pressure.",
+      "param": {
+        "load": 5
+      },
+      "action": {
+        "diagonal_a": 0.000102,
+        "diagonal_b": 9.8e-05
+      },
+      "value": {
+        "diagonal": 0.0001,
+        "pressure": 927183854.5667874
+      },
+      "tolerance": {
+        "diagonal": 1e-15,
+        "pressure": 0.0001
+      }
+    },
+    {
+      "name": "large imprint",
+      "kind": "closed_form",
+      "source": "Doubling both dimensions of the ideal square at unchanged force quadruples its area. Pressure falls to one quarter of the 100 micrometre result.",
+      "param": {
+        "load": 10
+      },
+      "action": {
+        "diagonal_a": 0.0002,
+        "diagonal_b": 0.0002
+      },
+      "value": {
+        "diagonal": 0.0002,
+        "pressure": 463591927.2833937
+      },
+      "tolerance": {
+        "diagonal": 1e-15,
+        "pressure": 0.0001
+      }
+    },
+    {
+      "name": "similar small imprint",
+      "kind": "closed_form",
+      "source": "A half-size imprint under one quarter of the test force has the original pressure.",
+      "param": {
+        "load": 2.5
+      },
+      "action": {
+        "diagonal_a": 5e-05,
+        "diagonal_b": 5e-05
+      },
+      "value": {
+        "diagonal": 5e-05,
+        "pressure": 1854367709.1335747
+      },
+      "tolerance": {
+        "diagonal": 1e-15,
+        "pressure": 0.0001
+      }
+    },
+    {
+      "name": "tension",
+      "kind": "closed_form",
+      "source": "A negative force is tensile under this sign convention. Reject it.",
+      "param": {
+        "load": -10
+      },
+      "action": {
+        "diagonal_a": 0.0001,
+        "diagonal_b": 0.0001
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "millimetre input",
+      "kind": "closed_form",
+      "source": "Entering 0.1 millimetres as 0.1 metres exceeds the calibrated range.",
+      "param": {
+        "load": 10
+      },
+      "action": {
+        "diagonal_a": 0.1,
+        "diagonal_b": 0.1
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "unresolved diagonal",
+      "kind": "closed_form",
+      "source": "An unresolved zero length cannot define the contact area.",
+      "param": {
+        "load": 10
+      },
+      "action": {
+        "diagonal_a": 0,
+        "diagonal_b": 0.0001
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "distorted imprint",
+      "kind": "closed_form",
+      "source": "These two individually admissible lengths differ by a factor of two, violating the shape filter.",
+      "param": {
+        "load": 10
+      },
+      "action": {
+        "diagonal_a": 8e-05,
+        "diagonal_b": 0.00016
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    }
+  ]
+}

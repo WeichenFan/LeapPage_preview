@@ -1,0 +1,193 @@
+LeanSim
+Copyright 2026 The LeapSim Authors
+
+LeanSim includes the LeapCore physics engine and the LeapSim simulation module.
+
+See LICENSE for Apache-2.0 and THIRD_PARTY.md for source links and changes.
+Keep the original file headers, credits and permission texts with copies.
+
+Apache-2.0 code
+
+Lean as Policy (LEAP), by the same authors, lives in leapharness/leap/.
+LeapHarness and benchmarks/dual_x5_rl/ use it under Apache-2.0.
+
+Copyright 2026 PyRUA-Lean Contributors.
+LeapHarness uses calibration data in leapharness/adapters/isaac/setups.
+The HERON-WorldRUA adaptation in leapharness/runtime includes its original
+LICENSE and the notices and grants in leapharness/runtime/third_party.
+
+MuJoCo 3.3.7 solver, convex collision and box contact routines ported to
+leapcore/point/{_mujoco337.py,_convex337_cuda.py,mujoco337_step.py}.
+Copyright 2021, 2024 DeepMind Technologies Limited.
+Copyright 2016 Svetoslav Kolev
+
+NVlabs predicate and geometry queries adapted for NumPy in
+leapsim/adapters/franka_robotiq/predicates.py.
+Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+Cubic barrier and stiffness formulas adapted in leapcore/continuum/cubic.py
+and its assembly and reduction modules from st-tech/ppf-contact-solver.
+Copyright 2025 Ryoichi Ando (ZOZO, Inc.)
+See leapcore/continuum/LICENSE.ppf-contact-solver.
+
+Data and recordings
+
+Selected values under leapcore/materials/data include SI conversions and
+representative values from ranges. Each card records its sources and changes.
+  polymers.json – H. Li et al., Green Chem. 24 (2022), Table 5, CC BY 3.0
+  metals.json – Roberts, Engineering Materials Database, 6061-T6, CC BY 4.0
+  fluids.json – S. Akilu et al., Scientific Reports 14, 14829 (2024), CC BY 4.0
+                M. Jamil et al., Sustainability 14, 2430 (2022), CC BY 4.0
+https://creativecommons.org/licenses/by/3.0/
+https://creativecommons.org/licenses/by/4.0/
+
+The data in leapcore/data/hull_lib/physx_cooked.npz and its report, both
+asset_isaac_physx_query.json files and the adapter's fixture_joints records
+derive from external robot and object assets. See the source and non-commercial
+warning in leapcore/articulation/data/x5_assets.json. The MIT grant below
+covers software. Permission to redistribute these derivatives is unverified.
+
+The X5 model in leapcore/articulation/robots.py identifies the upstream
+robot description and actuator settings. The pitch reduction in
+leapsim/realism/pitch.py uses the articulation query. The X5 fallback in
+leapcore/sets/setmode3d/articulated.py also contains model parameters
+in the source. Their component origins remain unverified.
+
+For copies of docs/images/many retain *-credits.md, Apache-2.0.txt and
+DejaVu-LICENSE.txt. Keep the font notice with docs/images/feedback too.
+The kitchen grants below cover the software used for franka_kitchen_rollout,
+bowl_profiles, grasp_* and the earlier rollout and grasp GIFs in
+docs/images/examples. The inherited scene and demonstration terms are
+unverified. Hold redistribution of those recordings.
+
+The fruit_bowl recording is for non-commercial research under CC BY-NC-SA 4.0.
+Apple, scene and robot © 2026 NVIDIA Corporation under those terms.
+Bowl © 2026 NVIDIA Corporation, CC BY 4.0. Banana from YCB-Video,
+Copyright (c) 2017 Yu Xiang, MIT. Keep Hub-credits.md with its full grant.
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+case_lid shows a collision replay. Hub-credits.md credits X-Humanoid
+for the task and ArtVIP fixture (Apache-2.0), Franka Robotics GmbH
+for the robot description (2023, Apache-2.0) and Tong Wu et al. for
+OmniObject3D objects (CC BY 4.0). The separately checked Franka
+description 1.0.0 licence also contains BSD terms. See THIRD_PARTY.md.
+
+For case_lid and fruit_bowl, the input versions remain unverified.
+Hold redistribution of both recordings and their companion files.
+
+wave_turn shows recoloured collision hulls. Copyright 2025 Sharpa Group,
+Apache-2.0. Keep Wave-credits.md. See MuJoCo credits above.
+
+Hold the two-arm recordings alignment, paired_rulers, docs/fig/block-exchange.gif
+and docs/fig/showcase.gif under the asset warning above.
+
+Earlier source snapshots contained command and joint recordings in
+tests/fixtures/lhloop and scene records in tests/fixtures/t153/goal_audit.
+Their redistribution remains on hold pending confirmation of source terms.
+
+Hold the historical tables and summary from tests/harness/l1b/ created by
+tests/harness/l1b_audit.py until the input rights are verified and local run
+paths have been removed. The current harness omits those records.
+
+MIT code
+
+The segment intersection helper in leapsim/adapters/dual_x5/checker.py,
+the checker in benchmarks/trajectories/check_goals.py and the transcribed
+predicates in benchmarks/trajectories/goals use the following grant.
+
+MIT License
+
+Copyright (c) 2026 RoboDojo Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+SPlisHSPlasH formulas adapted for leapcore/continuum/dfsph.py
+
+The MIT License (MIT)
+
+Copyright (c) 2016 Jan Bender
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Kitchen task software
+
+MIT License
+
+Copyright (c) 2023 Lifelong Robot Learning
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+robosuite 1.4.1
+
+MIT License
+
+Copyright (c) 2022 Stanford Vision and Learning Lab and UT Robot Perception and Learning Lab
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The robosuite licence also credits the partial implementation of MuJoCo
+under Apache-2.0. See https://github.com/deepmind/mujoco and LICENSE.

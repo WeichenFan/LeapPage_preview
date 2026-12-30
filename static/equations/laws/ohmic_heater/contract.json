@@ -1,0 +1,184 @@
+{
+  "format": "leapsim-law/1",
+  "name": "ohmic_heater",
+  "title": "Electrical work in a resistive heater",
+  "about": "A constant current flows for a specified duration. The drop is resistive and electrical work is the integral of power over this interval. Source: Ling, Sanny and Moebs, OpenStax University Physics Volume 2, §9.4 eq 9.11 V=IR and §9.5 eqs 9.12 P=IV, 9.13 P=I²R at https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law and https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power",
+  "frame": "Passive sign convention. Current enters the positive voltage reference terminal. Power is positive into the heater.",
+  "limits": [
+    "Ideal linear resistor with fixed resistance. No inductance, switching or temperature dependence.",
+    "The converted electrical work is not a temperature rise. Conduction and other losses require a thermal model."
+  ],
+  "param": {
+    "resistance": [
+      "ohm",
+      1,
+      1000,
+      "resistance during the pulse"
+    ],
+    "duration": [
+      "s",
+      0.001,
+      10,
+      "length of the constant pulse"
+    ]
+  },
+  "action": {
+    "current": [
+      "A",
+      -10,
+      10,
+      "signed current"
+    ]
+  },
+  "observable": {
+    "drop": [
+      "V",
+      "voltage drop"
+    ],
+    "power": [
+      "W",
+      "rate of electrical work"
+    ],
+    "work": [
+      "J",
+      "energy dissipated in the pulse"
+    ]
+  },
+  "observe": {
+    "drop": "resistance*current",
+    "power": "resistance*current**2",
+    "work": "resistance*current**2*duration"
+  },
+  "cases": [
+    {
+      "name": "independent case 1",
+      "kind": "closed_form",
+      "source": "A reverse current of 3 A gives a drop of -12 V. In a quarter second 0.75 C passes through a 12 V difference, doing 9 J of work.",
+      "param": {
+        "resistance": 4,
+        "duration": 0.25
+      },
+      "action": {
+        "current": -3
+      },
+      "value": {
+        "drop": -12,
+        "power": 36,
+        "work": 9
+      },
+      "tolerance": {
+        "drop": 1e-09,
+        "power": 1e-09,
+        "work": 1e-09
+      }
+    },
+    {
+      "name": "independent case 2",
+      "kind": "closed_form",
+      "source": "Open current path. No charge passes and the drop vanishes.",
+      "param": {
+        "resistance": 4,
+        "duration": 0.25
+      },
+      "action": {
+        "current": 0
+      },
+      "value": {
+        "drop": 0,
+        "power": 0,
+        "work": 0
+      },
+      "tolerance": {
+        "drop": 1e-09,
+        "power": 1e-09,
+        "work": 1e-09
+      }
+    },
+    {
+      "name": "independent case 3",
+      "kind": "closed_form",
+      "source": "At 8 V, 0.5 C crosses in a quarter second. The electrical work is 4 J.",
+      "param": {
+        "resistance": 4,
+        "duration": 0.25
+      },
+      "action": {
+        "current": 2
+      },
+      "value": {
+        "drop": 8,
+        "power": 16,
+        "work": 4
+      },
+      "tolerance": {
+        "drop": 1e-09,
+        "power": 1e-09,
+        "work": 1e-09
+      }
+    },
+    {
+      "name": "independent case 4",
+      "kind": "closed_form",
+      "source": "At 15 V, 0.75 C crosses in half a second, so the pulse supplies 11.25 J.",
+      "param": {
+        "resistance": 10,
+        "duration": 0.5
+      },
+      "action": {
+        "current": 1.5
+      },
+      "value": {
+        "drop": 15,
+        "power": 22.5,
+        "work": 11.25
+      },
+      "tolerance": {
+        "drop": 1e-09,
+        "power": 1e-09,
+        "work": 1e-09
+      }
+    },
+    {
+      "name": "invalid resistance",
+      "kind": "closed_form",
+      "source": "Outside the stated range of resistance. Reject before evaluating the observable.",
+      "param": {
+        "resistance": 0,
+        "duration": 0.25
+      },
+      "action": {
+        "current": -3
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "invalid duration",
+      "kind": "closed_form",
+      "source": "Outside the stated range of duration. Reject before evaluating the observable.",
+      "param": {
+        "resistance": 4,
+        "duration": 0
+      },
+      "action": {
+        "current": -3
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    }
+  ],
+  "ensure": [
+    [
+      "dissipation",
+      "next.work >= 0"
+    ]
+  ]
+}

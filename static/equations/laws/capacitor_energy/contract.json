@@ -1,0 +1,142 @@
+{
+  "format": "leapsim-law/1",
+  "name": "capacitor_energy",
+  "title": "Voltage and field energy at fixed charge",
+  "about": "Charging an ideal capacitor from zero builds the potential linearly. The area under the voltage versus charge curve is the stored energy. Source: Ling, Sanny and Moebs, OpenStax University Physics Volume 2, §8.3 eq 8.10 U=QV/2=Q²/(2C) at https://openstax.org/books/university-physics-volume-2/pages/8-3-energy-stored-in-a-capacitor",
+  "frame": "Charge is signed on the reference plate. Voltage is its potential relative to the opposite plate.",
+  "limits": [
+    "Fixed positive linear capacitance. No leakage, polarization history, breakdown, or edge corrections.",
+    "The range is a calculation domain. It does not specify a hardware rating."
+  ],
+  "param": {
+    "capacitance": [
+      "F",
+      1e-06,
+      0.01,
+      "constant differential capacitance"
+    ]
+  },
+  "action": {
+    "charge": [
+      "C",
+      -0.02,
+      0.02,
+      "charge on the reference plate"
+    ]
+  },
+  "observable": {
+    "voltage": [
+      "V",
+      "reference plate voltage"
+    ],
+    "energy": [
+      "J",
+      "stored electric energy"
+    ]
+  },
+  "observe": {
+    "voltage": "charge/capacitance",
+    "energy": "charge**2/(2*capacitance)"
+  },
+  "cases": [
+    {
+      "name": "independent case 1",
+      "kind": "closed_form",
+      "source": "At -3 V the average potential along the charging ramp is -1.5 V for -6 mC, so the work is 9 mJ.",
+      "param": {
+        "capacitance": 0.002
+      },
+      "action": {
+        "charge": -0.006
+      },
+      "value": {
+        "voltage": -3,
+        "energy": 0.009
+      },
+      "tolerance": {
+        "voltage": 1e-09,
+        "energy": 1e-11
+      }
+    },
+    {
+      "name": "independent case 2",
+      "kind": "closed_form",
+      "source": "No charge gives zero potential difference and zero electric energy.",
+      "param": {
+        "capacitance": 0.002
+      },
+      "action": {
+        "charge": 0
+      },
+      "value": {
+        "voltage": 0,
+        "energy": 0
+      },
+      "tolerance": {
+        "voltage": 1e-09,
+        "energy": 1e-11
+      }
+    },
+    {
+      "name": "independent case 3",
+      "kind": "closed_form",
+      "source": "Ramping to 6 V at 12 mC takes 3 V times 12 mC of work.",
+      "param": {
+        "capacitance": 0.002
+      },
+      "action": {
+        "charge": 0.012
+      },
+      "value": {
+        "voltage": 6,
+        "energy": 0.036
+      },
+      "tolerance": {
+        "voltage": 1e-09,
+        "energy": 1e-11
+      }
+    },
+    {
+      "name": "independent case 4",
+      "kind": "closed_form",
+      "source": "Doubling capacitance at the same 12 mC halves the final voltage and the charging work.",
+      "param": {
+        "capacitance": 0.004
+      },
+      "action": {
+        "charge": 0.012
+      },
+      "value": {
+        "voltage": 3,
+        "energy": 0.018
+      },
+      "tolerance": {
+        "voltage": 1e-09,
+        "energy": 1e-11
+      }
+    },
+    {
+      "name": "invalid capacitance",
+      "kind": "closed_form",
+      "source": "Outside the stated range of capacitance. Reject before evaluating the observable.",
+      "param": {
+        "capacitance": 0
+      },
+      "action": {
+        "charge": -0.006
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    }
+  ],
+  "ensure": [
+    [
+      "nonnegative energy",
+      "next.energy >= 0"
+    ]
+  ]
+}

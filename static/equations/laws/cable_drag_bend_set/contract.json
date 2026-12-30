@@ -1,0 +1,559 @@
+{
+  "format": "leapsim-law/1",
+  "name": "cable_drag_bend_set",
+  "title": "Trailing polymer robot cable sliding drag and inelastic bending-curvature set",
+  "about": "One-step haul displacement s_cab, haul velocity v_cab, and signed permanent polymer sheath curvature set kappa_set of a trailing robot cable under pull force F_pull and signed guide curvature kappa_cmd. Signed curvature kappa_set and signed bending moment M_bend are promised directly; event curl_snag uses closed outer threshold abs(next.kappa_set) >= kap_snag_c.",
+  "frame": "Haul coordinate +s_cab and forward velocity v_cab >= 0 follow the robot pull vector along the floor; signed curvature kappa (1/m) and elastic moment M_bend (N*m) are positive for left-hand floor bends and negative for right-hand bends.",
+  "limits": [
+    "Forward sliding regime v_cab in [0.0, 1.5] m/s without static-stiction reversal within the step",
+    "Moderate sheath bending curvature kappa_set in [-8.0, 8.0] 1/m with step dt <= tau_set keeping elastic moment slope >= 0.5*EI_bend > 0",
+    "Lumped trailing cable segment mass m_cab in [0.05, 10.0] kg without aerial catenary whip waves"
+  ],
+  "const": {
+    "s_min_c": [
+      "m",
+      -2.0,
+      "minimum cable haul position"
+    ],
+    "s_max_c": [
+      "m",
+      2.0,
+      "maximum cable haul position"
+    ],
+    "v_max_c": [
+      "m/s",
+      1.5,
+      "maximum cable haul speed"
+    ],
+    "kap_max_c": [
+      "1/m",
+      8.0,
+      "maximum sheath curvature magnitude"
+    ],
+    "kap_snag_c": [
+      "1/m",
+      4.0,
+      "high residual curl snag warning curvature"
+    ]
+  },
+  "state": {
+    "s_cab": [
+      "m",
+      -2.0,
+      2.0,
+      "cable haul displacement along floor"
+    ],
+    "v_cab": [
+      "m/s",
+      0.0,
+      1.5,
+      "forward cable sliding velocity"
+    ],
+    "kappa_set": [
+      "1/m",
+      -8.0,
+      8.0,
+      "signed inelastic polymer sheath permanent bending curvature"
+    ]
+  },
+  "param": {
+    "m_cab": [
+      "kg",
+      0.05,
+      10.0,
+      "active trailing cable segment mass"
+    ],
+    "F_norm": [
+      "N",
+      1.0,
+      300.0,
+      "normal contact load of cable against floor"
+    ],
+    "mu_cab": [
+      "1",
+      0.05,
+      0.9,
+      "polymer jacket-to-floor kinetic friction coefficient"
+    ],
+    "c_slide": [
+      "N*s/m",
+      0.5,
+      200.0,
+      "viscous polymer shear drag coefficient"
+    ],
+    "EI_bend": [
+      "N*m^2",
+      0.001,
+      2.0,
+      "cable flexural rigidity EI"
+    ],
+    "tau_set": [
+      "s",
+      0.02,
+      50.0,
+      "polymer sheath bend-set relaxation time"
+    ],
+    "dt": [
+      "s",
+      1e-05,
+      0.05,
+      "time step"
+    ]
+  },
+  "action": {
+    "F_pull": [
+      "N",
+      0.0,
+      300.0,
+      "applied robot tether pull force"
+    ],
+    "kappa_cmd": [
+      "1/m",
+      -8.0,
+      8.0,
+      "signed imposed floor-corner or guide routing curvature"
+    ]
+  },
+  "observable": {
+    "F_drag": [
+      "N",
+      "total resisting floor friction, bend-entry, and viscous cable drag"
+    ],
+    "M_bend": [
+      "N*m",
+      "signed elastic sheath bending moment EI_bend*(kappa_cmd - next.kappa_set)"
+    ],
+    "P_diss": [
+      "W",
+      "frictional and viscous sliding power dissipated at cable-floor interface"
+    ]
+  },
+  "event": {
+    "curl_snag": [
+      "abs(next.kappa_set) >= kap_snag_c",
+      "permanent sheath curl reached tight-bend snag threshold +-4.0 1/m (closed outer boundary >= counts as 1)"
+    ]
+  },
+  "let": [
+    [
+      "d_kap",
+      "1/m",
+      "kappa_cmd - kappa_set"
+    ],
+    [
+      "r_kap",
+      "1/(m*s)",
+      "d_kap/(tau_set + dt)"
+    ],
+    [
+      "kap_next",
+      "1/m",
+      "kappa_set + dt*r_kap"
+    ],
+    [
+      "F_dry",
+      "N",
+      "mu_cab*F_norm"
+    ],
+    [
+      "F_bend",
+      "N",
+      "0.5*EI_bend*d_kap**2"
+    ],
+    [
+      "r_v",
+      "m/s^2",
+      "(F_pull - F_dry - F_bend - c_slide*v_cab)/(m_cab + dt*c_slide)"
+    ],
+    [
+      "v_next",
+      "m/s",
+      "v_cab + dt*r_v"
+    ],
+    [
+      "r_s",
+      "m/s",
+      "v_next"
+    ]
+  ],
+  "rate": {
+    "s_cab": "r_s",
+    "v_cab": "r_v",
+    "kappa_set": "r_kap"
+  },
+  "observe": {
+    "F_drag": "F_dry + F_bend + c_slide*v_next",
+    "M_bend": "EI_bend*(kappa_cmd - kap_next)",
+    "P_diss": "(F_dry + c_slide*v_next)*v_next"
+  },
+  "require": [
+    [
+      "positive_bend_relaxation_slope",
+      "dt <= tau_set"
+    ],
+    [
+      "forward_sliding_no_reversal",
+      "-4*dt*r_v <= v_max_c and -dt*r_v <= v_cab"
+    ],
+    [
+      "sterbenz_post_step_v_ceiling",
+      "4*dt*r_v <= v_max_c and dt*r_v <= v_max_c - v_cab"
+    ],
+    [
+      "sterbenz_post_step_s_ceiling",
+      "dt*r_s <= s_max_c - s_cab"
+    ]
+  ],
+  "conserve": [
+    [
+      "cable_linear_momentum",
+      "N*s",
+      "m_cab*v_cab",
+      "dt*(F_pull - next.F_drag)"
+    ],
+    [
+      "cable_haul_kinematics",
+      "m",
+      "s_cab",
+      "dt*next.v_cab"
+    ],
+    [
+      "sheath_curvature_relaxation",
+      "1/m",
+      "kappa_set",
+      "dt*(kappa_cmd - next.kappa_set)/tau_set"
+    ]
+  ],
+  "ensure": [
+    [
+      "state_bounds_preserved",
+      "s_min_c <= next.s_cab and next.s_cab <= s_max_c and 0 <= next.v_cab and next.v_cab <= v_max_c and -kap_max_c <= next.kappa_set and next.kappa_set <= kap_max_c"
+    ],
+    [
+      "curvature_contraction_bounds",
+      "min(kappa_set, kappa_cmd) <= next.kappa_set and next.kappa_set <= max(kappa_set, kappa_cmd)"
+    ],
+    [
+      "drag_constitutive_rounded_closure",
+      "(1 - 1e-12)*(mu_cab*F_norm + 0.5*EI_bend*(kappa_cmd - kappa_set)**2 + c_slide*next.v_cab) <= next.F_drag and next.F_drag <= (1 + 1e-12)*(mu_cab*F_norm + 0.5*EI_bend*(kappa_cmd - kappa_set)**2 + c_slide*next.v_cab)"
+    ],
+    [
+      "signed_bending_moment_rounded_closure",
+      "-1e-12*EI_bend*kap_max_c <= next.M_bend - EI_bend*(kappa_cmd - next.kappa_set) and next.M_bend - EI_bend*(kappa_cmd - next.kappa_set) <= 1e-12*EI_bend*kap_max_c"
+    ],
+    [
+      "sliding_dissipation_rounded_closure",
+      "0 <= next.P_diss and (1 - 1e-12)*(mu_cab*F_norm + c_slide*next.v_cab)*next.v_cab <= next.P_diss and next.P_diss <= (1 + 1e-12)*(mu_cab*F_norm + c_slide*next.v_cab)*next.v_cab"
+    ],
+    [
+      "curl_event_latch_and_closed_edge",
+      "curl_snag <= next.curl_snag and next.curl_snag <= 1 and (abs(next.kappa_set) < kap_snag_c or next.curl_snag >= 1) and (abs(next.kappa_set) >= kap_snag_c or next.curl_snag <= curl_snag)"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "exact_steady_haul_ni2020_8p5kg",
+      "kind": "closed_form",
+      "source": "Exact steady-haul interior fixed point matching Ni et al. 2020 (PMC7070635 Table 2 Order 11: 8.5 kg = 83.356525 N load at 5.0 mm/s, drag = 20.025566 N)",
+      "state": {
+        "s_cab": -0.2,
+        "v_cab": 0.005,
+        "kappa_set": 1.5,
+        "curl_snag": 0
+      },
+      "param": {
+        "m_cab": 0.8,
+        "F_norm": 83.356525,
+        "mu_cab": 0.24,
+        "c_slide": 4.0,
+        "EI_bend": 0.2,
+        "tau_set": 2.0,
+        "dt": 0.01
+      },
+      "action": {
+        "F_pull": 20.025566,
+        "kappa_cmd": 1.5
+      },
+      "steps": 1,
+      "value": {
+        "s_cab": -0.19995,
+        "v_cab": 0.005,
+        "kappa_set": 1.5,
+        "F_drag": 20.025566,
+        "M_bend": 0.0,
+        "P_diss": 0.10012783,
+        "curl_snag": 0
+      },
+      "tolerance": {
+        "s_cab": 1.9995e-12,
+        "v_cab": 1e-12,
+        "kappa_set": 1.5e-11,
+        "F_drag": 2.002557e-10,
+        "M_bend": 1e-12,
+        "P_diss": 1.001278e-12,
+        "curl_snag": 0
+      }
+    },
+    {
+      "name": "ni2020_21p5kg_positive_left_corner_snag",
+      "kind": "closed_form",
+      "source": "Ni et al. 2020 (PMC7070635 Table 2 Order 13: 21.5 kg = 210.9 N load) crossing positive +kap_snag_c = +4.0 1/m mid-step (3.92 -> 4.076, curl_snag: 0 -> 1)",
+      "state": {
+        "s_cab": 0.4,
+        "v_cab": 0.05,
+        "kappa_set": 3.92,
+        "curl_snag": 0
+      },
+      "param": {
+        "m_cab": 1.2,
+        "F_norm": 210.9,
+        "mu_cab": 0.28,
+        "c_slide": 12.0,
+        "EI_bend": 0.5,
+        "tau_set": 0.15,
+        "dt": 0.02
+      },
+      "action": {
+        "F_pull": 75.0,
+        "kappa_cmd": 5.25
+      },
+      "steps": 1,
+      "value": {
+        "s_cab": 0.405140493055556,
+        "v_cab": 0.257024652777778,
+        "kappa_set": 4.07647058823529,
+        "F_drag": 62.5785208333333,
+        "M_bend": 0.586764705882353,
+        "P_diss": 15.9705598614598,
+        "curl_snag": 1
+      },
+      "tolerance": {
+        "s_cab": 4.051405e-12,
+        "v_cab": 2.570247e-12,
+        "kappa_set": 4.076471e-11,
+        "F_drag": 6.257852e-10,
+        "M_bend": 5.867647e-12,
+        "P_diss": 1.597056e-10,
+        "curl_snag": 0
+      }
+    },
+    {
+      "name": "negative_bend_curl_snag_reverse_corner",
+      "kind": "closed_form",
+      "source": "Negative curvature branch crossing -kap_snag_c = -4.0 1/m mid-step (-3.9 -> -4.0444, curl_snag: 0 -> 1) exercising negative abs(next.kappa_set) branch",
+      "state": {
+        "s_cab": 0.1,
+        "v_cab": 0.25,
+        "kappa_set": -3.9,
+        "curl_snag": 0
+      },
+      "param": {
+        "m_cab": 0.5,
+        "F_norm": 40.0,
+        "mu_cab": 0.2,
+        "c_slide": 8.0,
+        "EI_bend": 0.4,
+        "tau_set": 0.2,
+        "dt": 0.025
+      },
+      "action": {
+        "F_pull": 5.0,
+        "kappa_cmd": -5.2
+      },
+      "steps": 1,
+      "value": {
+        "s_cab": 0.101483928571429,
+        "v_cab": 0.0593571428571429,
+        "kappa_set": -4.04444444444444,
+        "F_drag": 8.81285714285714,
+        "M_bend": -0.462222222222222,
+        "P_diss": 0.503043306122449,
+        "curl_snag": 1
+      },
+      "tolerance": {
+        "s_cab": 1.014839e-12,
+        "v_cab": 1e-12,
+        "kappa_set": 4.044444e-11,
+        "F_drag": 8.812857e-11,
+        "M_bend": 4.622222e-12,
+        "P_diss": 5.030433e-12,
+        "curl_snag": 0
+      }
+    },
+    {
+      "name": "latched_curl_persistence_after_straightening",
+      "kind": "closed_form",
+      "source": "Previously latched curl_snag = 1 remains latched when cable enters gentle opposite curve kappa_cmd = -0.5 1/m",
+      "state": {
+        "s_cab": 1.2,
+        "v_cab": 0.1,
+        "kappa_set": 1.0,
+        "curl_snag": 1
+      },
+      "param": {
+        "m_cab": 0.6,
+        "F_norm": 19.6133,
+        "mu_cab": 0.25,
+        "c_slide": 5.0,
+        "EI_bend": 0.1,
+        "tau_set": 1.0,
+        "dt": 0.005
+      },
+      "action": {
+        "F_pull": 12.0,
+        "kappa_cmd": -0.5
+      },
+      "steps": 1,
+      "value": {
+        "s_cab": 1.200759367,
+        "v_cab": 0.1518734,
+        "kappa_set": 0.992537313432836,
+        "F_drag": 5.775192,
+        "M_bend": -0.149253731343284,
+        "P_diss": 0.8600122871928,
+        "curl_snag": 1
+      },
+      "tolerance": {
+        "s_cab": 1.200759e-11,
+        "v_cab": 1.518734e-12,
+        "kappa_set": 9.925373e-12,
+        "F_drag": 5.775192e-11,
+        "M_bend": 1.492537e-12,
+        "P_diss": 8.600123e-12,
+        "curl_snag": 0
+      }
+    },
+    {
+      "name": "refused_dt_exceeds_sheath_relaxation_time",
+      "kind": "closed_form",
+      "source": "Violates positive_bend_relaxation_slope (dt <= tau_set) when dt = 0.05 s > tau_set = 0.05*0.9 = 0.045? Use dt = 0.05, tau_set = 0.04? Wait: tau_set >= 0.05, so test tau_set = 0.05? No: set param dt in [1e-5, 0.05], tau_set in [0.02, 50.0]!",
+      "state": {
+        "s_cab": 0.0,
+        "v_cab": 0.2,
+        "kappa_set": 0.5,
+        "curl_snag": 0
+      },
+      "param": {
+        "m_cab": 1.0,
+        "F_norm": 20.0,
+        "mu_cab": 0.2,
+        "c_slide": 5.0,
+        "EI_bend": 0.2,
+        "tau_set": 0.03,
+        "dt": 0.04
+      },
+      "action": {
+        "F_pull": 10.0,
+        "kappa_cmd": 1.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "s_cab": 0.0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "s_cab": 0
+      }
+    },
+    {
+      "name": "refused_backward_slip_reversal",
+      "kind": "closed_form",
+      "source": "Violates forward_sliding_no_reversal (-dt*r_v <= v_cab) when v_cab = 0.001 m/s and F_pull = 0 N under 200 N load",
+      "state": {
+        "s_cab": 0.0,
+        "v_cab": 0.001,
+        "kappa_set": 0.0,
+        "curl_snag": 0
+      },
+      "param": {
+        "m_cab": 1.0,
+        "F_norm": 200.0,
+        "mu_cab": 0.3,
+        "c_slide": 5.0,
+        "EI_bend": 0.2,
+        "tau_set": 1.0,
+        "dt": 0.01
+      },
+      "action": {
+        "F_pull": 0.0,
+        "kappa_cmd": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "s_cab": 0.0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "s_cab": 0
+      }
+    },
+    {
+      "name": "refused_velocity_step_ceiling",
+      "kind": "closed_form",
+      "source": "Violates sterbenz_post_step_v_ceiling (4*dt*r_v <= v_max_c) under sudden 300 N yank on light 0.05 kg cable",
+      "state": {
+        "s_cab": 0.0,
+        "v_cab": 0.2,
+        "kappa_set": 0.0,
+        "curl_snag": 0
+      },
+      "param": {
+        "m_cab": 0.05,
+        "F_norm": 5.0,
+        "mu_cab": 0.1,
+        "c_slide": 1.0,
+        "EI_bend": 0.1,
+        "tau_set": 1.0,
+        "dt": 0.01
+      },
+      "action": {
+        "F_pull": 250.0,
+        "kappa_cmd": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "s_cab": 0.0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "s_cab": 0
+      }
+    },
+    {
+      "name": "refused_position_corridor_ceiling",
+      "kind": "closed_form",
+      "source": "Violates sterbenz_post_step_s_ceiling (dt*r_s <= s_max_c - s_cab) near s_cab = 1.995 m",
+      "state": {
+        "s_cab": 1.995,
+        "v_cab": 1.0,
+        "kappa_set": 0.0,
+        "curl_snag": 0
+      },
+      "param": {
+        "m_cab": 1.0,
+        "F_norm": 20.0,
+        "mu_cab": 0.2,
+        "c_slide": 5.0,
+        "EI_bend": 0.1,
+        "tau_set": 1.0,
+        "dt": 0.01
+      },
+      "action": {
+        "F_pull": 9.0,
+        "kappa_cmd": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "s_cab": 1.995
+      },
+      "tolerance": {
+        "invalid": 0,
+        "s_cab": 0
+      }
+    }
+  ]
+}

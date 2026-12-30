@@ -1,0 +1,493 @@
+{
+  "format": "leapsim-law/1",
+  "name": "bistable_snap_latch",
+  "title": "Parallel guide-spring and cubic cantilever snap-fit bistable latch insertion dynamics",
+  "about": "One-step insertion displacement u_cell, velocity v_cell, and viscous dissipated energy E_diss of a snap-fit enclosure latch combining a parallel serpentine guide spring k_guide with a cantilever snap hook of amplitude F_hook_pk and apex stroke u_apex under insertion push force F_push, integrated with 2nd-order rational Pade-(0,2) Position Verlet (midpoint force evaluation at u_mid = u_cell + 0.5*dt*v_cell and L-stable 2nd-order damping).",
+  "frame": "Insertion coordinate +u advances from unengaged contact u_cell = 0 past hook ramp apex u_apex into locked retention pocket u_cell ~ 2*u_apex; positive F_push drives insertion while F_cell = F_spring + F_snap resists (or pulls into lock when F_cell < 0).",
+  "limits": [
+    "Elastic cantilever snap deflection within stroke u_cell in [0, 2.4*u_apex] without plastic root fracture",
+    "Viscous-regularized ramp sliding without dry-stiction deadlock",
+    "Step-size bound 4*dt^2*(k_guide + 5*F_hook_pk/u_apex) <= m_cell keeps 2nd-order Position Verlet energy oscillation bounded without artificial damping"
+  ],
+  "const": {
+    "u_min_c": [
+      "m",
+      0.0,
+      "minimum latch insertion stroke"
+    ],
+    "u_max_c": [
+      "m",
+      0.02,
+      "maximum latch insertion stroke"
+    ],
+    "v_min_c": [
+      "m/s",
+      -2.0,
+      "minimum latch rebound velocity"
+    ],
+    "v_max_c": [
+      "m/s",
+      2.0,
+      "maximum latch insertion velocity"
+    ],
+    "E_max_c": [
+      "J",
+      500.0,
+      "maximum cumulative dissipated energy"
+    ]
+  },
+  "state": {
+    "u_cell": [
+      "m",
+      0.0,
+      0.02,
+      "snap-fit latch insertion displacement"
+    ],
+    "v_cell": [
+      "m/s",
+      -2.0,
+      2.0,
+      "snap-fit latch insertion velocity"
+    ],
+    "E_diss": [
+      "J",
+      0.0,
+      500.0,
+      "cumulative guide and hook damping energy dissipated"
+    ]
+  },
+  "param": {
+    "m_cell": [
+      "kg",
+      0.01,
+      10.0,
+      "effective moving latch and cover mass"
+    ],
+    "k_guide": [
+      "N/m",
+      100.0,
+      50000.0,
+      "parallel serpentine guide-spring stiffness"
+    ],
+    "F_hook_pk": [
+      "N",
+      0.0,
+      200.0,
+      "cantilever snap-hook force amplitude (0 in pure guide-spring limit)"
+    ],
+    "u_apex": [
+      "m",
+      0.0005,
+      0.008,
+      "hook ramp apex stroke half-period"
+    ],
+    "c_damp": [
+      "N*s/m",
+      0.5,
+      500.0,
+      "viscous latch and ramp sliding damping"
+    ],
+    "dt": [
+      "s",
+      1e-05,
+      0.005,
+      "time step"
+    ]
+  },
+  "action": {
+    "F_push": [
+      "N",
+      -100.0,
+      200.0,
+      "applied assembly insertion or pull-out force"
+    ]
+  },
+  "observable": {
+    "F_spring": [
+      "N",
+      "parallel guide-spring restoring force k_guide*u_mid"
+    ],
+    "F_snap": [
+      "N",
+      "cantilever hook snap-through force (positive before apex, negative snap-in past apex)"
+    ],
+    "F_cell": [
+      "N",
+      "total static latch reaction force F_spring + F_snap at midpoint u_mid"
+    ]
+  },
+  "event": {
+    "latched": [
+      "next.u_cell >= 1.5*u_apex",
+      "hook passed snap-through valley into seated retention pocket"
+    ]
+  },
+  "let": [
+    [
+      "u_mid",
+      "m",
+      "u_cell + 0.5*dt*v_cell"
+    ],
+    [
+      "xi",
+      "1",
+      "u_mid/u_apex"
+    ],
+    [
+      "F_sp",
+      "N",
+      "k_guide*u_mid"
+    ],
+    [
+      "F_hk",
+      "N",
+      "F_hook_pk*xi*(1 - xi)*(2 - xi)"
+    ],
+    [
+      "F_tot",
+      "N",
+      "F_sp + F_hk"
+    ],
+    [
+      "dv",
+      "m/s",
+      "dt*(m_cell + 0.5*dt*c_damp)*(F_push - F_tot - c_damp*v_cell)/(m_cell**2 + m_cell*c_damp*dt + 0.5*c_damp**2*dt**2)"
+    ],
+    [
+      "v_next",
+      "m/s",
+      "v_cell + dv"
+    ],
+    [
+      "v_avg",
+      "m/s",
+      "0.5*(v_cell + v_next)"
+    ],
+    [
+      "du",
+      "m",
+      "dt*v_avg"
+    ],
+    [
+      "u_next",
+      "m",
+      "u_cell + du"
+    ],
+    [
+      "dE",
+      "J",
+      "dt*c_damp*v_avg**2"
+    ],
+    [
+      "E_next",
+      "J",
+      "E_diss + dE"
+    ]
+  ],
+  "next": {
+    "u_cell": "u_next",
+    "v_cell": "v_next",
+    "E_diss": "E_next"
+  },
+  "observe": {
+    "F_spring": "F_sp",
+    "F_snap": "F_hk",
+    "F_cell": "F_tot"
+  },
+  "require": [
+    [
+      "stroke_within_hook_envelope",
+      "u_cell <= 2.4*u_apex and 0 <= u_mid and u_mid <= 2.4*u_apex and du <= 2.4*u_apex - u_cell"
+    ],
+    [
+      "stable_latch_step",
+      "4*dt**2*(k_guide + 5*F_hook_pk/u_apex) <= m_cell"
+    ],
+    [
+      "post_step_u_within_range",
+      "u_min_c - u_cell <= du and du <= u_max_c - u_cell"
+    ],
+    [
+      "post_step_v_within_range",
+      "v_min_c - v_cell <= dv and dv <= v_max_c - v_cell"
+    ],
+    [
+      "post_step_E_within_range",
+      "dE <= E_max_c - E_diss"
+    ]
+  ],
+  "conserve": [
+    [
+      "latch_linear_momentum",
+      "kg*m/s",
+      "m_cell*v_cell",
+      "dt*(1 + 0.5*dt*c_damp/m_cell)*(F_push - next.F_cell - c_damp*next.v_cell)"
+    ],
+    [
+      "latch_symplectic_kinematics",
+      "m",
+      "u_cell",
+      "0.5*dt*(v_cell + next.v_cell)"
+    ],
+    [
+      "latch_damping_dissipation",
+      "J",
+      "E_diss",
+      "dt*c_damp*(0.5*(v_cell + next.v_cell))**2"
+    ]
+  ],
+  "ensure": [
+    [
+      "stroke_and_velocity_in_bounds",
+      "u_min_c <= next.u_cell and next.u_cell <= u_max_c and v_min_c <= next.v_cell and next.v_cell <= v_max_c"
+    ],
+    [
+      "dissipation_nondecreasing",
+      "E_diss <= next.E_diss and next.E_diss <= E_max_c"
+    ],
+    [
+      "parallel_force_superposition",
+      "next.F_spring + next.F_snap <= next.F_cell and next.F_cell <= next.F_spring + next.F_snap"
+    ],
+    [
+      "bistable_apex_sign_reversal",
+      "next.F_snap*((u_cell + 0.5*dt*v_cell) - u_apex)*(2*u_apex - (u_cell + 0.5*dt*v_cell)) <= 0 and next.F_spring >= 0"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "kappe_v22_bistable_insertion_peak",
+      "kind": "closed_form",
+      "source": "Kappe et al. 2022 (PMC9413997 Table 2 #2 V2.2, printed peak F_1 = 30.8 +- 1.2 N): midpoint rational xi = 0.4 (u_mid = 0.8 mm) giving F_cell = 30.86 N exact",
+      "state": {
+        "u_cell": 0.00079,
+        "v_cell": 0.1,
+        "E_diss": 0.0,
+        "latched": 0
+      },
+      "param": {
+        "m_cell": 0.2,
+        "k_guide": 7375.0,
+        "F_hook_pk": 65.0,
+        "u_apex": 0.002,
+        "c_damp": 10.0,
+        "dt": 0.0002
+      },
+      "action": {
+        "F_push": 35.0
+      },
+      "steps": 1,
+      "value": {
+        "u_cell": 0.0008103124300777189,
+        "v_cell": 0.10312430077718925,
+        "E_diss": 2.0629740783111023e-05,
+        "F_spring": 5.9,
+        "F_snap": 24.96,
+        "F_cell": 30.86,
+        "latched": 0
+      },
+      "tolerance": {
+        "u_cell": 1e-11,
+        "v_cell": 1e-11,
+        "E_diss": 1e-11,
+        "F_spring": 2.95e-10,
+        "F_snap": 1.25e-09,
+        "F_cell": 1.54e-09,
+        "latched": 0
+      }
+    },
+    {
+      "name": "kappe_v22_bistable_negative_snap_pocket",
+      "kind": "closed_form",
+      "source": "Kappe et al. 2022 (PMC9413997 Table 2 #2 V2.2, printed snap valley F_4 = -1.3 +- 1.6 N): midpoint rational xi = 1.6 (u_mid = 3.2 mm) giving F_cell = -1.36 N < 0 and latched = 1",
+      "state": {
+        "u_cell": 0.00318,
+        "v_cell": 0.2,
+        "E_diss": 0.01,
+        "latched": 0
+      },
+      "param": {
+        "m_cell": 0.2,
+        "k_guide": 7375.0,
+        "F_hook_pk": 65.0,
+        "u_apex": 0.002,
+        "c_damp": 10.0,
+        "dt": 0.0002
+      },
+      "action": {
+        "F_push": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "u_cell": 0.003219936319984159,
+        "v_cell": 0.199363199841592,
+        "E_diss": 0.010079745482693858,
+        "F_spring": 23.6,
+        "F_snap": -24.96,
+        "F_cell": -1.36,
+        "latched": 1
+      },
+      "tolerance": {
+        "u_cell": 1e-11,
+        "v_cell": 1e-11,
+        "E_diss": 1e-11,
+        "F_spring": 1.18e-09,
+        "F_snap": 1.25e-09,
+        "F_cell": 6.8e-11,
+        "latched": 0
+      }
+    },
+    {
+      "name": "kappe_v12_crossing_latch_near_step_ceiling",
+      "kind": "closed_form",
+      "source": "Kappe et al. 2022 (PMC9413997 Table 2 #0 V1.2) crossing 1.5*u_apex = 0.0030 m during step (0.00295 m -> 0.00304 m, latched 0 -> 1) near step ceiling",
+      "state": {
+        "u_cell": 0.00295,
+        "v_cell": 0.45,
+        "E_diss": 0.0,
+        "latched": 0
+      },
+      "param": {
+        "m_cell": 0.028,
+        "k_guide": 7375.0,
+        "F_hook_pk": 65.0,
+        "u_apex": 0.002,
+        "c_damp": 10.0,
+        "dt": 0.0002
+      },
+      "action": {
+        "F_push": 25.0
+      },
+      "steps": 1,
+      "value": {
+        "u_cell": 0.0030556680191823784,
+        "v_cell": 0.6066801918237826,
+        "E_diss": 0.000558286513896373,
+        "F_spring": 22.088125,
+        "F_snap": -24.333766640625,
+        "F_cell": -2.245641640625,
+        "latched": 1
+      },
+      "tolerance": {
+        "u_cell": 1e-11,
+        "v_cell": 3.01e-11,
+        "E_diss": 1e-11,
+        "F_spring": 1.09e-09,
+        "F_snap": 1.2e-09,
+        "F_cell": 1.08e-10,
+        "latched": 0
+      }
+    },
+    {
+      "name": "guide_spring_harmonic_oscillator_multistep_ode",
+      "kind": "closed_form",
+      "source": "Exact continuous-time analytical solution of m*u'' + c*u' + k_guide*u = F_push in the smooth guide-spring limit F_hook_pk = 0",
+      "state": {
+        "u_cell": 0.001,
+        "v_cell": 0.0,
+        "E_diss": 0.0,
+        "latched": 0
+      },
+      "param": {
+        "m_cell": 0.5,
+        "k_guide": 2000.0,
+        "F_hook_pk": 0.0,
+        "u_apex": 0.005,
+        "c_damp": 4.0,
+        "dt": 0.0005
+      },
+      "action": {
+        "F_push": 4.0
+      },
+      "steps": 30,
+      "let": [
+        [
+          "u_eq",
+          "F_push/k_guide"
+        ],
+        [
+          "gam",
+          "0.5*c_damp/m_cell"
+        ],
+        [
+          "wd",
+          "sqrt(k_guide/m_cell - gam**2)"
+        ],
+        [
+          "du0",
+          "u_cell - u_eq"
+        ]
+      ],
+      "value": {
+        "u_cell": "u_eq + exp(-gam*t)*(du0*cos(wd*t) + (gam*du0/wd)*sin(wd*t))",
+        "v_cell": "-exp(-gam*t)*((gam**2 + wd**2)*du0/wd)*sin(wd*t)"
+      },
+      "tolerance": {
+        "u_cell": 5e-05,
+        "v_cell": 0.003
+      },
+      "refine": 2,
+      "order": 0.9
+    },
+    {
+      "name": "refused_hook_stroke_envelope",
+      "kind": "closed_form",
+      "source": "violates stroke_within_hook_envelope because u_cell = 0.0049 m > 2.4*u_apex = 0.0048 m",
+      "state": {
+        "u_cell": 0.0049,
+        "v_cell": 0.0,
+        "E_diss": 0.0
+      },
+      "param": {
+        "m_cell": 0.2,
+        "k_guide": 7375.0,
+        "F_hook_pk": 65.0,
+        "u_apex": 0.002,
+        "c_damp": 10.0,
+        "dt": 0.0002
+      },
+      "action": {
+        "F_push": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "u_cell": 0.0049
+      },
+      "tolerance": {
+        "invalid": 0,
+        "u_cell": 0
+      }
+    },
+    {
+      "name": "refused_unstable_latch_step",
+      "kind": "closed_form",
+      "source": "violates stable_latch_step because 4*dt^2*(k_guide + 5*F_hook_pk/u_apex) = 0.02718 > m_cell = 0.026 kg",
+      "state": {
+        "u_cell": 0.001,
+        "v_cell": 0.0,
+        "E_diss": 0.0
+      },
+      "param": {
+        "m_cell": 0.026,
+        "k_guide": 7375.0,
+        "F_hook_pk": 65.0,
+        "u_apex": 0.002,
+        "c_damp": 10.0,
+        "dt": 0.0002
+      },
+      "action": {
+        "F_push": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "u_cell": 0.001
+      },
+      "tolerance": {
+        "invalid": 0,
+        "u_cell": 0
+      }
+    }
+  ]
+}

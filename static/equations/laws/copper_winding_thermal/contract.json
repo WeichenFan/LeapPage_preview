@@ -1,0 +1,265 @@
+{
+  "format": "leapsim-law/1",
+  "name": "copper_winding_thermal",
+  "title": "Lumped thermal balance of a copper motor winding with temperature-dependent resistance",
+  "about": "First-order thermal model of an electric motor stator winding carrying current I. Copper resistance increases linearly with winding temperature relative to T0 = 293.15 K, coupling Joule heating back to temperature while heat conducts linearly to the housing at Ta.",
+  "frame": "Scalar lumped winding temperature T. Joule power P_joule enters the winding positively; cooling heat flow Q_cool is positive from winding to housing when T > Ta.",
+  "limits": [
+    "single lumped winding temperature with no spatial hot-spot gradient across slots or end-turns",
+    "linear copper resistance law between 200 K and 550 K; skin/proximity AC eddy losses and iron core losses are excluded",
+    "constant thermal capacity C_th and housing conductance G_th; first-order explicit Euler step"
+  ],
+  "state": {
+    "T": [
+      "K",
+      200,
+      550,
+      "winding temperature"
+    ]
+  },
+  "observable": {
+    "R_elec": [
+      "ohm",
+      "winding electrical resistance at the start of the step"
+    ],
+    "P_joule": [
+      "W",
+      "Joule heating power generated in the winding during the step"
+    ],
+    "Q_cool": [
+      "W",
+      "heat flow from the winding to the housing during the step"
+    ]
+  },
+  "param": {
+    "C_th": [
+      "J/K",
+      0.5,
+      100000,
+      "thermal heat capacity of the copper winding"
+    ],
+    "G_th": [
+      "W/K",
+      0.01,
+      5000,
+      "thermal conductance from winding to housing"
+    ],
+    "Ta": [
+      "K",
+      200,
+      450,
+      "housing or ambient sink temperature"
+    ],
+    "R0": [
+      "ohm",
+      0.001,
+      500,
+      "winding resistance at reference temperature T0"
+    ],
+    "alpha_Cu": [
+      "1/K",
+      0.001,
+      0.006,
+      "temperature coefficient of resistance of copper"
+    ],
+    "dt": [
+      "s",
+      0.0001,
+      100,
+      "time step"
+    ]
+  },
+  "action": {
+    "I": [
+      "A",
+      -200,
+      200,
+      "winding phase or DC current"
+    ]
+  },
+  "const": {
+    "T0": [
+      "K",
+      293.15,
+      "IEC 60028 reference temperature for copper resistance (20 deg C)"
+    ]
+  },
+  "let": [
+    [
+      "R_w",
+      "ohm",
+      "R0*(1 + alpha_Cu*(T - T0))"
+    ],
+    [
+      "P_j",
+      "W",
+      "I**2*R_w"
+    ],
+    [
+      "Q_c",
+      "W",
+      "G_th*(T - Ta)"
+    ]
+  ],
+  "rate": {
+    "T": "(P_j - Q_c)/C_th"
+  },
+  "observe": {
+    "R_elec": "R_w",
+    "P_joule": "P_j",
+    "Q_cool": "Q_c"
+  },
+  "require": [
+    [
+      "stable cooling time step",
+      "dt*G_th <= C_th"
+    ],
+    [
+      "no thermal runaway conductance reversal",
+      "alpha_Cu*R0*I**2 < G_th"
+    ]
+  ],
+  "conserve": [
+    [
+      "winding thermal energy",
+      "J",
+      "C_th*T",
+      "dt*(P_j - Q_c)"
+    ]
+  ],
+  "ensure": [
+    [
+      "copper resistance remains positive",
+      "0 < next.R_elec"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "exponential heating toward coupled electro-thermal steady state",
+      "kind": "closed_form",
+      "source": "exact linear ODE C_th dT/dt = I^2 R0 (1 + alpha_Cu(T - T0)) - G_th(T - Ta) with G_eff = G_th - alpha_Cu R0 I^2",
+      "state": {
+        "T": 298.15
+      },
+      "param": {
+        "C_th": 40,
+        "G_th": 0.8,
+        "Ta": 298.15,
+        "R0": 2.5,
+        "alpha_Cu": 0.00393,
+        "dt": 0.1
+      },
+      "action": {
+        "I": 4
+      },
+      "steps": 600,
+      "let": [
+        [
+          "Geff",
+          "G_th - alpha_Cu*R0*I**2"
+        ],
+        [
+          "P_at_Ta",
+          "I**2*R0*(1 + alpha_Cu*(Ta - T0))"
+        ]
+      ],
+      "value": {
+        "T": "Ta + P_at_Ta/Geff*(1 - exp(-Geff*t/C_th))"
+      },
+      "tolerance": {
+        "T": 0.05
+      },
+      "refine": 3,
+      "order": 0.9
+    },
+    {
+      "name": "single step heating at 313.15 K and 4 A",
+      "kind": "closed_form",
+      "source": "exact rational single step: R_w = 2.5*(1 + 0.00393*20) = 2.6965 ohm, P_j = 43.144 W, Q_c = 12 W",
+      "state": {
+        "T": 313.15
+      },
+      "param": {
+        "C_th": 40,
+        "G_th": 0.8,
+        "Ta": 298.15,
+        "R0": 2.5,
+        "alpha_Cu": 0.00393,
+        "dt": 0.5
+      },
+      "action": {
+        "I": 4
+      },
+      "value": {
+        "T": 313.5393,
+        "R_elec": 2.6965,
+        "P_joule": 43.144,
+        "Q_cool": 12
+      },
+      "tolerance": {
+        "T": 1e-12,
+        "R_elec": 1e-12,
+        "P_joule": 1e-12,
+        "Q_cool": 1e-12
+      }
+    },
+    {
+      "name": "sub-reference cold startup at 233.15 K with reverse current",
+      "kind": "closed_form",
+      "source": "cold corner T = 233.15 K < T0 = 293.15 K (T - T0 = -60 K, R_w = 2.5*(1 - 0.2358) = 1.9105 ohm < R0) and I = -5 A",
+      "state": {
+        "T": 233.15
+      },
+      "param": {
+        "C_th": 50,
+        "G_th": 1,
+        "Ta": 233.15,
+        "R0": 2.5,
+        "alpha_Cu": 0.00393,
+        "dt": 0.5
+      },
+      "action": {
+        "I": -5
+      },
+      "value": {
+        "T": 233.627625,
+        "R_elec": 1.9105,
+        "P_joule": 47.7625,
+        "Q_cool": 0
+      },
+      "tolerance": {
+        "T": 1e-12,
+        "R_elec": 1e-12,
+        "P_joule": 1e-12,
+        "Q_cool": 1e-12
+      }
+    },
+    {
+      "name": "thermal runaway current above housing conductance limit is refused",
+      "kind": "closed_form",
+      "source": "alpha_Cu*R0*I^2 = 0.004*2.5*100 = 1.0 >= G_th = 0.8 violates thermal stability guard",
+      "state": {
+        "T": 300
+      },
+      "param": {
+        "C_th": 40,
+        "G_th": 0.8,
+        "Ta": 298.15,
+        "R0": 2.5,
+        "alpha_Cu": 0.004,
+        "dt": 0.5
+      },
+      "action": {
+        "I": 10
+      },
+      "value": {
+        "invalid": 1,
+        "T": 300
+      },
+      "tolerance": {
+        "invalid": 0,
+        "T": 0
+      }
+    }
+  ]
+}

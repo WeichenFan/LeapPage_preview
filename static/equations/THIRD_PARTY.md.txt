@@ -1,0 +1,246 @@
+# Third-party sources
+
+Keep [NOTICE](NOTICE), [LICENSE](LICENSE) and the original notices with copies.
+The credits below distinguish the software we distribute, data derived from external inputs,
+and software that users obtain separately. Source and gallery paths refer to the full checkout.
+See also the [kitchen adapter credits](leapsim/adapters/franka_kitchen/THIRD_PARTY.md).
+A code licence alone does not establish permission to share a model or recording.
+
+## Code in this repository
+
+| In-tree path | Source | Licence | What was taken / changed |
+| --- | --- | --- | --- |
+| `leapharness/` (including `leap/`), `benchmarks/dual_x5_rl/` | Lean as Policy (LEAP), by the LeanSim authors | Apache-2.0 | Planner, Lean checker, motion and action conversion. |
+| `leapharness/runtime/` | HERON-WorldRUA | Apache-2.0 with third-party components | Controller and policy integration. See the bundled [notices](leapharness/runtime/third_party/NOTICE.md) and [licence](leapharness/runtime/LICENSE). |
+| `leapharness/adapters/isaac/setups/` (`__init__.py`, `dual_x5_x5.json`) | PyRUA-Lean, `src/pyrualean/hosts/robodojo_{kinematics,sight,tools}.py` | Apache-2.0 | RoboDojo X5 setup calibration values; the loader is LeanSim code |
+| `leapsim/adapters/franka_robotiq/predicates.py` | NVlabs/RoboLab v0.3.3 @ dc33838, `robolab/core/task/{conditionals,predicate_logic,hull_check}.py`, `robolab/core/world/world_state.py` | Apache-2.0 | success predicates ported to NumPy for one environment; differences listed in the module docstring |
+| `leapsim/render/pi0_probe.py` (and the `openpi_vendor` package it loads, not in this repository) | openpi PyTorch pi0 (`models_pytorch/pi0_pytorch.py`, `gemma_pytorch.py`, patched transformers 4.53.2 modules) | Apache-2.0 | vendored unchanged except imports |
+| `leapcore/point/_mujoco337.py`, `leapcore/point/_convex337_cuda.py`, `leapcore/point/mujoco337_step.py` | MuJoCo 3.3.7 (solver `engine_solver.c`, `engine_util_solve.c`; convex collision and CCD; box-box collision `engine_collision_box.c`, Copyright 2016 Svetoslav Kolev), Copyright 2021, 2024 DeepMind Technologies Limited | Apache-2.0 | control flow ported to LeapCore's batched kernels; the adapted parts are marked in each file |
+| `leapsim/robots/luna/` (generated Luna model), `leapsim/robots/cards/` | our own model and cards built from public product data (sources per value in `leapsim/robots/luna/PROVENANCE.md` and in each card) | Apache-2.0 (as LeanSim) | no vendor description or mesh is included; the hand mounts follow the Sharpa Wave flange data |
+| `leapcore/continuum/cubic.py` (opt-in; with `cubic_reduction.py`, `cubic_assembly.py`) | [st-tech/ppf-contact-solver](https://github.com/st-tech/ppf-contact-solver) @ `07b507923058739423c31997543e51d207ff05b5`, Copyright 2025 Ryoichi Ando (ZOZO, Inc.); method after R. Ando, A Cubic Barrier with Elasticity-Inclusive Dynamic Stiffness, ACM Trans. Graph. 43(6), 2024, doi:10.1145/3687908 | Apache-2.0 (`leapcore/continuum/LICENSE.ppf-contact-solver`) | ported formulas: cubic barrier energy and derivatives (`kernels/barrier/cubic.hpp`), contact stiffness (`contact_stiffness.kernel.cpp`), shell strain-limiting barrier (`strainlimiting/shell_strain`); rewritten as batched float64 NumPy/CuPy with LeapCore's own StVK elements, inexact Newton, swept step limit and regularized friction. Nothing from the upstream Blender add-on (`blender_addon/`, `examples/blender/`, `addon_host_tests/`, GPL) is included |
+
+Copyright 2026 PyRUA-Lean Contributors. For the predicate port at revision `dc33838`,
+the upstream licence credits the following owner.
+Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+The X5 [actuator documentation](leapsim/realism/README.md) lists model
+assumptions and references. The hub reads locally supplied robot descriptions,
+task files and meshes. The distribution includes derived records listed below.
+JAX is optional for the CPU endurance scan.
+
+## Data and published methods in the opt-in breakage, heat, appliance and materials modules
+
+No third-party code is included in `leapcore.fracture`, `leapcore.thermal`, `leapcore.appliance`, `leapcore.materials`
+or their tests. The material cards copy individual property values (converted to SI) from published sources; every card
+lists its sources in `card.sources`. Sources under Creative Commons licences:
+
+| Values in | Source | Licence |
+| --- | --- | --- |
+| `leapcore/materials/data/polymers.json` (ABS, HDPE, LDPE, PA6, PA66, PC, PET, PP, PS, unplasticized PVC) | H. Li et al., Expanding plastics recycling technologies, Green Chem. 24 (2022), Table 5 | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); values converted to SI, ranges reduced to one value per field |
+| `leapcore/materials/data/metals.json` (one aluminium alloy subset) | Roberts, Engineering Materials Database (from MIL-HDBK-5J, 2003) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); subset converted to SI |
+| `leapcore/materials/data/fluids.json` (ethylene glycol, glycerol) | S. Akilu et al., Scientific Reports 14, 14829 (2024), Tables 1 and 2 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); temperatures converted to K |
+| `leapcore/materials/data/fluids.json` (two cards) | M. Jamil et al., Sustainability 14, 2430 (2022), Table 1 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); converted to SI |
+
+Appliance templates take ratings (power, volume, timing) from the product manuals, standards and published field
+measurements named in each `template.json`; no manual text or images are included. Clauses of the manual of one oven are restated in our own words with document and page. Published methods are reimplemented from the papers and cited where they are
+used, for example the knife pressing and slicing law of Atkins, Xu and Jeronimidis (2004), the tear formula of the
+ECSS-E-HB-32-20 handbook, and the snow and sand plasticity after Stomakhin et al. (2013) and Klar et al. (2016).
+
+## External installations
+
+Obtain full installations and original assets separately under their respective terms.
+For ports, derived data and gallery copies, see the other sections of this file.
+
+| What | Used for | Where | Licence |
+| --- | --- | --- | --- |
+| RoboDojo | benchmark tasks, robot description, official evaluator | github.com/RoboDojo-Benchmark/RoboDojo | MIT (code). Original robot and object asset bundles are separate. See the collision data note below. |
+| Isaac Sim 5.1 (NVIDIA) | official RoboDojo evaluation | NVIDIA | NVIDIA Isaac Sim licence |
+| KnowinAgent | robot kinematics and rig constants at run time (`$KNOWIN_PACKAGE_ROOT`) | github.com/Robo-Harness/KnowinAgent-for-RoboDojo | Apache-2.0 |
+| LIBERO | LIBERO benchmark tasks, demonstrations, success checks | github.com/Lifelong-Robot-Learning/LIBERO | MIT |
+| RLinf | RL training framework used by the LIBERO RL scripts | github.com/RLinf/RLinf | Apache-2.0 |
+| Sharpa Wave hand description (URDF, MJCF; Copyright 2025 Sharpa Group) | robot assets: `leapsim/robots/urdf.py` reads your checkout (`LEAPSIM_ROBOTS_SRC`) | github.com/sharpa-robotics/sharpa-urdf-usd-xml | Apache-2.0 (keep its LICENSE and NOTICE files with the checkout) |
+| MuJoCo | reference simulator for LIBERO | github.com/google-deepmind/mujoco | Apache-2.0 |
+| robosuite | LIBERO's robot environments | github.com/ARISE-Initiative/robosuite | MIT |
+| SAPIEN, OpenUSD (`usd-core`) | optional renderers / USD reading | PyPI | their own licences |
+
+## Dimensions measured on external meshes
+
+The files `tests/core/solids_*_reference.py` hold dimensions that we measured on external object meshes. Each file
+identifies its mesh by SHA-256. The meshes are not included, and we have not confirmed their terms.
+
+## RoboLab assets
+
+Supply a prepared USD asset mirror separately. The mirror builder required by
+`leapsim/adapters/franka_robotiq/fetch_assets.sh` is absent from this checkout.
+For local baking, see `python -m leapcore.assets.bake.v2 --help`. Supply a scan with
+`--scan` or a robot with `--robot NAME=path.usd`. With no inputs it processes zero assets. Check the
+[component table at dc33838](https://github.com/NVlabs/RoboLab/blob/dc33838/THIRD_PARTY_NOTICES.md#L51-L71)
+and any licence inside the asset folder. The terms vary by collection.
+For the fruit recording, see the gallery credits below.
+
+## Water in rectangular tanks
+
+The optional [DFSPH solver](leapcore/continuum/dfsph.py) adapts the pressure,
+wall, viscosity, surface tension and kernel formulas from
+[SPlisHSPlasH](https://github.com/InteractiveComputerGraphics/SPlisHSPlasH/tree/043c373094728d599f4b3999a043fe6520bae662/SPlisHSPlasH).
+Copyright © 2016 Jan Bender. See the [MIT licence](leapcore/continuum/SPlisHSPlasH-MIT.txt).
+
+The [dam-break benchmark](benchmarks/engine/liquid_bench.py) reads digitized
+observations from [PySPH](https://github.com/pypr/pysph/blob/master/pysph/examples/db_exp_data.py)
+for scoring only. The source is [Martin and Moyce, Figure 3](https://doi.org/10.1098/rsta.1952.0007).
+Supply the data file separately. The benchmark reads it as text.
+
+## Gallery recordings
+
+Keep the following credits with the [gallery](docs/gallery.md), including previews,
+posters, frames, input records and numerical series. The names below refer to
+`docs/images/many/` unless another directory is given. Keep the
+[Apache licence](docs/images/many/Apache-2.0.txt) and the
+[DejaVu notices](docs/images/many/DejaVu-LICENSE.txt) with the rendered text,
+including the separate feedback example in `docs/images/feedback/`.
+
+- `franka_kitchen_rollout`, `bowl_profiles`, `grasp_*` and the earlier rollout and grasp
+  GIFs in `docs/images/examples/` use [these kitchen sources](docs/images/many/LIBERO-credits.md).
+  LIBERO, Copyright (c) 2023 Lifelong Robot Learning.
+  robosuite 1.4.1, Copyright (c) 2022 Stanford Vision and Learning Lab and UT Robot Perception and Learning Lab.
+  The software grants appear in NOTICE. Hold redistribution of these recordings until
+  the inherited scene, model and demonstration terms have been checked against the inputs.
+- `fruit_bowl` and `case_lid` show collision surfaces and replay traces.
+  Keep [Hub-credits.md](docs/images/many/Hub-credits.md), including the YCB-Video MIT text.
+  The fruit recording is for non-commercial research under CC BY-NC-SA 4.0.
+  NVIDIA Corporation (2026) credits cover the apple, scene and robot under those terms
+  and the bowl under CC BY 4.0. The banana credit is Yu Xiang (2017).
+  The supplied case credits name X-Humanoid for the task and ArtVIP fixture (Apache-2.0),
+  Franka Robotics GmbH for the robot description (2023, Apache-2.0) and Tong Wu et al.
+  for the OmniObject3D objects (CC BY 4.0). The [ArtVIP dataset card][fixture] and
+  [object dataset licence][objects] give the corresponding dataset terms. The
+  [Franka description 1.0.0 licence][arm] also contains BSD terms. The recording
+  does not identify that release. For both films the input versions remain unverified.
+  Hold redistribution of both recordings and their companion files until the input
+  records and applicable component notices have been matched.
+- `wave_turn` shows recoloured collision hulls. Copyright 2025 Sharpa Group, Apache-2.0.
+  Keep the [Wave credits](docs/images/many/Wave-credits.md). The
+  [upstream notice](https://github.com/sharpa-robotics/sharpa-urdf-usd-xml/blob/87de65dc893569ea638a69853ef6340008898eb1/NOTICE.txt)
+  credits the MuJoCo authors named in NOTICE.
+- `alignment`, `paired_rulers`, `docs/fig/block-exchange.gif` and `docs/fig/showcase.gif`
+  show two-arm household runs. Treat them as subject to the source's non-commercial
+  warning below. Keep them on hold pending confirmation of the recording and input terms.
+  The X5 pitch and endurance plots show simulations of the [actuator model](leapsim/realism/README.md).
+  The soft contact films use the cubic barrier method credited above.
+
+[fixture]: https://huggingface.co/datasets/X-Humanoid/ArtVIP/tree/1fcf4184626a9eb06a8eaf9a019aacec27561306
+[objects]: https://github.com/omniobject3d/OmniObject3D/blob/main/README.md#license
+[arm]: https://github.com/frankarobotics/franka_description/blob/1.0.0/LICENSE
+
+Earlier source snapshots contained command and joint recordings in
+tests/fixtures/lhloop and scene records in tests/fixtures/t153/goal_audit.
+Their redistribution remains on hold pending confirmation of source terms.
+
+Hold the historical tables and summary from tests/harness/l1b/ created by
+tests/harness/l1b_audit.py until the input rights are verified and local run
+paths have been removed. The current harness omits those records.
+
+## RoboDojo code, collision data and demonstrations
+
+The upstream MIT licence covers code. See the full text in [NOTICE](NOTICE) and
+in each `benchmarks/trajectories/goals/*.json` under `source.licence_text`.
+Those records transcribe task predicates into declarative programs. The checker in
+`benchmarks/trajectories/check_goals.py` and the segment test in
+`leapsim/adapters/dual_x5/checker.py` adapt predicate helpers from
+`env/reward_manager/func_parser.py`. See their inline change notes.
+
+### Derived data with unresolved redistribution rights
+
+Run `python -m tests.contracts.asset_holds dist/*` from a full checkout to flag
+known records in wheels and source distributions. For a Git export, run
+`git -C . archive -o source.tar HEAD` then `python -m tests.contracts.asset_holds source.tar`.
+A nonzero exit requires review. The check covers named package records, selected
+recordings, test fixtures, generated tables and unchanged copies of the listed
+inputs. A clean result cannot establish permission to redistribute an archive.
+
+The [source card](leapcore/articulation/data/x5_assets.json) flags a non-commercial
+notice for the task assets. The dataset label alone does not establish the terms of
+each component. Hold redistribution of the following records until the source
+versions, asset terms and any required notices have been checked.
+
+- `leapcore/articulation/data/asset_isaac_physx_query.json` and its copy under
+  `leapsim/adapters/dual_x5/data/` record simulator queries on the X5 and Franka descriptions.
+  The `usd` field of each entry identifies the input.
+- `leapsim/adapters/dual_x5/fixture_joints/*/*/joints.json` contains extracted body and
+  joint parameters. The `source` field identifies the input file.
+- `leapcore/data/hull_lib/physx_cooked.npz` and `physx_cooked_report.json` store
+  collision data and the input mapping.
+
+The X5 model in `leapcore/articulation/robots.py` cites the X5A description,
+the camera properties from the query and actuator settings from the upstream
+robot configuration. The source card identifies the actuator revision.
+Check the embedded parameters as well as the files. In particular, the X5
+fallback in `leapcore/sets/setmode3d/articulated.py` contains its own masses,
+centres and inertias. Their component origins remain unverified.
+
+Removing the articulation query breaks the import of `leapsim/realism/pitch.py`.
+With `use_urdf=False`, `make_x5_tree` can still return an arm with different
+link properties. The adapter copy does not replace the articulation query.
+See the [package comparison](tests/contracts/asset_consumers.md) before
+changing which records ship.
+
+`leapcore/data/hull_lib/physx_cooked.npz` contains processed collision
+convexes and contact offsets for supported bodies. See
+[the library description](leapcore/model/hull_library.py) and
+[coverage](leapcore/data/hull_lib/physx_cooked_report.json). These are
+derived data. Keep the applicable attribution and terms from the source
+assets. The original USD, URDF, textures and demonstration archives for
+RoboDojo are separate inputs.
+
+The [charger example](docs/prepare_charger.md) reads locally supplied
+files from [RoboDojo-Benchmark/RoboDojo](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/tree/7289160159f99f9a65d3dc56921b053e14676326).
+The dataset card lists Apache-2.0. Check any asset-specific terms before
+sharing data. No demonstration frames or actions are included in this example.
+
+### LeapHarness with LEAP
+
+[LeapHarness](leapharness/README.md) adapts the live bridge and X5 pose integration
+from Lean as Policy (LEAP). The [planner and Lean checker](leapharness/leap/) are included in this repository.
+
+The LeapHarness runtime includes code adapted from
+[HERON-WorldRUA](https://github.com/Noetix-Robotics/HERON-WorldRUA/tree/52b0612f0c47ebacec9dfc50421c3a92acd9b5d1)
+under Apache-2.0. Its license and third-party notices accompany the runtime.
+
+The [X5 calibration profile](leapharness/leap/python/lap/adapters/arx_x5_robodojo.json)
+records the source robot configuration and simulation measurements used for
+the gripper and cameras. Its revision references identify calibration sources.
+The [installer configuration](leapharness/setup/dual_x5.env) specifies the evaluator and
+asset versions to download. Joint command limits are planning bounds.
+The profile does not report measured mechanical stops.
+
+The model service, RoboDojo assets and NVIDIA software have separate access and license terms.
+
+## Optional scientific software
+
+[MDAnalysis 2.11.0](https://github.com/MDAnalysis/mdanalysis/tree/package-2.11.0) supplies the coordinate reader and periodic distance calculation for the [crystal example](docs/crystal.md). Install it separately through the crystal extra. Its package license is LGPL-3.0-or-later. Follow the [project citation guidance](https://www.mdanalysis.org/citations/) and cite [Michaud-Agrawal et al. (2011)](https://doi.org/10.1002/jcc.21787) and [Gowers et al. (2016)](https://doi.org/10.25080/majora-629e541a-00e). The crystal coordinates are synthetic.
+
+[NablaPO](https://github.com/sailab-ai/NablaPO/tree/7519cca7154688844a46f1864e962f509298730f) is an external Apache-2.0 dependency of the [JAX adapter](benchmarks/nablapo/README.md). The independent PyTorch example uses action targets inspired by [Lu, Zhu, Lai, Xia and Chen (2026)](https://arxiv.org/abs/2611.39503). See the upstream [license](https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/LICENSE) and [notice](https://github.com/sailab-ai/NablaPO/blob/7519cca7154688844a46f1864e962f509298730f/NOTICE). No upstream trainer or MDAnalysis source is bundled here.
+
+## Plasma benchmarks
+
+The [geometry and forecast examples](benchmarks/plasma/README.md) use
+[UK Atomic Energy Authority FAIR-MAST Level 2](https://ukaea.github.io/fair-mast/level2-data.html).
+See S. Jackson et al., [*FAIR-MAST: A fusion device data management system*](https://doi.org/10.1016/j.softx.2024.101869),
+*SoftwareX* 27 (2024), 101869. The selected inputs, inventories and derived
+numerical results carry [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Changes include selection, rejection of incomplete frames, contour
+resampling, fitting, prediction and error summaries. Retain the credit,
+licence and description of modifications when sharing these data.
+
+[Daniel Burgess and the Columbia Fusion Research Center](https://github.com/d-burg/fusion-sim)
+developed `fusion-sim` (© 2026 Daniel Burgess, GPL-3.0-only).
+The [contour reader](leapsim/research/contours.py) accepts JSON from the
+standalone `lcfs_export` example at revision
+`41bb6963eecb2123486180ace67ad89ad2a275d4`.
+The upstream program and its exports are separate inputs.
+
+The optional [radial comparison](benchmarks/plasma/radial/README.md)
+uses the finite-volume modules from the separately installed
+[TORAX 0.3.3 package](https://pypi.org/project/torax/0.3.3/).
+See the [Apache 2.0 licence](https://github.com/google-deepmind/torax/blob/v0.3.3/LICENSE)
+and [Citrin et al. (2024)](https://arxiv.org/abs/2406.06718).

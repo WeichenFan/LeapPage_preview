@@ -1,0 +1,189 @@
+{
+  "format": "leapsim-law/1",
+  "name": "voltage_divider",
+  "title": "An unloaded resistive divider",
+  "about": "The source drives two resistors in series. With no load, one current sets both voltage drops. The midpoint is measured relative to the return. Source: Ling, Sanny and Moebs, OpenStax University Physics Volume 2, §10.2, series equation V=V1+V2+V3 at https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel §9.4 (9.11) V=IR https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law",
+  "frame": "The voltage is positive when the input is above the return. Positive current flows toward the return.",
+  "limits": [
+    "Two ideal linear resistors at fixed temperature with no source impedance, leads or parasitics.",
+    "The specified component and voltage ranges bound the numerical example. They are not equipment ratings.",
+    "An external load changes the lower branch and therefore the midpoint."
+  ],
+  "param": {
+    "upper": [
+      "ohm",
+      1,
+      1000,
+      "input to midpoint"
+    ],
+    "lower": [
+      "ohm",
+      1,
+      1000,
+      "midpoint to return"
+    ]
+  },
+  "action": {
+    "voltage": [
+      "V",
+      -48,
+      48,
+      "signed voltage from input terminal to return"
+    ]
+  },
+  "observable": {
+    "current": [
+      "A",
+      "series current"
+    ],
+    "midpoint": [
+      "V",
+      "midpoint voltage above return"
+    ],
+    "upper_drop": [
+      "V",
+      "input voltage above midpoint"
+    ]
+  },
+  "observe": {
+    "current": "voltage/(upper+lower)",
+    "midpoint": "voltage*lower/(upper+lower)",
+    "upper_drop": "voltage*upper/(upper+lower)"
+  },
+  "cases": [
+    {
+      "name": "independent case 1",
+      "kind": "closed_form",
+      "source": "Drops of 4 and 6 V sum to 10 V. Both segments carry 2 A.",
+      "param": {
+        "upper": 2,
+        "lower": 3
+      },
+      "action": {
+        "voltage": 10
+      },
+      "value": {
+        "current": 2,
+        "midpoint": 6,
+        "upper_drop": 4
+      },
+      "tolerance": {
+        "current": 1e-09,
+        "midpoint": 1e-09,
+        "upper_drop": 1e-09
+      }
+    },
+    {
+      "name": "independent case 2",
+      "kind": "closed_form",
+      "source": "A current of -1 A produces drops of -2 and -3 V that sum to -5 V.",
+      "param": {
+        "upper": 2,
+        "lower": 3
+      },
+      "action": {
+        "voltage": -5
+      },
+      "value": {
+        "current": -1,
+        "midpoint": -3,
+        "upper_drop": -2
+      },
+      "tolerance": {
+        "current": 1e-09,
+        "midpoint": 1e-09,
+        "upper_drop": 1e-09
+      }
+    },
+    {
+      "name": "independent case 3",
+      "kind": "closed_form",
+      "source": "Short the ideal source to get zero current and two zero drops.",
+      "param": {
+        "upper": 2,
+        "lower": 3
+      },
+      "action": {
+        "voltage": 0
+      },
+      "value": {
+        "current": 0,
+        "midpoint": 0,
+        "upper_drop": 0
+      },
+      "tolerance": {
+        "current": 1e-09,
+        "midpoint": 1e-09,
+        "upper_drop": 1e-09
+      }
+    },
+    {
+      "name": "independent case 4",
+      "kind": "closed_form",
+      "source": "With equal resistances the midpoint bisects the applied voltage and 6 V across 5 ohm draws 1.2 A.",
+      "param": {
+        "upper": 5,
+        "lower": 5
+      },
+      "action": {
+        "voltage": 12
+      },
+      "value": {
+        "current": 1.2,
+        "midpoint": 6,
+        "upper_drop": 6
+      },
+      "tolerance": {
+        "current": 1e-09,
+        "midpoint": 1e-09,
+        "upper_drop": 1e-09
+      }
+    },
+    {
+      "name": "invalid upper",
+      "kind": "closed_form",
+      "source": "Outside the stated range of upper. Reject before evaluating the observable.",
+      "param": {
+        "upper": 0,
+        "lower": 3
+      },
+      "action": {
+        "voltage": 10
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "invalid lower",
+      "kind": "closed_form",
+      "source": "Outside the stated range of lower. Reject before evaluating the observable.",
+      "param": {
+        "upper": 2,
+        "lower": 0
+      },
+      "action": {
+        "voltage": 10
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    }
+  ],
+  "ensure": [
+    [
+      "voltage balance upper",
+      "next.midpoint + next.upper_drop <= voltage"
+    ],
+    [
+      "voltage balance lower",
+      "next.midpoint + next.upper_drop >= voltage"
+    ]
+  ]
+}

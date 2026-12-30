@@ -1,0 +1,77 @@
+{
+  "format": "leapsim-law/1",
+  "name": "stribeck_joint",
+  "title": "Joint with static, Coulomb and viscous friction (Stribeck curve)",
+  "about": "One rotating joint. The friction torque falls from the static to the Coulomb value with the speed as exp(-(w/ws)^2), and a viscous part grows with the speed. The sign of the speed is smoothed to tanh(w/w0). The speed is taken from the torques at the start of the step, the angle from the new speed.",
+  "limits": [
+    "the smoothed joint has no true sticking, and speed can exceed w0 even under a load below Ts",
+    "no memory of the contact: no presliding spring, no growth of the static torque with the time at rest",
+    "Ts, Tc, ws and b do not change with load, temperature or wear",
+    "the time step has to resolve w0: a small w0 needs a small dt"
+  ],
+  "state": {"q": ["rad", -1e6, 1e6, "angle"], "w": ["rad/s", -1000, 1000, "speed"]},
+  "param": {
+    "J": ["kg*m^2", 1e-6, 1000, "inertia"],
+    "Tc": ["N*m", 0, 1000, "Coulomb torque"],
+    "Ts": ["N*m", 0, 1000, "static torque"],
+    "ws": ["rad/s", 1e-3, 100, "Stribeck speed"],
+    "w0": ["rad/s", 1e-5, 10, "speed at which the friction has 76 % of its value"],
+    "b": ["N*m*s/rad", 0, 1000, "viscous friction"],
+    "dt": ["s", 1e-6, 0.1]
+  },
+  "action": {"tau": ["N*m", -1e4, 1e4, "motor torque"]},
+  "observable": {"Tf": ["N*m", "friction torque at the start of the step"]},
+  "let": [
+    ["level", "N*m", "Tc + (Ts - Tc)*exp(-(w/ws)**2)"],
+    ["friction", "N*m", "level*tanh(w/w0) + b*w"]
+  ],
+  "next": {"w": "w + dt/J*(tau - friction)", "q": "q + dt*next.w"},
+  "observe": {"Tf": "friction"},
+  "require": [
+    ["static above Coulomb", "Tc <= Ts"],
+    ["time step resolves the friction", "dt*(Ts/w0 + b) <= J"]
+  ],
+  "ensure": [
+    ["level is not above static", "level <= Ts"],
+    ["level is not below Coulomb", "Tc <= level"]
+  ],
+  "cases": [
+    {
+      "name": "coasting under Coulomb friction",
+      "kind": "closed_form",
+      "source": "J dw/dt = -Tc for speeds far above w0",
+      "state": {"q": 0, "w": 10},
+      "param": {"J": 0.1, "Tc": 0.2, "Ts": 0.2, "ws": 0.1, "w0": 0.001, "b": 0, "dt": 1e-4},
+      "action": {"tau": 0},
+      "steps": 10000,
+      "value": {"w": "w - Tc/J*t", "q": "w*t - Tc/J*t**2/2", "Tf": "Tc"},
+      "tolerance": {"w": 1e-9, "q": 2e-4, "Tf": 1e-12}
+    },
+    {
+      "name": "spinning up to the viscous limit",
+      "kind": "closed_form",
+      "source": "J dw/dt = tau - Tc - b*w for speeds far above ws and w0",
+      "state": {"q": 0, "w": 5},
+      "param": {"J": 0.1, "Tc": 0.2, "Ts": 0.5, "ws": 0.5, "w0": 0.01, "b": 0.05, "dt": 1e-4},
+      "action": {"tau": 1.2},
+      "steps": 10000,
+      "let": [["wend", "(tau - Tc)/b"]],
+      "value": {"w": "wend + (w - wend)*exp(-b*t/J)"},
+      "tolerance": {"w": 1e-3},
+      "refine": 2,
+      "order": 0.9
+    },
+    {
+      "name": "steady speed under a load above the Coulomb torque",
+      "kind": "closed_form",
+      "source": "tau = Tc + (Ts - Tc)*exp(-(w/ws)^2) + b*w at constant speed, solved for w",
+      "state": {"q": 0, "w": 0.8},
+      "param": {"J": 0.1, "Tc": 0.2, "Ts": 0.5, "ws": 0.5, "w0": 0.001, "b": 0.3, "dt": 1e-4},
+      "action": {"tau": 0.5},
+      "steps": 80000,
+      "let": [["wend", {"solve": "Tc + (Ts - Tc)*exp(-(z/ws)**2) + b*z - tau", "for": "z", "between": [0.8, 1.2]}]],
+      "value": {"w": "wend", "Tf": "tau"},
+      "tolerance": {"w": 1e-6, "Tf": 1e-6}
+    }
+  ]
+}

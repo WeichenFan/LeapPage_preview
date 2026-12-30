@@ -1,0 +1,201 @@
+{
+  "format": "leapsim-law/1",
+  "name": "parallel_resistors",
+  "title": "Current sharing between two resistors",
+  "about": "Two branches share a terminal voltage. Their conductances add. Equivalent resistance is computed as product over sum. Source: Ling, Sanny and Moebs, OpenStax University Physics Volume 2, §10.2, eq 10.3 at https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel, Rp reciprocal of sum of reciprocals of the branch resistances. §9.4 (9.11) V=IR https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law",
+  "frame": "The voltage is positive when the input is above the return. Positive current flows toward the return.",
+  "limits": [
+    "Two ideal linear resistors at fixed temperature with no source impedance, leads or parasitics.",
+    "The specified component and voltage ranges bound the numerical example. They are not equipment ratings."
+  ],
+  "param": {
+    "ra": [
+      "ohm",
+      1,
+      1000,
+      "first branch resistance"
+    ],
+    "rb": [
+      "ohm",
+      1,
+      1000,
+      "second branch resistance"
+    ]
+  },
+  "action": {
+    "voltage": [
+      "V",
+      -48,
+      48,
+      "signed voltage from input terminal to return"
+    ]
+  },
+  "observable": {
+    "equivalent": [
+      "ohm",
+      "equivalent resistance"
+    ],
+    "total": [
+      "A",
+      "source current"
+    ],
+    "first": [
+      "A",
+      "first branch current"
+    ],
+    "second": [
+      "A",
+      "second branch current"
+    ]
+  },
+  "observe": {
+    "equivalent": "ra*rb/(ra+rb)",
+    "total": "voltage/ra + voltage/rb",
+    "first": "voltage/ra",
+    "second": "voltage/rb"
+  },
+  "cases": [
+    {
+      "name": "independent case 1",
+      "kind": "closed_form",
+      "source": "The 2 ohm branch takes three times the current in the 6 ohm branch. A 3 V test drives 2 A total and hence sees 1.5 ohm.",
+      "param": {
+        "ra": 2,
+        "rb": 6
+      },
+      "action": {
+        "voltage": 3
+      },
+      "value": {
+        "equivalent": 1.5,
+        "total": 2,
+        "first": 1.5,
+        "second": 0.5
+      },
+      "tolerance": {
+        "equivalent": 1e-09,
+        "total": 1e-09,
+        "first": 1e-09,
+        "second": 1e-09
+      }
+    },
+    {
+      "name": "independent case 2",
+      "kind": "closed_form",
+      "source": "Reversing the source and doubling its amplitude reverses and doubles both branch currents.",
+      "param": {
+        "ra": 2,
+        "rb": 6
+      },
+      "action": {
+        "voltage": -6
+      },
+      "value": {
+        "equivalent": 1.5,
+        "total": -4,
+        "first": -3,
+        "second": -1
+      },
+      "tolerance": {
+        "equivalent": 1e-09,
+        "total": 1e-09,
+        "first": 1e-09,
+        "second": 1e-09
+      }
+    },
+    {
+      "name": "independent case 3",
+      "kind": "closed_form",
+      "source": "A zero source leaves finite equivalent resistance and zero branch currents.",
+      "param": {
+        "ra": 2,
+        "rb": 6
+      },
+      "action": {
+        "voltage": 0
+      },
+      "value": {
+        "equivalent": 1.5,
+        "total": 0,
+        "first": 0,
+        "second": 0
+      },
+      "tolerance": {
+        "equivalent": 1e-09,
+        "total": 1e-09,
+        "first": 1e-09,
+        "second": 1e-09
+      }
+    },
+    {
+      "name": "independent case 4",
+      "kind": "closed_form",
+      "source": "Identical branches split an ampere equally. Each branch drops 4 V.",
+      "param": {
+        "ra": 8,
+        "rb": 8
+      },
+      "action": {
+        "voltage": 4
+      },
+      "value": {
+        "equivalent": 4,
+        "total": 1,
+        "first": 0.5,
+        "second": 0.5
+      },
+      "tolerance": {
+        "equivalent": 1e-09,
+        "total": 1e-09,
+        "first": 1e-09,
+        "second": 1e-09
+      }
+    },
+    {
+      "name": "invalid ra",
+      "kind": "closed_form",
+      "source": "Outside the stated range of ra. Reject before evaluating the observable.",
+      "param": {
+        "ra": 0,
+        "rb": 6
+      },
+      "action": {
+        "voltage": 3
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "invalid rb",
+      "kind": "closed_form",
+      "source": "Outside the stated range of rb. Reject before evaluating the observable.",
+      "param": {
+        "ra": 2,
+        "rb": 0
+      },
+      "action": {
+        "voltage": 3
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    }
+  ],
+  "ensure": [
+    [
+      "current balance upper",
+      "next.total <= next.first + next.second"
+    ],
+    [
+      "current balance lower",
+      "next.total >= next.first + next.second"
+    ]
+  ]
+}

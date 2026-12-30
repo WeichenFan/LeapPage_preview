@@ -1,0 +1,533 @@
+{
+  "format": "leapsim-law/1",
+  "name": "carpet_pile_wheel_drag",
+  "title": "Viscoelastic carpet-pile sinkage rolling resistance across drive wheels and small casters",
+  "about": "One-step mobile-robot travel s_base, velocity v_base, and viscoelastic carpet-pile sinkage z_pile accounting for differential drive-wheel versus small-caster load distribution w_drive.",
+  "frame": "Coordinate +s_base (m) and +v_base (m/s) point forward along the straight floor path; z_pile >= 0 (m) is vertical carpet-pile compression depth (z_target = 0 on bare tile, > 0 on low/high-pile carpet).",
+  "limits": [
+    "Level indoor floor without ramp slope gravity projection",
+    "Caster radius R_cas <= R_dw with casters aligned to straight travel (no swivel scrub)",
+    "Non-slipping drive tire traction below wheelspin threshold"
+  ],
+  "const": {
+    "g_c": [
+      "m/s^2",
+      9.81,
+      "standard gravitational acceleration"
+    ],
+    "s_min_c": [
+      "m",
+      -10.0,
+      "minimum corridor position"
+    ],
+    "s_max_c": [
+      "m",
+      10.0,
+      "maximum corridor position"
+    ],
+    "v_min_c": [
+      "m/s",
+      -2.5,
+      "minimum mobile base speed"
+    ],
+    "v_max_c": [
+      "m/s",
+      2.5,
+      "maximum mobile base speed"
+    ],
+    "z_max_c": [
+      "m",
+      0.015,
+      "maximum carpet-pile sinkage depth"
+    ],
+    "F_bog_c": [
+      "N",
+      20.0,
+      "high carpet rolling-resistance bog warning threshold"
+    ],
+    "F_rr_max_c": [
+      "N",
+      1200.0,
+      "upper range bound on rolling resistance force"
+    ],
+    "P_max_c": [
+      "W",
+      4000.0,
+      "upper range bound on rolling resistance dissipation power"
+    ]
+  },
+  "state": {
+    "s_base": [
+      "m",
+      -10.0,
+      10.0,
+      "mobile robot longitudinal corridor displacement"
+    ],
+    "v_base": [
+      "m/s",
+      -2.5,
+      2.5,
+      "mobile robot longitudinal velocity"
+    ],
+    "z_pile": [
+      "m",
+      0.0,
+      0.015,
+      "active viscoelastic carpet-pile sinkage depth"
+    ]
+  },
+  "param": {
+    "m_bot": [
+      "kg",
+      10.0,
+      250.0,
+      "total mobile robot and payload mass"
+    ],
+    "w_drive": [
+      "1",
+      0.4,
+      0.9,
+      "fraction of robot weight supported by large drive wheels"
+    ],
+    "R_dw": [
+      "m",
+      0.08,
+      0.4,
+      "drive wheel outer rolling radius"
+    ],
+    "R_cas": [
+      "m",
+      0.03,
+      0.2,
+      "caster wheel outer rolling radius"
+    ],
+    "c_tile": [
+      "1",
+      0.003,
+      0.04,
+      "hard-floor baseline rolling resistance coefficient"
+    ],
+    "gamma_pile": [
+      "1",
+      0.05,
+      0.8,
+      "dimensionless carpet-pile hysteresis drag factor"
+    ],
+    "tau_pile": [
+      "s",
+      0.05,
+      5.0,
+      "carpet-pile compression/recovery relaxation time"
+    ],
+    "c_tire": [
+      "N*s/m",
+      0.2,
+      50.0,
+      "viscous tire-tread damping"
+    ],
+    "c_stick": [
+      "N*s/m",
+      500.0,
+      100000.0,
+      "viscous-Coulomb static rolling-threshold slope"
+    ],
+    "dt": [
+      "s",
+      1e-05,
+      0.05,
+      "time step"
+    ]
+  },
+  "action": {
+    "tau_axle": [
+      "N*m",
+      -120.0,
+      120.0,
+      "combined left+right drive-axle propulsion torque"
+    ],
+    "z_target": [
+      "m",
+      0.0,
+      0.015,
+      "equilibrium carpet-pile sinkage of current floor segment (0 on tile)"
+    ]
+  },
+  "observable": {
+    "F_rr_lim": [
+      "N",
+      "total hard-floor plus carpet-pile rolling resistance force limit"
+    ],
+    "F_rr": [
+      "N",
+      "actual rolling resistance force opposing base motion"
+    ],
+    "P_diss": [
+      "W",
+      "rolling hysteresis and viscous tire power dissipated into floor and tires"
+    ]
+  },
+  "event": {
+    "carpet_bog_drag": [
+      "next.F_rr_lim >= F_bog_c",
+      "carpet pile rolling drag exceeded 20 N high-loss threshold"
+    ]
+  },
+  "let": [
+    [
+      "r_z",
+      "m/s",
+      "(z_target - z_pile)/(tau_pile + dt)"
+    ],
+    [
+      "z_next",
+      "m",
+      "z_pile + dt*r_z"
+    ],
+    [
+      "W_bot",
+      "N",
+      "m_bot*g_c"
+    ],
+    [
+      "inv_R",
+      "1/m",
+      "w_drive/R_dw + (1.0 - w_drive)/R_cas"
+    ],
+    [
+      "Frr_lim",
+      "N",
+      "c_tile*W_bot + gamma_pile*z_next*W_bot*inv_R"
+    ],
+    [
+      "F_drv",
+      "N",
+      "tau_axle/R_dw"
+    ],
+    [
+      "R_imp",
+      "N*s",
+      "m_bot*v_base + dt*F_drv"
+    ],
+    [
+      "F_st",
+      "N",
+      "c_stick*R_imp/(m_bot + dt*(c_tire + c_stick))"
+    ],
+    [
+      "Frr_val",
+      "N",
+      "min(Frr_lim, max(-Frr_lim, F_st))"
+    ],
+    [
+      "r_v",
+      "m/s^2",
+      "(F_drv - Frr_val - c_tire*v_base)/(m_bot + dt*c_tire)"
+    ],
+    [
+      "v_next",
+      "m/s",
+      "v_base + dt*r_v"
+    ],
+    [
+      "r_s",
+      "m/s",
+      "v_next"
+    ]
+  ],
+  "rate": {
+    "s_base": "r_s",
+    "v_base": "r_v",
+    "z_pile": "r_z"
+  },
+  "observe": {
+    "F_rr_lim": "Frr_lim",
+    "F_rr": "Frr_val",
+    "P_diss": "Frr_val*v_next + c_tire*v_next**2"
+  },
+  "require": [
+    [
+      "caster_not_larger_than_drive_wheel",
+      "R_cas <= R_dw"
+    ],
+    [
+      "post_step_s_floor",
+      "s_min_c - s_base <= dt*r_s"
+    ],
+    [
+      "post_step_s_ceiling",
+      "dt*r_s <= s_max_c - s_base"
+    ],
+    [
+      "post_step_v_floor",
+      "v_min_c - v_base <= dt*r_v"
+    ],
+    [
+      "post_step_v_ceiling",
+      "dt*r_v <= v_max_c - v_base"
+    ]
+  ],
+  "conserve": [
+    [
+      "base_linear_momentum",
+      "N*s",
+      "m_bot*v_base",
+      "dt*(tau_axle/R_dw - next.F_rr - c_tire*next.v_base)"
+    ],
+    [
+      "base_travel_kinematics",
+      "m",
+      "s_base",
+      "dt*next.v_base"
+    ],
+    [
+      "carpet_pile_sinkage_relaxation",
+      "m",
+      "z_pile",
+      "dt*(z_target - next.z_pile)/tau_pile"
+    ]
+  ],
+  "ensure": [
+    [
+      "state_and_observable_ranges",
+      "s_min_c <= next.s_base and next.s_base <= s_max_c and v_min_c <= next.v_base and next.v_base <= v_max_c and min(z_pile, z_target) <= next.z_pile and next.z_pile <= max(z_pile, z_target) and next.z_pile <= z_max_c and c_tile*m_bot*g_c <= next.F_rr_lim and next.F_rr_lim <= F_rr_max_c and -next.F_rr_lim <= next.F_rr and next.F_rr <= next.F_rr_lim and 0.0 <= next.P_diss and next.P_diss <= P_max_c"
+    ],
+    [
+      "carpet_rolling_drag_constitutive_closure",
+      "next.F_rr_lim <= c_tile*m_bot*g_c + gamma_pile*next.z_pile*m_bot*g_c*(w_drive/R_dw + (1.0 - w_drive)/R_cas) and c_tile*m_bot*g_c + gamma_pile*next.z_pile*m_bot*g_c*(w_drive/R_dw + (1.0 - w_drive)/R_cas) <= next.F_rr_lim and next.F_rr <= min(next.F_rr_lim, max(-next.F_rr_lim, c_stick*next.v_base)) and min(next.F_rr_lim, max(-next.F_rr_lim, c_stick*next.v_base)) <= next.F_rr"
+    ],
+    [
+      "dissipation_constitutive_closure",
+      "next.P_diss <= next.F_rr*next.v_base + c_tire*next.v_base**2 and next.F_rr*next.v_base + c_tire*next.v_base**2 <= next.P_diss"
+    ],
+    [
+      "energy_never_made_from_nothing",
+      "0.5*m_bot*next.v_base**2 - 0.5*m_bot*v_base**2 <= (tau_axle/R_dw)*(next.s_base - s_base) - dt*next.P_diss"
+    ],
+    [
+      "bog_event_latch_and_trigger",
+      "carpet_bog_drag <= next.carpet_bog_drag and next.carpet_bog_drag <= 1 and (next.F_rr_lim < F_bog_c or next.carpet_bog_drag >= 1) and (next.F_rr_lim >= F_bog_c or next.carpet_bog_drag <= carpet_bog_drag)"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "exact_sprigle2020_113kg_60pctDW_carpet_steady_1mps",
+      "kind": "closed_form",
+      "source": "Exact carpet 1.0 m/s steady cruise matching Sprigle & Huang 2020 (PMC7144678 Tables 1-2, 4: 113 kg AMPS, 60% DW, R_dw = 0.31 m, R_cas = 0.062 m, carpet SysLoss = 23.23 N vs tile 10.53 N): F_rr = 23.2259202 N, tau_axle = 7.355035262 N*m -> r_v = 0, carpet_bog_drag: 0 -> 1 exact",
+      "state": {
+        "s_base": 1.5,
+        "v_base": 1.0,
+        "z_pile": 0.004,
+        "carpet_bog_drag": 0
+      },
+      "param": {
+        "m_bot": 113.0,
+        "w_drive": 0.6,
+        "R_dw": 0.31,
+        "R_cas": 0.062,
+        "c_tile": 0.0095,
+        "gamma_pile": 0.34,
+        "tau_pile": 0.25,
+        "c_tire": 0.5,
+        "c_stick": 20000.0,
+        "dt": 0.02
+      },
+      "action": {
+        "tau_axle": 7.355035262,
+        "z_target": 0.004
+      },
+      "steps": 1,
+      "value": {
+        "s_base": 1.52000017871478,
+        "v_base": 1.00000893573906,
+        "z_pile": 0.004,
+        "F_rr_lim": 23.1754288064516,
+        "F_rr": 23.1754288064516,
+        "P_diss": 23.675644831815,
+        "carpet_bog_drag": 1
+      },
+      "tolerance": {
+        "s_base": 1.52e-11,
+        "v_base": 1.000009e-11,
+        "z_pile": 1e-12,
+        "F_rr_lim": 2.317543e-10,
+        "F_rr": 2.317543e-10,
+        "P_diss": 2.367564e-10,
+        "carpet_bog_drag": 0
+      }
+    },
+    {
+      "name": "sprigle2020_80pctDW_tile_to_carpet_entry_transition",
+      "kind": "closed_form",
+      "source": "Sprigle & Huang 2020 Table 4 80% DW configuration entering plush carpet (z_pile = 0.0005 m -> z_target = 0.005 m, F_rr_lim < 20 N on initial entry step so 0 -> 0) showing lower drag than 60% DW",
+      "state": {
+        "s_base": 0.2,
+        "v_base": 0.8,
+        "z_pile": 0.0005,
+        "carpet_bog_drag": 0
+      },
+      "param": {
+        "m_bot": 113.0,
+        "w_drive": 0.8,
+        "R_dw": 0.3,
+        "R_cas": 0.063,
+        "c_tile": 0.0085,
+        "gamma_pile": 0.3,
+        "tau_pile": 0.4,
+        "c_tire": 0.6,
+        "c_stick": 15000.0,
+        "dt": 0.01
+      },
+      "action": {
+        "tau_axle": 8.0,
+        "z_target": 0.005
+      },
+      "steps": 1,
+      "value": {
+        "s_base": 0.20801378658627,
+        "v_base": 0.801378658627029,
+        "z_pile": 0.000609756097560976,
+        "F_rr_lim": 10.6069969860627,
+        "F_rr": 10.6069969860627,
+        "P_diss": 8.88554566945359,
+        "carpet_bog_drag": 0
+      },
+      "tolerance": {
+        "s_base": 2.080138e-12,
+        "v_base": 8.013787e-12,
+        "z_pile": 1e-12,
+        "F_rr_lim": 1.0607e-10,
+        "F_rr": 1.0607e-10,
+        "P_diss": 8.885546e-11,
+        "carpet_bog_drag": 0
+      }
+    },
+    {
+      "name": "reverse_backing_onto_hard_tile_pile_recovery",
+      "kind": "closed_form",
+      "source": "Reverse backing maneuver (s_base < 0, v_base < 0, tau_axle < 0) exiting carpet onto bare linoleum tile (z_target = 0 < z_pile) exercising negative rolling friction -Frr_lim and pile rebound branch",
+      "state": {
+        "s_base": -1.2,
+        "v_base": -0.6,
+        "z_pile": 0.003,
+        "carpet_bog_drag": 0
+      },
+      "param": {
+        "m_bot": 80.0,
+        "w_drive": 0.7,
+        "R_dw": 0.25,
+        "R_cas": 0.053,
+        "c_tile": 0.009,
+        "gamma_pile": 0.28,
+        "tau_pile": 0.2,
+        "c_tire": 0.8,
+        "c_stick": 12000.0,
+        "dt": 0.025
+      },
+      "action": {
+        "tau_axle": -6.5,
+        "z_target": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "s_base": -1.21510543578351,
+        "v_base": -0.604217431340278,
+        "z_pile": 0.00266666666666667,
+        "F_rr_lim": 12.0208457660377,
+        "F_rr": -12.0208457660377,
+        "P_diss": 7.55526751476133,
+        "carpet_bog_drag": 0
+      },
+      "tolerance": {
+        "s_base": 1.215105e-11,
+        "v_base": 6.042174e-12,
+        "z_pile": 1e-12,
+        "F_rr_lim": 1.202085e-10,
+        "F_rr": 1.202085e-10,
+        "P_diss": 7.555268e-11,
+        "carpet_bog_drag": 0
+      }
+    },
+    {
+      "name": "latched_carpet_bog_drag_persistence_back_on_tile",
+      "kind": "closed_form",
+      "source": "Previously latched carpet_bog_drag = 1 persists after robot returns to bare tile (z_pile = 0, F_rr_lim = 8.83 N < 20 N)",
+      "state": {
+        "s_base": -0.4,
+        "v_base": 0.0,
+        "z_pile": 0.0,
+        "carpet_bog_drag": 1
+      },
+      "param": {
+        "m_bot": 90.0,
+        "w_drive": 0.75,
+        "R_dw": 0.2,
+        "R_cas": 0.06,
+        "c_tile": 0.01,
+        "gamma_pile": 0.25,
+        "tau_pile": 0.3,
+        "c_tire": 1.0,
+        "c_stick": 10000.0,
+        "dt": 0.005
+      },
+      "action": {
+        "tau_axle": 0.5,
+        "z_target": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "s_base": -0.399999553587372,
+        "v_base": 8.92825256240849e-05,
+        "z_pile": 0.0,
+        "F_rr_lim": 8.829,
+        "F_rr": 0.892825256240849,
+        "P_diss": 7.97216651875355e-05,
+        "carpet_bog_drag": 1
+      },
+      "tolerance": {
+        "s_base": 3.999996e-12,
+        "v_base": 1e-12,
+        "z_pile": 1e-12,
+        "F_rr_lim": 8.829e-11,
+        "F_rr": 8.928253e-12,
+        "P_diss": 1e-12,
+        "carpet_bog_drag": 0
+      }
+    },
+    {
+      "name": "refused_inverted_caster_larger_than_drive_wheel",
+      "kind": "closed_form",
+      "source": "Violates caster_not_larger_than_drive_wheel (R_cas <= R_dw) when R_cas = 0.18 m > R_dw = 0.12 m",
+      "state": {
+        "s_base": 0.0,
+        "v_base": 0.5,
+        "z_pile": 0.002,
+        "carpet_bog_drag": 0
+      },
+      "param": {
+        "m_bot": 60.0,
+        "w_drive": 0.65,
+        "R_dw": 0.12,
+        "R_cas": 0.18,
+        "c_tile": 0.01,
+        "gamma_pile": 0.3,
+        "tau_pile": 0.2,
+        "c_tire": 0.5,
+        "c_stick": 10000.0,
+        "dt": 0.01
+      },
+      "action": {
+        "tau_axle": 4.0,
+        "z_target": 0.002
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "s_base": 0.0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "s_base": 0
+      }
+    }
+  ]
+}

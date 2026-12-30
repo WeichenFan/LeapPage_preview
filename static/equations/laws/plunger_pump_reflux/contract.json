@@ -1,0 +1,548 @@
+{
+  "format": "leapsim-law/1",
+  "name": "plunger_pump_reflux",
+  "title": "Reciprocating plunger pump chamber compression, passive discharge check valve, digital suction-valve reflux, and seal leakage",
+  "about": "One-step hydraulic chamber pressure p_cham, delivered rail volume V_deliv through a passive spring-loaded discharge check valve (open iff p_cham > p_load), and bypass volume V_bypass via active digital suction-valve reflux and annular plunger-seal leakage.",
+  "frame": "Inward plunger stroke v_plunger >= 0 sweeps volume A_plunger*v_plunger*dt into chamber volume V_cham; swept liquid partitions into fluid compression (V_cham/beta_f)*dp, forward rail delivery dVd >= 0, and reflux/seal bypass dVb >= 0.",
+  "limits": [
+    "Compression stroke v_plunger >= 0 without cavitation vapor voiding",
+    "Passive discharge check valve does not chatter across p_load within a single step ((p_cham - p_load)*(p_next - p_load) >= 0)",
+    "Single-phase hydraulic emulsion with constant bulk modulus beta_f",
+    "A step that crosses the rail pressure even once is refused, so a stroke that starts below p_load cannot open the delivery valve; start above p_load or split the step at the crossing outside the law."
+  ],
+  "const": {
+    "p_min_c": [
+      "Pa",
+      0.0,
+      "minimum chamber gauge pressure"
+    ],
+    "p_max_c": [
+      "Pa",
+      50000000.0,
+      "maximum rated chamber pressure 50 MPa"
+    ],
+    "V_max_c": [
+      "m^3",
+      5.0,
+      "maximum cumulative volume counter"
+    ]
+  },
+  "state": {
+    "p_cham": [
+      "Pa",
+      0.0,
+      50000000.0,
+      "plunger chamber gauge pressure"
+    ],
+    "V_deliv": [
+      "m^3",
+      0.0,
+      5.0,
+      "cumulative liquid volume delivered into high-pressure load rail"
+    ],
+    "V_bypass": [
+      "m^3",
+      0.0,
+      5.0,
+      "cumulative liquid volume returned via digital reflux and seal leakage"
+    ]
+  },
+  "param": {
+    "A_plunger": [
+      "m^2",
+      0.0001,
+      0.02,
+      "plunger cross-sectional area"
+    ],
+    "V_cham": [
+      "m^3",
+      5e-05,
+      0.01,
+      "effective trapped liquid volume in plunger chamber"
+    ],
+    "beta_f": [
+      "Pa",
+      500000000.0,
+      3000000000.0,
+      "effective hydraulic fluid bulk modulus"
+    ],
+    "G_deliv": [
+      "m^3/(Pa*s)",
+      1e-11,
+      1e-06,
+      "delivery check-valve hydraulic conductance"
+    ],
+    "G_reflux": [
+      "m^3/(Pa*s)",
+      1e-11,
+      1e-05,
+      "held-open digital suction-valve reflux conductance"
+    ],
+    "G_leak": [
+      "m^3/(Pa*s)",
+      0.0,
+      1e-08,
+      "annular plunger-seal clearance leakage conductance"
+    ],
+    "V_target": [
+      "m^3",
+      1e-05,
+      1.0,
+      "target high-pressure dose volume"
+    ],
+    "dt": [
+      "s",
+      1e-05,
+      0.05,
+      "time step"
+    ]
+  },
+  "action": {
+    "v_plunger": [
+      "m/s",
+      0.0,
+      5.0,
+      "inward plunger compression speed"
+    ],
+    "p_load": [
+      "Pa",
+      100000.0,
+      45000000.0,
+      "downstream hydraulic rail gauge pressure"
+    ],
+    "u_reflux": [
+      "1",
+      0.0,
+      1.0,
+      "digital suction-valve hold-open fraction (0 = closed, 1 = full reflux unloading)"
+    ]
+  },
+  "observable": {
+    "Q_deliv": [
+      "m^3/s",
+      "midpoint volumetric delivery flow rate into high-pressure rail"
+    ],
+    "Q_reflux": [
+      "m^3/s",
+      "midpoint volumetric reflux unloading rate back to suction manifold"
+    ],
+    "P_shaft": [
+      "W",
+      "midpoint mechanical plunger shaft compression power"
+    ]
+  },
+  "event": {
+    "dose_complete": [
+      "next.V_deliv >= V_target",
+      "cumulative rail delivery volume reached V_target"
+    ]
+  },
+  "let": [
+    [
+      "C_comp",
+      "m^3/Pa",
+      "V_cham/beta_f"
+    ],
+    [
+      "Gd_act",
+      "m^3/(Pa*s)",
+      "G_deliv if p_cham > p_load else 0"
+    ],
+    [
+      "Gr_eff",
+      "m^3/(Pa*s)",
+      "u_reflux*G_reflux"
+    ],
+    [
+      "G_tot",
+      "m^3/(Pa*s)",
+      "Gd_act + Gr_eff + G_leak"
+    ],
+    [
+      "Q_sw",
+      "m^3/s",
+      "A_plunger*v_plunger"
+    ],
+    [
+      "dp",
+      "Pa",
+      "dt*(Q_sw + Gd_act*p_load - G_tot*p_cham)/(C_comp + 0.5*dt*G_tot)"
+    ],
+    [
+      "p_next",
+      "Pa",
+      "p_cham + dp"
+    ],
+    [
+      "p_mid",
+      "Pa",
+      "p_cham + 0.5*dp"
+    ],
+    [
+      "Qd_m",
+      "m^3/s",
+      "Gd_act*(p_mid - p_load)"
+    ],
+    [
+      "Qr_m",
+      "m^3/s",
+      "Gr_eff*p_mid"
+    ],
+    [
+      "Ql_m",
+      "m^3/s",
+      "G_leak*p_mid"
+    ],
+    [
+      "dVd",
+      "m^3",
+      "dt*Qd_m"
+    ],
+    [
+      "dVb",
+      "m^3",
+      "dt*(Qr_m + Ql_m)"
+    ],
+    [
+      "Vd_next",
+      "m^3",
+      "V_deliv + dVd"
+    ],
+    [
+      "Vb_next",
+      "m^3",
+      "V_bypass + dVb"
+    ],
+    [
+      "P_sh",
+      "W",
+      "p_mid*Q_sw"
+    ]
+  ],
+  "next": {
+    "p_cham": "p_next",
+    "V_deliv": "Vd_next",
+    "V_bypass": "Vb_next"
+  },
+  "observe": {
+    "Q_deliv": "Qd_m",
+    "Q_reflux": "Qr_m",
+    "P_shaft": "P_sh"
+  },
+  "require": [
+    [
+      "no_midstep_check_valve_crossing",
+      "(p_cham - p_load)*(p_next - p_load) >= 0 and Qd_m >= 0"
+    ],
+    [
+      "stable_pressure_relaxation_step",
+      "dt*G_tot <= 4*C_comp"
+    ],
+    [
+      "post_step_p_within_range",
+      "p_min_c - p_cham <= dp and dp <= p_max_c - p_cham"
+    ],
+    [
+      "post_step_Vd_within_range",
+      "dVd <= V_max_c - V_deliv"
+    ],
+    [
+      "post_step_Vb_within_range",
+      "dVb <= V_max_c - V_bypass"
+    ]
+  ],
+  "conserve": [
+    [
+      "swept_plus_compressible_liquid_volume",
+      "m^3",
+      "V_deliv + V_bypass + (V_cham/beta_f)*p_cham",
+      "dt*A_plunger*v_plunger"
+    ],
+    [
+      "bypass_reflux_plus_seal_leakage_volume",
+      "m^3",
+      "V_bypass",
+      "dt*(next.Q_reflux + 0.5*G_leak*(p_cham + next.p_cham))"
+    ],
+    [
+      "chamber_compression_work_energy",
+      "J",
+      "0.5*(V_cham/beta_f)*p_cham**2",
+      "dt*next.P_shaft - 0.5*(p_cham + next.p_cham)*((next.V_deliv - V_deliv) + (next.V_bypass - V_bypass))"
+    ]
+  ],
+  "ensure": [
+    [
+      "pressure_and_volumes_in_bounds",
+      "p_min_c <= next.p_cham and next.p_cham <= p_max_c and V_deliv <= next.V_deliv and next.V_deliv <= V_max_c and V_bypass <= next.V_bypass and next.V_bypass <= V_max_c"
+    ],
+    [
+      "nonnegative_delivery_and_shaft_power",
+      "next.Q_deliv >= 0 and next.Q_reflux >= 0 and next.P_shaft >= 0"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "yang_brw630_high_pressure_rail_delivery",
+      "kind": "closed_form",
+      "source": "Yang et al. 2026 (PMC12899903 Table 2): 60 mm plunger (A = 0.00282743 m^2) at v = 1.5473 m/s delivering Q_deliv = 0.00372551 m^3/s (223.53 L/min, within 224 +- 3.5 L/min) into 31.5 MPa rail and latching dose_complete = 1",
+      "state": {
+        "p_cham": 35200000.0,
+        "V_deliv": 0.000148,
+        "V_bypass": 0.0,
+        "dose_complete": 0
+      },
+      "param": {
+        "A_plunger": 0.00282743,
+        "V_cham": 0.00045,
+        "beta_f": 1500000000.0,
+        "G_deliv": 1e-09,
+        "G_reflux": 8e-09,
+        "G_leak": 1.8e-11,
+        "V_target": 0.00015,
+        "dt": 0.001
+      },
+      "action": {
+        "v_plunger": 1.5473,
+        "p_load": 31500000.0,
+        "u_reflux": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "p_cham": 35251028.97280593,
+        "V_deliv": 0.00015172551448640296,
+        "V_bypass": 6.340592607552535e-07,
+        "Q_deliv": 0.0037255144864029666,
+        "Q_reflux": 0.0,
+        "P_shaft": 154107.48473130443,
+        "dose_complete": 1
+      },
+      "tolerance": {
+        "p_cham": 0.00176,
+        "V_deliv": 1e-11,
+        "V_bypass": 1e-11,
+        "Q_deliv": 1e-11,
+        "Q_reflux": 1e-11,
+        "P_shaft": 7.71e-06,
+        "dose_complete": 0
+      }
+    },
+    {
+      "name": "yang_digital_suction_reflux_unloading",
+      "kind": "closed_form",
+      "source": "Yang et al. 2026 (PMC12899903 Sec 3.1): digital suction-valve reflux u_reflux = 1.0 at p_cham = 0.55 MPa < p_load = 31.5 MPa keeping passive discharge check valve closed (Q_deliv = 0, dose_complete = 0) and dropping shaft power 98.4% to 2.40 kW",
+      "state": {
+        "p_cham": 550000.0,
+        "V_deliv": 0.0001,
+        "V_bypass": 0.0,
+        "dose_complete": 0
+      },
+      "param": {
+        "A_plunger": 0.00282743,
+        "V_cham": 0.00045,
+        "beta_f": 1500000000.0,
+        "G_deliv": 1e-09,
+        "G_reflux": 8e-09,
+        "G_leak": 1.8e-11,
+        "V_target": 0.00015,
+        "dt": 0.0001
+      },
+      "action": {
+        "v_plunger": 1.5473,
+        "p_load": 31500000.0,
+        "u_reflux": 1.0
+      },
+      "steps": 1,
+      "value": {
+        "p_cham": 545003.914823798,
+        "V_deliv": 0.0001,
+        "V_bypass": 4.389870694528606e-07,
+        "Q_deliv": 0.0,
+        "Q_reflux": 0.0043800156592951915,
+        "P_shaft": 2395.256698799443,
+        "dose_complete": 0
+      },
+      "tolerance": {
+        "p_cham": 2.73e-05,
+        "V_deliv": 1e-11,
+        "V_bypass": 1e-11,
+        "Q_deliv": 1e-11,
+        "Q_reflux": 1e-11,
+        "P_shaft": 1.2e-07,
+        "dose_complete": 0
+      }
+    },
+    {
+      "name": "exact_steady_partial_reflux_near_step_ceiling",
+      "kind": "closed_form",
+      "source": "Exact steady-state compression balance dp = 0 at p_cham = 25 MPa > p_load = 20 MPa with passive check valve open (G_deliv = 2e-10) and partial digital reflux u_reflux = 0.5, near relaxation step limit",
+      "state": {
+        "p_cham": 25000000.0,
+        "V_deliv": 0.0,
+        "V_bypass": 0.0,
+        "dose_complete": 0
+      },
+      "param": {
+        "A_plunger": 0.0025,
+        "V_cham": 0.0006,
+        "beta_f": 1500000000.0,
+        "G_deliv": 2e-10,
+        "G_reflux": 2e-10,
+        "G_leak": 2e-11,
+        "V_target": 0.01,
+        "dt": 0.0049
+      },
+      "action": {
+        "v_plunger": 1.6,
+        "p_load": 20000000.0,
+        "u_reflux": 0.5
+      },
+      "steps": 1,
+      "value": {
+        "p_cham": 25000000.0,
+        "V_deliv": 4.9e-06,
+        "V_bypass": 1.47e-05,
+        "Q_deliv": 0.001,
+        "Q_reflux": 0.0025,
+        "P_shaft": 100000.0,
+        "dose_complete": 0
+      },
+      "tolerance": {
+        "p_cham": 0.00125,
+        "V_deliv": 1e-11,
+        "V_bypass": 1e-11,
+        "Q_deliv": 1e-11,
+        "Q_reflux": 1e-11,
+        "P_shaft": 5e-06,
+        "dose_complete": 0
+      }
+    },
+    {
+      "name": "high_pressure_delivery_relaxation_ode",
+      "kind": "closed_form",
+      "source": "Exact continuous-time analytical ODE solution of C_comp*dp/dt = Q_sw + G_deliv*p_load - G_tot*p during forward rail delivery p_cham > p_load",
+      "state": {
+        "p_cham": 33000000.0,
+        "V_deliv": 0.0,
+        "V_bypass": 0.0,
+        "dose_complete": 0
+      },
+      "param": {
+        "A_plunger": 0.00282743,
+        "V_cham": 0.00045,
+        "beta_f": 1500000000.0,
+        "G_deliv": 1e-09,
+        "G_reflux": 8e-09,
+        "G_leak": 1.8e-11,
+        "V_target": 0.5,
+        "dt": 0.0002
+      },
+      "action": {
+        "v_plunger": 1.5473,
+        "p_load": 31500000.0,
+        "u_reflux": 0.0
+      },
+      "steps": 25,
+      "let": [
+        [
+          "Cc",
+          "V_cham/beta_f"
+        ],
+        [
+          "Gt",
+          "G_deliv + G_leak"
+        ],
+        [
+          "Qsw",
+          "A_plunger*v_plunger"
+        ],
+        [
+          "p_inf",
+          "(Qsw + G_deliv*p_load)/Gt"
+        ],
+        [
+          "dec",
+          "exp(-Gt*t/Cc)"
+        ]
+      ],
+      "value": {
+        "p_cham": "p_inf + (p_cham - p_inf)*dec",
+        "V_deliv": "V_deliv + G_deliv*((p_inf - p_load)*t + (Cc/Gt)*(p_cham - p_inf)*(1 - dec))"
+      },
+      "tolerance": {
+        "p_cham": 2500.0,
+        "V_deliv": 1e-08
+      },
+      "refine": 2,
+      "order": 0.9
+    },
+    {
+      "name": "refused_midstep_check_valve_crossing",
+      "kind": "closed_form",
+      "source": "violates no_midstep_check_valve_crossing because p_cham = 30 MPa < p_load = 31.5 MPa jumps to p_next = 34.37 MPa > p_load in one coarse step",
+      "state": {
+        "p_cham": 30000000.0,
+        "V_deliv": 0.0,
+        "V_bypass": 0.0
+      },
+      "param": {
+        "A_plunger": 0.00282743,
+        "V_cham": 0.00045,
+        "beta_f": 1500000000.0,
+        "G_deliv": 1e-09,
+        "G_reflux": 8e-09,
+        "G_leak": 1.8e-11,
+        "V_target": 0.001,
+        "dt": 0.0004
+      },
+      "action": {
+        "v_plunger": 1.5473,
+        "p_load": 31500000.0,
+        "u_reflux": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "p_cham": 30000000.0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "p_cham": 0
+      }
+    },
+    {
+      "name": "refused_unstable_pressure_relaxation_step",
+      "kind": "closed_form",
+      "source": "violates stable_pressure_relaxation_step because dt*G_tot = 1.6524e-12 > 4*C_comp = 1.60e-12 m^3/Pa",
+      "state": {
+        "p_cham": 25000000.0,
+        "V_deliv": 0.0,
+        "V_bypass": 0.0
+      },
+      "param": {
+        "A_plunger": 0.0025,
+        "V_cham": 0.0006,
+        "beta_f": 1500000000.0,
+        "G_deliv": 2e-10,
+        "G_reflux": 2e-10,
+        "G_leak": 2e-11,
+        "V_target": 0.01,
+        "dt": 0.0052
+      },
+      "action": {
+        "v_plunger": 1.6,
+        "p_load": 20000000.0,
+        "u_reflux": 0.5
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "p_cham": 25000000.0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "p_cham": 0
+      }
+    }
+  ]
+}

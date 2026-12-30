@@ -1,0 +1,209 @@
+{
+  "format": "leapsim-law/1",
+  "name": "cyclic_work_density",
+  "title": "Signed work in a stress–strain loop",
+  "about": "A steady sinusoidal strain and the stress at the same frequency trace an ellipse. Its oriented integral gives mechanical work per unit reference volume for one cycle. Negative phase is included as a signal-convention diagnostic. Source: P. A. Kelly, Solid Mechanics Part I, University of Auckland, §10.6 pp. 330–331, Eqs. (10.6.27)–(10.6.31), especially the signed integral of stress against strain. https://pkel015.connect.amazon.auckland.ac.nz/SolidMechanicsBooks/Part_I/BookSM_Part_I/10_Viscoelasticity/10_Viscoelasticity_06_Dynamic.pdf#page=7",
+  "frame": "Strain varies as sine of phase. Stress uses sine of phase plus lead. Positive lead means stress leads strain. Mechanical work on the specimen is positive.",
+  "limits": [
+    "Homogeneous small uniaxial strains at fixed temperature and frequency. Use peak amplitudes. The relation excludes substantial higher harmonics and transient loops.",
+    "Only the nonnegative lead branch describes passive linear viscoelastic dissipation. A negative loop needs a phase, timing and sign audit before material interpretation.",
+    "Work density has units J/m^3 per cycle. A heat rate or temperature rise needs separate information."
+  ],
+  "param": {
+    "stress_peak": [
+      "Pa",
+      1000,
+      200000,
+      "peak stress amplitude"
+    ],
+    "strain_peak": [
+      "1",
+      0.0001,
+      0.01,
+      "peak strain amplitude"
+    ]
+  },
+  "action": {
+    "lead": [
+      "rad",
+      -1.5707963267948966,
+      1.5707963267948966,
+      "signed stress phase relative to strain"
+    ]
+  },
+  "const": {
+    "circle_pi": [
+      "1",
+      3.141592653589793,
+      "Rounded circle constant."
+    ]
+  },
+  "let": [
+    [
+      "quadrature",
+      "Pa",
+      "stress_peak*sin(lead)"
+    ]
+  ],
+  "observable": {
+    "quadrature_stress": [
+      "Pa",
+      "stress coefficient along cosine"
+    ],
+    "loop_work": [
+      "J/m^3",
+      "signed stress–strain integral per cycle"
+    ]
+  },
+  "observe": {
+    "quadrature_stress": "quadrature",
+    "loop_work": "circle_pi*strain_peak*quadrature"
+  },
+  "ensure": [
+    [
+      "work follows phase",
+      "next.loop_work*lead >= 0"
+    ],
+    [
+      "bounded quadrature",
+      "abs(next.quadrature_stress) <= stress_peak"
+    ]
+  ],
+  "bounds": "next/1",
+  "cases": [
+    {
+      "name": "passive loop",
+      "kind": "closed_form",
+      "source": "A 30-degree lead puts half of the stress in quadrature. The ellipse of semiaxes 0.01 and 50000 Pa has area 500 pi J/m^3 after removing the in-phase shear.",
+      "param": {
+        "stress_peak": 100000,
+        "strain_peak": 0.01
+      },
+      "action": {
+        "lead": 0.5235987755982988
+      },
+      "value": {
+        "quadrature_stress": 50000,
+        "loop_work": 1570.7963267948965
+      },
+      "tolerance": {
+        "quadrature_stress": 1e-08,
+        "loop_work": 1e-09
+      }
+    },
+    {
+      "name": "reversed time convention",
+      "kind": "closed_form",
+      "source": "Time reversal preserves the loop and reverses traversal. Both the quadrature stress and mechanical work change sign. This is a diagnostic trace.",
+      "param": {
+        "stress_peak": 100000,
+        "strain_peak": 0.01
+      },
+      "action": {
+        "lead": -0.5235987755982988
+      },
+      "value": {
+        "quadrature_stress": -50000,
+        "loop_work": -1570.7963267948965
+      },
+      "tolerance": {
+        "quadrature_stress": 1e-08,
+        "loop_work": 1e-09
+      }
+    },
+    {
+      "name": "elastic trace",
+      "kind": "closed_form",
+      "source": "An in-phase trace traverses the same line in both directions. The enclosed area vanishes.",
+      "param": {
+        "stress_peak": 20000,
+        "strain_peak": 0.005
+      },
+      "action": {
+        "lead": 0
+      },
+      "value": {
+        "quadrature_stress": 0,
+        "loop_work": 0
+      },
+      "tolerance": {
+        "quadrature_stress": 1e-08,
+        "loop_work": 1e-09
+      }
+    },
+    {
+      "name": "quadrature limit",
+      "kind": "closed_form",
+      "source": "A quarter-cycle lead gives a stress–strain ellipse aligned with the axes. Its area is 100 pi J/m^3.",
+      "param": {
+        "stress_peak": 20000,
+        "strain_peak": 0.005
+      },
+      "action": {
+        "lead": 1.5707963267948966
+      },
+      "value": {
+        "quadrature_stress": 20000,
+        "loop_work": 314.1592653589793
+      },
+      "tolerance": {
+        "quadrature_stress": 1e-08,
+        "loop_work": 1e-09
+      }
+    },
+    {
+      "name": "degrees as radians",
+      "kind": "closed_form",
+      "source": "The numerical value 30 in radians lies outside the selected phase window.",
+      "param": {
+        "stress_peak": 100000,
+        "strain_peak": 0.01
+      },
+      "action": {
+        "lead": 30
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "negative amplitude",
+      "kind": "closed_form",
+      "source": "Peak stress is a magnitude. Signed phase alone determines loop orientation.",
+      "param": {
+        "stress_peak": -100000,
+        "strain_peak": 0.01
+      },
+      "action": {
+        "lead": 0.4
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "percent as strain",
+      "kind": "closed_form",
+      "source": "Entering one percent as one rather than 0.01 exceeds the small-strain range.",
+      "param": {
+        "stress_peak": 20000,
+        "strain_peak": 1
+      },
+      "action": {
+        "lead": 0.4
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    }
+  ]
+}

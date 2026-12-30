@@ -1,0 +1,479 @@
+{
+  "format": "leapsim-law/1",
+  "name": "spalled_bearing_defect_drag",
+  "title": "Outer-raceway spall defect ball-climb resistive torque and epicyclic cage traversal in a ball bearing",
+  "about": "One-step ball-cage defect phase phi_cage and shaft angular speed omega_shaft of a radially loaded ball bearing with outer-raceway spall depth h_spall and angular half-width w_spall.",
+  "frame": "Angle phi_cage = 0 aligns the loaded rolling element with the 6-o'clock outer-raceway spall center Phi_d = 0 (Qiu et al. Fig. 4); cage advances at epicyclic ratio 0.5*(1 - D_ball/D_pitch)*next.omega_shaft.",
+  "limits": [
+    "Zero nominal contact angle radial groove ball bearing (F_beta = F_radial, Qiu et al. Sec. 2.4)",
+    "Single spall neighborhood phi_cage in [-0.6, 0.6] rad (~68.8 deg ball spacing 2*pi/9 = 0.698 rad on 9-ball SKF 6206)",
+    "Ball diameter D_ball <= 0.6*D_pitch ensuring positive epicyclic cage speed ratio"
+  ],
+  "const": {
+    "phi_min_c": [
+      "rad",
+      -0.6,
+      "minimum ball-to-spall cage phase"
+    ],
+    "phi_max_c": [
+      "rad",
+      0.6,
+      "maximum ball-to-spall cage phase"
+    ],
+    "om_min_c": [
+      "rad/s",
+      -40.0,
+      "minimum shaft angular velocity"
+    ],
+    "om_max_c": [
+      "rad/s",
+      40.0,
+      "maximum shaft angular velocity"
+    ],
+    "M_warn_c": [
+      "N*m",
+      0.15,
+      "spall defect resistive torque spike warning threshold"
+    ],
+    "M_max_c": [
+      "N*m",
+      80.0,
+      "upper range bound on defective bearing resistive torque"
+    ],
+    "P_max_c": [
+      "W",
+      4000.0,
+      "upper range bound on bearing frictional dissipation power"
+    ]
+  },
+  "state": {
+    "phi_cage": [
+      "rad",
+      -0.6,
+      0.6,
+      "ball cage angular offset from outer-raceway spall center"
+    ],
+    "omega_shaft": [
+      "rad/s",
+      -40.0,
+      40.0,
+      "rotor or wheel-hub shaft angular velocity"
+    ]
+  },
+  "param": {
+    "I_rotor": [
+      "kg*m^2",
+      0.001,
+      2.0,
+      "rotor and wheel-hub rotational inertia"
+    ],
+    "F_radial": [
+      "N",
+      5.0,
+      2000.0,
+      "applied radial bearing support load W"
+    ],
+    "D_ball": [
+      "m",
+      0.003,
+      0.025,
+      "rolling ball diameter 2*r_b"
+    ],
+    "D_pitch": [
+      "m",
+      0.015,
+      0.12,
+      "bearing pitch circle diameter 2*r_c"
+    ],
+    "h_spall": [
+      "m",
+      0.0,
+      0.0005,
+      "outer-raceway spall or scratch depth h_d"
+    ],
+    "w_spall": [
+      "rad",
+      0.02,
+      0.2,
+      "spall angular half-width Delta_Phi_d / 2"
+    ],
+    "f_1": [
+      "1",
+      0.0005,
+      0.01,
+      "bearing design load-friction factor (Eq. 14)"
+    ],
+    "c_lub": [
+      "N*m*s/rad",
+      0.0002,
+      0.2,
+      "lubricant viscous drag coefficient"
+    ],
+    "c_stick": [
+      "N*m*s/rad",
+      0.5,
+      500.0,
+      "viscous-Coulomb bearing micro-stick slope"
+    ],
+    "dt": [
+      "s",
+      1e-05,
+      0.02,
+      "time step"
+    ]
+  },
+  "action": {
+    "tau_motor": [
+      "N*m",
+      -15.0,
+      15.0,
+      "applied motor or wheel-hub drive torque"
+    ]
+  },
+  "observable": {
+    "M_drag_lim": [
+      "N*m",
+      "load-dependent baseline plus spall-pocket resistive torque limit"
+    ],
+    "M_fric": [
+      "N*m",
+      "actual bearing resistive friction torque opposing shaft rotation"
+    ],
+    "P_diss": [
+      "W",
+      "bearing raceway friction, spall climb, and lubricant viscous dissipation power"
+    ]
+  },
+  "event": {
+    "spall_impact": [
+      "next.M_drag_lim >= M_warn_c",
+      "spall defect torque spike exceeded 0.15 N*m fault threshold"
+    ]
+  },
+  "let": [
+    [
+      "D_sp",
+      "rad^2",
+      "w_spall**2 + phi_cage**2"
+    ],
+    [
+      "S_sp",
+      "1/rad",
+      "w_spall**2*abs(phi_cage)/D_sp**2"
+    ],
+    [
+      "M_lim",
+      "N*m",
+      "f_1*F_radial*D_pitch + 0.5*(1.0 - D_ball/D_pitch)*F_radial*h_spall*S_sp"
+    ],
+    [
+      "R_imp",
+      "N*m*s",
+      "I_rotor*omega_shaft + dt*tau_motor"
+    ],
+    [
+      "M_st",
+      "N*m",
+      "c_stick*R_imp/(I_rotor + dt*(c_lub + c_stick))"
+    ],
+    [
+      "Mf_val",
+      "N*m",
+      "min(M_lim, max(-M_lim, M_st))"
+    ],
+    [
+      "r_om",
+      "rad/s^2",
+      "(tau_motor - Mf_val - c_lub*omega_shaft)/(I_rotor + dt*c_lub)"
+    ],
+    [
+      "om_next",
+      "rad/s",
+      "omega_shaft + dt*r_om"
+    ],
+    [
+      "r_phi",
+      "rad/s",
+      "0.5*om_next*(1.0 - D_ball/D_pitch)"
+    ]
+  ],
+  "rate": {
+    "phi_cage": "r_phi",
+    "omega_shaft": "r_om"
+  },
+  "observe": {
+    "M_drag_lim": "M_lim",
+    "M_fric": "Mf_val",
+    "P_diss": "Mf_val*om_next + c_lub*om_next**2"
+  },
+  "require": [
+    [
+      "ball_fits_bearing_pitch",
+      "D_ball <= 0.6*D_pitch"
+    ],
+    [
+      "no_single_step_shaft_spin_reversal",
+      "0.0 <= omega_shaft*om_next"
+    ],
+    [
+      "spall_climb_step_resolution",
+      "2.0*dt**2*F_radial*h_spall*D_pitch <= I_rotor*D_ball*w_spall"
+    ],
+    [
+      "post_step_phi_floor",
+      "phi_min_c - phi_cage <= dt*r_phi"
+    ],
+    [
+      "post_step_phi_ceiling",
+      "dt*r_phi <= phi_max_c - phi_cage"
+    ],
+    [
+      "post_step_om_floor",
+      "om_min_c - omega_shaft <= dt*r_om"
+    ],
+    [
+      "post_step_om_ceiling",
+      "dt*r_om <= om_max_c - omega_shaft"
+    ]
+  ],
+  "conserve": [
+    [
+      "rotor_angular_momentum",
+      "N*m*s",
+      "I_rotor*omega_shaft",
+      "dt*(tau_motor - next.M_fric - c_lub*next.omega_shaft)"
+    ],
+    [
+      "epicyclic_cage_kinematics",
+      "rad",
+      "phi_cage",
+      "0.5*dt*next.omega_shaft*(1.0 - D_ball/D_pitch)"
+    ]
+  ],
+  "ensure": [
+    [
+      "state_and_observable_ranges",
+      "phi_min_c <= next.phi_cage and next.phi_cage <= phi_max_c and om_min_c <= next.omega_shaft and next.omega_shaft <= om_max_c and f_1*F_radial*D_pitch <= next.M_drag_lim and next.M_drag_lim <= M_max_c and -next.M_drag_lim <= next.M_fric and next.M_fric <= next.M_drag_lim and 0.0 <= next.P_diss and next.P_diss <= P_max_c"
+    ],
+    [
+      "spall_torque_constitutive_closure",
+      "next.M_drag_lim <= f_1*F_radial*D_pitch + 0.5*(1.0 - D_ball/D_pitch)*F_radial*h_spall*(w_spall**2*abs(phi_cage)/(w_spall**2 + phi_cage**2)**2) and f_1*F_radial*D_pitch + 0.5*(1.0 - D_ball/D_pitch)*F_radial*h_spall*(w_spall**2*abs(phi_cage)/(w_spall**2 + phi_cage**2)**2) <= next.M_drag_lim and next.M_fric <= min(next.M_drag_lim, max(-next.M_drag_lim, c_stick*next.omega_shaft)) and min(next.M_drag_lim, max(-next.M_drag_lim, c_stick*next.omega_shaft)) <= next.M_fric"
+    ],
+    [
+      "dissipation_constitutive_closure",
+      "next.P_diss <= next.M_fric*next.omega_shaft + c_lub*next.omega_shaft**2 and next.M_fric*next.omega_shaft + c_lub*next.omega_shaft**2 <= next.P_diss"
+    ],
+    [
+      "energy_never_made_from_nothing",
+      "0.5*I_rotor*next.omega_shaft**2 - 0.5*I_rotor*omega_shaft**2 <= dt*tau_motor*next.omega_shaft - dt*next.P_diss"
+    ],
+    [
+      "spall_event_latch_and_trigger",
+      "spall_impact <= next.spall_impact and next.spall_impact <= 1 and (next.M_drag_lim < M_warn_c or next.spall_impact >= 1) and (next.M_drag_lim >= M_warn_c or next.spall_impact <= spall_impact)"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "exact_qiu2020_skf6206_30N_spall_center_traversal",
+      "kind": "closed_form",
+      "source": "Exact SKF 6206 spall-center traversal matching Qiu et al. 2020 (PMC7146443 Table 1: D_ball = 9.6 mm, D_pitch = 46 mm, h_spall = 0.1 mm, Delta_Phi_d = 15 deg -> w_spall = 0.1309 rad, W = 30 N, omega = 3.14 rad/s): M_1 = 0.00207 N*m, M_drag_lim = 0.00207 N*m, tau_motor = 0.00521 N*m -> r_om = 0 exact (0 -> 0)",
+      "state": {
+        "phi_cage": 0.0,
+        "omega_shaft": 3.14,
+        "spall_impact": 0
+      },
+      "param": {
+        "I_rotor": 0.004,
+        "F_radial": 30.0,
+        "D_ball": 0.0096,
+        "D_pitch": 0.046,
+        "h_spall": 0.0001,
+        "w_spall": 0.1309,
+        "f_1": 0.0015,
+        "c_lub": 0.001,
+        "c_stick": 5.0,
+        "dt": 0.005
+      },
+      "action": {
+        "tau_motor": 0.00521
+      },
+      "steps": 1,
+      "value": {
+        "phi_cage": 0.006211739130434783,
+        "omega_shaft": 3.14,
+        "M_drag_lim": 0.00207,
+        "M_fric": 0.00207,
+        "P_diss": 0.0163594,
+        "spall_impact": 0
+      },
+      "tolerance": {
+        "phi_cage": 1e-12,
+        "omega_shaft": 3.14e-10,
+        "M_drag_lim": 1e-12,
+        "M_fric": 1e-12,
+        "P_diss": 1.63594e-12,
+        "spall_impact": 0
+      }
+    },
+    {
+      "name": "heavy_wheel_hub_600N_deep_spall_impact_spike",
+      "kind": "closed_form",
+      "source": "Heavy 900 N robot wheel-hub load over 0.30 mm spall near defect center (phi_cage = 0.05 rad, w_spall = 0.08 rad) driving M_drag_lim = 0.514 N*m >= 0.15 N*m -> spall_impact = 1",
+      "state": {
+        "phi_cage": 0.05,
+        "omega_shaft": 6.0,
+        "spall_impact": 0
+      },
+      "param": {
+        "I_rotor": 0.05,
+        "F_radial": 900.0,
+        "D_ball": 0.0096,
+        "D_pitch": 0.046,
+        "h_spall": 0.0003,
+        "w_spall": 0.08,
+        "f_1": 0.002,
+        "c_lub": 0.008,
+        "c_stick": 15.0,
+        "dt": 0.01
+      },
+      "action": {
+        "tau_motor": 1.2
+      },
+      "steps": 1,
+      "value": {
+        "phi_cage": 0.07424288693129893,
+        "omega_shaft": 6.127323070548083,
+        "M_drag_lim": 0.5143660626952021,
+        "M_fric": 0.5143660626952021,
+        "P_diss": 3.4520397467462596,
+        "spall_impact": 1
+      },
+      "tolerance": {
+        "phi_cage": 7.424289e-12,
+        "omega_shaft": 6.127323e-10,
+        "M_drag_lim": 5.143661e-11,
+        "M_fric": 5.143661e-11,
+        "P_diss": 3.45204e-10,
+        "spall_impact": 0
+      }
+    },
+    {
+      "name": "reverse_rotation_away_from_spall_negative_slip",
+      "kind": "closed_form",
+      "source": "Reverse wheel rotation (phi_cage = -0.35 rad, omega_shaft = -8.0 rad/s, tau_motor = -0.5 N*m) on smooth raceway flank exercising negative friction saturation -M_lim",
+      "state": {
+        "phi_cage": -0.35,
+        "omega_shaft": -8.0,
+        "spall_impact": 0
+      },
+      "param": {
+        "I_rotor": 0.03,
+        "F_radial": 150.0,
+        "D_ball": 0.008,
+        "D_pitch": 0.04,
+        "h_spall": 0.00015,
+        "w_spall": 0.05,
+        "f_1": 0.0018,
+        "c_lub": 0.005,
+        "c_stick": 10.0,
+        "dt": 0.008
+      },
+      "action": {
+        "tau_motor": -0.5
+      },
+      "steps": 1,
+      "value": {
+        "phi_cage": -0.37598237741677765,
+        "omega_shaft": -8.11949294274301,
+        "M_drag_lim": 0.011304,
+        "M_fric": -0.011304,
+        "P_diss": 0.42141357646103467,
+        "spall_impact": 0
+      },
+      "tolerance": {
+        "phi_cage": 3.759824e-11,
+        "omega_shaft": 8.119493e-10,
+        "M_drag_lim": 1.1304e-12,
+        "M_fric": 1.1304e-12,
+        "P_diss": 4.214136e-11,
+        "spall_impact": 0
+      }
+    },
+    {
+      "name": "latched_spall_impact_persistence_on_healthy_arc",
+      "kind": "closed_form",
+      "source": "Previously latched spall_impact = 1 persists after ball rolls onto healthy raceway arc (phi_cage = 0.45 rad, M_drag_lim < 0.15 N*m)",
+      "state": {
+        "phi_cage": 0.45,
+        "omega_shaft": 0.0,
+        "spall_impact": 1
+      },
+      "param": {
+        "I_rotor": 0.02,
+        "F_radial": 80.0,
+        "D_ball": 0.0096,
+        "D_pitch": 0.046,
+        "h_spall": 0.0001,
+        "w_spall": 0.0436,
+        "f_1": 0.0015,
+        "c_lub": 0.002,
+        "c_stick": 8.0,
+        "dt": 0.002
+      },
+      "action": {
+        "tau_motor": 0.002
+      },
+      "steps": 1,
+      "value": {
+        "phi_cage": 0.4500000879129372,
+        "omega_shaft": 0.00011109876680368848,
+        "M_drag_lim": 0.005584807187328084,
+        "M_fric": 0.0008887901344295079,
+        "P_diss": 9.876817375437343e-08,
+        "spall_impact": 1
+      },
+      "tolerance": {
+        "phi_cage": 4.500001e-11,
+        "omega_shaft": 1e-12,
+        "M_drag_lim": 1e-12,
+        "M_fric": 1e-12,
+        "P_diss": 1e-12,
+        "spall_impact": 0
+      }
+    },
+    {
+      "name": "refused_oversized_ball_geometry",
+      "kind": "closed_form",
+      "source": "Violates ball_fits_bearing_pitch (D_ball <= 0.6*D_pitch) when D_ball = 0.020 m > 0.6 * 0.025 m = 0.015 m",
+      "state": {
+        "phi_cage": 0.0,
+        "omega_shaft": 2.0,
+        "spall_impact": 0
+      },
+      "param": {
+        "I_rotor": 0.01,
+        "F_radial": 50.0,
+        "D_ball": 0.02,
+        "D_pitch": 0.025,
+        "h_spall": 0.0001,
+        "w_spall": 0.08,
+        "f_1": 0.0015,
+        "c_lub": 0.002,
+        "c_stick": 5.0,
+        "dt": 0.005
+      },
+      "action": {
+        "tau_motor": 0.1
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "phi_cage": 0.0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "phi_cage": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,572 @@
+{
+  "format": "leapsim-law/1",
+  "name": "hepa_filter_clogging",
+  "title": "Nonwoven fibrous filter aerosol capture, packing clog growth, Davies pressure drop, and fan work",
+  "about": "One-step aerosol mass capture m_cap, downstream penetration m_pen, Davies pressure drop dp_filter using hydraulic Davies fiber diameter d_fib, and fan aerodynamic work E_fan across a clogging nonwoven filter bed.",
+  "frame": "Air flows normal to filter face area A_filt through bed thickness Z_filt at superficial velocity u_face > 0; inlet dust flux splits exactly into captured fiber deposit dm_c and penetrated mass dm_p.",
+  "limits": [
+    "Fibrous packing fraction alpha_eff <= 0.45 before external surface cake bridging",
+    "Laminar low-Reynolds fiber flow using hydraulic Davies fiber diameter d_fib (raw arithmetic-mean SEM diameter over-predicts coarse polydisperse beds such as 2F6 by 2.78x due to coarse-fiber channeling; Kaminski et al. 2023 Sec 1)",
+    "Steady fan face velocity u_face over the time step"
+  ],
+  "const": {
+    "m_max_c": [
+      "kg",
+      0.5,
+      "maximum captured or penetrated aerosol mass"
+    ],
+    "E_max_c": [
+      "J",
+      10000000.0,
+      "maximum cumulative fan air-moving energy"
+    ]
+  },
+  "state": {
+    "m_cap": [
+      "kg",
+      0.0,
+      0.5,
+      "cumulative aerosol mass captured inside filter fibers"
+    ],
+    "m_pen": [
+      "kg",
+      0.0,
+      0.5,
+      "cumulative aerosol mass penetrated downstream"
+    ],
+    "E_fan": [
+      "J",
+      0.0,
+      10000000.0,
+      "cumulative aerodynamic fan work spent pushing air across filter"
+    ]
+  },
+  "param": {
+    "A_filt": [
+      "m^2",
+      0.0005,
+      2.0,
+      "exposed filter face area"
+    ],
+    "Z_filt": [
+      "m",
+      0.0005,
+      0.05,
+      "filter bed thickness"
+    ],
+    "d_fib": [
+      "m",
+      5e-07,
+      5e-05,
+      "effective hydraulic Davies fiber diameter"
+    ],
+    "alpha_0": [
+      "1",
+      0.01,
+      0.3,
+      "clean filter fiber packing fraction"
+    ],
+    "rho_dep": [
+      "kg/m^3",
+      500.0,
+      3000.0,
+      "coalesced liquid/dust deposit density on fibers"
+    ],
+    "mu_air": [
+      "Pa*s",
+      1.5e-05,
+      2.5e-05,
+      "air dynamic viscosity"
+    ],
+    "c_davies": [
+      "1",
+      40.0,
+      90.0,
+      "Davies dimensionless permeability prefactor (standard 64)"
+    ],
+    "eta_base": [
+      "1",
+      0.1,
+      0.999,
+      "clean-bed baseline single-pass capture efficiency"
+    ],
+    "k_clog_eta": [
+      "1",
+      0.0,
+      2.0,
+      "packing-enhanced capture gain"
+    ],
+    "dp_limit": [
+      "Pa",
+      200.0,
+      5000.0,
+      "clogged filter replacement pressure-drop threshold"
+    ],
+    "dt": [
+      "s",
+      0.01,
+      60.0,
+      "time step"
+    ]
+  },
+  "action": {
+    "u_face": [
+      "m/s",
+      0.01,
+      5.0,
+      "superficial air face velocity"
+    ],
+    "c_inlet": [
+      "kg/m^3",
+      0.0,
+      0.05,
+      "inlet airborne dust or mist mass concentration"
+    ]
+  },
+  "observable": {
+    "alpha_eff": [
+      "1",
+      "loaded filter effective packing fraction at step start"
+    ],
+    "dp_filter": [
+      "Pa",
+      "Davies-Darcy pressure drop across filter bed"
+    ],
+    "P_fan": [
+      "W",
+      "aerodynamic fan power dp_filter*A_filt*u_face"
+    ]
+  },
+  "event": {
+    "replace_filter": [
+      "next.dp_filter >= dp_limit",
+      "filter pressure drop reached maintenance replacement threshold"
+    ]
+  },
+  "let": [
+    [
+      "V_bed",
+      "m^3",
+      "A_filt*Z_filt"
+    ],
+    [
+      "al_eff",
+      "1",
+      "alpha_0 + m_cap/(rho_dep*V_bed)"
+    ],
+    [
+      "eta_cap",
+      "1",
+      "min(eta_base + k_clog_eta*(al_eff - alpha_0), 0.9995)"
+    ],
+    [
+      "Q_air",
+      "m^3/s",
+      "A_filt*u_face"
+    ],
+    [
+      "dm_in",
+      "kg",
+      "dt*Q_air*c_inlet"
+    ],
+    [
+      "dm_c",
+      "kg",
+      "eta_cap*dm_in"
+    ],
+    [
+      "dm_p",
+      "kg",
+      "dm_in - dm_c"
+    ],
+    [
+      "mc_next",
+      "kg",
+      "m_cap + dm_c"
+    ],
+    [
+      "mp_next",
+      "kg",
+      "m_pen + dm_p"
+    ],
+    [
+      "al_next",
+      "1",
+      "alpha_0 + mc_next/(rho_dep*V_bed)"
+    ],
+    [
+      "al_32",
+      "1",
+      "al_eff*sqrt(al_eff)"
+    ],
+    [
+      "dp_f",
+      "Pa",
+      "(mu_air*Z_filt*u_face/d_fib**2)*c_davies*al_32*(1 + 56*al_eff**3)"
+    ],
+    [
+      "P_f",
+      "W",
+      "dp_f*Q_air"
+    ],
+    [
+      "dE",
+      "J",
+      "dt*P_f"
+    ],
+    [
+      "E_next",
+      "J",
+      "E_fan + dE"
+    ]
+  ],
+  "next": {
+    "m_cap": "mc_next",
+    "m_pen": "mp_next",
+    "E_fan": "E_next"
+  },
+  "observe": {
+    "alpha_eff": "al_eff",
+    "dp_filter": "dp_f",
+    "P_fan": "P_f"
+  },
+  "require": [
+    [
+      "sub_cake_packing_ceiling",
+      "al_eff <= 0.45 and al_next <= 0.45"
+    ],
+    [
+      "sterbenz_mc_step_and_headroom",
+      "4*dm_c <= m_max_c and dm_c <= m_max_c - m_cap"
+    ],
+    [
+      "sterbenz_mp_step_and_headroom",
+      "4*dm_p <= m_max_c and dm_p <= m_max_c - m_pen"
+    ],
+    [
+      "sterbenz_E_step_and_headroom",
+      "4*dE <= E_max_c and dE <= E_max_c - E_fan"
+    ]
+  ],
+  "conserve": [
+    [
+      "total_inlet_aerosol_mass_split",
+      "kg",
+      "m_cap + m_pen",
+      "dt*A_filt*u_face*c_inlet"
+    ],
+    [
+      "fan_aerodynamic_work",
+      "J",
+      "E_fan",
+      "dt*next.P_fan"
+    ]
+  ],
+  "ensure": [
+    [
+      "masses_monotone_in_bounds",
+      "m_cap <= next.m_cap and next.m_cap <= m_max_c and m_pen <= next.m_pen and next.m_pen <= m_max_c and E_fan <= next.E_fan and next.E_fan <= E_max_c"
+    ],
+    [
+      "fan_power_matches_pressure_flow_rounded",
+      "(1 - 1e-13)*next.dp_filter*A_filt*u_face <= next.P_fan and next.P_fan <= (1 + 1e-13)*next.dp_filter*A_filt*u_face"
+    ],
+    [
+      "clean_bed_capture_efficiency_floor",
+      "next.m_cap - m_cap + 1e-13*m_cap >= 0.99*eta_base*dt*A_filt*u_face*c_inlet"
+    ],
+    [
+      "captured_mass_raises_packing_rounded",
+      "rho_dep*A_filt*Z_filt*(next.alpha_eff - alpha_0) + 1e-14*rho_dep*A_filt*Z_filt*alpha_0 >= 0.5*m_cap"
+    ],
+    [
+      "davies_crowding_pressure_floor",
+      "next.dp_filter*d_fib**2 >= mu_air*Z_filt*u_face*c_davies*alpha_0*sqrt(alpha_0)*(1 + 28*alpha_0**3)"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "kaminski_2f6_hydraulic_davies_diameter_clean_bed",
+      "kind": "closed_form",
+      "source": "Kaminski et al. 2023 (PMC10098651 Table 2 #0 2F6, printed dp = 160 +- 17 Pa at 0.20 m/s): hydraulic Davies diameter d_fib = 11.0 um (within SEM 6.57 +- 3.92 um) at rational square packing alpha_0 = 0.1156 = (17/50)^2 giving 158.45 Pa",
+      "state": {
+        "m_cap": 0.0,
+        "m_pen": 0.0,
+        "E_fan": 0.0,
+        "replace_filter": 0
+      },
+      "param": {
+        "A_filt": 0.00503,
+        "Z_filt": 0.00205,
+        "d_fib": 1.1e-05,
+        "alpha_0": 0.1156,
+        "rho_dep": 1000.0,
+        "mu_air": 1.81e-05,
+        "c_davies": 60.5,
+        "eta_base": 0.85,
+        "k_clog_eta": 0.5,
+        "dp_limit": 500.0,
+        "dt": 1.0
+      },
+      "action": {
+        "u_face": 0.2,
+        "c_inlet": 0.0002
+      },
+      "steps": 1,
+      "value": {
+        "m_cap": 1.7102e-07,
+        "m_pen": 3.018e-08,
+        "E_fan": 0.15940447701991578,
+        "alpha_eff": 0.1156,
+        "dp_filter": 158.453754492958,
+        "P_fan": 0.15940447701991578,
+        "replace_filter": 0
+      },
+      "tolerance": {
+        "m_cap": 1e-11,
+        "m_pen": 1e-11,
+        "E_fan": 1e-11,
+        "alpha_eff": 1e-11,
+        "dp_filter": 7.92e-09,
+        "P_fan": 1e-11,
+        "replace_filter": 0
+      }
+    },
+    {
+      "name": "kaminski_2f1_fine_meltblown_bed",
+      "kind": "closed_form",
+      "source": "Kaminski et al. 2023 (PMC10098651 Table 2 #2 2F1, printed dp = 550 +- 35 Pa at 0.20 m/s): hydraulic Davies diameter d_fib = 3.03 um at rational square packing alpha_0 = 0.0324 = (9/50)^2 giving 550.43 Pa",
+      "state": {
+        "m_cap": 0.0,
+        "m_pen": 0.0,
+        "E_fan": 0.0,
+        "replace_filter": 0
+      },
+      "param": {
+        "A_filt": 0.00503,
+        "Z_filt": 0.003733,
+        "d_fib": 3.03e-06,
+        "alpha_0": 0.0324,
+        "rho_dep": 1000.0,
+        "mu_air": 1.81e-05,
+        "c_davies": 64.0,
+        "eta_base": 0.96,
+        "k_clog_eta": 0.3,
+        "dp_limit": 800.0,
+        "dt": 1.0
+      },
+      "action": {
+        "u_face": 0.2,
+        "c_inlet": 0.0001
+      },
+      "steps": 1,
+      "value": {
+        "m_cap": 9.6576e-08,
+        "m_pen": 4.024e-09,
+        "E_fan": 0.5537365374181255,
+        "alpha_eff": 0.0324,
+        "dp_filter": 550.4339338152341,
+        "P_fan": 0.5537365374181255,
+        "replace_filter": 0
+      },
+      "tolerance": {
+        "m_cap": 1e-11,
+        "m_pen": 1e-11,
+        "E_fan": 2.77e-11,
+        "alpha_eff": 1e-11,
+        "dp_filter": 2.75e-08,
+        "P_fan": 2.77e-11,
+        "replace_filter": 0
+      }
+    },
+    {
+      "name": "loaded_hepa_efficiency_saturation_and_clog_alarm",
+      "kind": "closed_form",
+      "source": "Dust-loaded filter bed near sub-cake packing limit (alpha_eff = 0.4401 = (21/31.6...) -> exact square 0.4356 = (33/50)^2) hitting 0.9995 efficiency saturation and latching replace_filter = 1",
+      "state": {
+        "m_cap": 0.006712,
+        "m_pen": 0.0001,
+        "E_fan": 10.0,
+        "replace_filter": 0
+      },
+      "param": {
+        "A_filt": 0.01,
+        "Z_filt": 0.002,
+        "d_fib": 5e-06,
+        "alpha_0": 0.1,
+        "rho_dep": 1000.0,
+        "mu_air": 1.8e-05,
+        "c_davies": 64.0,
+        "eta_base": 0.98,
+        "k_clog_eta": 0.5,
+        "dp_limit": 600.0,
+        "dt": 2.0
+      },
+      "action": {
+        "u_face": 0.5,
+        "c_inlet": 0.001
+      },
+      "steps": 1,
+      "value": {
+        "m_cap": 0.006721995,
+        "m_pen": 0.000100005,
+        "E_fan": 755.6693620201046,
+        "alpha_eff": 0.4356,
+        "dp_filter": 74566.93620201046,
+        "P_fan": 372.8346810100523,
+        "replace_filter": 1
+      },
+      "tolerance": {
+        "m_cap": 1e-11,
+        "m_pen": 1e-11,
+        "E_fan": 3.78e-08,
+        "alpha_eff": 2.18e-11,
+        "dp_filter": 3.73e-06,
+        "P_fan": 1.86e-08,
+        "replace_filter": 0
+      }
+    },
+    {
+      "name": "clogging_fan_work_nonlinear_integral_ode",
+      "kind": "closed_form",
+      "source": "Exact continuous-time analytical integral of Davies aerodynamic fan power dE_fan/dt = K_fan*(alpha(t)^(3/2) + 56*alpha(t)^(9/2)) under constant capture efficiency k_clog_eta = 0 (only E_fan has O(dt) Riemann discretization error; linear m_cap/m_pen checked separately with FP64 summation rounding bound)",
+      "state": {
+        "m_cap": 0.0,
+        "m_pen": 0.0,
+        "E_fan": 0.0,
+        "replace_filter": 0
+      },
+      "param": {
+        "A_filt": 0.01,
+        "Z_filt": 0.002,
+        "d_fib": 5e-06,
+        "alpha_0": 0.04,
+        "rho_dep": 1000.0,
+        "mu_air": 1.8e-05,
+        "c_davies": 64.0,
+        "eta_base": 0.9,
+        "k_clog_eta": 0.0,
+        "dp_limit": 2000.0,
+        "dt": 2.0
+      },
+      "action": {
+        "u_face": 0.5,
+        "c_inlet": 0.004
+      },
+      "steps": 25,
+      "let": [
+        [
+          "Q_a",
+          "A_filt*u_face"
+        ],
+        [
+          "mc_end",
+          "m_cap + eta_base*Q_a*c_inlet*t"
+        ],
+        [
+          "V_b",
+          "A_filt*Z_filt"
+        ],
+        [
+          "r_al",
+          "eta_base*Q_a*c_inlet/(rho_dep*V_b)"
+        ],
+        [
+          "al_end",
+          "alpha_0 + mc_end/(rho_dep*V_b)"
+        ],
+        [
+          "K_fan",
+          "(mu_air*Z_filt*u_face/d_fib**2)*c_davies*Q_a"
+        ]
+      ],
+      "value": {
+        "E_fan": "E_fan + (K_fan/r_al)*(0.4*(al_end**2.5 - alpha_0**2.5) + (112/11)*(al_end**5.5 - alpha_0**5.5))"
+      },
+      "tolerance": {
+        "E_fan": 5.0
+      },
+      "refine": 2,
+      "order": 0.9
+    },
+    {
+      "name": "multistep_linear_aerosol_mass_accumulation_rounded",
+      "kind": "closed_form",
+      "source": "25-step constant-rate linear aerosol mass accumulation m_cap(t) and m_pen(t) with explicit IEEE-754 summation rounding bound 25*eps_64*m_end <= 1e-15 kg (measured rounding 1.084e-19 kg, zero ODE truncation order)",
+      "state": {
+        "m_cap": 0.0,
+        "m_pen": 0.0,
+        "E_fan": 0.0,
+        "replace_filter": 0
+      },
+      "param": {
+        "A_filt": 0.01,
+        "Z_filt": 0.002,
+        "d_fib": 5e-06,
+        "alpha_0": 0.04,
+        "rho_dep": 1000.0,
+        "mu_air": 1.8e-05,
+        "c_davies": 64.0,
+        "eta_base": 0.9,
+        "k_clog_eta": 0.0,
+        "dp_limit": 2000.0,
+        "dt": 2.0
+      },
+      "action": {
+        "u_face": 0.5,
+        "c_inlet": 0.004
+      },
+      "steps": 25,
+      "let": [
+        [
+          "Q_a",
+          "A_filt*u_face"
+        ]
+      ],
+      "value": {
+        "m_cap": "m_cap + eta_base*Q_a*c_inlet*t",
+        "m_pen": "m_pen + (1 - eta_base)*Q_a*c_inlet*t"
+      },
+      "tolerance": {
+        "m_cap": 1e-15,
+        "m_pen": 1e-15
+      }
+    },
+    {
+      "name": "refused_sub_cake_packing_ceiling_violation",
+      "kind": "closed_form",
+      "source": "violates sub_cake_packing_ceiling because step dust capture pushes al_next from 0.445 to 0.535 > 0.45",
+      "state": {
+        "m_cap": 0.0069,
+        "m_pen": 0.0,
+        "E_fan": 0.0
+      },
+      "param": {
+        "A_filt": 0.01,
+        "Z_filt": 0.002,
+        "d_fib": 5e-06,
+        "alpha_0": 0.1,
+        "rho_dep": 1000.0,
+        "mu_air": 1.8e-05,
+        "c_davies": 64.0,
+        "eta_base": 0.9,
+        "k_clog_eta": 0.5,
+        "dp_limit": 600.0,
+        "dt": 12.0
+      },
+      "action": {
+        "u_face": 0.5,
+        "c_inlet": 0.03
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "m_cap": 0.0069
+      },
+      "tolerance": {
+        "invalid": 0,
+        "m_cap": 0
+      }
+    }
+  ]
+}

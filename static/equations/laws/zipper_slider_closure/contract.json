@@ -1,0 +1,412 @@
+{
+  "format": "leapsim-law/1",
+  "name": "zipper_slider_closure",
+  "title": "Garment tooth-zipper slider Y-throat wedging and pull-tab closure dynamics",
+  "about": "One-step slider position s_zip and closing velocity v_zip of a two-strand tooth zipper pulled by axial tab force F_tab against garment strand weight W_strand, track incline sin_phi, and lateral fabric seam tension T_fabric.",
+  "frame": "Track coordinate +s_zip runs from bottom starter box (s_zip = 0) to top closure stop (s_zip = L_zip); sin_phi > 0 zips upward against gravity and sin_phi < 0 zips downward with gravity assist.",
+  "limits": [
+    "Forward closing motion v_zip in [0.0, 0.50] m/s up to top stop L_zip <= 0.60 m",
+    "Aligned pull-tab actuation without cloth snagging fabric fold inside slider throat",
+    "Quasi-steady tooth-pitch meshing smoothed into viscous drag c_tooth*v_zip"
+  ],
+  "const": {
+    "v_max_c": [
+      "m/s",
+      0.5,
+      "maximum zipper closing speed"
+    ],
+    "s_box_c": [
+      "m",
+      0.005,
+      "top-stop retainer box engagement allowance"
+    ],
+    "g_acc": [
+      "m/s^2",
+      9.80665,
+      "standard gravitational acceleration"
+    ]
+  },
+  "state": {
+    "s_zip": [
+      "m",
+      0.0,
+      0.6,
+      "slider position along zipper chain from bottom stop"
+    ],
+    "v_zip": [
+      "m/s",
+      0.0,
+      0.5,
+      "forward zipper slider closing speed"
+    ]
+  },
+  "param": {
+    "m_slider": [
+      "kg",
+      0.005,
+      0.5,
+      "effective moving slider and pull-actuator mass"
+    ],
+    "W_strand": [
+      "N",
+      0.05,
+      10.0,
+      "garment gravitational weight carried per zipper tape strand"
+    ],
+    "sin_phi": [
+      "1",
+      -1.0,
+      1.0,
+      "sine of zipper path inclination angle from horizontal"
+    ],
+    "mu_throat": [
+      "1",
+      0.05,
+      0.8,
+      "kinetic friction coefficient between slider Y-channel and zipper tape"
+    ],
+    "k_wedge": [
+      "1",
+      0.5,
+      3.0,
+      "Y-channel wedge normal-force multiplier on lateral fabric tension"
+    ],
+    "c_tooth": [
+      "N*s/m",
+      0.2,
+      100.0,
+      "viscous tooth-interlocking drag coefficient"
+    ],
+    "L_zip": [
+      "m",
+      0.1,
+      0.6,
+      "total zipper chain length to top stop"
+    ],
+    "dt": [
+      "s",
+      1e-05,
+      0.02,
+      "time step"
+    ]
+  },
+  "action": {
+    "F_tab": [
+      "N",
+      0.0,
+      80.0,
+      "axial pull-tab actuation force along +s_zip"
+    ],
+    "T_fabric": [
+      "N",
+      0.0,
+      30.0,
+      "lateral garment seam tension pulling each tape outward"
+    ]
+  },
+  "observable": {
+    "F_throat_loss": [
+      "N",
+      "two-strand Y-channel turning and fabric-tension wedge friction"
+    ],
+    "F_resist": [
+      "N",
+      "total axial resistance F_grav + F_throat_loss + c_tooth*next.v_zip"
+    ],
+    "P_diss": [
+      "W",
+      "frictional and tooth-meshing mechanical power dissipated"
+    ]
+  },
+  "event": {
+    "zip_closed": [
+      "next.s_zip >= L_zip - s_box_c",
+      "slider entered top-stop retainer box [L_zip - 5 mm, L_zip]"
+    ]
+  },
+  "let": [
+    [
+      "F_grav",
+      "N",
+      "(m_slider*g_acc + 2*W_strand)*sin_phi"
+    ],
+    [
+      "F_th",
+      "N",
+      "2*mu_throat*(W_strand*max(0.0, sin_phi) + k_wedge*T_fabric)"
+    ],
+    [
+      "r_v",
+      "m/s^2",
+      "(F_tab - F_grav - F_th - c_tooth*v_zip)/(m_slider + dt*c_tooth)"
+    ],
+    [
+      "v_next",
+      "m/s",
+      "v_zip + dt*r_v"
+    ],
+    [
+      "r_s",
+      "m/s",
+      "v_next"
+    ]
+  ],
+  "rate": {
+    "s_zip": "r_s",
+    "v_zip": "r_v"
+  },
+  "observe": {
+    "F_throat_loss": "F_th",
+    "F_resist": "F_grav + F_th + c_tooth*v_next",
+    "P_diss": "(F_th + c_tooth*v_next)*v_next"
+  },
+  "require": [
+    [
+      "forward_closing_no_reversal",
+      "-dt*r_v <= v_zip"
+    ],
+    [
+      "post_step_v_ceiling",
+      "dt*r_v <= v_max_c - v_zip"
+    ],
+    [
+      "within_top_stop_envelope",
+      "dt*r_s <= L_zip - s_zip"
+    ]
+  ],
+  "conserve": [
+    [
+      "slider_linear_momentum",
+      "N*s",
+      "m_slider*v_zip",
+      "dt*(F_tab - next.F_resist)"
+    ],
+    [
+      "slider_track_kinematics",
+      "m",
+      "s_zip",
+      "dt*next.v_zip"
+    ]
+  ],
+  "ensure": [
+    [
+      "stroke_and_speed_bounds",
+      "0 <= next.s_zip and next.s_zip <= L_zip and 0 <= next.v_zip and next.v_zip <= v_max_c"
+    ],
+    [
+      "throat_wedge_constitutive",
+      "0 <= next.F_throat_loss and next.F_throat_loss <= 2*mu_throat*(W_strand*max(0.0, sin_phi) + k_wedge*T_fabric) and 2*mu_throat*(W_strand*max(0.0, sin_phi) + k_wedge*T_fabric) <= next.F_throat_loss"
+    ],
+    [
+      "total_resistance_superposition",
+      "next.F_resist <= (m_slider*g_acc + 2*W_strand)*sin_phi + next.F_throat_loss + c_tooth*next.v_zip and (m_slider*g_acc + 2*W_strand)*sin_phi + next.F_throat_loss + c_tooth*next.v_zip <= next.F_resist"
+    ],
+    [
+      "dissipation_power_closure",
+      "0 <= next.P_diss and next.P_diss <= (next.F_throat_loss + c_tooth*next.v_zip)*next.v_zip and (next.F_throat_loss + c_tooth*next.v_zip)*next.v_zip <= next.P_diss"
+    ],
+    [
+      "closure_event_latch_and_trigger",
+      "zip_closed <= next.zip_closed and next.zip_closed <= 1 and (next.s_zip < L_zip - s_box_c or next.zip_closed >= 1) and (next.s_zip >= L_zip - s_box_c or next.zip_closed <= zip_closed)"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "exact_horizontal_steady_zip_upenn2026",
+      "kind": "closed_form",
+      "source": "UPenn 2026 Eq. (11) exact steady-speed balance (m_slider = 0.0222 kg, v_zip = 0.0095 m/s, T_fabric = 2.9 N, W_strand = 0.917 N, sin_phi = 0): F_tab = 2.8235 N gives r_v = 0 exact",
+      "state": {
+        "s_zip": 0.15,
+        "v_zip": 0.0095,
+        "zip_closed": 0
+      },
+      "param": {
+        "m_slider": 0.0222,
+        "W_strand": 0.917,
+        "sin_phi": 0.0,
+        "mu_throat": 0.25,
+        "k_wedge": 1.5,
+        "c_tooth": 20.0,
+        "L_zip": 0.4,
+        "dt": 0.01
+      },
+      "action": {
+        "F_tab": 2.365,
+        "T_fabric": 2.9
+      },
+      "steps": 1,
+      "value": {
+        "s_zip": 0.150095,
+        "v_zip": 0.0095,
+        "F_throat_loss": 2.175,
+        "F_resist": 2.365,
+        "P_diss": 0.0224675,
+        "zip_closed": 0
+      },
+      "tolerance": {
+        "s_zip": 1.50095e-11,
+        "v_zip": 1e-12,
+        "F_throat_loss": 2.175e-10,
+        "F_resist": 2.365e-10,
+        "P_diss": 2.24675e-12,
+        "zip_closed": 0
+      }
+    },
+    {
+      "name": "vertical_jacket_top_stop_closure",
+      "kind": "closed_form",
+      "source": "UPenn 2026 Eq. (12) vertical upward jacket closure (sin_phi = 1.0, 262.7 g jacket -> W_strand = 1.288 N) reaching exact top stop s_next = L_zip = 0.40 m and latching zip_closed = 1",
+      "state": {
+        "s_zip": 0.394,
+        "v_zip": 0.1,
+        "zip_closed": 0
+      },
+      "param": {
+        "m_slider": 0.03,
+        "W_strand": 1.288,
+        "sin_phi": 1.0,
+        "mu_throat": 0.3,
+        "k_wedge": 1.8,
+        "c_tooth": 25.0,
+        "L_zip": 0.4,
+        "dt": 0.01
+      },
+      "action": {
+        "F_tab": 15.2941995,
+        "T_fabric": 2.9
+      },
+      "steps": 1,
+      "value": {
+        "s_zip": 0.3971497142857143,
+        "v_zip": 0.31497142857142857,
+        "F_throat_loss": 3.9048,
+        "F_resist": 14.649285214285714,
+        "P_diss": 3.7100754546938775,
+        "zip_closed": 1
+      },
+      "tolerance": {
+        "s_zip": 3.971497e-11,
+        "v_zip": 3.149714e-11,
+        "F_throat_loss": 3.9048e-10,
+        "F_resist": 1.464929e-09,
+        "P_diss": 3.710075e-10,
+        "zip_closed": 0
+      }
+    },
+    {
+      "name": "downward_sleeve_zip_gravity_assist",
+      "kind": "closed_form",
+      "source": "Downward inclined sleeve zipping (sin_phi = -0.6 < 0, 22.8 g modal sleeve -> W_strand = 0.112 N) testing negative sin_phi gravity assist",
+      "state": {
+        "s_zip": 0.05,
+        "v_zip": 0.02,
+        "zip_closed": 0
+      },
+      "param": {
+        "m_slider": 0.0222,
+        "W_strand": 0.112,
+        "sin_phi": -0.6,
+        "mu_throat": 0.2,
+        "k_wedge": 1.2,
+        "c_tooth": 15.0,
+        "L_zip": 0.3,
+        "dt": 0.005
+      },
+      "action": {
+        "F_tab": 1.5,
+        "T_fabric": 0.8
+      },
+      "steps": 1,
+      "value": {
+        "s_zip": 0.05037804130092593,
+        "v_zip": 0.07560826018518518,
+        "F_throat_loss": 0.384,
+        "F_resist": 1.2530993247777777,
+        "P_diss": 0.114782707034571,
+        "zip_closed": 0
+      },
+      "tolerance": {
+        "s_zip": 5.037804e-12,
+        "v_zip": 7.560826e-12,
+        "F_throat_loss": 3.84e-11,
+        "F_resist": 1.253099e-10,
+        "P_diss": 1.147827e-11,
+        "zip_closed": 0
+      }
+    },
+    {
+      "name": "seated_top_stop_latched_hold",
+      "kind": "closed_form",
+      "source": "Slider at rest at top stop s_zip = L_zip = 0.35 m with zip_closed = 1 remaining latched under equilibrium hold",
+      "state": {
+        "s_zip": 0.3,
+        "v_zip": 0.0,
+        "zip_closed": 1
+      },
+      "param": {
+        "m_slider": 0.025,
+        "W_strand": 0.5,
+        "sin_phi": 0.5,
+        "mu_throat": 0.25,
+        "k_wedge": 1.4,
+        "c_tooth": 10.0,
+        "L_zip": 0.35,
+        "dt": 0.004
+      },
+      "action": {
+        "F_tab": 1.572583125,
+        "T_fabric": 1.0
+      },
+      "steps": 1,
+      "value": {
+        "s_zip": 0.3000307692307692,
+        "v_zip": 0.007692307692307693,
+        "F_throat_loss": 0.825,
+        "F_resist": 1.5245062019230768,
+        "P_diss": 0.006937869822485207,
+        "zip_closed": 1
+      },
+      "tolerance": {
+        "s_zip": 3.000308e-11,
+        "v_zip": 1e-12,
+        "F_throat_loss": 8.25e-11,
+        "F_resist": 1.524506e-10,
+        "P_diss": 1e-12,
+        "zip_closed": 0
+      }
+    },
+    {
+      "name": "refused_overshoot_past_top_stop",
+      "kind": "closed_form",
+      "source": "Violates within_top_stop_envelope (dt*r_s <= L_zip - s_zip) when slider 0.5 mm from top stop advances at 0.2 m/s over dt = 0.01 s",
+      "state": {
+        "s_zip": 0.3995,
+        "v_zip": 0.2,
+        "zip_closed": 0
+      },
+      "param": {
+        "m_slider": 0.03,
+        "W_strand": 0.5,
+        "sin_phi": 0.0,
+        "mu_throat": 0.25,
+        "k_wedge": 1.5,
+        "c_tooth": 15.0,
+        "L_zip": 0.4,
+        "dt": 0.01
+      },
+      "action": {
+        "F_tab": 10.0,
+        "T_fabric": 2.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "s_zip": 0.3995
+      },
+      "tolerance": {
+        "invalid": 0,
+        "s_zip": 0
+      }
+    }
+  ]
+}

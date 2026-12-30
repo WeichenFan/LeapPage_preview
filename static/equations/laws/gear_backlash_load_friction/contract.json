@@ -1,0 +1,506 @@
+{
+  "format": "leapsim-law/1",
+  "name": "gear_backlash_load_friction",
+  "title": "Gearbox backlash play deadzone and Borello load-dependent tooth-mesh friction",
+  "about": "One-step gearbox output shaft angle theta_out and angular velocity omega_out driven by motor-referred input angle theta_in across backlash half-gap b_half with Borello load-dependent tooth friction.",
+  "frame": "Angles theta_in and theta_out (rad) are both referred to the output shaft frame; positive tau_mesh drives +theta_out when theta_in - theta_out > b_half.",
+  "limits": [
+    "Piecewise-linear deadband tooth stiffness without gear tooth breakage or ratcheting skip",
+    "Load-dependent loss factor alpha_load in [0.02, 0.35] representing non-self-locking robotics reducers",
+    "Motor-referred input angle theta_in treated as step-constant command over dt"
+  ],
+  "const": {
+    "th_min_c": [
+      "rad",
+      -3.0,
+      "minimum output shaft angle"
+    ],
+    "th_max_c": [
+      "rad",
+      3.0,
+      "maximum output shaft angle"
+    ],
+    "om_min_c": [
+      "rad/s",
+      -4.0,
+      "minimum output angular velocity"
+    ],
+    "om_max_c": [
+      "rad/s",
+      4.0,
+      "maximum output angular velocity"
+    ],
+    "tau_mesh_max_c": [
+      "N*m",
+      300000.0,
+      "upper range bound on elastic tooth mesh torque"
+    ],
+    "P_max_c": [
+      "W",
+      600000.0,
+      "upper range bound on gearbox mesh dissipation power"
+    ]
+  },
+  "state": {
+    "theta_out": [
+      "rad",
+      -3.0,
+      3.0,
+      "gearbox output shaft angle"
+    ],
+    "omega_out": [
+      "rad/s",
+      -4.0,
+      4.0,
+      "gearbox output shaft angular velocity"
+    ]
+  },
+  "param": {
+    "I_out": [
+      "kg*m^2",
+      0.01,
+      5.0,
+      "output link and payload rotational inertia"
+    ],
+    "k_mesh": [
+      "N*m/rad",
+      1000.0,
+      50000.0,
+      "engaged gear tooth torsional mesh stiffness"
+    ],
+    "b_half": [
+      "rad",
+      0.0002,
+      0.02,
+      "gearbox backlash half-width play gap"
+    ],
+    "tau_f0": [
+      "N*m",
+      0.05,
+      10.0,
+      "no-load seal and bearing preload friction torque"
+    ],
+    "alpha_load": [
+      "1",
+      0.02,
+      0.35,
+      "Borello tooth-load-dependent mesh friction ratio"
+    ],
+    "c_out": [
+      "N*m*s/rad",
+      0.05,
+      25.0,
+      "viscous lubricant churning damping"
+    ],
+    "c_stick": [
+      "N*m*s/rad",
+      50.0,
+      5000.0,
+      "viscous-Coulomb micro-stick regularization slope"
+    ],
+    "dt": [
+      "s",
+      1e-05,
+      0.02,
+      "time step"
+    ]
+  },
+  "action": {
+    "theta_in": [
+      "rad",
+      -3.0,
+      3.0,
+      "motor-referred input gear target angle"
+    ],
+    "tau_ext": [
+      "N*m",
+      -80.0,
+      80.0,
+      "external contact torque acting on output link"
+    ]
+  },
+  "observable": {
+    "tau_mesh": [
+      "N*m",
+      "elastic tooth-contact torque transmitted across backlash gap"
+    ],
+    "tau_fric": [
+      "N*m",
+      "no-load plus load-dependent mesh friction torque opposing motion"
+    ],
+    "P_diss": [
+      "W",
+      "total load-dependent tooth friction and viscous churning power dissipated"
+    ]
+  },
+  "event": {
+    "in_play_gap": [
+      "abs(theta_in - next.theta_out) <= b_half",
+      "gear teeth lost contact inside backlash deadband"
+    ]
+  },
+  "let": [
+    [
+      "A_base",
+      "kg*m^2",
+      "I_out + dt*c_out"
+    ],
+    [
+      "A_st",
+      "kg*m^2",
+      "A_base + dt*c_stick"
+    ],
+    [
+      "d0",
+      "rad",
+      "theta_in - theta_out"
+    ],
+    [
+      "g0",
+      "rad",
+      "max(0.0, d0 - b_half) + min(0.0, d0 + b_half)"
+    ],
+    [
+      "t_lim",
+      "N*m",
+      "tau_f0 + alpha_load*k_mesh*abs(g0)"
+    ],
+    [
+      "R_free",
+      "N*m*s",
+      "I_out*omega_out + dt*tau_ext"
+    ],
+    [
+      "d_st",
+      "rad",
+      "d0 - dt*R_free/A_st"
+    ],
+    [
+      "g_st",
+      "rad",
+      "max(0.0, d_st - b_half) + min(0.0, d_st + b_half)"
+    ],
+    [
+      "tm_st",
+      "N*m",
+      "k_mesh*A_st*g_st/(A_st + dt**2*k_mesh)"
+    ],
+    [
+      "om_st",
+      "rad/s",
+      "(R_free + dt*tm_st)/A_st"
+    ],
+    [
+      "t_st",
+      "N*m",
+      "c_stick*om_st"
+    ],
+    [
+      "tf_val",
+      "N*m",
+      "min(t_lim, max(-t_lim, t_st))"
+    ],
+    [
+      "R_net",
+      "N*m*s",
+      "R_free - dt*tf_val"
+    ],
+    [
+      "d_net",
+      "rad",
+      "d0 - dt*R_net/A_base"
+    ],
+    [
+      "g_net",
+      "rad",
+      "max(0.0, d_net - b_half) + min(0.0, d_net + b_half)"
+    ],
+    [
+      "A_eff",
+      "kg*m^2",
+      "A_base + dt**2*k_mesh"
+    ],
+    [
+      "tm_val",
+      "N*m",
+      "k_mesh*A_base*g_net/A_eff"
+    ],
+    [
+      "r_om",
+      "rad/s^2",
+      "(tm_val + tau_ext - tf_val - c_out*omega_out)/A_base"
+    ],
+    [
+      "om_next",
+      "rad/s",
+      "omega_out + dt*r_om"
+    ],
+    [
+      "r_th",
+      "rad/s",
+      "om_next"
+    ]
+  ],
+  "rate": {
+    "theta_out": "r_th",
+    "omega_out": "r_om"
+  },
+  "observe": {
+    "tau_mesh": "tm_val",
+    "tau_fric": "tf_val",
+    "P_diss": "tf_val*om_next + c_out*om_next**2"
+  },
+  "require": [
+    [
+      "post_step_theta_floor",
+      "th_min_c - theta_out <= dt*r_th"
+    ],
+    [
+      "post_step_theta_ceiling",
+      "dt*r_th <= th_max_c - theta_out"
+    ],
+    [
+      "post_step_omega_floor",
+      "om_min_c - omega_out <= dt*r_om"
+    ],
+    [
+      "post_step_omega_ceiling",
+      "dt*r_om <= om_max_c - omega_out"
+    ]
+  ],
+  "conserve": [
+    [
+      "output_shaft_angular_momentum",
+      "N*m*s",
+      "I_out*omega_out",
+      "dt*(next.tau_mesh + tau_ext - next.tau_fric - c_out*next.omega_out)"
+    ],
+    [
+      "output_angle_kinematics",
+      "rad",
+      "theta_out",
+      "dt*next.omega_out"
+    ]
+  ],
+  "ensure": [
+    [
+      "state_and_observable_ranges",
+      "th_min_c <= next.theta_out and next.theta_out <= th_max_c and om_min_c <= next.omega_out and next.omega_out <= om_max_c and -tau_mesh_max_c <= next.tau_mesh and next.tau_mesh <= tau_mesh_max_c and -(tau_f0 + alpha_load*k_mesh*abs(max(0.0, theta_in - theta_out - b_half) + min(0.0, theta_in - theta_out + b_half))) <= next.tau_fric and next.tau_fric <= tau_f0 + alpha_load*k_mesh*abs(max(0.0, theta_in - theta_out - b_half) + min(0.0, theta_in - theta_out + b_half)) and 0.0 <= next.P_diss and next.P_diss <= P_max_c"
+    ],
+    [
+      "backlash_deadzone_mesh_closure",
+      "next.tau_mesh <= k_mesh*(max(0.0, theta_in - next.theta_out - b_half) + min(0.0, theta_in - next.theta_out + b_half)) and k_mesh*(max(0.0, theta_in - next.theta_out - b_half) + min(0.0, theta_in - next.theta_out + b_half)) <= next.tau_mesh and next.tau_fric <= min(tau_f0 + alpha_load*k_mesh*abs(max(0.0, theta_in - theta_out - b_half) + min(0.0, theta_in - theta_out + b_half)), max(-(tau_f0 + alpha_load*k_mesh*abs(max(0.0, theta_in - theta_out - b_half) + min(0.0, theta_in - theta_out + b_half))), c_stick*next.omega_out)) and min(tau_f0 + alpha_load*k_mesh*abs(max(0.0, theta_in - theta_out - b_half) + min(0.0, theta_in - theta_out + b_half)), max(-(tau_f0 + alpha_load*k_mesh*abs(max(0.0, theta_in - theta_out - b_half) + min(0.0, theta_in - theta_out + b_half))), c_stick*next.omega_out)) <= next.tau_fric"
+    ],
+    [
+      "dissipation_constitutive_closure",
+      "next.P_diss <= next.tau_fric*next.omega_out + c_out*next.omega_out**2 and next.tau_fric*next.omega_out + c_out*next.omega_out**2 <= next.P_diss"
+    ],
+    [
+      "energy_never_made_from_nothing",
+      "0.5*I_out*next.omega_out**2 + 0.5*k_mesh*(max(0.0, theta_in - next.theta_out - b_half) + min(0.0, theta_in - next.theta_out + b_half))**2 - (0.5*I_out*omega_out**2 + 0.5*k_mesh*(max(0.0, theta_in - theta_out - b_half) + min(0.0, theta_in - theta_out + b_half))**2) <= tau_ext*(next.theta_out - theta_out) - dt*next.P_diss"
+    ],
+    [
+      "play_event_latch_and_trigger",
+      "in_play_gap <= next.in_play_gap and next.in_play_gap <= 1 and (abs(theta_in - next.theta_out) > b_half or next.in_play_gap >= 1) and (abs(theta_in - next.theta_out) <= b_half or next.in_play_gap <= in_play_gap)"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "exact_backlash_deadzone_zero_torque_play",
+      "kind": "closed_form",
+      "source": "Exact backlash deadzone rest point matching Lopez Garcia et al. 2020 (PMC7806062 Table 1 Alpha SP+075MF lost motion ~5 arcmin -> b_half = 0.0015 rad): |theta_in - theta_out| = 0.0008 rad <= 0.0015 rad -> tau_mesh = 0, tau_fric = 0, in_play_gap: 0 -> 1 exact",
+      "state": {
+        "theta_out": 0.0002,
+        "omega_out": 0.0,
+        "in_play_gap": 0
+      },
+      "param": {
+        "I_out": 0.12,
+        "k_mesh": 34000.0,
+        "b_half": 0.0015,
+        "tau_f0": 0.8,
+        "alpha_load": 0.06,
+        "c_out": 1.2,
+        "c_stick": 200.0,
+        "dt": 0.002
+      },
+      "action": {
+        "theta_in": 0.001,
+        "tau_ext": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "theta_out": 0.0002,
+        "omega_out": 0.0,
+        "tau_mesh": 0.0,
+        "tau_fric": 0.0,
+        "P_diss": 0.0,
+        "in_play_gap": 1
+      },
+      "tolerance": {
+        "theta_out": 1e-12,
+        "omega_out": 1e-12,
+        "tau_mesh": 1e-12,
+        "tau_fric": 1e-12,
+        "P_diss": 1e-12,
+        "in_play_gap": 0
+      }
+    },
+    {
+      "name": "harmonic_drive_positive_push_load_dependent_loss",
+      "kind": "closed_form",
+      "source": "Harmonic Drive CSD-25 class pushing step (PMC7806062 Table 2: nominal 47 N*m, efficiency 75% -> alpha_load = 0.25) outside positive backlash gap (theta_in - theta_out > b_half, in_play_gap: 0 -> 0) strictly saturating +t_lim",
+      "state": {
+        "theta_out": 0.1,
+        "omega_out": 0.8,
+        "in_play_gap": 0
+      },
+      "param": {
+        "I_out": 0.25,
+        "k_mesh": 30000.0,
+        "b_half": 0.001,
+        "tau_f0": 1.5,
+        "alpha_load": 0.25,
+        "c_out": 2.0,
+        "c_stick": 400.0,
+        "dt": 0.005
+      },
+      "action": {
+        "theta_in": 0.108,
+        "tau_ext": -20.0
+      },
+      "steps": 1,
+      "value": {
+        "theta_out": 0.104356435643564,
+        "omega_out": 0.871287128712871,
+        "tau_mesh": 79.3069306930693,
+        "tau_fric": 54.0,
+        "P_diss": 48.5677874718165,
+        "in_play_gap": 0
+      },
+      "tolerance": {
+        "theta_out": 1.043564e-12,
+        "omega_out": 8.712871e-12,
+        "tau_mesh": 7.930693e-10,
+        "tau_fric": 5.4e-10,
+        "P_diss": 4.856779e-10,
+        "in_play_gap": 0
+      }
+    },
+    {
+      "name": "reverse_negative_tooth_engagement_opposing_push",
+      "kind": "closed_form",
+      "source": "Negative direction pushing engagement (theta_in - theta_out < -b_half, theta_out < 0, omega_out < 0, tau_ext > 0) exercising negative mesh branch and strictly saturating -t_lim",
+      "state": {
+        "theta_out": -0.15,
+        "omega_out": -0.9,
+        "in_play_gap": 0
+      },
+      "param": {
+        "I_out": 0.18,
+        "k_mesh": 25000.0,
+        "b_half": 0.0012,
+        "tau_f0": 1.0,
+        "alpha_load": 0.15,
+        "c_out": 1.5,
+        "c_stick": 350.0,
+        "dt": 0.004
+      },
+      "action": {
+        "theta_in": -0.16,
+        "tau_ext": 12.0
+      },
+      "steps": 1,
+      "value": {
+        "theta_out": -0.155856655290102,
+        "omega_out": -1.4641638225256,
+        "tau_mesh": -73.5836177474403,
+        "tau_fric": -34.0,
+        "P_diss": 52.9972335146595,
+        "in_play_gap": 0
+      },
+      "tolerance": {
+        "theta_out": 1.558567e-12,
+        "omega_out": 1.464164e-11,
+        "tau_mesh": 7.358362e-10,
+        "tau_fric": 3.4e-10,
+        "P_diss": 5.299723e-10,
+        "in_play_gap": 0
+      }
+    },
+    {
+      "name": "latched_in_play_gap_persistence_after_reengagement",
+      "kind": "closed_form",
+      "source": "Previously latched in_play_gap = 1 persists after teeth firmly re-engage outside b_half (|theta_in - next.theta_out| > b_half)",
+      "state": {
+        "theta_out": -0.05,
+        "omega_out": 0.2,
+        "in_play_gap": 1
+      },
+      "param": {
+        "I_out": 0.15,
+        "k_mesh": 20000.0,
+        "b_half": 0.0008,
+        "tau_f0": 0.6,
+        "alpha_load": 0.1,
+        "c_out": 1.0,
+        "c_stick": 250.0,
+        "dt": 0.001
+      },
+      "action": {
+        "theta_in": -0.045,
+        "tau_ext": -5.0
+      },
+      "steps": 1,
+      "value": {
+        "theta_out": -0.0494152046783626,
+        "omega_out": 0.584795321637427,
+        "tau_mesh": 72.3040935672515,
+        "tau_fric": 9.0,
+        "P_diss": 5.60514346294586,
+        "in_play_gap": 1
+      },
+      "tolerance": {
+        "theta_out": 1e-12,
+        "omega_out": 5.847953e-12,
+        "tau_mesh": 7.230409e-10,
+        "tau_fric": 9e-11,
+        "P_diss": 5.605143e-11,
+        "in_play_gap": 0
+      }
+    },
+    {
+      "name": "refused_overspeed_external_backdrive",
+      "kind": "closed_form",
+      "source": "Violates post_step_omega_ceiling (dt*r_om <= om_max_c - omega_out) when omega_out = 3.95 rad/s is boosted past 4.0 rad/s by +80 N*m aiding load",
+      "state": {
+        "theta_out": 0.5,
+        "omega_out": 3.95,
+        "in_play_gap": 0
+      },
+      "param": {
+        "I_out": 0.02,
+        "k_mesh": 30000.0,
+        "b_half": 0.001,
+        "tau_f0": 0.5,
+        "alpha_load": 0.06,
+        "c_out": 0.2,
+        "c_stick": 100.0,
+        "dt": 0.01
+      },
+      "action": {
+        "theta_in": 0.545,
+        "tau_ext": 80.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "theta_out": 0.5
+      },
+      "tolerance": {
+        "invalid": 0,
+        "theta_out": 0
+      }
+    }
+  ]
+}

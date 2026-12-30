@@ -1,0 +1,295 @@
+{
+  "format": "leapsim-law/1",
+  "name": "rectangular_strip_permanent_curvature",
+  "title": "Permanent bend after a metal strip springs back",
+  "about": "A rectangular strip is bent once from its straight reference and released. The tensile and compressive sides yield symmetrically. Elastic unloading removes the peak bending moment. The signed result follows by reflection of the positive bending solution. Source: T. Gutowski, MIT 2.810, Sheet Metal Forming, appendix pp. 52–54, Eqs. (11)–(13) https://web.mit.edu/course/2/2.810/www/files/lectures/lec9-sheet-metal-2019.pdf#page=52 . Independent unloaded moment balance in F. Uzun and A. M. Korsunsky (2026), Eqs. (14b)–(15) https://doi.org/10.1007/s00419-026-03071-y",
+  "frame": "Peak curvature is signed about a fixed transverse axis. A positive value stretches the chosen positive fibre. Remaining and recovered curvatures use the same sign. Thickness is the full section depth.",
+  "limits": [
+    "Initially stress-free homogeneous slender strip. Pure weak-axis bending, plane sections and a constant rectangular cross section. Elastic-perfectly plastic response without hardening.",
+    "Only the endpoint after monotone loading and complete elastic unloading. No axial force, cyclic plasticity, reverse yield, delayed recovery, failure or contact.",
+    "This local observable takes the accepted peak curvature. The selected box bounds outer strain by 0.005. A load-driven preview must retain separate collapse, rotation and strain checks."
+  ],
+  "param": {
+    "modulus": [
+      "Pa",
+      50000000000,
+      210000000000,
+      "uniaxial Young modulus on loading and unloading"
+    ],
+    "flow_stress": [
+      "Pa",
+      50000000,
+      300000000,
+      "positive yield stress in either direction"
+    ],
+    "thickness": [
+      "m",
+      0.001,
+      0.004,
+      "full section depth along the bending normal"
+    ]
+  },
+  "action": {
+    "peak": [
+      "1/m",
+      -2.5,
+      2.5,
+      "signed curvature at the end of monotone loading"
+    ]
+  },
+  "let": [
+    [
+      "first_yield",
+      "1/m",
+      "2*flow_stress/(modulus*thickness)"
+    ],
+    [
+      "magnitude",
+      "1/m",
+      "abs(peak)"
+    ],
+    [
+      "plastic_fraction",
+      "1",
+      "max(magnitude-first_yield,0)/max(magnitude,first_yield)"
+    ],
+    [
+      "retained",
+      "1/m",
+      "peak*plastic_fraction**2*(3-plastic_fraction)/2"
+    ]
+  ],
+  "observable": {
+    "permanent": [
+      "1/m",
+      "signed curvature after release"
+    ],
+    "recovered": [
+      "1/m",
+      "signed curvature removed by elastic unloading"
+    ]
+  },
+  "observe": {
+    "permanent": "retained",
+    "recovered": "peak-retained"
+  },
+  "ensure": [
+    [
+      "same bending sense",
+      "next.permanent*peak >= 0"
+    ],
+    [
+      "residual fits peak",
+      "abs(next.permanent) <= abs(peak)"
+    ],
+    [
+      "elastic recovery follows peak",
+      "next.recovered*peak >= 0"
+    ]
+  ],
+  "bounds": "next/1",
+  "cases": [
+    {
+      "name": "yielded positive bend",
+      "kind": "closed_form",
+      "source": "Take a 10 mm wide strip. The capped stress profile integrates to 11/12 N m. Flexural rigidity is 2/3 N m^2. Removing that couple reduces curvature by 11/8 per metre.",
+      "param": {
+        "modulus": 100000000000,
+        "flow_stress": 100000000,
+        "thickness": 0.002
+      },
+      "action": {
+        "peak": 2
+      },
+      "value": {
+        "permanent": 0.625,
+        "recovered": 1.375
+      },
+      "tolerance": {
+        "permanent": 1e-11,
+        "recovered": 1e-11
+      }
+    },
+    {
+      "name": "reflected negative bend",
+      "kind": "closed_form",
+      "source": "Reflect the section about its neutral axis. The unloaded moment condition is unchanged and both signed curvature components reverse.",
+      "param": {
+        "modulus": 100000000000,
+        "flow_stress": 100000000,
+        "thickness": 0.002
+      },
+      "action": {
+        "peak": -2
+      },
+      "value": {
+        "permanent": -0.625,
+        "recovered": -1.375
+      },
+      "tolerance": {
+        "permanent": 1e-11,
+        "recovered": 1e-11
+      }
+    },
+    {
+      "name": "first yield",
+      "kind": "closed_form",
+      "source": "At a surface strain of 0.001 only the outermost fibres reach the yield stress. The reversible linear stress profile leaves zero curvature.",
+      "param": {
+        "modulus": 100000000000,
+        "flow_stress": 100000000,
+        "thickness": 0.002
+      },
+      "action": {
+        "peak": 1
+      },
+      "value": {
+        "permanent": 0,
+        "recovered": 1
+      },
+      "tolerance": {
+        "permanent": 1e-11,
+        "recovered": 1e-11
+      }
+    },
+    {
+      "name": "unbent strip",
+      "kind": "closed_form",
+      "source": "An initially stress-free straight strip needs no unloading. The reciprocal denominator remains positive at zero peak.",
+      "param": {
+        "modulus": 100000000000,
+        "flow_stress": 100000000,
+        "thickness": 0.002
+      },
+      "action": {
+        "peak": 0
+      },
+      "value": {
+        "permanent": 0,
+        "recovered": 0
+      },
+      "tolerance": {
+        "permanent": 1e-11,
+        "recovered": 1e-11
+      }
+    },
+    {
+      "name": "larger modulus",
+      "kind": "closed_form",
+      "source": "At 10 mm width the central elastic core spans one quarter of the depth. The peak moment is 47/48 N m and flexural rigidity is 4/3 N m^2. Elastic recovery is 47/64 per metre.",
+      "param": {
+        "modulus": 200000000000,
+        "flow_stress": 100000000,
+        "thickness": 0.002
+      },
+      "action": {
+        "peak": 2
+      },
+      "value": {
+        "permanent": 1.265625,
+        "recovered": 0.734375
+      },
+      "tolerance": {
+        "permanent": 1e-11,
+        "recovered": 1e-11
+      }
+    },
+    {
+      "name": "elastic negative bend",
+      "kind": "closed_form",
+      "source": "A 0.0005 outer strain is below the yield strain. All signed curvature is removed on release.",
+      "param": {
+        "modulus": 100000000000,
+        "flow_stress": 100000000,
+        "thickness": 0.002
+      },
+      "action": {
+        "peak": -0.5
+      },
+      "value": {
+        "permanent": 0,
+        "recovered": -0.5
+      },
+      "tolerance": {
+        "permanent": 1e-11,
+        "recovered": 1e-11
+      }
+    },
+    {
+      "name": "thickness entered in millimetres",
+      "kind": "closed_form",
+      "source": "The input 2 m is outside the specimen range. A two-millimetre strip requires 0.002 m.",
+      "param": {
+        "modulus": 100000000000,
+        "flow_stress": 100000000,
+        "thickness": 2
+      },
+      "action": {
+        "peak": 2
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "zero thickness",
+      "kind": "closed_form",
+      "source": "A zero section depth is outside the domain and has no valid first-yield curvature.",
+      "param": {
+        "modulus": 100000000000,
+        "flow_stress": 100000000,
+        "thickness": 0
+      },
+      "action": {
+        "peak": 2
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "missing yield strength",
+      "kind": "closed_form",
+      "source": "Zero flow stress would make the reference material degenerate. Reject this input even at zero curvature.",
+      "param": {
+        "modulus": 100000000000,
+        "flow_stress": 0,
+        "thickness": 0.002
+      },
+      "action": {
+        "peak": 0
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "excessive negative peak",
+      "kind": "closed_form",
+      "source": "The magnitude of this bend is outside the chosen curvature window.",
+      "param": {
+        "modulus": 100000000000,
+        "flow_stress": 100000000,
+        "thickness": 0.002
+      },
+      "action": {
+        "peak": -3
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    }
+  ]
+}

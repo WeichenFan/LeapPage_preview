@@ -1,0 +1,538 @@
+{
+  "format": "leapsim-law/1",
+  "name": "psa_gel_adhesion",
+  "title": "Viscoelastic pressure-sensitive adhesive gel shear relaxation and Owens-Wendt peel toughness",
+  "about": "One-step tangential shear displacement u_shear, internal Maxwell viscous shear strain gamma_v, and bulk dissipated energy E_visc of a Standard Linear Solid PSA gel pad coupled to Gent-Schultz viscoelastic peel fracture energy G_peel = W_adh*(1 + M_gs*tan_delta).",
+  "frame": "Tangential displacement u_shear in [-0.004, 0.004] m shears an adhesive pad of area A_gel and thickness h_gel at imposed velocity v_shear (both positive and negative directions); peel toughness G_peel depends on speed magnitude |v_shear|.",
+  "limits": [
+    "Above-Tg lightly crosslinked elastomeric PSA gel in small-to-moderate shear |gamma| <= 0.8 without bulk cohesive fibrillation tearing",
+    "Single dominant Maxwell relaxation mode tau_rel (under-predicts broad multi-mode copolymer peel dispersion by 23.9% at unshifted 25 rad/s; Yamasaki et al. 2026 Sec 3.4)",
+    "Isothermal debonding without solvent evaporation"
+  ],
+  "const": {
+    "u_min_c": [
+      "m",
+      -0.004,
+      "minimum shear displacement"
+    ],
+    "u_max_c": [
+      "m",
+      0.004,
+      "maximum shear displacement"
+    ],
+    "gv_min_c": [
+      "1",
+      -0.8,
+      "minimum internal viscous shear strain"
+    ],
+    "gv_max_c": [
+      "1",
+      0.8,
+      "maximum internal viscous shear strain"
+    ],
+    "E_max_c": [
+      "J",
+      1000.0,
+      "maximum cumulative viscous dissipation"
+    ]
+  },
+  "state": {
+    "u_shear": [
+      "m",
+      -0.004,
+      0.004,
+      "tangential shear displacement of gel top face"
+    ],
+    "gamma_v": [
+      "1",
+      -0.8,
+      0.8,
+      "internal Maxwell viscous shear strain"
+    ],
+    "E_visc": [
+      "J",
+      0.0,
+      1000.0,
+      "cumulative bulk viscoelastic energy dissipated"
+    ]
+  },
+  "param": {
+    "A_gel": [
+      "m^2",
+      1e-05,
+      0.05,
+      "bonded adhesive pad contact area"
+    ],
+    "h_gel": [
+      "m",
+      0.0002,
+      0.005,
+      "adhesive gel layer thickness"
+    ],
+    "G_eq": [
+      "Pa",
+      5000.0,
+      200000.0,
+      "equilibrium rubbery shear modulus"
+    ],
+    "G_1": [
+      "Pa",
+      10000.0,
+      600000.0,
+      "transient Maxwell viscoelastic shear modulus"
+    ],
+    "tau_rel": [
+      "s",
+      0.01,
+      5.0,
+      "Maxwell dashpot relaxation time"
+    ],
+    "W_adh": [
+      "J/m^2",
+      0.005,
+      0.5,
+      "Owens-Wendt reversible thermodynamic work of adhesion"
+    ],
+    "M_gs": [
+      "1",
+      100.0,
+      100000.0,
+      "Gent-Schultz viscoelastic peel amplification factor"
+    ],
+    "G_debond": [
+      "J/m^2",
+      50.0,
+      2000.0,
+      "critical peel energy threshold for high-adhesion regime"
+    ],
+    "dt": [
+      "s",
+      1e-05,
+      0.2,
+      "time step"
+    ]
+  },
+  "action": {
+    "v_shear": [
+      "m/s",
+      -0.05,
+      0.05,
+      "imposed tangential shear / peel-front speed"
+    ]
+  },
+  "observable": {
+    "F_shear": [
+      "N",
+      "midpoint tangential viscoelastic shear force"
+    ],
+    "tan_delta": [
+      "1",
+      "dynamic loss tangent G''(omega)/G'(omega) at debond rate |v_shear|/h_gel"
+    ],
+    "G_peel": [
+      "J/m^2",
+      "viscoelastically amplified interfacial peel fracture energy"
+    ]
+  },
+  "event": {
+    "tough_adhesion_active": [
+      "next.G_peel >= G_debond",
+      "rate-amplified peel toughness reached G_debond"
+    ]
+  },
+  "let": [
+    [
+      "du",
+      "m",
+      "dt*v_shear"
+    ],
+    [
+      "u_next",
+      "m",
+      "u_shear + du"
+    ],
+    [
+      "u_mid",
+      "m",
+      "u_shear + 0.5*du"
+    ],
+    [
+      "gam_mid",
+      "1",
+      "u_mid/h_gel"
+    ],
+    [
+      "dgv",
+      "1",
+      "dt*(gam_mid - gamma_v)/(tau_rel + 0.5*dt)"
+    ],
+    [
+      "gv_next",
+      "1",
+      "gamma_v + dgv"
+    ],
+    [
+      "gv_mid",
+      "1",
+      "gamma_v + 0.5*dgv"
+    ],
+    [
+      "tau_sh",
+      "Pa",
+      "G_eq*gam_mid + G_1*(gam_mid - gv_mid)"
+    ],
+    [
+      "F_sh",
+      "N",
+      "A_gel*tau_sh"
+    ],
+    [
+      "rate_gv",
+      "1/s",
+      "dgv/dt"
+    ],
+    [
+      "dE",
+      "J",
+      "dt*A_gel*h_gel*G_1*tau_rel*rate_gv**2"
+    ],
+    [
+      "E_next",
+      "J",
+      "E_visc + dE"
+    ],
+    [
+      "wt",
+      "1",
+      "abs(v_shear)*tau_rel/h_gel"
+    ],
+    [
+      "Gp_w",
+      "Pa",
+      "G_eq + G_1*wt**2/(1 + wt**2)"
+    ],
+    [
+      "Gpp_w",
+      "Pa",
+      "G_1*wt/(1 + wt**2)"
+    ],
+    [
+      "td_w",
+      "1",
+      "Gpp_w/Gp_w"
+    ],
+    [
+      "G_pl",
+      "J/m^2",
+      "W_adh*(1 + M_gs*td_w)"
+    ]
+  ],
+  "next": {
+    "u_shear": "u_next",
+    "gamma_v": "gv_next",
+    "E_visc": "E_next"
+  },
+  "observe": {
+    "F_shear": "F_sh",
+    "tan_delta": "td_w",
+    "G_peel": "G_pl"
+  },
+  "require": [
+    [
+      "stable_maxwell_relaxation_step",
+      "dt <= 2*tau_rel"
+    ],
+    [
+      "shear_strain_limit_before_and_after",
+      "abs(u_shear) <= 0.8*h_gel and abs(u_next) <= 0.8*h_gel"
+    ],
+    [
+      "post_step_u_within_range",
+      "u_min_c - u_shear <= du and du <= u_max_c - u_shear"
+    ],
+    [
+      "post_step_gv_within_range",
+      "gv_min_c - gamma_v <= dgv and dgv <= gv_max_c - gamma_v"
+    ],
+    [
+      "post_step_E_within_range",
+      "dE <= E_max_c - E_visc"
+    ]
+  ],
+  "conserve": [
+    [
+      "shear_kinematics",
+      "m",
+      "u_shear",
+      "dt*v_shear"
+    ],
+    [
+      "helmholtz_free_plus_dissipated_energy",
+      "J",
+      "0.5*A_gel*h_gel*(G_eq*(u_shear/h_gel)**2 + G_1*(u_shear/h_gel - gamma_v)**2) + E_visc",
+      "dt*next.F_shear*v_shear"
+    ]
+  ],
+  "ensure": [
+    [
+      "shear_and_internal_strain_in_bounds",
+      "u_min_c <= next.u_shear and next.u_shear <= u_max_c and gv_min_c <= next.gamma_v and next.gamma_v <= gv_max_c and E_visc <= next.E_visc and next.E_visc <= E_max_c"
+    ],
+    [
+      "peel_energy_at_least_reversible_work",
+      "next.G_peel >= W_adh and next.tan_delta >= 0"
+    ],
+    [
+      "zener_glassy_plateau_dissipation_rolloff",
+      "(G_eq + G_1)*abs(v_shear)*tau_rel*next.tan_delta <= G_1*h_gel"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "yamasaki_copolymer_peel_rate_25rad_s",
+      "kind": "closed_form",
+      "source": "Yamasaki et al. 2026 (PMC12943889 Table 3 & Sec 3.4): P(DEAE-co-DA) on PTFE W_adh = 0.04499 J/m^2 at omega = 25 rad/s (wt = 5) giving G_peel = 542.78 J/m^2",
+      "state": {
+        "u_shear": 0.0,
+        "gamma_v": 0.0,
+        "E_visc": 0.0,
+        "tough_adhesion_active": 0
+      },
+      "param": {
+        "A_gel": 0.000625,
+        "h_gel": 0.001,
+        "G_eq": 42000.0,
+        "G_1": 168000.0,
+        "tau_rel": 0.2,
+        "W_adh": 0.04499,
+        "M_gs": 76000.0,
+        "G_debond": 500.0,
+        "dt": 0.02
+      },
+      "action": {
+        "v_shear": 0.025
+      },
+      "steps": 1,
+      "value": {
+        "u_shear": 0.0005,
+        "gamma_v": 0.023809523809523808,
+        "E_visc": 0.0005952380952380953,
+        "F_shear": 31.5625,
+        "tan_delta": 0.15873015873015872,
+        "G_peel": 542.7814979365079,
+        "tough_adhesion_active": 1
+      },
+      "tolerance": {
+        "u_shear": 1e-11,
+        "gamma_v": 1e-11,
+        "E_visc": 1e-11,
+        "F_shear": 1.58e-09,
+        "tan_delta": 1e-11,
+        "G_peel": 2.71e-08,
+        "tough_adhesion_active": 0
+      }
+    },
+    {
+      "name": "reverse_shear_dwell_rate_1rad_s_tack_regime",
+      "kind": "closed_form",
+      "source": "Reverse tangential peel v_shear = -0.001 m/s (omega = 1 rad/s, wt = 1/5) exercising negative v_shear branch in abs(v_shear) with exact rational tan_delta = 2/3 and near-limit shear strain",
+      "state": {
+        "u_shear": -0.00073,
+        "gamma_v": -0.05,
+        "E_visc": 0.0,
+        "tough_adhesion_active": 0
+      },
+      "param": {
+        "A_gel": 0.0005,
+        "h_gel": 0.001,
+        "G_eq": 42000.0,
+        "G_1": 168000.0,
+        "tau_rel": 0.2,
+        "W_adh": 0.04499,
+        "M_gs": 76000.0,
+        "G_debond": 500.0,
+        "dt": 0.05
+      },
+      "action": {
+        "v_shear": -0.001
+      },
+      "steps": 1,
+      "value": {
+        "u_shear": -0.00078,
+        "gamma_v": -0.20666666666666667,
+        "E_visc": 0.008246933333333333,
+        "F_shear": -68.495,
+        "tan_delta": 0.6666666666666666,
+        "G_peel": 2279.538323333333,
+        "tough_adhesion_active": 1
+      },
+      "tolerance": {
+        "u_shear": 1e-11,
+        "gamma_v": 1.03e-11,
+        "E_visc": 1e-11,
+        "F_shear": 3.42e-09,
+        "tan_delta": 3.33e-11,
+        "G_peel": 1.14e-07,
+        "tough_adhesion_active": 0
+      }
+    },
+    {
+      "name": "stationary_hold_near_maxwell_step_ceiling",
+      "kind": "closed_form",
+      "source": "Stationary hold v_shear = 0 near dt = 2*tau_rel ceiling where G_peel collapses to reversible W_adh = 0.04499 J/m^2 while pre-sheared dashpot relaxes",
+      "state": {
+        "u_shear": -0.0002,
+        "gamma_v": -0.04,
+        "E_visc": 0.01,
+        "tough_adhesion_active": 0
+      },
+      "param": {
+        "A_gel": 0.0004,
+        "h_gel": 0.001,
+        "G_eq": 42000.0,
+        "G_1": 168000.0,
+        "tau_rel": 0.1,
+        "W_adh": 0.04499,
+        "M_gs": 76000.0,
+        "G_debond": 500.0,
+        "dt": 0.195
+      },
+      "action": {
+        "v_shear": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "u_shear": -0.0002,
+        "gamma_v": -0.1979746835443038,
+        "E_visc": 0.010860022175933345,
+        "F_shear": -8.804050632911393,
+        "tan_delta": 0.0,
+        "G_peel": 0.04499,
+        "tough_adhesion_active": 0
+      },
+      "tolerance": {
+        "u_shear": 1e-11,
+        "gamma_v": 1e-11,
+        "E_visc": 1e-11,
+        "F_shear": 4.4e-10,
+        "tan_delta": 1e-11,
+        "G_peel": 1e-11,
+        "tough_adhesion_active": 0
+      }
+    },
+    {
+      "name": "stationary_maxwell_stress_relaxation_ode",
+      "kind": "closed_form",
+      "source": "Exact continuous-time analytical ODE solution of tau_rel*dgamma_v/dt = gamma_0 - gamma_v and dE_visc/dt = A_gel*h_gel*G_1*tau_rel*(dgamma_v/dt)^2 during stationary hold v_shear = 0",
+      "state": {
+        "u_shear": 0.0006,
+        "gamma_v": 0.0,
+        "E_visc": 0.0,
+        "tough_adhesion_active": 0
+      },
+      "param": {
+        "A_gel": 0.0005,
+        "h_gel": 0.001,
+        "G_eq": 42000.0,
+        "G_1": 168000.0,
+        "tau_rel": 0.2,
+        "W_adh": 0.04499,
+        "M_gs": 76000.0,
+        "G_debond": 500.0,
+        "dt": 0.01
+      },
+      "action": {
+        "v_shear": 0.0
+      },
+      "steps": 25,
+      "let": [
+        [
+          "gam0",
+          "u_shear/h_gel"
+        ],
+        [
+          "dec",
+          "exp(-t/tau_rel)"
+        ]
+      ],
+      "value": {
+        "u_shear": "u_shear",
+        "gamma_v": "gam0*(1 - dec)",
+        "E_visc": "E_visc + 0.5*A_gel*h_gel*G_1*gam0**2*(1 - dec**2)"
+      },
+      "tolerance": {
+        "u_shear": 1e-12,
+        "gamma_v": 0.0003,
+        "E_visc": 5e-06
+      },
+      "refine": 2,
+      "order": 0.9
+    },
+    {
+      "name": "refused_maxwell_step_above_2tau_rel",
+      "kind": "closed_form",
+      "source": "violates stable_maxwell_relaxation_step because dt = 0.084 s > 2*tau_rel = 0.080 s",
+      "state": {
+        "u_shear": 0.0,
+        "gamma_v": 0.0,
+        "E_visc": 0.0
+      },
+      "param": {
+        "A_gel": 0.0005,
+        "h_gel": 0.001,
+        "G_eq": 42000.0,
+        "G_1": 168000.0,
+        "tau_rel": 0.04,
+        "W_adh": 0.04499,
+        "M_gs": 76000.0,
+        "G_debond": 500.0,
+        "dt": 0.084
+      },
+      "action": {
+        "v_shear": 0.001
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "u_shear": 0.0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "u_shear": 0
+      }
+    },
+    {
+      "name": "refused_shear_strain_above_0p8_limit",
+      "kind": "closed_form",
+      "source": "violates shear_strain_limit_before_and_after because |u_shear| = 0.00083 m > 0.8*h_gel = 0.00080 m",
+      "state": {
+        "u_shear": 0.00083,
+        "gamma_v": 0.0,
+        "E_visc": 0.0
+      },
+      "param": {
+        "A_gel": 0.0005,
+        "h_gel": 0.001,
+        "G_eq": 42000.0,
+        "G_1": 168000.0,
+        "tau_rel": 0.2,
+        "W_adh": 0.04499,
+        "M_gs": 76000.0,
+        "G_debond": 500.0,
+        "dt": 0.01
+      },
+      "action": {
+        "v_shear": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "u_shear": 0.00083
+      },
+      "tolerance": {
+        "invalid": 0,
+        "u_shear": 0
+      }
+    }
+  ]
+}

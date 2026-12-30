@@ -1,0 +1,200 @@
+{
+  "format": "leapsim-law/1",
+  "name": "elastic_torsion_pendulum",
+  "title": "Restoring torque and period of an elastic torsion pendulum",
+  "about": "A rigid rotor suspended on a light wire experiences a linear torque about its axis. The period is the small-twist period, including at zero excitation where it denotes a natural mode. The source is Moebs, Ling and Sanny, OpenStax University Physics Volume 1 (2016), §15.4 Eq. 15.22 and the torque law in the torsional pendulum discussion https://openstax.org/books/university-physics-volume-1/pages/15-4-pendulums",
+  "frame": "Positive twist and positive torque obey the right-hand rule about the fixed rotor axis. The unwound configuration is the angular origin.",
+  "limits": [
+    "The wire remains in its elastic range with constant torsional stiffness over the declared angles. Its own inertia is negligible.",
+    "The rotor experiences no drag, gravitational tilt, dry friction or additional torque. The period uses the stated decimal approximation to pi."
+  ],
+  "param": {
+    "inertia": [
+      "kg*m^2",
+      0.0625,
+      1,
+      "axial rotor inertia"
+    ],
+    "stiffness": [
+      "N*m/rad",
+      0.25,
+      4,
+      "torsional restoring stiffness"
+    ]
+  },
+  "action": {
+    "twist": [
+      "rad",
+      -0.125,
+      0.125,
+      "angular twist from rest"
+    ]
+  },
+  "observable": {
+    "period": [
+      "s",
+      "natural period for small oscillations"
+    ],
+    "torque": [
+      "N*m",
+      "torque exerted by the wire"
+    ]
+  },
+  "observe": {
+    "period": "2*circle_ratio*sqrt(inertia/stiffness)",
+    "torque": "-stiffness*twist"
+  },
+  "cases": [
+    {
+      "name": "positive twist",
+      "kind": "closed_form",
+      "source": "A torque of -0.1 N m on 0.25 kg m^2 gives -0.4 rad/s^2 at 0.1 rad. The natural angular frequency is 2 rad/s, giving a period of pi seconds.",
+      "param": {
+        "inertia": 0.25,
+        "stiffness": 1
+      },
+      "action": {
+        "twist": 0.1
+      },
+      "value": {
+        "period": 3.141592653589793,
+        "torque": -0.1
+      },
+      "tolerance": {
+        "period": 1e-10,
+        "torque": 1e-11
+      }
+    },
+    {
+      "name": "reverse twist and stiffer wire",
+      "kind": "closed_form",
+      "source": "At -0.1 rad the wire produces 0.4 N m and angular acceleration 1.6 rad/s^2. At 4 rad/s the period is half of pi seconds.",
+      "param": {
+        "inertia": 0.25,
+        "stiffness": 4
+      },
+      "action": {
+        "twist": -0.1
+      },
+      "value": {
+        "period": 1.5707963267948966,
+        "torque": 0.4
+      },
+      "tolerance": {
+        "period": 1e-10,
+        "torque": 1e-11
+      }
+    },
+    {
+      "name": "zero twist",
+      "kind": "closed_form",
+      "source": "Equal numerical inertia and stiffness in SI yield unit angular frequency. At rest the torque is zero.",
+      "param": {
+        "inertia": 1,
+        "stiffness": 1
+      },
+      "action": {
+        "twist": 0
+      },
+      "value": {
+        "period": 6.283185307179586,
+        "torque": 0
+      },
+      "tolerance": {
+        "period": 1e-10,
+        "torque": 1e-11
+      }
+    },
+    {
+      "name": "soft wire",
+      "kind": "closed_form",
+      "source": "Quarter stiffness gives a natural angular frequency of 0.5 rad/s. The boundary twist of one eighth radian calls for one thirty-second N m of restoring torque.",
+      "param": {
+        "inertia": 1,
+        "stiffness": 0.25
+      },
+      "action": {
+        "twist": 0.125
+      },
+      "value": {
+        "period": 12.566370614359172,
+        "torque": -0.03125
+      },
+      "tolerance": {
+        "period": 1e-10,
+        "torque": 1e-11
+      }
+    },
+    {
+      "name": "reject inertia 0",
+      "kind": "closed_form",
+      "source": "Zero inertia cannot describe this rotor. Reject before evaluating the observables.",
+      "param": {
+        "inertia": 0,
+        "stiffness": 1
+      },
+      "action": {
+        "twist": 0.1
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject stiffness 0",
+      "kind": "closed_form",
+      "source": "Without stiffness the period is undefined. Reject before evaluating the observables.",
+      "param": {
+        "inertia": 0.25,
+        "stiffness": 0
+      },
+      "action": {
+        "twist": 0.1
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject twist -0.13",
+      "kind": "closed_form",
+      "source": "The negative rotation is outside the stated linear range. Reject before evaluating the observables.",
+      "param": {
+        "inertia": 0.25,
+        "stiffness": 1
+      },
+      "action": {
+        "twist": -0.13
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    }
+  ],
+  "ensure": [
+    [
+      "restoring direction",
+      "next.torque*twist <= 0"
+    ],
+    [
+      "nonnegative period",
+      "next.period >= 0"
+    ]
+  ],
+  "const": {
+    "circle_ratio": [
+      "1",
+      3.141592653589793,
+      "decimal approximation to pi"
+    ]
+  }
+}

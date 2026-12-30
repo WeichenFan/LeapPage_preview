@@ -1,0 +1,194 @@
+{
+  "format": "leapsim-law/1",
+  "name": "traveling_sound_intensity",
+  "title": "Cycle-averaged intensity of a plane sound wave",
+  "about": "A sinusoidal plane wave carries energy in one direction in a fluid at rest. The pressure input is the nonnegative peak excursion from the undisturbed pressure. The acoustic impedance is density times propagation speed. The source is Moebs, Ling and Sanny, OpenStax University Physics Volume 1 (2016), §17.3 Eq. 17.11 for sinusoidal peak pressure and average intensity https://openstax.org/books/university-physics-volume-1/pages/17-3-sound-intensity",
+  "frame": "Positive propagation and energy transport are along increasing x. The peak is the magnitude of a gauge pressure oscillation. It is neither a signed instantaneous pressure nor an RMS value.",
+  "limits": [
+    "Use a weak progressive plane wave in a uniform fluid with consistent density and speed. The input window is for gas-like media.",
+    "In a standing field the instantaneous pressure and particle velocity need not be in phase. The traveling-wave conversion would then overstate net intensity."
+  ],
+  "param": {
+    "density": [
+      "kg/m^3",
+      1,
+      2,
+      "undisturbed fluid density"
+    ],
+    "speed": [
+      "m/s",
+      300,
+      360,
+      "longitudinal sound speed"
+    ]
+  },
+  "action": {
+    "peak_pressure": [
+      "Pa",
+      0,
+      2,
+      "peak pressure excursion above equilibrium"
+    ]
+  },
+  "observable": {
+    "intensity": [
+      "W/m^2",
+      "mean energy flux per unit area"
+    ]
+  },
+  "observe": {
+    "intensity": "peak_pressure**2/(2*density*speed)"
+  },
+  "cases": [
+    {
+      "name": "pressure times velocity",
+      "kind": "closed_form",
+      "source": "With impedance 400 kg/(m^2 s), the particle speed peaks at 0.002 m/s. A cycle average gives half the product of peak pressure and peak particle speed.",
+      "param": {
+        "density": 1.25,
+        "speed": 320
+      },
+      "action": {
+        "peak_pressure": 0.8
+      },
+      "value": {
+        "intensity": 0.0008
+      },
+      "tolerance": {
+        "intensity": 1e-12
+      }
+    },
+    {
+      "name": "half pressure",
+      "kind": "closed_form",
+      "source": "The mean square pressure is 0.08 Pa^2. Dividing by the impedance 400 kg/(m^2 s) gives 0.0002 W/m^2.",
+      "param": {
+        "density": 1.25,
+        "speed": 320
+      },
+      "action": {
+        "peak_pressure": 0.4
+      },
+      "value": {
+        "intensity": 0.0002
+      },
+      "tolerance": {
+        "intensity": 1e-12
+      }
+    },
+    {
+      "name": "silence",
+      "kind": "closed_form",
+      "source": "No pressure disturbance in a progressive wave means no transported energy.",
+      "param": {
+        "density": 1.5,
+        "speed": 340
+      },
+      "action": {
+        "peak_pressure": 0
+      },
+      "value": {
+        "intensity": 0
+      },
+      "tolerance": {
+        "intensity": 1e-12
+      }
+    },
+    {
+      "name": "different impedance",
+      "kind": "closed_form",
+      "source": "The particle speed peaks at 0.003 m/s in a medium of impedance 600 kg/(m^2 s). Half the product of 1.8 Pa and 0.003 m/s gives 0.0027 W/m^2.",
+      "param": {
+        "density": 2,
+        "speed": 300
+      },
+      "action": {
+        "peak_pressure": 1.8
+      },
+      "value": {
+        "intensity": 0.0027
+      },
+      "tolerance": {
+        "intensity": 1e-12
+      }
+    },
+    {
+      "name": "reject density 0",
+      "kind": "closed_form",
+      "source": "A vacuum cannot support this wave. Reject before evaluating the observables.",
+      "param": {
+        "density": 0,
+        "speed": 320
+      },
+      "action": {
+        "peak_pressure": 0.8
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject speed 0",
+      "kind": "closed_form",
+      "source": "Zero wave speed is outside the propagation regime. Reject before evaluating the observables.",
+      "param": {
+        "density": 1.25,
+        "speed": 0
+      },
+      "action": {
+        "peak_pressure": 0.8
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject peak_pressure -0.8",
+      "kind": "closed_form",
+      "source": "The instantaneous negative trough cannot be supplied as a nonnegative peak magnitude. Reject before evaluating the observables.",
+      "param": {
+        "density": 1.25,
+        "speed": 320
+      },
+      "action": {
+        "peak_pressure": -0.8
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject peak_pressure 2.1",
+      "kind": "closed_form",
+      "source": "The pressure exceeds the declared weak-wave input range. Reject before evaluating the observables.",
+      "param": {
+        "density": 1.25,
+        "speed": 320
+      },
+      "action": {
+        "peak_pressure": 2.1
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    }
+  ],
+  "ensure": [
+    [
+      "forward power flow",
+      "next.intensity >= 0"
+    ]
+  ]
+}

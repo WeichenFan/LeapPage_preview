@@ -1,0 +1,610 @@
+{
+  "format": "leapsim-law/1",
+  "name": "threadless_rolling_nut",
+  "title": "Preloaded rolling-ring threadless linear drive transmission, oblique torque loss, and nut heating",
+  "about": "One-step linear carriage travel x_nut, nut housing temperature T_nut, and convected heat Q_cool of a preloaded oblique rolling-ring nut converting smooth-shaft rotation omega_shaft into backlash-free linear thrust against F_axial.",
+  "frame": "Smooth shaft rotation omega_shaft >= 0 drives nut carriage along +x at speed v_nut = omega_shaft*r_shaft*tan_lead against opposing axial load F_axial >= 0.",
+  "limits": [
+    "Non-slipping preloaded rolling traction F_axial <= 0.98*mu_static*F_preload",
+    "Forward motoring quadrant omega_shaft >= 0 and F_axial >= 0",
+    "Lumped nut and bearing housing temperature within [270, 390] K"
+  ],
+  "const": {
+    "two_pi": [
+      "1",
+      6.283185307179586,
+      "2*pi radians per shaft revolution"
+    ],
+    "x_min_c": [
+      "m",
+      0.0,
+      "minimum nut travel coordinate"
+    ],
+    "x_max_c": [
+      "m",
+      2.0,
+      "maximum nut travel coordinate"
+    ],
+    "T_min_c": [
+      "K",
+      270.0,
+      "minimum nut housing temperature"
+    ],
+    "T_max_c": [
+      "K",
+      390.0,
+      "maximum nut housing temperature"
+    ],
+    "Q_min_c": [
+      "J",
+      -50000.0,
+      "minimum net convective heat transferred to ambient"
+    ],
+    "Q_max_c": [
+      "J",
+      500000.0,
+      "maximum net convective heat transferred to ambient"
+    ]
+  },
+  "state": {
+    "x_nut": [
+      "m",
+      0.0,
+      2.0,
+      "linear nut carriage travel along smooth shaft"
+    ],
+    "T_nut": [
+      "K",
+      270.0,
+      390.0,
+      "lumped rolling-ring nut and bearing temperature"
+    ],
+    "Q_cool": [
+      "J",
+      -50000.0,
+      500000.0,
+      "net cumulative heat convected from nut housing to ambient"
+    ]
+  },
+  "param": {
+    "r_shaft": [
+      "m",
+      0.0005,
+      0.05,
+      "smooth drive shaft radius"
+    ],
+    "tan_lead": [
+      "1",
+      0.05,
+      0.8,
+      "tangent of bearing ring inclination angle"
+    ],
+    "F_preload": [
+      "N",
+      5.0,
+      5000.0,
+      "radial bearing ring clamping preload"
+    ],
+    "mu_static": [
+      "1",
+      0.2,
+      1.2,
+      "static steel-on-steel traction limit coefficient"
+    ],
+    "mu_roll": [
+      "1",
+      0.001,
+      0.08,
+      "bearing rolling friction coefficient"
+    ],
+    "C_th": [
+      "J/K",
+      5.0,
+      5000.0,
+      "nut housing lumped thermal capacity"
+    ],
+    "G_amb": [
+      "W/K",
+      0.1,
+      200.0,
+      "convective thermal conductance to ambient"
+    ],
+    "T_amb": [
+      "K",
+      275.0,
+      330.0,
+      "ambient workshop temperature"
+    ],
+    "T_limit": [
+      "K",
+      330.0,
+      385.0,
+      "nut thermal derating alarm temperature"
+    ],
+    "dt": [
+      "s",
+      0.0001,
+      1.0,
+      "time step"
+    ]
+  },
+  "action": {
+    "omega_shaft": [
+      "rad/s",
+      0.0,
+      300.0,
+      "smooth shaft angular velocity"
+    ],
+    "F_axial": [
+      "N",
+      0.0,
+      3000.0,
+      "opposing axial payload force"
+    ]
+  },
+  "observable": {
+    "lead_rev": [
+      "m",
+      "equivalent linear travel per shaft revolution 2*pi*r_shaft*tan_lead"
+    ],
+    "tau_in": [
+      "N*m",
+      "required shaft input drive torque including oblique and rolling losses"
+    ],
+    "eta_mech": [
+      "1",
+      "mechanical rotary-to-linear power efficiency"
+    ]
+  },
+  "event": {
+    "thermal_derate": [
+      "next.T_nut >= T_limit",
+      "nut temperature reached thermal preload-derating threshold"
+    ]
+  },
+  "let": [
+    [
+      "sec_lead",
+      "1",
+      "sqrt(1 + tan_lead**2)"
+    ],
+    [
+      "v_nut",
+      "m/s",
+      "omega_shaft*r_shaft*tan_lead"
+    ],
+    [
+      "dx",
+      "m",
+      "dt*v_nut"
+    ],
+    [
+      "x_next",
+      "m",
+      "x_nut + dx"
+    ],
+    [
+      "tau_ideal",
+      "N*m",
+      "F_axial*r_shaft*tan_lead"
+    ],
+    [
+      "tau_obl",
+      "N*m",
+      "tau_ideal*sec_lead"
+    ],
+    [
+      "tau_rol",
+      "N*m",
+      "r_shaft*mu_roll*F_preload"
+    ],
+    [
+      "tau_tot",
+      "N*m",
+      "tau_obl + tau_rol"
+    ],
+    [
+      "tau_loss",
+      "N*m",
+      "tau_tot - tau_ideal"
+    ],
+    [
+      "P_fric",
+      "W",
+      "tau_loss*omega_shaft"
+    ],
+    [
+      "P_amb",
+      "W",
+      "G_amb*(T_nut - T_amb)"
+    ],
+    [
+      "dT",
+      "K",
+      "dt*(P_fric - P_amb)/C_th"
+    ],
+    [
+      "T_next",
+      "K",
+      "T_nut + dT"
+    ],
+    [
+      "dQ",
+      "J",
+      "dt*P_amb"
+    ],
+    [
+      "Q_next",
+      "J",
+      "Q_cool + dQ"
+    ],
+    [
+      "L_rev",
+      "m",
+      "two_pi*r_shaft*tan_lead"
+    ],
+    [
+      "eta_m",
+      "1",
+      "tau_ideal/tau_tot"
+    ]
+  ],
+  "next": {
+    "x_nut": "x_next",
+    "T_nut": "T_next",
+    "Q_cool": "Q_next"
+  },
+  "observe": {
+    "lead_rev": "L_rev",
+    "tau_in": "tau_tot",
+    "eta_mech": "eta_m"
+  },
+  "require": [
+    [
+      "no_gross_axial_slip_margin",
+      "F_axial <= 0.98*mu_static*F_preload"
+    ],
+    [
+      "stable_nut_thermal_step",
+      "dt*G_amb <= C_th"
+    ],
+    [
+      "sterbenz_x_step_and_headroom",
+      "4*dx <= x_max_c and x_min_c - x_nut <= dx and dx <= x_max_c - x_nut"
+    ],
+    [
+      "sterbenz_T_range_and_headroom",
+      "0.5*T_max_c <= T_nut and T_nut <= 2*T_min_c and T_min_c - T_nut <= dT and dT <= T_max_c - T_nut"
+    ],
+    [
+      "sterbenz_Q_step_and_headroom",
+      "Q_min_c <= 4*dQ and 4*dQ <= Q_max_c and Q_min_c - Q_cool <= dQ and dQ <= Q_max_c - Q_cool"
+    ]
+  ],
+  "conserve": [
+    [
+      "nut_linear_kinematics",
+      "m",
+      "x_nut",
+      "dt*omega_shaft*r_shaft*tan_lead"
+    ],
+    [
+      "nut_thermal_plus_ambient_heat",
+      "J",
+      "C_th*T_nut + Q_cool",
+      "dt*next.tau_in*omega_shaft - F_axial*(next.x_nut - x_nut)"
+    ]
+  ],
+  "ensure": [
+    [
+      "nut_travel_and_temp_in_bounds",
+      "x_nut <= next.x_nut and next.x_nut <= x_max_c and T_min_c <= next.T_nut and next.T_nut <= T_max_c"
+    ],
+    [
+      "efficiency_and_circumferential_lead_bounds",
+      "0 <= next.eta_mech and next.eta_mech < 1 and 6*r_shaft*tan_lead <= next.lead_rev and next.lead_rev <= 6.3*r_shaft*tan_lead"
+    ],
+    [
+      "oblique_and_preload_torque_dissipation_floor",
+      "next.tau_in >= F_axial*r_shaft*tan_lead*(1 + 0.38*tan_lead**2) + 0.5*r_shaft*mu_roll*F_preload"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "lee_chou_miniature_14deg_rolling_nut",
+      "kind": "closed_form",
+      "source": "Lee and Chou 2020 (PMC7408127 Table 3, 15-deg design / 14.5-deg measured): exact Pythagorean tan_lead = 399/1600 = 0.249375 (14.00 deg, sec_lead = 1649/1600) near slip margin",
+      "state": {
+        "x_nut": 0.0,
+        "T_nut": 298.0,
+        "Q_cool": 0.0,
+        "thermal_derate": 0
+      },
+      "param": {
+        "r_shaft": 0.001,
+        "tan_lead": 0.249375,
+        "F_preload": 16.06,
+        "mu_static": 0.78,
+        "mu_roll": 0.0158,
+        "C_th": 20.0,
+        "G_amb": 0.5,
+        "T_amb": 298.0,
+        "T_limit": 335.0,
+        "dt": 1.0
+      },
+      "action": {
+        "omega_shaft": 6.283185307179586,
+        "F_axial": 11.9
+      },
+      "steps": 1,
+      "value": {
+        "x_nut": 0.0015668693359779092,
+        "T_nut": 298.00010826858244,
+        "Q_cool": 0.0,
+        "lead_rev": 0.0015668693359779092,
+        "tau_in": 0.0033121921015625,
+        "eta_mech": 0.8959512036152965,
+        "thermal_derate": 0
+      },
+      "tolerance": {
+        "x_nut": 1e-11,
+        "T_nut": 1.49e-08,
+        "Q_cool": 1e-11,
+        "lead_rev": 1e-11,
+        "tau_in": 1e-11,
+        "eta_mech": 4.48e-11,
+        "thermal_derate": 0
+      }
+    },
+    {
+      "name": "pythagorean_9_40_41_exact_steady_thermal_balance",
+      "kind": "closed_form",
+      "source": "Exact 9-40-41 Pythagorean lead triangle (tan_lead = 9/40 = 0.225, sec_lead = 41/40 = 1.025) at exact thermal equilibrium P_fric = P_amb = 11.4 W keeping T_nut = 310.0 K stationary near dt*G_amb = C_th",
+      "state": {
+        "x_nut": 0.1,
+        "T_nut": 310.0,
+        "Q_cool": 5.0,
+        "thermal_derate": 0
+      },
+      "param": {
+        "r_shaft": 0.01,
+        "tan_lead": 0.225,
+        "F_preload": 300.0,
+        "mu_static": 0.78,
+        "mu_roll": 0.02,
+        "C_th": 5.0,
+        "G_amb": 0.95,
+        "T_amb": 298.0,
+        "T_limit": 340.0,
+        "dt": 1.0
+      },
+      "action": {
+        "omega_shaft": 160.0,
+        "F_axial": 200.0
+      },
+      "steps": 1,
+      "value": {
+        "x_nut": 0.46,
+        "T_nut": 310.0,
+        "Q_cool": 16.4,
+        "lead_rev": 0.01413716694115407,
+        "tau_in": 0.52125,
+        "eta_mech": 0.8633093525179856,
+        "thermal_derate": 0
+      },
+      "tolerance": {
+        "x_nut": 2.3e-11,
+        "T_nut": 1.55e-08,
+        "Q_cool": 8.2e-10,
+        "lead_rev": 1e-11,
+        "tau_in": 2.61e-11,
+        "eta_mech": 4.32e-11,
+        "thermal_derate": 0
+      }
+    },
+    {
+      "name": "pythagorean_39_80_89_heavy_feed_thermal_latch",
+      "kind": "closed_form",
+      "source": "Exact 39-80-89 Pythagorean high-lead nut (tan_lead = 39/80 = 0.4875, sec_lead = 89/80 = 1.1125) heating from 334.6 K to 335.431875 K >= 335.0 K and latching thermal_derate = 1",
+      "state": {
+        "x_nut": 0.2,
+        "T_nut": 334.6,
+        "Q_cool": 10.0,
+        "thermal_derate": 0
+      },
+      "param": {
+        "r_shaft": 0.01,
+        "tan_lead": 0.4875,
+        "F_preload": 300.0,
+        "mu_static": 0.78,
+        "mu_roll": 0.02,
+        "C_th": 10.0,
+        "G_amb": 0.5,
+        "T_amb": 300.0,
+        "T_limit": 335.0,
+        "dt": 0.5
+      },
+      "action": {
+        "omega_shaft": 200.0,
+        "F_axial": 200.0
+      },
+      "steps": 1,
+      "value": {
+        "x_nut": 0.6875,
+        "T_nut": 335.431875,
+        "Q_cool": 18.65,
+        "lead_rev": 0.030630528372500482,
+        "tau_in": 1.1446875,
+        "eta_mech": 0.8517608517608518,
+        "thermal_derate": 1
+      },
+      "tolerance": {
+        "x_nut": 3.44e-11,
+        "T_nut": 1.68e-08,
+        "Q_cool": 9.33e-10,
+        "lead_rev": 1e-11,
+        "tau_in": 5.72e-11,
+        "eta_mech": 4.26e-11,
+        "thermal_derate": 0
+      }
+    },
+    {
+      "name": "nut_frictional_heating_exponential_ode",
+      "kind": "closed_form",
+      "source": "Exact continuous-time analytical ODE solution of C_th*dT_nut/dt = P_fric - G_amb*(T_nut - T_amb) under constant shaft speed and axial load (only T_nut has O(dt) Euler truncation error; linear x_nut travel checked separately with FP64 summation rounding bound)",
+      "state": {
+        "x_nut": 0.0,
+        "T_nut": 300.0,
+        "Q_cool": 0.0,
+        "thermal_derate": 0
+      },
+      "param": {
+        "r_shaft": 0.01,
+        "tan_lead": 0.225,
+        "F_preload": 300.0,
+        "mu_static": 0.78,
+        "mu_roll": 0.02,
+        "C_th": 20.0,
+        "G_amb": 2.0,
+        "T_amb": 300.0,
+        "T_limit": 360.0,
+        "dt": 0.4
+      },
+      "action": {
+        "omega_shaft": 50.0,
+        "F_axial": 200.0
+      },
+      "steps": 25,
+      "let": [
+        [
+          "tau_id",
+          "F_axial*r_shaft*tan_lead"
+        ],
+        [
+          "tau_ls",
+          "tau_id*(sqrt(1 + tan_lead**2) - 1) + r_shaft*mu_roll*F_preload"
+        ],
+        [
+          "P_f",
+          "tau_ls*omega_shaft"
+        ],
+        [
+          "T_inf",
+          "T_amb + P_f/G_amb"
+        ]
+      ],
+      "value": {
+        "T_nut": "T_inf + (T_nut - T_inf)*exp(-G_amb*t/C_th)"
+      },
+      "tolerance": {
+        "T_nut": 0.03
+      },
+      "refine": 2,
+      "order": 0.9
+    },
+    {
+      "name": "multistep_linear_nut_travel_rounded",
+      "kind": "closed_form",
+      "source": "25-step constant-speed linear nut carriage travel x_nut(t) = x_0 + omega_shaft*r_shaft*tan_lead*t with explicit IEEE-754 summation rounding bound 25*eps_64*x_end <= 1e-13 m (measured 25-step rounding 2.220e-16 m, 50-step 6.661e-16 m, zero ODE truncation order)",
+      "state": {
+        "x_nut": 0.0,
+        "T_nut": 300.0,
+        "Q_cool": 0.0,
+        "thermal_derate": 0
+      },
+      "param": {
+        "r_shaft": 0.01,
+        "tan_lead": 0.225,
+        "F_preload": 300.0,
+        "mu_static": 0.78,
+        "mu_roll": 0.02,
+        "C_th": 20.0,
+        "G_amb": 2.0,
+        "T_amb": 300.0,
+        "T_limit": 360.0,
+        "dt": 0.4
+      },
+      "action": {
+        "omega_shaft": 50.0,
+        "F_axial": 200.0
+      },
+      "steps": 25,
+      "value": {
+        "x_nut": "x_nut + omega_shaft*r_shaft*tan_lead*t"
+      },
+      "tolerance": {
+        "x_nut": 1e-13
+      }
+    },
+    {
+      "name": "refused_axial_slip_overload",
+      "kind": "closed_form",
+      "source": "violates no_gross_axial_slip_margin because F_axial = 12.8 N > 0.98*0.78*16.06 = 12.276 N",
+      "state": {
+        "x_nut": 0.0,
+        "T_nut": 300.0,
+        "Q_cool": 0.0
+      },
+      "param": {
+        "r_shaft": 0.001,
+        "tan_lead": 0.225,
+        "F_preload": 16.06,
+        "mu_static": 0.78,
+        "mu_roll": 0.0158,
+        "C_th": 20.0,
+        "G_amb": 0.5,
+        "T_amb": 298.0,
+        "T_limit": 335.0,
+        "dt": 0.1
+      },
+      "action": {
+        "omega_shaft": 10.0,
+        "F_axial": 12.8
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "x_nut": 0.0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "x_nut": 0
+      }
+    },
+    {
+      "name": "refused_unstable_nut_thermal_step",
+      "kind": "closed_form",
+      "source": "violates stable_nut_thermal_step because dt*G_amb = 5.2 J/K > C_th = 5.0 J/K",
+      "state": {
+        "x_nut": 0.0,
+        "T_nut": 300.0,
+        "Q_cool": 0.0
+      },
+      "param": {
+        "r_shaft": 0.01,
+        "tan_lead": 0.225,
+        "F_preload": 200.0,
+        "mu_static": 0.78,
+        "mu_roll": 0.015,
+        "C_th": 5.0,
+        "G_amb": 5.2,
+        "T_amb": 298.0,
+        "T_limit": 340.0,
+        "dt": 1.0
+      },
+      "action": {
+        "omega_shaft": 10.0,
+        "F_axial": 50.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "x_nut": 0.0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "x_nut": 0
+      }
+    }
+  ]
+}

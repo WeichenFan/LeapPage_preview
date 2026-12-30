@@ -1,0 +1,193 @@
+{
+  "format": "leapsim-law/1",
+  "name": "fluid_acoustic_response",
+  "title": "Sound speed and signed pressure perturbation in a compressible fluid",
+  "about": "A small adiabatic disturbance changes the volume of a fluid element. The tangent bulk modulus determines the local propagation speed and the pressure change. The source is Moebs, Ling and Sanny, OpenStax University Physics Volume 1 (2016), §16.3 Eq. 16.9 https://openstax.org/books/university-physics-volume-1/pages/16-3-wave-speed-on-a-stretched-string, §17.2 Eq. 17.4 https://openstax.org/books/university-physics-volume-1/pages/17-2-speed-of-sound, §12.3 Eq. 12.39 for the sign of bulk compression https://openstax.org/books/university-physics-volume-1/pages/12-3-stress-strain-and-elastic-modulus",
+  "frame": "The fluid is initially at rest. Volume strain is the signed volume change divided by the original volume. Compression has negative strain and raises pressure relative to the undisturbed state.",
+  "limits": [
+    "Use the local positive adiabatic modulus and equilibrium mass density of the same uniform fluid. The independent ranges are illustrative input bounds.",
+    "The pressure change is linearized over strains up to ten parts per million. There are no shocks, thermal relaxation effects, viscosity or dispersive corrections."
+  ],
+  "param": {
+    "bulk": [
+      "Pa",
+      500000000,
+      2500000000,
+      "adiabatic bulk modulus"
+    ],
+    "density": [
+      "kg/m^3",
+      800,
+      1250,
+      "undisturbed mass density"
+    ]
+  },
+  "action": {
+    "volume_strain": [
+      "1",
+      -1e-05,
+      1e-05,
+      "signed fractional volume change"
+    ]
+  },
+  "observable": {
+    "speed": [
+      "m/s",
+      "small disturbance propagation speed"
+    ],
+    "pressure_change": [
+      "Pa",
+      "pressure relative to the equilibrium pressure"
+    ]
+  },
+  "observe": {
+    "speed": "sqrt(bulk/density)",
+    "pressure_change": "-bulk*volume_strain"
+  },
+  "cases": [
+    {
+      "name": "compression",
+      "kind": "closed_form",
+      "source": "At 1500 m/s the density times squared speed is 2.25 GPa. Decreasing volume by one millionth requires 2250 Pa of additional pressure.",
+      "param": {
+        "bulk": 2250000000,
+        "density": 1000
+      },
+      "action": {
+        "volume_strain": -1e-06
+      },
+      "value": {
+        "speed": 1500,
+        "pressure_change": 2250
+      },
+      "tolerance": {
+        "speed": 1e-08,
+        "pressure_change": 1e-08
+      }
+    },
+    {
+      "name": "expansion",
+      "kind": "closed_form",
+      "source": "A wave traveling 1 m in 1 ms requires 800 MPa at 800 kg/m^3. Expanding by five millionths lowers pressure by 4000 Pa.",
+      "param": {
+        "bulk": 800000000,
+        "density": 800
+      },
+      "action": {
+        "volume_strain": 5e-06
+      },
+      "value": {
+        "speed": 1000,
+        "pressure_change": -4000
+      },
+      "tolerance": {
+        "speed": 1e-08,
+        "pressure_change": 1e-08
+      }
+    },
+    {
+      "name": "undisturbed fluid",
+      "kind": "closed_form",
+      "source": "The squared speed is 1440000 m^2/s^2 and no volume change leaves the pressure unchanged.",
+      "param": {
+        "bulk": 1800000000,
+        "density": 1250
+      },
+      "action": {
+        "volume_strain": 0
+      },
+      "value": {
+        "speed": 1200,
+        "pressure_change": 0
+      },
+      "tolerance": {
+        "speed": 1e-08,
+        "pressure_change": 1e-08
+      }
+    },
+    {
+      "name": "positive strain endpoint",
+      "kind": "closed_form",
+      "source": "A travel distance of 0.8 m in 1 ms gives speed 800 m/s. A ten-part-per-million volume increase at 640 MPa lowers pressure by 6400 Pa.",
+      "param": {
+        "bulk": 640000000,
+        "density": 1000
+      },
+      "action": {
+        "volume_strain": 1e-05
+      },
+      "value": {
+        "speed": 800,
+        "pressure_change": -6400
+      },
+      "tolerance": {
+        "speed": 1e-08,
+        "pressure_change": 1e-08
+      }
+    },
+    {
+      "name": "reject bulk 0",
+      "kind": "closed_form",
+      "source": "Zero stiffness lies outside the fluid response range. Reject before evaluating the observables.",
+      "param": {
+        "bulk": 0,
+        "density": 1000
+      },
+      "action": {
+        "volume_strain": -1e-06
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject density 0",
+      "kind": "closed_form",
+      "source": "Zero density makes propagation undefined. Reject before evaluating the observables.",
+      "param": {
+        "bulk": 2250000000,
+        "density": 0
+      },
+      "action": {
+        "volume_strain": -1e-06
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject volume_strain 0.000011",
+      "kind": "closed_form",
+      "source": "The fractional change exceeds the linearization window. Reject before evaluating the observables.",
+      "param": {
+        "bulk": 2250000000,
+        "density": 1000
+      },
+      "action": {
+        "volume_strain": 1.1e-05
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    }
+  ],
+  "ensure": [
+    [
+      "speed magnitude",
+      "next.speed >= 0"
+    ],
+    [
+      "compression raises pressure",
+      "next.pressure_change*volume_strain <= 0"
+    ]
+  ]
+}

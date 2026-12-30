@@ -1,0 +1,274 @@
+{
+  "format": "leapsim-law/1",
+  "name": "capstan_belt_drive",
+  "title": "Rotating drum driven by a wrapped belt with bilateral Euler-Eytelwein capstan slip limits",
+  "about": "Rigid cylindrical drum of inertia I_d and radius r_d engaged by a flexible belt over wrap angle theta with Coulomb friction coefficient mu. With one belt span held at reference tension T_slack > 0 and the other pulled at command tension T_load, the transmitted belt tension saturates between T_slack*exp(-mu*theta) and T_slack*exp(mu*theta) when macro-slip occurs.",
+  "frame": "Drum angular velocity omega and belt drive torque tau_belt are positive in the direction pulled by T_load against T_slack.",
+  "limits": [
+    "massless inextensible belt (centrifugal belt tension rho_b * v^2 and elastic creep are neglected)",
+    "rate-independent Coulomb belt-drum friction mu across uniform wrap angle theta",
+    "explicit Euler step bounded by the bearing viscous relaxation time I_d / b_d"
+  ],
+  "state": {
+    "omega": [
+      "rad/s",
+      -1000,
+      1000,
+      "angular velocity of the drum"
+    ]
+  },
+  "observable": {
+    "T_tight": [
+      "N",
+      "actual belt tension transmitted on the loaded span during the step"
+    ],
+    "tau_belt": [
+      "N*m",
+      "net belt friction torque applied to the drum during the step"
+    ]
+  },
+  "param": {
+    "I_d": [
+      "kg*m^2",
+      1e-05,
+      100,
+      "rotational moment of inertia of the drum"
+    ],
+    "r_d": [
+      "m",
+      0.005,
+      2,
+      "outer radius of the drum"
+    ],
+    "b_d": [
+      "N*m*s",
+      0,
+      100,
+      "viscous bearing damping coefficient"
+    ],
+    "mu": [
+      "1",
+      0,
+      1.5,
+      "Coulomb friction coefficient between belt and drum"
+    ],
+    "theta": [
+      "rad",
+      0.1,
+      20,
+      "belt wrap contact angle around the drum"
+    ],
+    "dt": [
+      "s",
+      1e-05,
+      10,
+      "time step"
+    ]
+  },
+  "action": {
+    "T_slack": [
+      "N",
+      0.1,
+      10000,
+      "reference holding tension on the slack belt span"
+    ],
+    "T_load": [
+      "N",
+      0.1,
+      50000,
+      "applied pulling tension on the loaded belt span"
+    ]
+  },
+  "let": [
+    [
+      "T_hi",
+      "N",
+      "T_slack*exp(mu*theta)"
+    ],
+    [
+      "T_lo",
+      "N",
+      "T_slack*exp(-mu*theta)"
+    ],
+    [
+      "T_eff",
+      "N",
+      "clamp(T_load, T_lo, T_hi)"
+    ],
+    [
+      "tau",
+      "N*m",
+      "r_d*(T_eff - T_slack)"
+    ]
+  ],
+  "rate": {
+    "omega": "(tau - b_d*omega)/I_d"
+  },
+  "observe": {
+    "T_tight": "T_eff",
+    "tau_belt": "tau"
+  },
+  "require": [
+    [
+      "bounded capstan exponent",
+      "mu*theta <= 12"
+    ],
+    [
+      "stable bearing damping step",
+      "dt*b_d <= I_d"
+    ]
+  ],
+  "conserve": [
+    [
+      "drum angular momentum",
+      "kg*m^2/s",
+      "I_d*omega",
+      "dt*(tau - b_d*omega)"
+    ]
+  ],
+  "ensure": [
+    [
+      "transmitted tension stays within capstan envelope",
+      "T_lo <= next.T_tight and next.T_tight <= T_hi"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "spin-up under slipping belt toward steady angular speed",
+      "kind": "closed_form",
+      "source": "under continual forward slip T_load = 150 N > 50*exp(0.9) N, constant torque tau = r_d*T_slack*(exp(mu*theta) - 1) drives I_d d(omega)/dt + b_d omega = tau",
+      "state": {
+        "omega": 10
+      },
+      "param": {
+        "I_d": 0.04,
+        "r_d": 0.08,
+        "b_d": 0.02,
+        "mu": 0.3,
+        "theta": 3,
+        "dt": 0.01
+      },
+      "action": {
+        "T_slack": 50,
+        "T_load": 150
+      },
+      "steps": 400,
+      "let": [
+        [
+          "tau_s",
+          "r_d*T_slack*(exp(mu*theta) - 1)"
+        ],
+        [
+          "w_inf",
+          "tau_s/b_d"
+        ]
+      ],
+      "value": {
+        "omega": "w_inf + (omega - w_inf)*exp(-b_d*t/I_d)"
+      },
+      "tolerance": {
+        "omega": 0.4
+      },
+      "refine": 3,
+      "order": 0.9
+    },
+    {
+      "name": "single step gripping without slip inside capstan band",
+      "kind": "closed_form",
+      "source": "T_load = 90 N lies strictly inside [50*exp(-0.9), 50*exp(0.9)] = [20.3285, 122.9802] N, so T_tight = 90 N and tau_belt = 3.2 N*m exactly",
+      "state": {
+        "omega": 10
+      },
+      "param": {
+        "I_d": 0.04,
+        "r_d": 0.08,
+        "b_d": 0.02,
+        "mu": 0.3,
+        "theta": 3,
+        "dt": 0.05
+      },
+      "action": {
+        "T_slack": 50,
+        "T_load": 90
+      },
+      "value": {
+        "omega": 13.75,
+        "T_tight": 90,
+        "tau_belt": 3.2
+      },
+      "tolerance": {
+        "omega": 1e-12,
+        "T_tight": 1e-12,
+        "tau_belt": 1e-12
+      }
+    },
+    {
+      "name": "reverse overhauling slip corner when loaded side drops below lower capstan bound",
+      "kind": "closed_form",
+      "source": "T_load = 10 N < 50*exp(-0.9) N triggers lower capstan clamp T_tight = T_slack*exp(-mu*theta)",
+      "state": {
+        "omega": 5
+      },
+      "param": {
+        "I_d": 0.04,
+        "r_d": 0.08,
+        "b_d": 0.02,
+        "mu": 0.3,
+        "theta": 3,
+        "dt": 0.05
+      },
+      "action": {
+        "T_slack": 50,
+        "T_load": 10
+      },
+      "let": [
+        [
+          "T_min",
+          "T_slack*exp(-mu*theta)"
+        ],
+        [
+          "tau_min",
+          "r_d*(T_min - T_slack)"
+        ]
+      ],
+      "value": {
+        "omega": "omega + dt*(tau_min - b_d*omega)/I_d",
+        "T_tight": "T_min",
+        "tau_belt": "tau_min"
+      },
+      "tolerance": {
+        "omega": 1e-08,
+        "T_tight": 1e-08,
+        "tau_belt": 1e-09
+      }
+    },
+    {
+      "name": "unstable damping step above drum relaxation time is refused",
+      "kind": "closed_form",
+      "source": "dt*b_d = 5*0.02 = 0.1 > I_d = 0.04",
+      "state": {
+        "omega": 10
+      },
+      "param": {
+        "I_d": 0.04,
+        "r_d": 0.08,
+        "b_d": 0.02,
+        "mu": 0.3,
+        "theta": 3,
+        "dt": 5
+      },
+      "action": {
+        "T_slack": 50,
+        "T_load": 90
+      },
+      "value": {
+        "invalid": 1,
+        "omega": 10
+      },
+      "tolerance": {
+        "invalid": 0,
+        "omega": 0
+      }
+    }
+  ]
+}

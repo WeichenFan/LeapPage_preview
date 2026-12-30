@@ -1,0 +1,149 @@
+{
+  "format": "leapsim-law/1",
+  "name": "archard_wear",
+  "title": "Thermo-accelerated Archard sliding wear of a friction pad or sleeve bushing",
+  "about": "A flat sliding pad or sleeve bearing of apparent area A_pad and indentation hardness H_hard carries normal load Fn at tangential sliding velocity v. Kinetic friction mu*Fn dissipates heat into thermal capacity C_th against ambient cooling conductance G_th, while cumulative wear depth h grows irreversibly according to Archard's law with linear thermal wear acceleration factor 1 + beta_T*(T - T_ref).",
+  "frame": "Tangential motion is along x; sliding velocity v is positive along +x, and friction force F_fric acts on the moving slider along -sign(v). Normal load Fn and cumulative wear depth h are positive in compression/recession normal to the contact plane.",
+  "limits": [
+    "uniform apparent contact pressure Fn/A_pad and uniform lumped pad temperature T",
+    "unidirectional or reciprocating sliding in the mild-to-moderate adhesive wear regime without seizure or phase melting",
+    "constant kinetic friction coefficient mu and constant indentation hardness reference H_hard",
+    "kinematic velocity v is supplied by the connected multibody joint; stick-slip stiction is not modeled here"
+  ],
+  "state": {
+    "h": ["m", 0, 0.1, "cumulative linear wear depth of the pad"],
+    "T": ["K", 200, 1000, "lumped temperature of the sliding pad"]
+  },
+  "param": {
+    "A_pad": ["m^2", 1e-6, 1, "apparent contact area of the pad"],
+    "H_hard": ["Pa", 1e6, 1e11, "indentation hardness of the wearing material"],
+    "K_wear": ["1", 1e-9, 0.1, "dimensionless Archard wear coefficient at T_ref"],
+    "beta_T": ["1/K", 0, 0.02, "linear thermal sensitivity of wear rate"],
+    "T_ref": ["K", 250, 400, "reference temperature for K_wear"],
+    "h_max": ["m", 1e-6, 0.05, "maximum allowable service wear depth"],
+    "mu": ["1", 0, 2, "kinetic coefficient of sliding friction"],
+    "C_th": ["J/K", 0.1, 1e6, "thermal heat capacity of the pad body"],
+    "G_th": ["W/K", 0, 1000, "thermal conductance to ambient surroundings"],
+    "Ta": ["K", 200, 400, "ambient temperature"],
+    "dt": ["s", 1e-6, 10, "time step"]
+  },
+  "action": {
+    "Fn": ["N", 0, 1e6, "normal compressive contact force"],
+    "v": ["m/s", -100, 100, "tangential sliding velocity"]
+  },
+  "observable": {
+    "F_fric": ["N", "tangential kinetic friction force opposing sliding velocity"],
+    "P_fric": ["W", "frictional heating power generated at the sliding interface"]
+  },
+  "event": {
+    "worn_out": ["next.h >= h_max", "cumulative wear depth reached or exceeded service limit h_max"]
+  },
+  "let": [
+    ["speed", "m/s", "abs(v)"],
+    ["K_eff", "1", "K_wear*(1 + beta_T*(T - T_ref))"],
+    ["wear_rate", "m/s", "K_eff*Fn*speed/(H_hard*A_pad)"],
+    ["P_heat", "W", "mu*Fn*speed"],
+    ["Q_cool", "W", "G_th*(T - Ta)"]
+  ],
+  "rate": {
+    "h": "wear_rate",
+    "T": "(P_heat - Q_cool)/C_th"
+  },
+  "observe": {
+    "F_fric": "-mu*Fn*sign(v)",
+    "P_fric": "P_heat"
+  },
+  "require": [
+    ["positive thermal wear factor", "1 + beta_T*(T - T_ref) >= 0.1"],
+    ["stable thermal step", "dt*G_th <= C_th"]
+  ],
+  "conserve": [
+    ["pad thermal enthalpy", "J", "C_th*T", "dt*(P_heat - Q_cool)"]
+  ],
+  "ensure": [
+    ["wear depth never decreases", "next.h >= h"],
+    ["pad not colder than minimum of prior and ambient", "next.T >= min(T, Ta)"],
+    ["frictional heating is non-negative", "next.P_fric >= 0"]
+  ],
+  "cases": [
+    {
+      "name": "isothermal Archard linear wear proportional to sliding distance",
+      "kind": "closed_form",
+      "source": "J. F. Archard, Contact and Rubbing of Flat Surfaces, Journal of Applied Physics 24(8), 1953, p. 984, Eq. (6): wear volume V = K*Fn*s/H_hard, so depth h = h0 + K_wear*Fn*|v|*t/(H_hard*A_pad) when beta_T = 0",
+      "state": {"h": 0, "T": 300},
+      "param": {
+        "A_pad": 0.0004, "H_hard": 5e8, "K_wear": 1e-4, "beta_T": 0, "T_ref": 300,
+        "h_max": 0.001, "mu": 0.25, "C_th": 100, "G_th": 5, "Ta": 300, "dt": 0.5
+      },
+      "action": {"Fn": 800, "v": 2.0},
+      "steps": 200,
+      "value": {
+        "h": "h + K_wear*Fn*abs(v)*t/(H_hard*A_pad)",
+        "F_fric": "-mu*Fn"
+      },
+      "tolerance": {"h": 1e-12, "F_fric": 1e-12}
+    },
+    {
+      "name": "coupled frictional heating and thermally accelerated wear",
+      "kind": "closed_form",
+      "source": "exact integral of C_th dT/dt = P - G_th*(T - Ta) and dh/dt = r0*(1 + beta_T*(T(t) - T_ref)): T(t) = T_inf + (T0 - T_inf)*exp(-t/tau) and h(t) = h0 + r0*((1 + beta_T*(T_inf - T_ref))*t + beta_T*(T0 - T_inf)*tau*(1 - exp(-t/tau)))",
+      "state": {"h": 0, "T": 300},
+      "param": {
+        "A_pad": 0.0005, "H_hard": 4e8, "K_wear": 2e-4, "beta_T": 0.005, "T_ref": 300,
+        "h_max": 0.002, "mu": 0.3, "C_th": 80, "G_th": 4, "Ta": 300, "dt": 0.05
+      },
+      "action": {"Fn": 500, "v": -1.6},
+      "steps": 800,
+      "let": [
+        ["P", "mu*Fn*abs(v)"],
+        ["tau_th", "C_th/G_th"],
+        ["T_inf", "Ta + P/G_th"],
+        ["r0", "K_wear*Fn*abs(v)/(H_hard*A_pad)"]
+      ],
+      "value": {
+        "T": "T_inf + (T - T_inf)*exp(-t/tau_th)",
+        "h": "h + r0*((1 + beta_T*(T_inf - T_ref))*t + beta_T*(T - T_inf)*tau_th*(1 - exp(-t/tau_th)))",
+        "F_fric": "mu*Fn"
+      },
+      "tolerance": {"T": 0.1, "h": 2e-7, "F_fric": 1e-12},
+      "refine": 3,
+      "order": 0.9
+    },
+    {
+      "name": "adiabatic heavy braking wear crossing service limit",
+      "kind": "closed_form",
+      "source": "for G_th = 0, T(t) = T0 + (P/C_th)*t and integrating dh/dt gives quadratic wear growth h(t) = h0 + r0*((1 + beta_T*(T0 - T_ref))*t + 0.5*beta_T*(P/C_th)*t^2)",
+      "state": {"h": 0.00045, "T": 300},
+      "param": {
+        "A_pad": 0.001, "H_hard": 2e8, "K_wear": 5e-4, "beta_T": 0.01, "T_ref": 300,
+        "h_max": 0.0005, "mu": 0.4, "C_th": 200, "G_th": 0, "Ta": 300, "dt": 0.02
+      },
+      "action": {"Fn": 2000, "v": 2.5},
+      "steps": 250,
+      "let": [
+        ["P", "mu*Fn*abs(v)"],
+        ["r0", "K_wear*Fn*abs(v)/(H_hard*A_pad)"]
+      ],
+      "value": {
+        "h": "h + r0*((1 + beta_T*(T - T_ref))*t + 0.5*beta_T*(P/C_th)*t**2)",
+        "worn_out": 1
+      },
+      "tolerance": {"h": 5e-7, "worn_out": 0},
+      "refine": 3,
+      "order": 0.9
+    },
+    {
+      "name": "refused unstable thermal step",
+      "kind": "closed_form",
+      "source": "dt*G_th exceeds C_th",
+      "state": {"h": 0, "T": 300},
+      "param": {
+        "A_pad": 0.001, "H_hard": 5e8, "K_wear": 1e-4, "beta_T": 0.005, "T_ref": 300,
+        "h_max": 0.001, "mu": 0.3, "C_th": 10, "G_th": 5, "Ta": 300, "dt": 3.0
+      },
+      "action": {"Fn": 100, "v": 1.0},
+      "value": {"invalid": 1, "T": 300},
+      "tolerance": {"invalid": 0, "T": 0}
+    }
+  ]
+}

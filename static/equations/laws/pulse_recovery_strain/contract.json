@@ -1,0 +1,300 @@
+{
+  "format": "leapsim-law/1",
+  "name": "pulse_recovery_strain",
+  "title": "Delayed strain after a finite stress pulse",
+  "about": "A standard linear solid starts relaxed, carries a rectangular stress pulse and then recovers freely. Time zero for the observable is just after release. The Kelvin branch retains its strain during the instantaneous recoil. Its subsequent decay is evaluated directly at the requested time. Source: P. A. Kelly, Solid Mechanics Part I, University of Auckland, §10.5 p. 322, Eqs. (10.5.20)–(10.5.22) and Fig. 10.5.2 https://pkel015.connect.amazon.auckland.ac.nz/SolidMechanicsBooks/Part_I/BookSM_Part_I/10_Viscoelasticity/10_Viscoelasticity_05_Laplace.pdf#page=5",
+  "frame": "Uniaxial stress and strain are positive in tension. A compressive pulse has negative stress and negative residual strain. Elapsed time begins at removal of the stress.",
+  "limits": [
+    "Uniform small-strain, isothermal, linear response. A series spring is connected to a parallel spring and dashpot. The modulus below is the Kelvin spring modulus only.",
+    "Independent time queries for one pulse. This observable does not step arbitrary loading histories or predict the instantaneous recoil, which depends on the series spring.",
+    "No permanent set, temperature dependence, contact slip or multiple relaxation times. Bound the complete specimen strain separately when selecting a physical test.",
+    "Retardation time spans 0.25 to 4 s in this example. The loaded fraction uses twice tanh of the half exponent divided by one plus that tanh to avoid subtraction at short holds."
+  ],
+  "param": {
+    "kelvin_modulus": [
+      "Pa",
+      1000000,
+      4000000,
+      "modulus of the spring parallel to the dashpot"
+    ],
+    "viscosity": [
+      "Pa*s",
+      1000000,
+      4000000,
+      "dashpot viscosity"
+    ]
+  },
+  "action": {
+    "pulse_stress": [
+      "Pa",
+      -10000,
+      10000,
+      "signed plateau stress before release"
+    ],
+    "hold_time": [
+      "s",
+      0.025,
+      2,
+      "duration of the constant stress pulse"
+    ],
+    "elapsed": [
+      "s",
+      0,
+      2,
+      "time since the pulse ended"
+    ]
+  },
+  "let": [
+    [
+      "tau",
+      "s",
+      "viscosity/kelvin_modulus"
+    ],
+    [
+      "half_tangent",
+      "1",
+      "tanh(hold_time/(2*tau))"
+    ],
+    [
+      "loaded",
+      "1",
+      "(pulse_stress/kelvin_modulus)*(2*half_tangent/(1+half_tangent))"
+    ]
+  ],
+  "observable": {
+    "retardation": [
+      "s",
+      "Kelvin retardation time"
+    ],
+    "after_release": [
+      "1",
+      "signed strain immediately after recoil"
+    ],
+    "remaining": [
+      "1",
+      "signed strain at the requested elapsed time"
+    ]
+  },
+  "observe": {
+    "retardation": "tau",
+    "after_release": "loaded",
+    "remaining": "loaded*exp(-elapsed/tau)"
+  },
+  "ensure": [
+    [
+      "retardation nonnegative",
+      "next.retardation >= 0"
+    ],
+    [
+      "pulse sets strain sign",
+      "next.remaining*pulse_stress >= 0"
+    ],
+    [
+      "free recovery",
+      "abs(next.remaining) <= abs(next.after_release)"
+    ]
+  ],
+  "bounds": "next/1",
+  "cases": [
+    {
+      "name": "one half-time each",
+      "kind": "closed_form",
+      "source": "The equilibrium Kelvin strain is 0.005. One half-time of loading builds 0.0025 strain. Another half-time after release leaves 0.00125.",
+      "param": {
+        "kelvin_modulus": 2000000,
+        "viscosity": 2000000
+      },
+      "action": {
+        "pulse_stress": 10000,
+        "hold_time": 0.6931471805599453,
+        "elapsed": 0.6931471805599453
+      },
+      "value": {
+        "retardation": 1,
+        "after_release": 0.0025,
+        "remaining": 0.00125
+      },
+      "tolerance": {
+        "retardation": 1e-12,
+        "after_release": 1e-12,
+        "remaining": 1e-12
+      }
+    },
+    {
+      "name": "compression mirror",
+      "kind": "closed_form",
+      "source": "Changing the pulse sign reverses the delayed strain at both observation times, leaving the one-second retardation time unchanged.",
+      "param": {
+        "kelvin_modulus": 2000000,
+        "viscosity": 2000000
+      },
+      "action": {
+        "pulse_stress": -10000,
+        "hold_time": 0.6931471805599453,
+        "elapsed": 0.6931471805599453
+      },
+      "value": {
+        "retardation": 1,
+        "after_release": -0.0025,
+        "remaining": -0.00125
+      },
+      "tolerance": {
+        "retardation": 1e-12,
+        "after_release": 1e-12,
+        "remaining": 1e-12
+      }
+    },
+    {
+      "name": "instant of release",
+      "kind": "closed_form",
+      "source": "Two half-times under load build three quarters of 0.005 strain. The delayed branch is continuous across the instant of release.",
+      "param": {
+        "kelvin_modulus": 2000000,
+        "viscosity": 2000000
+      },
+      "action": {
+        "pulse_stress": 10000,
+        "hold_time": 1.3862943611198906,
+        "elapsed": 0
+      },
+      "value": {
+        "retardation": 1,
+        "after_release": 0.00375,
+        "remaining": 0.00375
+      },
+      "tolerance": {
+        "retardation": 1e-12,
+        "after_release": 1e-12,
+        "remaining": 1e-12
+      }
+    },
+    {
+      "name": "faster coupon",
+      "kind": "closed_form",
+      "source": "The viscosity to modulus ratio is half a second. One half-time of loading builds 0.001 strain. Two half-times of recovery leave one quarter of that strain.",
+      "param": {
+        "kelvin_modulus": 4000000,
+        "viscosity": 2000000
+      },
+      "action": {
+        "pulse_stress": 8000,
+        "hold_time": 0.34657359027997264,
+        "elapsed": 0.6931471805599453
+      },
+      "value": {
+        "retardation": 0.5,
+        "after_release": 0.001,
+        "remaining": 0.00025
+      },
+      "tolerance": {
+        "retardation": 1e-12,
+        "after_release": 1e-12,
+        "remaining": 1e-12
+      }
+    },
+    {
+      "name": "no pulse stress",
+      "kind": "closed_form",
+      "source": "A zero plateau leaves an equilibrated specimen at zero strain for all observation times.",
+      "param": {
+        "kelvin_modulus": 1000000,
+        "viscosity": 4000000
+      },
+      "action": {
+        "pulse_stress": 0,
+        "hold_time": 1,
+        "elapsed": 2
+      },
+      "value": {
+        "retardation": 4,
+        "after_release": 0,
+        "remaining": 0
+      },
+      "tolerance": {
+        "retardation": 1e-12,
+        "after_release": 1e-12,
+        "remaining": 1e-12
+      }
+    },
+    {
+      "name": "before release",
+      "kind": "closed_form",
+      "source": "A negative elapsed time queries the loaded branch, which this model does not expose.",
+      "param": {
+        "kelvin_modulus": 2000000,
+        "viscosity": 2000000
+      },
+      "action": {
+        "pulse_stress": 10000,
+        "hold_time": 1,
+        "elapsed": -0.5
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "zero viscosity",
+      "kind": "closed_form",
+      "source": "A zero viscosity makes the Kelvin retardation time vanish.",
+      "param": {
+        "kelvin_modulus": 2000000,
+        "viscosity": 0
+      },
+      "action": {
+        "pulse_stress": 8000,
+        "hold_time": 1,
+        "elapsed": 0
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "modulus in megapascals",
+      "kind": "closed_form",
+      "source": "The input 2 Pa is below the allowed modulus. Two megapascals require 2000000 Pa.",
+      "param": {
+        "kelvin_modulus": 2,
+        "viscosity": 2000000
+      },
+      "action": {
+        "pulse_stress": 2000,
+        "hold_time": 1,
+        "elapsed": 0.5
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "zero duration",
+      "kind": "closed_form",
+      "source": "The duration is below the specified finite-pulse window.",
+      "param": {
+        "kelvin_modulus": 2000000,
+        "viscosity": 2000000
+      },
+      "action": {
+        "pulse_stress": 10000,
+        "hold_time": 0,
+        "elapsed": 0.5
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    }
+  ]
+}

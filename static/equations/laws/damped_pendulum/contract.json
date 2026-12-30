@@ -1,0 +1,283 @@
+{
+  "format": "leapsim-law/1",
+  "name": "damped_pendulum",
+  "title": "Planar point-mass pendulum with viscous pivot damping and small-step semi-implicit integration",
+  "about": "Point mass m at distance L from a fixed horizontal pivot under uniform gravity g, viscous pivot damping b, and external joint torque tau_ext. Semi-implicit (symplectic) Euler updates angular velocity omega first and angle theta second, requiring a small time step relative to the natural pendulum period.",
+  "frame": "theta = 0 at the downward vertical equilibrium, positive counter-clockwise. Angular velocity omega and joint torque tau_ext share the +theta sense; potential energy is 0 at theta = 0.",
+  "limits": [
+    "massless rigid rod of constant length L in a single vertical plane",
+    "linear viscous pivot friction without dry Coulomb stiction or aerodynamic bob drag",
+    "first-order semi-implicit Euler integration requiring dt*sqrt(g/L) <= 0.2"
+  ],
+  "state": {
+    "theta": [
+      "rad",
+      -6.5,
+      6.5,
+      "angle from the downward vertical"
+    ],
+    "omega": [
+      "rad/s",
+      -100,
+      100,
+      "angular velocity about the pivot"
+    ]
+  },
+  "observable": {
+    "alpha_ang": [
+      "rad/s^2",
+      "angular acceleration during the step"
+    ],
+    "energy": [
+      "J",
+      "total mechanical energy after the step relative to bottom equilibrium"
+    ]
+  },
+  "param": {
+    "m": [
+      "kg",
+      0.01,
+      100,
+      "bob mass"
+    ],
+    "L": [
+      "m",
+      0.05,
+      20,
+      "distance from pivot to bob center of mass"
+    ],
+    "b": [
+      "N*m*s",
+      0,
+      100,
+      "viscous pivot damping coefficient"
+    ],
+    "dt": [
+      "s",
+      1e-06,
+      0.5,
+      "time step"
+    ]
+  },
+  "action": {
+    "tau_ext": [
+      "N*m",
+      -500,
+      500,
+      "external control torque at the pivot"
+    ]
+  },
+  "const": {
+    "g": [
+      "m/s^2",
+      9.80665,
+      "standard acceleration of gravity (CODATA / CGPM 1901)"
+    ]
+  },
+  "let": [
+    [
+      "I_piv",
+      "kg*m^2",
+      "m*L**2"
+    ],
+    [
+      "tau_net",
+      "N*m",
+      "tau_ext - m*g*L*sin(theta) - b*omega"
+    ],
+    [
+      "acc",
+      "rad/s^2",
+      "tau_net/I_piv"
+    ]
+  ],
+  "next": {
+    "omega": "omega + dt*acc",
+    "theta": "theta + dt*next.omega"
+  },
+  "observe": {
+    "alpha_ang": "acc",
+    "energy": "0.5*I_piv*next.omega**2 + m*g*L*(1 - cos(next.theta))"
+  },
+  "require": [
+    [
+      "small time step relative to pendulum period",
+      "dt**2*g <= 0.04*L"
+    ],
+    [
+      "stable viscous damping step",
+      "dt*b <= I_piv"
+    ]
+  ],
+  "conserve": [
+    [
+      "angular momentum about pivot",
+      "kg*m^2/s",
+      "m*L**2*omega",
+      "dt*tau_net"
+    ]
+  ],
+  "ensure": [
+    [
+      "mechanical energy is nonnegative",
+      "0 <= next.energy"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "small-angle underdamped ringdown from 0.001 rad",
+      "kind": "closed_form",
+      "source": "linearized damped harmonic oscillator theta'' + 2*gamma*theta' + wn^2*theta = 0 for |theta| <= 0.001 rad (cubic sin residual < 2e-10 << discretization error)",
+      "state": {
+        "theta": 0.001,
+        "omega": 0
+      },
+      "param": {
+        "m": 0.5,
+        "L": 0.5,
+        "b": 0.025,
+        "dt": 0.005
+      },
+      "action": {
+        "tau_ext": 0
+      },
+      "steps": 100,
+      "let": [
+        [
+          "wn",
+          "sqrt(g/L)"
+        ],
+        [
+          "gam",
+          "b/(2*m*L**2)"
+        ],
+        [
+          "wd",
+          "sqrt(wn**2 - gam**2)"
+        ]
+      ],
+      "value": {
+        "theta": "theta*exp(-gam*t)*(cos(wd*t) + gam/wd*sin(wd*t))",
+        "omega": "-theta*wn**2/wd*exp(-gam*t)*sin(wd*t)"
+      },
+      "tolerance": {
+        "theta": 5e-05,
+        "omega": 0.0002
+      },
+      "refine": 3,
+      "order": 0.9
+    },
+    {
+      "name": "single step passing bottom vertical theta = 0",
+      "kind": "closed_form",
+      "source": "at theta = 0, sin(0) = 0 exactly: I_piv = 0.125 kg*m^2, tau_net = 0.3 - 0.05 = 0.25 N*m, acc = 2 rad/s^2, next.omega = 2.002 rad/s, next.theta = 0.002002 rad",
+      "state": {
+        "theta": 0,
+        "omega": 2
+      },
+      "param": {
+        "m": 0.5,
+        "L": 0.5,
+        "b": 0.025,
+        "dt": 0.001
+      },
+      "action": {
+        "tau_ext": 0.3
+      },
+      "let": [
+        [
+          "w1",
+          "omega + dt*(tau_ext - b*omega)/(m*L**2)"
+        ],
+        [
+          "th1",
+          "theta + dt*w1"
+        ]
+      ],
+      "value": {
+        "theta": 0.002002,
+        "omega": 2.002,
+        "alpha_ang": 2,
+        "energy": "0.5*m*L**2*w1**2 + m*g*L*(1 - cos(th1))"
+      },
+      "tolerance": {
+        "theta": 1e-12,
+        "omega": 1e-12,
+        "alpha_ang": 1e-12,
+        "energy": 1e-12
+      }
+    },
+    {
+      "name": "large-angle swing corner at 2.0 rad above horizontal",
+      "kind": "closed_form",
+      "source": "nonlinear large-angle corner theta = 2.0 rad where sin(2.0) != 2.0 and 1 - cos(next.theta) > 1",
+      "state": {
+        "theta": 2,
+        "omega": 0
+      },
+      "param": {
+        "m": 0.5,
+        "L": 0.5,
+        "b": 0.025,
+        "dt": 0.001
+      },
+      "action": {
+        "tau_ext": 0
+      },
+      "let": [
+        [
+          "a0",
+          "-g/L*sin(theta)"
+        ],
+        [
+          "w1",
+          "omega + dt*a0"
+        ],
+        [
+          "th1",
+          "theta + dt*w1"
+        ]
+      ],
+      "value": {
+        "theta": "th1",
+        "omega": "w1",
+        "alpha_ang": "a0",
+        "energy": "0.5*m*L**2*w1**2 + m*g*L*(1 - cos(th1))"
+      },
+      "tolerance": {
+        "theta": 1e-12,
+        "omega": 1e-12,
+        "alpha_ang": 1e-12,
+        "energy": 1e-12
+      }
+    },
+    {
+      "name": "coarse time step violating small-step pendulum condition is refused",
+      "kind": "closed_form",
+      "source": "dt^2 * g = 0.04 * 9.80665 = 0.392266 > 0.04 * L = 0.02",
+      "state": {
+        "theta": 0.1,
+        "omega": 0
+      },
+      "param": {
+        "m": 0.5,
+        "L": 0.5,
+        "b": 0.025,
+        "dt": 0.2
+      },
+      "action": {
+        "tau_ext": 0
+      },
+      "value": {
+        "invalid": 1,
+        "theta": 0.1,
+        "omega": 0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "theta": 0,
+        "omega": 0
+      }
+    }
+  ]
+}

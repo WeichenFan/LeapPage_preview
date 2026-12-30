@@ -1,0 +1,279 @@
+{
+  "format": "leapsim-law/1",
+  "name": "thermal_spring",
+  "title": "Mass on a coil spring whose stiffness decreases linearly with temperature",
+  "about": "One-dimensional mass attached to a thermoelastic spring and linear viscous damper. Heating reduces the shear modulus and therefore lowers the effective spring rate linearly relative to reference temperature T0. One semi-implicit Euler step updates velocity first and displacement second.",
+  "frame": "x is axial displacement from the unstretched spring equilibrium, positive in tension. Velocity v, external force F_ext, and restoring spring force F_spring share the +x axis.",
+  "limits": [
+    "single axial degree of freedom with massless spring coils and no wave propagation",
+    "linear stiffness softening with temperature above 20 percent of cold stiffness k0; creep, yielding, and thermal expansion of free length are not modeled",
+    "first-order semi-implicit Euler time integration"
+  ],
+  "state": {
+    "x": [
+      "m",
+      -0.5,
+      0.5,
+      "axial displacement from unstretched equilibrium"
+    ],
+    "v": [
+      "m/s",
+      -50,
+      50,
+      "axial velocity of the mass"
+    ]
+  },
+  "observable": {
+    "k_eff": [
+      "N/m",
+      "effective spring stiffness at temperature T during the step"
+    ],
+    "F_spring": [
+      "N",
+      "restoring spring force on the mass at the start of the step"
+    ]
+  },
+  "param": {
+    "m": [
+      "kg",
+      0.01,
+      100,
+      "mass attached to the spring"
+    ],
+    "k0": [
+      "N/m",
+      1,
+      1000000,
+      "spring stiffness at reference temperature T0"
+    ],
+    "alpha": [
+      "1/K",
+      0,
+      0.005,
+      "relative stiffness softening coefficient per kelvin"
+    ],
+    "c": [
+      "N*s/m",
+      0,
+      1000,
+      "viscous damping coefficient"
+    ],
+    "dt": [
+      "s",
+      1e-06,
+      0.1,
+      "time step"
+    ]
+  },
+  "action": {
+    "T": [
+      "K",
+      250,
+      700,
+      "uniform temperature of the spring"
+    ],
+    "F_ext": [
+      "N",
+      -5000,
+      5000,
+      "external axial force on the mass"
+    ]
+  },
+  "const": {
+    "T0": [
+      "K",
+      293.15,
+      "standard room-temperature stiffness reference (20 deg C)"
+    ]
+  },
+  "let": [
+    [
+      "k_cur",
+      "N/m",
+      "k0*(1 - alpha*(T - T0))"
+    ],
+    [
+      "F_s",
+      "N",
+      "-k_cur*x"
+    ],
+    [
+      "F_net",
+      "N",
+      "F_ext + F_s - c*v"
+    ]
+  ],
+  "next": {
+    "v": "v + dt*F_net/m",
+    "x": "x + dt*next.v"
+  },
+  "observe": {
+    "k_eff": "k_cur",
+    "F_spring": "F_s"
+  },
+  "require": [
+    [
+      "spring retains at least twenty percent stiffness",
+      "0.2*k0 <= k_cur"
+    ],
+    [
+      "stable oscillation step",
+      "dt**2*k_cur <= 0.25*m"
+    ],
+    [
+      "stable damping step",
+      "dt*c <= m"
+    ]
+  ],
+  "conserve": [
+    [
+      "linear momentum",
+      "kg*m/s",
+      "m*v",
+      "dt*F_net"
+    ]
+  ],
+  "ensure": [
+    [
+      "effective stiffness stays above twenty percent floor",
+      "0.2*k0 <= next.k_eff"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "free oscillation of a heated softened spring",
+      "kind": "closed_form",
+      "source": "harmonic oscillator m d2x/dt2 + k_eff x = 0 at T = 493.15 K where k_eff = 1860 N/m",
+      "state": {
+        "x": 0.05,
+        "v": 0
+      },
+      "param": {
+        "m": 0.5,
+        "k0": 2000,
+        "alpha": 0.00035,
+        "c": 0,
+        "dt": 0.0002
+      },
+      "action": {
+        "T": 493.15,
+        "F_ext": 0
+      },
+      "steps": 200,
+      "let": [
+        [
+          "ke",
+          "k0*(1 - alpha*(T - T0))"
+        ],
+        [
+          "wn",
+          "sqrt(ke/m)"
+        ]
+      ],
+      "value": {
+        "x": "x*cos(wn*t)",
+        "v": "-x*wn*sin(wn*t)"
+      },
+      "tolerance": {
+        "x": 0.0003,
+        "v": 0.015
+      },
+      "refine": 3,
+      "order": 0.9
+    },
+    {
+      "name": "single step under load at 393.15 K",
+      "kind": "closed_form",
+      "source": "exact single semi-implicit step at T = T0 + 100 K",
+      "state": {
+        "x": 0.02,
+        "v": -0.5
+      },
+      "param": {
+        "m": 0.5,
+        "k0": 2000,
+        "alpha": 0.00035,
+        "c": 4,
+        "dt": 0.001
+      },
+      "action": {
+        "T": 393.15,
+        "F_ext": 10
+      },
+      "value": {
+        "x": 0.0194468,
+        "v": -0.5532,
+        "k_eff": 1930,
+        "F_spring": -38.6
+      },
+      "tolerance": {
+        "x": 1e-12,
+        "v": 1e-12,
+        "k_eff": 1e-11,
+        "F_spring": 1e-11
+      }
+    },
+    {
+      "name": "deep thermal softening corner near twenty percent stiffness floor",
+      "kind": "closed_form",
+      "source": "exact single step at T = 693.15 K and alpha = 0.0019 where k_eff = 0.24*k0 = 480 N/m",
+      "state": {
+        "x": 0.1,
+        "v": 0.2
+      },
+      "param": {
+        "m": 0.5,
+        "k0": 2000,
+        "alpha": 0.0019,
+        "c": 5,
+        "dt": 0.001
+      },
+      "action": {
+        "T": 693.15,
+        "F_ext": 0
+      },
+      "value": {
+        "x": 0.100102,
+        "v": 0.102,
+        "k_eff": 480,
+        "F_spring": -48
+      },
+      "tolerance": {
+        "x": 1e-12,
+        "v": 1e-12,
+        "k_eff": 1e-11,
+        "F_spring": 1e-11
+      }
+    },
+    {
+      "name": "overheated spring below stiffness floor is refused",
+      "kind": "closed_form",
+      "source": "alpha*(T - T0) = 0.003*400 = 1.2 violates 0.2*k0 <= k_cur",
+      "state": {
+        "x": 0.02,
+        "v": 0
+      },
+      "param": {
+        "m": 0.5,
+        "k0": 2000,
+        "alpha": 0.003,
+        "c": 4,
+        "dt": 0.001
+      },
+      "action": {
+        "T": 693.15,
+        "F_ext": 0
+      },
+      "value": {
+        "invalid": 1,
+        "x": 0.02,
+        "v": 0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "x": 0,
+        "v": 0
+      }
+    }
+  ]
+}

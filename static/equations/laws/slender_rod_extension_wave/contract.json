@@ -1,0 +1,193 @@
+{
+  "format": "leapsim-law/1",
+  "name": "slender_rod_extension_wave",
+  "title": "Longitudinal wave speed and axial stress in a slender rod",
+  "about": "A long axial disturbance travels along a straight, homogeneous, slender rod. With the lateral surfaces free to contract or expand, the uniaxial Young modulus sets the speed of this mode. The source is Moebs, Ling and Sanny, OpenStax University Physics Volume 1 (2016), §17.2 Eq. 17.5 for longitudinal speed https://openstax.org/books/university-physics-volume-1/pages/17-2-speed-of-sound, §12.3 Eq. 12.36 for axial elasticity https://openstax.org/books/university-physics-volume-1/pages/12-3-stress-strain-and-elastic-modulus",
+  "frame": "Strain is the change of a short axial length divided by its rest length. Positive strain and stress denote tension. Speed is the magnitude along the rod axis.",
+  "limits": [
+    "The elastic response is linear and isotropic with strain magnitude at most ten parts per million. Wavelengths must be much longer than the cross-section dimensions.",
+    "Lateral confinement and bulk three-dimensional compression change the effective modulus. Shear, flexure, buckling and plastic deformation are outside this contract."
+  ],
+  "param": {
+    "young": [
+      "Pa",
+      40000000000,
+      200000000000,
+      "uniaxial Young modulus"
+    ],
+    "density": [
+      "kg/m^3",
+      2500,
+      8000,
+      "undisturbed mass density of the rod"
+    ]
+  },
+  "action": {
+    "strain": [
+      "1",
+      -1e-05,
+      1e-05,
+      "signed axial strain"
+    ]
+  },
+  "observable": {
+    "speed": [
+      "m/s",
+      "long-wave extensional speed"
+    ],
+    "stress": [
+      "Pa",
+      "signed axial normal stress"
+    ]
+  },
+  "observe": {
+    "speed": "sqrt(young/density)",
+    "stress": "young*strain"
+  },
+  "cases": [
+    {
+      "name": "tension",
+      "kind": "closed_form",
+      "source": "A strain gradient of one millionth per meter produces a stress gradient of 200000 Pa/m and axial acceleration of 25 m/s^2. This gives speed squared 25000000 m^2/s^2. A strain of one millionth gives 200000 Pa in tension.",
+      "param": {
+        "young": 200000000000,
+        "density": 8000
+      },
+      "action": {
+        "strain": 1e-06
+      },
+      "value": {
+        "speed": 5000,
+        "stress": 200000
+      },
+      "tolerance": {
+        "speed": 1e-08,
+        "stress": 1e-08
+      }
+    },
+    {
+      "name": "compression",
+      "kind": "closed_form",
+      "source": "A 4 m transit in 1 ms demands 48 GPa at 3000 kg/m^3. Shortening by five millionths gives -240000 Pa.",
+      "param": {
+        "young": 48000000000,
+        "density": 3000
+      },
+      "action": {
+        "strain": -5e-06
+      },
+      "value": {
+        "speed": 4000,
+        "stress": -240000
+      },
+      "tolerance": {
+        "speed": 1e-08,
+        "stress": 1e-08
+      }
+    },
+    {
+      "name": "neutral material point",
+      "kind": "closed_form",
+      "source": "A 3 m transit in 1 ms is consistent with 72 GPa and 8000 kg/m^3. Zero local strain leaves zero axial stress.",
+      "param": {
+        "young": 72000000000,
+        "density": 8000
+      },
+      "action": {
+        "strain": 0
+      },
+      "value": {
+        "speed": 3000,
+        "stress": 0
+      },
+      "tolerance": {
+        "speed": 1e-08,
+        "stress": 1e-08
+      }
+    },
+    {
+      "name": "strain endpoint",
+      "kind": "closed_form",
+      "source": "A 6 m transit in 1 ms requires a modulus of 90 GPa at 2500 kg/m^3. Ten millionths of extension correspond to 900000 Pa.",
+      "param": {
+        "young": 90000000000,
+        "density": 2500
+      },
+      "action": {
+        "strain": 1e-05
+      },
+      "value": {
+        "speed": 6000,
+        "stress": 900000
+      },
+      "tolerance": {
+        "speed": 1e-08,
+        "stress": 1e-08
+      }
+    },
+    {
+      "name": "reject young 0",
+      "kind": "closed_form",
+      "source": "Zero stiffness is outside the elastic rod model. Reject before evaluating the observables.",
+      "param": {
+        "young": 0,
+        "density": 8000
+      },
+      "action": {
+        "strain": 1e-06
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject density 0",
+      "kind": "closed_form",
+      "source": "A zero mass density makes the speed undefined. Reject before evaluating the observables.",
+      "param": {
+        "young": 200000000000,
+        "density": 0
+      },
+      "action": {
+        "strain": 1e-06
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject strain -0.000011",
+      "kind": "closed_form",
+      "source": "The compressive strain is outside the small-strain window. Reject before evaluating the observables.",
+      "param": {
+        "young": 200000000000,
+        "density": 8000
+      },
+      "action": {
+        "strain": -1.1e-05
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    }
+  ],
+  "ensure": [
+    [
+      "nonnegative propagation speed",
+      "next.speed >= 0"
+    ],
+    [
+      "tensile sign convention",
+      "next.stress*strain >= 0"
+    ]
+  ]
+}

@@ -42,6 +42,12 @@
 .toc h3,.eyebrow,.sample-label,.linebar,.toc-label{font-size:12px;line-height:1.35;letter-spacing:.026em;color:var(--dim);font-weight:500}
 .toc h3{border-top:1px solid var(--line);margin-top:14px;padding:14px 0 7px 13px}
 .mobile-picker,.mobile-only{display:none}
+.guide .equation-note{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 16px;margin:16px 0;padding:11px 15px;border-inline-start:2px solid var(--rose);background:var(--sheet);color:var(--ink);font-size:14px;line-height:1.6}
+.guide .equation-note strong{font-size:13px;font-weight:560;color:var(--dim)}
+.guide .equation-note span{flex:1 1 40ch;min-width:0}
+.guide .equation-note a{text-decoration:underline;text-decoration-color:var(--rose)}
+.guide .toc a[href^="equations.html#"] span{margin-inline-start:auto;color:var(--rose)}
+@media(max-width:760px){.guide .equation-note{display:block;padding:10px 12px}.guide .equation-note strong{display:block;margin-bottom:3px}.guide .mobile-picker select{flex:1 1 0;min-width:0}}
 .manual article{min-width:0;padding:26px 0 54px clamp(26px,3.4vw,57px);border-left:1px solid var(--line);min-height:65vh}
 .manual article>*{max-width:1000px}
 .manual article>.intro{display:block;color:#d0d0ca;font-size:16px;margin-top:9px;max-width:75ch}

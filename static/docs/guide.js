@@ -9,6 +9,9 @@ import {projectPage,wireProject,projectJump} from './projects.js?v=1228v';
 import {tabletop,coverage,wireCoverage} from './tabletop.js?v=steps1';
 import {$,copy,esc,load,uri,sample,table,apiLink,linked,linkButton,details,fresh,unavailable} from './shared.js';
 const doc=$('article'),nav=$('guide-nav'),pick=$('choose-topic');
+// Keep full-page links out of the tutorial route list and the previous/next pager.
+const equations=[...nav.querySelectorAll('a[href^="equations.html#"]')];
+const equationNote=doc.querySelector('.equation-note');
 const [recipes,subjects,tube,catalog,robots,workbook]=await Promise.all(['recipes','subjects','reach','cases','robotics','projects'].map(x=>load(x+'.json?v=steps1'))).catch(err=>{unavailable(err);return []});
 const basic='python -m pip install -e .';
 const clone='git clone https://github.com/WeichenFan/LeanSim.git\ncd LeanSim\ngit checkout --detach 3311b014409e4c0ddbf5ee186bfa2b2195ced884';
@@ -312,13 +315,16 @@ function show(move=false){
  plot?.disconnect();fresh();
  const p=workbook.projects.find(x=>x.id===id);
  doc.innerHTML=(p?projectPage(p,header):r?tutorial(r):({start,setup,'gripper-gaps':()=>gripperGaps(header),'state-checks':()=>stateChecks(header),'law-studies':()=>lawStudies(header),benchmarks:()=>reportPage(header,sub),checks:()=>benchmarks(header,subjects),subjects:()=>directory(sub),agents:()=>agents(sub),robotics,'own-task':()=>ownTask(header),resolution:()=>resolution(header),motion:()=>motion(header),tabletop:()=>tabletop(header),coverage:()=>coverage(header,sub),help})[id]())+pager;
+ if(['start','law-studies','shared-heat','checks'].includes(id)){
+   doc.querySelector(':scope > .intro').after(equationNote);
+ }
  document.title=pages[pos][1]+' · LeanSim user guide';
  if(id==='checks')wireBenchmarks(subjects);
  if(id==='benchmarks')wireReports(sub);
  if(id==='law-studies')wireLawStudies();
  if(id==='gripper-gaps')wireGaps();
  pick.value=id;
- for(const a of nav.querySelectorAll('a')){
+ for(const a of nav.querySelectorAll('a[href^="#"]')){
     if(a.hash==='#'+id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  }
  if(id==='start'){
@@ -353,7 +359,18 @@ if(recipes) {
  let counter=0;
  nav.innerHTML=groups.map(([title,items],i)=>`${i===0?'':'<h3>'+esc(title)+'</h3>'}${items.map(x=>{const r=typeof x==='string',id=r?x:x[0],label=r?groupNames[x]:x[1];return `<a href="#${id}">${r?'<span class="rank">'+String(++counter).padStart(2,'0')+'</span>':''}${esc(label)}</a>`}).join('')}`).join('');
  pick.innerHTML=pages.map(([id,l])=>`<option value="${id}">${esc(l)}</option>`).join('');
- pick.onchange=()=>location.hash=pick.value;
+ nav.querySelector('a[href="#law-studies"]').after(...equations);
+ const chapters=document.createElement('optgroup');
+ chapters.label='Equation guide';
+ for(const a of equations)chapters.append(new Option(a.firstChild.textContent,a.getAttribute('href')));
+ pick.querySelector('option[value="law-studies"]').after(chapters);
+ pick.onchange=()=>{
+   const chapter=equations.find(a=>a.getAttribute('href')===pick.value);
+   if(!chapter){location.hash=pick.value;return}
+   // Keep the current tutorial selected when returning through browser history.
+   pick.value=nav.querySelector('a[aria-current="page"]').hash.slice(1);
+   location.assign(chapter.href);
+ };
  window.addEventListener('hashchange',()=>show(true));
  document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.target.closest('input,textarea,select')){e.preventDefault();location.href='api.html?find=1'}});
  show();

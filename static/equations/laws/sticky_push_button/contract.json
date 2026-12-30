@@ -1,0 +1,478 @@
+{
+  "format": "leapsim-law/1",
+  "name": "sticky_push_button",
+  "title": "Tactile snap-dome push-button click-through, strict self-return slope, and sticky bezel damping",
+  "about": "One-step inward button travel x_btn and velocity v_btn for a momentary tactile snap-dome button with gummed/sticky bezel damping c_stick under robot finger force F_press, integrated with 2nd-order rational Pade-(0,2) Position Verlet (midpoint dome force at x_mid = x_btn + 0.5*dt*v_btn and L-stable 2nd-order damping). Enforces strict positive self-return secant slope 1.08*F_arch <= 4*k_ret*h_dome; event contact_closed uses closed upper threshold next.x_btn >= 1.5*h_dome.",
+  "frame": "Inward button cap displacement +x_btn in [0.0, 2*h_dome] is measured downward from the flush bezel stop toward electrical switch bottoming at 2*h_dome.",
+  "limits": [
+    "Momentary self-returning tactile dome 1.08*F_arch <= 4*k_ret*h_dome ensuring strictly positive return secant slope >= (2/27)*k_ret > 0 everywhere",
+    "Step stability 4*dt^2*(2*F_arch + k_ret*h_dome) <= m_btn*h_dome keeping discrete step Jacobian slope >= 0.75 > 0",
+    "Stroke confined between bezel top stop 0 and bottom contact stop 2*h_dome"
+  ],
+  "const": {
+    "x_max_c": [
+      "m",
+      0.006,
+      "maximum physical button cap travel envelope"
+    ],
+    "v_min_c": [
+      "m/s",
+      -1.0,
+      "minimum button return velocity"
+    ],
+    "v_max_c": [
+      "m/s",
+      1.0,
+      "maximum button press velocity"
+    ]
+  },
+  "state": {
+    "x_btn": [
+      "m",
+      0.0,
+      0.006,
+      "button cap inward travel from flush rest stop"
+    ],
+    "v_btn": [
+      "m/s",
+      -1.0,
+      1.0,
+      "signed button cap inward velocity"
+    ]
+  },
+  "param": {
+    "m_btn": [
+      "kg",
+      0.002,
+      0.2,
+      "moving button cap and plunger mass"
+    ],
+    "F_arch": [
+      "N",
+      1.0,
+      40.0,
+      "tactile dome buckling arch force scale"
+    ],
+    "k_ret": [
+      "N/m",
+      200.0,
+      20000.0,
+      "parallel dome bending and return-spring stiffness"
+    ],
+    "h_dome": [
+      "m",
+      0.0005,
+      0.0025,
+      "dome buckling half-stroke height"
+    ],
+    "c_stick": [
+      "N*s/m",
+      0.1,
+      200.0,
+      "viscous bezel collar damping (high when gummed by sticky residue)"
+    ],
+    "dt": [
+      "s",
+      1e-05,
+      0.002,
+      "time step"
+    ]
+  },
+  "action": {
+    "F_press": [
+      "N",
+      0.0,
+      60.0,
+      "downward robot fingertip press force"
+    ]
+  },
+  "observable": {
+    "F_dome": [
+      "N",
+      "elastic tactile dome restoring force evaluated at midpoint x_mid"
+    ],
+    "F_finger": [
+      "N",
+      "total button reaction force F_dome + c_stick*next.v_btn"
+    ],
+    "P_diss": [
+      "W",
+      "viscous power dissipated in sticky button collar"
+    ]
+  },
+  "event": {
+    "contact_closed": [
+      "next.x_btn >= 1.5*h_dome",
+      "dome snapped to or past fold valley X = 1.5 to close electrical contact (closed upper boundary >= counts as 1)"
+    ]
+  },
+  "let": [
+    [
+      "x_mid",
+      "m",
+      "x_btn + 0.5*dt*v_btn"
+    ],
+    [
+      "X_n",
+      "1",
+      "x_mid/h_dome"
+    ],
+    [
+      "F_dm",
+      "N",
+      "F_arch*X_n*(1 - X_n)*(2 - X_n) + k_ret*x_mid"
+    ],
+    [
+      "r_v",
+      "m/s^2",
+      "(m_btn + 0.5*dt*c_stick)*(F_press - F_dm - c_stick*v_btn)/(m_btn**2 + m_btn*c_stick*dt + 0.5*c_stick**2*dt**2)"
+    ],
+    [
+      "v_next",
+      "m/s",
+      "v_btn + dt*r_v"
+    ],
+    [
+      "r_x",
+      "m/s",
+      "0.5*(v_btn + v_next)"
+    ]
+  ],
+  "rate": {
+    "x_btn": "r_x",
+    "v_btn": "r_v"
+  },
+  "observe": {
+    "F_dome": "F_dm",
+    "F_finger": "F_dm + c_stick*v_next",
+    "P_diss": "c_stick*r_x**2"
+  },
+  "require": [
+    [
+      "strict_self_return_dome_slope",
+      "1.08*F_arch <= 4*k_ret*h_dome"
+    ],
+    [
+      "stable_button_step",
+      "4*dt**2*(2*F_arch + k_ret*h_dome) <= m_btn*h_dome"
+    ],
+    [
+      "sterbenz_stroke_floor_and_stop",
+      "x_btn <= 2*h_dome and 0 <= x_mid and x_mid <= 2*h_dome and -3*dt*r_x <= 2*h_dome and 4*dt*r_x <= 2*h_dome and -dt*r_x <= x_btn and dt*r_x <= 2*h_dome - x_btn"
+    ],
+    [
+      "sterbenz_v_floor_and_ceiling",
+      "v_min_c <= 4*dt*r_v and 4*dt*r_v <= v_max_c and -dt*r_v <= v_btn - v_min_c and dt*r_v <= v_max_c - v_btn"
+    ]
+  ],
+  "conserve": [
+    [
+      "button_linear_momentum",
+      "N*s",
+      "m_btn*v_btn",
+      "dt*(1 + 0.5*dt*c_stick/m_btn)*(F_press - next.F_finger)"
+    ],
+    [
+      "button_travel_kinematics",
+      "m",
+      "x_btn",
+      "0.5*dt*(v_btn + next.v_btn)"
+    ]
+  ],
+  "ensure": [
+    [
+      "stroke_and_velocity_bounds",
+      "0 <= next.x_btn and next.x_btn <= 2*h_dome and next.x_btn <= x_max_c and v_min_c <= next.v_btn and next.v_btn <= v_max_c"
+    ],
+    [
+      "dome_cubic_rounded_constitutive",
+      "-1e-12*(F_arch + k_ret*h_dome) <= next.F_dome - (F_arch*((x_btn + 0.5*dt*v_btn)/h_dome)*(1 - (x_btn + 0.5*dt*v_btn)/h_dome)*(2 - (x_btn + 0.5*dt*v_btn)/h_dome) + k_ret*(x_btn + 0.5*dt*v_btn)) and next.F_dome - (F_arch*((x_btn + 0.5*dt*v_btn)/h_dome)*(1 - (x_btn + 0.5*dt*v_btn)/h_dome)*(2 - (x_btn + 0.5*dt*v_btn)/h_dome) + k_ret*(x_btn + 0.5*dt*v_btn)) <= 1e-12*(F_arch + k_ret*h_dome)"
+    ],
+    [
+      "finger_reaction_rounded_superposition",
+      "-1e-12*(F_arch + k_ret*h_dome + c_stick*v_max_c) <= next.F_finger - (next.F_dome + c_stick*next.v_btn) and next.F_finger - (next.F_dome + c_stick*next.v_btn) <= 1e-12*(F_arch + k_ret*h_dome + c_stick*v_max_c)"
+    ],
+    [
+      "dissipation_power_rounded_closure",
+      "0 <= next.P_diss and (1 - 1e-12)*c_stick*(0.5*(v_btn + next.v_btn))**2 <= next.P_diss and next.P_diss <= (1 + 1e-12)*c_stick*(0.5*(v_btn + next.v_btn))**2"
+    ],
+    [
+      "contact_event_latch_and_closed_edge",
+      "contact_closed <= next.contact_closed and next.contact_closed <= 1 and (next.x_btn < 1.5*h_dome or next.contact_closed >= 1) and (next.x_btn >= 1.5*h_dome or next.contact_closed <= contact_closed)"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "gomez2018_presnap_stable_interior_balance",
+      "kind": "closed_form",
+      "source": "Gomez et al. 2018 (arXiv:1807.05978v2 Sec. 2.1 Eq. 2) stable pre-snap interior equilibrium at X = 0.25 (x_btn = 0.25 mm, F_dome = 3.375 N, positive tangent stiffness +8500 N/m, rho(J) < 1)",
+      "state": {
+        "x_btn": 0.00025,
+        "v_btn": 0.0,
+        "contact_closed": 0
+      },
+      "param": {
+        "m_btn": 0.02,
+        "F_arch": 8.0,
+        "k_ret": 3000.0,
+        "h_dome": 0.001,
+        "c_stick": 4.0,
+        "dt": 0.0005
+      },
+      "action": {
+        "F_press": 3.375
+      },
+      "steps": 1,
+      "value": {
+        "x_btn": 0.00025,
+        "v_btn": 0.0,
+        "F_dome": 3.375,
+        "F_finger": 3.375,
+        "P_diss": 0.0,
+        "contact_closed": 0
+      },
+      "tolerance": {
+        "x_btn": 1e-12,
+        "v_btn": 1e-12,
+        "F_dome": 3.375e-10,
+        "F_finger": 3.375e-10,
+        "P_diss": 1e-12,
+        "contact_closed": 0
+      }
+    },
+    {
+      "name": "snap_through_press_crossing_contact_make",
+      "kind": "closed_form",
+      "source": "Active fingertip press crossing electrical contact threshold 1.5*h_dome = 0.0018 m mid-step (0.00168 -> 0.00191 m, contact_closed: 0 -> 1, killing stale event reads)",
+      "state": {
+        "x_btn": 0.00168,
+        "v_btn": 0.55,
+        "contact_closed": 0
+      },
+      "param": {
+        "m_btn": 0.06,
+        "F_arch": 10.0,
+        "k_ret": 3200.0,
+        "h_dome": 0.0012,
+        "c_stick": 6.0,
+        "dt": 0.0004
+      },
+      "action": {
+        "F_press": 9.0
+      },
+      "steps": 1,
+      "value": {
+        "x_btn": 0.0019048349134035073,
+        "v_btn": 0.5741745670175363,
+        "F_dome": 1.999869212962963,
+        "F_finger": 5.444916615068181,
+        "P_diss": 1.895652685693598,
+        "contact_closed": 1
+      },
+      "tolerance": {
+        "x_btn": 1e-12,
+        "v_btn": 5.458116e-11,
+        "F_dome": 6.353383e-10,
+        "F_finger": 9.628253e-10,
+        "P_diss": 1.787462e-10,
+        "contact_closed": 0
+      }
+    },
+    {
+      "name": "sticky_residue_sluggish_creeping_release",
+      "kind": "closed_form",
+      "source": "High collar viscosity c_stick = 120 N*s/m slowing return velocity v_btn < 0 when finger releases F_press = 0 N",
+      "state": {
+        "x_btn": 0.0011,
+        "v_btn": -0.02,
+        "contact_closed": 0
+      },
+      "param": {
+        "m_btn": 0.05,
+        "F_arch": 6.0,
+        "k_ret": 2500.0,
+        "h_dome": 0.0015,
+        "c_stick": 120.0,
+        "dt": 0.0004
+      },
+      "action": {
+        "F_press": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "x_btn": 0.0010902013308196753,
+        "v_btn": -0.02899334590162297,
+        "F_dome": 4.238774641777778,
+        "F_finger": 0.7595731335830213,
+        "P_diss": 0.0720104382790823,
+        "contact_closed": 0
+      },
+      "tolerance": {
+        "x_btn": 1e-12,
+        "v_btn": 2.703139e-12,
+        "F_dome": 4.12269e-10,
+        "F_finger": 8.789237e-11,
+        "P_diss": 8.768352e-12,
+        "contact_closed": 0
+      }
+    },
+    {
+      "name": "clean_fast_rebound_preserving_latched_contact",
+      "kind": "closed_form",
+      "source": "Previously latched contact_closed = 1 persists during fast return below 1.5*h_dome",
+      "state": {
+        "x_btn": 0.0008,
+        "v_btn": -0.25,
+        "contact_closed": 1
+      },
+      "param": {
+        "m_btn": 0.018,
+        "F_arch": 7.0,
+        "k_ret": 2800.0,
+        "h_dome": 0.0011,
+        "c_stick": 1.5,
+        "dt": 0.0004
+      },
+      "action": {
+        "F_press": 0.5
+      },
+      "steps": 1,
+      "value": {
+        "x_btn": 0.0006858976287492904,
+        "v_btn": -0.3205118562535485,
+        "F_dome": 4.1017843726521415,
+        "F_finger": 3.6210165882718184,
+        "P_diss": 0.1220564167972011,
+        "contact_closed": 1
+      },
+      "tolerance": {
+        "x_btn": 1e-12,
+        "v_btn": 2.799628e-11,
+        "F_dome": 2.268269e-10,
+        "F_finger": 1.848325e-10,
+        "P_diss": 1.175687e-11,
+        "contact_closed": 0
+      }
+    },
+    {
+      "name": "refused_non_returning_zero_slope_dome",
+      "kind": "closed_form",
+      "source": "Violates strict_self_return_dome_slope (1.08*F_arch <= 4*k_ret*h_dome) when F_arch = 12 N sticks in valley",
+      "state": {
+        "x_btn": 0.001,
+        "v_btn": 0.0,
+        "contact_closed": 0
+      },
+      "param": {
+        "m_btn": 0.03,
+        "F_arch": 12.0,
+        "k_ret": 3000.0,
+        "h_dome": 0.001,
+        "c_stick": 5.0,
+        "dt": 0.0002
+      },
+      "action": {
+        "F_press": 2.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "x_btn": 0.001
+      },
+      "tolerance": {
+        "invalid": 0,
+        "x_btn": 0
+      }
+    },
+    {
+      "name": "refused_bottom_stop_overtravel",
+      "kind": "closed_form",
+      "source": "Violates sterbenz_stroke_floor_and_stop (dt*r_x <= 2*h_dome - x_btn) near bottom stop 2*h_dome = 0.002 m",
+      "state": {
+        "x_btn": 0.00195,
+        "v_btn": 0.4,
+        "contact_closed": 1
+      },
+      "param": {
+        "m_btn": 0.03,
+        "F_arch": 6.0,
+        "k_ret": 3000.0,
+        "h_dome": 0.001,
+        "c_stick": 5.0,
+        "dt": 0.0005
+      },
+      "action": {
+        "F_press": 8.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "x_btn": 0.00195
+      },
+      "tolerance": {
+        "invalid": 0,
+        "x_btn": 0
+      }
+    },
+    {
+      "name": "refused_press_velocity_ceiling",
+      "kind": "closed_form",
+      "source": "Violates sterbenz_v_floor_and_ceiling (dt*r_v <= v_max_c - v_btn) near 1.0 m/s press speed ceiling",
+      "state": {
+        "x_btn": 0.0005,
+        "v_btn": 0.96,
+        "contact_closed": 0
+      },
+      "param": {
+        "m_btn": 0.02,
+        "F_arch": 4.0,
+        "k_ret": 2000.0,
+        "h_dome": 0.002,
+        "c_stick": 1.0,
+        "dt": 0.0004
+      },
+      "action": {
+        "F_press": 40.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "x_btn": 0.0005
+      },
+      "tolerance": {
+        "invalid": 0,
+        "x_btn": 0
+      }
+    },
+    {
+      "name": "refused_stable_button_step",
+      "kind": "closed_form",
+      "source": "Dedicated refusal violating only require[stable_button_step] (4*dt**2*(2*F_arch + k_ret*h_dome) <= m_btn*h_dome)",
+      "state": {
+        "x_btn": 0.00025,
+        "v_btn": 0.0,
+        "contact_closed": 0
+      },
+      "param": {
+        "m_btn": 0.002,
+        "F_arch": 8.0,
+        "k_ret": 3000.0,
+        "h_dome": 0.001,
+        "c_stick": 4.0,
+        "dt": 0.0005
+      },
+      "action": {
+        "F_press": 3.375
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "x_btn": 0.00025
+      },
+      "tolerance": {
+        "invalid": 0,
+        "x_btn": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "format": "leapsim-law/1",
+  "name": "series_capacitors",
+  "title": "Charge sharing across a series capacitor pair",
+  "about": "A neutral isolated junction makes the two series charges equal in magnitude. Their potential drops add to the source voltage. Product over sum is the reduced form for two capacitors. Source: Ling, Sanny and Moebs, OpenStax University Physics Volume 2, §8.2 eqs 8.7 (series Cs reciprocal sum of reciprocal C) and 8.8 (parallel Cp=C1+C2+…) https://openstax.org/books/university-physics-volume-2/pages/8-2-capacitors-in-series-and-in-parallel",
+  "frame": "Positive voltage places the first terminal above the return. Charge is measured on the first input plate. Drops are measured toward the return.",
+  "limits": [
+    "Two ideal linear capacitors with no leakage or loading. The junction starts electrically neutral.",
+    "Nonzero initial junction charge breaks the common-charge rule. No switching transient is resolved."
+  ],
+  "param": {
+    "first": [
+      "F",
+      1e-06,
+      0.01,
+      "input to floating junction"
+    ],
+    "second": [
+      "F",
+      1e-06,
+      0.01,
+      "floating junction to return"
+    ]
+  },
+  "action": {
+    "voltage": [
+      "V",
+      -48,
+      48,
+      "voltage applied across both capacitors"
+    ]
+  },
+  "observable": {
+    "equivalent": [
+      "F",
+      "series capacitance"
+    ],
+    "charge": [
+      "C",
+      "input plate charge"
+    ],
+    "drop_a": [
+      "V",
+      "first voltage drop"
+    ],
+    "drop_b": [
+      "V",
+      "second voltage drop"
+    ]
+  },
+  "observe": {
+    "equivalent": "first*second/(first+second)",
+    "charge": "voltage*first*second/(first+second)",
+    "drop_a": "voltage*second/(first+second)",
+    "drop_b": "voltage*first/(first+second)"
+  },
+  "cases": [
+    {
+      "name": "independent case 1",
+      "kind": "closed_form",
+      "source": "The -6 and -2 V drops sum to -8 V and each gives -12 microcoulomb. A voltage scan has slope 1.5 microfarad.",
+      "param": {
+        "first": 2e-06,
+        "second": 6e-06
+      },
+      "action": {
+        "voltage": -8
+      },
+      "value": {
+        "equivalent": 1.5e-06,
+        "charge": -1.2e-05,
+        "drop_a": -6,
+        "drop_b": -2
+      },
+      "tolerance": {
+        "equivalent": 1e-14,
+        "charge": 1e-12,
+        "drop_a": 1e-09,
+        "drop_b": 1e-09
+      }
+    },
+    {
+      "name": "independent case 2",
+      "kind": "closed_form",
+      "source": "Zero forcing and a neutral junction leave both charges zero. The small-signal slope is unchanged.",
+      "param": {
+        "first": 2e-06,
+        "second": 6e-06
+      },
+      "action": {
+        "voltage": 0
+      },
+      "value": {
+        "equivalent": 1.5e-06,
+        "charge": 0,
+        "drop_a": 0,
+        "drop_b": 0
+      },
+      "tolerance": {
+        "equivalent": 1e-14,
+        "charge": 1e-12,
+        "drop_a": 1e-09,
+        "drop_b": 1e-09
+      }
+    },
+    {
+      "name": "independent case 3",
+      "kind": "closed_form",
+      "source": "The 3 and 1 V drops give six microcoulomb on both series elements.",
+      "param": {
+        "first": 2e-06,
+        "second": 6e-06
+      },
+      "action": {
+        "voltage": 4
+      },
+      "value": {
+        "equivalent": 1.5e-06,
+        "charge": 6e-06,
+        "drop_a": 3,
+        "drop_b": 1
+      },
+      "tolerance": {
+        "equivalent": 1e-14,
+        "charge": 1e-12,
+        "drop_a": 1e-09,
+        "drop_b": 1e-09
+      }
+    },
+    {
+      "name": "independent case 4",
+      "kind": "closed_form",
+      "source": "Equal capacitances split 12 V equally and require 6 millicoulomb.",
+      "param": {
+        "first": 0.001,
+        "second": 0.001
+      },
+      "action": {
+        "voltage": 12
+      },
+      "value": {
+        "equivalent": 0.0005,
+        "charge": 0.006,
+        "drop_a": 6,
+        "drop_b": 6
+      },
+      "tolerance": {
+        "equivalent": 1e-14,
+        "charge": 1e-12,
+        "drop_a": 1e-09,
+        "drop_b": 1e-09
+      }
+    },
+    {
+      "name": "invalid first",
+      "kind": "closed_form",
+      "source": "Outside the stated range of first. Reject before evaluating the observable.",
+      "param": {
+        "first": 0,
+        "second": 6e-06
+      },
+      "action": {
+        "voltage": -8
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "invalid second",
+      "kind": "closed_form",
+      "source": "Outside the stated range of second. Reject before evaluating the observable.",
+      "param": {
+        "first": 2e-06,
+        "second": 0
+      },
+      "action": {
+        "voltage": -8
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    }
+  ],
+  "ensure": [
+    [
+      "equivalent upper bound",
+      "next.equivalent <= first"
+    ],
+    [
+      "equivalent lower bound",
+      "next.equivalent >= 0"
+    ],
+    [
+      "second upper bound",
+      "next.equivalent <= second"
+    ]
+  ]
+}

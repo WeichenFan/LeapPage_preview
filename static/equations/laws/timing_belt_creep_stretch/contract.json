@@ -1,0 +1,507 @@
+{
+  "format": "leapsim-law/1",
+  "name": "timing_belt_creep_stretch",
+  "title": "Elastomeric timing-belt differential span stretch, viscoelastic cord creep, and slack risk",
+  "about": "One-step elastic belt span stretch e_span, driven pulley rim velocity v_pulley, and viscoelastic cord creep elongation e_creep of a preloaded timing-belt drive pushing tangential load F_push.",
+  "frame": "All linear displacements and velocities are measured tangentially along the pulley pitch circle; F_belt = T_tight - T_slack = 2*k_span*next.e_span drives +v_pulley.",
+  "limits": [
+    "Both tight and slack spans remain in tension T_slack >= 5 N (no complete slack-span buckle collapse)",
+    "Linear Hookean belt cord stiffness k_span in [1e4, 2e5] N/m per span",
+    "Negligible tooth-root polygonal chordal impact above 20-tooth pulley engagement"
+  ],
+  "const": {
+    "es_min_c": [
+      "m",
+      -0.015,
+      "minimum elastic span elongation"
+    ],
+    "es_max_c": [
+      "m",
+      0.015,
+      "maximum elastic span elongation"
+    ],
+    "vp_min_c": [
+      "m/s",
+      -2.0,
+      "minimum driven pulley rim speed"
+    ],
+    "vp_max_c": [
+      "m/s",
+      2.0,
+      "maximum driven pulley rim speed"
+    ],
+    "ec_min_c": [
+      "m",
+      -0.008,
+      "minimum viscoelastic cord creep"
+    ],
+    "ec_max_c": [
+      "m",
+      0.008,
+      "maximum viscoelastic cord creep"
+    ],
+    "T_min_pos_c": [
+      "N",
+      5.0,
+      "minimum positive slack-span tension to avoid belt collapse"
+    ],
+    "T_slack_warn_c": [
+      "N",
+      45.0,
+      "low slack-side tension warning threshold for tooth ratcheting"
+    ],
+    "F_belt_max_c": [
+      "N",
+      6000.0,
+      "upper range bound on differential belt force"
+    ],
+    "T_slack_max_c": [
+      "N",
+      400.0,
+      "upper range bound on slack-span tension"
+    ],
+    "P_max_c": [
+      "W",
+      20000.0,
+      "upper range bound on pulley + cord creep dissipation power"
+    ]
+  },
+  "state": {
+    "e_span": [
+      "m",
+      -0.015,
+      0.015,
+      "differential elastic belt-span elongation"
+    ],
+    "v_pulley": [
+      "m/s",
+      -2.0,
+      2.0,
+      "driven pulley tangential rim velocity"
+    ],
+    "e_creep": [
+      "m",
+      -0.008,
+      0.008,
+      "viscoelastic belt cord creep elongation"
+    ]
+  },
+  "param": {
+    "m_pulley": [
+      "kg",
+      0.2,
+      20.0,
+      "effective driven pulley and carriage mass I_2/R_2^2"
+    ],
+    "k_span": [
+      "N/m",
+      10000.0,
+      200000.0,
+      "single belt-span longitudinal stiffness E_b*A/L"
+    ],
+    "eta_cord": [
+      "N*s/m",
+      2000.0,
+      500000.0,
+      "viscoelastic belt cord Maxwell creep viscosity"
+    ],
+    "c_pulley": [
+      "N*s/m",
+      0.5,
+      150.0,
+      "driven pulley bearing viscous rim damping"
+    ],
+    "T_pre": [
+      "N",
+      60.0,
+      400.0,
+      "installed belt span pretension T_0"
+    ],
+    "dt": [
+      "s",
+      1e-05,
+      0.02,
+      "time step"
+    ]
+  },
+  "action": {
+    "v_drive": [
+      "m/s",
+      -2.0,
+      2.0,
+      "driving motor pulley tangential rim velocity"
+    ],
+    "F_push": [
+      "N",
+      -350.0,
+      350.0,
+      "external pushing resistance force referred to driven pulley rim"
+    ]
+  },
+  "observable": {
+    "F_belt": [
+      "N",
+      "net transmitted two-span belt tension difference 2*k_span*next.e_span"
+    ],
+    "T_slack": [
+      "N",
+      "slack-side belt span tension T_pre - k_span*|next.e_span|"
+    ],
+    "P_diss": [
+      "W",
+      "bearing viscous plus viscoelastic cord creep power dissipated"
+    ]
+  },
+  "event": {
+    "tooth_jump_risk": [
+      "next.T_slack <= T_slack_warn_c",
+      "slack-side belt span tension dropped into tooth-jump danger band"
+    ]
+  },
+  "let": [
+    [
+      "M_eff",
+      "kg",
+      "m_pulley + dt*c_pulley"
+    ],
+    [
+      "E_eff",
+      "N*s/m",
+      "eta_cord + 2.0*dt*k_span"
+    ],
+    [
+      "D_sys",
+      "N*s*kg/m",
+      "(eta_cord + 4.0*dt*k_span)*M_eff + 2.0*dt**2*k_span*E_eff"
+    ],
+    [
+      "es_num",
+      "N*s*kg",
+      "M_eff*(E_eff*(e_span + dt*v_drive) + 2.0*dt*k_span*e_creep) - dt*E_eff*(m_pulley*v_pulley - dt*F_push)"
+    ],
+    [
+      "es_next",
+      "m",
+      "es_num/D_sys"
+    ],
+    [
+      "Fb_val",
+      "N",
+      "2.0*k_span*es_next"
+    ],
+    [
+      "r_v",
+      "m/s^2",
+      "(Fb_val - F_push - c_pulley*v_pulley)/M_eff"
+    ],
+    [
+      "vp_next",
+      "m/s",
+      "v_pulley + dt*r_v"
+    ],
+    [
+      "r_cr",
+      "m/s",
+      "2.0*k_span*(es_next - e_creep)/E_eff"
+    ],
+    [
+      "ec_next",
+      "m",
+      "e_creep + dt*r_cr"
+    ],
+    [
+      "r_es",
+      "m/s",
+      "v_drive - vp_next - r_cr"
+    ],
+    [
+      "Ts_val",
+      "N",
+      "T_pre - k_span*(abs(es_next) + abs(ec_next))"
+    ]
+  ],
+  "rate": {
+    "e_span": "r_es",
+    "v_pulley": "r_v",
+    "e_creep": "r_cr"
+  },
+  "observe": {
+    "F_belt": "Fb_val",
+    "T_slack": "Ts_val",
+    "P_diss": "c_pulley*vp_next**2 + (Fb_val - 2.0*k_span*ec_next)**2/eta_cord"
+  },
+  "require": [
+    [
+      "slack_span_stays_taut",
+      "T_min_pos_c <= Ts_val"
+    ],
+    [
+      "post_step_es_floor",
+      "es_min_c - e_span <= dt*r_es"
+    ],
+    [
+      "post_step_es_ceiling",
+      "dt*r_es <= es_max_c - e_span"
+    ],
+    [
+      "post_step_vp_floor",
+      "vp_min_c - v_pulley <= dt*r_v"
+    ],
+    [
+      "post_step_vp_ceiling",
+      "dt*r_v <= vp_max_c - v_pulley"
+    ],
+    [
+      "post_step_ec_floor",
+      "ec_min_c - e_creep <= dt*r_cr"
+    ],
+    [
+      "post_step_ec_ceiling",
+      "dt*r_cr <= ec_max_c - e_creep"
+    ]
+  ],
+  "conserve": [
+    [
+      "driven_pulley_momentum",
+      "N*s",
+      "m_pulley*v_pulley",
+      "dt*(next.F_belt - F_push - c_pulley*next.v_pulley)"
+    ],
+    [
+      "belt_span_creep_kinematics",
+      "m",
+      "e_span + e_creep",
+      "dt*(v_drive - next.v_pulley)"
+    ],
+    [
+      "cord_zener_creep_law",
+      "m",
+      "e_creep",
+      "dt*(next.F_belt - 2.0*k_span*next.e_creep)/eta_cord"
+    ]
+  ],
+  "ensure": [
+    [
+      "state_and_observable_ranges",
+      "es_min_c <= next.e_span and next.e_span <= es_max_c and vp_min_c <= next.v_pulley and next.v_pulley <= vp_max_c and ec_min_c <= next.e_creep and next.e_creep <= ec_max_c and -F_belt_max_c <= next.F_belt and next.F_belt <= F_belt_max_c and T_min_pos_c <= next.T_slack and next.T_slack <= T_pre and T_pre <= T_slack_max_c and 0.0 <= next.P_diss and next.P_diss <= P_max_c"
+    ],
+    [
+      "belt_tension_constitutive_closure",
+      "next.F_belt <= 2.0*k_span*next.e_span and 2.0*k_span*next.e_span <= next.F_belt and next.T_slack <= T_pre - k_span*(abs(next.e_span) + abs(next.e_creep)) and T_pre - k_span*(abs(next.e_span) + abs(next.e_creep)) <= next.T_slack"
+    ],
+    [
+      "dissipation_constitutive_closure",
+      "next.P_diss <= c_pulley*next.v_pulley**2 + (next.F_belt - 2.0*k_span*next.e_creep)**2/eta_cord and c_pulley*next.v_pulley**2 + (next.F_belt - 2.0*k_span*next.e_creep)**2/eta_cord <= next.P_diss"
+    ],
+    [
+      "energy_never_made_from_nothing",
+      "0.5*m_pulley*next.v_pulley**2 + k_span*next.e_span**2 + k_span*next.e_creep**2 - (0.5*m_pulley*v_pulley**2 + k_span*e_span**2 + k_span*e_creep**2) <= dt*(next.F_belt*v_drive - F_push*next.v_pulley) - dt*next.P_diss"
+    ],
+    [
+      "slack_event_latch_and_trigger",
+      "tooth_jump_risk <= next.tooth_jump_risk and next.tooth_jump_risk <= 1 and (next.T_slack > T_slack_warn_c or next.tooth_jump_risk >= 1) and (next.T_slack <= T_slack_warn_c or next.tooth_jump_risk <= tooth_jump_risk)"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "exact_long2025_215N_pretension_synchronous_cruise",
+      "kind": "closed_form",
+      "source": "Exact zero-stretch synchronous cruise matching Long et al. 2025 (Actuators 14:371 Tables A2-A3: T_0 = 215 N, CAM pulley R_2 = 57.606 mm, I_2 = 0.002 kg*m^2 -> m_pulley = 0.60265 kg; e_span = 0, v_drive = v_pulley = 0.5 m/s, F_push = -5.0 N -> F_belt = 0, T_slack = 215 N exact)",
+      "state": {
+        "e_span": 0.0,
+        "v_pulley": 0.5,
+        "e_creep": 0.0002,
+        "tooth_jump_risk": 0
+      },
+      "param": {
+        "m_pulley": 0.60265,
+        "k_span": 45000.0,
+        "eta_cord": 25000.0,
+        "c_pulley": 10.0,
+        "T_pre": 215.0,
+        "dt": 0.005
+      },
+      "action": {
+        "v_drive": 0.5,
+        "F_push": -5.0
+      },
+      "steps": 1,
+      "value": {
+        "e_span": 7.919854526597618e-07,
+        "v_pulley": 0.5005460713302642,
+        "e_creep": 0.00019647765789601953,
+        "F_belt": 0.07127869073937856,
+        "T_slack": 206.12286604930944,
+        "P_diss": 2.5178705891390925,
+        "tooth_jump_risk": 0
+      },
+      "tolerance": {
+        "e_span": 1e-12,
+        "v_pulley": 5.005461e-11,
+        "e_creep": 1e-12,
+        "F_belt": 7.127869e-12,
+        "T_slack": 2.061229e-08,
+        "P_diss": 2.517871e-10,
+        "tooth_jump_risk": 0
+      }
+    },
+    {
+      "name": "long2025_caseII_172N_aged_belt_heavy_push_slack_risk",
+      "kind": "closed_form",
+      "source": "Long et al. 2025 Table 2 Case II (-20% relaxed belt pretension T_pre = 172 N) under +280 N forward pushing stall load stretching e_span > 0.00265 m so T_slack drops below 45 N -> tooth_jump_risk = 1",
+      "state": {
+        "e_span": 0.0022,
+        "v_pulley": 0.15,
+        "e_creep": 0.001,
+        "tooth_jump_risk": 0
+      },
+      "param": {
+        "m_pulley": 2.5,
+        "k_span": 48000.0,
+        "eta_cord": 18000.0,
+        "c_pulley": 15.0,
+        "T_pre": 215.0,
+        "dt": 0.004
+      },
+      "action": {
+        "v_drive": 0.45,
+        "F_push": 280.0
+      },
+      "steps": 1,
+      "value": {
+        "e_span": 0.0031988336622100514,
+        "v_pulley": 0.18880942433150774,
+        "e_creep": 0.0010459286404639176,
+        "F_belt": 307.08803157216494,
+        "T_slack": 11.251409471649485,
+        "P_diss": 2.907854997467708,
+        "tooth_jump_risk": 1
+      },
+      "tolerance": {
+        "e_span": 1e-12,
+        "v_pulley": 1.888094e-11,
+        "e_creep": 1e-12,
+        "F_belt": 3.07088e-08,
+        "T_slack": 1.125141e-09,
+        "P_diss": 2.907855e-10,
+        "tooth_jump_risk": 0
+      }
+    },
+    {
+      "name": "reverse_pull_negative_span_stretch_and_creep",
+      "kind": "closed_form",
+      "source": "Reverse motion (e_span < 0, v_pulley < 0, e_creep < 0, v_drive < 0, F_push < 0) exercising negative abs(es_next) argument while keeping T_slack > 45 N",
+      "state": {
+        "e_span": -0.0015,
+        "v_pulley": -0.4,
+        "e_creep": -0.0005,
+        "tooth_jump_risk": 0
+      },
+      "param": {
+        "m_pulley": 1.8,
+        "k_span": 40000.0,
+        "eta_cord": 30000.0,
+        "c_pulley": 12.0,
+        "T_pre": 200.0,
+        "dt": 0.002
+      },
+      "action": {
+        "v_drive": -0.5,
+        "F_push": -100.0
+      },
+      "steps": 1,
+      "value": {
+        "e_span": -0.001636661017617152,
+        "v_pulley": -0.4286544752295747,
+        "e_creep": -0.0005060300319236985,
+        "F_belt": -130.93288140937216,
+        "T_slack": 114.29235801836597,
+        "P_diss": 2.4776455471182706,
+        "tooth_jump_risk": 0
+      },
+      "tolerance": {
+        "e_span": 1e-12,
+        "v_pulley": 4.286545e-11,
+        "e_creep": 1e-12,
+        "F_belt": 1.309329e-08,
+        "T_slack": 1.142924e-08,
+        "P_diss": 2.477646e-10,
+        "tooth_jump_risk": 0
+      }
+    },
+    {
+      "name": "latched_tooth_jump_risk_persistence_after_unloading",
+      "kind": "closed_form",
+      "source": "Previously latched tooth_jump_risk = 1 persists after pushing load drops and T_slack recovers above 45 N",
+      "state": {
+        "e_span": 0.0004,
+        "v_pulley": 0.1,
+        "e_creep": 0.0012,
+        "tooth_jump_risk": 1
+      },
+      "param": {
+        "m_pulley": 1.2,
+        "k_span": 35000.0,
+        "eta_cord": 40000.0,
+        "c_pulley": 8.0,
+        "T_pre": 180.0,
+        "dt": 0.001
+      },
+      "action": {
+        "v_drive": 0.12,
+        "F_push": 20.0
+      },
+      "steps": 1,
+      "value": {
+        "e_span": 0.00041456768644765996,
+        "v_pulley": 0.10680441891666904,
+        "e_creep": 0.001198627894635671,
+        "F_belt": 29.019738051336198,
+        "T_slack": 123.53815466208341,
+        "P_diss": 0.16656439643383747,
+        "tooth_jump_risk": 1
+      },
+      "tolerance": {
+        "e_span": 1e-12,
+        "v_pulley": 1.068044e-11,
+        "e_creep": 1e-12,
+        "F_belt": 2.901974e-09,
+        "T_slack": 1.235382e-08,
+        "P_diss": 1.665644e-11,
+        "tooth_jump_risk": 0
+      }
+    },
+    {
+      "name": "refused_complete_slack_span_collapse",
+      "kind": "closed_form",
+      "source": "Violates slack_span_stays_taut (T_min_pos_c <= Ts_val) when 80 N pretension belt is stretched by 0.002 m at k_span = 50000 N/m (T_slack < 5 N)",
+      "state": {
+        "e_span": 0.002,
+        "v_pulley": 0.0,
+        "e_creep": 0.0,
+        "tooth_jump_risk": 1
+      },
+      "param": {
+        "m_pulley": 2.0,
+        "k_span": 50000.0,
+        "eta_cord": 30000.0,
+        "c_pulley": 10.0,
+        "T_pre": 80.0,
+        "dt": 0.002
+      },
+      "action": {
+        "v_drive": 0.5,
+        "F_push": 300.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "e_span": 0.002
+      },
+      "tolerance": {
+        "invalid": 0,
+        "e_span": 0
+      }
+    }
+  ]
+}

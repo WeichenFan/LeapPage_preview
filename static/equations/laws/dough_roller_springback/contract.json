@@ -1,0 +1,565 @@
+{
+  "format": "leapsim-law/1",
+  "name": "dough_roller_springback",
+  "title": "Viscoelastic wheat-dough roller sheeting, post-nip gluten springback, and kneading energy",
+  "about": "One-step post-nip relaxed dough sheet thickness h_sheet, stored gluten network normal stress sigma_g, and cumulative kneading energy E_knead during twin-roller dough sheeting using positive-cone Crank-Nicolson midpoint updates.",
+  "frame": "Sheet thickness h_sheet > 0 is measured normal to the conveyor plane downstream of twin rollers separated by nip gap h_gap <= h_sheet advancing at surface speed v_roll > 0.",
+  "limits": [
+    "Cohesive hydrated wheat dough before gluten tearing over-kneading breakdown",
+    "Active roller reduction h_gap <= h_sheet with Crank-Nicolson step dt <= 2*tau_g and dt <= 2*tau_h",
+    "Uniform sheet width w_dough without lateral edge cracking",
+    "One tenth of the roller work is assumed to go into kneading; this factor is not calibrated."
+  ],
+  "const": {
+    "h_min_c": [
+      "m",
+      0.002,
+      "minimum dough sheet thickness"
+    ],
+    "h_max_c": [
+      "m",
+      0.08,
+      "maximum dough sheet thickness"
+    ],
+    "sig_min_c": [
+      "Pa",
+      0.0,
+      "minimum gluten normal stress"
+    ],
+    "sig_max_c": [
+      "Pa",
+      250000.0,
+      "maximum gluten normal stress"
+    ],
+    "E_max_c": [
+      "J",
+      25000.0,
+      "maximum cumulative kneading work"
+    ]
+  },
+  "state": {
+    "h_sheet": [
+      "m",
+      0.002,
+      0.08,
+      "relaxed post-nip dough sheet thickness"
+    ],
+    "sigma_g": [
+      "Pa",
+      0.0,
+      250000.0,
+      "stored viscoelastic gluten network normal stress"
+    ],
+    "E_knead": [
+      "J",
+      0.0,
+      25000.0,
+      "cumulative mechanical kneading energy imparted to dough"
+    ]
+  },
+  "param": {
+    "m_dough": [
+      "kg",
+      0.05,
+      10.0,
+      "dough batch mass"
+    ],
+    "w_dough": [
+      "m",
+      0.02,
+      0.6,
+      "dough sheet width"
+    ],
+    "L_nip": [
+      "m",
+      0.005,
+      0.08,
+      "effective roller nip contact arc length"
+    ],
+    "eta_dough": [
+      "Pa*s",
+      100.0,
+      20000.0,
+      "apparent extensional dough viscosity in nip"
+    ],
+    "G_gluten": [
+      "Pa",
+      1000.0,
+      100000.0,
+      "gluten network elastic recovery modulus"
+    ],
+    "tau_g": [
+      "s",
+      0.05,
+      10.0,
+      "gluten viscoelastic stress relaxation time"
+    ],
+    "tau_h": [
+      "s",
+      0.02,
+      5.0,
+      "post-nip sheet thickness recoil time"
+    ],
+    "S_max": [
+      "1",
+      0.5,
+      3.0,
+      "maximum fractional post-nip gluten springback amplitude"
+    ],
+    "SME_target": [
+      "J/kg",
+      100.0,
+      20000.0,
+      "target specific mechanical energy for gluten development"
+    ],
+    "dt": [
+      "s",
+      0.001,
+      0.2,
+      "time step"
+    ]
+  },
+  "action": {
+    "h_gap": [
+      "m",
+      0.002,
+      0.04,
+      "commanded twin-roller nip gap"
+    ],
+    "v_roll": [
+      "m/s",
+      0.02,
+      1.0,
+      "roller surface feed speed"
+    ]
+  },
+  "observable": {
+    "springback_ratio": [
+      "1",
+      "post-nip relaxed thickness ratio h_target/h_gap"
+    ],
+    "F_roller": [
+      "N",
+      "normal separating force on the rollers"
+    ],
+    "SME": [
+      "J/kg",
+      "cumulative specific mechanical energy next.E_knead/m_dough"
+    ]
+  },
+  "event": {
+    "gluten_developed": [
+      "next.E_knead >= SME_target*m_dough",
+      "dough reached target specific mechanical energy"
+    ]
+  },
+  "let": [
+    [
+      "sig_drv",
+      "Pa",
+      "eta_dough*v_roll/h_gap"
+    ],
+    [
+      "sg_mid",
+      "Pa",
+      "(tau_g*sigma_g + 0.5*dt*sig_drv)/(tau_g + 0.5*dt)"
+    ],
+    [
+      "dsg",
+      "Pa",
+      "dt*(sig_drv - sigma_g)/(tau_g + 0.5*dt)"
+    ],
+    [
+      "sg_next",
+      "Pa",
+      "sigma_g + dsg"
+    ],
+    [
+      "sb_rat",
+      "1",
+      "1 + S_max*sg_mid/(sg_mid + G_gluten)"
+    ],
+    [
+      "h_targ",
+      "m",
+      "h_gap*sb_rat"
+    ],
+    [
+      "dh",
+      "m",
+      "dt*(h_targ - h_sheet)/(tau_h + 0.5*dt)"
+    ],
+    [
+      "h_next",
+      "m",
+      "h_sheet + dh"
+    ],
+    [
+      "F_rol",
+      "N",
+      "w_dough*L_nip*(sg_mid + sig_drv)"
+    ],
+    [
+      "dE",
+      "J",
+      "0.1*dt*F_rol*v_roll"
+    ],
+    [
+      "E_next",
+      "J",
+      "E_knead + dE"
+    ],
+    [
+      "sme_val",
+      "J/kg",
+      "E_next/m_dough"
+    ]
+  ],
+  "next": {
+    "h_sheet": "h_next",
+    "sigma_g": "sg_next",
+    "E_knead": "E_next"
+  },
+  "observe": {
+    "springback_ratio": "sb_rat",
+    "F_roller": "F_rol",
+    "SME": "sme_val"
+  },
+  "require": [
+    [
+      "nip_constriction_engages_sheet",
+      "h_gap <= h_sheet"
+    ],
+    [
+      "stable_gluten_and_recoil_step",
+      "dt <= 2*tau_g and dt <= 2*tau_h"
+    ],
+    [
+      "post_step_h_within_range",
+      "h_min_c - h_sheet <= dh and dh <= h_max_c - h_sheet"
+    ],
+    [
+      "post_step_sig_within_range",
+      "sig_min_c - sigma_g <= dsg and dsg <= sig_max_c - sigma_g"
+    ],
+    [
+      "post_step_E_within_range",
+      "dE <= E_max_c - E_knead"
+    ]
+  ],
+  "conserve": [
+    [
+      "dough_kneading_work",
+      "J",
+      "E_knead",
+      "0.1*dt*next.F_roller*v_roll"
+    ]
+  ],
+  "ensure": [
+    [
+      "thickness_and_stress_in_bounds",
+      "h_min_c <= next.h_sheet and next.h_sheet <= h_max_c and sig_min_c <= next.sigma_g and next.sigma_g <= sig_max_c"
+    ],
+    [
+      "strict_viscoelastic_die_swell",
+      "next.springback_ratio > 1"
+    ],
+    [
+      "newtonian_nip_lubrication_force_floor",
+      "next.F_roller*h_gap >= w_dough*L_nip*eta_dough*v_roll"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "albasir_6mm_nip_sheeting_pass",
+      "kind": "closed_form",
+      "source": "Albasir et al. 2022 (PMC9367850): 6 mm roller gap at 0.15 m/s exhibiting 2.764x viscoelastic post-nip springback target (1-step h_sheet = 18.633 mm)",
+      "state": {
+        "h_sheet": 0.02,
+        "sigma_g": 24000.0,
+        "E_knead": 50.0,
+        "gluten_developed": 0
+      },
+      "param": {
+        "m_dough": 0.5,
+        "w_dough": 0.1,
+        "L_nip": 0.015,
+        "eta_dough": 1000.0,
+        "G_gluten": 8000.0,
+        "tau_g": 0.4,
+        "tau_h": 0.1,
+        "S_max": 2.35,
+        "SME_target": 200.0,
+        "dt": 0.05
+      },
+      "action": {
+        "h_gap": 0.006,
+        "v_roll": 0.15
+      },
+      "steps": 1,
+      "value": {
+        "h_sheet": 0.018632587155963304,
+        "sigma_g": 24117.647058823528,
+        "E_knead": 50.055191176470586,
+        "springback_ratio": 2.7635779816513764,
+        "F_roller": 73.58823529411765,
+        "SME": 100.11038235294117,
+        "gluten_developed": 0
+      },
+      "tolerance": {
+        "h_sheet": 1e-11,
+        "sigma_g": 1.21e-06,
+        "E_knead": 2.5e-09,
+        "springback_ratio": 1.38e-10,
+        "F_roller": 3.68e-09,
+        "SME": 5.01e-09,
+        "gluten_developed": 0
+      }
+    },
+    {
+      "name": "exact_fixed_point_near_step_limit",
+      "kind": "closed_form",
+      "source": "Exact equilibrium fixed point sig_drv = 4000 Pa = sigma_g, G_gluten = 4000 Pa, S_max = 2.0 -> springback_ratio = 2.0, near Crank-Nicolson step ceiling",
+      "state": {
+        "h_sheet": 0.02,
+        "sigma_g": 4000.0,
+        "E_knead": 0.0,
+        "gluten_developed": 0
+      },
+      "param": {
+        "m_dough": 0.5,
+        "w_dough": 0.1,
+        "L_nip": 0.015,
+        "eta_dough": 1000.0,
+        "G_gluten": 4000.0,
+        "tau_g": 0.098,
+        "tau_h": 0.098,
+        "S_max": 2.0,
+        "SME_target": 500.0,
+        "dt": 0.19
+      },
+      "action": {
+        "h_gap": 0.01,
+        "v_roll": 0.04
+      },
+      "steps": 1,
+      "value": {
+        "h_sheet": 0.02,
+        "sigma_g": 4000.0,
+        "E_knead": 0.00912,
+        "springback_ratio": 2.0,
+        "F_roller": 12.0,
+        "SME": 0.01824,
+        "gluten_developed": 0
+      },
+      "tolerance": {
+        "h_sheet": 1e-11,
+        "sigma_g": 2e-07,
+        "E_knead": 1e-11,
+        "springback_ratio": 1e-10,
+        "F_roller": 6e-10,
+        "SME": 1e-11,
+        "gluten_developed": 0
+      }
+    },
+    {
+      "name": "albasir_12mm_nip_crossing_sme_latch",
+      "kind": "closed_form",
+      "source": "Albasir et al. 2022 (PMC9367850): 12 mm roller gap at 0.15 m/s giving 2.411x springback while crossing SME = 200 J/kg and latching gluten_developed = 1",
+      "state": {
+        "h_sheet": 0.032,
+        "sigma_g": 12000.0,
+        "E_knead": 99.98,
+        "gluten_developed": 0
+      },
+      "param": {
+        "m_dough": 0.5,
+        "w_dough": 0.1,
+        "L_nip": 0.02,
+        "eta_dough": 1000.0,
+        "G_gluten": 8000.0,
+        "tau_g": 0.4,
+        "tau_h": 0.1,
+        "S_max": 2.35,
+        "SME_target": 200.0,
+        "dt": 0.05
+      },
+      "action": {
+        "h_gap": 0.012,
+        "v_roll": 0.15
+      },
+      "steps": 1,
+      "value": {
+        "h_sheet": 0.030774625550660795,
+        "sigma_g": 12058.823529411764,
+        "E_knead": 100.01679411764705,
+        "springback_ratio": 2.411380323054332,
+        "F_roller": 49.05882352941177,
+        "SME": 200.0335882352941,
+        "gluten_developed": 1
+      },
+      "tolerance": {
+        "h_sheet": 1e-11,
+        "sigma_g": 6.03e-07,
+        "E_knead": 5e-09,
+        "springback_ratio": 1.21e-10,
+        "F_roller": 2.45e-09,
+        "SME": 1e-08,
+        "gluten_developed": 0
+      }
+    },
+    {
+      "name": "post_nip_thickness_recoil_exponential_ode",
+      "kind": "closed_form",
+      "source": "Exact continuous-time analytical solution of tau_h*dh_sheet/dt = h_targ - h_sheet at steady gluten stress sigma_g = sig_drv",
+      "state": {
+        "h_sheet": 0.03,
+        "sigma_g": 25000.0,
+        "E_knead": 0.0,
+        "gluten_developed": 0
+      },
+      "param": {
+        "m_dough": 0.5,
+        "w_dough": 0.1,
+        "L_nip": 0.015,
+        "eta_dough": 1000.0,
+        "G_gluten": 8000.0,
+        "tau_g": 0.4,
+        "tau_h": 0.2,
+        "S_max": 2.35,
+        "SME_target": 500.0,
+        "dt": 0.02
+      },
+      "action": {
+        "h_gap": 0.006,
+        "v_roll": 0.15
+      },
+      "steps": 25,
+      "let": [
+        [
+          "s_drv",
+          "eta_dough*v_roll/h_gap"
+        ],
+        [
+          "h_inf",
+          "h_gap*(1 + S_max*s_drv/(s_drv + G_gluten))"
+        ]
+      ],
+      "value": {
+        "h_sheet": "h_inf + (h_sheet - h_inf)*exp(-t/tau_h)",
+        "sigma_g": "s_drv"
+      },
+      "tolerance": {
+        "h_sheet": 3e-05,
+        "sigma_g": 1e-09
+      },
+      "refine": 2,
+      "order": 0.9
+    },
+    {
+      "name": "refused_gap_exceeds_sheet_thickness",
+      "kind": "closed_form",
+      "source": "violates nip_constriction_engages_sheet because h_gap = 0.022 m > h_sheet = 0.020 m",
+      "state": {
+        "h_sheet": 0.02,
+        "sigma_g": 4000.0,
+        "E_knead": 0.0
+      },
+      "param": {
+        "m_dough": 0.5,
+        "w_dough": 0.1,
+        "L_nip": 0.015,
+        "eta_dough": 1000.0,
+        "G_gluten": 4000.0,
+        "tau_g": 0.4,
+        "tau_h": 0.2,
+        "S_max": 2.0,
+        "SME_target": 500.0,
+        "dt": 0.02
+      },
+      "action": {
+        "h_gap": 0.022,
+        "v_roll": 0.04
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "h_sheet": 0.02
+      },
+      "tolerance": {
+        "invalid": 0,
+        "h_sheet": 0
+      }
+    },
+    {
+      "name": "refused_recoil_step_above_2tau_h",
+      "kind": "closed_form",
+      "source": "violates stable_gluten_and_recoil_step because dt = 0.105 s > 2*tau_h = 0.100 s",
+      "state": {
+        "h_sheet": 0.02,
+        "sigma_g": 4000.0,
+        "E_knead": 0.0
+      },
+      "param": {
+        "m_dough": 0.5,
+        "w_dough": 0.1,
+        "L_nip": 0.015,
+        "eta_dough": 1000.0,
+        "G_gluten": 4000.0,
+        "tau_g": 0.4,
+        "tau_h": 0.05,
+        "S_max": 2.0,
+        "SME_target": 500.0,
+        "dt": 0.105
+      },
+      "action": {
+        "h_gap": 0.01,
+        "v_roll": 0.04
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "h_sheet": 0.02
+      },
+      "tolerance": {
+        "invalid": 0,
+        "h_sheet": 0
+      }
+    },
+    {
+      "name": "refused_gluten_step_above_2tau_g",
+      "kind": "closed_form",
+      "source": "violates stable_gluten_and_recoil_step because dt = 0.105 s > 2*tau_g = 0.100 s",
+      "state": {
+        "h_sheet": 0.02,
+        "sigma_g": 4000.0,
+        "E_knead": 0.0
+      },
+      "param": {
+        "m_dough": 0.5,
+        "w_dough": 0.1,
+        "L_nip": 0.015,
+        "eta_dough": 1000.0,
+        "G_gluten": 4000.0,
+        "tau_g": 0.05,
+        "tau_h": 0.4,
+        "S_max": 2.0,
+        "SME_target": 500.0,
+        "dt": 0.105
+      },
+      "action": {
+        "h_gap": 0.01,
+        "v_roll": 0.04
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "h_sheet": 0.02
+      },
+      "tolerance": {
+        "invalid": 0,
+        "h_sheet": 0
+      }
+    }
+  ]
+}

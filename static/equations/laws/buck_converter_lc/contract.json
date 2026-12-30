@@ -1,0 +1,467 @@
+{
+  "format": "leapsim-law/1",
+  "name": "buck_converter_lc",
+  "title": "State-space averaged synchronous DC-DC buck converter LC output stage",
+  "about": "A synchronous step-down PWM buck converter switches input bus voltage V_in at duty ratio duty across filter inductance L_f (with winding/MOSFET resistance R_L) and output filter capacitance C_f feeding robot actuator load current I_load. Symplectic Euler updates inductor current i_L and capacitor voltage v_out while conserving magnetic flux linkage, capacitor charge and lossless LC energy.",
+  "frame": "Inductor current i_L is positive flowing from the switch node toward the output capacitor; load current I_load is positive drawn out of the output rail; input current I_in_avg = duty*next.i_L is positive drawn from the DC supply bus.",
+  "limits": [
+    "switching-period state-space averaged model valid for switching frequencies much higher than the LC resonant frequency 1/(2*pi*sqrt(L_f*C_f))",
+    "synchronous bidirectional MOSFET rectification (continuous conduction mode allowing negative i_L during regenerative braking)",
+    "constant inductance L_f below ferrite core saturation",
+    "ideal instantaneous duty command without dead-time diode drop"
+  ],
+  "state": {
+    "i_L": [
+      "A",
+      -500,
+      500,
+      "filter inductor current"
+    ],
+    "v_out": [
+      "V",
+      -100,
+      500,
+      "output filter capacitor voltage"
+    ]
+  },
+  "param": {
+    "L_f": [
+      "H",
+      1e-07,
+      1,
+      "buck filter inductance"
+    ],
+    "R_L": [
+      "ohm",
+      0,
+      50,
+      "equivalent series resistance of inductor and switches"
+    ],
+    "C_f": [
+      "F",
+      1e-08,
+      10,
+      "output filter capacitance"
+    ],
+    "I_peak": [
+      "A",
+      1,
+      450,
+      "inductor overcurrent fault threshold"
+    ],
+    "dt": [
+      "s",
+      1e-08,
+      0.01,
+      "time step"
+    ]
+  },
+  "action": {
+    "V_in": [
+      "V",
+      0,
+      1000,
+      "input DC bus supply voltage"
+    ],
+    "duty": [
+      "1",
+      0,
+      1,
+      "PWM switch duty ratio"
+    ],
+    "I_load": [
+      "A",
+      -400,
+      400,
+      "external load current drawn from output rail"
+    ]
+  },
+  "observable": {
+    "I_in_avg": [
+      "A",
+      "cycle-averaged current drawn from the input DC bus"
+    ],
+    "P_copper": [
+      "W",
+      "conduction loss dissipated in R_L at start-of-step current"
+    ]
+  },
+  "event": {
+    "overcurrent": [
+      "abs(next.i_L) > I_peak",
+      "inductor current magnitude exceeded peak threshold I_peak"
+    ]
+  },
+  "let": [
+    [
+      "v_sw",
+      "V",
+      "duty*V_in"
+    ],
+    [
+      "v_ind",
+      "V",
+      "v_sw - R_L*i_L - v_out"
+    ],
+    [
+      "i_new",
+      "A",
+      "i_L + dt*(v_ind/L_f)"
+    ],
+    [
+      "v_new",
+      "V",
+      "v_out + dt*((i_new - I_load)/C_f)"
+    ]
+  ],
+  "next": {
+    "i_L": "i_new",
+    "v_out": "v_new"
+  },
+  "observe": {
+    "I_in_avg": "duty*next.i_L",
+    "P_copper": "R_L*i_L**2"
+  },
+  "require": [
+    [
+      "stable symplectic LC step",
+      "R_L*C_f*dt + dt**2 <= L_f*C_f"
+    ]
+  ],
+  "conserve": [
+    [
+      "inductor flux linkage",
+      "Wb",
+      "L_f*i_L",
+      "dt*(duty*V_in - R_L*i_L - v_out)"
+    ],
+    [
+      "output capacitor charge",
+      "C",
+      "C_f*v_out",
+      "dt*(next.i_L - I_load)"
+    ]
+  ],
+  "ensure": [
+    [
+      "conduction loss is non-negative",
+      "next.P_copper >= 0"
+    ],
+    [
+      "overcurrent latches above peak limit",
+      "abs(next.i_L) <= I_peak or next.overcurrent >= 1"
+    ]
+  ],
+  "measure": [
+    [
+      "E_lc",
+      "J",
+      "0.5*L_f*i_L**2 + 0.5*C_f*v_out**2"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "steady-state buck DC step-down with resistive load drop and power conservation",
+      "kind": "closed_form",
+      "source": "R. W. Erickson and D. Maksimovic, Fundamentals of Power Electronics, Ch. 2-3: in steady state (di_L/dt = 0, dv_out/dt = 0), i_L = I_load, v_out = duty*V_in - R_L*I_load, and I_in_avg = duty*I_load",
+      "state": {
+        "i_L": 0,
+        "v_out": 0
+      },
+      "param": {
+        "L_f": 0.001,
+        "R_L": 0.2,
+        "C_f": 0.001,
+        "I_peak": 50,
+        "dt": 0.0001
+      },
+      "action": {
+        "V_in": 48,
+        "duty": 0.5,
+        "I_load": 10
+      },
+      "steps": 2000,
+      "value": {
+        "i_L": "I_load",
+        "v_out": "duty*V_in - R_L*I_load",
+        "I_in_avg": "duty*I_load",
+        "P_copper": "R_L*I_load**2"
+      },
+      "tolerance": {
+        "i_L": 1e-05,
+        "v_out": 1e-05,
+        "I_in_avg": 1e-05,
+        "P_copper": 0.0001
+      }
+    },
+    {
+      "name": "lossless LC tank ringing and stored electromagnetic energy conservation",
+      "kind": "closed_form",
+      "source": "for V_in = 0, I_load = 0 and R_L = 0, L_f di_L/dt = -v_out and C_f dv_out/dt = i_L oscillate harmonically at wn = 1/sqrt(L_f*C_f): v_out(t) = v0*cos(wn*t), i_L(t) = -v0*sqrt(C_f/L_f)*sin(wn*t), conserving E_lc",
+      "state": {
+        "i_L": 0,
+        "v_out": 24
+      },
+      "param": {
+        "L_f": 0.001,
+        "R_L": 0,
+        "C_f": 0.001,
+        "I_peak": 20,
+        "dt": 1e-05
+      },
+      "action": {
+        "V_in": 0,
+        "duty": 0,
+        "I_load": 0
+      },
+      "steps": 300,
+      "let": [
+        [
+          "wn",
+          "1/sqrt(L_f*C_f)"
+        ]
+      ],
+      "value": {
+        "v_out": "v_out*cos(wn*t)",
+        "i_L": "-v_out*sqrt(C_f/L_f)*sin(wn*t)",
+        "E_lc": "0.5*C_f*v_out**2",
+        "overcurrent": 1
+      },
+      "tolerance": {
+        "v_out": 0.03,
+        "i_L": 0.03,
+        "E_lc": 0.0005,
+        "overcurrent": 0
+      },
+      "refine": 3,
+      "order": 0.9
+    },
+    {
+      "name": "underdamped startup voltage overshoot onto unloaded rail",
+      "kind": "closed_form",
+      "source": "from i_L = 0, v_out = 0 with I_load = 0, step switch voltage V_s = duty*V_in drives L_f*C_f d^2v/dt^2 + R_L*C_f dv/dt + v = V_s, yielding v_out(t) = V_s*(1 - exp(-alpha*t)*(cos(wd*t) + (alpha/wd)*sin(wd*t))) with alpha = R_L/(2*L_f) and wd = sqrt(1/(L_f*C_f) - alpha^2)",
+      "state": {
+        "i_L": 0,
+        "v_out": 0
+      },
+      "param": {
+        "L_f": 0.002,
+        "R_L": 0.8,
+        "C_f": 0.0005,
+        "I_peak": 100,
+        "dt": 1e-05
+      },
+      "action": {
+        "V_in": 40,
+        "duty": 0.5,
+        "I_load": 0
+      },
+      "steps": 300,
+      "let": [
+        [
+          "Vs",
+          "duty*V_in"
+        ],
+        [
+          "alpha",
+          "R_L/(2*L_f)"
+        ],
+        [
+          "wn2",
+          "1/(L_f*C_f)"
+        ],
+        [
+          "wd",
+          "sqrt(wn2 - alpha**2)"
+        ]
+      ],
+      "value": {
+        "v_out": "Vs*(1 - exp(-alpha*t)*(cos(wd*t) + (alpha/wd)*sin(wd*t)))",
+        "i_L": "(Vs/(L_f*wd))*exp(-alpha*t)*sin(wd*t)"
+      },
+      "tolerance": {
+        "v_out": 0.05,
+        "i_L": 0.02
+      },
+      "refine": 3,
+      "order": 0.9
+    },
+    {
+      "name": "refused step exceeding LC resonant stability period",
+      "kind": "closed_form",
+      "source": "R_L*C_f*dt + dt^2 exceeds L_f*C_f",
+      "state": {
+        "i_L": 0,
+        "v_out": 12
+      },
+      "param": {
+        "L_f": 0.0001,
+        "R_L": 0.1,
+        "C_f": 0.0001,
+        "I_peak": 50,
+        "dt": 0.0002
+      },
+      "action": {
+        "V_in": 24,
+        "duty": 0.5,
+        "I_load": 2
+      },
+      "value": {
+        "invalid": 1,
+        "v_out": 12
+      },
+      "tolerance": {
+        "invalid": 0,
+        "v_out": 0
+      }
+    },
+    {
+      "name": "independent_sag",
+      "kind": "table",
+      "steps": 1,
+      "source": "DC power split and steady voltage drop, or 0.2 A current deficit delivering 20 microcoulombs less charge",
+      "state": {
+        "i_L": 10,
+        "v_out": 22,
+        "overcurrent": 0
+      },
+      "param": {
+        "L_f": 0.001,
+        "C_f": 0.001,
+        "R_L": 0.2,
+        "I_peak": 20,
+        "dt": 0.0001
+      },
+      "action": {
+        "V_in": 48,
+        "duty": 0.5,
+        "I_load": 10
+      },
+      "value": {
+        "i_L": 10,
+        "v_out": 22,
+        "I_in_avg": 5,
+        "P_copper": 20,
+        "overcurrent": 0
+      },
+      "tolerance": {
+        "i_L": 1e-08,
+        "v_out": 2.2e-08,
+        "I_in_avg": 5e-09,
+        "P_copper": 2e-08,
+        "overcurrent": 0
+      }
+    },
+    {
+      "name": "independent_limit",
+      "kind": "table",
+      "steps": 1,
+      "source": "DC power split and steady voltage drop, or 0.2 A current deficit delivering 20 microcoulombs less charge",
+      "state": {
+        "i_L": 20,
+        "v_out": 20,
+        "overcurrent": 0
+      },
+      "param": {
+        "L_f": 0.001,
+        "C_f": 0.001,
+        "R_L": 0.2,
+        "I_peak": 20,
+        "dt": 0.0001
+      },
+      "action": {
+        "V_in": 48,
+        "duty": 0.5,
+        "I_load": 20
+      },
+      "value": {
+        "i_L": 20,
+        "v_out": 20,
+        "I_in_avg": 10,
+        "P_copper": 80,
+        "overcurrent": 0
+      },
+      "tolerance": {
+        "i_L": 2e-08,
+        "v_out": 2e-08,
+        "I_in_avg": 1e-08,
+        "P_copper": 8e-08,
+        "overcurrent": 0
+      }
+    },
+    {
+      "name": "independent_above",
+      "kind": "table",
+      "steps": 1,
+      "source": "DC power split and steady voltage drop, or 0.2 A current deficit delivering 20 microcoulombs less charge",
+      "state": {
+        "i_L": 21,
+        "v_out": 19.8,
+        "overcurrent": 0
+      },
+      "param": {
+        "L_f": 0.001,
+        "C_f": 0.001,
+        "R_L": 0.2,
+        "I_peak": 20,
+        "dt": 0.0001
+      },
+      "action": {
+        "V_in": 48,
+        "duty": 0.5,
+        "I_load": 21
+      },
+      "value": {
+        "i_L": 21,
+        "v_out": 19.8,
+        "I_in_avg": 10.5,
+        "P_copper": 88.2,
+        "overcurrent": 1
+      },
+      "tolerance": {
+        "i_L": 2.1e-08,
+        "v_out": 1.98e-08,
+        "I_in_avg": 1.05e-08,
+        "P_copper": 8.82e-08,
+        "overcurrent": 0
+      }
+    },
+    {
+      "name": "independent_fall",
+      "kind": "table",
+      "steps": 1,
+      "source": "DC power split and steady voltage drop, or 0.2 A current deficit delivering 20 microcoulombs less charge",
+      "state": {
+        "i_L": 10,
+        "v_out": 24,
+        "overcurrent": 0
+      },
+      "param": {
+        "L_f": 0.001,
+        "C_f": 0.001,
+        "R_L": 0.2,
+        "I_peak": 20,
+        "dt": 0.0001
+      },
+      "action": {
+        "V_in": 48,
+        "duty": 0.5,
+        "I_load": 10
+      },
+      "value": {
+        "i_L": 9.8,
+        "v_out": 23.98,
+        "I_in_avg": 4.9,
+        "P_copper": 20,
+        "overcurrent": 0
+      },
+      "tolerance": {
+        "i_L": 9.8e-09,
+        "v_out": 2.398e-08,
+        "I_in_avg": 4.9e-09,
+        "P_copper": 2e-08,
+        "overcurrent": 0
+      }
+    }
+  ]
+}

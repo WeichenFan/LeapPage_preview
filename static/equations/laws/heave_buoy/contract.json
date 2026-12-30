@@ -1,0 +1,171 @@
+{
+  "format": "leapsim-law/1",
+  "name": "heave_buoy",
+  "title": "Vertical cylindrical spar buoy in heave with added mass, wave surface and deck awash",
+  "about": "A vertical cylindrical float of structural mass m_b, hydrodynamic added heave mass m_add, horizontal waterplane area A_wp and hull height H_hull moves vertically in liquid of density rho_w under gravity g. Submerged draft clamp(eta - z, 0, H_hull) relative to wave elevation eta produces Archimedes buoyancy from emergence to full deck submergence, integrated by symplectic Euler with linear heave damping b_h.",
+  "frame": "Vertical coordinate z points upward with z = 0 at the undisturbed mean water surface. Position z is the elevation of the flat keel bottom; upward velocity v, wave surface elevation eta, buoyancy F_buoy and external hoist/mooring force F_ext are positive upward.",
+  "limits": [
+    "pure vertical heave motion without pitch, roll or horizontal surge",
+    "constant cylindrical cross-section A_wp from keel bottom z to top deck z + H_hull",
+    "constant frequency-independent added mass m_add and linear damping b_h (Froude-Krylov hydrostatic wave forcing without diffraction phase correction)",
+    "slamming impact impulse on water re-entry is not added beyond hydrostatic buoyancy and linear damping"
+  ],
+  "state": {
+    "z": ["m", -100, 100, "vertical elevation of the buoy keel bottom"],
+    "v": ["m/s", -50, 50, "vertical upward velocity of the buoy"]
+  },
+  "param": {
+    "m_b": ["kg", 0.1, 1e6, "dry structural mass of the buoy"],
+    "m_add": ["kg", 0, 1e6, "hydrodynamic added mass in heave"],
+    "A_wp": ["m^2", 1e-4, 1000, "horizontal cross-sectional waterplane area"],
+    "H_hull": ["m", 0.05, 50, "total vertical hull height from keel to top deck"],
+    "rho_w": ["kg/m^3", 500, 2000, "mass density of the water"],
+    "b_h": ["N*s/m", 0, 1e6, "linear radiation and viscous heave damping coefficient"],
+    "dt": ["s", 1e-5, 1, "time step"]
+  },
+  "action": {
+    "eta": ["m", -20, 20, "instantaneous water surface elevation above mean water level"],
+    "F_ext": ["N", -1e7, 1e7, "external upward vertical thruster or mooring force"]
+  },
+  "observable": {
+    "F_buoy": ["N", "upward Archimedes buoyancy force evaluated at the start of the step"],
+    "draft": ["m", "wetted hull draft depth evaluated at the start of the step"]
+  },
+  "event": {
+    "awash": ["eta - next.z >= H_hull", "water surface reached or overtopped the buoy top deck"]
+  },
+  "const": {
+    "g": ["m/s^2", 9.80665, "standard acceleration of gravity, 3rd CGPM 1901 / ISO 80000-3"]
+  },
+  "let": [
+    ["M_tot", "kg", "m_b + m_add"],
+    ["sub_draft", "m", "clamp(eta - z, 0, H_hull)"],
+    ["Fb", "N", "rho_w*g*A_wp*sub_draft"],
+    ["F_net", "N", "Fb - m_b*g - b_h*v + F_ext"]
+  ],
+  "next": {
+    "v": "v + dt*(F_net/M_tot)",
+    "z": "z + dt*next.v"
+  },
+  "observe": {
+    "F_buoy": "Fb",
+    "draft": "sub_draft"
+  },
+  "require": [
+    ["stable symplectic heave step", "b_h*dt + rho_w*g*A_wp*dt**2 <= m_b + m_add"]
+  ],
+  "conserve": [
+    ["vertical heave momentum", "kg*m/s", "(m_b + m_add)*v", "dt*(Fb - m_b*g - b_h*v + F_ext)"]
+  ],
+  "ensure": [
+    ["wetted draft within hull height", "0 <= next.draft and next.draft <= H_hull"],
+    ["buoyancy within displaced hull capacity", "0 <= next.F_buoy and next.F_buoy <= rho_w*g*A_wp*H_hull"]
+  ],
+  "measure": [
+    ["E_mech", "J", "0.5*(m_b + m_add)*v**2 + 0.5*rho_w*g*A_wp*(z + m_b/(rho_w*A_wp))**2"]
+  ],
+  "cases": [
+    {
+      "name": "damped settling to Archimedes hydrostatic equilibrium draft",
+      "kind": "closed_form",
+      "source": "Archimedes principle: upward buoyancy rho_w*g*A_wp*(-z_eq) balances weight m_b*g at z_eq = -m_b/(rho_w*A_wp)",
+      "state": {"z": -0.3, "v": 0},
+      "param": {
+        "m_b": 500, "m_add": 250, "A_wp": 1.0, "H_hull": 2.0,
+        "rho_w": 1000, "b_h": 3000, "dt": 0.01
+      },
+      "action": {"eta": 0, "F_ext": 0},
+      "steps": 1500,
+      "value": {
+        "z": "-m_b/(rho_w*A_wp)",
+        "v": 0,
+        "F_buoy": "m_b*g",
+        "awash": 0
+      },
+      "tolerance": {"z": 1e-6, "v": 1e-6, "F_buoy": 1e-2, "awash": 0}
+    },
+    {
+      "name": "undamped free heave oscillation and mechanical energy conservation",
+      "kind": "closed_form",
+      "source": "exact harmonic solution of (m_b + m_add) d^2z/dt^2 + rho_w*g*A_wp*(z - z_eq) = 0 for partially submerged cylinder (0 < -z < H_hull): z(t) = z_eq + (z0 - z_eq)*cos(wn*t), v(t) = -(z0 - z_eq)*wn*sin(wn*t)",
+      "state": {"z": -0.3, "v": 0},
+      "param": {
+        "m_b": 500, "m_add": 300, "A_wp": 1.0, "H_hull": 2.0,
+        "rho_w": 1000, "b_h": 0, "dt": 0.002
+      },
+      "action": {"eta": 0, "F_ext": 0},
+      "steps": 1000,
+      "let": [
+        ["z_eq", "-m_b/(rho_w*A_wp)"],
+        ["wn", "sqrt(rho_w*g*A_wp/(m_b + m_add))"]
+      ],
+      "value": {
+        "z": "z_eq + (z - z_eq)*cos(wn*t)",
+        "v": "-(z - z_eq)*wn*sin(wn*t)",
+        "E_mech": "0.5*rho_w*g*A_wp*(z - z_eq)**2"
+      },
+      "tolerance": {"z": 0.002, "v": 0.005, "E_mech": 2.0},
+      "refine": 3,
+      "order": 0.9
+    },
+    {
+      "name": "underdamped heave response to a wave step",
+      "kind": "closed_form",
+      "source": "exact underdamped harmonic heave step response to wave elevation eta = 0.4 m for partially submerged cylinder (0 < eta - z < H_hull): (m_b + m_add) d^2z/dt^2 + b_h dz/dt + rho_w*g*A_wp*(z - z_eq) = 0 with z_eq = eta - m_b/(rho_w*A_wp)",
+      "state": {"z": -0.5, "v": 0},
+      "param": {
+        "m_b": 500, "m_add": 300, "A_wp": 1.0, "H_hull": 2.0,
+        "rho_w": 1000, "b_h": 800, "dt": 0.002
+      },
+      "action": {"eta": 0.4, "F_ext": 0},
+      "steps": 750,
+      "let": [
+        ["M", "m_b + m_add"],
+        ["k", "rho_w*g*A_wp"],
+        ["z_eq", "eta - m_b/(rho_w*A_wp)"],
+        ["wn", "sqrt(k/M)"],
+        ["zeta", "b_h/(2*sqrt(k*M))"],
+        ["wd", "wn*sqrt(1 - zeta**2)"],
+        ["dz0", "z - z_eq"]
+      ],
+      "value": {
+        "z": "z_eq + dz0*exp(-zeta*wn*t)*(cos(wd*t) + (zeta/sqrt(1 - zeta**2))*sin(wd*t))",
+        "v": "-dz0*(wn/sqrt(1 - zeta**2))*exp(-zeta*wn*t)*sin(wd*t)"
+      },
+      "tolerance": {"z": 0.002, "v": 0.005},
+      "refine": 3,
+      "order": 0.9
+    },
+    {
+      "name": "fully submerged buoy held under heavy downward load",
+      "kind": "closed_form",
+      "source": "when eta - z >= H_hull, displaced volume saturates at A_wp*H_hull, so terminal velocity satisfies b_h*v_inf = rho_w*g*A_wp*H_hull - m_b*g + F_ext and awash = 1",
+      "state": {"z": -3.0, "v": -1.0},
+      "param": {
+        "m_b": 1500, "m_add": 500, "A_wp": 1.0, "H_hull": 1.0,
+        "rho_w": 1000, "b_h": 4903.325, "dt": 0.01
+      },
+      "action": {"eta": 0, "F_ext": 0},
+      "steps": 1000,
+      "value": {
+        "v": "(rho_w*g*A_wp*H_hull - m_b*g)/b_h",
+        "F_buoy": "rho_w*g*A_wp*H_hull",
+        "awash": 1
+      },
+      "tolerance": {"v": 1e-6, "F_buoy": 1e-6, "awash": 0}
+    },
+    {
+      "name": "refused unstable heave step",
+      "kind": "closed_form",
+      "source": "b_h*dt + rho_w*g*A_wp*dt^2 exceeds m_b + m_add",
+      "state": {"z": -0.5, "v": 0},
+      "param": {
+        "m_b": 50, "m_add": 20, "A_wp": 1.0, "H_hull": 1.0,
+        "rho_w": 1000, "b_h": 200, "dt": 0.2
+      },
+      "action": {"eta": 0, "F_ext": 0},
+      "value": {"invalid": 1, "z": -0.5},
+      "tolerance": {"invalid": 0, "z": 0}
+    }
+  ]
+}

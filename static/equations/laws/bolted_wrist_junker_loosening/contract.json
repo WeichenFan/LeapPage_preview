@@ -1,0 +1,470 @@
+{
+  "format": "leapsim-law/1",
+  "name": "bolted_wrist_junker_loosening",
+  "title": "Transverse vibration Junker micro-slip and clamping preload loosening of a wrist-flange screw",
+  "about": "One-step transverse wrist-flange displacement u_lat, transverse velocity v_lat, and axial bolt clamping preload F_clamp under transverse picking impact shear F_shear.",
+  "frame": "Coordinate u_lat is lateral shear displacement perpendicular to the M6/M8 screw axis; F_clamp > 0 is tensile bolt preload compressing the wrist flange.",
+  "limits": [
+    "Pre-fracture clamping regime F_clamp >= 1000 N without complete nut detachment or shank fatigue crack",
+    "Transverse micro-slip amplitude |u_lat| <= 1 mm within elastic bolt bending range",
+    "Monotone preload relaxation without active wrench retightening during the step"
+  ],
+  "const": {
+    "u_min_c": [
+      "m",
+      -0.001,
+      "minimum lateral flange deflection"
+    ],
+    "u_max_c": [
+      "m",
+      0.001,
+      "maximum lateral flange deflection"
+    ],
+    "v_min_c": [
+      "m/s",
+      -0.5,
+      "minimum lateral flange speed"
+    ],
+    "v_max_c": [
+      "m/s",
+      0.5,
+      "maximum lateral flange speed"
+    ],
+    "F_min_c": [
+      "N",
+      1000.0,
+      "minimum retained bolt preload before joint separation"
+    ],
+    "F_max_c": [
+      "N",
+      20000.0,
+      "maximum bolt preload"
+    ],
+    "F_bolt_max_c": [
+      "N",
+      30000.0,
+      "upper range bound on elastic bolt bending reaction"
+    ],
+    "P_max_c": [
+      "W",
+      50000.0,
+      "upper range bound on flange + thread dissipation power"
+    ]
+  },
+  "state": {
+    "u_lat": [
+      "m",
+      -0.001,
+      0.001,
+      "transverse wrist-flange shear displacement"
+    ],
+    "v_lat": [
+      "m/s",
+      -0.5,
+      0.5,
+      "transverse wrist-flange shear velocity"
+    ],
+    "F_clamp": [
+      "N",
+      1000.0,
+      20000.0,
+      "current axial screw clamping preload"
+    ]
+  },
+  "param": {
+    "m_flange": [
+      "kg",
+      0.1,
+      15.0,
+      "effective wrist adapter and tool mass per bolt"
+    ],
+    "k_bolt": [
+      "N/m",
+      1000000.0,
+      30000000.0,
+      "bolt transverse cantilever shear stiffness"
+    ],
+    "k_axial": [
+      "N/m",
+      50000000.0,
+      1000000000.0,
+      "bolt-flange axial clamping stiffness"
+    ],
+    "c_flange": [
+      "N*s/m",
+      5.0,
+      2000.0,
+      "structural flange interface viscous damping"
+    ],
+    "mu_head": [
+      "1",
+      0.08,
+      0.4,
+      "underhead and thread bearing friction coefficient"
+    ],
+    "alpha_unw": [
+      "1/m",
+      0.05,
+      50.0,
+      "Junker pitch-helix preload unwinding sensitivity per meter slip"
+    ],
+    "F_init": [
+      "N",
+      2000.0,
+      20000.0,
+      "initial tightened bolt clamping preload reference"
+    ],
+    "dt": [
+      "s",
+      1e-05,
+      0.01,
+      "time step"
+    ]
+  },
+  "action": {
+    "F_shear": [
+      "N",
+      -6000.0,
+      6000.0,
+      "applied transverse picking or collision shear force"
+    ]
+  },
+  "observable": {
+    "F_bolt": [
+      "N",
+      "transverse bolt bending reaction magnitude k_bolt*|next.u_lat|"
+    ],
+    "F_excess": [
+      "N",
+      "over-threshold Junker bearing micro-slip force max(0, k_bolt*|u_lat| - mu_head*F_clamp)"
+    ],
+    "P_diss": [
+      "W",
+      "structural viscous power dissipated in transverse flange motion"
+    ]
+  },
+  "event": {
+    "bolt_loose": [
+      "next.F_clamp <= 0.8*F_init",
+      "preload dropped by >= 20% below initial clamping force F_init"
+    ]
+  },
+  "let": [
+    [
+      "r_v",
+      "m/s^2",
+      "(F_shear - k_bolt*u_lat - (c_flange + dt*k_bolt)*v_lat)/(m_flange + dt*c_flange + dt**2*k_bolt)"
+    ],
+    [
+      "v_next",
+      "m/s",
+      "v_lat + dt*r_v"
+    ],
+    [
+      "r_u",
+      "m/s",
+      "v_next"
+    ],
+    [
+      "u_next",
+      "m",
+      "u_lat + dt*r_u"
+    ],
+    [
+      "Fb_val",
+      "N",
+      "k_bolt*abs(u_next)"
+    ],
+    [
+      "Fex_val",
+      "N",
+      "max(0.0, k_bolt*abs(u_lat) - mu_head*F_clamp)"
+    ],
+    [
+      "r_F",
+      "N/s",
+      "-alpha_unw*Fex_val*abs(v_lat)"
+    ]
+  ],
+  "rate": {
+    "u_lat": "r_u",
+    "v_lat": "r_v",
+    "F_clamp": "r_F"
+  },
+  "observe": {
+    "F_bolt": "Fb_val",
+    "F_excess": "Fex_val",
+    "P_diss": "c_flange*v_next**2"
+  },
+  "require": [
+    [
+      "preload_not_above_initial",
+      "F_clamp <= F_init"
+    ],
+    [
+      "post_step_u_floor",
+      "u_min_c - u_lat <= dt*r_u"
+    ],
+    [
+      "post_step_u_ceiling",
+      "dt*r_u <= u_max_c - u_lat"
+    ],
+    [
+      "post_step_v_floor",
+      "v_min_c - v_lat <= dt*r_v"
+    ],
+    [
+      "post_step_v_ceiling",
+      "dt*r_v <= v_max_c - v_lat"
+    ],
+    [
+      "post_step_preload_floor",
+      "F_min_c - F_clamp <= dt*r_F"
+    ]
+  ],
+  "conserve": [
+    [
+      "flange_transverse_momentum",
+      "N*s",
+      "m_flange*v_lat",
+      "dt*(F_shear - k_bolt*next.u_lat - c_flange*next.v_lat)"
+    ],
+    [
+      "flange_displacement_kinematics",
+      "m",
+      "u_lat",
+      "dt*next.v_lat"
+    ],
+    [
+      "junker_preload_unwinding",
+      "N",
+      "F_clamp",
+      "-dt*alpha_unw*max(0.0, k_bolt*abs(u_lat) - mu_head*F_clamp)*abs(v_lat)"
+    ]
+  ],
+  "ensure": [
+    [
+      "state_and_observable_ranges",
+      "u_min_c <= next.u_lat and next.u_lat <= u_max_c and v_min_c <= next.v_lat and next.v_lat <= v_max_c and F_min_c <= next.F_clamp and next.F_clamp <= F_clamp and F_clamp <= F_max_c and 0.0 <= next.F_bolt and next.F_bolt <= F_bolt_max_c and 0.0 <= next.F_excess and next.F_excess <= F_bolt_max_c and 0.0 <= next.P_diss and next.P_diss <= P_max_c"
+    ],
+    [
+      "junker_constitutive_closure",
+      "next.F_bolt <= k_bolt*abs(next.u_lat) and k_bolt*abs(next.u_lat) <= next.F_bolt and next.F_excess <= max(0.0, k_bolt*abs(u_lat) - mu_head*F_clamp) and max(0.0, k_bolt*abs(u_lat) - mu_head*F_clamp) <= next.F_excess and next.P_diss <= c_flange*next.v_lat**2 and c_flange*next.v_lat**2 <= next.P_diss"
+    ],
+    [
+      "energy_never_made_from_nothing",
+      "0.5*m_flange*next.v_lat**2 + 0.5*k_bolt*next.u_lat**2 + 0.5*next.F_clamp**2/k_axial - (0.5*m_flange*v_lat**2 + 0.5*k_bolt*u_lat**2 + 0.5*F_clamp**2/k_axial) <= F_shear*(next.u_lat - u_lat) - dt*next.P_diss"
+    ],
+    [
+      "loosen_event_latch_and_trigger",
+      "bolt_loose <= next.bolt_loose and next.bolt_loose <= 1 and (next.F_clamp > 0.8*F_init or next.bolt_loose >= 1) and (next.F_clamp <= 0.8*F_init or next.bolt_loose <= bolt_loose)"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "exact_yang2025_M8_subthreshold_no_loosening",
+      "kind": "closed_form",
+      "source": "Exact sub-threshold elastic hold matching Yang et al. 2025 (PMC11901137 Tables 1-4 & Fig. 4: M8x1.25 F_0 = 14300 N, k_bolt = 1.255e7 N/m, k_axial = 5.02665e8 N/m, mu = 0.15 -> 2145 N slip limit; at u_lat = 0.12 mm, F_shear = 1506 N -> r_v = 0, F_excess = 0, r_F = 0 exact)",
+      "state": {
+        "u_lat": 0.00012,
+        "v_lat": 0.0,
+        "F_clamp": 14300.0,
+        "bolt_loose": 0
+      },
+      "param": {
+        "m_flange": 1.5,
+        "k_bolt": 12550000.0,
+        "k_axial": 502665000.0,
+        "c_flange": 120.0,
+        "mu_head": 0.15,
+        "alpha_unw": 25.0,
+        "F_init": 14300.0,
+        "dt": 0.001
+      },
+      "action": {
+        "F_shear": 1506.0
+      },
+      "steps": 1,
+      "value": {
+        "u_lat": 0.00012,
+        "v_lat": 0.0,
+        "F_clamp": 14300.0,
+        "F_bolt": 1506.0,
+        "F_excess": 0.0,
+        "P_diss": 0.0,
+        "bolt_loose": 0
+      },
+      "tolerance": {
+        "u_lat": 1e-12,
+        "v_lat": 1e-12,
+        "F_clamp": 1.43e-07,
+        "F_bolt": 1.506e-08,
+        "F_excess": 1e-12,
+        "P_diss": 1e-12,
+        "bolt_loose": 0
+      }
+    },
+    {
+      "name": "yang2025_M8_heavy_impact_crossing_20pct_loosen_limit",
+      "kind": "closed_form",
+      "source": "Yang et al. 2025 M8 bolt near 20% preload-loss threshold (11440 N) hit by +4800 N lateral impact shear at u_lat = 0.25 mm > 0.17 mm triggering bolt_loose = 1",
+      "state": {
+        "u_lat": 0.00025,
+        "v_lat": 0.25,
+        "F_clamp": 11445.0,
+        "bolt_loose": 0
+      },
+      "param": {
+        "m_flange": 2.0,
+        "k_bolt": 12550000.0,
+        "k_axial": 502665000.0,
+        "c_flange": 150.0,
+        "mu_head": 0.15,
+        "alpha_unw": 40.0,
+        "F_init": 14300.0,
+        "dt": 0.002
+      },
+      "action": {
+        "F_shear": 4800.0
+      },
+      "steps": 1,
+      "value": {
+        "u_lat": 0.000395714285714286,
+        "v_lat": 0.0728571428571429,
+        "F_clamp": 11416.585,
+        "F_bolt": 4966.21428571429,
+        "F_excess": 1420.75,
+        "P_diss": 0.796224489795918,
+        "bolt_loose": 1
+      },
+      "tolerance": {
+        "u_lat": 1e-12,
+        "v_lat": 1e-12,
+        "F_clamp": 1.141659e-07,
+        "F_bolt": 4.966214e-08,
+        "F_excess": 1.42075e-08,
+        "P_diss": 7.962245e-12,
+        "bolt_loose": 0
+      }
+    },
+    {
+      "name": "yang2025_M6_reverse_negative_shear_slip",
+      "kind": "closed_form",
+      "source": "Yang et al. 2025 Table 1 M6x1.0 bolt (11000 N initial preload) under reverse negative shear (-3600 N, u_lat < 0, v_lat < 0) exercising negative abs() arguments without yet crossing 0.8*F_init",
+      "state": {
+        "u_lat": -0.00025,
+        "v_lat": -0.1,
+        "F_clamp": 10500.0,
+        "bolt_loose": 0
+      },
+      "param": {
+        "m_flange": 1.2,
+        "k_bolt": 9500000.0,
+        "k_axial": 380000000.0,
+        "c_flange": 90.0,
+        "mu_head": 0.16,
+        "alpha_unw": 15.0,
+        "F_init": 11000.0,
+        "dt": 0.0005
+      },
+      "action": {
+        "F_shear": -3600.0
+      },
+      "steps": 1,
+      "value": {
+        "u_lat": -0.000351174033149171,
+        "v_lat": -0.202348066298343,
+        "F_clamp": 10499.47875,
+        "F_bolt": 3336.15331491713,
+        "F_excess": 695.0,
+        "P_diss": 3.68502659412106,
+        "bolt_loose": 0
+      },
+      "tolerance": {
+        "u_lat": 1e-12,
+        "v_lat": 2.023481e-12,
+        "F_clamp": 1.049948e-07,
+        "F_bolt": 3.336153e-08,
+        "F_excess": 6.95e-09,
+        "P_diss": 3.685027e-11,
+        "bolt_loose": 0
+      }
+    },
+    {
+      "name": "latched_bolt_loose_persistence_after_rebound",
+      "kind": "closed_form",
+      "source": "Previously latched bolt_loose = 1 remains latched when preload sits above 0.8*F_init reference",
+      "state": {
+        "u_lat": -5e-05,
+        "v_lat": 0.04,
+        "F_clamp": 9500.0,
+        "bolt_loose": 1
+      },
+      "param": {
+        "m_flange": 0.8,
+        "k_bolt": 8000000.0,
+        "k_axial": 300000000.0,
+        "c_flange": 60.0,
+        "mu_head": 0.18,
+        "alpha_unw": 10.0,
+        "F_init": 10000.0,
+        "dt": 0.0008
+      },
+      "action": {
+        "F_shear": 200.0
+      },
+      "steps": 1,
+      "value": {
+        "u_lat": 1.86327077747989e-05,
+        "v_lat": 0.0857908847184987,
+        "F_clamp": 9500.0,
+        "F_bolt": 149.061662198391,
+        "F_excess": 0.0,
+        "P_diss": 0.441604554046964,
+        "bolt_loose": 1
+      },
+      "tolerance": {
+        "u_lat": 1e-12,
+        "v_lat": 1e-12,
+        "F_clamp": 9.5e-08,
+        "F_bolt": 1.490617e-09,
+        "F_excess": 1e-12,
+        "P_diss": 4.416046e-12,
+        "bolt_loose": 0
+      }
+    },
+    {
+      "name": "refused_preload_exceeding_initial_reference",
+      "kind": "closed_form",
+      "source": "Violates preload_not_above_initial (F_clamp <= F_init) when F_clamp = 15000 N > F_init = 14300 N",
+      "state": {
+        "u_lat": 0.0,
+        "v_lat": 0.0,
+        "F_clamp": 15000.0,
+        "bolt_loose": 0
+      },
+      "param": {
+        "m_flange": 1.5,
+        "k_bolt": 12550000.0,
+        "k_axial": 502665000.0,
+        "c_flange": 120.0,
+        "mu_head": 0.15,
+        "alpha_unw": 25.0,
+        "F_init": 14300.0,
+        "dt": 0.001
+      },
+      "action": {
+        "F_shear": 500.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "u_lat": 0.0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "u_lat": 0
+      }
+    }
+  ]
+}

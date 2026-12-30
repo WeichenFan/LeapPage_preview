@@ -1,0 +1,639 @@
+{
+  "format": "leapsim-law/1",
+  "name": "tyre_relaxation",
+  "title": "Transient longitudinal wheel-ground traction with carcass relaxation length",
+  "about": "A rolling pneumatic or compliant robot wheel of effective radius R_w, longitudinal carcass relaxation length sigma_x and longitudinal slip stiffness C_long carries normal load Fz at ground speed vx and wheel angular speed w_wheel. Circumferential tread-carcass deflection u_def relaxes over travel distance sigma_x without zero-speed singularity and generates saturating longitudinal traction Fx and wheel reaction torque tau_wheel.",
+  "frame": "Forward travel is along +x; wheel forward spin w_wheel > 0 gives positive rim speed R_w*w_wheel along +x. Positive u_def produces forward driving traction Fx > 0 on the vehicle and opposing axle reaction torque tau_wheel = -R_w*Fx < 0 on the wheel.",
+  "limits": [
+    "pure longitudinal slip without coupled lateral cornering slip angle or camber thrust",
+    "symmetric hyperbolic-tangent traction saturation without high-slip friction drop-off peak",
+    "constant relaxation length sigma_x independent of normal load Fz",
+    "planar contact patch shorter than sigma_x"
+  ],
+  "state": {
+    "u_def": [
+      "m",
+      -5,
+      5,
+      "longitudinal carcass and tread deflection in the contact patch"
+    ]
+  },
+  "param": {
+    "R_w": [
+      "m",
+      0.02,
+      2,
+      "effective rolling radius of the wheel"
+    ],
+    "sigma_x": [
+      "m",
+      0.005,
+      2,
+      "longitudinal carcass relaxation length"
+    ],
+    "C_long": [
+      "N",
+      10,
+      1000000.0,
+      "longitudinal slip stiffness (force per unit slip ratio)"
+    ],
+    "mu": [
+      "1",
+      0.05,
+      2,
+      "peak tire-ground friction coefficient"
+    ],
+    "dt": [
+      "s",
+      1e-05,
+      0.5,
+      "time step"
+    ]
+  },
+  "action": {
+    "w_wheel": [
+      "rad/s",
+      -500,
+      500,
+      "wheel angular velocity"
+    ],
+    "vx": [
+      "m/s",
+      -100,
+      100,
+      "longitudinal hub velocity over ground"
+    ],
+    "Fz": [
+      "N",
+      1,
+      100000.0,
+      "normal wheel load against the ground"
+    ]
+  },
+  "observable": {
+    "Fx": [
+      "N",
+      "longitudinal tractive force exerted by ground on the wheel hub after the step"
+    ],
+    "tau_wheel": [
+      "N*m",
+      "reaction torque from ground traction acting on wheel spin"
+    ]
+  },
+  "event": {
+    "saturated_slip": [
+      "C_long*abs(next.u_def) >= 2*mu*Fz*sigma_x",
+      "deflection exceeded twice the linear saturation threshold (>96.4% peak traction)"
+    ]
+  },
+  "let": [
+    [
+      "v_slip",
+      "m/s",
+      "R_w*w_wheel - vx"
+    ],
+    [
+      "F_max",
+      "N",
+      "mu*Fz"
+    ]
+  ],
+  "rate": {
+    "u_def": "v_slip - abs(vx)*u_def/sigma_x"
+  },
+  "observe": {
+    "Fx": "F_max*tanh(C_long*next.u_def/(F_max*sigma_x))",
+    "tau_wheel": "-R_w*next.Fx"
+  },
+  "require": [
+    [
+      "stable distance relaxation step",
+      "dt*abs(vx) <= sigma_x"
+    ]
+  ],
+  "ensure": [
+    [
+      "traction bounded by friction cone",
+      "abs(next.Fx) <= mu*Fz"
+    ],
+    [
+      "wheel torque bounded by friction radius",
+      "abs(next.tau_wheel) <= R_w*mu*Fz"
+    ],
+    [
+      "wheel torque opposes forward traction",
+      "next.Fx*next.tau_wheel <= 0"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "standing-start carcass spring wind-up at zero ground speed",
+      "kind": "closed_form",
+      "source": "at vx = 0 (hill-hold or launch start), du_def/dt = R_w*w_wheel integrates exactly to u_def(t) = u0 + R_w*w_wheel*t without zero-speed slip division",
+      "state": {
+        "u_def": 0
+      },
+      "param": {
+        "R_w": 0.3,
+        "sigma_x": 0.15,
+        "C_long": 15000,
+        "mu": 0.8,
+        "dt": 0.005
+      },
+      "action": {
+        "w_wheel": 2.0,
+        "vx": 0,
+        "Fz": 1000
+      },
+      "steps": 40,
+      "let": [
+        [
+          "u_end",
+          "u_def + R_w*w_wheel*t"
+        ]
+      ],
+      "value": {
+        "u_def": "u_end",
+        "Fx": "mu*Fz*tanh(C_long*u_end/(mu*Fz*sigma_x))",
+        "saturated_slip": 1
+      },
+      "tolerance": {
+        "u_def": 1e-12,
+        "Fx": 1e-06,
+        "saturated_slip": 0
+      }
+    },
+    {
+      "name": "transient traction build-up at constant rolling speed",
+      "kind": "closed_form",
+      "source": "H. B. Pacejka, Tyre and Vehicle Dynamics, Ch. 7: sigma_x du_def/dt + |vx| u_def = sigma_x*(R_w*w_wheel - vx) gives u_def(t) = u_inf*(1 - exp(-|vx|*t/sigma_x)) for u0 = 0 with u_inf = sigma_x*(R_w*w_wheel - vx)/|vx|",
+      "state": {
+        "u_def": 0
+      },
+      "param": {
+        "R_w": 0.25,
+        "sigma_x": 0.2,
+        "C_long": 12000,
+        "mu": 0.9,
+        "dt": 0.001
+      },
+      "action": {
+        "w_wheel": 21.0,
+        "vx": 5.0,
+        "Fz": 1500
+      },
+      "steps": 120,
+      "let": [
+        [
+          "u_inf",
+          "sigma_x*(R_w*w_wheel - vx)/abs(vx)"
+        ],
+        [
+          "u_end",
+          "u_inf*(1 - exp(-abs(vx)*t/sigma_x))"
+        ]
+      ],
+      "value": {
+        "u_def": "u_end",
+        "Fx": "mu*Fz*tanh(C_long*u_end/(mu*Fz*sigma_x))"
+      },
+      "tolerance": {
+        "u_def": 0.0001,
+        "Fx": 5.0
+      },
+      "refine": 3,
+      "order": 0.9
+    },
+    {
+      "name": "reverse rolling relaxation of pre-deflected carcass",
+      "kind": "closed_form",
+      "source": "in free reverse rolling (vx < 0 with R_w*w_wheel = vx), v_slip = 0 and du_def/dt = -(|vx|/sigma_x)*u_def decays exponentially as u0*exp(-|vx|*t/sigma_x)",
+      "state": {
+        "u_def": 0.02
+      },
+      "param": {
+        "R_w": 0.25,
+        "sigma_x": 0.2,
+        "C_long": 10000,
+        "mu": 0.8,
+        "dt": 0.001
+      },
+      "action": {
+        "w_wheel": -16.0,
+        "vx": -4.0,
+        "Fz": 1000
+      },
+      "steps": 150,
+      "value": {
+        "u_def": "u_def*exp(-abs(vx)*t/sigma_x)"
+      },
+      "tolerance": {
+        "u_def": 0.0002
+      },
+      "refine": 3,
+      "order": 0.9
+    },
+    {
+      "name": "refused step travelling past one relaxation length",
+      "kind": "closed_form",
+      "source": "dt*|vx| exceeds sigma_x",
+      "state": {
+        "u_def": 0
+      },
+      "param": {
+        "R_w": 0.3,
+        "sigma_x": 0.1,
+        "C_long": 10000,
+        "mu": 0.8,
+        "dt": 0.05
+      },
+      "action": {
+        "w_wheel": 10,
+        "vx": 3.0,
+        "Fz": 1000
+      },
+      "value": {
+        "invalid": 1,
+        "u_def": 0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "u_def": 0
+      }
+    },
+    {
+      "name": "independent_roll",
+      "kind": "table",
+      "steps": 1,
+      "source": "Rim travel and preload, exponential weight ratio, axle virtual work and slip threshold",
+      "state": {
+        "u_def": 0,
+        "saturated_slip": 0
+      },
+      "param": {
+        "R_w": 0.25,
+        "sigma_x": 0.2,
+        "C_long": 12000,
+        "mu": 0.9,
+        "dt": 0.0001
+      },
+      "action": {
+        "w_wheel": 20,
+        "vx": 5,
+        "Fz": 1500
+      },
+      "value": {
+        "u_def": 0.0,
+        "Fx": 0.0,
+        "tau_wheel": 0.0,
+        "saturated_slip": 0
+      },
+      "tolerance": {
+        "u_def": 1e-12,
+        "Fx": 1e-12,
+        "tau_wheel": 1e-12,
+        "saturated_slip": 0
+      }
+    },
+    {
+      "name": "independent_hold",
+      "kind": "table",
+      "steps": 1,
+      "source": "Rim travel and preload, exponential weight ratio, axle virtual work and slip threshold",
+      "state": {
+        "u_def": 0.0002,
+        "saturated_slip": 0
+      },
+      "param": {
+        "R_w": 0.25,
+        "sigma_x": 0.2,
+        "C_long": 12000,
+        "mu": 0.9,
+        "dt": 0.0001
+      },
+      "action": {
+        "w_wheel": 0,
+        "vx": 0,
+        "Fz": 1500
+      },
+      "value": {
+        "u_def": 0.0002,
+        "Fx": 11.999683960605685,
+        "tau_wheel": -2.999920990151421,
+        "saturated_slip": 0
+      },
+      "tolerance": {
+        "u_def": 1e-12,
+        "Fx": 1.1999683960605686e-08,
+        "tau_wheel": 2.999920990151421e-09,
+        "saturated_slip": 0
+      }
+    },
+    {
+      "name": "independent_wind",
+      "kind": "table",
+      "steps": 1,
+      "source": "Rim travel and preload, exponential weight ratio, axle virtual work and slip threshold",
+      "state": {
+        "u_def": 0,
+        "saturated_slip": 0
+      },
+      "param": {
+        "R_w": 0.25,
+        "sigma_x": 0.2,
+        "C_long": 12000,
+        "mu": 0.9,
+        "dt": 0.0001
+      },
+      "action": {
+        "w_wheel": 20,
+        "vx": 0,
+        "Fz": 1500
+      },
+      "value": {
+        "u_def": 0.0005,
+        "Fx": 29.99506270366118,
+        "tau_wheel": -7.498765675915295,
+        "saturated_slip": 0
+      },
+      "tolerance": {
+        "u_def": 1e-12,
+        "Fx": 2.999506270366118e-08,
+        "tau_wheel": 7.498765675915294e-09,
+        "saturated_slip": 0
+      }
+    },
+    {
+      "name": "independent_positive",
+      "kind": "table",
+      "steps": 1,
+      "source": "Rim travel and preload, exponential weight ratio, axle virtual work and slip threshold",
+      "state": {
+        "u_def": 0.5,
+        "saturated_slip": 0
+      },
+      "param": {
+        "R_w": 0.25,
+        "sigma_x": 0.2,
+        "C_long": 12000,
+        "mu": 0.9,
+        "dt": 0.0001
+      },
+      "action": {
+        "w_wheel": 0,
+        "vx": 0,
+        "Fz": 1500
+      },
+      "value": {
+        "u_def": 0.5,
+        "Fx": 1350.0,
+        "tau_wheel": -337.5,
+        "saturated_slip": 1
+      },
+      "tolerance": {
+        "u_def": 5e-10,
+        "Fx": 1.35e-06,
+        "tau_wheel": 3.375e-07,
+        "saturated_slip": 0
+      }
+    },
+    {
+      "name": "independent_negative",
+      "kind": "table",
+      "steps": 1,
+      "source": "Rim travel and preload, exponential weight ratio, axle virtual work and slip threshold",
+      "state": {
+        "u_def": -0.5,
+        "saturated_slip": 0
+      },
+      "param": {
+        "R_w": 0.25,
+        "sigma_x": 0.2,
+        "C_long": 12000,
+        "mu": 0.9,
+        "dt": 0.0001
+      },
+      "action": {
+        "w_wheel": 0,
+        "vx": 0,
+        "Fz": 1500
+      },
+      "value": {
+        "u_def": -0.5,
+        "Fx": -1350.0,
+        "tau_wheel": 337.5,
+        "saturated_slip": 1
+      },
+      "tolerance": {
+        "u_def": 5e-10,
+        "Fx": 1.35e-06,
+        "tau_wheel": 3.375e-07,
+        "saturated_slip": 0
+      }
+    },
+    {
+      "name": "independent_threshold",
+      "kind": "table",
+      "steps": 1,
+      "source": "Rim travel and preload, exponential weight ratio, axle virtual work and slip threshold",
+      "state": {
+        "u_def": 0.045,
+        "saturated_slip": 0
+      },
+      "param": {
+        "R_w": 0.25,
+        "sigma_x": 0.2,
+        "C_long": 12000,
+        "mu": 0.9,
+        "dt": 0.0001
+      },
+      "action": {
+        "w_wheel": 0,
+        "vx": 0,
+        "Fz": 1500
+      },
+      "value": {
+        "u_def": 0.045,
+        "Fx": 1301.4372331023528,
+        "tau_wheel": -325.3593082755882,
+        "saturated_slip": 1
+      },
+      "tolerance": {
+        "u_def": 4.5e-11,
+        "Fx": 1.3014372331023527e-06,
+        "tau_wheel": 3.253593082755882e-07,
+        "saturated_slip": 0
+      }
+    },
+    {
+      "name": "independent_below",
+      "kind": "table",
+      "steps": 1,
+      "source": "Rim travel and preload, exponential weight ratio, axle virtual work and slip threshold",
+      "state": {
+        "u_def": 0.044,
+        "saturated_slip": 0
+      },
+      "param": {
+        "R_w": 0.25,
+        "sigma_x": 0.2,
+        "C_long": 12000,
+        "mu": 0.9,
+        "dt": 0.0001
+      },
+      "action": {
+        "w_wheel": 0,
+        "vx": 0,
+        "Fz": 1500
+      },
+      "value": {
+        "u_def": 0.044,
+        "Fx": 1297.0114726349711,
+        "tau_wheel": -324.2528681587428,
+        "saturated_slip": 0
+      },
+      "tolerance": {
+        "u_def": 4.4e-11,
+        "Fx": 1.2970114726349712e-06,
+        "tau_wheel": 3.242528681587428e-07,
+        "saturated_slip": 0
+      }
+    },
+    {
+      "name": "independent_reverse_threshold",
+      "kind": "table",
+      "steps": 1,
+      "source": "Rim travel and preload, exponential weight ratio, axle virtual work and slip threshold",
+      "state": {
+        "u_def": -0.045,
+        "saturated_slip": 0
+      },
+      "param": {
+        "R_w": 0.25,
+        "sigma_x": 0.2,
+        "C_long": 12000,
+        "mu": 0.9,
+        "dt": 0.0001
+      },
+      "action": {
+        "w_wheel": 0,
+        "vx": 0,
+        "Fz": 1500
+      },
+      "value": {
+        "u_def": -0.045,
+        "Fx": -1301.4372331023528,
+        "tau_wheel": 325.3593082755882,
+        "saturated_slip": 1
+      },
+      "tolerance": {
+        "u_def": 4.5e-11,
+        "Fx": 1.3014372331023527e-06,
+        "tau_wheel": 3.253593082755882e-07,
+        "saturated_slip": 0
+      }
+    },
+    {
+      "name": "independent_reverse_below",
+      "kind": "table",
+      "steps": 1,
+      "source": "Rim travel and preload, exponential weight ratio, axle virtual work and slip threshold",
+      "state": {
+        "u_def": -0.044,
+        "saturated_slip": 0
+      },
+      "param": {
+        "R_w": 0.25,
+        "sigma_x": 0.2,
+        "C_long": 12000,
+        "mu": 0.9,
+        "dt": 0.0001
+      },
+      "action": {
+        "w_wheel": 0,
+        "vx": 0,
+        "Fz": 1500
+      },
+      "value": {
+        "u_def": -0.044,
+        "Fx": -1297.0114726349711,
+        "tau_wheel": 324.2528681587428,
+        "saturated_slip": 0
+      },
+      "tolerance": {
+        "u_def": 4.4e-11,
+        "Fx": 1.2970114726349712e-06,
+        "tau_wheel": 3.242528681587428e-07,
+        "saturated_slip": 0
+      }
+    },
+    {
+      "name": "independent_memory",
+      "kind": "table",
+      "steps": 1,
+      "source": "Rim travel and preload, exponential weight ratio, axle virtual work and slip threshold",
+      "state": {
+        "u_def": 0,
+        "saturated_slip": 1
+      },
+      "param": {
+        "R_w": 0.25,
+        "sigma_x": 0.2,
+        "C_long": 12000,
+        "mu": 0.9,
+        "dt": 0.0001
+      },
+      "action": {
+        "w_wheel": 20,
+        "vx": 5,
+        "Fz": 1500
+      },
+      "value": {
+        "u_def": 0.0,
+        "Fx": 0.0,
+        "tau_wheel": 0.0,
+        "saturated_slip": 1
+      },
+      "tolerance": {
+        "u_def": 1e-12,
+        "Fx": 1e-12,
+        "tau_wheel": 1e-12,
+        "saturated_slip": 0
+      }
+    },
+    {
+      "name": "independent_distance",
+      "kind": "table",
+      "steps": 1,
+      "source": "Rim travel and preload, exponential weight ratio, axle virtual work and slip threshold",
+      "state": {
+        "u_def": 0,
+        "saturated_slip": 0
+      },
+      "param": {
+        "R_w": 0.25,
+        "sigma_x": 0.2,
+        "C_long": 12000,
+        "mu": 0.9,
+        "dt": 0.04
+      },
+      "action": {
+        "w_wheel": 20,
+        "vx": 5,
+        "Fz": 1500
+      },
+      "value": {
+        "u_def": 0.0,
+        "Fx": 0.0,
+        "tau_wheel": 0.0,
+        "saturated_slip": 0
+      },
+      "tolerance": {
+        "u_def": 1e-12,
+        "Fx": 1e-12,
+        "tau_wheel": 1e-12,
+        "saturated_slip": 0
+      }
+    }
+  ]
+}

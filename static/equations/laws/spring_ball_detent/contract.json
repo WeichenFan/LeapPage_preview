@@ -1,0 +1,512 @@
+{
+  "format": "leapsim-law/1",
+  "name": "spring_ball_detent",
+  "title": "Spring-loaded ball-detent pocket centering, signed wedge force, and overload breakaway",
+  "about": "One-step signed tangential ball-slider offset x_det and velocity v_det across a smooth rational detent pocket y(x) = h_d*x^2/(w_d^2 + x^2) under spring preload F_pre and actuation force F_act, integrated with 2nd-order rational Pade-(0,2) Position Verlet (midpoint potential force x_mid = x_det + 0.5*dt*v_det and L-stable 2nd-order damping). Event escaped_pocket uses closed outer threshold abs(next.x_det) >= w_d.",
+  "frame": "Signed tangential slider coordinate x_det in [-0.02, 0.02] m is zero at pocket center; normal plunger lift y(x_det) >= 0 compresses spring k_sp and generates signed restoring force F_detent opposing x_det.",
+  "limits": [
+    "Non-zero pocket ramp aspect ratio 0.05*w_d <= h_d ensuring seated centering stiffness 2*F_pre*h_d/w_d^2 >= 0.1*F_pre/w_d > 0",
+    "Step-size stability 8*dt^2*(F_pre + k_sp*h_d)*h_d <= m_det*w_d^2 keeping discrete step Jacobian slope >= 0.75 > 0",
+    "Rolling ball-plunger contact without plunger bore jamming"
+  ],
+  "const": {
+    "x_min_c": [
+      "m",
+      -0.02,
+      "minimum detent slider displacement"
+    ],
+    "x_max_c": [
+      "m",
+      0.02,
+      "maximum detent slider displacement"
+    ],
+    "v_min_c": [
+      "m/s",
+      -1.5,
+      "minimum detent slider velocity"
+    ],
+    "v_max_c": [
+      "m/s",
+      1.5,
+      "maximum detent slider velocity"
+    ]
+  },
+  "state": {
+    "x_det": [
+      "m",
+      -0.02,
+      0.02,
+      "signed tangential ball-slider offset from pocket center"
+    ],
+    "v_det": [
+      "m/s",
+      -1.5,
+      1.5,
+      "signed tangential ball-slider velocity"
+    ]
+  },
+  "param": {
+    "m_det": [
+      "kg",
+      0.02,
+      5.0,
+      "effective moving slider or clutch ring mass per detent"
+    ],
+    "F_pre": [
+      "N",
+      1.0,
+      100.0,
+      "seated spring preload force at pocket bottom x_det = 0"
+    ],
+    "k_sp": [
+      "N/m",
+      100.0,
+      30000.0,
+      "plunger compression spring constant"
+    ],
+    "h_d": [
+      "m",
+      0.0002,
+      0.005,
+      "detent pocket vertical drop depth"
+    ],
+    "w_d": [
+      "m",
+      0.001,
+      0.018,
+      "detent pocket characteristic half-width"
+    ],
+    "c_det": [
+      "N*s/m",
+      0.5,
+      200.0,
+      "viscous track and bore sliding damping"
+    ],
+    "dt": [
+      "s",
+      1e-05,
+      0.005,
+      "time step"
+    ]
+  },
+  "action": {
+    "F_act": [
+      "N",
+      -150.0,
+      150.0,
+      "signed applied tangential actuation or overload shear force"
+    ]
+  },
+  "observable": {
+    "F_spring": [
+      "N",
+      "normal plunger spring force F_pre + k_sp*y(x_mid)"
+    ],
+    "F_detent": [
+      "N",
+      "signed tangential pocket-flank centering force F_spring*dy/dx at x_mid"
+    ],
+    "P_diss": [
+      "W",
+      "viscous damping power dissipated in detent track"
+    ]
+  },
+  "event": {
+    "escaped_pocket": [
+      "abs(next.x_det) >= w_d",
+      "ball climbed to or past pocket half-width +-w_d to trigger breakaway (closed outer boundary >= counts as 1)"
+    ]
+  },
+  "let": [
+    [
+      "x_mid",
+      "m",
+      "x_det + 0.5*dt*v_det"
+    ],
+    [
+      "D_pkt",
+      "m^2",
+      "w_d**2 + x_mid**2"
+    ],
+    [
+      "y_lift",
+      "m",
+      "h_d*x_mid**2/D_pkt"
+    ],
+    [
+      "dy_dx",
+      "1",
+      "2*h_d*w_d**2*x_mid/D_pkt**2"
+    ],
+    [
+      "F_sp",
+      "N",
+      "F_pre + k_sp*y_lift"
+    ],
+    [
+      "F_wdg",
+      "N",
+      "F_sp*dy_dx"
+    ],
+    [
+      "r_v",
+      "m/s^2",
+      "(m_det + 0.5*dt*c_det)*(F_act - F_wdg - c_det*v_det)/(m_det**2 + m_det*c_det*dt + 0.5*c_det**2*dt**2)"
+    ],
+    [
+      "v_next",
+      "m/s",
+      "v_det + dt*r_v"
+    ],
+    [
+      "r_x",
+      "m/s",
+      "0.5*(v_det + v_next)"
+    ]
+  ],
+  "rate": {
+    "x_det": "r_x",
+    "v_det": "r_v"
+  },
+  "observe": {
+    "F_spring": "F_sp",
+    "F_detent": "F_wdg",
+    "P_diss": "c_det*r_x**2"
+  },
+  "require": [
+    [
+      "nonzero_pocket_ramp_slope",
+      "0.05*w_d <= h_d"
+    ],
+    [
+      "stable_detent_step",
+      "8*dt**2*(F_pre + k_sp*h_d)*h_d <= m_det*w_d**2"
+    ],
+    [
+      "sterbenz_x_floor_and_ceiling",
+      "x_min_c <= x_mid and x_mid <= x_max_c and x_min_c <= 4*dt*r_x and 4*dt*r_x <= x_max_c and -dt*r_x <= x_det - x_min_c and dt*r_x <= x_max_c - x_det"
+    ],
+    [
+      "sterbenz_v_floor_and_ceiling",
+      "v_min_c <= 4*dt*r_v and 4*dt*r_v <= v_max_c and -dt*r_v <= v_det - v_min_c and dt*r_v <= v_max_c - v_det"
+    ]
+  ],
+  "conserve": [
+    [
+      "detent_linear_momentum",
+      "N*s",
+      "m_det*v_det",
+      "dt*(1 + 0.5*dt*c_det/m_det)*(F_act - next.F_detent - c_det*next.v_det)"
+    ],
+    [
+      "detent_kinematic_offset",
+      "m",
+      "x_det",
+      "0.5*dt*(v_det + next.v_det)"
+    ]
+  ],
+  "ensure": [
+    [
+      "state_bounds_preserved",
+      "x_min_c <= next.x_det and next.x_det <= x_max_c and v_min_c <= next.v_det and next.v_det <= v_max_c"
+    ],
+    [
+      "spring_force_rounded_constitutive",
+      "F_pre <= next.F_spring and (1 - 1e-12)*(F_pre*(w_d**2 + (x_det + 0.5*dt*v_det)**2) + k_sp*h_d*(x_det + 0.5*dt*v_det)**2) <= next.F_spring*(w_d**2 + (x_det + 0.5*dt*v_det)**2) and next.F_spring*(w_d**2 + (x_det + 0.5*dt*v_det)**2) <= (1 + 1e-12)*(F_pre*(w_d**2 + (x_det + 0.5*dt*v_det)**2) + k_sp*h_d*(x_det + 0.5*dt*v_det)**2)"
+    ],
+    [
+      "signed_centering_wedge_rounded_constitutive",
+      "-1e-11*(F_pre + k_sp*h_d)*h_d*(w_d**2 + (x_det + 0.5*dt*v_det)**2)**2/w_d <= next.F_detent*(w_d**2 + (x_det + 0.5*dt*v_det)**2)**2 - next.F_spring*2*h_d*w_d**2*(x_det + 0.5*dt*v_det) and next.F_detent*(w_d**2 + (x_det + 0.5*dt*v_det)**2)**2 - next.F_spring*2*h_d*w_d**2*(x_det + 0.5*dt*v_det) <= 1e-11*(F_pre + k_sp*h_d)*h_d*(w_d**2 + (x_det + 0.5*dt*v_det)**2)**2/w_d"
+    ],
+    [
+      "dissipation_power_rounded_closure",
+      "0 <= next.P_diss and (1 - 1e-12)*c_det*(0.5*(v_det + next.v_det))**2 <= next.P_diss and next.P_diss <= (1 + 1e-12)*c_det*(0.5*(v_det + next.v_det))**2"
+    ],
+    [
+      "escape_event_latch_and_closed_edge",
+      "escaped_pocket <= next.escaped_pocket and next.escaped_pocket <= 1 and (abs(next.x_det) < w_d or next.escaped_pocket >= 1) and (abs(next.x_det) >= w_d or next.escaped_pocket <= escaped_pocket)"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "exact_pocket_flank_equilibrium_wang2019",
+      "kind": "closed_form",
+      "source": "Spring-ball clutch geometry motivated by Wang et al. 2019 (PMC7115904, Applied Sciences 9(9):1900): exact flank equilibrium at x_det = 1.5 mm (F_pre = 35 N, w_d = 3 mm, h_d = 1.5 mm, escaped_pocket: 0 -> 0)",
+      "state": {
+        "x_det": 0.0015,
+        "v_det": 0.0,
+        "escaped_pocket": 0
+      },
+      "param": {
+        "m_det": 0.25,
+        "F_pre": 35.0,
+        "k_sp": 6000.0,
+        "h_d": 0.0015,
+        "w_d": 0.003,
+        "c_det": 12.0,
+        "dt": 0.001
+      },
+      "action": {
+        "F_act": 11.776
+      },
+      "steps": 1,
+      "value": {
+        "x_det": 0.0015,
+        "v_det": 0.0,
+        "F_spring": 36.8,
+        "F_detent": 11.776,
+        "P_diss": 0.0,
+        "escaped_pocket": 0
+      },
+      "tolerance": {
+        "x_det": 1e-12,
+        "v_det": 1e-12,
+        "F_spring": 3.68e-09,
+        "F_detent": 1.1776e-09,
+        "P_diss": 1e-12,
+        "escaped_pocket": 0
+      }
+    },
+    {
+      "name": "positive_overload_crossing_pocket_escape",
+      "kind": "closed_form",
+      "source": "Positive tangential overload pushing ball across +w_d = +0.003 m mid-step (0.00285 -> 0.00329 m, escaped_pocket: 0 -> 1, exercising positive abs branch)",
+      "state": {
+        "x_det": 0.00285,
+        "v_det": 0.35,
+        "escaped_pocket": 0
+      },
+      "param": {
+        "m_det": 0.2,
+        "F_pre": 30.0,
+        "k_sp": 5000.0,
+        "h_d": 0.0012,
+        "w_d": 0.003,
+        "c_det": 10.0,
+        "dt": 0.001
+      },
+      "action": {
+        "F_act": 32.0
+      },
+      "steps": 1,
+      "value": {
+        "x_det": 0.0032535048989454046,
+        "v_det": 0.45700979789080914,
+        "F_spring": 33.024895836920216,
+        "F_detent": 6.549941457031592,
+        "P_diss": 1.6281620347294115,
+        "escaped_pocket": 1
+      },
+      "tolerance": {
+        "x_det": 1e-12,
+        "v_det": 4.330745e-11,
+        "F_spring": 3.284625e-09,
+        "F_detent": 1.105435e-09,
+        "P_diss": 1.875535e-10,
+        "escaped_pocket": 0
+      }
+    },
+    {
+      "name": "reverse_overload_negative_pocket_escape",
+      "kind": "closed_form",
+      "source": "Negative tangential overload pushing ball across -w_d = -0.0035 m mid-step (-0.0033 -> -0.00383 m, escaped_pocket: 0 -> 1, exercising negative abs branch)",
+      "state": {
+        "x_det": -0.0033,
+        "v_det": -0.4,
+        "escaped_pocket": 0
+      },
+      "param": {
+        "m_det": 0.3,
+        "F_pre": 28.0,
+        "k_sp": 4500.0,
+        "h_d": 0.0014,
+        "w_d": 0.0035,
+        "c_det": 15.0,
+        "dt": 0.0012
+      },
+      "action": {
+        "F_act": -38.0
+      },
+      "steps": 1,
+      "value": {
+        "x_det": -0.0038401449701055915,
+        "v_det": -0.5002416168426524,
+        "F_spring": 31.18579429899603,
+        "F_detent": -6.16588622244457,
+        "P_diss": 3.039131132608024,
+        "escaped_pocket": 1
+      },
+      "tolerance": {
+        "x_det": 1e-12,
+        "v_det": 4.790472e-11,
+        "F_spring": 3.096487e-09,
+        "F_detent": 1.105249e-09,
+        "P_diss": 3.442293e-10,
+        "escaped_pocket": 0
+      }
+    },
+    {
+      "name": "self_centering_snap_back_with_latched_event",
+      "kind": "closed_form",
+      "source": "Previously latched escaped_pocket = 1 persists after slider snaps back inside pocket (x_det = -0.001 m, |next.x_det| < w_d)",
+      "state": {
+        "x_det": -0.001,
+        "v_det": 0.15,
+        "escaped_pocket": 1
+      },
+      "param": {
+        "m_det": 0.18,
+        "F_pre": 20.0,
+        "k_sp": 3000.0,
+        "h_d": 0.001,
+        "w_d": 0.004,
+        "c_det": 8.0,
+        "dt": 0.0008
+      },
+      "action": {
+        "F_act": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "x_det": -0.000878381226673417,
+        "v_det": 0.15404693331645744,
+        "F_spring": 20.157004430334762,
+        "F_detent": -2.1270304846349686,
+        "P_diss": 0.18488907531828463,
+        "escaped_pocket": 1
+      },
+      "tolerance": {
+        "x_det": 1e-12,
+        "v_det": 1.529285e-11,
+        "F_spring": 2.017647e-09,
+        "F_detent": 1.882337e-10,
+        "P_diss": 1.87097e-11,
+        "escaped_pocket": 0
+      }
+    },
+    {
+      "name": "refused_flat_zero_slope_pocket_geometry",
+      "kind": "closed_form",
+      "source": "Violates nonzero_pocket_ramp_slope (0.05*w_d <= h_d) when h_d = 0.0003 m < 0.05*0.012 m = 0.0006 m",
+      "state": {
+        "x_det": 0.001,
+        "v_det": 0.0,
+        "escaped_pocket": 0
+      },
+      "param": {
+        "m_det": 0.25,
+        "F_pre": 20.0,
+        "k_sp": 2000.0,
+        "h_d": 0.0003,
+        "w_d": 0.012,
+        "c_det": 10.0,
+        "dt": 0.0005
+      },
+      "action": {
+        "F_act": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "x_det": 0.001
+      },
+      "tolerance": {
+        "invalid": 0,
+        "x_det": 0
+      }
+    },
+    {
+      "name": "refused_slider_position_ceiling_overstep",
+      "kind": "closed_form",
+      "source": "Violates sterbenz_x_floor_and_ceiling (dt*r_x <= x_max_c - x_det) near +0.02 m track stop",
+      "state": {
+        "x_det": 0.0195,
+        "v_det": 1.0,
+        "escaped_pocket": 1
+      },
+      "param": {
+        "m_det": 0.5,
+        "F_pre": 20.0,
+        "k_sp": 2000.0,
+        "h_d": 0.001,
+        "w_d": 0.005,
+        "c_det": 10.0,
+        "dt": 0.001
+      },
+      "action": {
+        "F_act": 10.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "x_det": 0.0195
+      },
+      "tolerance": {
+        "invalid": 0,
+        "x_det": 0
+      }
+    },
+    {
+      "name": "refused_slider_velocity_ceiling_overstep",
+      "kind": "closed_form",
+      "source": "Violates sterbenz_v_floor_and_ceiling (dt*r_v <= v_max_c - v_det) near +1.5 m/s velocity ceiling",
+      "state": {
+        "x_det": 0.0,
+        "v_det": 1.45,
+        "escaped_pocket": 0
+      },
+      "param": {
+        "m_det": 0.2,
+        "F_pre": 10.0,
+        "k_sp": 1000.0,
+        "h_d": 0.001,
+        "w_d": 0.005,
+        "c_det": 2.0,
+        "dt": 0.001
+      },
+      "action": {
+        "F_act": 120.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "x_det": 0.0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "x_det": 0
+      }
+    },
+    {
+      "name": "refused_stable_detent_step",
+      "kind": "closed_form",
+      "source": "Dedicated refusal violating only require[stable_detent_step] (8*dt**2*(F_pre + k_sp*h_d)*h_d <= m_det*w_d**2)",
+      "state": {
+        "x_det": 0.0015,
+        "v_det": 0.0,
+        "escaped_pocket": 0
+      },
+      "param": {
+        "m_det": 0.02,
+        "F_pre": 35.0,
+        "k_sp": 6000.0,
+        "h_d": 0.0015,
+        "w_d": 0.003,
+        "c_det": 12.0,
+        "dt": 0.001
+      },
+      "action": {
+        "F_act": 11.776
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "x_det": 0.0015
+      },
+      "tolerance": {
+        "invalid": 0,
+        "x_det": 0
+      }
+    }
+  ]
+}

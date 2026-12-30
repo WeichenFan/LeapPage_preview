@@ -1,0 +1,479 @@
+{
+  "format": "leapsim-law/1",
+  "name": "dusty_fingertip_grip_loss",
+  "title": "Particulate third-body dust grip loss and shear wiping on rubber robot fingertips",
+  "about": "One-step payload tangential slip z_slip, slip velocity v_slip, and third-body dust coverage c_dust between a clamped rubber fingertip pad and a dusty object under tangential load F_load.",
+  "frame": "Coordinate +z_slip and +v_slip follow positive tangential pull F_load relative to the fingertip pads; c_dust in [0, 1] is the active interfacial particulate dust coverage fraction.",
+  "limits": [
+    "Dry particulate third-body dust layer without liquid capillary meniscus bridges",
+    "Dust friction mu_dust <= mu_clean so particulate contamination reduces or matches clean rubber traction",
+    "Monotone shear-wiping dust removal without ambient dust storm re-deposition within single step dt"
+  ],
+  "const": {
+    "z_min_c": [
+      "m",
+      -0.15,
+      "minimum slip displacement"
+    ],
+    "z_max_c": [
+      "m",
+      0.15,
+      "maximum slip displacement"
+    ],
+    "v_min_c": [
+      "m/s",
+      -1.5,
+      "minimum slip velocity"
+    ],
+    "v_max_c": [
+      "m/s",
+      1.5,
+      "maximum slip velocity"
+    ],
+    "F_grip_max_c": [
+      "N",
+      715.0,
+      "upper range bound on fingertip grip force limit"
+    ],
+    "P_max_c": [
+      "W",
+      1700.0,
+      "upper range bound on interfacial slip dissipation power"
+    ],
+    "z_drop_c": [
+      "m",
+      0.02,
+      "cumulative slip displacement threshold signalling grasp drop hazard"
+    ]
+  },
+  "state": {
+    "z_slip": [
+      "m",
+      -0.15,
+      0.15,
+      "tangential payload slip displacement relative to fingers"
+    ],
+    "v_slip": [
+      "m/s",
+      -1.5,
+      1.5,
+      "tangential payload slip velocity"
+    ],
+    "c_dust": [
+      "1",
+      0.0,
+      1.0,
+      "interfacial third-body dust coverage fraction"
+    ]
+  },
+  "param": {
+    "m_obj": [
+      "kg",
+      0.05,
+      50.0,
+      "grasped payload mass"
+    ],
+    "mu_clean": [
+      "1",
+      0.3,
+      1.1,
+      "clean dry rubber-to-surface friction coefficient"
+    ],
+    "mu_dust": [
+      "1",
+      0.15,
+      0.9,
+      "dust-contaminated third-body friction coefficient"
+    ],
+    "k_wipe": [
+      "1/m",
+      0.1,
+      40.0,
+      "shear-slip dust wiping decay constant per meter slid"
+    ],
+    "b_pad": [
+      "N*s/m",
+      0.5,
+      250.0,
+      "rubber pad shear viscous damping coefficient"
+    ],
+    "c_stick": [
+      "N*s/m",
+      500.0,
+      100000.0,
+      "viscous-Coulomb pre-sliding pad shear traction slope"
+    ],
+    "dt": [
+      "s",
+      1e-05,
+      0.05,
+      "time step"
+    ]
+  },
+  "action": {
+    "F_clamp": [
+      "N",
+      5.0,
+      650.0,
+      "total normal finger clamping force across contact pads"
+    ],
+    "F_load": [
+      "N",
+      -650.0,
+      650.0,
+      "applied tangential payload gravity or pull load"
+    ]
+  },
+  "observable": {
+    "F_grip_lim": [
+      "N",
+      "dust-degraded maximum dry grip traction (mu_clean - (mu_clean - mu_dust)*c_dust)*F_clamp"
+    ],
+    "F_fric": [
+      "N",
+      "actual tangential friction force resisting slip"
+    ],
+    "P_diss": [
+      "W",
+      "total frictional and viscous power dissipated in the dusty contact"
+    ]
+  },
+  "event": {
+    "part_slipped": [
+      "abs(next.z_slip) >= z_drop_c",
+      "payload tangential slip magnitude reached grasp-loss threshold"
+    ]
+  },
+  "let": [
+    [
+      "mu_val",
+      "1",
+      "mu_clean - (mu_clean - mu_dust)*c_dust"
+    ],
+    [
+      "Fg_lim",
+      "N",
+      "mu_val*F_clamp"
+    ],
+    [
+      "R_imp",
+      "N*s",
+      "m_obj*v_slip + dt*F_load"
+    ],
+    [
+      "F_st",
+      "N",
+      "c_stick*R_imp/(m_obj + dt*(b_pad + c_stick))"
+    ],
+    [
+      "Ff_val",
+      "N",
+      "min(Fg_lim, max(-Fg_lim, F_st))"
+    ],
+    [
+      "r_v",
+      "m/s^2",
+      "(F_load - Ff_val - b_pad*v_slip)/(m_obj + dt*b_pad)"
+    ],
+    [
+      "v_next",
+      "m/s",
+      "v_slip + dt*r_v"
+    ],
+    [
+      "r_z",
+      "m/s",
+      "v_next"
+    ],
+    [
+      "r_c",
+      "1/s",
+      "-k_wipe*abs(v_next)*c_dust/(1.0 + dt*k_wipe*abs(v_next))"
+    ]
+  ],
+  "rate": {
+    "z_slip": "r_z",
+    "v_slip": "r_v",
+    "c_dust": "r_c"
+  },
+  "observe": {
+    "F_grip_lim": "Fg_lim",
+    "F_fric": "Ff_val",
+    "P_diss": "Ff_val*v_next + b_pad*v_next**2"
+  },
+  "require": [
+    [
+      "dust_reduces_friction",
+      "mu_dust <= mu_clean"
+    ],
+    [
+      "wiping_step_damping_stability",
+      "dt**2*k_wipe*(mu_clean - mu_dust)*F_clamp <= m_obj + dt*b_pad"
+    ],
+    [
+      "post_step_v_floor",
+      "v_min_c - v_slip <= dt*r_v"
+    ],
+    [
+      "post_step_v_ceiling",
+      "dt*r_v <= v_max_c - v_slip"
+    ],
+    [
+      "post_step_z_floor",
+      "z_min_c - z_slip <= dt*r_z"
+    ],
+    [
+      "post_step_z_ceiling",
+      "dt*r_z <= z_max_c - z_slip"
+    ]
+  ],
+  "conserve": [
+    [
+      "payload_slip_momentum",
+      "N*s",
+      "m_obj*v_slip",
+      "dt*(F_load - next.F_fric - b_pad*next.v_slip)"
+    ],
+    [
+      "slip_displacement_kinematics",
+      "m",
+      "z_slip",
+      "dt*next.v_slip"
+    ],
+    [
+      "dust_layer_shear_wiping",
+      "1",
+      "c_dust",
+      "-dt*k_wipe*abs(next.v_slip)*next.c_dust"
+    ]
+  ],
+  "ensure": [
+    [
+      "state_and_observable_ranges",
+      "z_min_c <= next.z_slip and next.z_slip <= z_max_c and v_min_c <= next.v_slip and next.v_slip <= v_max_c and 0.0 <= next.c_dust and next.c_dust <= c_dust and mu_dust*F_clamp <= next.F_grip_lim and next.F_grip_lim <= mu_clean*F_clamp and next.F_grip_lim <= F_grip_max_c and -next.F_grip_lim <= next.F_fric and next.F_fric <= next.F_grip_lim and 0.0 <= next.P_diss and next.P_diss <= P_max_c"
+    ],
+    [
+      "dust_friction_constitutive_closure",
+      "next.F_grip_lim <= (mu_clean - (mu_clean - mu_dust)*c_dust)*F_clamp and (mu_clean - (mu_clean - mu_dust)*c_dust)*F_clamp <= next.F_grip_lim and next.F_fric <= min(next.F_grip_lim, max(-next.F_grip_lim, c_stick*next.v_slip)) and min(next.F_grip_lim, max(-next.F_grip_lim, c_stick*next.v_slip)) <= next.F_fric"
+    ],
+    [
+      "dissipation_constitutive_closure",
+      "next.P_diss <= next.F_fric*next.v_slip + b_pad*next.v_slip**2 and next.F_fric*next.v_slip + b_pad*next.v_slip**2 <= next.P_diss"
+    ],
+    [
+      "energy_never_made_from_nothing",
+      "0.5*m_obj*next.v_slip**2 - 0.5*m_obj*v_slip**2 <= F_load*(next.z_slip - z_slip) - dt*next.P_diss"
+    ],
+    [
+      "slip_event_latch_and_trigger",
+      "part_slipped <= next.part_slipped and next.part_slipped <= 1 and (abs(next.z_slip) < z_drop_c or next.part_slipped >= 1) and (abs(next.z_slip) >= z_drop_c or next.part_slipped <= part_slipped)"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "exact_wozniak2025_dolomite_415N_dust_traction_rest",
+      "kind": "closed_form",
+      "source": "Exact dolomite-dust traction benchmark matching Wozniak 2025 (Appl. Sci. 15:10204 Table 2: F_N = 415 N, clean mu = 0.77 -> 319.55 N vs dolomite dust mu = 0.33 -> F_grip_lim = 136.95 N vs measured 137 N; at v_slip = 0 and F_load = 0, r_c = 0, F_fric = 0, r_v = 0 exact)",
+      "state": {
+        "z_slip": 0.005,
+        "v_slip": 0.0,
+        "c_dust": 0.8,
+        "part_slipped": 0
+      },
+      "param": {
+        "m_obj": 14.0,
+        "mu_clean": 0.77,
+        "mu_dust": 0.33,
+        "k_wipe": 5.0,
+        "b_pad": 20.0,
+        "c_stick": 20000.0,
+        "dt": 0.01
+      },
+      "action": {
+        "F_clamp": 415.0,
+        "F_load": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "z_slip": 0.005,
+        "v_slip": 0.0,
+        "c_dust": 0.8,
+        "F_grip_lim": 173.47,
+        "F_fric": 0.0,
+        "P_diss": 0.0,
+        "part_slipped": 0
+      },
+      "tolerance": {
+        "z_slip": 1e-12,
+        "v_slip": 1e-12,
+        "c_dust": 8e-12,
+        "F_grip_lim": 1.7347e-09,
+        "F_fric": 1e-12,
+        "P_diss": 1e-12,
+        "part_slipped": 0
+      }
+    },
+    {
+      "name": "wozniak2025_594N_heavy_box_downward_slip_trigger",
+      "kind": "closed_form",
+      "source": "Wozniak 2025 Table 2 (F_N = 594 N, dolomite mu_dust = 0.32 -> 190.08 N vs measured 188 N) under +280 N load saturating +F_grip_lim and crossing z_drop_c = 0.02 m -> part_slipped = 1",
+      "state": {
+        "z_slip": 0.016,
+        "v_slip": 0.25,
+        "c_dust": 0.9,
+        "part_slipped": 0
+      },
+      "param": {
+        "m_obj": 26.5,
+        "mu_clean": 0.7,
+        "mu_dust": 0.32,
+        "k_wipe": 8.0,
+        "b_pad": 35.0,
+        "c_stick": 30000.0,
+        "dt": 0.025
+      },
+      "action": {
+        "F_clamp": 594.0,
+        "F_load": 280.0
+      },
+      "steps": 1,
+      "value": {
+        "z_slip": 0.0235878538812785,
+        "v_slip": 0.303514155251142,
+        "c_dust": 0.848494011380065,
+        "F_grip_lim": 212.652,
+        "F_fric": 212.652,
+        "P_diss": 67.7671216277892,
+        "part_slipped": 1
+      },
+      "tolerance": {
+        "z_slip": 1e-12,
+        "v_slip": 3.035142e-12,
+        "c_dust": 8.48494e-12,
+        "F_grip_lim": 2.12652e-09,
+        "F_fric": 2.12652e-09,
+        "P_diss": 6.776712e-10,
+        "part_slipped": 0
+      }
+    },
+    {
+      "name": "wozniak2025_coal_dust_328N_reverse_push_slip",
+      "kind": "closed_form",
+      "source": "Wozniak 2025 Table 2 (F_N = 328 N, coal dust mu_dust = 0.52, clean mu = 0.68) under reverse push (-260 N, z_slip < 0, v_slip < 0) saturating -F_grip_lim and crossing -z_drop_c -> part_slipped = 1",
+      "state": {
+        "z_slip": -0.016,
+        "v_slip": -0.35,
+        "c_dust": 0.6,
+        "part_slipped": 0
+      },
+      "param": {
+        "m_obj": 12.0,
+        "mu_clean": 0.68,
+        "mu_dust": 0.52,
+        "k_wipe": 12.0,
+        "b_pad": 40.0,
+        "c_stick": 25000.0,
+        "dt": 0.015
+      },
+      "action": {
+        "F_clamp": 328.0,
+        "F_load": -260.0
+      },
+      "steps": 1,
+      "value": {
+        "z_slip": -0.0222222857142857,
+        "v_slip": -0.414819047619048,
+        "c_dust": 0.558312259261071,
+        "F_grip_lim": 191.552,
+        "F_fric": -191.552,
+        "P_diss": 86.3424119002268,
+        "part_slipped": 1
+      },
+      "tolerance": {
+        "z_slip": 1e-12,
+        "v_slip": 4.14819e-12,
+        "c_dust": 5.583123e-12,
+        "F_grip_lim": 1.91552e-09,
+        "F_fric": 1.91552e-09,
+        "P_diss": 8.634241e-10,
+        "part_slipped": 0
+      }
+    },
+    {
+      "name": "latched_part_slipped_persistence_below_threshold",
+      "kind": "closed_form",
+      "source": "Previously latched part_slipped = 1 remains latched when |next.z_slip| < z_drop_c under light clean pick",
+      "state": {
+        "z_slip": -0.005,
+        "v_slip": 0.05,
+        "c_dust": 0.2,
+        "part_slipped": 1
+      },
+      "param": {
+        "m_obj": 2.0,
+        "mu_clean": 0.75,
+        "mu_dust": 0.35,
+        "k_wipe": 4.0,
+        "b_pad": 10.0,
+        "c_stick": 15000.0,
+        "dt": 0.005
+      },
+      "action": {
+        "F_clamp": 40.0,
+        "F_load": 10.0
+      },
+      "steps": 1,
+      "value": {
+        "z_slip": -0.0049609756097561,
+        "v_slip": 0.00780487804878049,
+        "c_dust": 0.199968785360334,
+        "F_grip_lim": 26.8,
+        "F_fric": 26.8,
+        "P_diss": 0.20977989292088,
+        "part_slipped": 1
+      },
+      "tolerance": {
+        "z_slip": 1e-12,
+        "v_slip": 1e-12,
+        "c_dust": 1.999688e-12,
+        "F_grip_lim": 2.68e-10,
+        "F_fric": 2.68e-10,
+        "P_diss": 2.097799e-12,
+        "part_slipped": 0
+      }
+    },
+    {
+      "name": "refused_inverted_dust_higher_than_clean_mu",
+      "kind": "closed_form",
+      "source": "Violates dust_reduces_friction (mu_dust <= mu_clean) when mu_dust = 0.85 > mu_clean = 0.60",
+      "state": {
+        "z_slip": 0.0,
+        "v_slip": 0.0,
+        "c_dust": 0.5,
+        "part_slipped": 0
+      },
+      "param": {
+        "m_obj": 5.0,
+        "mu_clean": 0.6,
+        "mu_dust": 0.85,
+        "k_wipe": 5.0,
+        "b_pad": 20.0,
+        "c_stick": 20000.0,
+        "dt": 0.01
+      },
+      "action": {
+        "F_clamp": 200.0,
+        "F_load": 50.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "z_slip": 0.0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "z_slip": 0
+      }
+    }
+  ]
+}

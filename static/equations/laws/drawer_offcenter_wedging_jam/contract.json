@@ -1,0 +1,548 @@
+{
+  "format": "leapsim-law/1",
+  "name": "drawer_offcenter_wedging_jam",
+  "title": "Off-center drawer or prismatic slide two-point yaw wedging and compliant hand-to-slide axial lag",
+  "about": "One-step drawer/prismatic runner position y_slide, velocity v_slide, and compliant wrist axial lag e_lag under hand speed v_hand applied at lateral grasp eccentricity e_offset.",
+  "frame": "Coordinate +y_slide (m) is axial pull-out travel; e_lag = y_hand - y_slide (m) stretches compliant wrist/pad stiffness k_wrist; e_offset (m) is lateral grasp eccentricity from rail centerline.",
+  "limits": [
+    "Rigid drawer box cocking across small guide clearance without structural rail plastic buckling",
+    "Engagement length L_guide >= 0.02 m before drawer completely drops out of cabinet runners",
+    "Time step resolves explicit off-center wall-friction feedback 2.125*dt^2*k_wrist*mu_rail*|e_offset| <= m_slide*L_guide"
+  ],
+  "const": {
+    "y_min_c": [
+      "m",
+      -0.3,
+      "minimum drawer slide position"
+    ],
+    "y_max_c": [
+      "m",
+      0.3,
+      "maximum drawer slide position"
+    ],
+    "v_min_c": [
+      "m/s",
+      -1.0,
+      "minimum drawer slide velocity"
+    ],
+    "v_max_c": [
+      "m/s",
+      1.0,
+      "maximum drawer slide velocity"
+    ],
+    "lag_min_c": [
+      "m",
+      -0.02,
+      "minimum compliant hand-to-slide axial lag"
+    ],
+    "lag_max_c": [
+      "m",
+      0.02,
+      "maximum compliant hand-to-slide axial lag"
+    ],
+    "F_jam_c": [
+      "N",
+      8.0,
+      "bilateral two-point wall force-imbalance jam threshold (Lei et al. 2026 Sec. IV-D)"
+    ],
+    "F_wrist_max_c": [
+      "N",
+      400.0,
+      "upper range bound on compliant wrist pull force"
+    ],
+    "F_wall_max_c": [
+      "N",
+      10000.0,
+      "upper range bound on two-point normal wall reaction"
+    ],
+    "P_max_c": [
+      "W",
+      10000.0,
+      "upper range bound on wedging rail dissipation power"
+    ]
+  },
+  "state": {
+    "y_slide": [
+      "m",
+      -0.3,
+      0.3,
+      "drawer or prismatic runner axial displacement"
+    ],
+    "v_slide": [
+      "m/s",
+      -1.0,
+      1.0,
+      "drawer or prismatic runner axial velocity"
+    ],
+    "e_lag": [
+      "m",
+      -0.02,
+      0.02,
+      "compliant hand-to-slide axial motion-transfer lag"
+    ]
+  },
+  "param": {
+    "m_slide": [
+      "kg",
+      0.2,
+      25.0,
+      "drawer and contents moving mass"
+    ],
+    "k_wrist": [
+      "N/m",
+      500.0,
+      20000.0,
+      "compliant wrist and fingertip axial shear stiffness"
+    ],
+    "L_guide": [
+      "m",
+      0.02,
+      0.4,
+      "engaged rail guide overlap length"
+    ],
+    "tau_clear": [
+      "N*m",
+      0.01,
+      2.0,
+      "centering yaw clearance moment before two-point corner contact"
+    ],
+    "F_f0": [
+      "N",
+      0.5,
+      40.0,
+      "aligned single-track baseline sliding friction"
+    ],
+    "mu_rail": [
+      "1",
+      0.1,
+      0.8,
+      "two-point corner-to-rail Coulomb wedging friction coefficient"
+    ],
+    "c_rail": [
+      "N*s/m",
+      1.0,
+      200.0,
+      "rail viscous damping"
+    ],
+    "c_stick": [
+      "N*s/m",
+      500.0,
+      100000.0,
+      "viscous-Coulomb rail stick regularization slope"
+    ],
+    "dt": [
+      "s",
+      1e-05,
+      0.05,
+      "time step"
+    ]
+  },
+  "action": {
+    "v_hand": [
+      "m/s",
+      -1.0,
+      1.0,
+      "commanded robot hand axial pull or push velocity"
+    ],
+    "e_offset": [
+      "m",
+      -0.25,
+      0.25,
+      "lateral handle grasp eccentricity from drawer centerline"
+    ]
+  },
+  "observable": {
+    "F_wrist": [
+      "N",
+      "axial compliant wrist force k_wrist*next.e_lag"
+    ],
+    "F_wall": [
+      "N",
+      "two-point diagonal rail normal contact reaction force"
+    ],
+    "F_fric": [
+      "N",
+      "actual rail sliding and wedging friction force opposing motion"
+    ],
+    "P_diss": [
+      "W",
+      "rail wedging friction and viscous power dissipated"
+    ]
+  },
+  "event": {
+    "wedge_jam": [
+      "next.F_wall >= F_jam_c",
+      "two-point wall reaction reached 8 N jamming force-imbalance threshold"
+    ]
+  },
+  "let": [
+    [
+      "Fwall_val",
+      "N",
+      "(2.0/L_guide)*max(0.0, abs(k_wrist*e_lag*e_offset) - tau_clear)"
+    ],
+    [
+      "F_lim",
+      "N",
+      "F_f0 + mu_rail*Fwall_val"
+    ],
+    [
+      "A_sl",
+      "kg",
+      "m_slide + dt*c_rail + dt**2*k_wrist"
+    ],
+    [
+      "R_sl",
+      "N*s",
+      "m_slide*v_slide + dt*k_wrist*(e_lag + dt*v_hand)"
+    ],
+    [
+      "F_st",
+      "N",
+      "c_stick*R_sl/(A_sl + dt*c_stick)"
+    ],
+    [
+      "Ff_val",
+      "N",
+      "min(F_lim, max(-F_lim, F_st))"
+    ],
+    [
+      "v_next",
+      "m/s",
+      "(R_sl - dt*Ff_val)/A_sl"
+    ],
+    [
+      "r_v",
+      "m/s^2",
+      "(k_wrist*(e_lag + dt*v_hand) - Ff_val - (c_rail + dt*k_wrist)*v_slide)/A_sl"
+    ],
+    [
+      "r_y",
+      "m/s",
+      "v_next"
+    ],
+    [
+      "r_lag",
+      "m/s",
+      "v_hand - v_next"
+    ],
+    [
+      "lag_next",
+      "m",
+      "e_lag + dt*r_lag"
+    ],
+    [
+      "Fwr_val",
+      "N",
+      "k_wrist*lag_next"
+    ]
+  ],
+  "rate": {
+    "y_slide": "r_y",
+    "v_slide": "r_v",
+    "e_lag": "r_lag"
+  },
+  "observe": {
+    "F_wrist": "Fwr_val",
+    "F_wall": "Fwall_val",
+    "F_fric": "Ff_val",
+    "P_diss": "Ff_val*v_next + c_rail*v_next**2"
+  },
+  "require": [
+    [
+      "wall_feedback_step_stability",
+      "2.125*dt**2*k_wrist*mu_rail*abs(e_offset) <= m_slide*L_guide"
+    ],
+    [
+      "post_step_y_floor",
+      "y_min_c - y_slide <= dt*r_y"
+    ],
+    [
+      "post_step_y_ceiling",
+      "dt*r_y <= y_max_c - y_slide"
+    ],
+    [
+      "post_step_v_floor",
+      "v_min_c - v_slide <= dt*r_v"
+    ],
+    [
+      "post_step_v_ceiling",
+      "dt*r_v <= v_max_c - v_slide"
+    ],
+    [
+      "post_step_lag_floor",
+      "lag_min_c - e_lag <= dt*r_lag"
+    ],
+    [
+      "post_step_lag_ceiling",
+      "dt*r_lag <= lag_max_c - e_lag"
+    ]
+  ],
+  "conserve": [
+    [
+      "slide_linear_momentum",
+      "N*s",
+      "m_slide*v_slide",
+      "dt*(next.F_wrist - next.F_fric - c_rail*next.v_slide)"
+    ],
+    [
+      "slide_travel_kinematics",
+      "m",
+      "y_slide",
+      "dt*next.v_slide"
+    ],
+    [
+      "hand_to_slide_lag_kinematics",
+      "m",
+      "y_slide + e_lag",
+      "dt*v_hand"
+    ]
+  ],
+  "ensure": [
+    [
+      "state_and_observable_ranges",
+      "y_min_c <= next.y_slide and next.y_slide <= y_max_c and v_min_c <= next.v_slide and next.v_slide <= v_max_c and lag_min_c <= next.e_lag and next.e_lag <= lag_max_c and -F_wrist_max_c <= next.F_wrist and next.F_wrist <= F_wrist_max_c and 0.0 <= next.F_wall and next.F_wall <= F_wall_max_c and -(F_f0 + mu_rail*next.F_wall) <= next.F_fric and next.F_fric <= F_f0 + mu_rail*next.F_wall and 0.0 <= next.P_diss and next.P_diss <= P_max_c"
+    ],
+    [
+      "wedging_wall_and_wrist_closure",
+      "next.F_wrist <= k_wrist*next.e_lag and k_wrist*next.e_lag <= next.F_wrist and next.F_wall <= (2.0/L_guide)*max(0.0, abs(k_wrist*e_lag*e_offset) - tau_clear) and (2.0/L_guide)*max(0.0, abs(k_wrist*e_lag*e_offset) - tau_clear) <= next.F_wall and next.F_fric <= min(F_f0 + mu_rail*next.F_wall, max(-(F_f0 + mu_rail*next.F_wall), c_stick*next.v_slide)) and min(F_f0 + mu_rail*next.F_wall, max(-(F_f0 + mu_rail*next.F_wall), c_stick*next.v_slide)) <= next.F_fric"
+    ],
+    [
+      "dissipation_constitutive_closure",
+      "next.P_diss <= next.F_fric*next.v_slide + c_rail*next.v_slide**2 and next.F_fric*next.v_slide + c_rail*next.v_slide**2 <= next.P_diss"
+    ],
+    [
+      "energy_never_made_from_nothing",
+      "0.5*m_slide*next.v_slide**2 + 0.5*k_wrist*next.e_lag**2 - (0.5*m_slide*v_slide**2 + 0.5*k_wrist*e_lag**2) <= dt*next.F_wrist*v_hand - dt*next.P_diss"
+    ],
+    [
+      "wedge_event_latch_and_trigger",
+      "wedge_jam <= next.wedge_jam and next.wedge_jam <= 1 and (next.F_wall < F_jam_c or next.wedge_jam >= 1) and (next.F_wall >= F_jam_c or next.wedge_jam <= wedge_jam)"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "exact_lei2026_1p25mm_centered_dynamic_lag_glide",
+      "kind": "closed_form",
+      "source": "Exact centered steady pull matching Lei et al. 2026 (arXiv:2611.37232v1 Table II Dynamic mean axial lag = 1.25 mm): e_offset = 0 -> F_wall = 0, e_lag = 0.00125 m at k_wrist = 4000 N/m (F_wrist = 5.0 N), F_f0 = 3.0 N, c_rail = 20 N*s/m, v_slide = v_hand = 0.10 m/s -> r_v = 0, r_lag = 0 exact",
+      "state": {
+        "y_slide": 0.05,
+        "v_slide": 0.1,
+        "e_lag": 0.00125,
+        "wedge_jam": 0
+      },
+      "param": {
+        "m_slide": 3.0,
+        "k_wrist": 4000.0,
+        "L_guide": 0.12,
+        "tau_clear": 0.15,
+        "F_f0": 3.0,
+        "mu_rail": 0.35,
+        "c_rail": 20.0,
+        "c_stick": 15000.0,
+        "dt": 0.01
+      },
+      "action": {
+        "v_hand": 0.1,
+        "e_offset": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "y_slide": 0.051,
+        "v_slide": 0.1,
+        "e_lag": 0.00125,
+        "F_wrist": 5.0,
+        "F_wall": 0.0,
+        "F_fric": 3.0,
+        "P_diss": 0.5,
+        "wedge_jam": 0
+      },
+      "tolerance": {
+        "y_slide": 1e-12,
+        "v_slide": 1e-12,
+        "e_lag": 1e-12,
+        "F_wrist": 5e-11,
+        "F_wall": 1e-12,
+        "F_fric": 3e-11,
+        "P_diss": 5e-12,
+        "wedge_jam": 0
+      }
+    },
+    {
+      "name": "lei2026_4p4mm_offcenter_pull_8N_wall_jam",
+      "kind": "closed_form",
+      "source": "Lei et al. 2026 Table II Fixed-96 axial lag (4.40 mm) with off-center corner pull e_offset = +0.16 m over L_guide = 0.15 m producing F_wall > 8.0 N bilateral force imbalance -> wedge_jam = 1 and motion-transfer stall",
+      "state": {
+        "y_slide": 0.12,
+        "v_slide": 0.01,
+        "e_lag": 0.0044,
+        "wedge_jam": 0
+      },
+      "param": {
+        "m_slide": 4.5,
+        "k_wrist": 5000.0,
+        "L_guide": 0.15,
+        "tau_clear": 0.2,
+        "F_f0": 4.0,
+        "mu_rail": 0.45,
+        "c_rail": 30.0,
+        "c_stick": 20000.0,
+        "dt": 0.005
+      },
+      "action": {
+        "v_hand": 0.25,
+        "e_offset": 0.16
+      },
+      "steps": 1,
+      "value": {
+        "y_slide": 0.120069790575916,
+        "v_slide": 0.0139581151832461,
+        "e_lag": 0.00558020942408377,
+        "F_wrist": 27.9010471204188,
+        "F_wall": 44.2666666666667,
+        "F_fric": 23.92,
+        "P_diss": 0.339722984567309,
+        "wedge_jam": 1
+      },
+      "tolerance": {
+        "y_slide": 1.200698e-12,
+        "v_slide": 1e-12,
+        "e_lag": 1e-12,
+        "F_wrist": 2.790105e-10,
+        "F_wall": 4.426667e-10,
+        "F_fric": 2.392e-10,
+        "P_diss": 3.39723e-12,
+        "wedge_jam": 0
+      }
+    },
+    {
+      "name": "negative_offcenter_push_in_opposite_corner",
+      "kind": "closed_form",
+      "source": "Reverse push-in (y_slide < 0, v_slide < 0, e_lag = -0.00312 m matching Table II 3.12 mm Fixed-30 lag, e_offset = +0.08 m so e_lag*e_offset < 0) exercising negative abs() argument and strictly saturating -F_lim without reaching 8 N",
+      "state": {
+        "y_slide": -0.06,
+        "v_slide": -0.15,
+        "e_lag": -0.00312,
+        "wedge_jam": 0
+      },
+      "param": {
+        "m_slide": 2.5,
+        "k_wrist": 3000.0,
+        "L_guide": 0.2,
+        "tau_clear": 0.35,
+        "F_f0": 2.5,
+        "mu_rail": 0.3,
+        "c_rail": 15.0,
+        "c_stick": 12000.0,
+        "dt": 0.008
+      },
+      "action": {
+        "v_hand": -0.2,
+        "e_offset": 0.08
+      },
+      "steps": 1,
+      "value": {
+        "y_slide": -0.0613050036984353,
+        "v_slide": -0.16312546230441,
+        "e_lag": -0.00341499630156472,
+        "F_wrist": -10.2449889046942,
+        "F_wall": 3.988,
+        "F_fric": -3.6964,
+        "P_diss": 1.00212570564243,
+        "wedge_jam": 0
+      },
+      "tolerance": {
+        "y_slide": 1e-12,
+        "v_slide": 1.631255e-12,
+        "e_lag": 1e-12,
+        "F_wrist": 1.024499e-10,
+        "F_wall": 3.988e-11,
+        "F_fric": 3.6964e-11,
+        "P_diss": 1.002126e-11,
+        "wedge_jam": 0
+      }
+    },
+    {
+      "name": "latched_wedge_jam_persistence_after_recentering",
+      "kind": "closed_form",
+      "source": "Previously latched wedge_jam = 1 persists after tactile recentering sets e_offset = -0.01 m and F_wall drops to 0 N",
+      "state": {
+        "y_slide": 0.08,
+        "v_slide": 0.0,
+        "e_lag": 0.0002,
+        "wedge_jam": 1
+      },
+      "param": {
+        "m_slide": 2.0,
+        "k_wrist": 3500.0,
+        "L_guide": 0.15,
+        "tau_clear": 0.25,
+        "F_f0": 2.0,
+        "mu_rail": 0.25,
+        "c_rail": 12.0,
+        "c_stick": 10000.0,
+        "dt": 0.002
+      },
+      "action": {
+        "v_hand": 0.01,
+        "e_offset": -0.01
+      },
+      "steps": 1,
+      "value": {
+        "y_slide": 0.0800001397585988,
+        "v_slide": 6.98792993919593e-05,
+        "e_lag": 0.000219860241401216,
+        "F_wrist": 0.769510844904256,
+        "F_wall": 0.0,
+        "F_fric": 0.698792993919593,
+        "P_diss": 4.8889762232913e-05,
+        "wedge_jam": 1
+      },
+      "tolerance": {
+        "y_slide": 1e-12,
+        "v_slide": 1e-12,
+        "e_lag": 1e-12,
+        "F_wrist": 7.695108e-12,
+        "F_wall": 1e-12,
+        "F_fric": 6.98793e-12,
+        "P_diss": 1e-12,
+        "wedge_jam": 0
+      }
+    },
+    {
+      "name": "refused_excessive_wrist_lag_overload",
+      "kind": "closed_form",
+      "source": "Violates post_step_lag_ceiling (dt*r_lag <= lag_max_c - e_lag) when wedged slide sits at e_lag = 0.019 m while hand pulls at v_hand = 0.8 m/s over dt = 0.02 s",
+      "state": {
+        "y_slide": 0.1,
+        "v_slide": 0.0,
+        "e_lag": 0.019,
+        "wedge_jam": 1
+      },
+      "param": {
+        "m_slide": 5.0,
+        "k_wrist": 5000.0,
+        "L_guide": 0.2,
+        "tau_clear": 0.1,
+        "F_f0": 5.0,
+        "mu_rail": 0.4,
+        "c_rail": 30.0,
+        "c_stick": 20000.0,
+        "dt": 0.02
+      },
+      "action": {
+        "v_hand": 0.8,
+        "e_offset": 0.05
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "y_slide": 0.1
+      },
+      "tolerance": {
+        "invalid": 0,
+        "y_slide": 0
+      }
+    }
+  ]
+}

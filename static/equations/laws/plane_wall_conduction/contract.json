@@ -1,0 +1,228 @@
+{
+  "format": "leapsim-law/1",
+  "name": "plane_wall_conduction",
+  "title": "Heat flow through a plane wall",
+  "about": "The linear temperature profile gives a uniform signed heat flux. Multiplication by area gives the heat rate and the temperature response sets the conductance. Source: Ling, Sanny and Moebs, OpenStax University Physics Volume 2, §1.6 eq 1.9 P=kA(Th-Tc)/d at https://openstax.org/books/university-physics-volume-2/pages/1-6-mechanisms-of-heat-transfer",
+  "frame": "Heat flow and flux are positive from the left face to the right face. Reversing the temperature difference reverses both.",
+  "limits": [
+    "One-dimensional steady conduction. Both faces are isothermal. No internal source, storage or lateral heat loss.",
+    "Each conductivity is positive, constant and isotropic. Surface radiation, convection and contact resistance are excluded."
+  ],
+  "param": {
+    "area": [
+      "m^2",
+      0.001,
+      1,
+      "cross-sectional area normal to heat flow"
+    ],
+    "depth": [
+      "m",
+      0.001,
+      0.25,
+      "layer thickness"
+    ],
+    "conductivity": [
+      "W/(m*K)",
+      0.02,
+      10,
+      "constant thermal conductivity"
+    ]
+  },
+  "action": {
+    "left": [
+      "K",
+      250,
+      500,
+      "left boundary temperature"
+    ],
+    "right": [
+      "K",
+      250,
+      500,
+      "right boundary temperature"
+    ]
+  },
+  "observable": {
+    "flux": [
+      "W/m^2",
+      "heat rate per unit area"
+    ],
+    "heat_rate": [
+      "W",
+      "net heat rate"
+    ],
+    "conductance": [
+      "W/K",
+      "thermal conductance"
+    ]
+  },
+  "observe": {
+    "flux": "conductivity*(left-right)/depth",
+    "heat_rate": "area*conductivity*(left-right)/depth",
+    "conductance": "area*conductivity/depth"
+  },
+  "cases": [
+    {
+      "name": "independent case 1",
+      "kind": "closed_form",
+      "source": "The wall has resistance 0.1 K/W. A 15 K increase toward the right drives 150 W toward the left over 0.04 square metre.",
+      "param": {
+        "area": 0.04,
+        "depth": 0.002,
+        "conductivity": 0.5
+      },
+      "action": {
+        "left": 285,
+        "right": 300
+      },
+      "value": {
+        "flux": -3750,
+        "heat_rate": -150,
+        "conductance": 10
+      },
+      "tolerance": {
+        "flux": 1e-08,
+        "heat_rate": 1e-08,
+        "conductance": 1e-09
+      }
+    },
+    {
+      "name": "independent case 2",
+      "kind": "closed_form",
+      "source": "Equal face temperatures give zero net transfer without changing the conductance.",
+      "param": {
+        "area": 0.04,
+        "depth": 0.002,
+        "conductivity": 0.5
+      },
+      "action": {
+        "left": 300,
+        "right": 300
+      },
+      "value": {
+        "flux": 0,
+        "heat_rate": 0,
+        "conductance": 10
+      },
+      "tolerance": {
+        "flux": 1e-08,
+        "heat_rate": 1e-08,
+        "conductance": 1e-09
+      }
+    },
+    {
+      "name": "independent case 3",
+      "kind": "closed_form",
+      "source": "Reverse the gradient at fixed resistance and area. The 150 W rate is now positive.",
+      "param": {
+        "area": 0.04,
+        "depth": 0.002,
+        "conductivity": 0.5
+      },
+      "action": {
+        "left": 315,
+        "right": 300
+      },
+      "value": {
+        "flux": 3750,
+        "heat_rate": 150,
+        "conductance": 10
+      },
+      "tolerance": {
+        "flux": 1e-08,
+        "heat_rate": 1e-08,
+        "conductance": 1e-09
+      }
+    },
+    {
+      "name": "independent case 4",
+      "kind": "closed_form",
+      "source": "The temperature drops by 500 K per metre. This material then transmits 1000 W per square metre over one tenth of a square metre.",
+      "param": {
+        "area": 0.1,
+        "depth": 0.05,
+        "conductivity": 2
+      },
+      "action": {
+        "left": 325,
+        "right": 300
+      },
+      "value": {
+        "flux": 1000,
+        "heat_rate": 100,
+        "conductance": 4
+      },
+      "tolerance": {
+        "flux": 1e-08,
+        "heat_rate": 1e-08,
+        "conductance": 1e-09
+      }
+    },
+    {
+      "name": "invalid area",
+      "kind": "closed_form",
+      "source": "Outside the stated range of area. Reject before evaluating the observable.",
+      "param": {
+        "area": 0,
+        "depth": 0.002,
+        "conductivity": 0.5
+      },
+      "action": {
+        "left": 285,
+        "right": 300
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "invalid depth",
+      "kind": "closed_form",
+      "source": "Outside the stated range of depth. Reject before evaluating the observable.",
+      "param": {
+        "area": 0.04,
+        "depth": 0,
+        "conductivity": 0.5
+      },
+      "action": {
+        "left": 285,
+        "right": 300
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "invalid conductivity",
+      "kind": "closed_form",
+      "source": "Outside the stated range of conductivity. Reject before evaluating the observable.",
+      "param": {
+        "area": 0.04,
+        "depth": 0.002,
+        "conductivity": 0
+      },
+      "action": {
+        "left": 285,
+        "right": 300
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    }
+  ],
+  "ensure": [
+    [
+      "positive conductance",
+      "next.conductance > 0"
+    ]
+  ]
+}

@@ -1,0 +1,520 @@
+{
+  "format": "leapsim-law/1",
+  "name": "wet_microhex_pad_friction",
+  "title": "Micro-hexagonal elastomer pad squeeze-channel water drainage and wet-to-dry friction recovery",
+  "about": "One-step tangential pad velocity v_pad, interfacial water film thickness h_water, and frictional dissipation E_diss of a micro-hexagonal patterned elastomer pad draining trapped water into micro-channels using subtraction-free positive-cone midpoint film thickness h_mid.",
+  "frame": "Tangential slip velocity v_pad >= 0 is along +x under pulling load F_pull >= 0 and compressive normal force F_normal > 0; water film h_water > 0 drains perpendicular to contact plane toward humidity-adsorbed floor h_eq = h_ads*rh_amb.",
+  "limits": [
+    "Unidirectional forward pad slip v_pad >= 0 without stick-slip reversal",
+    "Newtonian thin water film in laminar squeeze-channel and Couette shear regime",
+    "Isothermal room-temperature wet contact above freezing"
+  ],
+  "const": {
+    "v_min_c": [
+      "m/s",
+      0.0,
+      "minimum pad slip speed"
+    ],
+    "v_max_c": [
+      "m/s",
+      5.0,
+      "maximum pad slip speed"
+    ],
+    "h_min_c": [
+      "m",
+      1e-08,
+      "minimum adsorbed water film floor"
+    ],
+    "h_max_c": [
+      "m",
+      0.0005,
+      "maximum initial flooded water film"
+    ],
+    "E_max_c": [
+      "J",
+      100000.0,
+      "maximum cumulative frictional energy dissipated"
+    ]
+  },
+  "state": {
+    "v_pad": [
+      "m/s",
+      0.0,
+      5.0,
+      "tangential pad sliding velocity"
+    ],
+    "h_water": [
+      "m",
+      1e-08,
+      0.0005,
+      "trapped interfacial water film thickness"
+    ],
+    "E_diss": [
+      "J",
+      0.0,
+      100000.0,
+      "cumulative asperity and viscous shear energy dissipated"
+    ]
+  },
+  "param": {
+    "m_pad": [
+      "kg",
+      0.05,
+      200.0,
+      "effective moving mass of gripper finger or foot"
+    ],
+    "A_pad": [
+      "m^2",
+      1e-05,
+      0.05,
+      "apparent elastomer pad contact area"
+    ],
+    "mu_dry": [
+      "1",
+      0.2,
+      2.5,
+      "dry boundary friction coefficient of elastomer"
+    ],
+    "alpha_pil": [
+      "1",
+      0.3,
+      1.0,
+      "fractional pillar top contact area (1.0 for flat untextured pad)"
+    ],
+    "kappa_ch": [
+      "1/(N*s)",
+      0.001,
+      5.0,
+      "micro-channel squeeze-out hydraulic conductance per unit load"
+    ],
+    "h_star": [
+      "m",
+      5e-07,
+      2e-05,
+      "asperity breakthrough film thickness"
+    ],
+    "h_ads": [
+      "m",
+      2e-08,
+      5e-07,
+      "adsorbed monolayer film scale at 100% RH"
+    ],
+    "h_rough": [
+      "m",
+      1e-07,
+      2e-05,
+      "hydrodynamic roughness shear floor"
+    ],
+    "mu_water": [
+      "Pa*s",
+      0.0005,
+      0.005,
+      "dynamic viscosity of interfacial water"
+    ],
+    "dt": [
+      "s",
+      0.0001,
+      0.5,
+      "time step"
+    ]
+  },
+  "action": {
+    "F_pull": [
+      "N",
+      0.0,
+      500.0,
+      "applied tangential pulling force"
+    ],
+    "F_normal": [
+      "N",
+      0.5,
+      500.0,
+      "compressive normal contact force"
+    ],
+    "rh_amb": [
+      "1",
+      0.05,
+      1.0,
+      "ambient relative humidity fraction"
+    ]
+  },
+  "observable": {
+    "phi_boundary": [
+      "1",
+      "fractional dry boundary asperity engagement"
+    ],
+    "F_fric": [
+      "N",
+      "total midpoint tangential friction force"
+    ],
+    "cof": [
+      "1",
+      "effective dynamic coefficient of friction F_fric/F_normal"
+    ]
+  },
+  "event": {
+    "boundary_restored": [
+      "next.h_water <= h_star",
+      "water film drained below asperity breakthrough thickness h_star"
+    ]
+  },
+  "let": [
+    [
+      "h_eq",
+      "m",
+      "h_ads*rh_amb"
+    ],
+    [
+      "r_dr",
+      "1/s",
+      "kappa_ch*F_normal"
+    ],
+    [
+      "h_mid",
+      "m",
+      "(h_water + 0.5*dt*r_dr*h_eq)/(1 + 0.5*dt*r_dr)"
+    ],
+    [
+      "dh",
+      "m",
+      "dt*r_dr*(h_eq - h_water)/(1 + 0.5*dt*r_dr)"
+    ],
+    [
+      "h_next",
+      "m",
+      "h_water + dh"
+    ],
+    [
+      "phi_b",
+      "1",
+      "h_star**2/(h_star**2 + h_mid**2)"
+    ],
+    [
+      "F_asp",
+      "N",
+      "mu_dry*alpha_pil*phi_b*F_normal"
+    ],
+    [
+      "R_visc",
+      "N*s/m",
+      "mu_water*A_pad/(h_mid + h_rough)"
+    ],
+    [
+      "dv",
+      "m/s",
+      "dt*(F_pull - F_asp - R_visc*v_pad)/(m_pad + 0.5*dt*R_visc)"
+    ],
+    [
+      "v_next",
+      "m/s",
+      "v_pad + dv"
+    ],
+    [
+      "v_mid",
+      "m/s",
+      "v_pad + 0.5*dv"
+    ],
+    [
+      "F_tot",
+      "N",
+      "F_asp + R_visc*v_mid"
+    ],
+    [
+      "cof_val",
+      "1",
+      "F_tot/F_normal"
+    ],
+    [
+      "dE",
+      "J",
+      "dt*F_tot*v_mid"
+    ],
+    [
+      "E_next",
+      "J",
+      "E_diss + dE"
+    ]
+  ],
+  "next": {
+    "v_pad": "v_next",
+    "h_water": "h_next",
+    "E_diss": "E_next"
+  },
+  "observe": {
+    "phi_boundary": "phi_b",
+    "F_fric": "F_tot",
+    "cof": "cof_val"
+  },
+  "require": [
+    [
+      "stable_squeeze_drainage_step",
+      "dt*r_dr <= 2"
+    ],
+    [
+      "post_step_h_within_range",
+      "h_min_c - h_water <= dh and dh <= h_max_c - h_water"
+    ],
+    [
+      "post_step_v_within_range",
+      "v_min_c - v_pad <= dv and dv <= v_max_c - v_pad"
+    ],
+    [
+      "post_step_E_within_range",
+      "dE <= E_max_c - E_diss"
+    ]
+  ],
+  "conserve": [
+    [
+      "pad_tangential_momentum",
+      "kg*m/s",
+      "m_pad*v_pad",
+      "dt*(F_pull - next.F_fric)"
+    ],
+    [
+      "pad_frictional_dissipation",
+      "J",
+      "E_diss",
+      "0.5*dt*next.F_fric*(v_pad + next.v_pad)"
+    ]
+  ],
+  "ensure": [
+    [
+      "film_and_speed_in_bounds",
+      "h_min_c <= next.h_water and next.h_water <= h_max_c and v_min_c <= next.v_pad and next.v_pad <= v_max_c and E_diss <= next.E_diss and next.E_diss <= E_max_c"
+    ],
+    [
+      "hydrodynamic_film_screening_decay",
+      "0 < next.phi_boundary and next.phi_boundary < 1 and (h_water + next.h_water)**2*next.phi_boundary < 4*h_star**2"
+    ],
+    [
+      "solid_pillar_fraction_friction_ceiling",
+      "2*h_rough*next.F_fric <= 2*h_rough*mu_dry*alpha_pil*F_normal + mu_water*A_pad*(v_pad + next.v_pad)"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "qatmeera_wet_flat_pad_hydroplaning",
+      "kind": "closed_form",
+      "source": "Qatmeera et al. 2024 (PMC11430730): untextured flat PVS pad (alpha_pil = 1.0, kappa_ch = 0.01) trapped in 8 um water film hydroplaning at COF = 0.0713 (F_fric = 0.356 N)",
+      "state": {
+        "v_pad": 0.0075,
+        "h_water": 8e-06,
+        "E_diss": 0.0,
+        "boundary_restored": 0
+      },
+      "param": {
+        "m_pad": 0.5,
+        "A_pad": 3.85e-05,
+        "mu_dry": 1.2,
+        "alpha_pil": 1.0,
+        "kappa_ch": 0.01,
+        "h_star": 2e-06,
+        "h_ads": 1e-07,
+        "h_rough": 1e-06,
+        "mu_water": 0.001,
+        "dt": 0.2
+      },
+      "action": {
+        "F_pull": 6.5,
+        "F_normal": 5.0,
+        "rh_amb": 0.37
+      },
+      "steps": 1,
+      "value": {
+        "v_pad": 2.4628755841090464,
+        "h_water": 7.920766169154229e-06,
+        "E_diss": 0.08931915647076107,
+        "phi_boundary": 0.059375636515581,
+        "F_fric": 0.36156103972738407,
+        "cof": 0.07231220794547681,
+        "boundary_restored": 0
+      },
+      "tolerance": {
+        "v_pad": 1.23e-10,
+        "h_water": 1e-11,
+        "E_diss": 1e-11,
+        "phi_boundary": 1e-11,
+        "F_fric": 1.81e-11,
+        "cof": 1e-11,
+        "boundary_restored": 0
+      }
+    },
+    {
+      "name": "qatmeera_50um_microhex_channel_recovery",
+      "kind": "closed_form",
+      "source": "Qatmeera et al. 2024 (PMC11430730): 50 um micro-hexagonal PVS pad (alpha_pil = 0.75, kappa_ch = 1.05) draining film from 4.0 um to 0.508 um < h_star = 2 um (COF = 0.397) near dt*r_dr = 2",
+      "state": {
+        "v_pad": 0.0075,
+        "h_water": 4e-06,
+        "E_diss": 0.0,
+        "boundary_restored": 0
+      },
+      "param": {
+        "m_pad": 0.5,
+        "A_pad": 3.85e-05,
+        "mu_dry": 1.2,
+        "alpha_pil": 0.75,
+        "kappa_ch": 1.05,
+        "h_star": 2e-06,
+        "h_ads": 1e-07,
+        "h_rough": 1e-06,
+        "mu_water": 0.001,
+        "dt": 0.37
+      },
+      "action": {
+        "F_pull": 3.0,
+        "F_normal": 5.0,
+        "rh_amb": 0.37
+      },
+      "steps": 1,
+      "value": {
+        "v_pad": 0.5986591318559255,
+        "h_water": 9.47989854153456e-08,
+        "E_diss": 0.24683419164141604,
+        "phi_boundary": 0.488290507805656,
+        "F_fric": 2.2011363083028037,
+        "cof": 0.4402272616605607,
+        "boundary_restored": 1
+      },
+      "tolerance": {
+        "v_pad": 2.99e-11,
+        "h_water": 1e-11,
+        "E_diss": 1.23e-11,
+        "phi_boundary": 2.44e-11,
+        "F_fric": 1.1e-10,
+        "cof": 2.2e-11,
+        "boundary_restored": 0
+      }
+    },
+    {
+      "name": "exact_half_breakthrough_midpoint",
+      "kind": "closed_form",
+      "source": "Exact rational midpoint h_mid = (2.975e-6 + 0.025e-6)/1.5 = 2.0e-6 m = h_star giving phi_boundary = 1/2 = 0.5 exact and boundary_restored = 1",
+      "state": {
+        "v_pad": 0.1,
+        "h_water": 2.975e-06,
+        "E_diss": 0.0,
+        "boundary_restored": 0
+      },
+      "param": {
+        "m_pad": 1.0,
+        "A_pad": 0.0001,
+        "mu_dry": 1.0,
+        "alpha_pil": 0.8,
+        "kappa_ch": 0.5,
+        "h_star": 2e-06,
+        "h_ads": 1e-07,
+        "h_rough": 2e-06,
+        "mu_water": 0.001,
+        "dt": 0.5
+      },
+      "action": {
+        "F_pull": 2.5,
+        "F_normal": 4.0,
+        "rh_amb": 0.5
+      },
+      "steps": 1,
+      "value": {
+        "v_pad": 0.5459627329192547,
+        "h_water": 1.025e-06,
+        "E_diss": 0.25968905520620345,
+        "phi_boundary": 0.5,
+        "F_fric": 1.6080745341614906,
+        "cof": 0.40201863354037265,
+        "boundary_restored": 1
+      },
+      "tolerance": {
+        "v_pad": 2.73e-11,
+        "h_water": 1e-11,
+        "E_diss": 1.3e-11,
+        "phi_boundary": 2.5e-11,
+        "F_fric": 8.04e-11,
+        "cof": 2.01e-11,
+        "boundary_restored": 0
+      }
+    },
+    {
+      "name": "microchannel_squeeze_film_drainage_ode",
+      "kind": "closed_form",
+      "source": "Exact continuous-time analytical ODE solution of dh_water/dt = -kappa_ch*F_normal*(h_water - h_ads*rh_amb) under constant normal load",
+      "state": {
+        "v_pad": 0.1,
+        "h_water": 1e-05,
+        "E_diss": 0.0,
+        "boundary_restored": 0
+      },
+      "param": {
+        "m_pad": 1.0,
+        "A_pad": 0.0001,
+        "mu_dry": 1.0,
+        "alpha_pil": 0.75,
+        "kappa_ch": 0.8,
+        "h_star": 2e-06,
+        "h_ads": 1e-07,
+        "h_rough": 1e-06,
+        "mu_water": 0.001,
+        "dt": 0.04
+      },
+      "action": {
+        "F_pull": 4.0,
+        "F_normal": 5.0,
+        "rh_amb": 0.4
+      },
+      "steps": 25,
+      "let": [
+        [
+          "heq",
+          "h_ads*rh_amb"
+        ],
+        [
+          "rdr",
+          "kappa_ch*F_normal"
+        ]
+      ],
+      "value": {
+        "h_water": "heq + (h_water - heq)*exp(-rdr*t)"
+      },
+      "tolerance": {
+        "h_water": 3e-08
+      },
+      "refine": 2,
+      "order": 0.9
+    },
+    {
+      "name": "refused_squeeze_drainage_step_above_2",
+      "kind": "closed_form",
+      "source": "violates stable_squeeze_drainage_step because dt*kappa_ch*F_normal = 0.4*1.05*5.0 = 2.10 > 2",
+      "state": {
+        "v_pad": 0.01,
+        "h_water": 8e-06,
+        "E_diss": 0.0
+      },
+      "param": {
+        "m_pad": 0.5,
+        "A_pad": 3.85e-05,
+        "mu_dry": 1.2,
+        "alpha_pil": 0.75,
+        "kappa_ch": 1.05,
+        "h_star": 2e-06,
+        "h_ads": 1e-07,
+        "h_rough": 1e-06,
+        "mu_water": 0.001,
+        "dt": 0.4
+      },
+      "action": {
+        "F_pull": 1.0,
+        "F_normal": 5.0,
+        "rh_amb": 0.37
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "v_pad": 0.01
+      },
+      "tolerance": {
+        "invalid": 0,
+        "v_pad": 0
+      }
+    }
+  ]
+}

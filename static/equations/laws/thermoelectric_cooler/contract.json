@@ -1,0 +1,103 @@
+{
+  "format": "leapsim-law/1",
+  "name": "thermoelectric_cooler",
+  "title": "Thermoelectric cooler between two lumped bodies",
+  "about": "The current moves heat from the cold to the hot side (Peltier heat alpha*T*I at each side). Joule heat goes half to each side, conduction flows back through the module. A heat sink cools the hot side, a load heats the cold side.",
+  "limits": [
+    "constant module values: no Thomson heat and no change of alpha, R, K with temperature",
+    "one temperature per side; no contact resistance inside the module",
+    "cooling direction only (current from 0 upwards)"
+  ],
+  "state": {
+    "Tc": ["K", 150, 450, "cold side temperature"],
+    "Th": ["K", 150, 600, "hot side temperature"]
+  },
+  "observable": {
+    "Qc": ["W", "heat taken from the cold side"],
+    "Pel": ["W", "electrical power"]
+  },
+  "param": {
+    "alpha": ["V/K", 0.0001, 0.5, "Seebeck coefficient of the module"],
+    "R": ["ohm", 0.001, 100, "electrical resistance of the module"],
+    "K": ["W/K", 0.0001, 50, "thermal conductance of the module"],
+    "Cc": ["J/K", 0.01, 100000, "heat capacity of the cold side"],
+    "Ch": ["J/K", 0.01, 100000, "heat capacity of the hot side"],
+    "G": ["W/K", 0, 1000, "conductance from the hot side to the ambient air"],
+    "Q": ["W", 0, 1000, "load on the cold side"],
+    "Ta": ["K", 200, 400, "temperature of the ambient air"],
+    "dt": ["s", 1e-6, 10, "time step"]
+  },
+  "action": {
+    "I": ["A", 0, 50, "current"]
+  },
+  "let": [
+    ["Joule", "W", "I**2*R"],
+    ["Back", "W", "K*(Th - Tc)"],
+    ["Pump", "W", "alpha*Tc*I - Joule/2 - Back"],
+    ["Reject", "W", "alpha*Th*I + Joule/2 - Back"]
+  ],
+  "rate": {
+    "Tc": "(Q - Pump)/Cc",
+    "Th": "(Reject - G*(Th - Ta))/Ch"
+  },
+  "observe": {
+    "Qc": "Pump",
+    "Pel": "alpha*I*(Th - Tc) + Joule"
+  },
+  "require": [
+    ["stable step, cold side", "dt*(alpha*I + K) <= Cc"],
+    ["stable step, hot side", "dt*(K + G - alpha*I) <= Ch"],
+    ["no thermal runaway", "K**2 <= (alpha*I + K)*(K + G - alpha*I)"]
+  ],
+  "conserve": [
+    ["energy", "J", "Cc*Tc + Ch*Th", "dt*(Q + next.Pel - G*(Th - Ta))"]
+  ],
+  "cases": [
+    {
+      "name": "steady state at four currents",
+      "kind": "closed_form",
+      "source": "steady energy balance of both sides, a linear 2x2 system solved by hand",
+      "param": {"alpha": 0.053, "R": 1.8, "K": 0.6, "Cc": 20, "Ch": 200, "G": 10, "Q": 10, "Ta": 298.15, "dt": 0.25},
+      "action": {"I": [0, 1, 3, 6]},
+      "state": {"Tc": 298.15, "Th": 298.15},
+      "steps": 8000,
+      "let": [
+        ["J", "I**2*R/2"],
+        ["det", "(alpha*I + K)*(K + G - alpha*I) - K**2"],
+        ["Tcold", "((Q + J)*(K + G - alpha*I) + K*(G*Ta + J))/det"],
+        ["Thot", "((alpha*I + K)*(G*Ta + J) + K*(Q + J))/det"]
+      ],
+      "value": {"Tc": "Tcold", "Th": "Thot", "Qc": "Q", "Pel": "G*(Thot - Ta) - Q"},
+      "tolerance": {"Tc": 1e-6, "Th": 1e-6, "Qc": 1e-6, "Pel": 1e-6}
+    },
+    {
+      "name": "largest temperature difference without load",
+      "kind": "closed_form",
+      "source": "textbook optimum: current alpha*Tc/R gives Th - Tc = Z*Tc**2/2 with Z = alpha**2/(K*R)",
+      "param": {"alpha": 0.053, "R": 1.8, "K": 0.6, "Cc": 20, "Ch": 200, "G": 1000, "Q": 0, "Ta": 298.15, "dt": 0.1},
+      "let": [
+        ["Z", "alpha**2/(K*R)"],
+        ["Topt", {"solve": "x + Z*x**2/2 - Ta - (alpha*(alpha*x/R)*(Ta - x) + (alpha*x/R)**2*R)/(G - alpha**2*x/R)",
+                 "for": "x", "between": [150, 298.15]}],
+        ["Tsink", "Topt + Z*Topt**2/2"]
+      ],
+      "action": {"I": "alpha*Topt/R"},
+      "state": {"Tc": 298.15, "Th": 298.15},
+      "steps": 20000,
+      "value": {"Tc": "Topt", "Th": "Tsink"},
+      "tolerance": {"Tc": 1e-6, "Th": 1e-6}
+    },
+    {
+      "name": "cool-down after the current is switched on",
+      "kind": "ode",
+      "source": "same rates, adaptive integrator with relative tolerance 1e-11",
+      "param": {"alpha": 0.053, "R": 1.8, "K": 0.6, "Cc": 20, "Ch": 200, "G": 10, "Q": 5, "Ta": 298.15, "dt": 0.01},
+      "action": {"I": [1, 4]},
+      "state": {"Tc": 298.15, "Th": 298.15},
+      "steps": 2000,
+      "refine": 3,
+      "order": 0.9,
+      "tolerance": {"Tc": 0.01, "Th": 0.01}
+    }
+  ]
+}

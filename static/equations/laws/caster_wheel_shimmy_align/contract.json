@@ -1,0 +1,656 @@
+{
+  "format": "leapsim-law/1",
+  "name": "caster_wheel_shimmy_align",
+  "title": "Swivel caster fork trail-and-offset self-alignment and damped shimmy",
+  "about": "One-step swivel misalignment angle gamma_sw and angular velocity omega_sw of a towed mobile-robot caster wheel with longitudinal trail l_trail and chiral lateral axle offset d_lat under forward tow force F_tow and lateral disturbance F_lat. Signed heading error gamma_err = next.gamma_sw - d_lat/l_trail is promised directly; event caster_aligned uses closed inner band abs(next.gamma_err) <= gam_tol.",
+  "frame": "Towing direction is +x (F_tow > 0), lateral disturbance +y (F_lat signed), and counterclockwise swivel angle gamma_sw in [-0.35, 0.35] rad with chiral steady equilibrium heading gamma_eq = d_lat/l_trail and signed error gamma_err = next.gamma_sw - d_lat/l_trail.",
+  "limits": [
+    "Small-angle linearized wheel-frame projection gamma_sw in [-0.35, 0.35] rad (cos(0.35) = 0.939, <6.1% geometric cosine error)",
+    "Positive restoring swivel torque slope K_sw = l_trail*F_tow - d_lat*F_lat >= 0.2*l_trail*F_tow > 0 preventing jackknife reversal",
+    "Rolling wheel contact without lateral tire breakaway skidding"
+  ],
+  "const": {
+    "gam_min_c": [
+      "rad",
+      -0.35,
+      "minimum small-angle caster swivel heading"
+    ],
+    "gam_max_c": [
+      "rad",
+      0.35,
+      "maximum small-angle caster swivel heading"
+    ],
+    "om_min_c": [
+      "rad/s",
+      -15.0,
+      "minimum caster swivel angular velocity"
+    ],
+    "om_max_c": [
+      "rad/s",
+      15.0,
+      "maximum caster swivel angular velocity"
+    ]
+  },
+  "state": {
+    "gamma_sw": [
+      "rad",
+      -0.35,
+      0.35,
+      "caster fork swivel misalignment angle from towing direction"
+    ],
+    "omega_sw": [
+      "rad/s",
+      -15.0,
+      15.0,
+      "caster fork swivel angular velocity"
+    ]
+  },
+  "param": {
+    "I_sw": [
+      "kg*m^2",
+      0.0001,
+      0.05,
+      "caster fork and wheel yaw moment of inertia about kingpin"
+    ],
+    "l_trail": [
+      "m",
+      0.01,
+      0.05,
+      "longitudinal caster trail distance behind kingpin"
+    ],
+    "d_lat": [
+      "m",
+      0.0,
+      0.015,
+      "lateral axle offset from kingpin centerline"
+    ],
+    "beta_sw": [
+      "N*m*s",
+      0.0005,
+      2.0,
+      "kingpin bearing viscous rotational damping"
+    ],
+    "gam_tol": [
+      "rad",
+      0.01,
+      0.12,
+      "alignment tolerance around steady heading d_lat/l_trail"
+    ],
+    "dt": [
+      "s",
+      1e-05,
+      0.01,
+      "time step"
+    ]
+  },
+  "action": {
+    "F_tow": [
+      "N",
+      0.5,
+      50.0,
+      "forward kingpin towing force along +x"
+    ],
+    "F_lat": [
+      "N",
+      -15.0,
+      15.0,
+      "signed lateral kingpin disturbance force along +y"
+    ]
+  },
+  "observable": {
+    "gamma_err": [
+      "rad",
+      "signed swivel heading error next.gamma_sw - d_lat/l_trail from chiral steady trail alignment"
+    ],
+    "F_perp": [
+      "N",
+      "wheel-frame transverse force F_lat - F_tow*gamma_sw"
+    ],
+    "F_par": [
+      "N",
+      "wheel-frame longitudinal force F_tow + F_lat*gamma_sw"
+    ],
+    "tau_align": [
+      "N*m",
+      "net kingpin turning torque l_trail*F_perp + d_lat*F_par"
+    ],
+    "P_diss": [
+      "W",
+      "viscous kingpin bearing power dissipated"
+    ]
+  },
+  "event": {
+    "caster_aligned": [
+      "abs(next.gamma_err) <= gam_tol",
+      "caster heading settled within closed tolerance [-gam_tol, +gam_tol] of d_lat/l_trail (<= counts as 1)"
+    ]
+  },
+  "let": [
+    [
+      "K_sw",
+      "N*m",
+      "l_trail*F_tow - d_lat*F_lat"
+    ],
+    [
+      "tau_0",
+      "N*m",
+      "l_trail*F_lat + d_lat*F_tow"
+    ],
+    [
+      "r_om",
+      "rad/s^2",
+      "(tau_0 - K_sw*gamma_sw - (beta_sw + dt*K_sw)*omega_sw)/(I_sw + dt*beta_sw + dt**2*K_sw)"
+    ],
+    [
+      "om_next",
+      "rad/s",
+      "omega_sw + dt*r_om"
+    ],
+    [
+      "r_gam",
+      "rad/s",
+      "om_next"
+    ],
+    [
+      "gam_next",
+      "rad",
+      "gamma_sw + dt*r_gam"
+    ],
+    [
+      "Fp_w",
+      "N",
+      "F_lat - F_tow*gam_next"
+    ],
+    [
+      "Fl_w",
+      "N",
+      "F_tow + F_lat*gam_next"
+    ],
+    [
+      "tau_a",
+      "N*m",
+      "l_trail*Fp_w + d_lat*Fl_w"
+    ],
+    [
+      "g_err_n",
+      "rad",
+      "gam_next - tau_0/K_sw"
+    ]
+  ],
+  "rate": {
+    "gamma_sw": "r_gam",
+    "omega_sw": "r_om"
+  },
+  "observe": {
+    "gamma_err": "g_err_n",
+    "F_perp": "Fp_w",
+    "F_par": "Fl_w",
+    "tau_align": "tau_a",
+    "P_diss": "beta_sw*om_next**2"
+  },
+  "require": [
+    [
+      "chiral_offset_within_small_angle",
+      "d_lat <= 0.3*l_trail"
+    ],
+    [
+      "positive_trail_restoring_slope",
+      "0.2*l_trail*F_tow <= K_sw and K_sw <= 1.8*l_trail*F_tow"
+    ],
+    [
+      "stable_swivel_step",
+      "4*dt**2*(l_trail*F_tow + d_lat*F_lat) <= I_sw and 4*dt**2*(l_trail*F_tow - d_lat*F_lat) <= I_sw"
+    ],
+    [
+      "sterbenz_gam_floor_and_ceiling",
+      "gam_min_c <= 4*dt*r_gam and 4*dt*r_gam <= gam_max_c and -dt*r_gam <= gamma_sw - gam_min_c and dt*r_gam <= gam_max_c - gamma_sw"
+    ],
+    [
+      "sterbenz_om_floor_and_ceiling",
+      "om_min_c <= 4*dt*r_om and 4*dt*r_om <= om_max_c and -dt*r_om <= omega_sw - om_min_c and dt*r_om <= om_max_c - omega_sw"
+    ]
+  ],
+  "conserve": [
+    [
+      "swivel_angular_momentum",
+      "N*m*s",
+      "I_sw*omega_sw",
+      "dt*(next.tau_align - beta_sw*next.omega_sw)"
+    ],
+    [
+      "swivel_heading_kinematics",
+      "rad",
+      "gamma_sw",
+      "dt*next.omega_sw"
+    ]
+  ],
+  "ensure": [
+    [
+      "angle_and_rate_bounds",
+      "gam_min_c <= next.gamma_sw and next.gamma_sw <= gam_max_c and om_min_c <= next.omega_sw and next.omega_sw <= om_max_c"
+    ],
+    [
+      "signed_heading_error_rounded_closure",
+      "-1e-12*l_trail*F_tow <= (l_trail*F_tow - d_lat*F_lat)*next.gamma_err - ((l_trail*F_tow - d_lat*F_lat)*next.gamma_sw - (l_trail*F_lat + d_lat*F_tow)) and (l_trail*F_tow - d_lat*F_lat)*next.gamma_err - ((l_trail*F_tow - d_lat*F_lat)*next.gamma_sw - (l_trail*F_lat + d_lat*F_tow)) <= 1e-12*l_trail*F_tow"
+    ],
+    [
+      "wheel_frame_force_rounded_projection",
+      "-1e-12*(F_tow + 1.0*F_tow) <= next.F_perp - (F_lat - F_tow*next.gamma_sw) and next.F_perp - (F_lat - F_tow*next.gamma_sw) <= 1e-12*(F_tow + 1.0*F_tow) and -1e-12*(F_tow + 1.0*F_tow) <= next.F_par - (F_tow + F_lat*next.gamma_sw) and next.F_par - (F_tow + F_lat*next.gamma_sw) <= 1e-12*(F_tow + 1.0*F_tow)"
+    ],
+    [
+      "leffell_lever_arm_torque_rounded_closure",
+      "-1e-12*l_trail*F_tow <= next.tau_align - (l_trail*next.F_perp + d_lat*next.F_par) and next.tau_align - (l_trail*next.F_perp + d_lat*next.F_par) <= 1e-12*l_trail*F_tow"
+    ],
+    [
+      "dissipation_power_rounded_closure",
+      "0 <= next.P_diss and (1 - 1e-12)*beta_sw*next.omega_sw**2 <= next.P_diss and next.P_diss <= (1 + 1e-12)*beta_sw*next.omega_sw**2"
+    ],
+    [
+      "align_event_latch_and_closed_edge",
+      "caster_aligned <= next.caster_aligned and next.caster_aligned <= 1 and (abs(next.gamma_err) > gam_tol or next.caster_aligned >= 1) and (abs(next.gamma_err) <= gam_tol or next.caster_aligned <= caster_aligned)"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "positive_swing_crossing_into_chiral_alignment",
+      "kind": "closed_form",
+      "source": "Leffell & Prakash 2026 (arXiv:2612.06164v1 Table S2: l = 25 mm, d = 5 mm, gamma_eq = 0.20 rad) starting outside +gam_tol (gamma_err_pre = +0.055 > 0.05) and crossing inside mid-step (+0.0446 <= 0.05, caster_aligned: 0 -> 1)",
+      "state": {
+        "gamma_sw": 0.335,
+        "omega_sw": -2.0,
+        "caster_aligned": 0
+      },
+      "param": {
+        "I_sw": 0.002,
+        "l_trail": 0.025,
+        "d_lat": 0.005,
+        "beta_sw": 0.04,
+        "gam_tol": 0.05,
+        "dt": 0.005
+      },
+      "action": {
+        "F_tow": 20.0,
+        "F_lat": 1.5
+      },
+      "steps": 1,
+      "value": {
+        "gamma_sw": 0.3256490663050541,
+        "omega_sw": -1.87018673898918,
+        "gamma_err": 0.046461249046170855,
+        "F_perp": -5.012981326101082,
+        "F_par": 20.48847359945758,
+        "tau_align": -0.022882165155239144,
+        "P_diss": 0.1399039375476393,
+        "caster_aligned": 1
+      },
+      "tolerance": {
+        "gamma_sw": 3.256491e-11,
+        "omega_sw": 1.870187e-10,
+        "gamma_err": 4.646125e-12,
+        "F_perp": 5.012981e-10,
+        "F_par": 2.048847e-09,
+        "tau_align": 2.288217e-12,
+        "P_diss": 1.399039e-11,
+        "caster_aligned": 0
+      }
+    },
+    {
+      "name": "negative_swing_crossing_into_alignment",
+      "kind": "closed_form",
+      "source": "Negative heading error branch starting outside -gam_tol (gamma_err_pre = -0.048 < -0.04) and crossing inside mid-step (gamma_err_next < 0, >= -0.04, caster_aligned: 0 -> 1)",
+      "state": {
+        "gamma_sw": -0.125,
+        "omega_sw": 2.2,
+        "caster_aligned": 0
+      },
+      "param": {
+        "I_sw": 0.003,
+        "l_trail": 0.03,
+        "d_lat": 0.0,
+        "beta_sw": 0.05,
+        "gam_tol": 0.04,
+        "dt": 0.005
+      },
+      "action": {
+        "F_tow": 25.0,
+        "F_lat": -2.0
+      },
+      "steps": 1,
+      "value": {
+        "gamma_sw": -0.11464627151051625,
+        "omega_sw": 2.0707456978967493,
+        "gamma_err": -0.034646271510516254,
+        "F_perp": 0.8661567877629063,
+        "F_par": 25.22929254302103,
+        "tau_align": 0.02598470363288719,
+        "P_diss": 0.21439938726789481,
+        "caster_aligned": 1
+      },
+      "tolerance": {
+        "gamma_sw": 1.146463e-11,
+        "omega_sw": 2.070746e-10,
+        "gamma_err": 3.464627e-12,
+        "F_perp": 8.661568e-11,
+        "F_par": 2.522929e-09,
+        "tau_align": 2.59847e-12,
+        "P_diss": 2.143994e-11,
+        "caster_aligned": 0
+      }
+    },
+    {
+      "name": "large_negative_misalignment_still_settling",
+      "kind": "closed_form",
+      "source": "Negative heading misalignment gamma_err < -gam_tol keeping caster_aligned = 0 (kills abs -> +arg mutation)",
+      "state": {
+        "gamma_sw": -0.18,
+        "omega_sw": -0.3,
+        "caster_aligned": 0
+      },
+      "param": {
+        "I_sw": 0.004,
+        "l_trail": 0.03,
+        "d_lat": 0.003,
+        "beta_sw": 0.05,
+        "gam_tol": 0.03,
+        "dt": 0.003
+      },
+      "action": {
+        "F_tow": 16.0,
+        "F_lat": -1.0
+      },
+      "steps": 1,
+      "value": {
+        "gamma_sw": -0.18063921959335608,
+        "omega_sw": -0.2130731977853559,
+        "gamma_err": -0.21790630033869768,
+        "F_perp": 1.890227513493697,
+        "F_par": 16.180639219593356,
+        "tau_align": 0.10524874306359099,
+        "P_diss": 0.00227000938072387,
+        "caster_aligned": 0
+      },
+      "tolerance": {
+        "gamma_sw": 1.806392e-11,
+        "omega_sw": 2.130732e-11,
+        "gamma_err": 2.179063e-11,
+        "F_perp": 1.890228e-10,
+        "F_par": 1.618064e-09,
+        "tau_align": 1.052487e-11,
+        "P_diss": 1e-12,
+        "caster_aligned": 0
+      }
+    },
+    {
+      "name": "large_positive_misalignment_still_settling",
+      "kind": "closed_form",
+      "source": "Hospital cart caster at +0.22 rad misalignment outside gam_tol = 0.03 rad (caster_aligned: 0 -> 0)",
+      "state": {
+        "gamma_sw": 0.22,
+        "omega_sw": 0.4,
+        "caster_aligned": 0
+      },
+      "param": {
+        "I_sw": 0.004,
+        "l_trail": 0.035,
+        "d_lat": 0.0035,
+        "beta_sw": 0.06,
+        "gam_tol": 0.03,
+        "dt": 0.004
+      },
+      "action": {
+        "F_tow": 18.0,
+        "F_lat": 1.0
+      },
+      "steps": 1,
+      "value": {
+        "gamma_sw": 0.22135592646065058,
+        "omega_sw": 0.3389816151626438,
+        "gamma_err": 0.06493134545506399,
+        "F_perp": -2.9844066762917105,
+        "F_par": 18.22135592646065,
+        "tau_align": -0.04067948792759758,
+        "P_diss": 0.006894512125096484,
+        "caster_aligned": 0
+      },
+      "tolerance": {
+        "gamma_sw": 2.213559e-11,
+        "omega_sw": 3.389816e-11,
+        "gamma_err": 6.493135e-12,
+        "F_perp": 2.984407e-10,
+        "F_par": 1.822136e-09,
+        "tau_align": 4.067949e-12,
+        "P_diss": 1e-12,
+        "caster_aligned": 0
+      }
+    },
+    {
+      "name": "latched_aligned_caster_under_side_gust",
+      "kind": "closed_form",
+      "source": "Previously latched caster_aligned = 1 persists when side load F_lat = -4.0 N pushes negative gamma_err outside gam_tol = 0.02 rad",
+      "state": {
+        "gamma_sw": -0.12,
+        "omega_sw": -0.8,
+        "caster_aligned": 1
+      },
+      "param": {
+        "I_sw": 0.0025,
+        "l_trail": 0.02,
+        "d_lat": 0.002,
+        "beta_sw": 0.03,
+        "gam_tol": 0.02,
+        "dt": 0.002
+      },
+      "action": {
+        "F_tow": 15.0,
+        "F_lat": -4.0
+      },
+      "steps": 1,
+      "value": {
+        "gamma_sw": -0.12158211360782624,
+        "omega_sw": -0.7910568039131168,
+        "gamma_err": 0.040755548729836104,
+        "F_perp": -2.1762682958826063,
+        "F_par": 15.486328454431305,
+        "tau_align": -0.01255270900878952,
+        "P_diss": 0.01877312601051706,
+        "caster_aligned": 1
+      },
+      "tolerance": {
+        "gamma_sw": 1.215821e-11,
+        "omega_sw": 7.910568e-11,
+        "gamma_err": 4.075555e-12,
+        "F_perp": 2.176268e-10,
+        "F_par": 1.548633e-09,
+        "tau_align": 1.255271e-12,
+        "P_diss": 1.877313e-12,
+        "caster_aligned": 0
+      }
+    },
+    {
+      "name": "refused_excessive_chiral_offset_ratio",
+      "kind": "closed_form",
+      "source": "Violates chiral_offset_within_small_angle (d_lat <= 0.3*l_trail) at d_lat = 0.012 m, l_trail = 0.02 m",
+      "state": {
+        "gamma_sw": 0.0,
+        "omega_sw": 0.0,
+        "caster_aligned": 0
+      },
+      "param": {
+        "I_sw": 0.005,
+        "l_trail": 0.02,
+        "d_lat": 0.012,
+        "beta_sw": 0.05,
+        "gam_tol": 0.05,
+        "dt": 0.002
+      },
+      "action": {
+        "F_tow": 10.0,
+        "F_lat": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "gamma_sw": 0.0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "gamma_sw": 0
+      }
+    },
+    {
+      "name": "refused_side_load_erodes_trail_restoring_slope",
+      "kind": "closed_form",
+      "source": "Violates positive_trail_restoring_slope (d_lat*F_lat <= 0.8*l_trail*F_tow) under strong lateral load",
+      "state": {
+        "gamma_sw": 0.0,
+        "omega_sw": 0.0,
+        "caster_aligned": 0
+      },
+      "param": {
+        "I_sw": 0.005,
+        "l_trail": 0.02,
+        "d_lat": 0.006,
+        "beta_sw": 0.05,
+        "gam_tol": 0.05,
+        "dt": 0.001
+      },
+      "action": {
+        "F_tow": 0.5,
+        "F_lat": 15.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "gamma_sw": 0.0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "gamma_sw": 0
+      }
+    },
+    {
+      "name": "refused_swivel_angle_ceiling_overstep",
+      "kind": "closed_form",
+      "source": "Violates sterbenz_gam_floor_and_ceiling (dt*r_gam <= gam_max_c - gamma_sw) near +0.35 rad stop",
+      "state": {
+        "gamma_sw": 0.34,
+        "omega_sw": 5.0,
+        "caster_aligned": 0
+      },
+      "param": {
+        "I_sw": 0.005,
+        "l_trail": 0.02,
+        "d_lat": 0.0,
+        "beta_sw": 0.05,
+        "gam_tol": 0.05,
+        "dt": 0.005
+      },
+      "action": {
+        "F_tow": 10.0,
+        "F_lat": 0.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "gamma_sw": 0.34
+      },
+      "tolerance": {
+        "invalid": 0,
+        "gamma_sw": 0
+      }
+    },
+    {
+      "name": "refused_swivel_rate_ceiling_overstep",
+      "kind": "closed_form",
+      "source": "Violates sterbenz_om_floor_and_ceiling (dt*r_om <= om_max_c - omega_sw) near 15 rad/s ceiling",
+      "state": {
+        "gamma_sw": -0.2,
+        "omega_sw": 14.8,
+        "caster_aligned": 0
+      },
+      "param": {
+        "I_sw": 0.001,
+        "l_trail": 0.03,
+        "d_lat": 0.003,
+        "beta_sw": 0.001,
+        "gam_tol": 0.05,
+        "dt": 0.005
+      },
+      "action": {
+        "F_tow": 30.0,
+        "F_lat": 5.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "gamma_sw": -0.2
+      },
+      "tolerance": {
+        "invalid": 0,
+        "gamma_sw": 0
+      }
+    },
+    {
+      "name": "refused_stable_swivel_step",
+      "kind": "closed_form",
+      "source": "Dedicated refusal violating only require[stable_swivel_step] (4*dt**2*(l_trail*F_tow + d_lat*F_lat) <= I_sw and 4*dt**2*(l_trail*F_tow - d_lat*F_lat) <= I_sw)",
+      "state": {
+        "gamma_sw": 0.22,
+        "omega_sw": 0.4,
+        "caster_aligned": 0
+      },
+      "param": {
+        "I_sw": 0.0001,
+        "l_trail": 0.05,
+        "d_lat": 0.0035,
+        "beta_sw": 1.50356,
+        "gam_tol": 0.03,
+        "dt": 0.004
+      },
+      "action": {
+        "F_tow": 50.0,
+        "F_lat": 1.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "gamma_sw": 0.22
+      },
+      "tolerance": {
+        "invalid": 0,
+        "gamma_sw": 0
+      }
+    },
+    {
+      "name": "refused_stable_swivel_step_neg_lat",
+      "kind": "closed_form",
+      "source": "Unique refusal witness for 4*dt**2*(l_trail*F_tow - d_lat*F_lat) <= I_sw when F_lat < 0",
+      "state": {
+        "gamma_sw": 0.0,
+        "omega_sw": 0.0,
+        "caster_aligned": 0
+      },
+      "param": {
+        "I_sw": 0.0001,
+        "l_trail": 0.05,
+        "d_lat": 0.0035,
+        "beta_sw": 0.5,
+        "gam_tol": 0.03,
+        "dt": 0.004
+      },
+      "action": {
+        "F_tow": 31.25,
+        "F_lat": -1.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "gamma_sw": 0.0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "gamma_sw": 0.0
+      }
+    }
+  ]
+}

@@ -1,0 +1,386 @@
+{
+  "format": "leapsim-law/1",
+  "name": "lead_screw_backlash",
+  "title": "Rotary-to-linear power screw transmission with square-thread Coulomb friction and bilateral backlash",
+  "about": "Coupled rotary screw shaft and linear nut carriage separated by bilateral axial backlash half-clearance b. Inside |p*theta - x| <= b the flanks decouple with zero contact force; outside the clearance, flank stiffness k_c transmits axial force F_nut and reflects Shigley square-thread torque onto the screw shaft.",
+  "frame": "theta and omega are screw rotation and angular speed; x and v are carriage position and velocity along the screw axis, linked kinematically by pitch per radian p = lead/(2*pi).",
+  "limits": [
+    "square-thread contact geometry (thread flank half-angle cos(alpha_n) = 1) with kinetic friction mu_t while rotating; static breakaway stiction at omega = 0 reduces to frictionless pitch reaction F_nut*p",
+    "lumped axial flank compliance k_c without torsional shaft windup or lateral screw whip",
+    "semi-implicit Euler step bounded by coupled screw-carriage contact natural frequency"
+  ],
+  "state": {
+    "theta": [
+      "rad",
+      -10000,
+      10000,
+      "screw shaft rotation angle"
+    ],
+    "omega": [
+      "rad/s",
+      -500,
+      500,
+      "screw shaft angular velocity"
+    ],
+    "x": [
+      "m",
+      -10,
+      10,
+      "linear carriage axial position"
+    ],
+    "v": [
+      "m/s",
+      -10,
+      10,
+      "linear carriage axial velocity"
+    ]
+  },
+  "observable": {
+    "F_nut": [
+      "N",
+      "axial thread contact force transmitted to the carriage during the step"
+    ],
+    "tau_thread": [
+      "N*m",
+      "reaction torque from nut contact and thread friction opposing the screw"
+    ],
+    "play": [
+      "m",
+      "current axial position within the [-b, b] backlash clearance after the step"
+    ]
+  },
+  "param": {
+    "J_s": [
+      "kg*m^2",
+      1e-06,
+      1,
+      "rotational moment of inertia of the screw shaft"
+    ],
+    "m_c": [
+      "kg",
+      0.05,
+      500,
+      "mass of the linear carriage"
+    ],
+    "p": [
+      "m",
+      1e-05,
+      0.004,
+      "axial lead per radian of screw rotation (lead / (2*pi))"
+    ],
+    "r_m": [
+      "m",
+      0.004,
+      0.2,
+      "mean thread contact radius"
+    ],
+    "mu_t": [
+      "1",
+      0,
+      0.5,
+      "Coulomb friction coefficient at the screw-nut threads"
+    ],
+    "b": [
+      "m",
+      0,
+      0.005,
+      "half-width of axial backlash clearance"
+    ],
+    "k_c": [
+      "N/m",
+      1000,
+      100000000,
+      "engaged thread flank axial contact stiffness"
+    ],
+    "b_s": [
+      "N*m*s",
+      0,
+      10,
+      "viscous bearing damping on the screw shaft"
+    ],
+    "c_c": [
+      "N*s/m",
+      0,
+      5000,
+      "viscous guideway damping on the linear carriage"
+    ],
+    "dt": [
+      "s",
+      1e-06,
+      0.01,
+      "time step"
+    ]
+  },
+  "action": {
+    "tau_m": [
+      "N*m",
+      -200,
+      200,
+      "motor drive torque applied to the screw shaft"
+    ],
+    "F_ext": [
+      "N",
+      -10000,
+      10000,
+      "external axial force applied directly to the carriage"
+    ]
+  },
+  "let": [
+    [
+      "err",
+      "m",
+      "p*theta - x"
+    ],
+    [
+      "defl",
+      "m",
+      "err - b if b < err else (err + b if err < -b else 0)"
+    ],
+    [
+      "Fn",
+      "N",
+      "k_c*defl"
+    ],
+    [
+      "tau_th",
+      "N*m",
+      "Fn*r_m*(p + mu_t*r_m)/(r_m - mu_t*p) if 0 < Fn*omega else (Fn*r_m*(p - mu_t*r_m)/(r_m + mu_t*p) if Fn*omega < 0 else Fn*p)"
+    ],
+    [
+      "tau_net",
+      "N*m",
+      "tau_m - tau_th - b_s*omega"
+    ],
+    [
+      "F_car",
+      "N",
+      "Fn - c_c*v + F_ext"
+    ]
+  ],
+  "next": {
+    "omega": "omega + dt*tau_net/J_s",
+    "theta": "theta + dt*next.omega",
+    "v": "v + dt*F_car/m_c",
+    "x": "x + dt*next.v"
+  },
+  "observe": {
+    "F_nut": "Fn",
+    "tau_thread": "tau_th",
+    "play": "clamp(p*next.theta - next.x, -b, b)"
+  },
+  "require": [
+    [
+      "non-jamming thread helix geometry",
+      "mu_t*p <= 0.25*r_m"
+    ],
+    [
+      "stable coupled contact oscillation step",
+      "dt**2*k_c*(1/m_c + p*r_m*(p + mu_t*r_m)/(J_s*(r_m - mu_t*p))) <= 0.25"
+    ],
+    [
+      "stable screw bearing damping step",
+      "dt*b_s <= J_s"
+    ],
+    [
+      "stable carriage guide damping step",
+      "dt*c_c <= m_c"
+    ]
+  ],
+  "conserve": [
+    [
+      "carriage linear momentum",
+      "kg*m/s",
+      "m_c*v",
+      "dt*F_car"
+    ],
+    [
+      "screw angular momentum",
+      "kg*m^2/s",
+      "J_s*omega",
+      "dt*tau_net"
+    ]
+  ],
+  "ensure": [
+    [
+      "play observable bounded by backlash clearance limits",
+      "-b <= next.play and next.play <= b"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "free spin inside backlash deadband before flank engagement",
+      "kind": "closed_form",
+      "source": "while |p*theta(t) - x(t)| <= b, F_nut = 0 so screw and carriage evolve independently under constant torque and constant force",
+      "state": {
+        "theta": 0,
+        "omega": 0,
+        "x": 0,
+        "v": 0
+      },
+      "param": {
+        "J_s": 5e-05,
+        "m_c": 2,
+        "p": 0.0008,
+        "r_m": 0.006,
+        "mu_t": 0.15,
+        "b": 0.0005,
+        "k_c": 2000000,
+        "b_s": 0,
+        "c_c": 0,
+        "dt": 5e-05
+      },
+      "action": {
+        "tau_m": 0.01,
+        "F_ext": 0
+      },
+      "steps": 40,
+      "value": {
+        "omega": "tau_m/J_s*t",
+        "theta": "0.5*tau_m/J_s*t*(t + dt)",
+        "x": 0,
+        "v": 0,
+        "F_nut": 0,
+        "tau_thread": 0
+      },
+      "tolerance": {
+        "omega": 1e-12,
+        "theta": 1e-12,
+        "x": 1e-15,
+        "v": 1e-15,
+        "F_nut": 1e-12,
+        "tau_thread": 1e-12
+      }
+    },
+    {
+      "name": "single step driving positive flank against load",
+      "kind": "closed_form",
+      "source": "err = 0.0002 - 0.00011 = 0.00009 m, defl = 0.00004 m, F_nut = 80 N, raising branch: tau_th = 80*0.0065*0.00165/0.0064 = 429/3200 = 0.1340625 N*m",
+      "state": {
+        "theta": 0.2,
+        "omega": 20,
+        "x": 0.00011,
+        "v": 0.01
+      },
+      "param": {
+        "J_s": 5e-05,
+        "m_c": 2,
+        "p": 0.001,
+        "r_m": 0.0065,
+        "mu_t": 0.1,
+        "b": 5e-05,
+        "k_c": 2000000,
+        "b_s": 0.0005,
+        "c_c": 20,
+        "dt": 0.0001
+      },
+      "action": {
+        "tau_m": 0.4,
+        "F_ext": -15
+      },
+      "value": {
+        "omega": 20.511875,
+        "theta": 0.2020511875,
+        "v": 0.01324,
+        "x": 0.000111324,
+        "F_nut": 80,
+        "tau_thread": 0.1340625,
+        "play": 5e-05
+      },
+      "tolerance": {
+        "omega": 1e-11,
+        "theta": 1e-13,
+        "v": 1e-13,
+        "x": 1e-15,
+        "F_nut": 1e-11,
+        "tau_thread": 1e-13,
+        "play": 1e-15
+      }
+    },
+    {
+      "name": "negative-flank overhauling corner with carriage ahead of screw",
+      "kind": "closed_form",
+      "source": "err = -0.00009 < -b => defl = -0.00004 m, Fn = -80 N; with omega = +10 rad/s, lowering branch gives tau_th = -80*0.00625*0.0000625/0.0064 = -5/1024 = -0.0048828125 N*m",
+      "state": {
+        "theta": 0,
+        "omega": 10,
+        "x": 9e-05,
+        "v": 0
+      },
+      "param": {
+        "J_s": 5e-05,
+        "m_c": 2,
+        "p": 0.001,
+        "r_m": 0.00625,
+        "mu_t": 0.15,
+        "b": 5e-05,
+        "k_c": 2000000,
+        "b_s": 0,
+        "c_c": 0,
+        "dt": 5e-05
+      },
+      "action": {
+        "tau_m": 0,
+        "F_ext": 0
+      },
+      "value": {
+        "omega": 10.0048828125,
+        "theta": 0.000500244140625,
+        "v": -0.002,
+        "x": 8.99e-05,
+        "F_nut": -80,
+        "tau_thread": -0.0048828125,
+        "play": -5e-05
+      },
+      "tolerance": {
+        "omega": 1e-12,
+        "theta": 1e-14,
+        "v": 1e-13,
+        "x": 1e-15,
+        "F_nut": 1e-11,
+        "tau_thread": 1e-14,
+        "play": 1e-15
+      }
+    },
+    {
+      "name": "excessive step for stiff thread contact is refused",
+      "kind": "closed_form",
+      "source": "dt = 0.005 s violates coupled contact stability bound",
+      "state": {
+        "theta": 0,
+        "omega": 0,
+        "x": 0,
+        "v": 0
+      },
+      "param": {
+        "J_s": 5e-05,
+        "m_c": 2,
+        "p": 0.0008,
+        "r_m": 0.006,
+        "mu_t": 0.15,
+        "b": 5e-05,
+        "k_c": 2000000,
+        "b_s": 0,
+        "c_c": 0,
+        "dt": 0.005
+      },
+      "action": {
+        "tau_m": 0.1,
+        "F_ext": 0
+      },
+      "value": {
+        "invalid": 1,
+        "theta": 0,
+        "omega": 0,
+        "x": 0,
+        "v": 0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "theta": 0,
+        "omega": 0,
+        "x": 0,
+        "v": 0
+      }
+    }
+  ]
+}

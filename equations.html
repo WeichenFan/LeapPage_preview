@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" class="ls-docs" data-report="equations">
+<head>
+<script src="static/themes/theme.js?v=aliases-8a19d6be72cf"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Equations and mechanisms · LeanSim</title>
+<meta name="description" content="Read each registered law in plain language, inspect the KernelIR graph, and compare its GPU kernel with the Lean statement and proof.">
+<meta name="theme-color" content="#111416"><link rel="icon" href="static/img/brand.svg?v=29" type="image/svg+xml">
+<link rel="stylesheet" href="static/style.css?v=1227p">
+<link rel="stylesheet" href="static/docs/manual.css?v=steps1">
+
+<link rel="stylesheet" href="static/themes/theme.css?v=29">
+<link rel="stylesheet" href="static/themes/docs.css">
+<link rel="canonical" href="https://leansim.org/equations.html">
+<link rel="stylesheet" href="static/equations/paper.css?v=eq1">
+<link rel="stylesheet" href="static/equations/step.css?v=eq1">
+</head>
+<body class="manual equations">
+<a class="skip" href="#content">Skip to documentation</a>
+<header class="manual-head wrap"><a class="manual-brand" href="./" aria-label="LeanSim home"><svg class="ls-boundary" viewBox="-9 -4 121 121" width="36" height="36" fill="none" focusable="false" aria-hidden="true"><g><path d="M66 21H8V100H87V42" stroke="currentColor" stroke-width="4.25" fill="none"/><circle cx="87" cy="21" r="15.55" fill="#dd3127"/></g></svg>LeanSim</a>
+<nav aria-label="Documentation"><a href="guide.html">User guide</a><a href="api.html">API reference</a><a href="assets.html">Assets</a><a href="guide.html#agents">For agents</a></nav>
+<a class="hub-link" href="./#subjects">Experiments ↗</a>
+<button type="button" hidden class="ls-theme" aria-label="Switch appearance">
+<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
+<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
+</button>
+</header>
+<main id="content" class="wrap" tabindex="-1">
+<div class="eq-heading">
+  <div><p class="eq-kicker"><a href="guide.html">User guide</a> <span>/</span> Reference</p>
+  <h1>Equations and mechanisms</h1>
+  <p>Choose a physical law. Follow the same calculation through its model, program, GPU kernel and proof.</p></div>
+  <a class="eq-jump" href="#verification">How verification works <span aria-hidden="true">↓</span></a>
+</div>
+<section class="eq-grid" aria-label="Registered laws">
+  <aside id="picker">
+    <div class="eq-picker-line"><label for="filter">Find a law</label><span id="match-count" aria-live="polite">73 laws</span></div>
+    <div class="eq-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input id="filter" type="search" placeholder="Search laws" autocomplete="off" aria-controls="matches"></div>
+    <label class="eq-hide" for="domain">Subject</label><select id="domain"><option value="">All subjects</option></select>
+    <button type="button" id="open-list" aria-expanded="false" aria-controls="matches">Browse all laws <span aria-hidden="true">⌄</span></button>
+    <nav id="matches" aria-label="Select a law"></nav>
+    <a class="eq-all" href="theory.html">Research statements ↗</a>
+  </aside>
+  <div id="reading">
+    <div class="eq-tools"><p class="eq-kicker" id="domain-id">Electricity</p><button type="button" id="permalink">Copy link</button></div>
+    <h2 id="law-name" tabindex="-1">Resistive heater</h2>
+    <p id="question">What happens to the work done by a current when you reverse its direction?</p>
+    <div id="views" role="tablist" aria-label="Views of this law">
+      <button type="button" role="tab" id="view-model" data-view="model" aria-selected="true" aria-controls="law-panel">Model</button>
+      <button type="button" role="tab" id="view-kernelir" data-view="kernelir" aria-selected="false" aria-controls="law-panel" tabindex="-1">KernelIR</button>
+      <button type="button" role="tab" id="view-gpu" data-view="gpu" aria-selected="false" aria-controls="law-panel" tabindex="-1">GPU kernel</button>
+      <button type="button" role="tab" id="view-lean" data-view="lean" aria-selected="false" aria-controls="law-panel" tabindex="-1">Lean</button>
+    </div>
+    <div id="alert" hidden></div>
+    <div id="law-panel" role="tabpanel" aria-labelledby="view-model" tabindex="0" aria-busy="true">
+      <p>For a constant current through an ideal resistor, the voltage drop is <i>IR</i>. In one pulse of duration <i>t</i>, the electrical work is <i>I</i>²<i>Rt</i>.</p>
+      <p>At −3 A through 4 Ω for 0.25 s, the drop is −12 V and the electrical work is 9 J. Reversing the current changes the sign of the drop. The work stays the same.</p>
+      <noscript><p>Enable JavaScript to search the catalog and download the four views. <a href="static/equations/overview.json">Read the index as JSON</a>.</p></noscript>
+    </div>
+    <div class="eq-route"><a id="prev" href="#voltage_divider">Previous law</a><a id="next" href="#buck_converter_lc">Next law</a></div>
+  </div>
+</section>
+<div class="eq-method">
+<section id="verification">
+  <h2>How verification works</h2>
+  <p>LeanSim is an agentic simulator. An agent can translate a known mechanism, compare ways to compute it or propose a relation from data. Each task needs its own test.</p>
+  <h3>Translate a known law</h3>
+  <p>Send −3 A through an ideal 4 Ω resistor for 0.25 s. Under the passive sign convention, <a href="https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law">Ohm’s law</a> gives a drop of −12 V. Reversing the current also reverses the voltage. In either direction, <a href="https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power">power</a> stays positive at 36 W. The resistor absorbs <strong>9 J per pulse</strong>. Predicting a temperature rise would also require heat capacity and heat loss.</p>
+
+  <h3>State the assumptions before writing the step</h3>
+  <p>The <a href="guide.html#law-studies/ohmic_heater/1">heater contract</a> fixes resistance and current throughout the pulse. It accepts 1–1,000 Ω, −10 to 10 A and 0.001–10 s, including the endpoints. Its three outputs are</p>
+  <pre><code>next.drop = resistance*current
+next.power = resistance*current**2
+next.work = resistance*current**2*duration</code></pre>
+  <p>Use reverse current to catch an incorrect voltage sign. Try zero duration to test rejection. A refused step keeps the old readings and sets the invalid flag to 1. Further steps keep that flag and those readings until you reset the state. The guarded API withholds the result on refusal.</p>
+
+  <h3>What each check establishes</h3>
+  <table>
+    <thead><tr><th scope="col">Stage</th><th scope="col">Evidence for this heater</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">KernelIR</th><td>The LeapSim module checks names and units and builds a graph including the validity tests. LeapCore lowers 48 reachable KernelIR nodes to 42 operation nodes. The second count excludes input and state slots.</td></tr>
+      <tr><th scope="row">Lean</th><td>The <a href="https://lean-lang.org/doc/reference/latest/Elaboration-and-Compilation/">Lean kernel</a> checks that the lowered graph implements every valid real step, holds on rejection and defines the selected outputs. Separate proofs establish that a valid input exists and work is nonnegative on valid steps.</td></tr>
+      <tr><th scope="row">GPU</th><td>A <a href="https://link.springer.com/chapter/10.1007/BFb0054170">translation check</a> relates the emitted PTX instructions to the graph under shared operation semantics. The archived H100 comparison found zero differences at 8,384 points using runs of 1 and 16 steps.</td></tr>
+    </tbody>
+  </table>
+  <p>In a separate H100 check, 4,949 current, resistance and duration combinations tested positive, negative and zero currents. The CPU graph and the device matched on all 14,856 row steps, including separate rejection tests. In ten deliberately chosen cases close to a 10 J cutoff, comparing rounded work directly with the cutoff changed two decisions relative to the exact decimal calculation. A 10<sup>−9</sup> J band left six undecided. The four outside it agreed. The band applies only to this example.</p>
+  <p>The proofs leave the Python lowering, driver and hardware outside their scope. Two floating-point calculations can share an error. A point check tests a supplied input. A set bound covers the stated input region under its assumptions. Neither alone registers a law.</p>
+
+  <details>
+    <summary>Inspect the graph and run the pulse on a CPU</summary>
+    <p>From the repository root with LeanSim installed, use the packaged files to reproduce the node counts. The numerical guard also compares the reached state with local contract targets.</p>
+    <pre><code>from leapsim.agentic import program, registry
+
+entry = registry.load("ohmic_heater")
+step = program.load("leapsim/agentic/laws/ohmic_heater/program.txt", entry.law)
+print(len(step.kernel.nodes), len(step.graph.nodes))
+
+pulse = dict(resistance=4.0, current=-3.0, duration=0.25)
+check = entry.guarded(pulse, backend="cpu", numerical=True)
+if not check["ok"]:
+    raise RuntimeError(check["reason"])
+print([check["state"][k] for k in ("drop", "power", "work")])</code></pre>
+    <p>Expect <code>48 42</code> and <code>[-12.0, 36.0, 9.0]</code>. Loading the entry checks stored evidence. It does not replay Lean or run the GPU.</p>
+  </details>
+  <details>
+    <summary>Regenerate and recheck the two Lean files</summary>
+    <p>Use a checkout with the matching Lean toolchain and project imports built. The prover can reuse a cached verdict. The loop requests fresh Lean checks of both generated files.</p>
+    <pre><code>set -eu
+p=leapsim/agentic/laws/ohmic_heater
+out=$(mktemp -d)
+python -B -m leapsim.agentic prove "$p/contract.json" "$p/program.txt" \
+  --sha256 d8ca291b7301ad0c1fe79e2b1e2cce6180dd1960fd2319b3597c8989396a68ad \
+  --text "$out" --json
+python - "$out" &lt;&lt;'PY'
+import sys
+from pathlib import Path
+from leapcore.compiler.lean_env import lean
+for suffix in ("", "_promises"):
+    src = Path(sys.argv[1]) / ("ohmic_heater" + suffix + ".lean")
+    report = lean().run(src.read_text(), fresh=True)
+    if not report.ok:
+        raise RuntimeError(report.errors)
+    print(src.name, report.axioms)
+PY</code></pre>
+    <p>Read <code>prog.Meets 4 3 3 Valid next</code> alongside <code>lean/LeapLib/Compiler/LawJudge.lean</code>. There are four state slots, three inputs and an invalid flag at zero-based index three. Check the printed axiom lists. These two files cover the real step and its contract promises. PTX has a separate certificate.</p>
+  </details>
+
+  <hr>
+  <h3>Improve the solver without changing the law</h3>
+  <p>Hold the start, drive and elapsed time fixed. Compare smaller steps against a continuous reference and check the energy balance. In one carton-crushing run at 0.09 m/s, a 4 ms step met the state tolerance but failed the combined checks. Two 2 ms steps passed. At 0.12 m/s the same 2 ms step missed the energy allowance. See <code>benchmarks/sim/laws/registered_steps.md</code> for the tested starts and limits.</p>
+
+  <hr>
+  <h3>Test a proposed mechanism on a separate recording</h3>
+  <p>For the <a href="https://www.nonlinearbenchmark.org/benchmarks/cascaded-tanks">cascaded tanks</a>, the candidate models storage, square-root drainage and overflow. Training data selected it from six candidates. On a separate recording, both models used 50 measured outputs to initialize, then predicted 974 sensor voltages from the pump drive without further corrections.</p>
+  <p>The linear control had lower root mean square error on this record, <strong>0.715 V</strong> against <strong>0.732 V</strong> for the cascade. This comparison tests prediction. It cannot identify the true internal water levels. See <code>benchmarks/learned/cascaded_tanks/README.md</code> for the split and scoring procedure.</p>
+<details><summary>Source, licensing and other research statements</summary><p>The catalog covers the 73 law registrations in <a href="https://github.com/WeichenFan/LeanSim/tree/c34e127685173fd1ba507b03ac7bf8efa7802af9">LeanSim c34e127</a>. Other simulation models and <a href="theory.html">subject statements</a> have separate evidence. A matching topic does not make two models equivalent.</p><p>LeanSim Team · <a href="static/equations/LICENSE.txt">Apache 2.0</a> · <a href="static/equations/NOTICE.txt">Notices</a> · <a href="static/equations/THIRD_PARTY.md.txt">Credits</a></p></details>
+</section>
+
+</div>
+<div class="eq-more"><a href="guide.html#law-studies">Worked examples ↗</a><a href="theory.html">Statements by subject ↗</a><a href="./#archive">Experiment gallery ↗</a><a href="static/equations/overview.json">Catalog JSON ↗</a></div>
+</main>
+<footer class="manual-foot wrap"><span>LeanSim &nbsp; / &nbsp; Research software</span><a href="./">Home</a><a href="theory.html">Theory</a><a href="llms.txt">llms.txt</a><a href="https://github.com/WeichenFan/LeanSim">GitHub ↗</a></footer>
+<script type="module" src="static/equations/read.js?v=eq1"></script>
+</body></html>

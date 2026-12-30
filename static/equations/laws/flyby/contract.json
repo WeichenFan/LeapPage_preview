@@ -1,0 +1,106 @@
+{
+  "format": "leapsim-law/1",
+  "name": "flyby",
+  "title": "Gravity assist: velocities of a craft and a planet after their encounter",
+  "about": "Two bodies pass each other on a hyperbola. The law gives the result of the whole encounter: the relative velocity keeps its size and turns in the plane of the orbit, the common centre of mass keeps its velocity.",
+  "frame": "All velocities in one inertial frame with right-handed Cartesian axes, far before and far after the encounter. n is the unit vector along (position of the craft seen from the planet) x (relative velocity).",
+  "limits": [
+    "two point masses: no third body, thrust, drag or impact; r is not compared with the radius of the planet",
+    "the encounter takes no time and positions are not part of the law: the region of the planet must be small against the orbit",
+    "the relative speed far away must be at least 1 mm/s"
+  ],
+  "state": {
+    "v[3]": ["m/s", -1e7, 1e7, "velocity of the craft"],
+    "p[3]": ["m/s", -1e7, 1e7, "velocity of the planet"]
+  },
+  "observable": {
+    "cos_turn": ["1", "cosine of the angle by which the relative velocity turns"],
+    "gain": ["J/kg", "kinetic energy that the craft gains, per mass"]
+  },
+  "param": {
+    "n[3]": ["1", -2, 2, "unit vector normal to the plane of the orbit"],
+    "r": ["m", 1, 1e16, "least distance between the two bodies"],
+    "GM": ["m^3/s^2", 1, 1e25, "gravitational constant times the mass of both bodies"],
+    "f": ["1", 0, 1, "mass of the craft divided by the mass of both bodies, 0 for a light craft"]
+  },
+  "const": {
+    "slow": ["m/s", 1e-3, "least relative speed"]
+  },
+  "let": [
+    ["w[i] for i in range(3)", "m/s", "v[i] - p[i]"],
+    ["u2", "m^2/s^2", "sum(w[i]**2 for i in range(3))"],
+    ["a", "1", "r*u2/GM"],
+    ["e", "1", "1 + a"],
+    ["c", "1", "1 - 2/e**2"],
+    ["s", "1", "2*sqrt(a*(a + 2))/e**2"],
+    ["turned[i] for i in range(3)", "m/s", "c*w[i] + s*(n[(i + 1) % 3]*w[(i + 2) % 3] - n[(i + 2) % 3]*w[(i + 1) % 3])"]
+  ],
+  "next": {
+    "v[i] for i in range(3)": "v[i] + (1 - f)*(turned[i] - w[i])",
+    "p[i] for i in range(3)": "p[i] - f*(turned[i] - w[i])"
+  },
+  "observe": {
+    "cos_turn": "c",
+    "gain": "sum(next.v[i]**2 - v[i]**2 for i in range(3))/2"
+  },
+  "require": [
+    ["the planet has a mass", "f < 1"],
+    ["the bodies meet", "slow**2 <= u2"],
+    ["n has the length 1", "abs(sum(n[i]**2 for i in range(3)) - 1) <= 1e-12"],
+    ["n is normal to the relative velocity", "sum(w[i]*n[i] for i in range(3))**2 <= 1e-24*u2"]
+  ],
+  "conserve": [
+    ["momentum per mass", "m/s", "f*v[i] + (1 - f)*p[i] for i in range(3)", "0"],
+    ["kinetic energy per mass, up to the error of n", "J/kg", "sum(f*v[i]**2 + (1 - f)*p[i]**2 for i in range(3))/2",
+     "f*(1 - f)*s**2*((sum(n[i]**2 for i in range(3)) - 1)*u2 - sum(w[i]*n[i] for i in range(3))**2)/2"]
+  ],
+  "cases": [
+    {
+      "name": "eight encounters",
+      "kind": "closed_form",
+      "source": "energy and angular momentum of the two-body problem: h = r*sqrt(u**2 + 2*GM/r), half of the turn has the tangent GM/(h*u)",
+      "rows": [
+        {"v": [30000, 13000, 0], "p": [0, 13000, 0], "n": [0, 0, 1], "r": 1e8, "GM": 9e16, "f": 0},
+        {"v": [30000, 13000, 0], "p": [0, 13000, 0], "n": [0, 0, -1], "r": 1e8, "GM": 9e16, "f": 0},
+        {"v": [4100, -7200, 11700], "p": [1100, -3200, 7700], "n": [0, 0.7071067811865476, 0.7071067811865476], "r": 7e7, "GM": 1.2e17, "f": 0},
+        {"v": [-3300, 427, 17000], "p": [-3300, 427, 8000], "n": [0.6, 0.8, 0], "r": 9e9, "GM": 3.9e14, "f": 0},
+        {"v": [1, 0, 0], "p": [0, 0, 0], "n": [0, 1, 0], "r": 1e3, "GM": 1e20, "f": 0},
+        {"v": [1000, 2000, 3000], "p": [-3000, -2000, 3000], "n": [0, 0, 1], "r": 3e6, "GM": 7e14, "f": 0.25},
+        {"v": [0, 0, 10000], "p": [0, 0, -10000], "n": [1, 0, 0], "r": 1e8, "GM": 4e16, "f": 0.5},
+        {"v": [-1780, 3000, -500], "p": [2220, 3000, -500], "n": [0, 1, 0], "r": 2e7, "GM": 6e15, "f": 0.9}
+      ],
+      "let": [
+        ["w[i] for i in range(3)", "v[i] - p[i]"],
+        ["u", "sqrt(sum(w[i]**2 for i in range(3)))"],
+        ["h", "r*sqrt(u**2 + 2*GM/r)"],
+        ["turn", "2*atan2(GM, h*u)"],
+        ["out[i] for i in range(3)", "cos(turn)*w[i] + sin(turn)*(n[(i + 1) % 3]*w[(i + 2) % 3] - n[(i + 2) % 3]*w[(i + 1) % 3])"],
+        ["centre[i] for i in range(3)", "f*v[i] + (1 - f)*p[i]"],
+        ["vout[i] for i in range(3)", "centre[i] + (1 - f)*out[i]"]
+      ],
+      "value": {
+        "v[i] for i in range(3)": "vout[i]",
+        "p[i] for i in range(3)": "centre[i] - f*out[i]",
+        "cos_turn": "cos(turn)",
+        "gain": "sum((vout[i] - v[i])*(vout[i] + v[i]) for i in range(3))/2"
+      },
+      "tolerance": {"v": 2e-9, "p": 2e-9, "cos_turn": 1e-12, "gain": 3e-5}
+    },
+    {
+      "name": "six Earth flybys",
+      "kind": "table",
+      "source": "Galileo 1990 and 1992, NEAR 1998, Cassini 1999, Rosetta 2005, MESSENGER 2005; data of J. D. Anderson et al., Phys. Rev. Lett. 100, 091102 (2008). Speeds V far away from arXiv:0804.0039, table 1. Eccentricities from arXiv:0904.0383. Heights from arXiv:0907.2469, for Cassini 1172 km, for MESSENGER from the speed 10.389 km/s at the lowest point in arXiv:0904.0383. Radius of the Earth: mean of the equatorial and the polar radius. The tolerance follows from the printed digits: 10.7 km between the mean and both radii, 1 km for the height, 0.5 m/s for V, 0.05 degrees for the turn.",
+      "let": [
+        ["V", [8949, 8877, 6851, 16010, 3863, 4056]],
+        ["height", [960e3, 303e3, 539e3, 1172e3, 1956e3, 2348e3]],
+        ["ecc", [2.4731, 2.3186, 1.8142, 5.8456, 1.3122, 1.3596]],
+        ["turn", "2*asin(1/ecc)"],
+        ["dr", "10.7e3 + 1000 + r/V"]
+      ],
+      "state": {"v[0]": "V", "v[1]": 0, "v[2]": 0, "p": 0},
+      "param": {"n": [0, 0, 1], "r": "6367.45e3 + height", "GM": 3.986004418e14, "f": 0},
+      "value": {"cos_turn": "1 - 2/ecc**2"},
+      "tolerance": {"cos_turn": "sin(turn)*(0.05*pi/180 + 2*(ecc - 1)*dr/(r*ecc*sqrt(ecc**2 - 1)))"}
+    }
+  ]
+}

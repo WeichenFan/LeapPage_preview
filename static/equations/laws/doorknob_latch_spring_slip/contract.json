@@ -1,0 +1,456 @@
+{
+  "format": "leapsim-law/1",
+  "name": "doorknob_latch_spring_slip",
+  "title": "Spring-returned doorknob twist torque versus normal-pinch-limited fingertip rim slip",
+  "about": "One-step doorknob spindle rotation angle theta_knob and angular speed w_knob driven by finger rim angular velocity command w_finger under pinch-friction torque saturation mu_grip*F_grip*r_knob.",
+  "frame": "Angle theta_knob = 0 is the centered spring rest stop; bidirectional twist |theta_knob| >= theta_rel retracts the cylindrical latch bolt.",
+  "limits": [
+    "Pre-hard-stop spindle travel |theta_knob| <= 1.2 rad (~68.8 deg)",
+    "Axisymmetric knob rim contact with Coulomb torque ceiling mu_grip*F_grip*r_knob",
+    "Linear torsion return spring k_knob*theta_knob across handle retraction stroke"
+  ],
+  "const": {
+    "th_min_c": [
+      "rad",
+      -1.2,
+      "minimum doorknob rotation angle"
+    ],
+    "th_max_c": [
+      "rad",
+      1.2,
+      "maximum doorknob rotation angle"
+    ],
+    "w_min_c": [
+      "rad/s",
+      -8.0,
+      "minimum doorknob angular velocity"
+    ],
+    "w_max_c": [
+      "rad/s",
+      8.0,
+      "maximum doorknob angular velocity"
+    ],
+    "tau_drv_max_c": [
+      "N*m",
+      3.5,
+      "upper range bound on finger rim traction torque"
+    ],
+    "w_slip_max_c": [
+      "rad/s",
+      16.0,
+      "upper range bound on relative finger-to-knob angular slip speed"
+    ],
+    "P_max_c": [
+      "W",
+      1200.0,
+      "upper range bound on finger slip + latch damping dissipation power"
+    ]
+  },
+  "state": {
+    "theta_knob": [
+      "rad",
+      -1.2,
+      1.2,
+      "doorknob spindle rotation angle"
+    ],
+    "w_knob": [
+      "rad/s",
+      -8.0,
+      8.0,
+      "doorknob spindle angular velocity"
+    ]
+  },
+  "param": {
+    "I_knob": [
+      "kg*m^2",
+      0.0002,
+      0.02,
+      "doorknob and latch spindle rotational inertia"
+    ],
+    "k_knob": [
+      "N*m/rad",
+      0.1,
+      3.0,
+      "doorknob return torsion-spring stiffness"
+    ],
+    "c_latch": [
+      "N*m*s/rad",
+      0.002,
+      0.5,
+      "internal latch mechanism viscous damping"
+    ],
+    "c_skin": [
+      "N*m*s/rad",
+      0.5,
+      50.0,
+      "fingertip pad shear traction micro-damping slope"
+    ],
+    "r_knob": [
+      "m",
+      0.015,
+      0.045,
+      "cylindrical doorknob outer grip radius"
+    ],
+    "mu_grip": [
+      "1",
+      0.25,
+      1.5,
+      "finger-to-knob tangential friction coefficient"
+    ],
+    "theta_rel": [
+      "rad",
+      0.3,
+      0.9,
+      "knob angle required to fully retract door latch bolt"
+    ],
+    "dt": [
+      "s",
+      1e-05,
+      0.05,
+      "time step"
+    ]
+  },
+  "action": {
+    "w_finger": [
+      "rad/s",
+      -8.0,
+      8.0,
+      "commanded finger tangential angular velocity around knob rim"
+    ],
+    "F_grip": [
+      "N",
+      0.5,
+      40.0,
+      "normal fingertip clamping force on knob rim"
+    ]
+  },
+  "observable": {
+    "tau_drive": [
+      "N*m",
+      "transmitted finger-to-knob tangential friction torque"
+    ],
+    "w_slip": [
+      "rad/s",
+      "relative angular slip rate w_finger - next.w_knob between fingers and knob"
+    ],
+    "P_diss": [
+      "W",
+      "finger-rim slip friction plus internal latch viscous dissipation power"
+    ]
+  },
+  "event": {
+    "latch_open": [
+      "abs(next.theta_knob) >= theta_rel",
+      "doorknob rotation reached latch-bolt retraction angle theta_rel"
+    ]
+  },
+  "let": [
+    [
+      "t_max",
+      "N*m",
+      "mu_grip*F_grip*r_knob"
+    ],
+    [
+      "A_sp",
+      "kg*m^2",
+      "I_knob + dt*c_latch + dt**2*k_knob"
+    ],
+    [
+      "B_sp",
+      "N*m*s",
+      "I_knob*w_knob - dt*k_knob*theta_knob"
+    ],
+    [
+      "t_tr",
+      "N*m",
+      "c_skin*(A_sp*w_finger - B_sp)/(A_sp + dt*c_skin)"
+    ],
+    [
+      "td_val",
+      "N*m",
+      "min(t_max, max(-t_max, t_tr))"
+    ],
+    [
+      "w_next",
+      "rad/s",
+      "(B_sp + dt*td_val)/A_sp"
+    ],
+    [
+      "r_w",
+      "rad/s^2",
+      "(td_val - k_knob*theta_knob - (c_latch + dt*k_knob)*w_knob)/A_sp"
+    ],
+    [
+      "r_th",
+      "rad/s",
+      "w_next"
+    ],
+    [
+      "ws_val",
+      "rad/s",
+      "w_finger - w_next"
+    ]
+  ],
+  "rate": {
+    "theta_knob": "r_th",
+    "w_knob": "r_w"
+  },
+  "observe": {
+    "tau_drive": "td_val",
+    "w_slip": "ws_val",
+    "P_diss": "td_val*ws_val + c_latch*w_next**2"
+  },
+  "require": [
+    [
+      "post_step_theta_floor",
+      "th_min_c - theta_knob <= dt*r_th"
+    ],
+    [
+      "post_step_theta_ceiling",
+      "dt*r_th <= th_max_c - theta_knob"
+    ],
+    [
+      "post_step_w_floor",
+      "w_min_c - w_knob <= dt*r_w"
+    ],
+    [
+      "post_step_w_ceiling",
+      "dt*r_w <= w_max_c - w_knob"
+    ]
+  ],
+  "conserve": [
+    [
+      "spindle_angular_momentum",
+      "N*m*s",
+      "I_knob*w_knob",
+      "dt*(next.tau_drive - k_knob*next.theta_knob - c_latch*next.w_knob)"
+    ],
+    [
+      "spindle_angle_kinematics",
+      "rad",
+      "theta_knob",
+      "dt*next.w_knob"
+    ]
+  ],
+  "ensure": [
+    [
+      "state_and_observable_ranges",
+      "th_min_c <= next.theta_knob and next.theta_knob <= th_max_c and w_min_c <= next.w_knob and next.w_knob <= w_max_c and -mu_grip*F_grip*r_knob <= next.tau_drive and next.tau_drive <= mu_grip*F_grip*r_knob and next.tau_drive <= tau_drv_max_c and -w_slip_max_c <= next.w_slip and next.w_slip <= w_slip_max_c and 0.0 <= next.P_diss and next.P_diss <= P_max_c"
+    ],
+    [
+      "slip_kinematics_and_traction_closure",
+      "next.w_slip <= w_finger - next.w_knob and w_finger - next.w_knob <= next.w_slip and next.tau_drive <= min(mu_grip*F_grip*r_knob, max(-mu_grip*F_grip*r_knob, c_skin*next.w_slip)) and min(mu_grip*F_grip*r_knob, max(-mu_grip*F_grip*r_knob, c_skin*next.w_slip)) <= next.tau_drive"
+    ],
+    [
+      "dissipation_constitutive_closure",
+      "next.P_diss <= next.tau_drive*next.w_slip + c_latch*next.w_knob**2 and next.tau_drive*next.w_slip + c_latch*next.w_knob**2 <= next.P_diss"
+    ],
+    [
+      "energy_never_made_from_nothing",
+      "0.5*I_knob*next.w_knob**2 + 0.5*k_knob*next.theta_knob**2 - (0.5*I_knob*w_knob**2 + 0.5*k_knob*theta_knob**2) <= dt*next.tau_drive*w_finger - dt*next.P_diss"
+    ],
+    [
+      "unlatch_event_latch_and_trigger",
+      "latch_open <= next.latch_open and next.latch_open <= 1 and (abs(next.theta_knob) < theta_rel or next.latch_open >= 1) and (abs(next.theta_knob) >= theta_rel or next.latch_open <= latch_open)"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "exact_chen2026_low_grip_slip_stall_before_unlatch",
+      "kind": "closed_form",
+      "source": "Exact slip-stalled balance matching Chen et al. 2026 (arXiv:2611.18976v1 Sec. V-A: r_knob = 0.03 m, k_knob = 0.8 N*m/rad, mu_grip = 0.5, F_grip = 10 N -> tau_max = 0.15 N*m, stalled at theta_knob = 0.1875 rad < theta_rel = 0.50 rad while fingers slip at w_finger = 2.0 rad/s -> r_w = 0, P_diss = 0.30 W exact)",
+      "state": {
+        "theta_knob": 0.1875,
+        "w_knob": 0.0,
+        "latch_open": 0
+      },
+      "param": {
+        "I_knob": 0.001,
+        "k_knob": 0.8,
+        "c_latch": 0.02,
+        "c_skin": 5.0,
+        "r_knob": 0.03,
+        "mu_grip": 0.5,
+        "theta_rel": 0.5,
+        "dt": 0.01
+      },
+      "action": {
+        "w_finger": 2.0,
+        "F_grip": 10.0
+      },
+      "steps": 1,
+      "value": {
+        "theta_knob": 0.1875,
+        "w_knob": 0.0,
+        "tau_drive": 0.15,
+        "w_slip": 2.0,
+        "P_diss": 0.3,
+        "latch_open": 0
+      },
+      "tolerance": {
+        "theta_knob": 1.875e-12,
+        "w_knob": 1e-12,
+        "tau_drive": 1.5e-12,
+        "w_slip": 2e-11,
+        "P_diss": 3e-12,
+        "latch_open": 0
+      }
+    },
+    {
+      "name": "chen2026_adapted_20N_high_friction_twist_unlatch",
+      "kind": "closed_form",
+      "source": "Chen et al. 2026 tactile-adapted high pinch F_grip = 20 N with mu_grip = 1.1 (tau_max = 0.66 N*m > 0.40 N*m) driving knob in non-slip traction across theta_rel = 0.50 rad -> latch_open = 1",
+      "state": {
+        "theta_knob": 0.46,
+        "w_knob": 1.8,
+        "latch_open": 0
+      },
+      "param": {
+        "I_knob": 0.0012,
+        "k_knob": 0.8,
+        "c_latch": 0.03,
+        "c_skin": 8.0,
+        "r_knob": 0.03,
+        "mu_grip": 1.1,
+        "theta_rel": 0.5,
+        "dt": 0.025
+      },
+      "action": {
+        "w_finger": 2.2,
+        "F_grip": 20.0
+      },
+      "steps": 1,
+      "value": {
+        "theta_knob": 0.513465053099531,
+        "w_knob": 2.13860212398123,
+        "tau_drive": 0.491183008150161,
+        "w_slip": 0.0613978760187701,
+        "P_diss": 0.167366164777841,
+        "latch_open": 1
+      },
+      "tolerance": {
+        "theta_knob": 5.134651e-12,
+        "w_knob": 2.138602e-11,
+        "tau_drive": 4.91183e-12,
+        "w_slip": 1e-12,
+        "P_diss": 1.673662e-12,
+        "latch_open": 0
+      }
+    },
+    {
+      "name": "counterclockwise_negative_knob_twist_slip_saturation",
+      "kind": "closed_form",
+      "source": "Counter-clockwise twist (theta_knob < 0, w_knob < 0, w_finger = -3.5 rad/s) saturating negative slip limit -tau_max and crossing -theta_rel -> latch_open = 1",
+      "state": {
+        "theta_knob": -0.42,
+        "w_knob": -1.5,
+        "latch_open": 0
+      },
+      "param": {
+        "I_knob": 0.0008,
+        "k_knob": 0.6,
+        "c_latch": 0.025,
+        "c_skin": 6.0,
+        "r_knob": 0.025,
+        "mu_grip": 0.8,
+        "theta_rel": 0.45,
+        "dt": 0.02
+      },
+      "action": {
+        "w_finger": -3.5,
+        "F_grip": 18.0
+      },
+      "steps": 1,
+      "value": {
+        "theta_knob": -0.463636363636364,
+        "w_knob": -2.18181818181818,
+        "tau_drive": -0.36,
+        "w_slip": -1.31818181818182,
+        "P_diss": 0.593553719008264,
+        "latch_open": 1
+      },
+      "tolerance": {
+        "theta_knob": 4.636364e-12,
+        "w_knob": 2.181818e-11,
+        "tau_drive": 3.6e-12,
+        "w_slip": 1.318182e-11,
+        "P_diss": 5.935537e-12,
+        "latch_open": 0
+      }
+    },
+    {
+      "name": "latched_latch_open_persistence_during_springback",
+      "kind": "closed_form",
+      "source": "Previously latched latch_open = 1 persists after knob springs back toward neutral |next.theta_knob| < theta_rel",
+      "state": {
+        "theta_knob": -0.15,
+        "w_knob": 0.4,
+        "latch_open": 1
+      },
+      "param": {
+        "I_knob": 0.0015,
+        "k_knob": 1.0,
+        "c_latch": 0.04,
+        "c_skin": 4.0,
+        "r_knob": 0.032,
+        "mu_grip": 0.6,
+        "theta_rel": 0.55,
+        "dt": 0.005
+      },
+      "action": {
+        "w_finger": 0.3,
+        "F_grip": 8.0
+      },
+      "steps": 1,
+      "value": {
+        "theta_knob": -0.148308400460299,
+        "w_knob": 0.338319907940161,
+        "tau_drive": -0.153279631760644,
+        "w_slip": -0.0383199079401611,
+        "P_diss": 0.0104520757825153,
+        "latch_open": 1
+      },
+      "tolerance": {
+        "theta_knob": 1.483084e-12,
+        "w_knob": 3.383199e-12,
+        "tau_drive": 1.532796e-12,
+        "w_slip": 1e-12,
+        "P_diss": 1e-12,
+        "latch_open": 0
+      }
+    },
+    {
+      "name": "refused_hard_stop_knob_overrotation",
+      "kind": "closed_form",
+      "source": "Violates post_step_theta_ceiling (dt*r_th <= th_max_c - theta_knob) when theta_knob = 1.18 rad rotates at 4.0 rad/s over dt = 0.02 s",
+      "state": {
+        "theta_knob": 1.18,
+        "w_knob": 4.0,
+        "latch_open": 1
+      },
+      "param": {
+        "I_knob": 0.001,
+        "k_knob": 0.5,
+        "c_latch": 0.02,
+        "c_skin": 10.0,
+        "r_knob": 0.03,
+        "mu_grip": 1.2,
+        "theta_rel": 0.5,
+        "dt": 0.02
+      },
+      "action": {
+        "w_finger": 5.0,
+        "F_grip": 30.0
+      },
+      "steps": 1,
+      "value": {
+        "invalid": 1,
+        "theta_knob": 1.18
+      },
+      "tolerance": {
+        "invalid": 0,
+        "theta_knob": 0
+      }
+    }
+  ]
+}

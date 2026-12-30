@@ -1,0 +1,151 @@
+{
+  "format": "leapsim-law/1",
+  "name": "supercap_bus",
+  "title": "Double-layer supercapacitor bank with series resistance, self-discharge and core heating",
+  "about": "An electric double-layer supercapacitor module of capacitance C_cap, equivalent series resistance R_esr and parallel self-discharge leakage conductance G_leak buffers a DC robot bus carrying terminal current I_bus. Stored charge q_cap evolves from net charging minus internal leakage, terminal voltage v_term includes the resistive drop R_esr*I_bus, and both series Joule heating and leakage dissipation warm the module core C_th against cooling conductance G_th.",
+  "frame": "Terminal current I_bus is positive when charging into the positive capacitor terminal and negative when discharging to the external DC bus. Stored charge q_cap and capacitor voltage v_cap = q_cap/C_cap are non-negative.",
+  "limits": [
+    "voltage-independent differential capacitance C_cap (linear Helmholtz double layer, neglecting high-voltage pore saturation)",
+    "single RC branch without multi-time-scale porous-electrode charge redistribution",
+    "temperature-independent R_esr and G_leak over the step",
+    "reverse-polarity charging below zero charge is excluded by require"
+  ],
+  "state": {
+    "q_cap": ["C", 0, 1e6, "electric charge stored on the double-layer capacitance"],
+    "T": ["K", 200, 500, "core temperature of the supercapacitor bank"]
+  },
+  "param": {
+    "C_cap": ["F", 0.01, 1e5, "double-layer capacitance"],
+    "R_esr": ["ohm", 1e-5, 100, "equivalent series resistance"],
+    "G_leak": ["S", 0, 10, "parallel self-discharge leakage conductance"],
+    "V_max": ["V", 1, 1000, "maximum rated internal capacitor voltage"],
+    "C_th": ["J/K", 1, 1e6, "thermal heat capacity of the module"],
+    "G_th": ["W/K", 0, 1000, "thermal cooling conductance to ambient"],
+    "Ta": ["K", 200, 400, "ambient temperature"],
+    "dt": ["s", 1e-6, 10, "time step"]
+  },
+  "action": {
+    "I_bus": ["A", -1000, 1000, "external terminal charging current (negative for discharge)"]
+  },
+  "observable": {
+    "v_term": ["V", "terminal bus voltage at the start-of-step charge under current I_bus"],
+    "P_loss": ["W", "total internal electrical power dissipated as heat during the step"]
+  },
+  "event": {
+    "overvolt": ["next.q_cap > C_cap*V_max", "internal capacitor voltage exceeded rated maximum V_max"]
+  },
+  "let": [
+    ["v_cap", "V", "q_cap/C_cap"],
+    ["I_leak", "A", "G_leak*v_cap"],
+    ["P_diss", "W", "R_esr*I_bus**2 + G_leak*v_cap**2"],
+    ["Q_cool", "W", "G_th*(T - Ta)"]
+  ],
+  "rate": {
+    "q_cap": "I_bus - I_leak",
+    "T": "(P_diss - Q_cool)/C_th"
+  },
+  "observe": {
+    "v_term": "v_cap + R_esr*I_bus",
+    "P_loss": "P_diss"
+  },
+  "require": [
+    ["stable self-discharge step", "dt*G_leak <= C_cap"],
+    ["stable thermal cooling step", "dt*G_th <= C_th"],
+    ["non-negative charge after step", "q_cap*(C_cap - dt*G_leak) + dt*C_cap*I_bus >= 0"]
+  ],
+  "conserve": [
+    ["electric charge", "C", "q_cap", "dt*(I_bus - I_leak)"],
+    ["module thermal enthalpy", "J", "C_th*T", "dt*(P_diss - Q_cool)"]
+  ],
+  "ensure": [
+    ["stored charge stays non-negative", "next.q_cap >= 0"],
+    ["internal loss power is non-negative", "next.P_loss >= 0"],
+    ["core not colder than minimum of prior and ambient", "next.T >= min(T, Ta)"]
+  ],
+  "measure": [
+    ["E_electro_thermal", "J", "0.5*q_cap**2/C_cap + C_th*T"]
+  ],
+  "cases": [
+    {
+      "name": "open-circuit self-discharge and exact electrostatic-to-thermal energy conversion",
+      "kind": "closed_form",
+      "source": "isolated insulated bank (I_bus = 0, G_th = 0): dq/dt = -(G_leak/C_cap)*q gives q(t) = q0*exp(-t/tau_e) with tau_e = C_cap/G_leak, and first-law conservation 0.5*q^2/C_cap + C_th*T = const gives T(t) = T0 + 0.5*(q0^2/C_cap)*(1 - exp(-2*t/tau_e))/C_th",
+      "state": {"q_cap": 2000, "T": 300},
+      "param": {
+        "C_cap": 50, "R_esr": 0.02, "G_leak": 0.5, "V_max": 48,
+        "C_th": 200, "G_th": 0, "Ta": 300, "dt": 0.1
+      },
+      "action": {"I_bus": 0},
+      "steps": 500,
+      "let": [["tau_e", "C_cap/G_leak"]],
+      "value": {
+        "q_cap": "q_cap*exp(-t/tau_e)",
+        "T": "T + 0.5*(q_cap**2/C_cap)*(1 - exp(-2*t/tau_e))/C_th",
+        "E_electro_thermal": "0.5*q_cap**2/C_cap + C_th*T"
+      },
+      "tolerance": {"q_cap": 1.0, "T": 0.15, "E_electro_thermal": 30.0},
+      "refine": 3,
+      "order": 0.9
+    },
+    {
+      "name": "constant-current regenerative charging across overvoltage limit",
+      "kind": "closed_form",
+      "source": "solution of dq/dt = I_bus - (G_leak/C_cap)*q: q(t) = q_inf + (q0 - q_inf)*exp(-t/tau_e) with q_inf = C_cap*I_bus/G_leak",
+      "state": {"q_cap": 1000, "T": 300},
+      "param": {
+        "C_cap": 40, "R_esr": 0.05, "G_leak": 0.2, "V_max": 45,
+        "C_th": 400, "G_th": 4, "Ta": 300, "dt": 0.05
+      },
+      "action": {"I_bus": 30},
+      "steps": 800,
+      "let": [
+        ["tau_e", "C_cap/G_leak"],
+        ["q_inf", "C_cap*I_bus/G_leak"],
+        ["q_end", "q_inf + (q_cap - q_inf)*exp(-t/tau_e)"]
+      ],
+      "value": {
+        "q_cap": "q_end",
+        "overvolt": 1
+      },
+      "tolerance": {"q_cap": 0.6, "overvolt": 0},
+      "refine": 3,
+      "order": 0.9
+    },
+    {
+      "name": "trickle-charge thermal steady-state approach",
+      "kind": "closed_form",
+      "source": "when I_bus = G_leak*(q0/C_cap), q_cap remains constant at q0, P_diss is constant, and C_th dT/dt = P_diss - G_th*(T - Ta) gives T(t) = Ta + (P_diss/G_th)*(1 - exp(-G_th*t/C_th)) for T0 = Ta",
+      "state": {"q_cap": 1200, "T": 295},
+      "param": {
+        "C_cap": 30, "R_esr": 0.1, "G_leak": 0.05, "V_max": 50,
+        "C_th": 100, "G_th": 2, "Ta": 295, "dt": 0.1
+      },
+      "action": {"I_bus": 2.0},
+      "steps": 600,
+      "let": [
+        ["P0", "R_esr*I_bus**2 + G_leak*(q_cap/C_cap)**2"]
+      ],
+      "value": {
+        "q_cap": "q_cap",
+        "v_term": "q_cap/C_cap + R_esr*I_bus",
+        "T": "Ta + (P0/G_th)*(1 - exp(-G_th*t/C_th))"
+      },
+      "tolerance": {"q_cap": 1e-9, "v_term": 1e-9, "T": 0.05},
+      "refine": 3,
+      "order": 0.9
+    },
+    {
+      "name": "refused deep discharge below zero charge",
+      "kind": "closed_form",
+      "source": "step discharge exceeds remaining stored charge",
+      "state": {"q_cap": 5, "T": 300},
+      "param": {
+        "C_cap": 10, "R_esr": 0.05, "G_leak": 0.1, "V_max": 48,
+        "C_th": 200, "G_th": 2, "Ta": 300, "dt": 0.2
+      },
+      "action": {"I_bus": -50},
+      "value": {"invalid": 1, "q_cap": 5},
+      "tolerance": {"invalid": 0, "q_cap": 0}
+    }
+  ]
+}

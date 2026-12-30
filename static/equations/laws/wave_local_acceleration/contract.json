@@ -1,0 +1,146 @@
+{
+  "format": "leapsim-law/1",
+  "name": "wave_local_acceleration",
+  "title": "Acceleration at a point of a one-dimensional wave",
+  "about": "Evaluate the local second time derivative of displacement at one instant from its second spatial derivative using the homogeneous one-dimensional wave equation. The source is Moebs, Ling and Sanny, OpenStax University Physics Volume 1 (2016), §16.2 Eq. 16.6 https://openstax.org/books/university-physics-volume-1/pages/16-2-mathematics-of-waves",
+  "frame": "Distance increases along the medium. Positive displacement is transverse to it. The second spatial derivative is the signed derivative of slope with respect to distance.",
+  "limits": [
+    "A twice differentiable field propagates at a constant positive speed in a uniform linear medium without damping or applied force.",
+    "The supplied derivative has units of inverse length. It is neither a first derivative nor the geometric curvature of a steep graph. No grid, time update, initial data or boundary conditions are supplied."
+  ],
+  "param": {
+    "speed": [
+      "m/s",
+      1,
+      16,
+      "local propagation speed in the homogeneous medium"
+    ]
+  },
+  "action": {
+    "second_x": [
+      "1/m",
+      -1,
+      1,
+      "second spatial derivative of transverse displacement"
+    ]
+  },
+  "observable": {
+    "acceleration": [
+      "m/s^2",
+      "local transverse acceleration"
+    ]
+  },
+  "observe": {
+    "acceleration": "speed**2*second_x"
+  },
+  "cases": [
+    {
+      "name": "rightgoing trough",
+      "kind": "closed_form",
+      "source": "Locally y = 0.125*(x - 4*t)^2 in SI. The second spatial derivative is 0.25 per meter and the t^2 coefficient is 2.",
+      "param": {
+        "speed": 4
+      },
+      "action": {
+        "second_x": 0.25
+      },
+      "value": {
+        "acceleration": 4
+      },
+      "tolerance": {
+        "acceleration": 1e-10
+      }
+    },
+    {
+      "name": "leftgoing crest",
+      "kind": "closed_form",
+      "source": "Locally y = -0.25*(x + 6*t)^2 in SI. The t^2 coefficient is -9, giving acceleration -18 m/s^2.",
+      "param": {
+        "speed": 6
+      },
+      "action": {
+        "second_x": -0.5
+      },
+      "value": {
+        "acceleration": -18
+      },
+      "tolerance": {
+        "acceleration": 1e-10
+      }
+    },
+    {
+      "name": "straight nonhorizontal segment",
+      "kind": "closed_form",
+      "source": "A locally affine wave has zero acceleration even with nonzero velocity and slope.",
+      "param": {
+        "speed": 12
+      },
+      "action": {
+        "second_x": 0
+      },
+      "value": {
+        "acceleration": 0
+      },
+      "tolerance": {
+        "acceleration": 1e-10
+      }
+    },
+    {
+      "name": "upper speed and derivative",
+      "kind": "closed_form",
+      "source": "For y = 0.5*(x - 16*t)^2 the t^2 coefficient is 128 in SI and acceleration is 256 m/s^2.",
+      "param": {
+        "speed": 16
+      },
+      "action": {
+        "second_x": 1
+      },
+      "value": {
+        "acceleration": 256
+      },
+      "tolerance": {
+        "acceleration": 1e-10
+      }
+    },
+    {
+      "name": "reject speed 0",
+      "kind": "closed_form",
+      "source": "The assumed propagation speed is positive. Reject before evaluating the observables.",
+      "param": {
+        "speed": 0
+      },
+      "action": {
+        "second_x": 0.25
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "reject second_x -1.01",
+      "kind": "closed_form",
+      "source": "The signed derivative is below the declared range. Reject before evaluating the observables.",
+      "param": {
+        "speed": 4
+      },
+      "action": {
+        "second_x": -1.01
+      },
+      "value": {
+        "invalid": 1
+      },
+      "tolerance": {
+        "invalid": 0
+      }
+    }
+  ],
+  "ensure": [
+    [
+      "same sign as the spatial derivative",
+      "next.acceleration*second_x >= 0"
+    ]
+  ]
+}

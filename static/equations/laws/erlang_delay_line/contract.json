@@ -1,0 +1,501 @@
+{
+  "format": "leapsim-law/1",
+  "name": "erlang_delay_line",
+  "title": "Cascaded N-stage continuous Erlang transport-delay filter for control loops",
+  "about": "An N-stage cascaded first-order analog/digital signal transport pipeline (N = 8) propagates an input control voltage u_in with total mean transport delay tau_d and DC gain K_dc. Each stage i relaxes toward its upstream stage with time constant tau_d/N, telescoping total stored signal integral while delivering delayed output K_dc*x[N-1] without step overshoot.",
+  "frame": "Index i runs from stage 0 (driven directly by u_in) to output stage N - 1. Signals u_in, x[i] and y_out are signed voltages relative to signal ground.",
+  "limits": [
+    "rational N-pole Erlang approximation to pure dead-time exp(-s*tau_d); high-frequency components above N/tau_d are low-pass attenuated by (1 + (w*tau_d/N)^2)^(-N/2)",
+    "fixed stage count N = 8 and constant delay parameter tau_d during a run",
+    "linear buffered stages without inter-stage loading or rail clipping"
+  ],
+  "size": {
+    "N": 8
+  },
+  "state": {
+    "x[N]": [
+      "V",
+      -100,
+      100,
+      "buffered tap voltages along the 8-stage delay cascade"
+    ]
+  },
+  "param": {
+    "tau_d": [
+      "s",
+      1e-05,
+      10,
+      "total mean signal transport delay across all N stages"
+    ],
+    "K_dc": [
+      "1",
+      -100,
+      100,
+      "output stage DC voltage gain"
+    ],
+    "V_trig": [
+      "V",
+      0.01,
+      100,
+      "output magnitude threshold for trigger event"
+    ],
+    "dt": [
+      "s",
+      1e-07,
+      1,
+      "time step"
+    ]
+  },
+  "action": {
+    "u_in": [
+      "V",
+      -100,
+      100,
+      "input command voltage entering stage 0"
+    ]
+  },
+  "observable": {
+    "y_out": [
+      "V",
+      "gain-scaled delayed output voltage after the step"
+    ]
+  },
+  "event": {
+    "triggered": [
+      "abs(next.y_out) >= V_trig",
+      "delayed output voltage magnitude reached or exceeded V_trig"
+    ]
+  },
+  "let": [
+    [
+      "stage_rate[0]",
+      "V/s",
+      "N*(u_in - x[0])/tau_d"
+    ],
+    [
+      "stage_rate[i] for i in range(1, N)",
+      "V/s",
+      "N*(x[i - 1] - x[i])/tau_d"
+    ]
+  ],
+  "rate": {
+    "x[i] for i in range(N)": "stage_rate[i]"
+  },
+  "observe": {
+    "y_out": "K_dc*next.x[N - 1]"
+  },
+  "require": [
+    [
+      "monotone non-overshooting stage step",
+      "N*dt <= tau_d"
+    ]
+  ],
+  "conserve": [
+    [
+      "telescoping pipeline voltage-time integral",
+      "V*s",
+      "sum(x[i]*(tau_d/N) for i in range(N))",
+      "dt*(u_in - x[N - 1])"
+    ]
+  ],
+  "ensure": [
+    [
+      "stage 0 bounded by input and prior value",
+      "min(u_in, x[0]) <= next.x[0] and next.x[0] <= max(u_in, x[0])"
+    ],
+    [
+      "downstream stages bounded by upstream neighbors",
+      "min(x[i - 1], x[i]) <= next.x[i] and next.x[i] <= max(x[i - 1], x[i]) for i in range(1, N)"
+    ]
+  ],
+  "measure": [
+    [
+      "integral_stored",
+      "V*s",
+      "sum(x[i]*(tau_d/N) for i in range(N))"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "exact Erlang-8 incomplete-gamma step response at mean delay t = tau_d",
+      "kind": "closed_form",
+      "source": "exact solution of (tau_d/N) dx_i/dt = x_{i-1} - x_i from x = 0 under constant step u_in: x_{N-1}(t) = u_in*(1 - exp(-s)*sum_{k=0}^{N-1} s^k/k!) with s = N*t/tau_d; at t = tau_d (s = 8), sum_{k=0}^7 8^k/k! = 46883/315",
+      "state": {
+        "x": 0
+      },
+      "param": {
+        "tau_d": 0.08,
+        "K_dc": 2.0,
+        "V_trig": 1.0,
+        "dt": 0.0002
+      },
+      "action": {
+        "u_in": 1.0
+      },
+      "steps": 400,
+      "let": [
+        [
+          "s",
+          "N*t/tau_d"
+        ],
+        [
+          "poly",
+          "1 + s + s**2/2 + s**3/6 + s**4/24 + s**5/120 + s**6/720 + s**7/5040"
+        ],
+        [
+          "x7",
+          "u_in*(1 - exp(-s)*poly)"
+        ]
+      ],
+      "value": {
+        "y_out": "K_dc*x7",
+        "triggered": 1
+      },
+      "tolerance": {
+        "y_out": 0.012,
+        "triggered": 0
+      },
+      "refine": 3,
+      "order": 0.9
+    },
+    {
+      "name": "exact mean residence time integral under full line flush",
+      "kind": "closed_form",
+      "source": "starting from uniform x[i] = V0 with u_in = 0, each stage decays as V0*exp(-s)*sum_{k=0}^i s^k/k!, and summing over i = 0..7 gives exact pipeline integral (tau_d/8)*V0*exp(-s)*(8 + 7*s + 6*s^2/2 + 5*s^3/6 + 4*s^4/24 + 3*s^5/120 + 2*s^6/720 + s^7/5040)",
+      "state": {
+        "x": 5.0
+      },
+      "param": {
+        "tau_d": 0.16,
+        "K_dc": 1.0,
+        "V_trig": 10.0,
+        "dt": 0.0005
+      },
+      "action": {
+        "u_in": 0.0
+      },
+      "steps": 320,
+      "let": [
+        [
+          "s",
+          "N*t/tau_d"
+        ],
+        [
+          "sum_poly",
+          "8 + 7*s + 3*s**2 + 5*s**3/6 + s**4/6 + s**5/40 + s**6/360 + s**7/5040"
+        ]
+      ],
+      "value": {
+        "integral_stored": "(tau_d/N)*5.0*exp(-s)*sum_poly"
+      },
+      "tolerance": {
+        "integral_stored": 0.002
+      },
+      "refine": 3,
+      "order": 0.9
+    },
+    {
+      "name": "DC steady-state passthrough across all eight taps",
+      "kind": "closed_form",
+      "source": "after t >> tau_d under constant u_in, every tap x[i] equilibrates to u_in and y_out = K_dc*u_in",
+      "state": {
+        "x": -2.0
+      },
+      "param": {
+        "tau_d": 0.04,
+        "K_dc": -1.5,
+        "V_trig": 5.0,
+        "dt": 0.002
+      },
+      "action": {
+        "u_in": 4.0
+      },
+      "steps": 300,
+      "value": {
+        "x": 4.0,
+        "y_out": -6.0,
+        "triggered": 1
+      },
+      "tolerance": {
+        "x": 1e-06,
+        "y_out": 1e-06,
+        "triggered": 0
+      }
+    },
+    {
+      "name": "refused step exceeding single-stage residence time tau_d/N",
+      "kind": "closed_form",
+      "source": "N*dt exceeds tau_d",
+      "state": {
+        "x": 0
+      },
+      "param": {
+        "tau_d": 0.04,
+        "K_dc": 1.0,
+        "V_trig": 1.0,
+        "dt": 0.01
+      },
+      "action": {
+        "u_in": 1.0
+      },
+      "value": {
+        "invalid": 1,
+        "x": 0
+      },
+      "tolerance": {
+        "invalid": 0,
+        "x": 0
+      }
+    },
+    {
+      "name": "independent_fill",
+      "kind": "table",
+      "steps": 1,
+      "source": "Buffered equilibrium or first-stage storage of 0.005 volt seconds with no downstream input",
+      "state": {
+        "x[0]": 0,
+        "x[1]": 0,
+        "x[2]": 0,
+        "x[3]": 0,
+        "x[4]": 0,
+        "x[5]": 0,
+        "x[6]": 0,
+        "x[7]": 0,
+        "triggered": 0
+      },
+      "param": {
+        "tau_d": 0.08,
+        "K_dc": 2,
+        "V_trig": 1,
+        "dt": 0.005
+      },
+      "action": {
+        "u_in": 1
+      },
+      "value": {
+        "x[0]": 0.5,
+        "x[1]": 0,
+        "x[2]": 0,
+        "x[3]": 0,
+        "x[4]": 0,
+        "x[5]": 0,
+        "x[6]": 0,
+        "x[7]": 0,
+        "triggered": 0,
+        "y_out": 0
+      },
+      "tolerance": {
+        "x[0]": 5e-10,
+        "x[1]": 1e-12,
+        "x[2]": 1e-12,
+        "x[3]": 1e-12,
+        "x[4]": 1e-12,
+        "x[5]": 1e-12,
+        "x[6]": 1e-12,
+        "x[7]": 1e-12,
+        "triggered": 0,
+        "y_out": 1e-12
+      }
+    },
+    {
+      "name": "independent_equal",
+      "kind": "table",
+      "steps": 1,
+      "source": "Buffered equilibrium or first-stage storage of 0.005 volt seconds with no downstream input",
+      "state": {
+        "x[0]": 0.5,
+        "x[1]": 0.5,
+        "x[2]": 0.5,
+        "x[3]": 0.5,
+        "x[4]": 0.5,
+        "x[5]": 0.5,
+        "x[6]": 0.5,
+        "x[7]": 0.5,
+        "triggered": 0
+      },
+      "param": {
+        "tau_d": 0.08,
+        "K_dc": 2,
+        "V_trig": 1,
+        "dt": 0.005
+      },
+      "action": {
+        "u_in": 0.5
+      },
+      "value": {
+        "x[0]": 0.5,
+        "x[1]": 0.5,
+        "x[2]": 0.5,
+        "x[3]": 0.5,
+        "x[4]": 0.5,
+        "x[5]": 0.5,
+        "x[6]": 0.5,
+        "x[7]": 0.5,
+        "triggered": 1,
+        "y_out": 1
+      },
+      "tolerance": {
+        "x[0]": 5e-10,
+        "x[1]": 5e-10,
+        "x[2]": 5e-10,
+        "x[3]": 5e-10,
+        "x[4]": 5e-10,
+        "x[5]": 5e-10,
+        "x[6]": 5e-10,
+        "x[7]": 5e-10,
+        "triggered": 0,
+        "y_out": 1e-09
+      }
+    },
+    {
+      "name": "independent_low",
+      "kind": "table",
+      "steps": 1,
+      "source": "Buffered equilibrium or first-stage storage of 0.005 volt seconds with no downstream input",
+      "state": {
+        "x[0]": 0.25,
+        "x[1]": 0.25,
+        "x[2]": 0.25,
+        "x[3]": 0.25,
+        "x[4]": 0.25,
+        "x[5]": 0.25,
+        "x[6]": 0.25,
+        "x[7]": 0.25,
+        "triggered": 0
+      },
+      "param": {
+        "tau_d": 0.08,
+        "K_dc": 2,
+        "V_trig": 1,
+        "dt": 0.005
+      },
+      "action": {
+        "u_in": 0.25
+      },
+      "value": {
+        "x[0]": 0.25,
+        "x[1]": 0.25,
+        "x[2]": 0.25,
+        "x[3]": 0.25,
+        "x[4]": 0.25,
+        "x[5]": 0.25,
+        "x[6]": 0.25,
+        "x[7]": 0.25,
+        "triggered": 0,
+        "y_out": 0.5
+      },
+      "tolerance": {
+        "x[0]": 2.5e-10,
+        "x[1]": 2.5e-10,
+        "x[2]": 2.5e-10,
+        "x[3]": 2.5e-10,
+        "x[4]": 2.5e-10,
+        "x[5]": 2.5e-10,
+        "x[6]": 2.5e-10,
+        "x[7]": 2.5e-10,
+        "triggered": 0,
+        "y_out": 5e-10
+      }
+    },
+    {
+      "name": "independent_memory",
+      "kind": "table",
+      "steps": 1,
+      "source": "Buffered equilibrium or first-stage storage of 0.005 volt seconds with no downstream input",
+      "state": {
+        "x[0]": 0.25,
+        "x[1]": 0.25,
+        "x[2]": 0.25,
+        "x[3]": 0.25,
+        "x[4]": 0.25,
+        "x[5]": 0.25,
+        "x[6]": 0.25,
+        "x[7]": 0.25,
+        "triggered": 1
+      },
+      "param": {
+        "tau_d": 0.08,
+        "K_dc": 2,
+        "V_trig": 1,
+        "dt": 0.005
+      },
+      "action": {
+        "u_in": 0.25
+      },
+      "value": {
+        "x[0]": 0.25,
+        "x[1]": 0.25,
+        "x[2]": 0.25,
+        "x[3]": 0.25,
+        "x[4]": 0.25,
+        "x[5]": 0.25,
+        "x[6]": 0.25,
+        "x[7]": 0.25,
+        "triggered": 1,
+        "y_out": 0.5
+      },
+      "tolerance": {
+        "x[0]": 2.5e-10,
+        "x[1]": 2.5e-10,
+        "x[2]": 2.5e-10,
+        "x[3]": 2.5e-10,
+        "x[4]": 2.5e-10,
+        "x[5]": 2.5e-10,
+        "x[6]": 2.5e-10,
+        "x[7]": 2.5e-10,
+        "triggered": 0,
+        "y_out": 5e-10
+      }
+    },
+    {
+      "name": "independent_steady",
+      "kind": "table",
+      "steps": 1,
+      "source": "Buffered equilibrium or first-stage storage of 0.005 volt seconds with no downstream input",
+      "state": {
+        "x[0]": 1,
+        "x[1]": 1,
+        "x[2]": 1,
+        "x[3]": 1,
+        "x[4]": 1,
+        "x[5]": 1,
+        "x[6]": 1,
+        "x[7]": 1,
+        "triggered": 0
+      },
+      "param": {
+        "tau_d": 0.08,
+        "K_dc": 2,
+        "V_trig": 1,
+        "dt": 0.005
+      },
+      "action": {
+        "u_in": 1
+      },
+      "value": {
+        "x[0]": 1,
+        "x[1]": 1,
+        "x[2]": 1,
+        "x[3]": 1,
+        "x[4]": 1,
+        "x[5]": 1,
+        "x[6]": 1,
+        "x[7]": 1,
+        "triggered": 1,
+        "y_out": 2
+      },
+      "tolerance": {
+        "x[0]": 1e-09,
+        "x[1]": 1e-09,
+        "x[2]": 1e-09,
+        "x[3]": 1e-09,
+        "x[4]": 1e-09,
+        "x[5]": 1e-09,
+        "x[6]": 1e-09,
+        "x[7]": 1e-09,
+        "triggered": 0,
+        "y_out": 2e-09
+      }
+    }
+  ]
+}

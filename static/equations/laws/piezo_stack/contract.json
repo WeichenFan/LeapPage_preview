@@ -1,0 +1,150 @@
+{
+  "format": "leapsim-law/1",
+  "name": "piezo_stack",
+  "title": "Electromechanical piezoelectric stack actuator and shunt vibration harvester",
+  "about": "A preloaded multi-layer piezoelectric ceramic stack of effective moving mass m_eff, short-circuit axial stiffness k_E, blocked capacitance C_S, electromechanical coupling factor Theta and mechanical damping b_m exchanges mechanical work with electrical charge q under supply current I_in and parallel shunt conductance G_shunt.",
+  "frame": "Axial extension x and velocity v are positive outward from the fixed base. External mechanical force F_ext is positive pulling outward; actuator force F_piezo pushes outward on the tip mass. Current I_in is positive charging the positive electrode.",
+  "limits": [
+    "small-signal linear piezoelectric regime below ferroelectric hysteresis, creep and coercive depolarization",
+    "fundamental axial lumped mode (wavelength much longer than stack height)",
+    "constant temperature-independent C_S, k_E and Theta",
+    "parallel resistive shunt/leakage G_shunt without external inductive resonance"
+  ],
+  "state": {
+    "x": ["m", -0.005, 0.005, "axial tip extension from unstressed uncharged neutral length"],
+    "v": ["m/s", -20, 20, "axial tip velocity"],
+    "q": ["C", -1, 1, "free electric charge on the positive stack electrode"]
+  },
+  "param": {
+    "m_eff": ["kg", 1e-4, 100, "effective moving mass at the stack tip"],
+    "k_E": ["N/m", 1e3, 1e9, "short-circuit axial mechanical stiffness"],
+    "C_S": ["F", 1e-10, 0.1, "blocked (clamped-strain) electrical capacitance"],
+    "Theta": ["N/V", 1e-4, 1000, "piezoelectric force-to-voltage (charge-to-displacement) coupling factor"],
+    "b_m": ["N*s/m", 0, 1e5, "mechanical viscous damping coefficient"],
+    "G_shunt": ["S", 0, 100, "parallel electrical shunt and leakage conductance"],
+    "V_max": ["V", 5, 2000, "maximum allowable magnitude of electrode voltage"],
+    "dt": ["s", 1e-8, 0.01, "time step"]
+  },
+  "action": {
+    "I_in": ["A", -100, 100, "external current driven into the stack electrode"],
+    "F_ext": ["N", -1e5, 1e5, "external axial mechanical force on the stack tip"]
+  },
+  "observable": {
+    "V_term": ["V", "electrode terminal voltage at the end of the step"],
+    "F_piezo": ["N", "internal piezoelectric-elastic axial force acting on the tip mass"]
+  },
+  "event": {
+    "overvolt": ["abs(next.V_term) > V_max", "electrode voltage magnitude exceeded rated dielectric limit V_max"]
+  },
+  "let": [
+    ["Vp0", "V", "(q - Theta*x)/C_S"],
+    ["I_shunt", "A", "G_shunt*Vp0"],
+    ["q_new", "C", "q + dt*(I_in - I_shunt)"],
+    ["Vp1", "V", "(q_new - Theta*x)/C_S"],
+    ["F_int", "N", "-k_E*x + Theta*Vp1"],
+    ["F_tot", "N", "F_int - b_m*v + F_ext"]
+  ],
+  "next": {
+    "q": "q_new",
+    "v": "v + dt*(F_tot/m_eff)",
+    "x": "x + dt*next.v"
+  },
+  "observe": {
+    "V_term": "(next.q - Theta*next.x)/C_S",
+    "F_piezo": "F_int"
+  },
+  "require": [
+    ["stable electrical shunt step", "2*dt*G_shunt <= C_S"],
+    ["stable electromechanical oscillation step", "2*b_m*dt + 2*(k_E + Theta**2/C_S)*dt**2 <= m_eff"]
+  ],
+  "conserve": [
+    ["electrode charge", "C", "q", "dt*(I_in - I_shunt)"],
+    ["tip linear momentum", "kg*m/s", "m_eff*v", "dt*F_tot"]
+  ],
+  "ensure": [
+    ["overvoltage event latches above limit", "abs(next.V_term) <= V_max or next.overvolt >= 1"]
+  ],
+  "measure": [
+    ["E_em", "J", "0.5*m_eff*v**2 + 0.5*k_E*x**2 + 0.5*(q - Theta*x)**2/C_S"]
+  ],
+  "cases": [
+    {
+      "name": "lossless open-circuit piezoelectric stiffening oscillation and energy invariant",
+      "kind": "closed_form",
+      "source": "ANSI/IEEE Std 176-1987 constitutive law at open circuit (q = 0, I_in = 0, G_shunt = 0): restoring force is -(k_E + Theta^2/C_S)*x, so tip oscillates at stiffened open-circuit frequency w_D = sqrt((k_E + Theta^2/C_S)/m_eff) while conserving total electromechanical energy E_em",
+      "state": {"x": 1e-4, "v": 0, "q": 0},
+      "param": {
+        "m_eff": 0.5, "k_E": 2e5, "C_S": 1e-5, "Theta": 1.0,
+        "b_m": 0, "G_shunt": 0, "V_max": 200, "dt": 1e-5
+      },
+      "action": {"I_in": 0, "F_ext": 0},
+      "steps": 400,
+      "let": [
+        ["k_D", "k_E + Theta**2/C_S"],
+        ["w_D", "sqrt(k_D/m_eff)"]
+      ],
+      "value": {
+        "x": "x*cos(w_D*t)",
+        "v": "-x*w_D*sin(w_D*t)",
+        "V_term": "-(Theta/C_S)*x*cos(w_D*t)",
+        "E_em": "0.5*k_D*x**2"
+      },
+      "tolerance": {"x": 2e-7, "v": 5e-4, "V_term": 0.03, "E_em": 2e-5},
+      "refine": 3,
+      "order": 0.9
+    },
+    {
+      "name": "static free-stroke extension under steady shunt-regulated DC drive",
+      "kind": "closed_form",
+      "source": "at steady state (v = 0, dq/dt = 0, F_ext = 0), V_term = I_in/G_shunt and F_piezo = -k_E*x + Theta*V_term = 0 gives free piezo stroke x_inf = Theta*V_term/k_E and stored charge q_inf = C_S*V_term + Theta*x_inf",
+      "state": {"x": 0, "v": 0, "q": 0},
+      "param": {
+        "m_eff": 0.2, "k_E": 1e6, "C_S": 2e-5, "Theta": 2.0,
+        "b_m": 400, "G_shunt": 0.02, "V_max": 120, "dt": 2e-5
+      },
+      "action": {"I_in": 3.0, "F_ext": 0},
+      "steps": 1500,
+      "let": [
+        ["V_inf", "I_in/G_shunt"],
+        ["x_inf", "Theta*V_inf/k_E"]
+      ],
+      "value": {
+        "V_term": "V_inf",
+        "x": "x_inf",
+        "q": "C_S*V_inf + Theta*x_inf",
+        "overvolt": 1
+      },
+      "tolerance": {"V_term": 1e-4, "x": 1e-9, "q": 1e-8, "overvolt": 0}
+    },
+    {
+      "name": "short-circuit versus open-circuit static mechanical compliance under external load",
+      "kind": "closed_form",
+      "source": "under constant external pull F_ext with I_in = 0, row 0 (open circuit G_shunt = 0, q = 0) settles to x = F_ext/(k_E + Theta^2/C_S), whereas row 1 (shunted G_shunt = 0.05 S discharging V_term -> 0) relaxes to larger short-circuit deflection x = F_ext/k_E",
+      "state": {"x": 0, "v": 0, "q": 0},
+      "param": {
+        "m_eff": 0.2, "k_E": 2e5, "C_S": 1e-5, "Theta": 1.0,
+        "b_m": 300, "G_shunt": [0, 0.05], "V_max": 500, "dt": 2e-5
+      },
+      "action": {"I_in": 0, "F_ext": 60},
+      "steps": 1500,
+      "value": {
+        "x": [0.0002, 0.0003],
+        "V_term": [-20.0, 0.0]
+      },
+      "tolerance": {"x": 1e-8, "V_term": 1e-3}
+    },
+    {
+      "name": "refused unstable shunt step",
+      "kind": "closed_form",
+      "source": "2*dt*G_shunt exceeds C_S",
+      "state": {"x": 0, "v": 0, "q": 0},
+      "param": {
+        "m_eff": 0.5, "k_E": 1e5, "C_S": 1e-6, "Theta": 0.5,
+        "b_m": 10, "G_shunt": 1.0, "V_max": 100, "dt": 1e-5
+      },
+      "action": {"I_in": 0, "F_ext": 0},
+      "value": {"invalid": 1, "q": 0},
+      "tolerance": {"invalid": 0, "q": 0}
+    }
+  ]
+}
