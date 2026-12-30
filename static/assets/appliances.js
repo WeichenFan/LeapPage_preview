@@ -1,6 +1,7 @@
+import {controlReplay} from './control-replay.js?v=1';
 // A controller preview never confers product qualification or a physical rating.
 import {frontPanel} from './appliance-panels.js?v=body1';
-import {hasSpecimen, specimen} from './appliance-room.js?v=body1';
+import {hasSpecimen, specimen} from './appliance-room.js?v=controls1';
 
 const scopes={manual:'Product manual',family:'Family example',example:'Example'};
 const publicHosts=new Set(['products.geappliances.com','www.geappliances.com','www.breville.com',
@@ -166,7 +167,7 @@ function csv(t,fields=[]) {
   t.channels[0].values.forEach((_,i)=>lines.push([i,Number((i*t.dt_s).toFixed(8)),...series.map(c=>c.values[i])].join(',')));
   return lines.join('\r\n')+'\r\n';
 }
-function timeline(box,t,id,urls,panel) {
+function timeline(box,t,id,urls,panel,replay) {
   const n=t.channels[0].values.length, output=node('output');
   const label=node('label',null,'ap-line');
   const slider=node('input');
@@ -178,6 +179,7 @@ function timeline(box,t,id,urls,panel) {
   const update=t.channels.map(c=>channel(box,c));
   const sync=()=>{
     const i=Number(slider.value);
+    replay.sync(i);
     const mark=(t.events??[]).filter(e=>e.i<=i).at(-1);
     current.textContent=mark?mark.label:'Ready';
     output.textContent=time(i)+' / '+time(n-1);
@@ -195,6 +197,7 @@ function timeline(box,t,id,urls,panel) {
     if(frame!==null)cancelAnimationFrame(frame);
     frame=null;
     play.textContent=Number(slider.value)===n-1?'Replay':'Play cycle';
+    replay.transport();
   };
   play.onclick=()=>{
     if(frame!==null){pause();return;}
@@ -202,15 +205,18 @@ function timeline(box,t,id,urls,panel) {
     const start=performance.now();
     const advance=now=>{
       if(!box.isConnected||!box.closest('dialog[open]')){pause();return;}
-      slider.value=Math.min(n-1,offset+Math.floor((n-1)*Math.max(0,now-start)/12000));
+      const desired=Math.min(n-1,offset+Math.floor((n-1)*Math.max(0,now-start)/12000));
+      slider.value=replay.advance(desired);
       sync();
       if(Number(slider.value)>=n-1){pause();return;}
       frame=requestAnimationFrame(advance);
     };
     play.textContent='Pause';
+    replay.transport();
     advance(start);
   };
   slider.oninput=()=>{pause();sync();};
+  replay.bind(t,i=>{slider.value=i;pause();sync();},play);
   sync();
   if(t.events?.length) {
     const events=node('div',null,'ap-events');
@@ -227,7 +233,7 @@ function timeline(box,t,id,urls,panel) {
     } else box.append(events);
   }
   const timing=panel?' Each sample pairs the key input with the panel state returned by that step.':'';
-  box.append(node('p','Playback takes 12 seconds. The clock shows simulated time.'+timing,'ap-small'));
+  box.append(node('p','Playback takes about 12 seconds. The clock shows simulated time.'+timing,'ap-small'));
   download(box,id+'.csv','Download samples · CSV',csv(t,panel?.fields),'text/csv;charset=utf-8',urls);
   return pause;
 }
@@ -235,13 +241,14 @@ export function detail({device:d},left,body) {
   let active=true, stop=null, retire=null;
   const urls=[];
   if(hasSpecimen(d)) {
-    retire=specimen(left,d,publicHosts);
+    const replay=controlReplay(d.id);
+    retire=specimen(left,d,publicHosts,replay);
     const box=section(left,'Simulated cycle'), status=node('p','Loading samples…','ap-small');
     const bind=frontPanel(box,d.id);
     box.append(status);
     readTrace(d.id).then(t=>{
       if(!active) return;
-      stop=timeline(box,t,d.id,urls,bind?.(t));
+      stop=timeline(box,t,d.id,urls,bind?.(t),replay);
       status.remove();
     }).catch(()=>{if(active) status.textContent='The sample trace is unavailable.';});
   }

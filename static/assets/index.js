@@ -1,7 +1,7 @@
 // LeanSim asset browser. The URL holds the selection, filters and result page.
 import {drawRobot} from './visual.js?v=atlas2';
 const linksReady=import('./material-links.js?v=body1').catch(()=>null);
-const devicesReady=import('./appliances.js?v=body1').catch(()=>null);
+const devicesReady=import('./appliances.js?v=controls1').catch(()=>null);
 let atlas,devices;
 
 const $ = id => document.getElementById(id);

@@ -103,7 +103,7 @@ function assembly(s,url,hosts) {
 
 // The slider works in the original joint coordinates. Only the pose interface
 // takes SI units. Each part keeps its value when the selection changes.
-function motion(root,s,viewer,reset,fail) {
+function motion(root,s,viewer,reset,fail,replay,signal) {
   const q=Object.fromEntries(s.joints.map(j=>[j.part,0]));
   const selector=el('select'), slider=el('input'), amount=el('output');
   const update=()=>{
@@ -124,7 +124,7 @@ function motion(root,s,viewer,reset,fail) {
       j.kind==='slide'?q[j.part]/1000:q[j.part]]));
     viewer.pose(positions);
   };
-  const help=el('p','ap-small','Drag or use arrow keys to orbit. Pinch, scroll or press + and − to zoom. Joint positions are independent of the simulated cycle.');
+  const help=el('p','ap-small','Drag or use arrow keys to orbit. Pinch, scroll or press + and − to zoom. Manual positions are independent of the simulated cycle.');
   help.id='ap-orbit-help';
   root.append(help);
   if(s.joints.length) {
@@ -150,8 +150,10 @@ function motion(root,s,viewer,reset,fail) {
     };
     select();
   }
+  replay.mount({root,spec:s,viewer,signal,restore:pose,fail});
   reset.onclick=()=>{
     try {
+      replay.manual();
       viewer.reset();
       for(const joint of s.joints) q[joint.part]=0;
       if(s.joints.length) { select(); pose(); }
@@ -159,7 +161,7 @@ function motion(root,s,viewer,reset,fail) {
   };
 }
 
-export function specimen(left,d,hosts) {
+export function specimen(left,d,hosts,replay) {
   if(!hasSpecimen(d)) return;
   const file=name=>new URL('./appliances/'+d.id+'/'+name,import.meta.url).href;
   const root=el('figure','ap-room'), frame=el('div','ap-stage');
@@ -222,7 +224,7 @@ export function specimen(left,d,hosts) {
       const view=await mount(surface,file('body.glb'),spec,{signal:task.signal});
       if(closed||canvas!==surface) { view.dispose(); return; }
       viewer=view;
-      motion(controls,spec,viewer,reset,fail);
+      motion(controls,spec,viewer,reset,fail,replay,task.signal);
       surface.tabIndex=0;
       surface.setAttribute('aria-describedby','ap-orbit-help');
       frame.classList.add('is-viewing');
