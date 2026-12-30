@@ -1,8 +1,10 @@
+const linksReady = import('../assets/material-links.js?v=appliances1').catch(() => null);
+let atlas;
 const $ = id => document.getElementById(id);
 const reader = $('reader'), list = $('items'), search = $('find'), family = $('family');
 const names = {card:'Cards', model:'Models', curve:'Curves', study:'Studies', finish:'Finishes'};
 const descriptions = {
-  card:'Card values apply under the cited conditions. Asset links identify nominal mass inputs only.',
+  card:'Card values apply under the cited conditions. See each asset link for the role of the material and the evidence behind it.',
   model:'Each model needs its own inputs. The three object-specific entries describe mass assumptions.',
   curve:'Check each series for its usable range. Held branches remain visible for source review.',
   study:'These specimens belong to individual experiments. Their measurements stay specific to each test.',
@@ -955,6 +957,9 @@ function series(parent,row) {
   if (row.series.some(s => s.range_K)) box.append(el('p','Brackets include a limit. Parentheses exclude it.','m-legend'));
 }
 function connections(parent,row) {
+  if (atlas) atlas.materialAssets(parent,row);
+  else if (row.kind === 'card') section(parent,'Related assets').append(
+    el('p','Asset links could not load.','m-explain'),link('All assets ↗','assets.html'));
   if (row.uses?.length) {
     const box = section(parent,'Use in a scene');
     for (const use of row.uses) {
@@ -1119,6 +1124,7 @@ function setup(data) {
           for (const {film} of studies.get(row.key)) values.push(film.label,film.title,film.quantity,film.slug);
         }
       }
+      values.push(...(atlas?.terms('materials',row.id) || []));
       index.set(row,{position:i+1,text:clean(values.join(' '))});
     });
   }
@@ -1176,6 +1182,7 @@ try {
   $('message').textContent = 'Loading the collection…';
   const response = await fetch('static/matter/materials.json');
   if (!response.ok) throw new Error('Catalogue unavailable');
+  atlas = await linksReady;
   setup(await response.json());
 } catch {
   document.querySelector('.m-filters').hidden = true;

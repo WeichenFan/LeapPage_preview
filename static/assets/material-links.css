@@ -1,0 +1,24 @@
+/* Use the paper reader's ink, rule and focus colours in both themes. */
+#reader .am-panel { margin:1.25rem 0; min-width:0; overflow-wrap:anywhere; }
+.am-panel h3, .am-head, .am-names { display:flex; flex-wrap:wrap; align-items:baseline; gap:.2rem .85rem; }
+.am-panel h3, .am-head { justify-content:space-between; }
+.am-panel a { display:inline-block; color:var(--ink); line-height:1.45; font-weight:520; }
+.am-panel a span { color:var(--accent); }
+.am-panel a:hover, .am-refs summary:hover { text-decoration:underline; text-underline-offset:.19em; }
+.am-panel .am-all { font-size:.81rem; letter-spacing:0; font-weight:450; }
+.am-item { padding:.8rem 0 .7rem; border-bottom:var(--hairline); }
+.am-head strong { font-size:.95rem; letter-spacing:-.02em; font-weight:580; }
+.am-stage, .am-origin, .am-refs { color:var(--muted); font-size:.81rem; line-height:1.5; }
+.am-names { column-gap:1.1rem; row-gap:0; font-size:.93rem; }
+.am-names a { padding:.38rem 0 .26rem; }
+.am-list, .am-copy, .am-origin { margin:.32rem 0 0; }
+.am-panel h3 + p { margin-top:.64rem; }
+.am-copy, .am-list { font-size:.89rem; line-height:1.48; color:var(--text); }
+.am-copy strong { font-weight:540; color:var(--ink); }
+.am-origin .am-source { margin-inline-start:.25rem; }
+.am-refs summary { cursor:pointer; color:var(--ink); padding:.36rem 0; }
+.am-refs p { padding:.2rem 0; }
+@media (pointer:coarse) {
+  .am-names a, .am-refs summary { padding:.58rem 0; }
+  .am-origin .am-source { padding-block:.36rem; }
+}

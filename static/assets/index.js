@@ -1,5 +1,8 @@
 // LeanSim asset browser. The URL holds the selection, filters and result page.
 import {drawRobot} from './visual.js?v=atlas2';
+const linksReady=import('./material-links.js?v=appliances1').catch(()=>null);
+const devicesReady=import('./appliances.js?v=appliances1').catch(()=>null);
+let atlas,devices;
 
 const $ = id => document.getElementById(id);
 const root='static/assets/', reader=$('reader'), size=28;
@@ -66,7 +69,7 @@ function register(r) {
   if(!valid(r.id)||!text(r.name)||!Object.hasOwn(types,r.kind)||records.has(r.key)) throw Error('Invalid entry');
   r.hiddenText=plain([r.id,r.model,r.name,r.key,r.summary,r.kind,r.availability,r.tag,r.family,
     r.collection,r.subgroup,r.attribution,...list(r.aliases),...list(r.roles),...list(r.materials),
-    ...list(r.tasks),...list(r.capabilities),r.parent?.name].filter(Boolean).join(' '));
+    ...list(r.tasks),...list(r.capabilities),r.parent?.name,...(atlas?.terms('assets',r.key)||[])].filter(Boolean).join(' '));
   r.tight=r.hiddenText.replaceAll(' ','');
   records.set(r.key,r); data.push(r);
 }
@@ -144,7 +147,8 @@ function overview() {
   const choices=[
     ['profile','Robot profiles',{kind:'robot'},'Kinematics, drives and cards'],
     ['model','Individual models',{kind:'model'},'Dimensions and Python examples'],
-    ['scene','Scene records',{kind:'object'},'Objects indexed by source task']
+    ['scene','Scene records',{kind:'object'},'Objects indexed by source task'],
+    ['appliance','Appliance previews',{kind:'appliance'},'Controls and energy use']
   ];
   const box=$('overview');
   for(const [origin,title,state,caption] of choices) {
@@ -162,7 +166,7 @@ function overview() {
     if(!byName.has(g.bucket)) {
       const opt=el('optgroup');
       opt.label=g.bucket;
-      if(g.bucket!=='Model families') opt.append(new Option('All '+g.bucket.toLowerCase(),g.bucket==='Robot profiles'?'profiles':'scenes'));
+      if(['Robot profiles','Task collections'].includes(g.bucket)) opt.append(new Option('All '+g.bucket.toLowerCase(),g.bucket==='Robot profiles'?'profiles':'scenes'));
       byName.set(g.bucket,opt);
       $('group').append(opt);
     }
@@ -212,6 +216,7 @@ function picture(row,small) {
   return im;
 }
 function badge(row) {
+  if(row.origin==='appliance') return 'Preview';
   return row.working?'Working':'Catalogued';
 }
 function card(row) {
@@ -240,7 +245,10 @@ function card(row) {
     a.append(el('span','a-collection',row.subgroup||'Robot import'));
   }
   let sub;
-  if(row.origin==='model') sub=row.rec.dimensions||row.parent.name;
+  if(row.origin==='appliance') {
+    li.classList.add('ap-record');
+    sub=row.device.scope==='manual'?row.summary:row.device.controls.slice(0,2).join(' · ');
+  } else if(row.origin==='model') sub=row.rec.dimensions||row.parent.name;
   else if(row.origin==='profile') sub=label(row.family)+' · '+(row.axes?row.axes+' axes':'Suction tool');
   else if(row.origin==='scene') {
     const n=row.tasks.length;
@@ -323,7 +331,10 @@ function draw({candidates,narrowed}) {
     'Each entry has a working example for the stated model or calculation. Task scenes may need separate files.':
     view==='catalogued'?'Source records, studies and import paths. Check the listed files and limits before use.':
     'Working marks an example you can run. Catalogued entries describe source records, previews or files you supply.';
-  $('scope').textContent=taskNames.has(q.trim())?
+  $('items').classList.toggle('ap-list',kind==='appliance');
+  $('scope').textContent=kind==='appliance'?
+    'Simulation previews. Product manuals describe selected controls. Family examples illustrate a controller design without identifying a specific product.':
+    taskNames.has(q.trim())?
     'Showing records linked to this task ID. A match identifies a source association, without a rollout or success claim.':scope;
   gridObserver?.disconnect(); disposers.forEach(dispose=>dispose()); disposers=[];
   if('IntersectionObserver' in window) {
@@ -526,7 +537,7 @@ function info(r,left,right) {
   }
   if(r.rec?.dimensions) field('Geometry',r.rec.dimensions);
   if(r.roles?.length) field('Use',r.roles.join(' · '));
-  if(r.materials?.length) field('Materials',materials(r.materials));
+  if(!atlas?.available&&r.materials?.length) field('Materials',materials(r.materials));
   field('Limits',r.limits);
   left.append(dl);
   if(r.origin==='scene') right.append(taskList(r));
@@ -535,7 +546,7 @@ function linksFor(r) {
   const nav=el('div','a-links');
   if(r.setup) nav.append(more(r.setup.startsWith('materials.')?'Material study':r.setup.startsWith('https:')?'Project':'Setup',r.setup));
   if(r.preview&&r.preview!==r.setup) nav.append(more('Watch example',r.preview));
-  if(r.materials?.length&&!r.setup?.startsWith('materials.')) nav.append(more('Materials','materials.html'));
+  if(!atlas&&r.materials?.length&&!r.setup?.startsWith('materials.')) nav.append(more('Materials','materials.html'));
   if(r.origin==='feature') {
     if(r.templates) nav.append(more('All models in this family',jump({kind:'model',group:'models_'+r.id})));
     if(r.id==='robot_sheets'&&profiles) nav.append(more('Individual profiles',jump({kind:'robot',group:'profiles'})));
@@ -561,21 +572,31 @@ function linksFor(r) {
     if(collection) nav.append(more(collection.name,route(collection,defaults)));
     nav.append(more('All '+r.subgroup+' objects',jump({kind:'object',group:r.collection})));
   }
+  if(r.origin==='appliance') {
+    nav.append(more('All appliance previews',jump({kind:'appliance'})));
+    const other=data.filter(a=>a.origin==='appliance'&&a.family===r.family&&a.key!==r.key);
+    for(const a of other) nav.append(more(a.name,route(a,defaults)));
+  }
   return nav;
 }
 function show(row) {
   const pos=matches.indexOf(row), changing=Boolean(current)&&current!==row;
   dialogCleanup?.(); dialogCleanup=null;
   const left=el('div','a-left'), body=el('div','a-body'), head=el('div','a-record-head');
-  const mast=el('div','a-mast'), title=el('h2','',row.name);
+  const mast=el('div','a-mast'), title=el('h2','',row.origin==='appliance'?row.name.split(' · ')[0]:row.name);
   mast.append(el('b','',badge(row)),' · ',row.subgroup||row.tag);
   if(row.availability!==row.tag&&row.origin!=='route') mast.append(' · ',row.availability);
   title.id='record-title';
   head.append(mast,title,el('p','a-summary',row.summary));
+  const appliance=row.origin==='appliance';
+  if(appliance) dialogCleanup=devices.detail(row,left,body);
   if(row.rec?.code) body.append(example(row.rec));
+  if(atlas) atlas.assetMaterials(body,row);
+  else body.append(el('p','a-usage','Material links could not load. '),more('Browse materials','materials.html'));
   if(row.origin==='profile') robotInfo(row,left,body);
-  else info(row,left,body);
-  body.append(linksFor(row),sourcesFor(row));
+  else if(!appliance) info(row,left,body);
+  if(appliance) body.append(devices.documentation(row),linksFor(row));
+  else body.append(linksFor(row),sourcesFor(row));
   $('where').textContent=(pos+1)+' / '+matches.length;
   $('previous').disabled=$('next').disabled=matches.length<2;
   $('sheet').replaceChildren(head,left,body);
@@ -683,19 +704,28 @@ function change() {
   const state={...filters,page:1,q:$('find').value,source:$('family').value,group:$('group').value};
   if(state.group!==filters.group&&state.group!=='all') {
     state.kind=state.group==='profiles'?'robot':state.group==='scenes'?'object':
-      ({'Model families':'model','Robot profiles':'robot','Task collections':'object'})[groups.get(state.group).bucket];
+      ({'Model families':'model','Robot profiles':'robot','Task collections':'object','Appliance previews':'appliance'})[groups.get(state.group).bucket];
   }
   history.replaceState(null,'',route(null,state));
   navigate();
 }
 async function start() {
-  const [catalog,examples,models,refs,bundle,objects]=await Promise.all([
+  const [catalog,examples,models,refs,bundle,objects,appliances]=await Promise.all([
     ...['catalog.json','recipes.json','models.json','plates/plates.json'].map(get),
-    get('bundle/robots.json').catch(()=>null),get('objects.json').catch(()=>null)
+    get('bundle/robots.json').catch(()=>null),get('objects.json').catch(()=>null),
+    get('appliances.json').catch(()=>null)
   ]);
+  atlas=await linksReady;
+  devices=await devicesReady;
   plates=refs;
   baseRows(catalog,examples,models);
   resetSection(()=>robotRows(bundle),'Robot profiles could not load.');
+  resetSection(()=>{
+    const rows=devices.entries(appliances);
+    types.appliance='Appliances';
+    for(const row of rows) register({...row,
+      group:group('appliance_'+row.device.scope,row.tag,'Appliance previews')});
+  },'Appliance previews could not load.');
   resetSection(()=>objectRows(objects),'Scene records could not load.');
   for(const row of data) for(const task of list(row.tasks)) taskNames.add(task);
   overview();

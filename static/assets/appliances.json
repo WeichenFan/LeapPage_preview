@@ -1,0 +1,2809 @@
+{
+  "schema": "leansim.appliances/1",
+  "items": [
+    {
+      "family": "air_conditioner",
+      "name": "Air conditioner",
+      "scope": "family",
+      "summary": "Step a generic air conditioner controller with simulated loads for compressor.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 115 V",
+        "Model compressor load · 666 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "air_conditioner",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "enabled",
+        "airflow",
+        "sensor_ok",
+        "temperature_K",
+        "setting_K"
+      ],
+      "outputs": [
+        "compressor",
+        "loss_W",
+        "cold_W",
+        "condenser_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "power · toggle",
+        "intake · intake"
+      ],
+      "params": {
+        "brand_like": "standard",
+        "setting_K": 298.65,
+        "power_W": 666,
+        "cop": 3.5203732132132126
+      },
+      "obligations": [
+        "rest",
+        "clear",
+        "valid",
+        "loss"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "air_fryer",
+      "name": "Air fryer",
+      "scope": "family",
+      "summary": "Step a generic air fryer controller with simulated loads for heater, fan.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model heater heater · 1470 W",
+        "Model fan fan · 30 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "air_fryer",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "enabled",
+        "drawer_open",
+        "airflow",
+        "temperature_K",
+        "setting_K"
+      ],
+      "outputs": [
+        "fan",
+        "heater",
+        "loss_W",
+        "heat_W",
+        "motor_W",
+        "load_W",
+        "energy_J"
+      ],
+      "controls": [
+        "control · toggle",
+        "drawer · drawer",
+        "dial · dial"
+      ],
+      "params": {
+        "power_W": 1470,
+        "volts": 230,
+        "brand_like": "compact",
+        "setting_K": 433.15
+      },
+      "obligations": [
+        "drawer",
+        "air",
+        "cut"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "alarm_clock",
+      "name": "Alarm clock",
+      "scope": "family",
+      "summary": "Step a generic alarm clock controller with simulated loads for display, buzzer.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model digits · 1.7 W",
+        "Model tone · 0.3 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "alarm_clock",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "due",
+        "dismiss"
+      ],
+      "outputs": [
+        "display",
+        "alarm",
+        "loss_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "button · edge"
+      ],
+      "params": {
+        "brand_like": "standard",
+        "power_W": 1.7,
+        "button_travel_m": 0.010040000081062317
+      },
+      "obligations": [
+        "dismissed",
+        "loss",
+        "held_due"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "battery",
+      "name": "Battery",
+      "scope": "family",
+      "summary": "Step a generic battery controller with simulated loads for passthrough.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 3.7 V",
+        "Model external · 1.85 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "battery",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "edge",
+        "shorted",
+        "reversed"
+      ],
+      "outputs": [
+        "supply",
+        "loss_W",
+        "export_W",
+        "battery_J",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "enable · edge",
+        "reversed contact · sensor",
+        "shorted contact · sensor"
+      ],
+      "params": {
+        "power_W": 1.85,
+        "travel_m": 0.005
+      },
+      "obligations": [
+        "polarity",
+        "protection",
+        "disconnect",
+        "start"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "blender",
+      "name": "Blender",
+      "scope": "family",
+      "summary": "Step a generic blender controller with simulated loads for motor.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model motor motor · 700 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "blender",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "pressed",
+        "lid_closed",
+        "jar_present"
+      ],
+      "outputs": [
+        "motor",
+        "loss_W",
+        "motor_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "control · level",
+        "jar · jar",
+        "lid · lid"
+      ],
+      "params": {
+        "power_W": 700,
+        "volts": 230,
+        "brand_like": "personal"
+      },
+      "obligations": [
+        "contact",
+        "release",
+        "rearm"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "charger",
+      "name": "Charger",
+      "scope": "family",
+      "summary": "Step a generic charger controller with simulated loads for charger, lamp.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model green · 0.04 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "charger",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "edge",
+        "present",
+        "reversed",
+        "full",
+        "inhibit"
+      ],
+      "outputs": [
+        "charge",
+        "complete",
+        "loss_W",
+        "charge_W",
+        "stored_J",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "start · edge",
+        "full contact · sensor",
+        "inhibit contact · sensor",
+        "present contact · sensor",
+        "reversed contact · sensor"
+      ],
+      "params": {
+        "power_W": 10,
+        "travel_m": 0.005
+      },
+      "obligations": [
+        "absent",
+        "thermal",
+        "polarity",
+        "disconnect",
+        "terminated",
+        "exclusive"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "co_alarm",
+      "name": "CO alarm",
+      "scope": "family",
+      "summary": "Step a generic co alarm controller with simulated loads for buzzer, standby, lamp.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 24 V",
+        "Model sounder · 1.8216 W",
+        "Model watch · 0.024 W",
+        "Model warning · 0.048 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "co_alarm",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "edge",
+        "detected",
+        "sensor_fault"
+      ],
+      "outputs": [
+        "monitor",
+        "trouble",
+        "horn",
+        "loss_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "test · edge",
+        "detected contact · sensor",
+        "sensor fault contact · sensor"
+      ],
+      "params": {
+        "power_W": 1.8216,
+        "travel_m": 0.005
+      },
+      "obligations": [
+        "power_loss",
+        "warning",
+        "priority",
+        "idle",
+        "pause"
+      ],
+      "tick_s": 0.05
+    },
+    {
+      "family": "coffee_machine",
+      "name": "Coffee machine",
+      "scope": "family",
+      "summary": "Step a generic coffee machine controller with simulated loads for heater, pump, lamp.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model heater heater · 1052 W",
+        "Model pump pump · 48 W",
+        "Model ready lamp · 1 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "coffee_machine",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "water",
+        "brew_edge",
+        "temperature_K",
+        "duration_ticks"
+      ],
+      "outputs": [
+        "ready",
+        "pump",
+        "heater",
+        "loss_W",
+        "heat_W",
+        "motor_W",
+        "load_W",
+        "energy_J"
+      ],
+      "controls": [
+        "control · edge",
+        "tank · tank"
+      ],
+      "params": {
+        "power_W": 1052,
+        "volts": 230,
+        "brand_like": "compact",
+        "duration_ticks": 525
+      },
+      "obligations": [
+        "dry",
+        "timeout"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "dehumidifier",
+      "name": "Dehumidifier",
+      "scope": "family",
+      "summary": "Step a generic dehumidifier controller with simulated loads for compressor.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model compressor load · 165 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "dehumidifier",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "enabled",
+        "tank_ready",
+        "sensor_ok",
+        "rh_pct",
+        "setting_pct",
+        "rate_kg_s"
+      ],
+      "outputs": [
+        "compressor",
+        "moisture_kg_s",
+        "loss_W",
+        "cold_W",
+        "condenser_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "power · toggle",
+        "bucket · bucket"
+      ],
+      "params": {
+        "brand_like": "standard",
+        "setting_pct": 55,
+        "capacity_m3": 0.0026,
+        "rate_kg_s": 8.680555555555556e-05,
+        "power_W": 165,
+        "cop": 1.2836700336700335
+      },
+      "obligations": [
+        "rest",
+        "full",
+        "valid",
+        "loss",
+        "no_flow"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "dimmer",
+      "name": "Dimmer",
+      "scope": "family",
+      "summary": "Step a generic dimmer controller with simulated loads for lamp.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model quarter · 2.75 W",
+        "Model half · 5.5 W",
+        "Model rated · 11 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "dimmer",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "edge"
+      ],
+      "outputs": [
+        "low",
+        "medium",
+        "full",
+        "lit",
+        "loss_W",
+        "level",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "button · edge"
+      ],
+      "params": {
+        "brand_like": "accent",
+        "power_W": 11.0,
+        "low_W": 2.75,
+        "medium_W": 5.5,
+        "button_travel_m": 0.010040000081062317
+      },
+      "obligations": [
+        "exclusive",
+        "loss",
+        "hold"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "dishwasher",
+      "name": "Dishwasher",
+      "scope": "family",
+      "summary": "Step a generic dishwasher controller with simulated loads for heater, pump, relay.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model heater heater · 2100 W",
+        "Model circulate pump · 100 W",
+        "Model pump pump · 40 W",
+        "Model fill relay · 4 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "dishwasher",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "locked",
+        "start_edge",
+        "full",
+        "flow",
+        "empty",
+        "wash_done",
+        "temperature_K",
+        "setting_K"
+      ],
+      "outputs": [
+        "fill",
+        "circulate",
+        "heater",
+        "pump",
+        "loss_W",
+        "heat_W",
+        "motor_W",
+        "load_W",
+        "energy_J"
+      ],
+      "controls": [
+        "control · edge",
+        "door · door",
+        "sump · sump"
+      ],
+      "params": {
+        "power_W": 2100,
+        "volts": 230,
+        "brand_like": "quick",
+        "setting_K": 318.15
+      },
+      "obligations": [
+        "door",
+        "wet",
+        "exclusive",
+        "limit"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "doorbell",
+      "name": "Doorbell",
+      "scope": "family",
+      "summary": "Step a generic doorbell controller with simulated loads for buzzer.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 8 V",
+        "Model tone · 4 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "doorbell",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "edge",
+        "quiet"
+      ],
+      "outputs": [
+        "chime",
+        "loss_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "button · edge"
+      ],
+      "params": {
+        "brand_like": "standard",
+        "power_W": 4.0,
+        "button_travel_m": 0.010040000081062317
+      },
+      "obligations": [
+        "quiet_mode",
+        "loss",
+        "refractory"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "dryer",
+      "name": "Dryer",
+      "scope": "family",
+      "summary": "Step a generic dryer controller with simulated loads for motor, heater.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 235 V",
+        "Model drum motor · 300 W",
+        "Model heater heater · 2000 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "dryer",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "start_edge",
+        "door_open",
+        "airflow",
+        "rotating",
+        "temperature_K",
+        "setting_K",
+        "duration_s"
+      ],
+      "outputs": [
+        "drum",
+        "cooling",
+        "heater",
+        "loss_W",
+        "heat_W",
+        "motor_W",
+        "load_W",
+        "energy_J"
+      ],
+      "controls": [
+        "start · edge",
+        "door · door",
+        "exhaust · vent",
+        "dial · knob",
+        "tachometer · sensor"
+      ],
+      "params": {
+        "button_travel_m": 0.01,
+        "volts": 235,
+        "drum_W": 300,
+        "heater_W": 2000,
+        "duration_s": 3600,
+        "setting_K": 333.15
+      },
+      "obligations": [
+        "door",
+        "loss",
+        "vent",
+        "thermal",
+        "cutoff",
+        "rotation_ok"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "electric_door",
+      "name": "Electric door",
+      "scope": "family",
+      "summary": "Step a generic electric door controller with simulated loads for motor.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 24 V",
+        "Model opening drive · 100 W",
+        "Model closing drive · 100 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "electric_door",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "edge",
+        "at_open",
+        "at_closed",
+        "blocked"
+      ],
+      "outputs": [
+        "opening",
+        "closing",
+        "direction",
+        "loss_W",
+        "motor_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "open · edge",
+        "at closed contact · sensor",
+        "at open contact · sensor",
+        "blocked contact · sensor"
+      ],
+      "params": {
+        "power_W": 100,
+        "travel_m": 0.005
+      },
+      "obligations": [
+        "exclusive",
+        "limits",
+        "obstruction",
+        "interlock",
+        "timeout",
+        "reversal",
+        "signed_drive"
+      ],
+      "tick_s": 0.05
+    },
+    {
+      "family": "electric_toothbrush",
+      "name": "Electric toothbrush",
+      "scope": "family",
+      "summary": "Step a generic electric toothbrush controller with simulated loads for motor.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 3.6 V",
+        "Model motor drive · 2 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "electric_toothbrush",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "edge",
+        "docked",
+        "pressure"
+      ],
+      "outputs": [
+        "motor",
+        "loss_W",
+        "motor_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "start · edge",
+        "docked contact · sensor",
+        "pressure contact · sensor"
+      ],
+      "params": {
+        "power_W": 2,
+        "travel_m": 0.005
+      },
+      "obligations": [
+        "cradle",
+        "pressure_cut",
+        "disconnect",
+        "deadline",
+        "stop",
+        "countdown"
+      ],
+      "tick_s": 0.05
+    },
+    {
+      "family": "elevator_panel",
+      "name": "Elevator panel",
+      "scope": "family",
+      "summary": "Step a generic elevator panel controller with simulated loads for lamp.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 24 V",
+        "Model indicator · 0.48 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "elevator_panel",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "edge",
+        "ack"
+      ],
+      "outputs": [
+        "lamp",
+        "send",
+        "loss_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "call · edge",
+        "ack contact · sensor"
+      ],
+      "params": {
+        "power_W": 0.48,
+        "travel_m": 0.005
+      },
+      "obligations": [
+        "once",
+        "ack_clears",
+        "hold",
+        "disconnected"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "fan",
+      "name": "Fan",
+      "scope": "family",
+      "summary": "Step a generic fan controller with simulated loads for fan.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model low speed load · 20 W",
+        "Model high speed load · 40 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "fan",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "enabled",
+        "high",
+        "guard_closed"
+      ],
+      "outputs": [
+        "low_speed",
+        "high_speed",
+        "loss_W",
+        "motor_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "power · toggle",
+        "guard · guard",
+        "selector · selector"
+      ],
+      "params": {
+        "brand_like": "standard",
+        "low_W": 20.0,
+        "power_W": 40
+      },
+      "obligations": [
+        "guard",
+        "exclusive",
+        "loss"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "freezer",
+      "name": "Freezer",
+      "scope": "family",
+      "summary": "Step a generic freezer controller with simulated loads for compressor, lamp, buzzer.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model compressor load · 79 W",
+        "Model lamp load · 15 W",
+        "Model alarm load · 1 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "freezer",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "enabled",
+        "door_open",
+        "sensor_ok",
+        "temperature_K",
+        "setting_K"
+      ],
+      "outputs": [
+        "compressor",
+        "lamp",
+        "alarm",
+        "loss_W",
+        "cold_W",
+        "condenser_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "power · toggle",
+        "door · door"
+      ],
+      "params": {
+        "brand_like": "standard",
+        "setting_K": 255.15,
+        "power_W": 79,
+        "cop": 1.5,
+        "lamp_W": 15,
+        "alarm_W": 1,
+        "cold_J_K": 95946.39508694236,
+        "closed_W_K": 0.9416514345055212,
+        "open_W_K": 9.416514345055212
+      },
+      "obligations": [
+        "rest",
+        "valid",
+        "loss",
+        "closed"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "fridge",
+      "name": "Fridge",
+      "scope": "family",
+      "summary": "Step a generic fridge controller with simulated loads for compressor, lamp, buzzer.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model compressor load · 88 W",
+        "Model lamp load · 15 W",
+        "Model alarm load · 1 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "fridge",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "enabled",
+        "door_open",
+        "sensor_ok",
+        "temperature_K",
+        "setting_K"
+      ],
+      "outputs": [
+        "compressor",
+        "lamp",
+        "alarm",
+        "loss_W",
+        "cold_W",
+        "condenser_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "power · toggle",
+        "door · door"
+      ],
+      "params": {
+        "brand_like": "standard",
+        "setting_K": 277.15,
+        "power_W": 88,
+        "cop": 2,
+        "lamp_W": 15,
+        "alarm_W": 1,
+        "cold_J_K": 85967.83713721736,
+        "closed_W_K": 2.177788778204047,
+        "open_W_K": 21.77788778204047
+      },
+      "obligations": [
+        "rest",
+        "valid",
+        "loss",
+        "closed"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "garage_door",
+      "name": "Garage door",
+      "scope": "family",
+      "summary": "Step a generic garage door controller with simulated loads for motor.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 120 V",
+        "Model opening drive · 348 W",
+        "Model closing drive · 348 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "garage_door",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "edge",
+        "at_open",
+        "at_closed",
+        "blocked"
+      ],
+      "outputs": [
+        "opening",
+        "closing",
+        "direction",
+        "loss_W",
+        "motor_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "cycle · edge",
+        "at closed contact · sensor",
+        "at open contact · sensor",
+        "blocked contact · sensor"
+      ],
+      "params": {
+        "power_W": 348,
+        "travel_m": 0.005
+      },
+      "obligations": [
+        "exclusive",
+        "limits",
+        "obstruction",
+        "interlock",
+        "timeout",
+        "interrupt",
+        "signed_drive"
+      ],
+      "tick_s": 0.05
+    },
+    {
+      "family": "hair_dryer",
+      "name": "Hair dryer",
+      "scope": "family",
+      "summary": "Step a generic hair dryer controller with simulated loads for fan, heater.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model low speed fan · 30 W",
+        "Model high speed fan · 60 W",
+        "Model heater heater · 1740 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "hair_dryer",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "enabled",
+        "high",
+        "heat",
+        "airflow",
+        "rotating"
+      ],
+      "outputs": [
+        "low_speed",
+        "high_speed",
+        "heater",
+        "loss_W",
+        "heat_W",
+        "motor_W",
+        "load_W",
+        "energy_J"
+      ],
+      "controls": [
+        "start · toggle",
+        "inlet · sensor",
+        "speed · switch",
+        "heat switch · switch",
+        "tachometer · sensor"
+      ],
+      "params": {
+        "button_travel_m": 0.01,
+        "volts": 230,
+        "low_speed_W": 30,
+        "high_speed_W": 60,
+        "heater_W": 1740
+      },
+      "obligations": [
+        "airflow_ok",
+        "exclusive",
+        "rotation_ok"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "heater",
+      "name": "Heater",
+      "scope": "family",
+      "summary": "Step a generic heater controller with simulated loads for heater, fan.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 120 V",
+        "Model element load · 780 W",
+        "Model fan load · 20 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "heater",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "enabled",
+        "upright",
+        "airflow",
+        "sensor_ok",
+        "temperature_K",
+        "setting_K"
+      ],
+      "outputs": [
+        "element",
+        "fan",
+        "loss_W",
+        "motor_W",
+        "heat_W",
+        "load_W",
+        "energy_J"
+      ],
+      "controls": [
+        "power · toggle",
+        "intake · intake",
+        "tilt · tilt"
+      ],
+      "params": {
+        "brand_like": "standard",
+        "setting_K": 293.15,
+        "power_W": 780,
+        "blower_W": 20
+      },
+      "obligations": [
+        "tip",
+        "flow",
+        "valid",
+        "loss"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "hob",
+      "name": "Hob",
+      "scope": "family",
+      "summary": "Step a generic hob controller with simulated loads for heater.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model heater heater · 1200 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "hob",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "enabled",
+        "pan_present",
+        "temperature_K",
+        "setting_K"
+      ],
+      "outputs": [
+        "heater",
+        "loss_W",
+        "heat_W",
+        "load_W",
+        "energy_J"
+      ],
+      "controls": [
+        "control · toggle",
+        "pan · pan",
+        "dial · dial"
+      ],
+      "params": {
+        "power_W": 1200,
+        "volts": 230,
+        "brand_like": "low",
+        "setting_K": 373.15
+      },
+      "obligations": [
+        "inhibit",
+        "upper"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "humidifier",
+      "name": "Humidifier",
+      "scope": "family",
+      "summary": "Step a generic humidifier controller with simulated loads for pump.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model mist load · 26 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "humidifier",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "enabled",
+        "water",
+        "sensor_ok",
+        "rh_pct",
+        "setting_pct",
+        "rate_kg_s"
+      ],
+      "outputs": [
+        "mist",
+        "moisture_kg_s",
+        "loss_W",
+        "motor_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "power · toggle",
+        "tank · tank"
+      ],
+      "params": {
+        "brand_like": "standard",
+        "setting_pct": 50,
+        "capacity_m3": 0.005,
+        "rate_kg_s": 8.333333333333333e-05,
+        "power_W": 26
+      },
+      "obligations": [
+        "dry",
+        "valid",
+        "loss",
+        "no_flow"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "iron",
+      "name": "Iron",
+      "scope": "family",
+      "summary": "Step a generic iron controller with simulated loads for heater.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model heater heater · 2600 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "iron",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "enabled",
+        "moving",
+        "upright",
+        "temperature_K",
+        "setting_K"
+      ],
+      "outputs": [
+        "heater",
+        "auto_off",
+        "loss_W",
+        "heat_W",
+        "load_W",
+        "energy_J"
+      ],
+      "controls": [
+        "start · toggle",
+        "dial · knob"
+      ],
+      "params": {
+        "button_travel_m": 0.01,
+        "volts": 230,
+        "heater_W": 2600,
+        "setting_K": 423.15
+      },
+      "obligations": [
+        "stop",
+        "limit",
+        "disconnect"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "kettle",
+      "name": "Kettle",
+      "scope": "family",
+      "summary": "Step a generic kettle controller with simulated loads for heater, lamp.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model heater heater · 2199 W",
+        "Model lamp lamp · 1 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "kettle",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "start_edge",
+        "water",
+        "temperature_K"
+      ],
+      "outputs": [
+        "heater",
+        "lamp",
+        "loss_W",
+        "heat_W",
+        "load_W",
+        "energy_J"
+      ],
+      "controls": [
+        "control · edge",
+        "tank · tank"
+      ],
+      "params": {
+        "power_W": 2199,
+        "volts": 230,
+        "brand_like": "compact"
+      },
+      "obligations": [
+        "dry",
+        "boil"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "name": "Breville BKE820 · US kettle",
+      "family": "kettle",
+      "summary": "Select one of five temperatures, start or cancel heating and follow the 20-minute keep-warm timer.",
+      "evidence": "The US BKE820 manual describes presets from 175 to 212 °F and a lower keep-warm target after boiling. The construction detail comes from the BKE820XL listing.",
+      "electrical": [
+        "US manual · 110/120 V outlet and 1,500 W concealed element",
+        "Model · fixed 120 V supply and 1,500 W heater"
+      ],
+      "materials": [
+        "Brushed stainless steel construction (US BKE820XL listing)"
+      ],
+      "limits": "Water temperature, base contact and dry-boil trip are supplied inputs. Neither heating time nor alloy grade can be inferred. The model does not resolve the thermostat or internal wiring.",
+      "sources": [
+        {
+          "label": "Breville · US BKE820 manual, pp. 5–7",
+          "href": "https://www.breville.com/content/dam/breville/us/assets/miscellaneous/instruction-manual/tea/BKE820-instruction-manual.pdf#page=5"
+        },
+        {
+          "label": "Breville · BKE820XL construction materials",
+          "href": "https://www.breville.com/en-us/product/bke820?sku=BKE820XL"
+        }
+      ],
+      "scope": "manual",
+      "rated_outputs": [],
+      "id": "kettle_bke820_us",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "on_base",
+        "dry_trip",
+        "cooled",
+        "cutout",
+        "key_code",
+        "temperature_K"
+      ],
+      "outputs": [
+        "heater",
+        "display",
+        "completed",
+        "cancelled",
+        "warming",
+        "available_late",
+        "refused",
+        "start_white",
+        "start_red",
+        "keep_red",
+        "setting_white",
+        "power_tone",
+        "heat_W",
+        "selected_F",
+        "finish_beeps",
+        "load_W",
+        "energy_J"
+      ],
+      "controls": [
+        "green · pad 1",
+        "white · pad 2",
+        "oolong · pad 3",
+        "press · pad 4",
+        "boil · pad 5",
+        "keep · pad 6",
+        "start · pad 7"
+      ],
+      "params": {
+        "tick_s": 0.1,
+        "travel_m": 0.002
+      },
+      "obligations": [
+        "supply",
+        "protect",
+        "temperature",
+        "cancel",
+        "reset",
+        "boiling_hold",
+        "expiry"
+      ],
+      "tick_s": 0.1
+    },
+    {
+      "family": "keypad_safe",
+      "name": "Keypad safe",
+      "scope": "family",
+      "summary": "Step a generic keypad safe controller with simulated loads for relay.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 6 V",
+        "Model coil · 6 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "keypad_safe",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "first",
+        "second",
+        "third"
+      ],
+      "outputs": [
+        "unlock",
+        "coil_on",
+        "loss_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "key one · edge",
+        "key two · edge",
+        "key three · edge"
+      ],
+      "params": {
+        "power_W": 6,
+        "travel_m": 0.005
+      },
+      "obligations": [
+        "deny",
+        "single",
+        "sequence",
+        "valid_final",
+        "disconnect",
+        "tail"
+      ],
+      "tick_s": 0.05
+    },
+    {
+      "family": "lamp",
+      "name": "Lamp",
+      "scope": "family",
+      "summary": "Step a generic lamp controller with simulated loads for lamp.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model bulb · 11 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "lamp",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "edge"
+      ],
+      "outputs": [
+        "lamp",
+        "loss_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "button · edge"
+      ],
+      "params": {
+        "brand_like": "shade",
+        "power_W": 11.0,
+        "button_travel_m": 0.010040000081062317
+      },
+      "obligations": [
+        "loss",
+        "toggle"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "microwave",
+      "name": "Microwave",
+      "scope": "family",
+      "summary": "Step a generic microwave controller with simulated loads for magnetron, relay, motor, lamp, display, buzzer.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model coil · 1 W",
+        "Model drive · 5 W",
+        "Model light · 10 W",
+        "Model digits · 2 W",
+        "Model sounder · 1 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "microwave",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "door_open",
+        "pressed",
+        "stop"
+      ],
+      "outputs": [
+        "magnetron",
+        "lamp",
+        "display",
+        "turntable",
+        "buzzer",
+        "heat_W",
+        "motor_W",
+        "loss_W",
+        "load_W",
+        "energy_J"
+      ],
+      "controls": [
+        "start · level",
+        "cancel · level",
+        "hinge · door"
+      ],
+      "params": {
+        "brand_like": "compact, turntable",
+        "power_W": 700,
+        "efficiency": 0.5922165820642978,
+        "turntable_W": 5,
+        "capacity_L": 17,
+        "button_travel_m": 0.01,
+        "tick_s": 0.04
+      },
+      "obligations": [
+        "interlock",
+        "loss",
+        "stop_safe",
+        "unarmed"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "name": "GE JVM3160 · Microwave",
+      "family": "microwave",
+      "summary": "Enter a cooking time, change the power level and test how opening the door interrupts cooking.",
+      "evidence": "The controller follows selected JVM3160 functions in GE owner’s manual 49-7000115 Rev. 0. The linked product data describe the JVM3160DFBB variant.",
+      "electrical": [
+        "JVM3160DFBB listing · 120 V, 60 Hz, 15 A and 1,580 W electrical input",
+        "Model · 1,700 W full cooking reference from GE installation instructions 49-40675-1 p. 3, with assumed branch allocation"
+      ],
+      "rated_outputs": [
+        "JVM3160DFBB listing · 1,000 W microwave output under IEC 705"
+      ],
+      "materials": [
+        "Glass turntable (GE JVM3160DFBB variant)"
+      ],
+      "limits": "The historical input rating differs from the linked variant. A duty cycle approximates power selection. Microwave output alone does not specify heat absorbed by food. Some panel keys have no modeled program.",
+      "sources": [
+        {
+          "label": "GE · JVM3160DFBB features and electrical ratings",
+          "href": "https://products.geappliances.com/appliance/gea-compare/%26sku%3DJVM1320BB%26sku%3DJVM3160DFBB"
+        },
+        {
+          "label": "GE · JVM3160DFBB manuals and support",
+          "href": "https://products.geappliances.com/appliance/gea-specs/JVM3160DFBB/support"
+        }
+      ],
+      "scope": "manual",
+      "id": "microwave_jvm3160",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "door_open",
+        "key_code"
+      ],
+      "outputs": [
+        "magnetron",
+        "lamp",
+        "blower",
+        "turntable",
+        "buzzer",
+        "refused",
+        "missing",
+        "display",
+        "heat_W",
+        "motor_W",
+        "loss_W",
+        "load_W",
+        "energy_J"
+      ],
+      "controls": [
+        "popcorn · pad 18",
+        "beverage · pad 18",
+        "potato · pad 18",
+        "reheat · pad 18",
+        "defrost · pad 18",
+        "cook time · pad 11",
+        "timer · pad 18",
+        "digit 1 · pad 1",
+        "digit 2 · pad 2",
+        "digit 3 · pad 3",
+        "add 30 · pad 13",
+        "digit 4 · pad 4",
+        "digit 5 · pad 5",
+        "digit 6 · pad 6",
+        "turntable · pad 17",
+        "digit 7 · pad 7",
+        "digit 8 · pad 8",
+        "digit 9 · pad 9",
+        "surface light · pad 18",
+        "power level · pad 12",
+        "digit 0 · pad 10",
+        "set clock · pad 16",
+        "vent fan · pad 18",
+        "cancel · pad 15",
+        "start · pad 14",
+        "hinge · door"
+      ],
+      "params": {
+        "model": "GE Appliances JVM3160",
+        "duty_unit_s": 2,
+        "tick_s": 0.01,
+        "useful_W": 1000,
+        "efficiency": 0.625,
+        "pf": 0.9411764705882353,
+        "branch_A": 20,
+        "pad_travel_m": 0.001
+      },
+      "obligations": [
+        "interlock",
+        "loss",
+        "started",
+        "locked",
+        "countdown"
+      ],
+      "tick_s": 0.01
+    },
+    {
+      "family": "oven",
+      "name": "Oven",
+      "scope": "family",
+      "summary": "Step a generic oven controller with simulated loads for heater, fan.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model heater heater · 1757 W",
+        "Model fan fan · 30 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "oven",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "enabled",
+        "door_open",
+        "fan_selected",
+        "temperature_K",
+        "setting_K"
+      ],
+      "outputs": [
+        "heater",
+        "fan",
+        "loss_W",
+        "heat_W",
+        "motor_W",
+        "load_W",
+        "energy_J"
+      ],
+      "controls": [
+        "control · toggle",
+        "door · door",
+        "dial · dial"
+      ],
+      "params": {
+        "power_W": 1757,
+        "volts": 230,
+        "brand_like": "small",
+        "setting_K": 453.15
+      },
+      "obligations": [
+        "cutout",
+        "door"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "power_drill",
+      "name": "Power drill",
+      "scope": "family",
+      "summary": "Step a generic power drill controller with simulated loads for motor.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model motor drive · 450 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "power_drill",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "held",
+        "reverse",
+        "stall"
+      ],
+      "outputs": [
+        "motor",
+        "direction",
+        "loss_W",
+        "motor_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "trigger · level",
+        "reverse contact · sensor",
+        "stall contact · sensor"
+      ],
+      "params": {
+        "power_W": 450,
+        "travel_m": 0.005
+      },
+      "obligations": [
+        "trigger",
+        "cut",
+        "release_required",
+        "selector",
+        "sense"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "power_strip",
+      "name": "Power strip",
+      "scope": "family",
+      "summary": "Step a generic power strip controller with simulated loads for passthrough.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model screen · 81 W",
+        "Model light · 11 W",
+        "Model audio · 21 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "power_strip",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "edge",
+        "plug_a",
+        "plug_b",
+        "plug_c"
+      ],
+      "outputs": [
+        "live",
+        "a",
+        "b",
+        "c",
+        "loss_W",
+        "export_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "button · edge",
+        "a · socket",
+        "b · socket",
+        "c · socket"
+      ],
+      "params": {
+        "brand_like": "study",
+        "power_W": 81.0,
+        "light_W": 11.0,
+        "audio_W": 21.0,
+        "button_travel_m": 0.010040000081062317
+      },
+      "obligations": [
+        "isolation",
+        "occupancy",
+        "loss"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "remote",
+      "name": "Remote",
+      "scope": "family",
+      "summary": "Step a generic remote controller with simulated loads for signal.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 3 V",
+        "Model emitter · 0.015 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "remote",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "key_edge"
+      ],
+      "outputs": [
+        "transmit",
+        "loss_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "button · edge"
+      ],
+      "params": {
+        "brand_like": "standard",
+        "power_W": 0.015,
+        "battery_J": 2538,
+        "button_travel_m": 0.010040000081062317
+      },
+      "obligations": [
+        "dead",
+        "idle"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "rice_cooker",
+      "name": "Rice cooker",
+      "scope": "family",
+      "summary": "Step a generic rice cooker controller with simulated loads for heater, lamp.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 120 V",
+        "Model heater heater · 485 W",
+        "Model keep warm lamp · 1 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "rice_cooker",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "pan_present",
+        "start_edge",
+        "cancel",
+        "temperature_K"
+      ],
+      "outputs": [
+        "heater",
+        "keep_warm",
+        "loss_W",
+        "heat_W",
+        "load_W",
+        "energy_J"
+      ],
+      "controls": [
+        "control · edge",
+        "pan · pan",
+        "cancel · edge"
+      ],
+      "params": {
+        "power_W": 485,
+        "volts": 120,
+        "brand_like": "compact"
+      },
+      "obligations": [
+        "removed",
+        "hot",
+        "held",
+        "reset"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "robot_vacuum",
+      "name": "Robot vacuum",
+      "scope": "family",
+      "summary": "Step a generic robot vacuum controller with simulated loads for motor, fan.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 14.4 V",
+        "Model drive motor · 4 W",
+        "Model brush motor · 4 W",
+        "Model suction fan · 10 W",
+        "Model boost fan · 47 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "robot_vacuum",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "start_edge",
+        "stop",
+        "docked",
+        "cliff",
+        "lifted",
+        "jammed",
+        "reserve",
+        "high"
+      ],
+      "outputs": [
+        "drive",
+        "brush",
+        "suction",
+        "boost",
+        "homing",
+        "loss_W",
+        "motor_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "start · edge",
+        "bumper sensor · sensor",
+        "dock contact · contact"
+      ],
+      "params": {
+        "button_travel_m": 0.01,
+        "volts": 14.4,
+        "battery_J": 248832,
+        "drive_W": 4,
+        "brush_W": 4,
+        "suction_W": 10,
+        "boost_W": 47
+      },
+      "obligations": [
+        "interlock",
+        "low",
+        "parked",
+        "return_only",
+        "exclusive",
+        "paired"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "screwdriver",
+      "name": "Screwdriver",
+      "scope": "family",
+      "summary": "Step a generic screwdriver controller with simulated loads for motor.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 3.6 V",
+        "Model motor drive · 18 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "screwdriver",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "held",
+        "clutch"
+      ],
+      "outputs": [
+        "motor",
+        "seated",
+        "loss_W",
+        "motor_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "trigger · level",
+        "clutch contact · sensor"
+      ],
+      "params": {
+        "power_W": 18,
+        "travel_m": 0.005
+      },
+      "obligations": [
+        "trigger",
+        "limit",
+        "release_required",
+        "exclusive",
+        "disconnect"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "sewing_machine",
+      "name": "Sewing machine",
+      "scope": "family",
+      "summary": "Step a generic sewing machine controller with simulated loads for motor.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model motor drive · 70 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "sewing_machine",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "held",
+        "guard_open",
+        "jam"
+      ],
+      "outputs": [
+        "motor",
+        "loss_W",
+        "motor_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "pedal · level",
+        "guard open contact · sensor",
+        "jam contact · sensor"
+      ],
+      "params": {
+        "power_W": 70,
+        "travel_m": 0.005
+      },
+      "obligations": [
+        "pedal",
+        "cut",
+        "release_required",
+        "disconnect"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "shaver",
+      "name": "Shaver",
+      "scope": "family",
+      "summary": "Step a generic shaver controller with simulated loads for motor.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 3.7 V",
+        "Model motor drive · 3 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "shaver",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "edge",
+        "docked",
+        "locked"
+      ],
+      "outputs": [
+        "motor",
+        "loss_W",
+        "motor_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "start · edge",
+        "docked contact · sensor",
+        "locked contact · sensor"
+      ],
+      "params": {
+        "power_W": 3,
+        "travel_m": 0.005
+      },
+      "obligations": [
+        "lock",
+        "cradle",
+        "disconnect",
+        "idle",
+        "toggle_off"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "smart_plug",
+      "name": "Smart plug",
+      "scope": "family",
+      "summary": "Step a generic smart plug controller with simulated loads for passthrough, standby.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model screen · 81 W",
+        "Model radio · 0.5 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "smart_plug",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "edge",
+        "received",
+        "address_match",
+        "requested",
+        "inserted"
+      ],
+      "outputs": [
+        "live",
+        "connected",
+        "receiver",
+        "loss_W",
+        "export_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "button · edge",
+        "outlet · socket",
+        "receiver · sensor"
+      ],
+      "params": {
+        "brand_like": "study",
+        "power_W": 81.0,
+        "button_travel_m": 0.010040000081062317
+      },
+      "obligations": [
+        "address",
+        "empty",
+        "local",
+        "loss"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "smoke_alarm",
+      "name": "Smoke alarm",
+      "scope": "family",
+      "summary": "Step a generic smoke alarm controller with simulated loads for buzzer, standby, lamp.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 24 V",
+        "Model sounder · 1.7304 W",
+        "Model watch · 0.024 W",
+        "Model warning · 0.048 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "smoke_alarm",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "edge",
+        "detected",
+        "sensor_fault"
+      ],
+      "outputs": [
+        "monitor",
+        "trouble",
+        "horn",
+        "loss_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "test · edge",
+        "detected contact · sensor",
+        "sensor fault contact · sensor"
+      ],
+      "params": {
+        "power_W": 1.7304,
+        "travel_m": 0.005
+      },
+      "obligations": [
+        "power_loss",
+        "warning",
+        "priority",
+        "idle",
+        "pause"
+      ],
+      "tick_s": 0.05
+    },
+    {
+      "family": "socket",
+      "name": "Socket",
+      "scope": "family",
+      "summary": "Step a generic socket controller with simulated loads for passthrough.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model screen · 81 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "socket",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "edge",
+        "inserted"
+      ],
+      "outputs": [
+        "live",
+        "connected",
+        "loss_W",
+        "export_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "button · edge",
+        "outlet · socket"
+      ],
+      "params": {
+        "brand_like": "wall",
+        "power_W": 81.0,
+        "button_travel_m": 0.010040000081062317
+      },
+      "obligations": [
+        "empty",
+        "isolation",
+        "loss"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "speaker",
+      "name": "Speaker",
+      "scope": "family",
+      "summary": "Step a generic speaker controller with simulated loads for audio, standby.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model driver · 21 W",
+        "Model sleep · 9.8 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "speaker",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "edge",
+        "mute"
+      ],
+      "outputs": [
+        "play",
+        "idle",
+        "loss_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "button · edge"
+      ],
+      "params": {
+        "brand_like": "compact",
+        "power_W": 21.0,
+        "idle_W": 9.8,
+        "button_travel_m": 0.010040000081062317
+      },
+      "obligations": [
+        "muted",
+        "modes"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "switch",
+      "name": "Switch",
+      "scope": "family",
+      "summary": "Step a generic switch controller with simulated loads for passthrough.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model fixture · 11 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "switch",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "edge"
+      ],
+      "outputs": [
+        "lamp",
+        "loss_W",
+        "export_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "button · edge"
+      ],
+      "params": {
+        "brand_like": "wall",
+        "power_W": 11.0,
+        "button_travel_m": 0.010040000081062317
+      },
+      "obligations": [
+        "loss",
+        "toggle"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "thermostat",
+      "name": "Thermostat",
+      "scope": "family",
+      "summary": "Step a generic thermostat controller with simulated loads for relay.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 24 V",
+        "Model call heat load · 0.36 W",
+        "Model call cool load · 0.36 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "thermostat",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "enabled",
+        "cool_mode",
+        "sensor_ok",
+        "temperature_K",
+        "setting_K"
+      ],
+      "outputs": [
+        "call_heat",
+        "call_cool",
+        "dry_contact",
+        "loss_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "power · toggle",
+        "selector · selector"
+      ],
+      "params": {
+        "brand_like": "standard",
+        "setting_K": 293.15,
+        "power_W": 0.36
+      },
+      "obligations": [
+        "exclusive",
+        "valid",
+        "loss",
+        "open_contact"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "toaster",
+      "name": "Toaster",
+      "scope": "family",
+      "summary": "Step a generic toaster controller with simulated loads for heater, relay.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model heater heater · 798 W",
+        "Model latch relay · 2 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "toaster",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "down_edge",
+        "cancel",
+        "duration_ticks"
+      ],
+      "outputs": [
+        "heater",
+        "latch",
+        "spring_return",
+        "loss_W",
+        "heat_W",
+        "load_W",
+        "energy_J"
+      ],
+      "controls": [
+        "control · edge",
+        "cancel · edge"
+      ],
+      "params": {
+        "power_W": 798,
+        "volts": 230,
+        "brand_like": "single",
+        "duration_ticks": 1875
+      },
+      "obligations": [
+        "release",
+        "timeout"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "name": "Philips HD2581/01 · Toaster",
+      "family": "toaster",
+      "summary": "Press the carriage to start toasting, defrosting, reheating or bun warming. STOP ends a cycle and releases the carriage.",
+      "evidence": "Figures 2–3 of the HD2581 and HD2582 manual describe the controls. The electrical range and main-body material come from the HD2581/01 sheet.",
+      "electrical": [
+        "HD2581/01 sheet · 220–240 V, 50–60 Hz, 760–900 W",
+        "Model · fixed 230 V supply and 830 W heater"
+      ],
+      "materials": [
+        "Plastic main body (HD2581/01)"
+      ],
+      "limits": "Timing, latch logic and rack and tray checks are modeling choices. No rack or tray sensor is implied. Browning, bread temperature and polymer grade are unknown.",
+      "sources": [
+        {
+          "label": "Philips · user manual, figures 2–3",
+          "href": "https://www.documents.philips.com/assets/20210429/bc59b5e793384cab9fe3ad1900d4d92e.pdf#page=1"
+        },
+        {
+          "label": "Philips · HD2581/01 specifications, p. 3",
+          "href": "https://www.documents.philips.com/assets/20220922/5d8440fcb3bb46b78cbcaf1800578b60.pdf#page=3"
+        }
+      ],
+      "scope": "manual",
+      "rated_outputs": [],
+      "id": "toaster_hd2581_01",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "press",
+        "stop",
+        "rack_raised",
+        "tray_present",
+        "key_code"
+      ],
+      "outputs": [
+        "heater",
+        "latch",
+        "spring_return",
+        "started",
+        "rejected",
+        "stopped",
+        "completed",
+        "lost_power",
+        "interrupted",
+        "toast",
+        "reheat",
+        "defrost",
+        "bun",
+        "heat_W",
+        "load_W",
+        "energy_J"
+      ],
+      "controls": [
+        "carriage · level",
+        "cancel · level",
+        "dial · dial",
+        "warming rack · rack"
+      ],
+      "params": {
+        "toast_unit_ticks": 250,
+        "reheat_s": 20
+      },
+      "obligations": [
+        "cutoff",
+        "release",
+        "causes",
+        "exclusive",
+        "no_restart",
+        "frozen",
+        "rack"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "tv",
+      "name": "TV",
+      "scope": "family",
+      "summary": "Step a generic tv controller with simulated loads for display, standby.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model panel · 81 W",
+        "Model sleep · 0.5 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "tv",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "received",
+        "address_match"
+      ],
+      "outputs": [
+        "display",
+        "standby",
+        "loss_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "button · edge",
+        "receiver · sensor"
+      ],
+      "params": {
+        "brand_like": "medium",
+        "power_W": 81.0,
+        "button_travel_m": 0.010040000081062317
+      },
+      "obligations": [
+        "address",
+        "modes"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "vacuum",
+      "name": "Vacuum",
+      "scope": "family",
+      "summary": "Step a generic vacuum controller with simulated loads for fan.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 230 V",
+        "Model low speed fan · 375 W",
+        "Model high speed fan · 750 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "vacuum",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "enabled",
+        "high",
+        "bin_closed"
+      ],
+      "outputs": [
+        "low_speed",
+        "high_speed",
+        "loss_W",
+        "motor_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "start · toggle",
+        "bin · cover",
+        "selector · knob"
+      ],
+      "params": {
+        "button_travel_m": 0.01,
+        "volts": 230,
+        "low_speed_W": 375.0,
+        "high_speed_W": 750
+      },
+      "obligations": [
+        "inhibit",
+        "exclusive"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "washing_machine",
+      "name": "Washing machine",
+      "scope": "family",
+      "summary": "Step a generic washing machine controller with simulated loads for relay, pump, motor.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 120 V",
+        "Model lock relay · 2 W",
+        "Model fill relay · 6 W",
+        "Model pump pump · 40 W",
+        "Model drum motor · 248 W",
+        "Model spin motor · 243 W",
+        "Model rinse motor · 58.5 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "washing_machine",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "start_edge",
+        "locked",
+        "full",
+        "empty"
+      ],
+      "outputs": [
+        "lock",
+        "fill",
+        "drum",
+        "direction",
+        "pump",
+        "spin",
+        "wash",
+        "rinse",
+        "loss_W",
+        "motor_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "start · edge",
+        "door · door",
+        "tub · cavity"
+      ],
+      "params": {
+        "button_travel_m": 0.01,
+        "volts": 120,
+        "lock_W": 2,
+        "fill_W": 6,
+        "pump_W": 40,
+        "drum_W": 248,
+        "spin_W": 243,
+        "rinse_W": 58.5
+      },
+      "obligations": [
+        "interlock",
+        "drained",
+        "wet_only",
+        "level",
+        "exclusive",
+        "drive"
+      ],
+      "tick_s": 0.04
+    },
+    {
+      "family": "water_heater",
+      "name": "Water heater",
+      "scope": "family",
+      "summary": "Step a generic water heater controller with simulated loads for heater.",
+      "evidence": "Family example with template defaults. No product manual is bound to this controller.",
+      "electrical": [
+        "Model supply · 240 V",
+        "Model element load · 4500 W"
+      ],
+      "limits": "Control logic and load values are illustrative. No particular build, internal circuit or material composition is established.",
+      "materials": [],
+      "sources": [],
+      "rated_outputs": [],
+      "id": "water_heater",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "enabled",
+        "water",
+        "sensor_ok",
+        "temperature_K",
+        "setting_K"
+      ],
+      "outputs": [
+        "element",
+        "loss_W",
+        "heat_W",
+        "load_W",
+        "energy_J"
+      ],
+      "controls": [
+        "power · toggle",
+        "tank · tank"
+      ],
+      "params": {
+        "brand_like": "standard",
+        "setting_K": 322.15,
+        "capacity_m3": 0.15141647136,
+        "power_W": 4500
+      },
+      "obligations": [
+        "limit",
+        "dry",
+        "valid",
+        "loss"
+      ],
+      "tick_s": 0.04
+    }
+  ]
+}
