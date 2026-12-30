@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/fluids/periodic_diffusion.py","sha256":"4512f593d3f871f76f0ae91afe256918af051a08b042446edd6e2042cd8cb8c9","symbols":[{"name":"build","kind":"function","line":15,"end":53,"signature":"()"},{"name":"cases","kind":"function","line":56,"end":67,"signature":"()"}],"tests":["tests/core/methods/test_fluids_periodic_diffusion.py"]}

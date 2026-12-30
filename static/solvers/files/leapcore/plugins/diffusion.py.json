@@ -1,1 +1,1 @@
-{"path":"leapcore/plugins/diffusion.py","sha256":"d02e5deb31ee22fdfa7f2f6d99f246f653773d4380c8a036a70ebcfff5940893","symbols":[{"name":"family","kind":"function","line":10,"end":41,"signature":"(*, cells, xp)"}],"tests":[]}
+{"path":"leapcore/plugins/diffusion.py","sha256":"d02e5deb31ee22fdfa7f2f6d99f246f653773d4380c8a036a70ebcfff5940893","symbols":[{"name":"family","kind":"function","line":10,"end":41,"signature":"(*, cells, xp)"}],"tests":["tests/core/methods/test_fluids_periodic_diffusion.py"]}

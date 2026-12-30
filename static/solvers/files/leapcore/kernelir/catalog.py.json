@@ -1,0 +1,1 @@
+{"path":"leapcore/kernelir/catalog.py","sha256":"0ad624a9c1092a0a45131093d5e6e05f291eba5de0c292f4e1ef8acdf78f56ce","symbols":[{"name":"_load","kind":"function","line":12,"end":13,"signature":"(module, builder)"},{"name":"catalog","kind":"function","line":16,"end":39,"signature":"()"}],"tests":["tests/core/test_kernelir_bounds.py"]}

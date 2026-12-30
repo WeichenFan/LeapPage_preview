@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/thermal/energy_counter.py","sha256":"c630b060eb73180335fc5076586f6fcf6c7aa18e43378468363d313ad83f6f2f","symbols":[{"name":"build","kind":"function","line":8,"end":38,"signature":"()"},{"name":"cases","kind":"function","line":41,"end":51,"signature":"()"}],"tests":["tests/core/methods/test_thermal_energy_counter.py"]}

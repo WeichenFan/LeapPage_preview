@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/fluids/euler_cell.py","sha256":"86d771698ca15c9e76b5171b0797606bb3828f144ad8c17fc4e230698e4d0e11","symbols":[{"name":"build","kind":"function","line":9,"end":38,"signature":"()"},{"name":"cases","kind":"function","line":41,"end":57,"signature":"()"}],"tests":["tests/core/methods/test_fluids_euler_cell.py"]}

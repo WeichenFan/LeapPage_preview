@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/elasticity/modal_bound.py","sha256":"54685a53492f21ee68ac764b5daea4108260859541cce1c6d0131c991e7290ec","symbols":[{"name":"build","kind":"function","line":13,"end":48,"signature":"()"},{"name":"cases","kind":"function","line":51,"end":62,"signature":"()"}],"tests":["tests/core/methods/test_elasticity_modal_bound.py"]}

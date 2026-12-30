@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/scheduling/two_stage.py","sha256":"7f1a99b0e8c46676974ba298c209594158d7d8410a6756287663717582f3c5e5","symbols":[{"name":"build","kind":"function","line":9,"end":26,"signature":"()"},{"name":"cases","kind":"function","line":29,"end":41,"signature":"()"}],"tests":["tests/core/methods/test_scheduling_two_stage.py"]}

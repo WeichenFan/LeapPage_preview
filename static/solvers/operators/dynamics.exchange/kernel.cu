@@ -1,0 +1,74 @@
+// pointexchange: one FP64 instruction per node
+extern "C" __global__ void law_step(const int B, const int TT, const double* x0, const double* inp, double* xO, int* flag) {
+  const int env = blockIdx.x * blockDim.x + threadIdx.x;
+  if (env >= B) return;
+  const long long p_x0 = (long long)x0, p_inp = (long long)inp, p_xO = (long long)xO, p_flag = (long long)flag;
+  long long gp0, p0; asm("cvta.to.global.u64 %0, %1;" : "=l"(gp0) : "l"(p_x0)); asm("mad.wide.s32 %0, %1, 64, %2;" : "=l"(p0) : "r"(env), "l"(gp0));
+  double s0; asm volatile("ld.global.f64 %0, [%1];" : "=d"(s0) : "l"(p0));
+  double s1; asm volatile("ld.global.f64 %0, [%1+8];" : "=d"(s1) : "l"(p0));
+  double s2; asm volatile("ld.global.f64 %0, [%1+16];" : "=d"(s2) : "l"(p0));
+  double s3; asm volatile("ld.global.f64 %0, [%1+24];" : "=d"(s3) : "l"(p0));
+  double s4; asm volatile("ld.global.f64 %0, [%1+32];" : "=d"(s4) : "l"(p0));
+  double s5; asm volatile("ld.global.f64 %0, [%1+40];" : "=d"(s5) : "l"(p0));
+  double s6; asm volatile("ld.global.f64 %0, [%1+48];" : "=d"(s6) : "l"(p0));
+  double s7; asm volatile("ld.global.f64 %0, [%1+56];" : "=d"(s7) : "l"(p0));
+  long long gp1, p1; asm("cvta.to.global.u64 %0, %1;" : "=l"(gp1) : "l"(p_inp)); asm("mad.wide.s32 %0, %1, 24, %2;" : "=l"(p1) : "r"(env), "l"(gp1));
+  double v8; asm volatile("ld.global.f64 %0, [%1];" : "=d"(v8) : "l"(p1));
+  double v9; asm volatile("ld.global.f64 %0, [%1+8];" : "=d"(v9) : "l"(p1));
+  double v10; asm volatile("ld.global.f64 %0, [%1+16];" : "=d"(v10) : "l"(p1));
+  int o1 = 1;
+  const double v1 = s1;
+  const double v4 = s4;
+  const double v6 = s6;
+  double v11; v11 = __longlong_as_double(0x0000000000000000LL);
+  double v12; v12 = __longlong_as_double(0xc020000000000000LL);
+  double v13; v13 = __longlong_as_double(0x4020000000000000LL);
+  int c2; asm("{ .reg .pred p; setp.ge.f64 p, %1, %2; selp.u32 %0, 1, 0, p; }" : "=r"(c2) : "d"(v1), "d"(v12)); asm("and.b32 %0, %1, %2;" : "=r"(o1) : "r"(o1), "r"(c2));
+  int c3; asm("{ .reg .pred p; setp.le.f64 p, %1, %2; selp.u32 %0, 1, 0, p; }" : "=r"(c3) : "d"(v1), "d"(v13)); asm("and.b32 %0, %1, %2;" : "=r"(o1) : "r"(o1), "r"(c3));
+  int c8; asm("{ .reg .pred p; setp.ge.f64 p, %1, %2; selp.u32 %0, 1, 0, p; }" : "=r"(c8) : "d"(v4), "d"(v12)); asm("and.b32 %0, %1, %2;" : "=r"(o1) : "r"(o1), "r"(c8));
+  int c9; asm("{ .reg .pred p; setp.le.f64 p, %1, %2; selp.u32 %0, 1, 0, p; }" : "=r"(c9) : "d"(v4), "d"(v13)); asm("and.b32 %0, %1, %2;" : "=r"(o1) : "r"(o1), "r"(c9));
+  int c12; asm("{ .reg .pred p; setp.ge.f64 p, %1, %2; selp.u32 %0, 1, 0, p; }" : "=r"(c12) : "d"(v6), "d"(v12)); asm("and.b32 %0, %1, %2;" : "=r"(o1) : "r"(o1), "r"(c12));
+  int c13; asm("{ .reg .pred p; setp.le.f64 p, %1, %2; selp.u32 %0, 1, 0, p; }" : "=r"(c13) : "d"(v6), "d"(v13)); asm("and.b32 %0, %1, %2;" : "=r"(o1) : "r"(o1), "r"(c13));
+  int c16; asm("{ .reg .pred p; setp.ge.f64 p, %1, %2; selp.u32 %0, 1, 0, p; }" : "=r"(c16) : "d"(v8), "d"(v12)); asm("and.b32 %0, %1, %2;" : "=r"(o1) : "r"(o1), "r"(c16));
+  int c17; asm("{ .reg .pred p; setp.le.f64 p, %1, %2; selp.u32 %0, 1, 0, p; }" : "=r"(c17) : "d"(v8), "d"(v13)); asm("and.b32 %0, %1, %2;" : "=r"(o1) : "r"(o1), "r"(c17));
+  int c18; asm("{ .reg .pred p; setp.ge.f64 p, %1, %2; selp.u32 %0, 1, 0, p; }" : "=r"(c18) : "d"(v9), "d"(v12)); asm("and.b32 %0, %1, %2;" : "=r"(o1) : "r"(o1), "r"(c18));
+  int c19; asm("{ .reg .pred p; setp.le.f64 p, %1, %2; selp.u32 %0, 1, 0, p; }" : "=r"(c19) : "d"(v9), "d"(v13)); asm("and.b32 %0, %1, %2;" : "=r"(o1) : "r"(o1), "r"(c19));
+  int c20; asm("{ .reg .pred p; setp.ge.f64 p, %1, %2; selp.u32 %0, 1, 0, p; }" : "=r"(c20) : "d"(v10), "d"(v12)); asm("and.b32 %0, %1, %2;" : "=r"(o1) : "r"(o1), "r"(c20));
+  int c21; asm("{ .reg .pred p; setp.le.f64 p, %1, %2; selp.u32 %0, 1, 0, p; }" : "=r"(c21) : "d"(v10), "d"(v13)); asm("and.b32 %0, %1, %2;" : "=r"(o1) : "r"(o1), "r"(c21));
+  int o0 = 1;
+#pragma unroll 1
+  for (int t = 0; t < TT; ++t) {
+    const double v0 = s0;
+    const double v2 = s2;
+    const double v3 = s3;
+    const double v5 = s5;
+    const double v7 = s7;
+    asm("and.b32 %0, %1, %2;" : "=r"(o0) : "r"(o0), "r"(o1));
+    int c0; asm("{ .reg .pred p; setp.ge.f64 p, %1, %2; selp.u32 %0, 1, 0, p; }" : "=r"(c0) : "d"(v0), "d"(v12)); asm("and.b32 %0, %1, %2;" : "=r"(o0) : "r"(o0), "r"(c0));
+    int c1; asm("{ .reg .pred p; setp.le.f64 p, %1, %2; selp.u32 %0, 1, 0, p; }" : "=r"(c1) : "d"(v0), "d"(v13)); asm("and.b32 %0, %1, %2;" : "=r"(o0) : "r"(o0), "r"(c1));
+    int c4; asm("{ .reg .pred p; setp.ge.f64 p, %1, %2; selp.u32 %0, 1, 0, p; }" : "=r"(c4) : "d"(v2), "d"(v12)); asm("and.b32 %0, %1, %2;" : "=r"(o0) : "r"(o0), "r"(c4));
+    int c5; asm("{ .reg .pred p; setp.le.f64 p, %1, %2; selp.u32 %0, 1, 0, p; }" : "=r"(c5) : "d"(v2), "d"(v13)); asm("and.b32 %0, %1, %2;" : "=r"(o0) : "r"(o0), "r"(c5));
+    int c6; asm("{ .reg .pred p; setp.ge.f64 p, %1, %2; selp.u32 %0, 1, 0, p; }" : "=r"(c6) : "d"(v3), "d"(v12)); asm("and.b32 %0, %1, %2;" : "=r"(o0) : "r"(o0), "r"(c6));
+    int c7; asm("{ .reg .pred p; setp.le.f64 p, %1, %2; selp.u32 %0, 1, 0, p; }" : "=r"(c7) : "d"(v3), "d"(v13)); asm("and.b32 %0, %1, %2;" : "=r"(o0) : "r"(o0), "r"(c7));
+    int c10; asm("{ .reg .pred p; setp.ge.f64 p, %1, %2; selp.u32 %0, 1, 0, p; }" : "=r"(c10) : "d"(v5), "d"(v12)); asm("and.b32 %0, %1, %2;" : "=r"(o0) : "r"(o0), "r"(c10));
+    int c11; asm("{ .reg .pred p; setp.le.f64 p, %1, %2; selp.u32 %0, 1, 0, p; }" : "=r"(c11) : "d"(v5), "d"(v13)); asm("and.b32 %0, %1, %2;" : "=r"(o0) : "r"(o0), "r"(c11));
+    int c14; asm("{ .reg .pred p; setp.ge.f64 p, %1, %2; selp.u32 %0, 1, 0, p; }" : "=r"(c14) : "d"(v7), "d"(v12)); asm("and.b32 %0, %1, %2;" : "=r"(o0) : "r"(o0), "r"(c14));
+    int c15; asm("{ .reg .pred p; setp.le.f64 p, %1, %2; selp.u32 %0, 1, 0, p; }" : "=r"(c15) : "d"(v7), "d"(v13)); asm("and.b32 %0, %1, %2;" : "=r"(o0) : "r"(o0), "r"(c15));
+    s0 = v8;
+    s2 = v9;
+    s3 = v10;
+    s5 = v11;
+    s7 = v11;
+  }
+  long long gq0, q0; asm("cvta.to.global.u64 %0, %1;" : "=l"(gq0) : "l"(p_xO)); asm("mad.wide.s32 %0, %1, 64, %2;" : "=l"(q0) : "r"(env), "l"(gq0));
+  long long gq1, q1; asm("cvta.to.global.u64 %0, %1;" : "=l"(gq1) : "l"(p_flag)); asm("mad.wide.s32 %0, %1, 4, %2;" : "=l"(q1) : "r"(env), "l"(gq1));
+  asm volatile("st.global.f64 [%0], %1;" : : "l"(q0), "d"(s0));
+  asm volatile("st.global.f64 [%0+8], %1;" : : "l"(q0), "d"(s1));
+  asm volatile("st.global.f64 [%0+16], %1;" : : "l"(q0), "d"(s2));
+  asm volatile("st.global.f64 [%0+24], %1;" : : "l"(q0), "d"(s3));
+  asm volatile("st.global.f64 [%0+32], %1;" : : "l"(q0), "d"(s4));
+  asm volatile("st.global.f64 [%0+40], %1;" : : "l"(q0), "d"(s5));
+  asm volatile("st.global.f64 [%0+48], %1;" : : "l"(q0), "d"(s6));
+  asm volatile("st.global.f64 [%0+56], %1;" : : "l"(q0), "d"(s7));
+  asm volatile("st.global.u32 [%0], %1;" : : "l"(q1), "r"(o0));
+}

@@ -1,0 +1,1 @@
+{"path":"leapcore/kernelir/__main__.py","sha256":"7307556d57c7cc97c435fbabf324c01abc51a1e3f82f75eb547fbe7241badac8","symbols":[{"name":"main","kind":"function","line":7,"end":8,"signature":"(argv)"}],"tests":["tests/core/test_kernelir_commands.py"]}

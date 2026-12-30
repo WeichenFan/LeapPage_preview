@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/scheduling/world_stride.py","sha256":"f1a8e03492e3e8b6e63448ec73a73392012383b53ec664a533707f1778fcc40d","symbols":[{"name":"build","kind":"function","line":12,"end":38,"signature":"()"},{"name":"cases","kind":"function","line":41,"end":49,"signature":"()"}],"tests":["tests/core/methods/test_scheduling_world_stride.py"]}

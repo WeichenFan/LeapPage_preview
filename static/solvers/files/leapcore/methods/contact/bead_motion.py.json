@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/contact/bead_motion.py","sha256":"232edbea8934ee2c04496ab915328c965e8a4bdd571ea9b247bdcb6331e6eb90","symbols":[{"name":"build","kind":"function","line":18,"end":39,"signature":"()"},{"name":"cases","kind":"function","line":42,"end":49,"signature":"()"}],"tests":["tests/core/methods/test_contact_bead_motion.py"]}

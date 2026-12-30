@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/linear/root_residual.py","sha256":"5321d597215bb77fd35e906287ec78edaa4b4ef910fd11e5e5b51a6728ed4f16","symbols":[{"name":"build","kind":"function","line":13,"end":68,"signature":"()"},{"name":"cases","kind":"function","line":71,"end":88,"signature":"()"}],"tests":["tests/core/methods/test_linear_root_residual.py"]}

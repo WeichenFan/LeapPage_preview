@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/dynamics/solid_box.py","sha256":"59a5bf926bd7479cd37e20142173a708db067000322a7d6076bfab7ec77421dc","symbols":[{"name":"build","kind":"function","line":9,"end":33,"signature":"()"},{"name":"cases","kind":"function","line":36,"end":47,"signature":"()"}],"tests":["tests/core/methods/test_dynamics_solid_box.py"]}

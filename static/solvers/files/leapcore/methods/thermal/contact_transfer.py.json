@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/thermal/contact_transfer.py","sha256":"ba815fbd39ee865206743ea442bc042f0c9eaff391b54913b33bcfd3c399c787","symbols":[{"name":"build","kind":"function","line":7,"end":37,"signature":"()"},{"name":"cases","kind":"function","line":40,"end":55,"signature":"()"}],"tests":["tests/core/methods/test_thermal_contact_transfer.py"]}

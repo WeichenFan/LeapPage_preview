@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/contact/projected_sweep.py","sha256":"02466a4140f5dd254e727901515a2c0322a107807df1457b07bd7f045ce91f38","symbols":[{"name":"build","kind":"function","line":13,"end":53,"signature":"()"},{"name":"cases","kind":"function","line":56,"end":77,"signature":"()"}],"tests":["tests/core/methods/test_contact_projected_sweep.py"]}

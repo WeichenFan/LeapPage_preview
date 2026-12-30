@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/contact/sphere_pair.py","sha256":"cfc7a9f579b2a6948644fd94b183645aaf4928e6277cf4f697c59709a15e6d66","symbols":[{"name":"build","kind":"function","line":12,"end":72,"signature":"()"},{"name":"cases","kind":"function","line":75,"end":85,"signature":"()"}],"tests":["tests/core/methods/test_contact_sphere_pair.py"]}

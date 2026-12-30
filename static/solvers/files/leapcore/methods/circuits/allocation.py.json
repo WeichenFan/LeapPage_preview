@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/circuits/allocation.py","sha256":"d30e54aaeb99e1527d288d3f765f4486c5821957ac38f1cb30dd36aa00f60d0f","symbols":[{"name":"build","kind":"function","line":11,"end":51,"signature":"()"},{"name":"cases","kind":"function","line":54,"end":69,"signature":"()"}],"tests":["tests/core/methods/test_circuits_allocation.py"]}

@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/acoustics/curved_front.py","sha256":"b4a54f36deeacb4af09af96145a64987a3d53819dd2985d580cc9b94589c341d","symbols":[{"name":"build","kind":"function","line":11,"end":63,"signature":"()"},{"name":"cases","kind":"function","line":66,"end":77,"signature":"()"}],"tests":["tests/core/methods/test_acoustics_curved_front.py"]}

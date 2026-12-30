@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/fluids/annular_cell.py","sha256":"590d0fee6daf2d4d22081f2eb3fcaba633fe5585f1b826086aec23113566e290","symbols":[{"name":"build","kind":"function","line":23,"end":104,"signature":"()"},{"name":"cases","kind":"function","line":107,"end":137,"signature":"()"}],"tests":["tests/core/methods/test_fluids_annular_cell.py"]}

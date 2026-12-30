@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/contact/midpoint.py","sha256":"73535a38d78c2efea53ace7db1e27f3f9fb755550bb6313324a294d841a96de7","symbols":[{"name":"build","kind":"function","line":14,"end":39,"signature":"()"},{"name":"cases","kind":"function","line":42,"end":45,"signature":"()"}],"tests":["tests/core/methods/test_contact_midpoint.py"]}

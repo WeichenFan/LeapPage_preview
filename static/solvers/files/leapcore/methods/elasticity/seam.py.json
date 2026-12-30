@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/elasticity/seam.py","sha256":"917107569ea78b10d12a5864750fe83d20d08a94dfd2b1ef8cbc43b08d2c8c4e","symbols":[{"name":"build","kind":"function","line":15,"end":46,"signature":"()"},{"name":"cases","kind":"function","line":49,"end":54,"signature":"()"}],"tests":["tests/core/methods/test_elasticity_seam.py"]}

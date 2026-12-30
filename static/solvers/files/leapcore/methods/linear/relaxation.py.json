@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/linear/relaxation.py","sha256":"cac7afca6b5381e006a945996d6dac3442e665b1c589ccae32671dcc7ec39707","symbols":[{"name":"build","kind":"function","line":16,"end":51,"signature":"()"},{"name":"cases","kind":"function","line":54,"end":71,"signature":"()"}],"tests":["tests/core/methods/test_linear_relaxation.py"]}

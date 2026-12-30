@@ -1,0 +1,144 @@
+{
+  "name": "flex",
+  "sizes": [
+    1,
+    2,
+    0
+  ],
+  "states": [
+    "ritz_quotient"
+  ],
+  "nodes": [
+    [
+      "var",
+      [],
+      0
+    ],
+    [
+      "inp",
+      [],
+      0
+    ],
+    [
+      "inp",
+      [],
+      1
+    ],
+    [
+      "sub",
+      [
+        0,
+        2
+      ],
+      null
+    ],
+    [
+      "recip1",
+      [
+        3
+      ],
+      null
+    ],
+    [
+      "mul",
+      [
+        1,
+        4
+      ],
+      null
+    ],
+    [
+      "add",
+      [
+        0,
+        5
+      ],
+      null
+    ],
+    [
+      "var",
+      [],
+      1
+    ],
+    [
+      "sub",
+      [
+        7,
+        0
+      ],
+      null
+    ],
+    [
+      "mul",
+      [
+        3,
+        8
+      ],
+      null
+    ]
+  ],
+  "outputs": [
+    6
+  ],
+  "guards": [
+    [
+      0,
+      [
+        2,
+        1
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    [
+      1,
+      [
+        1,
+        16
+      ],
+      [
+        1,
+        8
+      ]
+    ],
+    [
+      2,
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  ],
+  "claims": [
+    [
+      "Temple residual identity",
+      "equal",
+      9,
+      1
+    ],
+    [
+      "Temple bound is strictly above the Ritz quotient",
+      "less",
+      0,
+      7
+    ],
+    [
+      "Temple bound grows with residual variance",
+      "grows",
+      7,
+      1
+    ],
+    [
+      "Temple bound grows with the separator",
+      "grows",
+      7,
+      2
+    ]
+  ]
+}

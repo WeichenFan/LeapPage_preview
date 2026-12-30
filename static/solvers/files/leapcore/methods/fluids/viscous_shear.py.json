@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/fluids/viscous_shear.py","sha256":"0ecdfb203c89c0a983d0bcb6b4652129cb20ef26b88bb423c5f7b68513e5f34d","symbols":[{"name":"build","kind":"function","line":12,"end":47,"signature":"()"},{"name":"cases","kind":"function","line":50,"end":65,"signature":"()"}],"tests":["tests/core/methods/test_fluids_viscous_shear.py"]}

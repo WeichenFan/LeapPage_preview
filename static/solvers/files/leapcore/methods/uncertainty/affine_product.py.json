@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/uncertainty/affine_product.py","sha256":"4ba83bba5434b23e56473f1864b3a02b692c355ec36fdfd4356f0dc2a973250c","symbols":[{"name":"build","kind":"function","line":7,"end":36,"signature":"()"},{"name":"cases","kind":"function","line":39,"end":52,"signature":"()"}],"tests":["tests/core/methods/test_uncertainty_affine_product.py"]}

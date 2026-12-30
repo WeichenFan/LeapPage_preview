@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/thermal/sliding_work.py","sha256":"5276c613bc1afe9fb6b6b83ddb3f802bb946b7795f4914ca1586711e46474ac1","symbols":[{"name":"build","kind":"function","line":12,"end":39,"signature":"()"},{"name":"cases","kind":"function","line":42,"end":53,"signature":"()"}],"tests":["tests/core/methods/test_thermal_sliding_work.py"]}

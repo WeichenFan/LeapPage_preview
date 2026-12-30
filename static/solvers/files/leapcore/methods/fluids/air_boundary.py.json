@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/fluids/air_boundary.py","sha256":"b3fa04c1cd2d519681a5296382b73e5ee565d916ea0ecc2f79669e61b3be9a53","symbols":[{"name":"build","kind":"function","line":15,"end":65,"signature":"()"},{"name":"cases","kind":"function","line":68,"end":80,"signature":"()"}],"tests":["tests/core/methods/test_fluids_air_boundary.py"]}

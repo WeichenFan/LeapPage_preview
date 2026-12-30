@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/contact/neighbor_scan.py","sha256":"b0d8d6f1bb29702ed82bceaa8fd7b879958415c3f3b5017b6cf68528c4bf4b6d","symbols":[{"name":"build","kind":"function","line":9,"end":40,"signature":"()"},{"name":"cases","kind":"function","line":43,"end":56,"signature":"()"}],"tests":["tests/core/methods/test_contact_neighbor_scan.py"]}

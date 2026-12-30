@@ -1,0 +1,1 @@
+{"path":"leapcore/kernelir/cli.py","sha256":"68ebc2f69747feaf1a8820a71eaa6ca2ee5710aeb20789a3e69c99ac09a0e717","symbols":[{"name":"_show","kind":"function","line":11,"end":15,"signature":"(value)"},{"name":"run","kind":"function","line":18,"end":67,"signature":"(registry, verify, argv)"}],"tests":["tests/core/test_kernelir_commands.py"]}

@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/elasticity/element_operator.py","sha256":"4bee2de5ff12b04ea74d711aef7b70ab293fe73a61cc8bf6aac29b0d9562dcb5","symbols":[{"name":"build","kind":"function","line":9,"end":66,"signature":"()"},{"name":"cases","kind":"function","line":69,"end":85,"signature":"()"}],"tests":["tests/core/methods/test_elasticity_element_operator.py"]}

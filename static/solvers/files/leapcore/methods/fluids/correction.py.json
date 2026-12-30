@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/fluids/correction.py","sha256":"41c5a580428590c1021db3c9049f271baedb84f6ec6bd776b763de9c5556265b","symbols":[{"name":"build","kind":"function","line":9,"end":30,"signature":"()"},{"name":"cases","kind":"function","line":33,"end":51,"signature":"()"}],"tests":["tests/core/methods/test_fluids_correction.py"]}

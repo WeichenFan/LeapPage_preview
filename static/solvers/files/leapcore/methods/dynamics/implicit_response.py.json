@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/dynamics/implicit_response.py","sha256":"ec092800765562555e1f3ec8ab28a430fd9df9660a9a787ae71a219f4c53902d","symbols":[{"name":"build","kind":"function","line":16,"end":73,"signature":"()"},{"name":"cases","kind":"function","line":76,"end":99,"signature":"()"}],"tests":["tests/core/methods/test_dynamics_implicit_response.py"]}

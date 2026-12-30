@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/contact/advancement.py","sha256":"64ac5cf2e30fa189d7eea87f6061a7dad1feba326cf358f6ba6c8eccc355ee30","symbols":[{"name":"build","kind":"function","line":11,"end":48,"signature":"()"},{"name":"cases","kind":"function","line":51,"end":69,"signature":"()"}],"tests":["tests/core/methods/test_contact_advancement.py"]}

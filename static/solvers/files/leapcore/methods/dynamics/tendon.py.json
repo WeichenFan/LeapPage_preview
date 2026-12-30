@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/dynamics/tendon.py","sha256":"0d4f31903ccd3350b3dfbafb618fbdbe6d6aac15f19d4b7a391d28c003c07f36","symbols":[{"name":"build","kind":"function","line":10,"end":48,"signature":"()"},{"name":"cases","kind":"function","line":51,"end":70,"signature":"()"}],"tests":["tests/core/methods/test_dynamics_tendon.py"]}

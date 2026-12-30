@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/contact/rolling.py","sha256":"0eaa428d64532916789ef6e251b2a468417ef366a880ef9212f077f6618fb8af","symbols":[{"name":"build","kind":"function","line":7,"end":38,"signature":"()"},{"name":"cases","kind":"function","line":41,"end":54,"signature":"()"}],"tests":["tests/core/methods/test_contact_rolling.py"]}

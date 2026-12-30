@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/contact/floor_friction.py","sha256":"29c29b906bdbe0284e9ec90c6e0f0fe082fcb54d477b0931e3d84f26aa3c4400","symbols":[{"name":"build","kind":"function","line":9,"end":45,"signature":"()"},{"name":"cases","kind":"function","line":48,"end":62,"signature":"()"}],"tests":["tests/core/methods/test_contact_floor_friction.py"]}

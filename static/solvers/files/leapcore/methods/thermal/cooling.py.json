@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/thermal/cooling.py","sha256":"c53d60a30260a9011f2c0ff1642f2894d6cf21cd7e8565777ce524b496ce6199","symbols":[{"name":"build","kind":"function","line":9,"end":61,"signature":"()"},{"name":"cases","kind":"function","line":64,"end":80,"signature":"()"}],"tests":["tests/core/methods/test_thermal_cooling.py"]}

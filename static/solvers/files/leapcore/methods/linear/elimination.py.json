@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/linear/elimination.py","sha256":"95627bccda3b23fa81c659a8d4e17a0ff59c4445ea85db5f8cd172ca56f206c4","symbols":[{"name":"build","kind":"function","line":18,"end":57,"signature":"()"},{"name":"cases","kind":"function","line":60,"end":71,"signature":"()"}],"tests":["tests/core/methods/test_linear_elimination.py"]}

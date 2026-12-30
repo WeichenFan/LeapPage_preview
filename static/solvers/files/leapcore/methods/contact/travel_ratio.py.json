@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/contact/travel_ratio.py","sha256":"91351511b9e50b2e03a3ca9c2680c54f0fe64e3429d292a4a279819d6835bfb6","symbols":[{"name":"build","kind":"function","line":15,"end":55,"signature":"()"},{"name":"cases","kind":"function","line":58,"end":73,"signature":"()"}],"tests":["tests/core/methods/test_contact_travel_ratio.py"]}

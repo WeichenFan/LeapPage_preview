@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/thermal/phase_change.py","sha256":"8e479b071fb8f40df9655e903c98970ce4dabdf834dd4325435109e2a478e51c","symbols":[{"name":"build","kind":"function","line":12,"end":47,"signature":"()"},{"name":"cases","kind":"function","line":50,"end":62,"signature":"()"}],"tests":["tests/core/methods/test_thermal_phase_change.py"]}

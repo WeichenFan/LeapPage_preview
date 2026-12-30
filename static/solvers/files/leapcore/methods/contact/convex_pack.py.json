@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/contact/convex_pack.py","sha256":"d8f6adfc61c301fc118fe752f2c208fa450055d7fc9684ac45bb3435a626e717","symbols":[{"name":"build","kind":"function","line":11,"end":50,"signature":"()"},{"name":"cases","kind":"function","line":53,"end":70,"signature":"()"}],"tests":["tests/core/methods/test_contact_convex_pack.py"]}

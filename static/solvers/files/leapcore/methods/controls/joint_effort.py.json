@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/controls/joint_effort.py","sha256":"975cdaf659126a5f60b1e94d1e986e24a77e4c4c02963ff81e4e0c804586010a","symbols":[{"name":"build","kind":"function","line":11,"end":48,"signature":"()"},{"name":"cases","kind":"function","line":51,"end":69,"signature":"()"}],"tests":["tests/core/methods/test_controls_joint_effort.py"]}

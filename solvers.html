@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="static/solvers/methods.css?v=1">
 <link rel="stylesheet" href="static/solvers/gap.css?v=1">
 <link rel="stylesheet" href="static/solvers/source.css?v=1">
+<link rel="stylesheet" href="static/solvers/operators.css?v=1">
 </head>
 <body class="manual equations solvers">
 <a class="skip" href="#content">Skip to documentation</a>
@@ -32,10 +33,10 @@
   <div><p class="eq-kicker"><a href="guide.html">User guide</a><span>/</span> Methods</p>
   <h1>Solvers and verification</h1>
   <p>A law describes what changes. A solver tells us how to calculate the next state. What can we check about that calculation?</p></div>
-  <a class="eq-jump" href="#source">Search LeapCore source <span aria-hidden="true">↓</span></a>
+  <a class="eq-jump" href="#operators">Browse operators <span aria-hidden="true">↓</span></a>
 </div>
 <nav class="sl-nav" aria-label="Methods on this page">
-<a href="#experiment">Heat experiment</a><a href="#methods">Checked steps</a><a href="#bridge">How it works</a><a href="#examples">Python examples</a><a href="#source">Source index</a>
+<a href="#experiment">Heat experiment</a><a href="#methods">Checked steps</a><a href="#operators">Operator library</a><a href="#bridge">How it works</a><a href="#examples">Python examples</a><a href="#source">Source index</a>
 </nav>
 <section id="experiment" class="sl-part sl-first">
   <p class="sl-tag">01 &nbsp; / &nbsp; Numerical error</p>
@@ -57,8 +58,39 @@
   </div></div>
   <noscript>Turn on JavaScript to switch views, or <a href="static/solvers/methods.json">download the worked method index</a>.</noscript>
 </section>
+<section id="operators" class="sl-part" aria-labelledby="op-heading">
+  <p class="sl-tag">03 &nbsp; / &nbsp; LeapCore</p>
+  <h2 id="op-heading">Operator library</h2>
+  <p>Find a calculation by subject, quantity or source file. Follow the same operator from its equation to KernelIR, the GPU kernel and the Lean statements.</p>
+  <dl class="op-totals"><div><dt>Complete steps</dt><dd>15</dd></div><div><dt>Single iterations</dt><dd>11</dd></div><div><dt>Components</dt><dd>74</dd></div><div><dt>Source references</dt><dd>101</dd></div></dl>
+  <p class="op-note">A step advances its stated model once. An iteration updates an estimate. A component covers one part of a larger method. References identify source files with no checked adapter in this release.</p>
+  <div id="op-ui" hidden>
+    <div class="op-tools">
+      <label>Search<input id="op-search" type="search" placeholder="Try cooling, contact or flux" autocomplete="off"></label>
+      <label>Subject<select id="op-subject"><option value="">All subjects</option></select></label>
+      <label>Scope<select id="op-scope"><option value="">All entries</option><option value="checked">Checked operators</option><option value="step">Complete step</option><option value="iteration">Iteration</option><option value="component">Component</option><option value="reference">Source only</option></select></label>
+      <button type="button" id="op-clear">Reset</button>
+    </div>
+    <div class="op-grid">
+      <div class="op-side"><p id="op-count" role="status"></p><nav aria-label="Operator results" id="op-list"></nav></div>
+      <article id="op-detail" tabindex="-1">
+        <p id="op-tag" class="sl-tag"></p><h3 id="op-title"></h3>
+        <nav aria-label="Operator views" id="op-tabs"></nav>
+        <div id="op-data"></div>
+        <div id="op-links"></div>
+      </article>
+    </div>
+  </div>
+  <p class="op-note" id="op-message">Loading the operator library…</p>
+  <noscript><p>Open the <a href="static/solvers/operators.json">operator index</a> to browse entries without JavaScript.</p></noscript>
+  <details class="sl-case"><summary>How much does a checked operator cover?</summary><div>
+    <p>In this release, Lean checked 1,032 declared facts across 100 operators. The source correspondence proof checks how the step maps into the lower-level graph. The step proof states the input restrictions, real-number facts and numerical bounds under the modeled arithmetic.</p>
+    <p>The generated kernels also ran on 632 test inputs. The H100 outputs matched the graph evaluator bit for bit on those inputs. The runtime test covers that finite sample. It cannot establish accuracy against physical measurements, stability over longer runs or a guarantee for a whole solver assembled from these parts.</p>
+    <p>These counts describe the operator library. The eight teaching examples above and the <a href="equations.html">physical law catalog</a> are separate views with overlapping topics. <a href="static/solvers/operators.json">Download the operator index</a>.</p>
+  </div></details>
+</section>
 <section id="bridge" class="sl-part">
-  <p class="sl-tag">03 &nbsp; / &nbsp; Evidence</p>
+  <p class="sl-tag">04 &nbsp; / &nbsp; Evidence</p>
   <h2>From an equation to a checked step</h2>
   <p>KernelIR is LeapCore’s intermediate representation. It records the state, inputs, actions and operations for a single update. A separate specification states what that update must accomplish. Two solvers can share the same problem and use different programs.</p>
   <div class="sl-track">
@@ -78,7 +110,7 @@
   </div>
 </section>
 <section id="examples" class="sl-part">
-  <p class="sl-tag">04 &nbsp; / &nbsp; Python</p><h2>Try the methods</h2>
+  <p class="sl-tag">05 &nbsp; / &nbsp; Python</p><h2>Try the methods</h2>
   <p>After <a href="guide.html#start">setting up LeanSim</a>, run these examples separately. The GPU example requires CuPy and a compatible CUDA device. Each example tests one question.</p>
   <div class="sl-examples"><details id="linear-spd" class="sl-case">
 <summary><span>GPU</span>Check a proposed linear solution</summary><div><p>certify_spd checks a supplied answer for a symmetric positive definite system. For the first two rows the smallest diagonal margin is 2. The second answer is 1/8 from the exact solution, exceeding the absolute tolerance of 1/16. The third matrix is positive definite but its first margin is −1, so the checker declines even the exact answer.</p><p class="sl-eq">m = minᵢ(Aᵢᵢ − Σⱼ≠ᵢ |Aᵢⱼ|). For symmetric A and m &gt; 0, ‖x − x*‖₂ ≤ ‖Ax − b‖₂ / m.</p>
@@ -134,12 +166,13 @@ reach([[0.5, 0.], [0., -0.5]], ("u", "w"))</code></pre>
 0.0 2.0</code></pre><p>These endpoints bound position in metres at the final tick under the real-valued update. They do not describe the swept path, an event probability, or per-operation rounding of a point solver. Use shared factors only when the dependence is justified.</p><a href="#source/leapcore/sets/poly_pz.py">Source reference ↗</a></div></details></div>
 </section>
 <section id="source" class="sl-part">
-  <p class="sl-tag">05 &nbsp; / &nbsp; LeapCore</p><h2>Source index</h2>
-  <p>Search 890 source files for a solver, integrator or helper. The index records where definitions and test references appear. A file can contain several methods. A test reference alone says nothing about whether a method passed.</p>
+  <p class="sl-tag">06 &nbsp; / &nbsp; LeapCore</p><h2>Source index</h2>
+  <p>Search 1,035 source files for a solver, integrator or helper. The index records where definitions and test references appear. A file can contain several methods. A test reference alone says nothing about whether a method passed.</p>
   <div id="source-index"></div>
 </section>
 <div class="eq-more"><a href="equations.html#ohmic_heater">Physical laws ↗</a><a href="guide.html#start">Setup ↗</a><a href="api.html">API reference ↗</a><a href="static/solvers/methods.json">Method index ↗</a><a href="static/equations/NOTICE.txt">Notices ↗</a></div>
 </main>
 <footer class="manual-foot wrap"><span>LeanSim &nbsp; / &nbsp; Research software</span><a href="./">Home</a><a href="theory.html">Theory</a><a href="llms.txt">llms.txt</a><a href="https://github.com/WeichenFan/LeanSim">GitHub ↗</a></footer>
 <script type="module" src="static/solvers/methods.js?v=1"></script>
+<script type="module" src="static/solvers/operators.js?v=1"></script>
 </body></html>

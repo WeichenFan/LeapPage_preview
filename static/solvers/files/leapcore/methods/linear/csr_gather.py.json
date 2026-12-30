@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/linear/csr_gather.py","sha256":"5e2f6db583b79146e7773951ef32182c1ef05d5477a3ac5d2955d3e3f2f1d31f","symbols":[{"name":"build","kind":"function","line":20,"end":56,"signature":"()"},{"name":"cases","kind":"function","line":59,"end":75,"signature":"()"}],"tests":["tests/core/methods/test_linear_csr_gather.py"]}

@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/_entry.py","sha256":"43f9bf175fa9ed9db523f21e9b77e7aba08203d7e22546a6bc05fbcbfa29830f","symbols":[{"name":"Entry","kind":"class","line":5,"end":20},{"name":"Entry.__post_init__","kind":"method","line":15,"end":20,"signature":"(self)"},{"name":"reference","kind":"function","line":23,"end":25,"signature":"(key, title, source)"}],"tests":[]}

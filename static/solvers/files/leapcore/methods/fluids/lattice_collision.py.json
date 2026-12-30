@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/fluids/lattice_collision.py","sha256":"c5dfb8e62c1d9aa48bf1983b7eb1e3dce65febf00b725bec77d559ed02e58dba","symbols":[{"name":"build","kind":"function","line":9,"end":24,"signature":"()"},{"name":"cases","kind":"function","line":27,"end":38,"signature":"()"}],"tests":["tests/core/methods/test_fluids_lattice_collision.py"]}

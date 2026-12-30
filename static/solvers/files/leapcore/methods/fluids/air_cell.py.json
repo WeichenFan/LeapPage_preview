@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/fluids/air_cell.py","sha256":"a6c54ea649bc2056264b7fec1a19902e6e1db5935787f962409f2e69b15297a1","symbols":[{"name":"build","kind":"function","line":13,"end":42,"signature":"()"},{"name":"cases","kind":"function","line":45,"end":56,"signature":"()"}],"tests":["tests/core/methods/test_fluids_air_cell.py"]}

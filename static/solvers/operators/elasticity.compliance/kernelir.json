@@ -1,0 +1,98 @@
+{
+  "name": "springport",
+  "sizes": [
+    1,
+    1,
+    0
+  ],
+  "states": [
+    "spring_compliance"
+  ],
+  "nodes": [
+    [
+      "inp",
+      [],
+      0
+    ],
+    [
+      "recip",
+      [
+        0
+      ],
+      null
+    ],
+    [
+      "var",
+      [],
+      1
+    ],
+    [
+      "mul",
+      [
+        0,
+        2
+      ],
+      null
+    ],
+    [
+      "const",
+      [],
+      [
+        1,
+        1
+      ]
+    ],
+    [
+      "const",
+      [],
+      [
+        0,
+        1
+      ]
+    ],
+    [
+      "const",
+      [],
+      [
+        2,
+        1
+      ]
+    ]
+  ],
+  "outputs": [
+    1
+  ],
+  "guards": [
+    [
+      0,
+      [
+        1,
+        2
+      ],
+      [
+        8,
+        1
+      ]
+    ]
+  ],
+  "claims": [
+    [
+      "spring compliance residual",
+      "equal",
+      3,
+      4
+    ],
+    [
+      "compliance is positive",
+      "less",
+      5,
+      2
+    ],
+    [
+      "compliance upper bound",
+      "at most",
+      2,
+      6
+    ]
+  ]
+}

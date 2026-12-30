@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/dynamics/bilateral_slides.py","sha256":"18b05fd750518b0069c6780ecad9d37d4c31f36ca4f1dac2a0890679a575ff6c","symbols":[{"name":"build","kind":"function","line":11,"end":61,"signature":"()"},{"name":"cases","kind":"function","line":64,"end":78,"signature":"()"}],"tests":["tests/core/methods/test_dynamics_bilateral_slides.py"]}

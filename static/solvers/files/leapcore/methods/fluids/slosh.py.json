@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/fluids/slosh.py","sha256":"64455c2a9e4afb8ee8703dc1bf70642558f6a4d8bd29932266f5f8f20d879f3c","symbols":[{"name":"build","kind":"function","line":10,"end":44,"signature":"()"},{"name":"cases","kind":"function","line":47,"end":57,"signature":"()"}],"tests":["tests/core/methods/test_fluids_slosh.py"]}

@@ -1,0 +1,65 @@
+import LeapLib.Compiler.KernelIRRefinement
+open LeapLib.Law LeapLib.Law.KernelIR
+set_option maxRecDepth 8192
+set_option maxHeartbeats 8000000
+def stepSource : Source := ⟨1, 0, 3, [
+    .act 0,
+    .act 1,
+    .act 2,
+    .lit 0x3ff0000000000000 (1) 1,
+    .lit 0x0000000000000000 (0) 1,
+    .bin .max 1 4,
+    .lit 0x3f80000000000000 (1) 128,
+    .bin .mul 5 6,
+    .bin .sub 3 7,
+    .bin .max 8 4,
+    .bin .min 9 3,
+    .lit 0x4030000000000000 (16) 1,
+    .bin .mul 10 11,
+    .bin .mul 6 12,
+    .bin .add 5 13,
+    .bin .mul 12 14,
+    .ite .gt 15 4 3 4,
+    .bin .sub 3 16,
+    .bin .add 15 17,
+    .bin .mul 2 12,
+    .una .rcp 18,
+    .bin .mul 0 20,
+    .bin .max 21 4,
+    .bin .min 22 3,
+    .bin .mul 19 23,
+    .lit 0x40b0000000000000 (4096) 1,
+    .lit 0xc060000000000000 (-128) 1,
+    .lit 0x405fc00000000000 (127) 1],
+  [24], [⟨.ge, 0, 4⟩, ⟨.le, 0, 25⟩, ⟨.ge, 1, 26⟩, ⟨.le, 1, 27⟩, ⟨.ge, 2, 4⟩, ⟨.le, 2, 3⟩]⟩
+def stepGraph : Graph := ⟨1, 3, [
+    .lit 0x3ff0000000000000 (1) 1,
+    .lit 0x0000000000000000 (0) 1,
+    .bin .max 2 5,
+    .lit 0x3f80000000000000 (1) 128,
+    .bin .mul 6 7,
+    .bin .sub 4 8,
+    .bin .max 9 5,
+    .bin .min 10 4,
+    .lit 0x4030000000000000 (16) 1,
+    .bin .mul 11 12,
+    .bin .mul 7 13,
+    .bin .add 6 14,
+    .bin .mul 13 15,
+    .ite .gt 16 5 4 5,
+    .bin .sub 4 17,
+    .bin .add 16 18,
+    .bin .mul 3 13,
+    .una .rcp 19,
+    .bin .mul 1 21,
+    .bin .max 22 5,
+    .bin .min 23 4,
+    .bin .mul 20 24,
+    .lit 0x40b0000000000000 (4096) 1,
+    .lit 0xc060000000000000 (-128) 1,
+    .lit 0x405fc00000000000 (127) 1],
+  [25], [⟨.ge, 1, 5⟩, ⟨.le, 1, 26⟩, ⟨.ge, 2, 27⟩, ⟨.le, 2, 28⟩, ⟨.ge, 3, 5⟩, ⟨.le, 3, 4⟩]⟩
+def stepIds : List Nat := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]
+theorem refines : Corresponds stepSource stepGraph :=
+  sound stepSource stepGraph stepIds (by decide +kernel)
+#print axioms refines

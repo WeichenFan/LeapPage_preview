@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/elasticity/compliance.py","sha256":"96c7a0b4fbaf0b02bd855a390774ae7f06f45536c437df9a59c0782fe200b3d3","symbols":[{"name":"build","kind":"function","line":13,"end":36,"signature":"()"},{"name":"cases","kind":"function","line":39,"end":42,"signature":"()"}],"tests":["tests/core/methods/test_elasticity_compliance.py"]}

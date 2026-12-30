@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/contact/node_plane.py","sha256":"d9539009b337c326533f34e56cffc71b1e5e22ed0e276be2f254b3e3e6d7d77e","symbols":[{"name":"build","kind":"function","line":9,"end":36,"signature":"()"},{"name":"cases","kind":"function","line":39,"end":54,"signature":"()"}],"tests":["tests/core/methods/test_contact_node_plane.py"]}
