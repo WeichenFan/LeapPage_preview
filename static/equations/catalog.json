@@ -1,0 +1,3039 @@
+{
+  "schema": "leansim-subject-library/1",
+  "resources": {
+    "laws": "static/equations/overview.json",
+    "operators": "static/solvers/operators.json",
+    "methods": "static/solvers/methods.json",
+    "research": "static/research/theory.json"
+  },
+  "topics": {
+    "ohmic_heater": [
+      "Electricity",
+      "Heating and power"
+    ],
+    "buck_converter_lc": [
+      "Electricity",
+      "Power supplies"
+    ],
+    "capacitor_energy": [
+      "Electricity",
+      "Energy storage"
+    ],
+    "parallel_resistors": [
+      "Electricity",
+      "Circuit networks"
+    ],
+    "piezo_stack": [
+      "Electricity",
+      "Actuators and drives"
+    ],
+    "series_capacitors": [
+      "Electricity",
+      "Circuit networks"
+    ],
+    "supercap_bus": [
+      "Electricity",
+      "Energy storage"
+    ],
+    "voltage_divider": [
+      "Electricity",
+      "Circuit networks"
+    ],
+    "plane_wall_conduction": [
+      "Heat",
+      "Conduction"
+    ],
+    "copper_winding_thermal": [
+      "Electricity",
+      "Heating and power"
+    ],
+    "enthalpy_bar": [
+      "Heat",
+      "Phase changes"
+    ],
+    "thermal_spring": [
+      "Structures",
+      "Springs and compliance"
+    ],
+    "thermoelectric_cooler": [
+      "Heat",
+      "Heating and cooling"
+    ],
+    "damped_pendulum": [
+      "Motion",
+      "Oscillations"
+    ],
+    "elastic_torsion_pendulum": [
+      "Motion",
+      "Oscillations"
+    ],
+    "erlang_delay_line": [
+      "Control",
+      "Feedback and delay"
+    ],
+    "flyby": [
+      "Motion",
+      "Orbits and gravity"
+    ],
+    "heave_buoy": [
+      "Fluids",
+      "Buoyancy and sloshing"
+    ],
+    "physical_pendulum_small_angle": [
+      "Motion",
+      "Oscillations"
+    ],
+    "tyre_relaxation": [
+      "Contact",
+      "Rolling and traction"
+    ],
+    "coherent_wave_peak": [
+      "Waves",
+      "Propagation and interference"
+    ],
+    "fluid_acoustic_response": [
+      "Waves",
+      "Sound pressure"
+    ],
+    "isotropic_power_spreading": [
+      "Waves",
+      "Power and intensity"
+    ],
+    "layer_interface": [
+      "Heat",
+      "Conduction"
+    ],
+    "slender_rod_extension_wave": [
+      "Waves",
+      "Elastic waves"
+    ],
+    "subsonic_axial_doppler": [
+      "Waves",
+      "Moving sources"
+    ],
+    "supersonic_mach_envelope": [
+      "Waves",
+      "Moving sources"
+    ],
+    "traveling_sound_intensity": [
+      "Waves",
+      "Power and intensity"
+    ],
+    "traveling_string_power": [
+      "Waves",
+      "Elastic waves"
+    ],
+    "wave_local_acceleration": [
+      "Waves",
+      "Propagation and interference"
+    ],
+    "foam_plateau_drainage": [
+      "Fluids",
+      "Drainage and filtration"
+    ],
+    "hepa_filter_clogging": [
+      "Fluids",
+      "Drainage and filtration"
+    ],
+    "plunger_pump_reflux": [
+      "Fluids",
+      "Pumps and suction"
+    ],
+    "suction_cup": [
+      "Fluids",
+      "Pumps and suction"
+    ],
+    "tank_slosh": [
+      "Fluids",
+      "Buoyancy and sloshing"
+    ],
+    "wet_cloth_wicking_weight": [
+      "Fluids",
+      "Drainage and filtration"
+    ],
+    "archard_wear": [
+      "Materials",
+      "Wear and fatigue"
+    ],
+    "blade_slice_push_cutting": [
+      "Materials",
+      "Cutting and fracture"
+    ],
+    "cardboard_crease_crush": [
+      "Materials",
+      "Yield and indentation"
+    ],
+    "cyclic_work_density": [
+      "Materials",
+      "Stress and strain"
+    ],
+    "dough_roller_springback": [
+      "Materials",
+      "Soft materials"
+    ],
+    "gear_flank_archard_wear": [
+      "Materials",
+      "Wear and fatigue"
+    ],
+    "granular_food_scooping": [
+      "Materials",
+      "Granular materials"
+    ],
+    "gripper_pad_glazing_ageing": [
+      "Materials",
+      "Wear and fatigue"
+    ],
+    "psa_gel_adhesion": [
+      "Materials",
+      "Soft materials"
+    ],
+    "pulse_recovery_strain": [
+      "Materials",
+      "Stress and strain"
+    ],
+    "rectangular_strip_permanent_curvature": [
+      "Structures",
+      "Bending and shear"
+    ],
+    "vickers_apparent_pressure": [
+      "Materials",
+      "Yield and indentation"
+    ],
+    "bistable_snap_latch": [
+      "Mechanisms",
+      "Latches and switches"
+    ],
+    "bolted_wrist_junker_loosening": [
+      "Mechanisms",
+      "Fasteners and threads"
+    ],
+    "cable_drag_bend_set": [
+      "Mechanisms",
+      "Cables and tethers"
+    ],
+    "capstan_belt_drive": [
+      "Mechanisms",
+      "Gears and belts"
+    ],
+    "caster_wheel_shimmy_align": [
+      "Contact",
+      "Rolling and traction"
+    ],
+    "doorknob_latch_spring_slip": [
+      "Mechanisms",
+      "Latches and switches"
+    ],
+    "drawer_offcenter_wedging_jam": [
+      "Mechanisms",
+      "Slides and guides"
+    ],
+    "gear_backlash_load_friction": [
+      "Mechanisms",
+      "Gears and belts"
+    ],
+    "lead_screw_backlash": [
+      "Mechanisms",
+      "Linear drives"
+    ],
+    "screw_cap_torque_uncap": [
+      "Mechanisms",
+      "Fasteners and threads"
+    ],
+    "spring_ball_detent": [
+      "Mechanisms",
+      "Latches and switches"
+    ],
+    "sticky_push_button": [
+      "Mechanisms",
+      "Latches and switches"
+    ],
+    "threadless_rolling_nut": [
+      "Mechanisms",
+      "Linear drives"
+    ],
+    "timing_belt_creep_stretch": [
+      "Mechanisms",
+      "Gears and belts"
+    ],
+    "wood_screw_pullout": [
+      "Mechanisms",
+      "Fasteners and threads"
+    ],
+    "zipper_slider_closure": [
+      "Mechanisms",
+      "Slides and guides"
+    ],
+    "carpet_pile_wheel_drag": [
+      "Contact",
+      "Rolling and traction"
+    ],
+    "dusty_fingertip_grip_loss": [
+      "Contact",
+      "Grip and slip"
+    ],
+    "eccentric_grasp_torsional_slip": [
+      "Contact",
+      "Grip and slip"
+    ],
+    "joint_dwell_stiction_breakaway": [
+      "Contact",
+      "Friction and stiction"
+    ],
+    "pavement_rolling_drag": [
+      "Contact",
+      "Rolling and traction"
+    ],
+    "spalled_bearing_defect_drag": [
+      "Contact",
+      "Bearings and bushings"
+    ],
+    "stribeck_joint": [
+      "Contact",
+      "Friction and stiction"
+    ],
+    "swollen_bushing_interference_drag": [
+      "Contact",
+      "Bearings and bushings"
+    ],
+    "wet_microhex_pad_friction": [
+      "Contact",
+      "Grip and slip"
+    ],
+    "acoustics.cell_flux": [
+      "Fluids",
+      "Compressible flow"
+    ],
+    "acoustics.curved_front": [
+      "Waves",
+      "Propagation and interference"
+    ],
+    "acoustics.decay": [
+      "Waves",
+      "Sound pressure"
+    ],
+    "acoustics.diffraction": [
+      "Waves",
+      "Propagation and interference"
+    ],
+    "acoustics.grid_balance": [
+      "Fluids",
+      "Compressible flow"
+    ],
+    "acoustics.panel_entry": [
+      "Structures",
+      "Aeroelasticity"
+    ],
+    "acoustics.pressure_objective": [
+      "Waves",
+      "Sound pressure"
+    ],
+    "acoustics.probe": [
+      "Waves",
+      "Sound pressure"
+    ],
+    "acoustics.ray_split": [
+      "Waves",
+      "Propagation and interference"
+    ],
+    "acoustics.support_bound": [
+      "Waves",
+      "Acoustic radiation"
+    ],
+    "acoustics.surface_source": [
+      "Waves",
+      "Acoustic radiation"
+    ],
+    "acoustics.transient": [
+      "Waves",
+      "Sound pressure"
+    ],
+    "acoustics.volume_source": [
+      "Waves",
+      "Moving sources"
+    ],
+    "circuits.allocation": [
+      "Electricity",
+      "Power supplies"
+    ],
+    "circuits.device": [
+      "Control",
+      "Appliances and sensors"
+    ],
+    "circuits.discharge": [
+      "Electricity",
+      "Energy storage"
+    ],
+    "circuits.energy_counter": [
+      "Electricity",
+      "Heating and power"
+    ],
+    "circuits.feedback_mask": [
+      "Control",
+      "Appliances and sensors"
+    ],
+    "circuits.parallel_load": [
+      "Electricity",
+      "Circuit networks"
+    ],
+    "contact.advancement": [
+      "Geometry",
+      "Collision detection"
+    ],
+    "contact.affine_solve": [
+      "Uncertainty",
+      "Contact bounds"
+    ],
+    "contact.bead_motion": [
+      "Materials",
+      "Granular materials"
+    ],
+    "contact.bristle": [
+      "Contact",
+      "Friction and stiction"
+    ],
+    "contact.cloth_rigid": [
+      "Contact",
+      "Particles and surfaces"
+    ],
+    "contact.complementarity": [
+      "Contact",
+      "Constraint solvers"
+    ],
+    "contact.convex_pack": [
+      "Geometry",
+      "Contact geometry"
+    ],
+    "contact.coulomb_disk": [
+      "Contact",
+      "Friction and stiction"
+    ],
+    "contact.exact_solve": [
+      "Contact",
+      "Constraint solvers"
+    ],
+    "contact.floor_friction": [
+      "Contact",
+      "Friction and stiction"
+    ],
+    "contact.grain_separation": [
+      "Materials",
+      "Granular materials"
+    ],
+    "contact.grasp_force": [
+      "Contact",
+      "Grip and slip"
+    ],
+    "contact.grouped_projection": [
+      "Contact",
+      "Constraint solvers"
+    ],
+    "contact.implicit_solve": [
+      "Contact",
+      "Constraint solvers"
+    ],
+    "contact.manifold": [
+      "Geometry",
+      "Contact geometry"
+    ],
+    "contact.midpoint": [
+      "Uncertainty",
+      "Affine arithmetic"
+    ],
+    "contact.neighbor_scan": [
+      "Geometry",
+      "Collision detection"
+    ],
+    "contact.node_plane": [
+      "Contact",
+      "Impact and rebound"
+    ],
+    "contact.normal_impulse": [
+      "Contact",
+      "Normal impulses"
+    ],
+    "contact.normal_projection": [
+      "Contact",
+      "Normal impulses"
+    ],
+    "contact.normal_sweep": [
+      "Contact",
+      "Normal impulses"
+    ],
+    "contact.paired_sweep": [
+      "Contact",
+      "Constraint solvers"
+    ],
+    "contact.particle_reaction": [
+      "Contact",
+      "Particles and surfaces"
+    ],
+    "contact.penetration_budget": [
+      "Contact",
+      "Penetration and stiffness"
+    ],
+    "contact.pile_step": [
+      "Contact",
+      "Constraint solvers"
+    ],
+    "contact.projected_sweep": [
+      "Contact",
+      "Constraint solvers"
+    ],
+    "contact.rigid_row": [
+      "Contact",
+      "Constraint solvers"
+    ],
+    "contact.rolling": [
+      "Contact",
+      "Rolling and traction"
+    ],
+    "contact.self_collision": [
+      "Geometry",
+      "Collision detection"
+    ],
+    "contact.spatial_solve": [
+      "Contact",
+      "Constraint solvers"
+    ],
+    "contact.sphere_pair": [
+      "Geometry",
+      "Contact geometry"
+    ],
+    "contact.stiffness": [
+      "Contact",
+      "Penetration and stiffness"
+    ],
+    "contact.tgs_sweep": [
+      "Contact",
+      "Constraint solvers"
+    ],
+    "contact.travel_ratio": [
+      "Geometry",
+      "Collision detection"
+    ],
+    "controls.adjoint_product": [
+      "Computation",
+      "Derivatives and sensitivity"
+    ],
+    "controls.catch": [
+      "Control",
+      "Planning and navigation"
+    ],
+    "controls.drive_current": [
+      "Electricity",
+      "Actuators and drives"
+    ],
+    "controls.finger_force": [
+      "Control",
+      "Joint actuation"
+    ],
+    "controls.hover": [
+      "Control",
+      "Flight control"
+    ],
+    "controls.joint_effort": [
+      "Control",
+      "Joint actuation"
+    ],
+    "controls.observation": [
+      "Control",
+      "Feedback and delay"
+    ],
+    "controls.plane_crossing": [
+      "Control",
+      "Planning and navigation"
+    ],
+    "controls.planning_loss": [
+      "Control",
+      "Planning and navigation"
+    ],
+    "controls.refinement": [
+      "Control",
+      "Planning and navigation"
+    ],
+    "controls.rotor": [
+      "Motion",
+      "Rotors and shafts"
+    ],
+    "controls.route_probability": [
+      "Control",
+      "Planning and navigation"
+    ],
+    "controls.sampling": [
+      "Control",
+      "Planning and navigation"
+    ],
+    "controls.sensor": [
+      "Control",
+      "Appliances and sensors"
+    ],
+    "controls.shaft": [
+      "Motion",
+      "Rotors and shafts"
+    ],
+    "controls.tree_drive": [
+      "Control",
+      "Joint actuation"
+    ],
+    "dynamics.bilateral_slides": [
+      "Mechanisms",
+      "Slides and guides"
+    ],
+    "dynamics.exchange": [
+      "Computation",
+      "Batched simulation"
+    ],
+    "dynamics.flight": [
+      "Control",
+      "Flight control"
+    ],
+    "dynamics.grain_prediction": [
+      "Materials",
+      "Granular materials"
+    ],
+    "dynamics.grain_rotation": [
+      "Geometry",
+      "Frames and rotations"
+    ],
+    "dynamics.implicit_response": [
+      "Computation",
+      "Derivatives and sensitivity"
+    ],
+    "dynamics.joint_travel": [
+      "Motion",
+      "Articulated bodies"
+    ],
+    "dynamics.muscle_arm": [
+      "Mechanisms",
+      "Muscles and tendons"
+    ],
+    "dynamics.newton_update": [
+      "Motion",
+      "Articulated bodies"
+    ],
+    "dynamics.peg_velocity": [
+      "Motion",
+      "Rigid bodies"
+    ],
+    "dynamics.reel": [
+      "Mechanisms",
+      "Cables and tethers"
+    ],
+    "dynamics.rigid_joint": [
+      "Motion",
+      "Articulated bodies"
+    ],
+    "dynamics.rigid_step": [
+      "Motion",
+      "Rigid bodies"
+    ],
+    "dynamics.rotor": [
+      "Motion",
+      "Rotors and shafts"
+    ],
+    "dynamics.sling": [
+      "Mechanisms",
+      "Cables and tethers"
+    ],
+    "dynamics.solid_box": [
+      "Motion",
+      "Rigid bodies"
+    ],
+    "dynamics.speed_bound": [
+      "Motion",
+      "Rigid bodies"
+    ],
+    "dynamics.stability_margin": [
+      "Structures",
+      "Aeroelasticity"
+    ],
+    "dynamics.tendon": [
+      "Mechanisms",
+      "Muscles and tendons"
+    ],
+    "dynamics.tension": [
+      "Mechanisms",
+      "Muscles and tendons"
+    ],
+    "dynamics.tether_rotor": [
+      "Mechanisms",
+      "Cables and tethers"
+    ],
+    "dynamics.tree_row": [
+      "Motion",
+      "Articulated bodies"
+    ],
+    "dynamics.tree_sweep": [
+      "Motion",
+      "Articulated bodies"
+    ],
+    "dynamics.tree_update": [
+      "Motion",
+      "Articulated bodies"
+    ],
+    "elasticity.assembly": [
+      "Structures",
+      "Finite elements"
+    ],
+    "elasticity.axial_equilibrium": [
+      "Structures",
+      "Springs and compliance"
+    ],
+    "elasticity.beam_stress": [
+      "Structures",
+      "Bending and shear"
+    ],
+    "elasticity.circular_section": [
+      "Structures",
+      "Bending and shear"
+    ],
+    "elasticity.cloth": [
+      "Structures",
+      "Cloth and filaments"
+    ],
+    "elasticity.cloth_edge": [
+      "Structures",
+      "Cloth and filaments"
+    ],
+    "elasticity.column": [
+      "Structures",
+      "Rods and columns"
+    ],
+    "elasticity.compliance": [
+      "Structures",
+      "Springs and compliance"
+    ],
+    "elasticity.cubic_barrier": [
+      "Contact",
+      "Penetration and stiffness"
+    ],
+    "elasticity.element_operator": [
+      "Structures",
+      "Cloth and filaments"
+    ],
+    "elasticity.fatigue": [
+      "Materials",
+      "Wear and fatigue"
+    ],
+    "elasticity.filament": [
+      "Structures",
+      "Cloth and filaments"
+    ],
+    "elasticity.filament_step": [
+      "Structures",
+      "Cloth and filaments"
+    ],
+    "elasticity.finite_element": [
+      "Structures",
+      "Finite elements"
+    ],
+    "elasticity.foam": [
+      "Materials",
+      "Soft materials"
+    ],
+    "elasticity.food": [
+      "Materials",
+      "Soft materials"
+    ],
+    "elasticity.modal_bound": [
+      "Structures",
+      "Bending and shear"
+    ],
+    "elasticity.modal_wing": [
+      "Structures",
+      "Aeroelasticity"
+    ],
+    "elasticity.node_reduction": [
+      "Structures",
+      "Finite elements"
+    ],
+    "elasticity.peak": [
+      "Structures",
+      "Plane stress"
+    ],
+    "elasticity.ritz": [
+      "Structures",
+      "Plane stress"
+    ],
+    "elasticity.rod": [
+      "Structures",
+      "Rods and columns"
+    ],
+    "elasticity.sand_yield": [
+      "Materials",
+      "Granular materials"
+    ],
+    "elasticity.seam": [
+      "Structures",
+      "Cloth and filaments"
+    ],
+    "elasticity.section_shear": [
+      "Structures",
+      "Bending and shear"
+    ],
+    "elasticity.static_planar": [
+      "Structures",
+      "Finite elements"
+    ],
+    "elasticity.strip": [
+      "Structures",
+      "Plane stress"
+    ],
+    "elasticity.tether_damper": [
+      "Mechanisms",
+      "Cables and tethers"
+    ],
+    "elasticity.tether_line": [
+      "Mechanisms",
+      "Cables and tethers"
+    ],
+    "elasticity.tetrahedron": [
+      "Materials",
+      "Stress and strain"
+    ],
+    "elasticity.window": [
+      "Structures",
+      "Plane stress"
+    ],
+    "elasticity.wing_mode": [
+      "Structures",
+      "Aeroelasticity"
+    ],
+    "fluids.air_boundary": [
+      "Fluids",
+      "Lattice flow"
+    ],
+    "fluids.air_cell": [
+      "Fluids",
+      "Lattice flow"
+    ],
+    "fluids.annular_cell": [
+      "Fluids",
+      "Compressible flow"
+    ],
+    "fluids.correction": [
+      "Fluids",
+      "Particle flow"
+    ],
+    "fluids.density_constraint": [
+      "Fluids",
+      "Particle flow"
+    ],
+    "fluids.euler_cell": [
+      "Fluids",
+      "Compressible flow"
+    ],
+    "fluids.euler_face": [
+      "Fluids",
+      "Compressible flow"
+    ],
+    "fluids.gust_response": [
+      "Structures",
+      "Aeroelasticity"
+    ],
+    "fluids.kinetic": [
+      "Fluids",
+      "Kinetic theory"
+    ],
+    "fluids.kinetic_exchange": [
+      "Fluids",
+      "Kinetic theory"
+    ],
+    "fluids.kinetic_slab": [
+      "Fluids",
+      "Kinetic theory"
+    ],
+    "fluids.lattice_collision": [
+      "Fluids",
+      "Lattice flow"
+    ],
+    "fluids.material_points": [
+      "Materials",
+      "Material points"
+    ],
+    "fluids.material_transfer": [
+      "Materials",
+      "Material points"
+    ],
+    "fluids.particle_dynamics": [
+      "Contact",
+      "Particles and surfaces"
+    ],
+    "fluids.particle_transfer": [
+      "Materials",
+      "Material points"
+    ],
+    "fluids.periodic_diffusion": [
+      "Fluids",
+      "Diffusion and viscosity"
+    ],
+    "fluids.pressure_projection": [
+      "Fluids",
+      "Particle flow"
+    ],
+    "fluids.slosh": [
+      "Fluids",
+      "Buoyancy and sloshing"
+    ],
+    "fluids.stream": [
+      "Fluids",
+      "Lattice flow"
+    ],
+    "fluids.viscous_shear": [
+      "Fluids",
+      "Diffusion and viscosity"
+    ],
+    "fluids.wave_surface": [
+      "Waves",
+      "Acoustic radiation"
+    ],
+    "fluids.wingtip": [
+      "Fluids",
+      "Compressible flow"
+    ],
+    "fracture.ballistic": [
+      "Contact",
+      "Impact and rebound"
+    ],
+    "fracture.bond": [
+      "Materials",
+      "Cutting and fracture"
+    ],
+    "fracture.impact": [
+      "Materials",
+      "Cutting and fracture"
+    ],
+    "fracture.loading": [
+      "Materials",
+      "Cutting and fracture"
+    ],
+    "fracture.partition": [
+      "Materials",
+      "Cutting and fracture"
+    ],
+    "fracture.saw": [
+      "Materials",
+      "Cutting and fracture"
+    ],
+    "fracture.soft_body": [
+      "Materials",
+      "Soft materials"
+    ],
+    "fracture.split": [
+      "Materials",
+      "Cutting and fracture"
+    ],
+    "geometry.affine_contact": [
+      "Geometry",
+      "Contact geometry"
+    ],
+    "geometry.distance_gradient": [
+      "Geometry",
+      "Distance fields"
+    ],
+    "geometry.feature_distance": [
+      "Geometry",
+      "Distance fields"
+    ],
+    "geometry.grid_field": [
+      "Geometry",
+      "Distance fields"
+    ],
+    "geometry.part_pose": [
+      "Geometry",
+      "Frames and rotations"
+    ],
+    "geometry.rotation_series": [
+      "Geometry",
+      "Frames and rotations"
+    ],
+    "geometry.triangle_distance": [
+      "Geometry",
+      "Distance fields"
+    ],
+    "linear.csr_gather": [
+      "Computation",
+      "Field operators"
+    ],
+    "linear.elimination": [
+      "Computation",
+      "Linear systems"
+    ],
+    "linear.field_family": [
+      "Computation",
+      "Field operators"
+    ],
+    "linear.relaxation": [
+      "Computation",
+      "Linear systems"
+    ],
+    "linear.root_residual": [
+      "Uncertainty",
+      "Solution bounds"
+    ],
+    "orbits.crossing": [
+      "Motion",
+      "Orbits and gravity"
+    ],
+    "orbits.encounter": [
+      "Motion",
+      "Orbits and gravity"
+    ],
+    "orbits.lambert": [
+      "Motion",
+      "Orbits and gravity"
+    ],
+    "orbits.many_body": [
+      "Motion",
+      "Orbits and gravity"
+    ],
+    "orbits.propagation": [
+      "Motion",
+      "Orbits and gravity"
+    ],
+    "orbits.system_step": [
+      "Motion",
+      "Orbits and gravity"
+    ],
+    "scheduling.controller": [
+      "Computation",
+      "Timing and scheduling"
+    ],
+    "scheduling.two_stage": [
+      "Computation",
+      "Timing and scheduling"
+    ],
+    "scheduling.world_batch": [
+      "Computation",
+      "Batched simulation"
+    ],
+    "scheduling.world_stride": [
+      "Computation",
+      "Batched simulation"
+    ],
+    "thermal.backward_euler": [
+      "Heat",
+      "Thermal networks"
+    ],
+    "thermal.contact_transfer": [
+      "Heat",
+      "Thermal contact"
+    ],
+    "thermal.cooling": [
+      "Heat",
+      "Heating and cooling"
+    ],
+    "thermal.energy_counter": [
+      "Heat",
+      "Energy balance"
+    ],
+    "thermal.face_conductance": [
+      "Heat",
+      "Conduction"
+    ],
+    "thermal.network": [
+      "Heat",
+      "Thermal networks"
+    ],
+    "thermal.oven_rate": [
+      "Heat",
+      "Heating and cooling"
+    ],
+    "thermal.particle_pair": [
+      "Heat",
+      "Conduction"
+    ],
+    "thermal.phase_change": [
+      "Heat",
+      "Phase changes"
+    ],
+    "thermal.probe": [
+      "Control",
+      "Appliances and sensors"
+    ],
+    "thermal.sampled_contact": [
+      "Heat",
+      "Thermal contact"
+    ],
+    "thermal.slab": [
+      "Heat",
+      "Conduction"
+    ],
+    "thermal.sliding_work": [
+      "Heat",
+      "Thermal contact"
+    ],
+    "thermal.split": [
+      "Heat",
+      "Energy balance"
+    ],
+    "uncertainty.affine_product": [
+      "Uncertainty",
+      "Affine arithmetic"
+    ],
+    "uncertainty.bisection": [
+      "Uncertainty",
+      "Contact bounds"
+    ],
+    "uncertainty.contact": [
+      "Uncertainty",
+      "Contact bounds"
+    ],
+    "uncertainty.contact_residual": [
+      "Uncertainty",
+      "Contact bounds"
+    ],
+    "uncertainty.implicit": [
+      "Uncertainty",
+      "Solution bounds"
+    ],
+    "uncertainty.rigid_window": [
+      "Uncertainty",
+      "Motion bounds"
+    ],
+    "uncertainty.soft_contact": [
+      "Uncertainty",
+      "Contact bounds"
+    ],
+    "uncertainty.spatial_solve": [
+      "Uncertainty",
+      "Motion bounds"
+    ],
+    "uncertainty.spatial_update": [
+      "Uncertainty",
+      "Motion bounds"
+    ],
+    "method.contact_heun": [
+      "Heat",
+      "Thermal networks"
+    ],
+    "method.spd2": [
+      "Computation",
+      "Linear systems"
+    ],
+    "method.thermal_pair": [
+      "Heat",
+      "Thermal networks"
+    ],
+    "method.thermal_pair_loop": [
+      "Heat",
+      "Thermal networks"
+    ],
+    "method.material_grid_floor": [
+      "Contact",
+      "Friction and stiction"
+    ],
+    "method.material_normal_contact": [
+      "Contact",
+      "Impact and rebound"
+    ],
+    "method.pure_bending": [
+      "Structures",
+      "Bending and shear"
+    ],
+    "method.flyby": [
+      "Motion",
+      "Orbits and gravity"
+    ],
+    "theory.vertical_mode": [
+      "Control",
+      "Plasma feedback"
+    ],
+    "theory.damped_pendulum": [
+      "Motion",
+      "Oscillations"
+    ],
+    "theory.monatomic_crystal": [
+      "Atoms and solids",
+      "Lattice vibrations"
+    ],
+    "theory.archard_wear": [
+      "Materials",
+      "Wear and fatigue"
+    ],
+    "theory.piezo_stack": [
+      "Electricity",
+      "Actuators and drives"
+    ],
+    "theory.copper_winding_thermal": [
+      "Electricity",
+      "Heating and power"
+    ],
+    "theory.thermoelectric_cooler": [
+      "Heat",
+      "Heating and cooling"
+    ],
+    "theory.supercap_bus": [
+      "Electricity",
+      "Energy storage"
+    ],
+    "theory.subject_mechanics": [
+      "Motion",
+      "Oscillations"
+    ],
+    "theory.subject_astronomy": [
+      "Motion",
+      "Orbits and gravity"
+    ],
+    "theory.subject_vibrations": [
+      "Motion",
+      "Oscillations"
+    ],
+    "theory.subject_waves": [
+      "Waves",
+      "Elastic waves"
+    ],
+    "theory.subject_acoustics": [
+      "Waves",
+      "Sound pressure"
+    ],
+    "theory.subject_chaos": [
+      "Motion",
+      "Nonlinear dynamics"
+    ],
+    "theory.subject_molecular": [
+      "Atoms and solids",
+      "Lattice vibrations"
+    ],
+    "theory.subject_materials": [
+      "Materials",
+      "Stress and strain"
+    ],
+    "theory.subject_contact": [
+      "Contact",
+      "Penetration and stiffness"
+    ],
+    "theory.subject_thermo": [
+      "Heat",
+      "Conduction"
+    ],
+    "theory.subject_fluids": [
+      "Fluids",
+      "Diffusion and viscosity"
+    ],
+    "theory.subject_granular": [
+      "Materials",
+      "Granular materials"
+    ],
+    "theory.subject_plasma": [
+      "Control",
+      "Plasma feedback"
+    ],
+    "theory.subject_electrical": [
+      "Electricity",
+      "Circuit networks"
+    ],
+    "theory.subject_magnetism": [
+      "Electricity",
+      "Magnetic fields"
+    ],
+    "theory.subject_optics": [
+      "Waves",
+      "Optics"
+    ],
+    "theory.subject_photonics": [
+      "Waves",
+      "Optics"
+    ],
+    "theory.subject_energy": [
+      "Heat",
+      "Energy conversion"
+    ],
+    "theory.subject_robotics": [
+      "Motion",
+      "Articulated bodies"
+    ],
+    "theory.subject_control": [
+      "Control",
+      "Feedback and delay"
+    ],
+    "theory.subject_dynamics": [
+      "Motion",
+      "Articulated bodies"
+    ],
+    "theory.subject_geometry": [
+      "Geometry",
+      "Frames and rotations"
+    ],
+    "theory.subject_estimation": [
+      "Uncertainty",
+      "State estimation"
+    ],
+    "theory.subject_learning": [
+      "Control",
+      "Policy learning"
+    ],
+    "theory.subject_probability": [
+      "Uncertainty",
+      "Probability and coverage"
+    ],
+    "theory.subject_computation": [
+      "Computation",
+      "Time integration"
+    ],
+    "theory.subject_optimization": [
+      "Computation",
+      "Optimization"
+    ],
+    "theory.subject_differential": [
+      "Computation",
+      "Time integration"
+    ],
+    "theory.subject_signals": [
+      "Computation",
+      "Signal processing"
+    ],
+    "theory.subject_verification": [
+      "Uncertainty",
+      "Solution bounds"
+    ],
+    "theory.subject_quantum": [
+      "Atoms and solids",
+      "Quantum states"
+    ],
+    "theory.subject_solidstate": [
+      "Atoms and solids",
+      "Lattice vibrations"
+    ],
+    "theory.subject_statmech": [
+      "Atoms and solids",
+      "Thermal motion"
+    ],
+    "theory.subject_relativity": [
+      "Motion",
+      "Special relativity"
+    ],
+    "theory.subject_earth": [
+      "Waves",
+      "Elastic waves"
+    ],
+    "theory.subject_climate": [
+      "Heat",
+      "Thermal radiation"
+    ],
+    "theory.paper_transfer": [
+      "Materials",
+      "Ink and paper"
+    ],
+    "theory.heat": [
+      "Heat",
+      "Thermal expansion"
+    ],
+    "theory.mechanics": [
+      "Motion",
+      "Oscillations"
+    ],
+    "theory.electricity": [
+      "Electricity",
+      "Heating and power"
+    ],
+    "theory.glass": [
+      "Waves",
+      "Optics"
+    ],
+    "theory.viscosity": [
+      "Fluids",
+      "Diffusion and viscosity"
+    ],
+    "theory.uncertainty": [
+      "Computation",
+      "Grid refinement"
+    ],
+    "theory.rebound": [
+      "Contact",
+      "Impact and rebound"
+    ],
+    "theory.friction": [
+      "Contact",
+      "Rolling and traction"
+    ],
+    "theory.lattice": [
+      "Atoms and solids",
+      "Lattice vibrations"
+    ],
+    "theory.relaxation": [
+      "Materials",
+      "Stress and strain"
+    ],
+    "theory.elastic": [
+      "Materials",
+      "Soft materials"
+    ],
+    "theory.calorimetry": [
+      "Heat",
+      "Heat capacity"
+    ],
+    "theory.ceramic": [
+      "Materials",
+      "Cutting and fracture"
+    ],
+    "theory.debye": [
+      "Heat",
+      "Heat capacity"
+    ],
+    "theory.capillary": [
+      "Fluids",
+      "Wetting and capillarity"
+    ],
+    "theory.diffusion": [
+      "Heat",
+      "Conduction"
+    ],
+    "theory.resonance": [
+      "Motion",
+      "Oscillations"
+    ],
+    "theory.spectroscopy": [
+      "Materials",
+      "Stress and strain"
+    ],
+    "theory.flexure": [
+      "Structures",
+      "Bending and shear"
+    ],
+    "theory.indentation": [
+      "Materials",
+      "Yield and indentation"
+    ],
+    "theory.beams": [
+      "Structures",
+      "Bending and shear"
+    ],
+    "theory.argon": [
+      "Atoms and solids",
+      "Molecular structure"
+    ],
+    "theory.sliding": [
+      "Contact",
+      "Friction and stiction"
+    ],
+    "theory.dielectric": [
+      "Electricity",
+      "Dielectrics"
+    ],
+    "theory.waves": [
+      "Waves",
+      "Elastic waves"
+    ],
+    "theory.coverage": [
+      "Uncertainty",
+      "Probability and coverage"
+    ],
+    "theory.solar": [
+      "Electricity",
+      "Power supplies"
+    ],
+    "theory.acoustic": [
+      "Waves",
+      "Power and intensity"
+    ],
+    "theory.freezing": [
+      "Heat",
+      "Phase changes"
+    ],
+    "theory.rheology": [
+      "Fluids",
+      "Diffusion and viscosity"
+    ],
+    "theory.stiffness": [
+      "Materials",
+      "Stress and strain"
+    ],
+    "theory.bendingmodes": [
+      "Structures",
+      "Bending and shear"
+    ],
+    "theory.rocking": [
+      "Contact",
+      "Impact and rebound"
+    ],
+    "theory.abrasion": [
+      "Materials",
+      "Wear and fatigue"
+    ],
+    "theory.soil": [
+      "Fluids",
+      "Wetting and capillarity"
+    ]
+  },
+  "research": [
+    {
+      "key": "vertical_mode",
+      "title": "Vertical feedback",
+      "question": "Why does the plasma stay clear?",
+      "terms": "z″ = z + u,   u = −5z − 4z′",
+      "keys": [
+        "initial",
+        "pd_position",
+        "pd_velocity",
+        "pd_energy_rate",
+        "pd_envelope",
+        "held_position",
+        "held_velocity",
+        "touch",
+        "tangent",
+        "half_angle"
+      ]
+    },
+    {
+      "key": "damped_pendulum",
+      "title": "Damped pendulum",
+      "question": "Which way does gravity turn the bob?",
+      "terms": "mℓ²θ″ = u − mgℓ sin θ − bθ′",
+      "keys": [
+        "source_units",
+        "guards_match",
+        "equation_rhs",
+        "step_zero",
+        "step_derivative",
+        "step_is_method",
+        "local_error_bound",
+        "outputs_match",
+        "events_match",
+        "hypotheses_consistent",
+        "rates_exist",
+        "angular_momentum_balance",
+        "full_chain"
+      ]
+    },
+    {
+      "key": "monatomic_crystal",
+      "title": "Monatomic crystal",
+      "question": "Why does a shorter wave ring faster?",
+      "terms": "ω² = (4K/M) sin²(ka/2)",
+      "keys": [
+        "dispersion",
+        "local_stencil",
+        "normalization",
+        "modified_invariant",
+        "reversal",
+        "all_steps",
+        "energy_envelope"
+      ]
+    },
+    {
+      "key": "archard_wear",
+      "title": "Sliding wear",
+      "question": "How does slip become lost material?",
+      "terms": "V = KPS / H",
+      "keys": [
+        "source_units",
+        "guards_match",
+        "equation_rhs",
+        "step_zero",
+        "step_derivative",
+        "step_is_method",
+        "local_error_bound",
+        "outputs_match",
+        "events_match",
+        "hypotheses_consistent",
+        "contract_slots",
+        "rates_exist",
+        "admitted",
+        "refusal",
+        "full_chain"
+      ]
+    },
+    {
+      "key": "piezo_stack",
+      "title": "Piezoelectric stack",
+      "question": "When does a voltage move the stack?",
+      "terms": "M q″ + D q′ + K q = NV",
+      "keys": [
+        "source_units",
+        "guards_match",
+        "equation_rhs",
+        "step_zero",
+        "step_derivative",
+        "step_is_method",
+        "local_error_bound",
+        "outputs_match",
+        "events_match",
+        "hypotheses_consistent",
+        "circuit_balance",
+        "implicit_charge_counterexample",
+        "contract_slots",
+        "full_chain"
+      ]
+    },
+    {
+      "key": "copper_winding_thermal",
+      "title": "Copper winding",
+      "question": "How fast does the winding warm up?",
+      "terms": "C T′ = I²R(T) − hA(T − Tₐ)",
+      "keys": [
+        "source_units",
+        "guards_match",
+        "equation_rhs",
+        "step_zero",
+        "step_derivative",
+        "step_is_method",
+        "local_error_bound",
+        "outputs_match",
+        "events_match",
+        "hypotheses_consistent",
+        "full_chain"
+      ]
+    },
+    {
+      "key": "thermoelectric_cooler",
+      "title": "Thermoelectric cooler",
+      "question": "Where does the extracted heat go?",
+      "terms": "Qₕ = Q꜀ + IV",
+      "keys": [
+        "source_units",
+        "guards_match",
+        "equation_rhs",
+        "step_zero",
+        "step_derivative",
+        "step_is_method",
+        "local_error_bound",
+        "outputs_match",
+        "events_match",
+        "hypotheses_consistent",
+        "full_chain"
+      ]
+    },
+    {
+      "key": "supercap_bus",
+      "title": "Supercapacitor bus",
+      "question": "How much energy does one step add?",
+      "terms": "Vₜ = q/C + I Rₛ",
+      "keys": [
+        "source_units",
+        "guards_match",
+        "equation_rhs",
+        "step_zero",
+        "step_derivative",
+        "step_is_method",
+        "local_error_bound",
+        "outputs_match",
+        "events_match",
+        "hypotheses_consistent",
+        "energy_excess",
+        "full_chain"
+      ]
+    },
+    {
+      "key": "subject_mechanics",
+      "title": "Analytical mechanics",
+      "question": "Each arithmetic–geometric mean update stays inside the old interval and at least halves its width.",
+      "terms": "mechanics Motion T = 2π √(L/g) / AGM(1, cos(θ/2))",
+      "keys": [
+        "mechanics"
+      ]
+    },
+    {
+      "key": "subject_astronomy",
+      "title": "Orbital mechanics",
+      "question": "The line from the focus to the orbiting body sweeps area at the constant rate πa²√(1 − e²)/T.",
+      "terms": "astronomy Motion dA/dt = πa² √(1 − e²)/T",
+      "keys": [
+        "astronomy"
+      ]
+    },
+    {
+      "key": "subject_vibrations",
+      "title": "Vibrations",
+      "question": "Two equal tones factor into a carrier and an envelope whose sign reverses after 1/Δf.",
+      "terms": "vibrations Motion T = 1/Δf",
+      "keys": [
+        "vibrations"
+      ]
+    },
+    {
+      "key": "subject_waves",
+      "title": "Wave mechanics",
+      "question": "The modal frequency is n√(T/μ)/(2L), and the profile has a node at the far end.",
+      "terms": "waves Motion fₙ = n √(T/μ)/(2L)",
+      "keys": [
+        "waves"
+      ]
+    },
+    {
+      "key": "subject_acoustics",
+      "title": "Acoustics",
+      "question": "Odd quarter-wave modes have a pressure node at the opening. The intervening half-wave modes have squared pressure factor one there.",
+      "terms": "acoustics Motion fₙ = (2n − 1)c/(4L)",
+      "keys": [
+        "acoustics"
+      ]
+    },
+    {
+      "key": "subject_chaos",
+      "title": "Nonlinear dynamics",
+      "question": "The logistic fixed point has slope 2 − r. A perturbation h adds an exact quadratic remainder −rh² beyond the linear response.",
+      "terms": "chaos Motion λ* = ln|2 − r|",
+      "keys": [
+        "chaos"
+      ]
+    },
+    {
+      "key": "subject_molecular",
+      "title": "Molecular dynamics",
+      "question": "The nearest-neighbor acceleration of a cosine mode is −(2πf)² times its displacement for the displayed frequency.",
+      "terms": "molecular Matter fₙ = √(k/m) sin(πn/32)/π",
+      "keys": [
+        "molecular"
+      ]
+    },
+    {
+      "key": "subject_materials",
+      "title": "Continuum mechanics",
+      "question": "The plane-stress equations give axial strain σ/E and transverse strain −νσ/E.",
+      "terms": "materials Matter εᵧ = −νσₓ/E",
+      "keys": [
+        "materials"
+      ]
+    },
+    {
+      "key": "subject_contact",
+      "title": "Contact mechanics",
+      "question": "Hertz contact gives force proportional to indentation raised to the power 3/2.",
+      "terms": "contact Matter F = (4/3) E* √R δ√δ",
+      "keys": [
+        "contact"
+      ]
+    },
+    {
+      "key": "subject_thermo",
+      "title": "Heat transfer",
+      "question": "The first temperature amplitude obeys the modal decay equation. Doubling rod length requires four times as much time for the same amplitude.",
+      "terms": "thermo Matter A(t) = A₀ exp(−απ²t/L²)",
+      "keys": [
+        "thermo"
+      ]
+    },
+    {
+      "key": "subject_fluids",
+      "title": "Fluid dynamics",
+      "question": "The accumulated radial flux for the parabolic profile reaches πR⁴Δp/(8μL) at the wall.",
+      "terms": "fluids Matter Q = πR⁴ Δp/(8μL)",
+      "keys": [
+        "fluids"
+      ]
+    },
+    {
+      "key": "subject_granular",
+      "title": "Granular matter",
+      "question": "The disk area fraction is π/(4 sin θ). Two neighboring disk centers across the cell are at least one diameter apart exactly when cos θ ≤ 1/2.",
+      "terms": "granular Matter φ = π/(4 sin θ)",
+      "keys": [
+        "granular"
+      ]
+    },
+    {
+      "key": "subject_plasma",
+      "title": "Fusion plasma physics",
+      "question": "The normalized mode solves x′ = (1 − K)x from x(0) = 1. At any positive time it falls below one exactly when K > 1.",
+      "terms": "plasma Fields dx/dτ = (1 − K)x",
+      "keys": [
+        "plasma"
+      ]
+    },
+    {
+      "key": "subject_electrical",
+      "title": "Electrical circuits",
+      "question": "The ideal capacitor starts uncharged, obeys V′ = (V₀ − V)/(RC), and remains below V₀ at every finite positive time.",
+      "terms": "electrical Fields V = V₀ [1 − exp(−t/RC)]",
+      "keys": [
+        "electrical"
+      ]
+    },
+    {
+      "key": "subject_magnetism",
+      "title": "Electromagnetism",
+      "question": "The radius is v⊥/ω. Replacing the transverse speed by the full speed gives the same squared relation only if parallel motion vanishes.",
+      "terms": "magnetism Fields r = v⊥ / (|q/m| B)",
+      "keys": [
+        "magnetism"
+      ]
+    },
+    {
+      "key": "subject_optics",
+      "title": "Geometrical optics",
+      "question": "The s-polarized boundary equations give the reflected amplitude and conserve normal power. Unit reflectance on this branch requires a grazing transmitted ray.",
+      "terms": "optics Fields Rₛ = |(n cos θ − cos φ)/(n cos θ + cos φ)|²",
+      "keys": [
+        "optics"
+      ]
+    },
+    {
+      "key": "subject_photonics",
+      "title": "Wave optics",
+      "question": "The normalized pattern is even, vanishes at positive integer arguments and never exceeds the inverse-square envelope away from zero.",
+      "terms": "photonics Fields I/I₀ = [sin(πu)/(πu)]²",
+      "keys": [
+        "photonics"
+      ]
+    },
+    {
+      "key": "subject_energy",
+      "title": "Energy conversion",
+      "question": "The Carnot efficiency bound is equivalent to the reservoir entropy inequality. Equality is equivalent to zero net reservoir entropy change.",
+      "terms": "energy Fields η = 1 − T₀/Tₕ",
+      "keys": [
+        "energy"
+      ]
+    },
+    {
+      "key": "subject_robotics",
+      "title": "Robotics",
+      "question": "Squared reach obeys the cosine law and lies between (a−b)² and (a+b)².",
+      "terms": "robotics Machines r² = a² + b² + 2ab cos θ",
+      "keys": [
+        "robotics"
+      ]
+    },
+    {
+      "key": "subject_control",
+      "title": "Feedback control",
+      "question": "The phase derivative vanishes at π. The excess there is exp(−πζ/√(1−ζ²)) and lies in (0,1].",
+      "terms": "control Machines M = exp(−πζ/√(1 − ζ²)) for ζ < 1",
+      "keys": [
+        "control"
+      ]
+    },
+    {
+      "key": "subject_dynamics",
+      "title": "Multibody dynamics",
+      "question": "The common mode loses the spring term. The difference mode has squared frequency g/L + 2k/(mL²).",
+      "terms": "dynamics Machines ωₐ = √(g/L + 2k/(mL²))",
+      "keys": [
+        "dynamics"
+      ]
+    },
+    {
+      "key": "subject_geometry",
+      "title": "Spatial geometry",
+      "question": "The rotated x coordinate is (1 + 8 cos θ)/3. Squared length and projection on the axis stay fixed.",
+      "terms": "geometry Machines x = (1 + 8 cos θ)/3",
+      "keys": [
+        "geometry"
+      ]
+    },
+    {
+      "key": "subject_estimation",
+      "title": "State estimation",
+      "question": "The unique variance-minimizing gain is P/(P+R), and the minimum variance is PR/(P+R).",
+      "terms": "estimation Machines σ = √(PR/(P + R))",
+      "keys": [
+        "estimation"
+      ]
+    },
+    {
+      "key": "subject_learning",
+      "title": "Policy learning",
+      "question": "Equiprobable noise of ±0.2 gives the displayed cost. The unique optimal gain is 10 for any symmetric two-point amplitude.",
+      "terms": "learning Machines J = (1 − 0.1k)² + 0.0004",
+      "keys": [
+        "learning"
+      ]
+    },
+    {
+      "key": "subject_probability",
+      "title": "Probability",
+      "question": "For a finite family of paths that hit a level, the count is twice the number ending above it plus the number ending exactly there.",
+      "terms": "probability Methods P = erfc(a/√(4Dt))",
+      "keys": [
+        "probability"
+      ]
+    },
+    {
+      "key": "subject_computation",
+      "title": "Numerical analysis",
+      "question": "Forward Euler multiplies q² + p² by (1 + h²)ⁿ after n steps.",
+      "terms": "computation Methods Eₙ/E₀ = (1 + h²)ⁿ",
+      "keys": [
+        "computation"
+      ]
+    },
+    {
+      "key": "subject_optimization",
+      "title": "Optimization",
+      "question": "The smallest contraction factor is 3/7 at the unique step 2/7. Strict contraction occurs exactly for 0 < α < 2/5.",
+      "terms": "optimization Methods ρ = max(|1 − 2α|, |1 − 5α|)",
+      "keys": [
+        "optimization"
+      ]
+    },
+    {
+      "key": "subject_differential",
+      "title": "Differential equations",
+      "question": "The two exponentials solve the stated decay equations from unit initial values. At positive times the slow component is larger and below one.",
+      "terms": "differential Methods x₂ = exp(−0.1t)",
+      "keys": [
+        "differential"
+      ]
+    },
+    {
+      "key": "subject_signals",
+      "title": "Signal processing",
+      "question": "At every sample, frequencies 1000k + f and 1000k − f give the same cosine value as f for every nonnegative integer k.",
+      "terms": "signals Methods fₐ = minₖ |f − k fₛ|",
+      "keys": [
+        "signals"
+      ]
+    },
+    {
+      "key": "subject_verification",
+      "title": "Formal verification",
+      "question": "After n updates the exact image of [0,2] is [2 − 2(1/2)ⁿ, 2]. Every point of this interval is attained.",
+      "terms": "verification Methods wₙ = 2(½)ⁿ",
+      "keys": [
+        "verification"
+      ]
+    },
+    {
+      "key": "subject_quantum",
+      "title": "Quantum mechanics",
+      "question": "The sine mode vanishes at both walls, has second derivative −k² times itself and gives a squared wave number ratio n².",
+      "terms": "quantum Beyond the lab Eₙ/E₁ = n²",
+      "keys": [
+        "quantum"
+      ]
+    },
+    {
+      "key": "subject_solidstate",
+      "title": "Solid-state physics",
+      "question": "A cosine wave satisfies the nearest-neighbor force law at the stated frequency, whose slope vanishes at the zone edge.",
+      "terms": "solidstate Beyond the lab f = √(k/m) sin(qa/2)/π",
+      "keys": [
+        "solidstate"
+      ]
+    },
+    {
+      "key": "subject_statmech",
+      "title": "Statistical mechanics",
+      "question": "For q = 2kᵦT/m > 0 the speed weight v² exp(−v²/q) attains its global maximum q/e at √q.",
+      "terms": "statmech Beyond the lab vₚ = √(2kᵦT/m)",
+      "keys": [
+        "statmech"
+      ]
+    },
+    {
+      "key": "subject_relativity",
+      "title": "Special relativity",
+      "question": "The moving clock interval divided by the proper interval equals 1/√(1−β²), and the moving interval is at least as long.",
+      "terms": "relativity Beyond the lab γ = 1/√(1 − β²)",
+      "keys": [
+        "relativity"
+      ]
+    },
+    {
+      "key": "subject_earth",
+      "title": "Geophysics",
+      "question": "The S arrival minus the P arrival is r(1/vₛ − 1/vₚ), independent of origin time and strictly increasing with distance.",
+      "terms": "earth Beyond the lab Δt = r(1/vₛ − 1/vₚ)",
+      "keys": [
+        "earth"
+      ]
+    },
+    {
+      "key": "subject_climate",
+      "title": "Climate physics",
+      "question": "The absorbed and emitted powers balance exactly when the nonnegative temperature is the fourth root of (1−α)S/(4σ).",
+      "terms": "climate Beyond the lab T = [(1 − α)S/(4σ)]^(1/4)",
+      "keys": [
+        "climate"
+      ]
+    },
+    {
+      "key": "paper_transfer",
+      "title": "Ink and graphite",
+      "question": "Where does the material go?",
+      "terms": "C = S + A + U",
+      "keys": [
+        "ball_flux",
+        "pencil_flux",
+        "transfer",
+        "stroke_totals",
+        "conservation",
+        "nonnegative_stroke",
+        "stationary",
+        "empty_preroll"
+      ]
+    },
+    {
+      "key": "heat",
+      "title": "Heat and expansion",
+      "question": "For positive reference length, a signed strain residual converts to micrometres by multiplying ppm by metres. The absolute tolerance divides by length.",
+      "terms": "|Lr| ≤ τ   ⇔   |r| ≤ τ/L",
+      "keys": [
+        "area",
+        "equal",
+        "series",
+        "parallel",
+        "linear_k",
+        "quadratic_k",
+        "segment",
+        "bound",
+        "enthalpy",
+        "calorimeter",
+        "threshold",
+        "branch",
+        "expansion",
+        "reference",
+        "residual",
+        "uncertainty"
+      ]
+    },
+    {
+      "key": "mechanics",
+      "title": "Elasticity and oscillations",
+      "question": "One simultaneous forward Euler step adds h²(kv²+ma²)/2 to the undamped mechanical energy and cannot decrease it.",
+      "terms": "ΔE = h²(kv² + ma²)/2 ≥ 0",
+      "keys": [
+        "bar",
+        "seriesbar",
+        "parallelbar",
+        "modulus",
+        "compliance",
+        "lateral",
+        "volume",
+        "energy",
+        "work",
+        "uncertain",
+        "frequency",
+        "addedmass",
+        "decay",
+        "envelope",
+        "forward",
+        "midpoint",
+        "response",
+        "phase",
+        "peak",
+        "power",
+        "heldout",
+        "decision"
+      ]
+    },
+    {
+      "key": "electricity",
+      "title": "Resistance and electrical power",
+      "question": "Shared intrinsic values lead to y−1 = A(x−1)/B and equal two-anchor normalized shapes despite unequal specimen residuals.",
+      "terms": "y − 1 = A(x − 1)/B",
+      "keys": [
+        "cylinder",
+        "slope",
+        "diameter",
+        "isotropic",
+        "reference",
+        "inversion",
+        "series",
+        "parallel",
+        "parallelheat",
+        "short",
+        "feedback",
+        "voltage",
+        "equipower",
+        "powerbalance",
+        "zerooffset",
+        "residual",
+        "normalization",
+        "rescale",
+        "bracket",
+        "transfer"
+      ]
+    },
+    {
+      "key": "glass",
+      "title": "Refraction, dispersion and polarization",
+      "question": "The candidate transmitted sine falls below, equals or exceeds one exactly as s falls below, equals or exceeds b/a.",
+      "terms": "t > 1    ⇔    s > b/a",
+      "keys": [
+        "phase",
+        "bend",
+        "critical",
+        "reciprocal",
+        "stack",
+        "turn",
+        "indexband",
+        "estimate",
+        "parallelpath",
+        "power",
+        "analyzer",
+        "threefilters",
+        "brewster",
+        "abbe",
+        "calibration",
+        "printed"
+      ]
+    },
+    {
+      "key": "viscosity",
+      "title": "Viscosity, flow and measurement",
+      "question": "At fixed pressure drop, doubling the bore radius multiplies flow by 16. The exact relative change for fractional radius error e is 4e+6e²+4e³+e⁴.",
+      "terms": "q = κpr⁴/(8ηL)",
+      "keys": [
+        "shear",
+        "slip",
+        "sheets",
+        "loss",
+        "viscometer",
+        "kinematic",
+        "hydraulic",
+        "obstruction",
+        "lengths",
+        "branches",
+        "balance",
+        "reynolds",
+        "regime",
+        "pressure",
+        "unknowns",
+        "sensitivity",
+        "headloss",
+        "compound",
+        "dilution",
+        "brackets"
+      ]
+    },
+    {
+      "key": "uncertainty",
+      "title": "Prediction errors and grid refinement",
+      "question": "A fitted ratio forces the first two normalized coefficient estimates and the two extrapolated limits to agree. A fourth value w supplies a new signed residual w−z−(z−y)²/(y−x).",
+      "terms": "w − z = q(z − y)    ⇔    (w − z)(y − x) = (z − y)²",
+      "keys": [
+        "signed",
+        "passes",
+        "threshold",
+        "sparse",
+        "lipschitz",
+        "sensor",
+        "covariant",
+        "meanerror",
+        "unknown",
+        "scales",
+        "paired",
+        "separate",
+        "consistent",
+        "order",
+        "misleading",
+        "contraction",
+        "fourlevel",
+        "refinement"
+      ]
+    },
+    {
+      "key": "rebound",
+      "title": "Ball impact and rebound",
+      "question": "At an approaching contact with a stationary plane, an incident velocity −u leaves as v = eu. The fraction of normal kinetic energy retained is e².",
+      "terms": "v = eu",
+      "keys": [
+        "bound",
+        "heights",
+        "timings",
+        "impulse",
+        "tails",
+        "elapsed",
+        "twobody",
+        "relative",
+        "base",
+        "normal",
+        "box",
+        "offset",
+        "timestamps",
+        "fit",
+        "dependence",
+        "drag",
+        "eventstep",
+        "compliance",
+        "censor",
+        "slope"
+      ]
+    },
+    {
+      "key": "friction",
+      "title": "Friction and rolling",
+      "question": "A stationary contact can balance the imposed tangential load T exactly when |T| ≤ μN. Its unique balancing force is −T.",
+      "terms": "|T| ≤ μN",
+      "keys": [
+        "stick",
+        "incline",
+        "slide",
+        "push",
+        "twoload",
+        "flip",
+        "ratio",
+        "interval",
+        "lost",
+        "projection",
+        "stopping",
+        "substep",
+        "contactstep",
+        "disks",
+        "rollenergy",
+        "inertia",
+        "rotations",
+        "relative",
+        "thermalwork",
+        "sampling"
+      ]
+    },
+    {
+      "key": "lattice",
+      "title": "Crystal waves and trajectory sampling",
+      "question": "Averaging squared fluctuations from two equally long blocks omits the variance of their means.",
+      "terms": "U = (V + W)/2 + (a − b)²/4",
+      "keys": [
+        "uniform",
+        "restore",
+        "edge",
+        "quarter",
+        "defect",
+        "bond",
+        "scale",
+        "coarse",
+        "branch",
+        "clock",
+        "resonance",
+        "finite",
+        "reference",
+        "rigid",
+        "unwrap",
+        "index",
+        "variance",
+        "block",
+        "sampling",
+        "covariance",
+        "anisotropy",
+        "units",
+        "phase",
+        "motion"
+      ]
+    },
+    {
+      "key": "relaxation",
+      "title": "Stress relaxation and memory",
+      "question": "Two active arms with distinct decay factors violate the single-geometric identity for stress above a known plateau.",
+      "terms": "(X − P)(Z − P) − (Y − P)² = AB(r − s)²",
+      "keys": [
+        "initial",
+        "monotone",
+        "clock",
+        "ramp",
+        "return",
+        "history",
+        "parallel",
+        "series",
+        "retard",
+        "storage",
+        "explicit",
+        "implicit",
+        "trapezoid",
+        "detect",
+        "predict",
+        "scaling",
+        "deform",
+        "relaxfit",
+        "delay",
+        "modulus",
+        "cycle",
+        "confidence",
+        "transverse",
+        "replicate"
+      ]
+    },
+    {
+      "key": "elastic",
+      "title": "Large strains in soft solids",
+      "question": "Equal tensile or compressive forces on the two area conventions require T = xS.",
+      "terms": "B = A/x, T = xS",
+      "keys": [
+        "volume",
+        "pressure",
+        "translation",
+        "measure",
+        "units",
+        "secant",
+        "growth",
+        "strain",
+        "energy",
+        "area",
+        "invert",
+        "baseline",
+        "average",
+        "slope",
+        "calibration",
+        "residual",
+        "law",
+        "mesh",
+        "path",
+        "confinement",
+        "bound",
+        "reciprocal",
+        "damage",
+        "zero"
+      ]
+    },
+    {
+      "key": "calorimetry",
+      "title": "Heat capacity and enthalpy",
+      "question": "For affine molar heat capacity a single midpoint value and the endpoint average give the exact interval enthalpy change.",
+      "terms": "H = [a + b((x + y)/2 − t)](y − x)",
+      "keys": [
+        "origin",
+        "units",
+        "affine",
+        "bias",
+        "midpoint",
+        "secant",
+        "averaging",
+        "derivative",
+        "inverse",
+        "plateau",
+        "balance",
+        "vessel",
+        "pairs",
+        "scale",
+        "isolate",
+        "entropy",
+        "sweep",
+        "reproduce",
+        "domain",
+        "correction",
+        "conditioning",
+        "defect",
+        "closure",
+        "model"
+      ]
+    },
+    {
+      "key": "ceramic",
+      "title": "Ceramic strength and survival",
+      "question": "For two links sharing one latent batch, conditional independence can coexist with a positive marginal dependence.",
+      "terms": "J − S² = t(1 − t)(p − q)² ≥ 0",
+      "keys": [
+        "ratio",
+        "modulus",
+        "chain",
+        "correlated",
+        "parallelpaths",
+        "conditional",
+        "location",
+        "weighting",
+        "gradient",
+        "surface",
+        "unequal",
+        "superpose",
+        "scatter",
+        "separation",
+        "quantiles",
+        "linearity",
+        "midrank",
+        "ties",
+        "brier",
+        "scoregap",
+        "pooling",
+        "bracket",
+        "tailcount",
+        "stability"
+      ]
+    },
+    {
+      "key": "debye",
+      "title": "Debye heat capacity",
+      "question": "Two positive readings admit a common pure cubic coefficient exactly when the cross products agree.",
+      "terms": "Bx³ = Ay³ ⇔ ∃ b > 0, A = bx³ and B = by³",
+      "keys": [
+        "limitfactor",
+        "countmodes",
+        "cutoff",
+        "polarizations",
+        "speedmean",
+        "density",
+        "similarity",
+        "molar",
+        "lowslope",
+        "linearterm",
+        "thirdpoint",
+        "missingheat",
+        "offsettemp",
+        "admissible",
+        "clamp",
+        "energyinc",
+        "entropyinc",
+        "quadrature",
+        "simpson",
+        "cpdiff",
+        "optical",
+        "thinfilm",
+        "finitering",
+        "mixture"
+      ]
+    },
+    {
+      "key": "capillary",
+      "title": "Capillary rise and wetting",
+      "question": "Multiplying equilibrium height by the early slope of squared length eliminates the common tube radius.",
+      "terms": "HS = W²/(Dm)",
+      "keys": [
+        "laplace",
+        "balance",
+        "contact",
+        "inclined",
+        "coupled",
+        "separation",
+        "flux",
+        "concave",
+        "baseline",
+        "timing",
+        "offset",
+        "viscosity",
+        "limits",
+        "criterion",
+        "scaling",
+        "fixedstep",
+        "splitstep",
+        "invariant",
+        "gravity",
+        "porous",
+        "bundle",
+        "stepped",
+        "evaporate",
+        "streak"
+      ]
+    },
+    {
+      "key": "diffusion",
+      "title": "Heat diffusion and step size",
+      "question": "Crank–Nicolson attenuates all finite positive mode parameters but reverses sign when x exceeds two.",
+      "terms": "T = (2 − x)/(2 + x),  T < 0 ⇔ x > 2",
+      "keys": [
+        "flux",
+        "balance",
+        "constant",
+        "convexity",
+        "necessary",
+        "sensitivity",
+        "insulated",
+        "pairwise",
+        "ordering",
+        "dissipation",
+        "interface",
+        "harmonic",
+        "resistance",
+        "mesh",
+        "wave",
+        "endpoint",
+        "damping",
+        "backward",
+        "trapezoid",
+        "gaps",
+        "twosteps",
+        "manufactured",
+        "quartic",
+        "identification"
+      ]
+    },
+    {
+      "key": "resonance",
+      "title": "Damping and forced response",
+      "question": "At fixed sine-force amplitude, average absorbed power reaches F²/(2b) exactly at the undamped natural frequency.",
+      "terms": "P ≤ F²/(2b),  equality ⇔ my = k",
+      "keys": [
+        "work",
+        "loss",
+        "stepbias",
+        "modified",
+        "decay",
+        "critical",
+        "logdrop",
+        "forced",
+        "norm",
+        "phase",
+        "peak",
+        "edge",
+        "conflict",
+        "ranking",
+        "power",
+        "width",
+        "displacement",
+        "inverse",
+        "pair",
+        "sample",
+        "scaling",
+        "units",
+        "nopeak",
+        "tolerance"
+      ]
+    },
+    {
+      "key": "spectroscopy",
+      "title": "Viscoelastic frequency response",
+      "question": "The one-arm point lies on the upper semicircle centered at (E+k/2,0), with radius k/2.",
+      "terms": "(u − e − k/2)² + v² = (k/2)²,  v > 0",
+      "keys": [
+        "balance",
+        "elastic",
+        "peak",
+        "symmetry",
+        "arc",
+        "spectrum",
+        "phasor",
+        "angle",
+        "damping",
+        "passivity",
+        "compliance",
+        "coupling",
+        "inversion",
+        "ambiguous",
+        "recover",
+        "frequency",
+        "offset",
+        "phase",
+        "mixing",
+        "dwell",
+        "jitter",
+        "shift",
+        "identifiability",
+        "transfer"
+      ]
+    },
+    {
+      "key": "flexure",
+      "title": "Pencil lead bending and fracture",
+      "question": "A round cantilever under a transverse tip load has nominal outer-fiber stress proportional to diameter to the inverse third power.",
+      "terms": "SI = Md/2 ⇔ pSd³ = 32FLc",
+      "keys": [
+        "moment",
+        "angle",
+        "length",
+        "size",
+        "curvature",
+        "energy",
+        "contact",
+        "axial",
+        "neutral",
+        "offset",
+        "fit",
+        "leverage",
+        "censor",
+        "uncertainty",
+        "bias",
+        "limits",
+        "threshold",
+        "release",
+        "barrier",
+        "notch",
+        "detection",
+        "sampling",
+        "fragment",
+        "balance"
+      ]
+    },
+    {
+      "key": "indentation",
+      "title": "Elastic contact and residual depth",
+      "question": "Two scans at one load set a lower bound on the mean absolute error of a shared prediction.",
+      "terms": "(|q − a| + |q − b|)/2 ≥ (b − a)/2",
+      "keys": [
+        "effective",
+        "scales",
+        "radius",
+        "depth",
+        "pressure",
+        "ring",
+        "limitload",
+        "stiffness",
+        "chord",
+        "spring",
+        "work",
+        "release",
+        "impact",
+        "radii",
+        "pair",
+        "recover",
+        "offset",
+        "interval",
+        "mesh",
+        "penalty",
+        "compatibility",
+        "residue",
+        "tilt",
+        "replicates"
+      ]
+    },
+    {
+      "key": "beams",
+      "title": "Beam rotation and shear",
+      "question": "The one-element model underestimates the continuum tip displacement by a positive fraction below one quarter.",
+      "terms": "0 < (w − u)/w < ¼",
+      "keys": [
+        "frame",
+        "power",
+        "spin",
+        "torque",
+        "couple",
+        "balance",
+        "energy",
+        "isotropic",
+        "slope",
+        "locking",
+        "tip",
+        "exact",
+        "mesh",
+        "patch",
+        "lumping",
+        "recoil",
+        "kick",
+        "shadow",
+        "contact",
+        "switching",
+        "rim",
+        "units",
+        "residual",
+        "refine"
+      ]
+    },
+    {
+      "key": "argon",
+      "title": "Pair structure in liquid argon",
+      "question": "Mean neighbor count equals the integrated shell RDF at conditional density (N−1)/V.",
+      "terms": "(N − 1)Dg/V = 2C/(FN) = S/(FN)",
+      "keys": [
+        "well",
+        "radial",
+        "curvature",
+        "lattice",
+        "reduced",
+        "forces",
+        "cutoff",
+        "tail",
+        "pressure",
+        "images",
+        "radius",
+        "uniform",
+        "diagonal",
+        "merge",
+        "degree",
+        "mixture",
+        "frames",
+        "varying",
+        "coordination",
+        "energy",
+        "block",
+        "scatter",
+        "zero",
+        "crystal"
+      ]
+    },
+    {
+      "key": "sliding",
+      "title": "Sliding friction and planar pushing",
+      "question": "One common translation prediction must miss at least one of two distinct means by at least half their separation.",
+      "terms": "max(P, Q) ≥ L/4,  equality ⇔ 2(x, y) = (a + c, b + d)",
+      "keys": [
+        "sign",
+        "disk",
+        "support",
+        "rest",
+        "centroid",
+        "barbell",
+        "spin",
+        "moment",
+        "polarity",
+        "maximum",
+        "normal",
+        "ratio",
+        "elliptic",
+        "patch",
+        "damping",
+        "witness",
+        "preload",
+        "quadrature",
+        "offaxis",
+        "deviation",
+        "centering",
+        "mixture",
+        "angle",
+        "interval"
+      ]
+    },
+    {
+      "key": "dielectric",
+      "title": "Dielectric relaxation",
+      "question": "Single-mode storage and loss lie on the upper semicircle with diameter between the two plateau values.",
+      "terms": "(E − H − D/2)² + L² = (D/2)²,  L ≥ 0",
+      "keys": [
+        "static",
+        "storage",
+        "passive",
+        "contrast",
+        "peak",
+        "rising",
+        "falling",
+        "dual",
+        "circle",
+        "phase",
+        "ratio",
+        "limit",
+        "tangent",
+        "units",
+        "zero",
+        "ohmic",
+        "mixture",
+        "inside",
+        "weight",
+        "work",
+        "difference",
+        "offset",
+        "bracket",
+        "paired"
+      ]
+    },
+    {
+      "key": "waves",
+      "title": "Wave speeds in granite",
+      "question": "Four shear channels separate a common prediction’s squared error into channel spread and a squared mean offset.",
+      "terms": "T = S + 4(m − u)² ≥ S",
+      "keys": [
+        "velocity",
+        "recover",
+        "density",
+        "admissible",
+        "ratio",
+        "difference",
+        "shear",
+        "isotropy",
+        "polarized",
+        "variance",
+        "split",
+        "worst",
+        "uncertain",
+        "scaling",
+        "monotone",
+        "degrade",
+        "interpolate",
+        "plateau",
+        "history",
+        "arrival",
+        "delay",
+        "horizon",
+        "pressure",
+        "path"
+      ]
+    },
+    {
+      "key": "coverage",
+      "title": "Finite coverage",
+      "question": "At 90% with 500 calibration scores, the first qualifying one-based rank is 451.",
+      "terms": "450 < 501 × 0.90 ≤ 451",
+      "keys": [
+        "rank",
+        "infinite",
+        "fraction",
+        "closed",
+        "weighted",
+        "pooled",
+        "misses",
+        "overlap",
+        "simultaneous",
+        "dependence",
+        "bonferroni",
+        "drift",
+        "shift",
+        "scale",
+        "rescale",
+        "twod",
+        "yaw",
+        "translation",
+        "bias",
+        "tight",
+        "trivial",
+        "temporal",
+        "exchange",
+        "poison"
+      ]
+    },
+    {
+      "key": "solar",
+      "title": "Solar power",
+      "question": "The model’s internal source power splits into terminal power and three nonnegative loss terms.",
+      "terms": "uL = vi + Ri² + ud + Gu² ≥ vi",
+      "keys": [
+        "balance",
+        "loss",
+        "unique",
+        "decline",
+        "leakage",
+        "series",
+        "short",
+        "openload",
+        "fill",
+        "unit",
+        "impedance",
+        "matching",
+        "stationary",
+        "slope",
+        "tangent",
+        "efficiency",
+        "normalise",
+        "thermal",
+        "interpolate",
+        "sampling",
+        "tolerance",
+        "ranking",
+        "spectrum",
+        "condition"
+      ]
+    },
+    {
+      "key": "acoustic",
+      "title": "Sound absorption",
+      "question": "The nonreflected fraction is 4r divided by (r+1)²+x², with strictly positive denominator for r ≥ 0.",
+      "terms": "1 − [(r−1)²+x²]/[(r+1)²+x²] = 4r/[(r+1)²+x²]",
+      "keys": [
+        "balance",
+        "passivity",
+        "matching",
+        "reflection",
+        "phase",
+        "ambiguity",
+        "circle",
+        "inverse",
+        "extreme",
+        "optimum",
+        "conductance",
+        "lossless",
+        "layer",
+        "plenum",
+        "scaling",
+        "air",
+        "leakage",
+        "standing",
+        "drift",
+        "averaging",
+        "bandpower",
+        "extrapolation",
+        "weights",
+        "bins"
+      ]
+    },
+    {
+      "key": "freezing",
+      "title": "Water freezing",
+      "question": "A growth increment times the sum of the shifted thicknesses exactly equals the difference of shifted squares.",
+      "terms": "(y + a)² = (x + a)² + 2kD/H",
+      "keys": [
+        "flux",
+        "latent",
+        "square",
+        "unique",
+        "slope",
+        "memory",
+        "duration",
+        "scale",
+        "finite",
+        "clock",
+        "linear",
+        "offset",
+        "intercept",
+        "stable",
+        "density",
+        "mobility",
+        "inversion",
+        "curvature",
+        "convection",
+        "stall",
+        "tendency",
+        "perturb",
+        "averaging",
+        "units"
+      ]
+    },
+    {
+      "key": "rheology",
+      "title": "Rheology",
+      "question": "At one identical rate a shared predictor incurs a paired mean absolute error of at least half the two-stress gap.",
+      "terms": "(|z−u|+|z−v|)/2 ≥ |u−v|/2",
+      "keys": [
+        "ratio",
+        "newton",
+        "secant",
+        "half",
+        "double",
+        "third",
+        "zero",
+        "flux",
+        "energy",
+        "average",
+        "apparent",
+        "bias",
+        "scale",
+        "error",
+        "sweep",
+        "loop",
+        "area",
+        "step",
+        "triple",
+        "inverse",
+        "window",
+        "bound",
+        "retention",
+        "drift"
+      ]
+    },
+    {
+      "key": "stiffness",
+      "title": "Elastic stiffness",
+      "question": "The shear modulus is positive and equals E/[2(1+ν)]. Its inverse is E = 2G(1+ν).",
+      "terms": "G = E/[2(1+ν)]  ⇔  E = 2G(1+ν)",
+      "keys": [
+        "shear",
+        "poisson",
+        "bound",
+        "ratio",
+        "lambda",
+        "bulk",
+        "hydro",
+        "deviator",
+        "axis",
+        "constrained",
+        "engineering",
+        "sign",
+        "energy",
+        "load",
+        "displacement",
+        "secant",
+        "offset",
+        "mean",
+        "slope",
+        "unknown",
+        "calibration",
+        "residual",
+        "constant",
+        "influence"
+      ]
+    },
+    {
+      "key": "bendingmodes",
+      "title": "Bending modes",
+      "question": "Under uniform size scaling a at fixed total mass, the ideal squared-frequency ratio is (F/E)a.",
+      "terms": "t/s = (F/E)·a",
+      "keys": [
+        "sign",
+        "rotary",
+        "dispersion",
+        "foundation",
+        "free",
+        "clamped",
+        "length",
+        "mass",
+        "modulus",
+        "moment",
+        "direction",
+        "thermal",
+        "angular",
+        "inverse",
+        "ambiguity",
+        "bounds",
+        "cooling",
+        "firstorder",
+        "error",
+        "estimate",
+        "anchored",
+        "residual",
+        "normal",
+        "transfer"
+      ]
+    },
+    {
+      "key": "rocking",
+      "title": "Rocking blocks",
+      "question": "The ideal pivot switch multiplies signed angular velocity by e = 1−3b²/(2d²). The ratio v/u requires nonzero incoming velocity u.",
+      "terms": "v = eu   ·   e = 1 − 3b²/(2d²)",
+      "keys": [
+        "balance",
+        "slide",
+        "uplift",
+        "pivot",
+        "frequency",
+        "angle",
+        "direction",
+        "reflection",
+        "translation",
+        "restoration",
+        "retain",
+        "squash",
+        "ratio",
+        "energy",
+        "confusion",
+        "twice",
+        "work",
+        "loss",
+        "peak",
+        "threshold",
+        "support",
+        "product",
+        "crossing",
+        "bias"
+      ]
+    },
+    {
+      "key": "abrasion",
+      "title": "Abrasion at two scales",
+      "question": "At fixed speed, cost, width, hop length and capacity, E/A = x(1−x) for x = S/C and A = v²C/(2εWL).",
+      "terms": "E/A = x(1−x)   ·   x = S/C",
+      "keys": [
+        "product",
+        "supply",
+        "clipping",
+        "normal",
+        "peak",
+        "symmetry",
+        "slope",
+        "sensitivity",
+        "trade",
+        "velocity",
+        "partition",
+        "bound",
+        "difference",
+        "quantity",
+        "units",
+        "count",
+        "repetition",
+        "volume",
+        "fit",
+        "ratio",
+        "quadratic",
+        "bias",
+        "limits",
+        "crossover"
+      ]
+    },
+    {
+      "key": "soil",
+      "title": "Soil water retention",
+      "question": "The chosen fit and score filters are disjoint. No reading with 3 < pF ≤ 4.2 enters either side.",
+      "terms": "Fit = H ∧ pF ≤ 3,  Test = W ∧ pF > 4.2",
+      "keys": [
+        "effective",
+        "span",
+        "mixing",
+        "shift",
+        "units",
+        "entry",
+        "bcdecay",
+        "halving",
+        "drain",
+        "squaring",
+        "vgorder",
+        "inversion",
+        "transfer",
+        "singular",
+        "drytail",
+        "wetlimit",
+        "midpoint",
+        "cross",
+        "sandwich",
+        "counter",
+        "isotone",
+        "weight",
+        "boundary",
+        "separation"
+      ]
+    }
+  ],
+  "reports": []
+}

@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/fluids/kinetic_slab.py","sha256":"9609c314e4383a42e5748649d1aff3173c4e90ed7251fdf54a727124349bfc14","symbols":[{"name":"build","kind":"function","line":14,"end":47,"signature":"()"},{"name":"cases","kind":"function","line":50,"end":62,"signature":"()"}],"tests":["tests/core/methods/test_fluids_kinetic_slab.py"]}

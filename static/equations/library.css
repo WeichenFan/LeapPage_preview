@@ -1,0 +1,56 @@
+/* Subject library shares the paper colors and the four-view reader. */
+#picker select{min-width:0;display:block;width:100%;border:1px solid var(--rule);border-radius:5px;background-color:var(--page);color:var(--ink);padding:8px;margin:8px 0 0;font:inherit;font-size:14px;text-overflow:ellipsis}
+#kinds{display:flex;justify-content:space-between;align-items:center;margin:7px 0 5px;gap:4px;border-bottom:1px solid var(--rule)}
+#kinds button,#reset{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;line-height:1.25;padding:9px 0}
+#kinds button{border-bottom:2px solid transparent}
+#kinds button[aria-pressed=true]{border-color:var(--accent);color:var(--ink);font-weight:600}
+#kinds button:hover,#reset:hover{color:var(--accent)}
+#matches{max-height:max(195px,calc(100dvh - 310px));scroll-padding-block:22px}
+#matches .eq-section{color:var(--muted);font-size:12px;font-weight:600;line-height:1.36;margin:14px 0 5px;letter-spacing:.002em;border-top:1px solid var(--rule);padding:13px 2px 1px}
+#matches .eq-section:first-child{margin:0;border:0;padding-top:9px}
+#matches .eq-section span{color:var(--ink)}
+.equations #content #matches a{align-items:baseline;gap:9px;justify-content:space-between;padding:8px 5px 8px 9px}
+#matches a b{font-weight:inherit;overflow-wrap:anywhere}
+#matches a small{font:11px/1.4 var(--mono);color:var(--fine)}
+#matches a[aria-current] small{color:var(--accent)}
+#picker .eq-all{display:flex;justify-content:space-between;align-items:center;padding-top:12px}
+#picker .eq-all a{text-decoration:none}
+#reset{padding:0;color:var(--accent)}
+#domain-id{line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+#permalink{flex-shrink:0}
+.eq-route[hidden],.eq-route [hidden],#reset[hidden]{display:none}
+#reading,#verification{scroll-margin-top:19px}
+.equations #content .eq-plate{margin:24px 0;max-width:100%}
+.eq-plate img{display:block;width:100%;height:auto;background:#fff;box-sizing:border-box;padding:clamp(6px,1.5vw,21px);border:1px solid var(--rule)}
+.eq-plate a{display:block;cursor:zoom-in}
+.equations #content .eq-plate figcaption{margin-top:10px;line-height:1.45;color:var(--muted);font-size:14px}
+#law-panel select{max-width:100%;border:1px solid var(--rule);border-radius:5px;background:var(--page);color:var(--ink);padding:9px;font:inherit;font-size:15px}
+@media (max-height:550px) and (min-width:851px){#picker{position:static}}
+@media (max-width:850px){
+  #picker{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
+  #picker .eq-find,#kinds{grid-column:1/-1}
+  #picker select{font-size:16px;margin:0;height:43px;padding:8px}
+  #kinds{margin:0;gap:8px}
+  #kinds button{font-size:14px;padding:9px 0}
+  #matches{max-height:min(46dvh,350px)}
+  #picker .eq-all{display:none}
+  #picker #open-list{font-size:14px;padding-block:7px}
+  #picker #filter{font-size:16px}
+  .equations #content #reading .eq-kicker{font-size:12px}
+  #law-panel select{font-size:16px}
+}
+
+@media (max-width:850px){
+  #picker .eq-all:has(#reset:not([hidden])){display:flex;grid-column:1/-1;padding:0;margin:0;border:0}
+  #picker .eq-all #reset{padding:7px 0}
+}
+
+@media (max-width:600px){
+  .eq-heading{gap:9px;padding-bottom:16px}
+  .equations #content .eq-heading h1{font-size:clamp(25px,7.1vw,32px);letter-spacing:-.035em}
+  .eq-heading>div>.eq-kicker{display:none}
+  .eq-grid{padding-top:15px}
+  #picker .eq-find,#picker select{height:40px}
+  #kinds button{padding:8px 0}
+  #reading{padding-top:9px}
+}

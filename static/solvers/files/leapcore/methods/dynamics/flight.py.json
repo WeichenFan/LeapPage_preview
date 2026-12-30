@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/dynamics/flight.py","sha256":"150f4b164f67b52aadc697a15b23a07bd9b51ae1e52cd43a9b30b04ec05b4a1b","symbols":[{"name":"build","kind":"function","line":18,"end":65,"signature":"()"},{"name":"cases","kind":"function","line":68,"end":87,"signature":"()"}],"tests":["tests/core/methods/test_dynamics_flight.py"]}

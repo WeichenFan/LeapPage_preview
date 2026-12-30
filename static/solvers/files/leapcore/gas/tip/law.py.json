@@ -1,1 +1,1 @@
-{"path":"leapcore/gas/tip/law.py","sha256":"afab1c597bfb01bc108f4cbc9722ad50c99d6d3d9e2c52f694f1a64cec0a1069","symbols":[{"name":"wall","kind":"function","line":5,"end":16,"signature":"()"}],"tests":[]}
+{"path":"leapcore/gas/tip/law.py","sha256":"afab1c597bfb01bc108f4cbc9722ad50c99d6d3d9e2c52f694f1a64cec0a1069","symbols":[{"name":"wall","kind":"function","line":5,"end":16,"signature":"()"}],"tests":["tests/core/methods/test_fluids_wingtip.py"]}

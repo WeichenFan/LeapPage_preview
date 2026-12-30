@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/fracture/impact.py","sha256":"fa41d6ec947d9dd905fffe55277a45b680285707a48feb82a1df26ca38f3921a","symbols":[{"name":"build","kind":"function","line":17,"end":79,"signature":"()"},{"name":"cases","kind":"function","line":82,"end":96,"signature":"()"}],"tests":["tests/core/methods/test_fracture_impact.py"]}

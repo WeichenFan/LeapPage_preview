@@ -41,7 +41,8 @@ const panel=$("#law-panel"), tabs=[...document.querySelectorAll("#views button")
 const select=$("#domain"), find=$("#filter"), list=$("#matches"), browse=$("#open-list");
 const media=matchMedia("(max-width: 850px)");
 let catalog=[], active="", current="", loaded=0, currentData=null, urlTimer;
-const path=(id,view)=>"#"+id+(view==="model"?"":"/"+view);
+let currentStatement="";
+const path=(id,view)=>"#"+id+(id===active&&currentStatement?"/"+view+"/"+currentStatement:view==="model"?"":"/"+view);
 const pretty=s=>s.replaceAll("_"," ");
 const num=n=>n.toLocaleString("en-US");
 const slug=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[_-]/g," ");
@@ -199,18 +200,479 @@ function attached(x,v,href){
   foot.append(link,el("span","LeapCore · "+x.id,"eq-stamp"));
   panel.append(evidence,foot);
 }
-function matches(){
-  const q=slug(find.value.trim()), chosen=select.value;
-  const filtered=catalog.filter(x=>(!chosen||x.group===chosen)&&(!q||slug([x.title,x.id,x.group,x.full,...x.slots.map(v=>v.name+" "+v.unit+" "+v.meaning)].join(" ")).includes(q)));
-  list.replaceChildren();
-  for(const x of filtered){
-    const a=el("a");a.href="#"+x.id;
-    a.append(el("span",String(x.i).padStart(2,"0")),x.title);a.title=x.full;
-    if(active===x.id)a.setAttribute("aria-current","true");list.append(a);
+const topic=$("#topic"), kinds=[...document.querySelectorAll("#kinds button")];
+const categories={law:"Laws",operator:"Solvers",method:"Solvers",theory:"Research",report:"Research"};
+const scopeNames={reference:"Source only",step:"Complete step",component:"Component",iteration:"Iteration"};
+const label=x=>x.kind==="operator"?scopeNames[x.item.scope]:({method:"Worked example",law:"Law",theory:"Research",report:"Model report"})[x.kind];
+let subset=[], category="", studies;
+const plain=s=>slug(String(s||"")).replace(/[.\s/·]+/g," ").trim();
+function topics(){
+  const old=topic.value,groups=new Map();
+  for(const x of catalog){
+    if(select.value&&x.group!==select.value)continue;
+    if(category&&categories[x.kind]!==category)continue;
+    if(!groups.has(x.group))groups.set(x.group,new Set());
+    groups.get(x.group).add(x.topic);
   }
-  if(!filtered.length)list.append(p("No matching law. Try a different name or clear the subject filter."));
-  const n=filtered.length;$("#match-count").textContent=n+(n===1?" law":" laws");
-  browse.firstChild.nodeValue=(q||chosen?"Matching laws":"Browse all laws")+" ";
+  topic.replaceChildren(new Option("All subsubjects",""));
+  for(const [g,names] of groups){
+    const list=select.value?topic:el("optgroup");
+    if(list!==topic){list.label=g;topic.append(list)}
+    for(const name of names)list.append(new Option(name,g+"/"+name));
+  }
+  if([...topic.options].some(o=>o.value===old))topic.value=old;
+}
+function arrows(){
+  const at=subset.findIndex(x=>x.id===active),n=subset.length;
+  const row=$(".eq-route");row.hidden=!n||(n===1&&at===0);
+  if(row.hidden)return;
+  for(const [id,delta] of [["prev",-1],["next",1]]){
+    const a=$("#"+id);
+    const other=subset[at<0?(delta>0?0:n-1):(at+delta+n)%n];
+    a.href=path(other.id,current||"model");
+    a.textContent=delta<0?"← "+other.title:other.title+" →";
+    a.hidden=at<0&&n===1&&delta<0;
+  }
+}
+// Research records have their own statement identities and evidence.
+async function theoryViews(x,v){
+  const out=document.createDocumentFragment(), r=x.item;
+  const key=x.id.slice("theory.".length), base="static/research/";
+  const valid=s=>typeof s==="string"&&/^[a-zA-Z0-9_-]+$/.test(s);
+  const text=s=>typeof s==="string"&&s.trim().length>0;
+  const digest=s=>typeof s==="string"&&/^[a-f0-9]{64}$/i.test(s);
+  const heading=s=>el("h3",s);
+  const title=s=>s.replaceAll("_"," ").replace(/^./,c=>c.toUpperCase());
+  const link=(name,href,download)=>{
+    const a=el("a",name,download?"law-link":undefined);
+    a.href=href;
+    if(download)a.download=download;
+    return a;
+  };
+  const requireRecord=ok=>{if(!ok)throw Error("Incomplete research record")};
+  requireRecord(x.kind==="theory"&&valid(key)&&x.id==="theory."+key&&
+    ["model","kernelir","gpu","lean"].includes(v)&&Array.isArray(r.references)&&
+    Object.hasOwn(r.statements,r.primary));
+  const selectedId=Object.hasOwn(r.statements,x.statement)?x.statement:r.primary;
+  const ids=Object.keys(r.statements), route="theory.html#"+key;
+  const record=t=>route+"/"+t;
+  for(const t of ids){
+    const s=r.statements[t];
+    requireRecord(valid(t)&&text(s.declaration)&&text(s.statement)&&Array.isArray(s.references)&&
+      s.references.every(i=>Number.isInteger(i)&&i>=0&&i<r.references.length));
+  }
+  const hasFiles=r.sources===key&&valid(r.sources);
+  const subject=valid(r.subject)&&key==="subject_"+r.subject;
+  const stamp=subject?"Subject experiment":"Research model";
+
+  function sources(s){
+    const d=document.createDocumentFragment();
+    const direct=new Set(s.references);
+    if(!r.references.length)return p("No reference is listed for this model.");
+    const list=items=>{
+      const ol=el("ol");
+      for(const ref of items){
+        const row=el("li");
+        let citation=el("strong",ref.title);
+        try{
+          const u=new URL(ref.url);
+          if(u.protocol==="https:"||u.protocol==="http:"){
+            citation=link(ref.title+" ↗",u.href);
+            citation.target="_blank";citation.rel="noopener noreferrer";
+          }
+        }catch{ /* Keep the citation as text when the record has no usable URL. */ }
+        row.append(citation);
+        if(ref.place)row.append(p(ref.place,"eq-stamp"));
+        if(ref.equation&&ref.equation!=="Context only"){
+          const eq=p("","eq-stamp");eq.append(code(ref.equation));row.append(eq);
+        }
+        if(ref.scope)row.append(p(ref.scope));
+        ol.append(row);
+      }
+      return ol;
+    };
+    if(direct.size){
+      const items=[...direct].map(i=>r.references[i]);
+      d.append(disclosure("Sources for this statement ("+items.length+")",list(items)));
+    }else{
+      d.append(p("The record assigns no source directly to this statement. The references give background for the model."));
+    }
+    const other=r.references.filter((_,i)=>!direct.has(i));
+    if(other.length)d.append(disclosure("Background references ("+other.length+")",list(other)));
+    return d;
+  }
+
+  function evidence(s){
+    const ids=[
+      ["Statement",s.statementHash],["Theorem",s.proofHash],["Definitions",r.module],
+      ["Proof module",r.proof],["Challenge export",r.comparison],["Solution export",r.solution],
+      ["Equation sheet",r.sheet],["Model specification",r.contract]
+    ].filter(([,h])=>digest(h));
+    const d=disclosure("Verification record",
+      p("The check concerns the declaration and hypotheses as written. Experimental accuracy and numerical implementation require separate evidence."));
+    const rows=[];
+    if(Array.isArray(r.checkers)&&r.checkers.length)rows.push(["Recorded checkers",r.checkers.join(", ")]);
+    if(Array.isArray(s.axioms))rows.push(["Axioms used",s.axioms.join(", ")||"None"]);
+    if(rows.length)d.append(table(rows));
+    if(ids.length)d.append(block(ids.map(([k,h])=>k+"\n"+h).join("\n\n"),"Recorded SHA-256 fingerprints"));
+    if(!hasFiles)d.append(p("This archive includes the statement and its record. It lists no separate Lean source download for this entry."));
+    return d;
+  }
+
+  function formula(s){
+    const eq=s.equation||r.equation;
+    const rows=[];
+    if(eq)rows.push([s.equation?"Relation":"Model equation",code(eq)]);
+    if(s.assumptions||r.assumptions)rows.push(["Assumptions",s.assumptions||r.assumptions]);
+    if(s.units)rows.push(["Units",s.units]);
+    return table(rows);
+  }
+
+  function statement(t){
+    const s=r.statements[t], d=document.createDocumentFragment();
+    const lines=[];
+    for(const [label,pair] of [["Statement",s.lines],["Proof",s.proofLines]]){
+      if(Array.isArray(pair)&&pair.length===2&&pair.every(Number.isSafeInteger))
+        lines.push(label+" lines "+pair.join("–"));
+    }
+    d.append(p(s.declaration,"eq-stamp"),block(s.statement,"Exact Lean statement for "+title(t)));
+    if(lines.length)d.append(p(lines.join("   ·   "),"eq-stamp"));
+    d.append(link("Open this statement in the research record ↗",record(t)));
+    return d;
+  }
+
+  const selected=el("div");
+  function render(t){
+    const s=r.statements[t], d=document.createDocumentFragment();
+    const claim=s.claim||r.question, scope=s.limit||r.scope;
+    const reasoning=s.derivation||r.derivation;
+    if(claim&&claim!==x.question&&claim!==x.full)d.append(p(claim,"lead"));
+    if(v==="model"){
+      d.append(heading(s.equation?"Relation and assumptions":"Model and assumptions"),formula(s));
+      if(scope)d.append(limit("Scope.",scope));
+      if(reasoning)d.append(p(reasoning));
+      if(s.challenge)d.append(disclosure("A boundary case",p(s.challenge)));
+      d.append(disclosure("Exact Lean statement",statement(t)),sources(s));
+    }else{
+      d.append(heading("Exact Lean statement"),statement(t));
+      if(scope)d.append(limit("Scope.",scope));
+      if(reasoning)d.append(p(reasoning));
+      d.append(disclosure("Equation and assumptions",formula(s)),sources(s));
+    }
+    d.append(evidence(s));
+    selected.replaceChildren(d);
+  }
+
+  if(v==="kernelir"||v==="gpu"){
+    out.append(p(v==="kernelir"?"This research record has no linked KernelIR program or correspondence proof.":
+      "This research record has no linked GPU kernel or device comparison.","lead"),
+      limit("Evidence.","The Lean statements concern the research model. A separate law or solver with the same name can use different equations, assumptions and numerical steps."));
+    const jump=p("");
+    jump.append(link("Read the model",path(x.id,"model")),"   ·   ",link("Inspect the Lean statements",path(x.id,"lean")));
+    out.append(jump);
+  }else{
+    if(ids.length>1){
+      const label=el("label",undefined,"eq-picker-line"), pick=el("select");
+      label.append(el("span","Statement"),pick);
+      pick.style.cssText="min-width:0;max-width:100%;flex:1;border:1px solid var(--rule);border-radius:5px;padding:9px;background:var(--page);color:var(--ink);font:inherit;font-size:16px";
+      ids.forEach((t,i)=>{
+        const opt=el("option",(i+1)+" / "+ids.length+"   ·   "+title(t));
+        opt.value=t;pick.append(opt);
+      });
+      pick.value=selectedId;
+      pick.addEventListener("change",()=>{
+        currentStatement=pick.value===r.primary?"":pick.value;
+        history.replaceState(null,"",path(x.id,v));
+        $("#permalink").textContent="Copy link";
+        render(pick.value);
+      });
+      out.append(label);
+    }
+    render(selectedId);
+    out.append(selected);
+  }
+
+  if(ids.length>1)out.append(disclosure("All "+ids.length+" statement links",
+    table(ids.map((t,i)=>[String(i+1),link(title(t)+" ↗",record(t))]),["No.","Research record"])));
+  else if(v==="gpu"||v==="kernelir")out.append(link("Read the exact statement ↗",record(r.primary)));
+  const more=p("");
+  more.append(link("Open the full research model ↗",route));
+  if(subject)more.append("   ·   ",link("Subject experiment ↗","./#subject/"+r.subject));
+  const foot=el("div",undefined,"eq-file");
+  if(hasFiles){
+    for(const [part,caption] of [["statements","Definitions"],["proofs","Proofs"]]){
+      const name=r.sources+"-"+part+".lean";
+      foot.append(link(caption,base+name,name));
+    }
+  }
+  if(subject)foot.append(link("Subject records",base+"subject-proofs.json","subject-proofs.json"));
+  foot.append(link("All statements",base+"theory.json","theory.json"),el("span",stamp+" · "+key,"eq-stamp"));
+  out.append(more,foot);
+  return out;
+}
+
+// Build the selected view off screen. The reader commits only the latest request.
+async function methodViews(x,v){
+  const out=document.createDocumentFragment();
+  const r=x.item, worked=x.kind==="method", ref=!worked&&r.scope==="reference";
+  const key=worked?r.id:r.key, source=worked?r.path:r.source;
+  const scopes={step:"Complete step",component:"Component",iteration:"Single iteration",reference:"Source only"};
+  const files={model:worked?"summary.json":"operators.json",kernelir:"kernelir.json",gpu:"kernel.cu",lean:"Step.lean"};
+  const count=n=>Number.isSafeInteger(n)&&n>=0, text=s=>typeof s==="string"&&s.trim();
+  function check(ok){if(!ok)throw Error("Incomplete or inconsistent solver record")}
+  check(Object.hasOwn(files,v)&&text(key)&&(worked?/^\w+$/.test(key):
+    x.kind==="operator"&&/^\w+\.\w+$/.test(key)&&Object.hasOwn(scopes,r.scope)));
+  check(text(source)&&/^leapcore\/[a-zA-Z0-9_./]+$/.test(source)&&
+        source.split("/").every(t=>t&&t!=="."&&t!==".."));
+  const base="static/solvers/", dir=base+(worked?"":"operators/")+key+"/";
+  const archive="solvers.html#"+(worked?key+(v==="model"?"":"/"+v):
+    "operators/"+key+(ref||v==="model"?"":v==="kernelir"?"/ir":"/"+v));
+  const index=base+(worked?"methods":"operators")+".json";
+  const link=(s,url,download,cls)=>{
+    const a=el("a",s,cls);a.href=url;
+    if(download)a.download=download;
+    return a;
+  };
+  const heading=s=>el("h3",s);
+  const links=(...nodes)=>{
+    const row=p("");
+    nodes.forEach((n,i)=>{if(i)row.append("   ·   ");row.append(n)});
+    return row;
+  };
+  const related=()=>link("Browse the source index ↗","solvers.html#source/"+source);
+  const demo=()=>link(worked?"Open the worked example ↗":"Open the operator entry ↗",archive);
+  const download=(name,title)=>link(title||"Download "+name,dir+name,key+"-"+name);
+  const file=(title,url,name)=>{
+    const foot=el("div",undefined,"eq-file");
+    foot.append(link("Download "+title,url,name,"law-link"),el("span","LeapCore · "+key,"eq-stamp"));
+    return foot;
+  };
+  const raw=async name=>{
+    const s=await loadText(dir+name);
+    check(text(s)&&!/^\s*</.test(s));
+    return s;
+  };
+  const pinned=/^[a-f0-9]{40}$/i.test(x.revision);
+  const sourceLinks=()=>pinned?links(related(),link("Source on GitHub ↗",
+    "https://github.com/WeichenFan/LeanSim/blob/"+x.revision+"/"+source)):links(related());
+  if(ref){
+    const gap={
+      model:"The index identifies the implementation. A separate model with named variables, equations and input limits is unavailable here.",
+      kernelir:"There is no linked KernelIR program for this entry. The source index lists functions and their locations.",
+      gpu:"There is no linked generated kernel or GPU comparison for this entry. The source alone cannot establish device behavior.",
+      lean:"There is no linked proof for this entry. A reference to a test file does not establish a theorem."
+    };
+    out.append(p(gap[v],"lead"),limit("Source only.","The file may contain several routines. Its inclusion in the index says nothing about their accuracy."),
+      heading("Implementation"),table([["File",code(source)],["Entry",code(key)]]),sourceLinks());
+    const example={
+      "leapcore/orbit/encounter/law.py":["flyby","A gravity assist"],
+      "leapcore/thermal/network.py":["contact_heun","Two cells in contact"],
+      "leapcore/continuum/material_beam.py":["pure_bending","A beam under load"]
+    }[source];
+    if(example){
+      const more=p("A separate worked example uses this file. Its evidence applies only to that calculation. ");
+      more.append(link(example[1]+" ↗","solvers.html#"+example[0]));
+      out.append(more);
+    }
+    out.append(links(demo()),file("operator index",index,"operators.json"));
+    return out;
+  }
+
+  const [summary,body]=await Promise.all([
+    worked?raw("summary.json").then(s=>JSON.parse(s)):null,
+    v==="model"?null:raw(files[v])
+  ]);
+  if(worked){
+    check(summary?.id===key&&count(summary.tested)&&count(summary.valid)&&summary.valid<=summary.tested&&
+      Array.isArray(summary.facts)&&summary.facts.every(f=>text(f.label)&&text(f.verdict)));
+  }else{
+    check(count(r.cases)&&Array.isArray(r.facts)&&r.facts.every(text));
+  }
+  const claims=worked?summary.facts:r.facts;
+  const claimTable=()=>worked?
+    table(claims.map(f=>[f.label,f.kind,f.verdict]),["Statement","Relation","Record"]):
+    table(claims.map((f,i)=>[String(i+1),f]),["No.","Declared statement"]);
+  const tests=()=>worked?
+    facts([[summary.tested,"H100 inputs"],[summary.valid,"Accepted"],[summary.tested-summary.valid,"Outside the range"]]):
+    facts([[r.cases,"GPU test inputs"],[claims.length,"Declared statements"]]);
+
+  function modelView(){
+    out.append(p(worked?r.what:r.description,"lead"),heading("Equations"));
+    const eq=worked?r.equation.split(/\s+·\s+/):[r.equation];
+    out.append(table([[worked?r.area:scopes[r.scope],code(eq.join("\n"))]]));
+    if(worked)out.append(el("h4","State and inputs"),p(r.ports));
+    out.append(limit("Scope.",worked?r.scope:r.limits),heading("What the step checks"),claimTable(),tests());
+    if(worked&&key==="contact_heun")out.append(link("Vary the thermal conductance ↗","solvers.html#experiment"));
+    if(worked&&key==="spd2")out.append(link("Try the related residual check ↗","solvers.html#linear-spd"));
+  }
+
+  function irView(){
+    // Some rational literals exceed the exact integer range of a JavaScript number.
+    const g=JSON.parse(body,(_,n,ctx)=>Number.isInteger(n)&&!Number.isSafeInteger(n)?
+      (ctx?.source??"see original JSON"):n);
+    const [states,inputs,actions]=worked?[g.n_state,g.n_inp,g.n_act]:g.sizes;
+    check([states,inputs,actions].every(count)&&g.states?.length===states&&g.outputs?.length===states);
+    if(worked)check(g.name===key&&Array.isArray(g.operations)&&Array.isArray(g.graph?.nodes));
+    else check(Array.isArray(g.nodes)&&Array.isArray(g.guards)&&Array.isArray(g.claims));
+    const ops=worked?g.operations:g.nodes.map(([op,args,value],id)=>({id,op,args,value}));
+    const id=i=>"v"+i;
+    const literal=a=>Array.isArray(a)?a.join("/"):String(a);
+    // A reachable subgraph can skip unused node IDs. Preserve its original numbering.
+    const seen=new Set();
+    const lines=ops.map(({id:i,op,args,value})=>{
+      check(count(i)&&!seen.has(i)&&text(op)&&Array.isArray(args)&&args.every(k=>seen.has(k)));
+      seen.add(i);
+      const parts=args.map(id);
+      if(value!=null)parts.push(literal(value));
+      return id(i)+" = "+op+"("+parts.join(", ")+")";
+    });
+    check(g.outputs.every(k=>seen.has(k)));
+    g.outputs.forEach((k,i)=>lines.push("next."+g.states[i]+" = "+id(k)));
+    out.append(p(worked?r.ports:"The program records the calculation, the expressions used to test its inputs and the claims about its outputs.","lead"),
+      facts([[states,"State slots"],[inputs,"Inputs"],[actions,"Actions"]]),heading("Ordered expressions"),
+      p("Read from top to bottom. The operations var, inp and act read state, input and action slots respectively. Each group starts at zero."),
+      block(lines.join("\n"),"KernelIR operations and output order"));
+    if(worked){
+      check(g.ranges?.length===states+inputs+actions);
+      const slot=i=>i<states?g.states[i]:i<states+inputs?"inp "+(i-states):"act "+(i-states-inputs);
+      out.append(disclosure("Slot ranges",p("Additional tests can constrain several slots together."),
+        table(g.ranges.map((t,i)=>[code(slot(i)),t?code("["+t.join(", ")+"]"):"No individual range"]))),
+        disclosure("Expanded operations and graph",p("Expansion gives "+g.primitive_terms.length+
+          " terms. The lower-level graph has "+g.graph.nodes.length+" nodes and its own numbering. The witness maps terms to graph values."),
+          block(JSON.stringify({witness:g.witness,graph:g.graph},null,2),"Term mapping and primitive graph")));
+    }else{
+      const tests=g.guards.map(([i,lo,hi])=>[code(id(i)),lo==null?"—":code(literal(lo)),hi==null?"—":code(literal(hi))]);
+      if(tests.length)out.append(disclosure("Input tests",table(tests,["Expression","Lower","Upper"])));
+      out.append(disclosure("Claim expressions",block(JSON.stringify(g.claims,null,2),"Claim names and operand indices")));
+    }
+    out.append(disclosure("Original KernelIR record",block(body,"Original JSON with all literals")));
+  }
+
+  function deviceView(){
+    out.append(p("One GPU thread advances one row. Use its output only if the kernel returns a validity flag of 1 for that row.","lead"),
+      tests(),p(worked?"The recorded H100 flags agreed with the reference graph. Accepted outputs matched bit for bit.":
+        "The library reports bitwise agreement with the graph on the sampled inputs. This entry lists the sample size without an accepted-row breakdown."),
+      limit("Scope.","These are recorded comparisons. This page does not run a GPU or measure the accuracy of the physical model."),
+      heading("GPU source"),p("LeapCore generates CUDA C++ with inline PTX. The driver translates the compiled PTX for the device."),
+      block(body,"CUDA C++ and inline PTX"));
+  }
+
+  function proofView(){
+    out.append(p("The correspondence proof connects the expanded KernelIR expressions, ordered outputs and input tests to the primitive graph. The step theorem checks the declared facts and numerical bounds under its arithmetic assumptions.","lead"),
+      links(download("Refinement.lean","Download the correspondence proof"),link("Shared Lean theorem",base+"KernelIRRefinement.lean")),
+      disclosure("Declared statements",claimTable()));
+    if(worked){
+      const b=summary.rounding;
+      if(b&&Array.isArray(b.states)&&b.states.length===b.one_step?.length){
+        const many=b.steps>1&&b.many_steps?.length===b.states.length;
+        const bounds=b.states.map((s,i)=>[code(s),b.one_step[i],...(many?[b.many_steps[i]]:[])]);
+        out.append(disclosure("Recorded FP64 bounds",p("Each entry bounds the discrepancy from real arithmetic in that state’s units. The proof specifies the allowed inputs and any branch conditions."),
+          table(bounds,["State","One step",...(many?["Up to "+b.steps+" steps"]:[])]),
+          ...(b.ties?.length?[p("Near the listed comparison thresholds the bound allows either branch. See the verification record for the distances.")]:[])));
+      }
+    }
+    out.append(limit("Scope.","Read the hypotheses and exact formulas in the Lean file. The claims do not establish physical accuracy, driver behavior or the correctness of a larger simulation."),
+      heading("Lean source"),block(body,"Step theorem and correspondence proof"));
+  }
+
+  ({model:modelView,kernelir:irView,gpu:deviceView,lean:proofView})[v]();
+  const evidence=disclosure("Source and verification record",table([
+    ["Scope",worked?"Worked method":scopes[r.scope]],["Related source",code(source)],
+    ...(pinned?[["Source revision",code(x.revision)]]:[])]),sourceLinks());
+  if(worked){
+    const records=[["Graph",summary.graph_sha256],["GPU source",summary.source_sha256],
+      ["PTX",summary.ptx_sha256],["Correspondence source",summary.refinement?.source_sha256]];
+    evidence.append(links(download("summary.json","Verification record"),link("Method index",index)),
+      block(records.filter(([,h])=>h).map(([k,h])=>k+"\n"+h).join("\n\n"),"Recorded SHA-256 fingerprints"));
+  }else{
+    evidence.append(links(link("Operator index",index),download("Refinement.lean","Correspondence proof")));
+  }
+  const catalogFile=v==="model"&&!worked;
+  out.append(evidence,links(demo()),catalogFile?file("operator index",index,"operators.json"):
+    file(files[v],dir+files[v],key+"-"+files[v]));
+  return out;
+}
+
+function matches(){
+  const query=plain(find.value),q=query.split(" ").filter(Boolean);
+  subset=catalog.filter(x=>(!select.value||x.group===select.value)
+    &&(!topic.value||x.group+"/"+x.topic===topic.value)
+    &&(!category||categories[x.kind]===category)
+    &&q.every(word=>x.search.includes(word)));
+  const box=document.createDocumentFragment();
+  let group="",part="";
+  for(const x of subset){
+    if(group!==x.group||part!==x.topic){
+      const h=el("div",undefined,"eq-section");
+      if(!select.value)h.append(el("span",x.group)," / ");
+      h.append(x.topic);box.append(h);
+      group=x.group;part=x.topic;
+    }
+    const a=el("a");a.href="#"+x.id;
+    if(x.kind==="theory"&&query){const k=x.item.keys.find(key=>plain(key)===query);if(k)a.href+="/lean/"+k}
+    a.append(el("b",x.title),el("small",x.kind==="method"?"Example":x.kind==="operator"?({reference:"Source",step:"Step",iteration:"Iteration",component:"Part"})[x.item.scope]:label(x)));
+    a.title=x.title+" · "+label(x)+" · "+x.id;
+    if(active===x.id)a.setAttribute("aria-current","true");box.append(a);
+  }
+  const n=subset.length;
+  if(!n)box.append(p("No matches. Try a shorter search or clear the filters."));
+  list.replaceChildren(box);
+  $("#match-count").textContent=num(n)+(n===1?" entry":" entries");
+  $("#reset").hidden=!(q.length||select.value||category||topic.value);
+  browse.firstChild.nodeValue=n===catalog.length?"Browse the library ":"Show "+n+(n===1?" entry ":" entries ");
+  for(const b of kinds)b.setAttribute("aria-pressed",String(b.value===category));
+  arrows();
+}
+function filterChanged(){
+  matches();list.scrollTop=0;expand(true);
+}
+function resetFilters(){
+  select.value=topic.value=find.value=category="";
+  topics();matches();reveal();
+}
+$("#reset").onclick=()=>{resetFilters();find.focus()};
+for(const b of kinds)b.onclick=()=>{category=b.value;topics();filterChanged()};
+select.onchange=()=>{topic.value="";topics();filterChanged()};
+topic.onchange=()=>{if(topic.value&&!select.value){select.value=topic.value.split("/")[0];topics()}filterChanged()};
+find.oninput=filterChanged;
+function normalize(data,solvers,examples,directory){
+  const records=[];
+  const add=(row,extra)=>{
+    const {id,kind}=row,topic=directory.topics[id];
+    if(!topic)throw Error("No subject for "+id);
+    const x={...row,group:topic[0],topic:topic[1]};
+    x.search=plain([id,x.title,x.group,x.topic,x.full,x.question,label(x),categories[kind],extra].join(" "));
+    records.push(x);
+  };
+  for(const law of data.laws){
+    add({...law,revision:data.revision,kind:"law"},[law.group,...law.slots.map(v=>[v.name,v.unit,v.meaning].join(" "))].join(" "));
+  }
+  for(const item of solvers.entries){
+    add({id:item.key,title:item.title,full:item.description||"Source record for "+item.source,item,kind:"operator",revision:solvers.revision},
+      [item.equation,item.limits,item.source,item.scope,(item.facts||[]).join(" ")].join(" "));
+  }
+  for(const item of examples){
+    add({id:"method."+item.id,title:item.title,full:item.ask,item,kind:"method",revision:solvers.revision},
+        [item.what,item.area,item.path,item.equation].join(" "));
+  }
+  for(const item of directory.research){
+    add({id:"theory."+item.key,title:item.title,full:item.question,item,kind:"theory"},item.terms+" "+item.keys.join(" "));
+  }
+  for(const item of directory.reports||[]){
+    add({id:"report."+item.id,title:item.title,full:item.question,item,kind:"report"},item.terms);
+  }
+  const cmp=(a,b)=>a.localeCompare(b,"en",{sensitivity:"base",numeric:true});
+  return records.sort((a,b)=>cmp(a.group,b.group)||cmp(a.topic,b.topic)||cmp(a.title,b.title)||cmp(a.id,b.id));
+}
+async function otherView(x,v){
+  if(x.kind==="theory"){
+    if(!studies)studies=loadText("static/research/theory.json?v=1228v").then(JSON.parse).catch(err=>{studies=null;throw err});
+    const item=(await studies)[x.item.key];
+    if(!item)throw Error("No statement record");
+    return theoryViews({...x,item,statement:currentStatement},v);
+  }
+  if(x.kind==="report")return reportViews(x,v);
+  return methodViews(x,v);
 }
 function expand(on){browse.setAttribute("aria-expanded",String(on))}
 function reveal(){
@@ -229,36 +691,45 @@ async function loadText(url){
   return r.text();
 }
 async function read(){
-  const [id,view]=location.hash.slice(1).split("/");
+  const [id,view,statement]=location.hash.slice(1).split("/");
   if(id==="verification"&&active){$("#verification").scrollIntoView();return}
-  const x=catalog.find(l=>l.id===id)||catalog[0];
+  const x=catalog.find(l=>l.id===id)||catalog.find(l=>l.id==="ohmic_heater");
+  if(!x)throw Error("Default model missing");
   const v=Object.hasOwn(files,view)?view:"model";
   const token=++loaded;
   active=x.id;current=v;
+  currentStatement=x.kind==="theory"&&x.item.keys.includes(statement)?statement:"";
+  if(!subset.some(d=>d.id===x.id))resetFilters();
+  $("#permalink").textContent="Copy link";
   document.body.removeAttribute("data-law");
   $("#law-name").textContent=x.title;
-  document.title=x.title+" · Equations · LeanSim";
-  $("#domain-id").textContent=x.group+"   /   "+String(x.i).padStart(2,"0")+" of "+catalog.length;
+  document.title=x.title+" · Library · LeanSim";
+  $("#domain-id").textContent=[x.group,x.topic,label(x)].join("  /  ");
   $("#question").textContent=x.question||x.full;
   for(const btn of tabs){
     const on=btn.dataset.view===v;btn.setAttribute("aria-selected",String(on));btn.tabIndex=on?0:-1;
     if(on)panel.setAttribute("aria-labelledby",btn.id);
   }
-  const caution=$("#alert"),hist=x.evidence.coverage;
+  const caution=$("#alert"),hist=x.evidence?.coverage;
   const scope=hist==="historical_mismatch"?"The real-step proof is available. A historical GPU library fingerprint differs under the current check. Full replay is unresolved.":hist==="archived_normalized_only"?"Only the normalized historical library record is available. The original compilation environment cannot be reconstructed from this record alone.":"";
   const warning=active==="capstan_belt_drive"?"Seven boundary cases disagree about step validity. Automatic reuse is blocked. ":"";
   caution.textContent=warning+scope;caution.hidden=!caution.textContent;
-  for(const [k,i] of [["prev",-1],["next",1]]){
-    const other=catalog[(x.i-1+i+catalog.length)%catalog.length],a=$("#"+k);
-    a.href=path(other.id,v);a.textContent=i<0?"← "+other.title:other.title+" →";
-  }
+  arrows();
   for(const a of list.querySelectorAll("a")){
-    if(a.hash==="#"+active)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");
+    if(a.hash.split("/")[0]==="#"+active)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");
   }
   reveal();
   panel.setAttribute("aria-busy","true");panel.replaceChildren(p("Loading "+x.title+"…"));
   const url=base+"laws/"+x.id+"/"+files[v];
   try{
+    if(x.kind!=="law"){
+      const fragment=await otherView(x,v);
+      if(token!==loaded)return;
+      currentData=null;panel.replaceChildren(fragment);panel.setAttribute("aria-busy","false");
+      document.body.dataset.law=active;
+      if(id==="verification")$("#verification").scrollIntoView();
+      return;
+    }
     const data=await loadText(url);
     if(token!==loaded)return;
     currentData=data;
@@ -289,10 +760,10 @@ function moved(e){
   if(media.matches||e.currentTarget!==list)$("#reading").scrollIntoView();
 }
 list.addEventListener("click",moved);$(".eq-route").addEventListener("click",moved);
-find.oninput=select.onchange=()=>{matches();list.scrollTop=0;expand(true)};
+
 find.onkeydown=e=>{
   if(e.key==="Escape"){find.value="";matches();expand(false)}
-  if(e.key==="Enter"||e.key==="ArrowDown"){e.preventDefault();expand(true);const a=list.querySelector("a");if(a)e.key==="Enter"?a.click():a.focus()}
+  if(e.key==="Enter"||e.key==="ArrowDown"){e.preventDefault();expand(true);const exact=subset.findIndex(x=>x.id===find.value.trim()||x.kind==="theory"&&x.item.keys.includes(find.value.trim()));const a=exact>=0?list.querySelectorAll("a")[exact]:list.querySelector("a");if(a)e.key==="Enter"?a.click():a.focus()}
 };
 browse.onclick=()=>{expand(browse.getAttribute("aria-expanded")!=="true");reveal()};
 $("#permalink").onclick=async function(){
@@ -303,9 +774,11 @@ $("#permalink").onclick=async function(){
 };
 async function start(){
   try{
-    const data=JSON.parse(await loadText(base+"overview.json"));
-    catalog=data.laws.map((x,i)=>({...x,i:i+1,revision:data.revision}));
+    const resources=[base+"overview.json","static/solvers/operators.json","static/solvers/methods.json",base+"catalog.json?v=lib1"];
+    const values=await Promise.all(resources.map(async url=>JSON.parse(await loadText(url))));
+    catalog=normalize(...values);
     for(const group of new Set(catalog.map(x=>x.group)))select.add(new Option(group,group));
+    topics();
     matches();addEventListener("hashchange",read);await read();
   }catch(err){failure("The catalog could not load","Try reloading the manual.");console.error(err)}
 }

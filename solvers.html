@@ -21,7 +21,7 @@
 <body class="manual equations solvers">
 <a class="skip" href="#content">Skip to documentation</a>
 <header class="manual-head wrap"><a class="manual-brand" href="./" aria-label="LeanSim home"><svg class="ls-boundary" viewBox="-9 -4 121 121" width="36" height="36" fill="none" focusable="false" aria-hidden="true"><g><path d="M66 21H8V100H87V42" stroke="currentColor" stroke-width="4.25" fill="none"/><circle cx="87" cy="21" r="15.55" fill="#dd3127"/></g></svg>LeanSim</a>
-<nav aria-label="Documentation"><a href="guide.html">User guide</a><a href="api.html">API reference</a><a href="equations.html#ohmic_heater">Equations</a><a href="guide.html#agents">For agents</a></nav>
+<nav aria-label="Documentation"><a href="guide.html">User guide</a><a href="api.html">API reference</a><a href="equations.html#ohmic_heater">Library</a><a href="guide.html#agents">For agents</a></nav>
 <a class="hub-link" href="./#subjects">Experiments ↗</a>
 <button type="button" hidden class="ls-theme" aria-label="Switch appearance">
 <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
@@ -33,7 +33,7 @@
   <div><p class="eq-kicker"><a href="guide.html">User guide</a><span>/</span> Methods</p>
   <h1>Solvers and verification</h1>
   <p>A law describes what changes. A solver tells us how to calculate the next state. What can we check about that calculation?</p></div>
-  <a class="eq-jump" href="#operators">Browse operators <span aria-hidden="true">↓</span></a>
+  <a class="eq-jump" href="equations.html#method.contact_heun">Browse by subject <span aria-hidden="true">↗</span></a>
 </div>
 <nav class="sl-nav" aria-label="Methods on this page">
 <a href="#experiment">Heat experiment</a><a href="#methods">Checked steps</a><a href="#operators">Operator library</a><a href="#bridge">How it works</a><a href="#examples">Python examples</a><a href="#source">Source index</a>
@@ -62,7 +62,7 @@
   <p class="sl-tag">03 &nbsp; / &nbsp; LeapCore</p>
   <h2 id="op-heading">Operator library</h2>
   <p>Find a calculation by subject, quantity or source file. Follow the same operator from its equation to KernelIR, the GPU kernel and the Lean statements.</p>
-  <dl class="op-totals"><div><dt>Complete steps</dt><dd>15</dd></div><div><dt>Single iterations</dt><dd>11</dd></div><div><dt>Components</dt><dd>74</dd></div><div><dt>Source references</dt><dd>101</dd></div></dl>
+  <dl class="op-totals"><div><dt>Complete steps</dt><dd>18</dd></div><div><dt>Single iterations</dt><dd>13</dd></div><div><dt>Components</dt><dd>85</dd></div><div><dt>Source references</dt><dd>85</dd></div></dl>
   <p class="op-note">A step advances its stated model once. An iteration updates an estimate. A component covers one part of a larger method. References identify source files with no checked adapter in this release.</p>
   <div id="op-ui" hidden>
     <div class="op-tools">
@@ -84,8 +84,8 @@
   <p class="op-note" id="op-message">Loading the operator library…</p>
   <noscript><p>Open the <a href="static/solvers/operators.json">operator index</a> to browse entries without JavaScript.</p></noscript>
   <details class="sl-case"><summary>How much does a checked operator cover?</summary><div>
-    <p>In this release, Lean checked 1,032 declared facts across 100 operators. The source correspondence proof checks how the step maps into the lower-level graph. The step proof states the input restrictions, real-number facts and numerical bounds under the modeled arithmetic.</p>
-    <p>The generated kernels also ran on 632 test inputs. The H100 outputs matched the graph evaluator bit for bit on those inputs. The runtime test covers that finite sample. It cannot establish accuracy against physical measurements, stability over longer runs or a guarantee for a whole solver assembled from these parts.</p>
+    <p>In this release, Lean checked 1,213 declared facts across 116 operators. The source correspondence proof checks how the step maps into the lower-level graph. The step proof states the input restrictions, real-number facts and numerical bounds under the modeled arithmetic.</p>
+    <p>The generated kernels also ran on 735 test inputs. The H100 outputs matched the graph evaluator bit for bit on those inputs. The runtime test covers that finite sample. It cannot establish accuracy against physical measurements, stability over longer runs or a guarantee for a whole solver assembled from these parts.</p>
     <p>These counts describe the operator library. The eight teaching examples above and the <a href="equations.html">physical law catalog</a> are separate views with overlapping topics. <a href="static/solvers/operators.json">Download the operator index</a>.</p>
   </div></details>
 </section>
@@ -167,7 +167,7 @@ reach([[0.5, 0.], [0., -0.5]], ("u", "w"))</code></pre>
 </section>
 <section id="source" class="sl-part">
   <p class="sl-tag">06 &nbsp; / &nbsp; LeapCore</p><h2>Source index</h2>
-  <p>Search 1,035 source files for a solver, integrator or helper. The index records where definitions and test references appear. A file can contain several methods. A test reference alone says nothing about whether a method passed.</p>
+  <p>Search 1,051 source files for a solver, integrator or helper. The index records where definitions and test references appear. A file can contain several methods. A test reference alone says nothing about whether a method passed.</p>
   <div id="source-index"></div>
 </section>
 <div class="eq-more"><a href="equations.html#ohmic_heater">Physical laws ↗</a><a href="guide.html#start">Setup ↗</a><a href="api.html">API reference ↗</a><a href="static/solvers/methods.json">Method index ↗</a><a href="static/equations/NOTICE.txt">Notices ↗</a></div>

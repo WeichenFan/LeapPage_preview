@@ -3,8 +3,8 @@
 <head>
 <script src="static/themes/theme.js?v=aliases-8a19d6be72cf"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Equations and mechanisms · LeanSim</title>
-<meta name="description" content="Read each registered law in plain language, inspect the KernelIR graph, and compare its GPU kernel with the Lean statement and proof.">
+<title>Equations, mechanisms and solvers · LeanSim</title>
+<meta name="description" content="Browse the LeanSim library by subject and subsubject. Read each model and inspect the available KernelIR, GPU kernels and Lean statements.">
 <meta name="theme-color" content="#111416"><link rel="icon" href="static/img/brand.svg?v=29" type="image/svg+xml">
 <link rel="stylesheet" href="static/style.css?v=1227p">
 <link rel="stylesheet" href="static/docs/manual.css?v=steps1">
@@ -12,13 +12,14 @@
 <link rel="stylesheet" href="static/themes/theme.css?v=29">
 <link rel="stylesheet" href="static/themes/docs.css">
 <link rel="canonical" href="https://leansim.org/equations.html">
-<link rel="stylesheet" href="static/equations/paper.css?v=eq1">
+<link rel="stylesheet" href="static/equations/paper.css?v=lib1">
 <link rel="stylesheet" href="static/equations/step.css?v=eq1">
+<link rel="stylesheet" href="static/equations/library.css?v=lib1">
 </head>
 <body class="manual equations">
 <a class="skip" href="#content">Skip to documentation</a>
 <header class="manual-head wrap"><a class="manual-brand" href="./" aria-label="LeanSim home"><svg class="ls-boundary" viewBox="-9 -4 121 121" width="36" height="36" fill="none" focusable="false" aria-hidden="true"><g><path d="M66 21H8V100H87V42" stroke="currentColor" stroke-width="4.25" fill="none"/><circle cx="87" cy="21" r="15.55" fill="#dd3127"/></g></svg>LeanSim</a>
-<nav aria-label="Documentation"><a href="guide.html">User guide</a><a href="api.html">API reference</a><a href="solvers.html">Solvers</a><a href="guide.html#agents">For agents</a></nav>
+<nav aria-label="Documentation"><a href="guide.html">User guide</a><a href="api.html">API reference</a><a href="equations.html" aria-current="page">Library</a><a href="guide.html#agents">For agents</a></nav>
 <a class="hub-link" href="./#subjects">Experiments ↗</a>
 <button type="button" hidden class="ls-theme" aria-label="Switch appearance">
 <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2m.93 7.07 1.42-1.42M12 20v2m5.65-4.35 1.42 1.42M20 12h2m-4.35-5.65 1.42-1.42"/></svg>
@@ -28,24 +29,28 @@
 <main id="content" class="wrap" tabindex="-1">
 <div class="eq-heading">
   <div><p class="eq-kicker"><a href="guide.html">User guide</a> <span>/</span> Reference</p>
-  <h1>Equations and mechanisms</h1>
-  <p>Choose a physical law. Follow the same calculation through its model, program, GPU kernel and proof.</p></div>
+  <h1>Equations, mechanisms and solvers</h1>
+  <p>Explore a model, its implementation and the evidence behind it.</p></div>
   <a class="eq-jump" href="#verification">How verification works <span aria-hidden="true">↓</span></a>
 </div>
-<section class="eq-grid" aria-label="Registered laws">
+<section class="eq-grid" aria-label="Equation library">
   <aside id="picker">
-    <div class="eq-picker-line"><label for="filter">Find a law</label><span id="match-count" aria-live="polite">73 laws</span></div>
-    <div class="eq-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input id="filter" type="search" placeholder="Search laws" autocomplete="off" aria-controls="matches"></div>
+    <div class="eq-picker-line"><label for="filter">Find an entry</label><span id="match-count" aria-live="polite">362 entries</span></div>
+    <div class="eq-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input id="filter" type="search" placeholder="Search by name or symbol" autocomplete="off" aria-controls="matches"></div>
     <label class="eq-hide" for="domain">Subject</label><select id="domain"><option value="">All subjects</option></select>
-    <button type="button" id="open-list" aria-expanded="false" aria-controls="matches">Browse all laws <span aria-hidden="true">⌄</span></button>
-    <nav id="matches" aria-label="Select a law"></nav>
-    <a class="eq-all" href="theory.html">Research statements ↗</a>
+    <label class="eq-hide" for="topic">Subsubject</label><select id="topic"><option value="">All subsubjects</option></select>
+    <div id="kinds" role="group" aria-label="Entry type">
+      <button type="button" value="" aria-pressed="true">All</button><button type="button" value="Laws" aria-pressed="false">Laws</button><button type="button" value="Solvers" aria-pressed="false">Solvers</button><button type="button" value="Research" aria-pressed="false">Research</button>
+    </div>
+    <button type="button" id="open-list" aria-expanded="false" aria-controls="matches">Browse the library <span aria-hidden="true">⌄</span></button>
+    <nav id="matches" aria-label="Select a library entry"></nav>
+    <div class="eq-all"><a href="solvers.html#source">Source index ↗</a><button id="reset" type="button" hidden>Clear filters</button></div>
   </aside>
   <div id="reading">
     <div class="eq-tools"><p class="eq-kicker" id="domain-id">Electricity</p><button type="button" id="permalink">Copy link</button></div>
     <h2 id="law-name" tabindex="-1">Resistive heater</h2>
     <p id="question">What happens to the work done by a current when you reverse its direction?</p>
-    <div id="views" role="tablist" aria-label="Views of this law">
+    <div id="views" role="tablist" aria-label="Views of this entry">
       <button type="button" role="tab" id="view-model" data-view="model" aria-selected="true" aria-controls="law-panel">Model</button>
       <button type="button" role="tab" id="view-kernelir" data-view="kernelir" aria-selected="false" aria-controls="law-panel" tabindex="-1">KernelIR</button>
       <button type="button" role="tab" id="view-gpu" data-view="gpu" aria-selected="false" aria-controls="law-panel" tabindex="-1">GPU kernel</button>
@@ -65,6 +70,10 @@
   <h2>How verification works</h2>
   <p>All 73 laws have a separate Lean check that links the expanded KernelIR terms to the primitive graph. Open the Lean view of any law to download it. The <a href="solvers.html#bridge">solver guide</a> explains how this check relates to the physical claim, numerical errors and GPU code.</p>
   <p>LeanSim is an agentic simulator. An agent can translate a known mechanism, compare ways to compute it or propose a relation from data. Each task needs its own test.</p>
+  <figure class="eq-plate">
+    <a href="static/equations/agentic.svg"><img src="static/equations/agentic.svg" width="1404" height="636" alt="Three agent tasks. Translate the pendulum step, compare integrators on two cells, and predict a tank sensor reading on a separate recording." loading="lazy"></a>
+    <figcaption>The agent can change the program, the solver or the model. Each choice calls for a different test.</figcaption>
+  </figure>
   <h3>Translate a known law</h3>
   <p>Send −3 A through an ideal 4 Ω resistor for 0.25 s. Under the passive sign convention, <a href="https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law">Ohm’s law</a> gives a drop of −12 V. Reversing the current also reverses the voltage. In either direction, <a href="https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power">power</a> stays positive at 36 W. The resistor absorbs <strong>9 J per pulse</strong>. Predicting a temperature rise would also require heat capacity and heat loss.</p>
 
@@ -128,18 +137,32 @@ PY</code></pre>
 
   <hr>
   <h3>Improve the solver without changing the law</h3>
+  <p>KernelIR records how a calculation uses its inputs. Each operation reads earlier values, so a physical quantity can be computed once and used in several places. The ordered outputs specify which results become the next state.</p>
+  <figure class="eq-plate">
+    <a href="static/equations/kernelir.svg"><img src="static/equations/kernelir.svg" width="1404" height="642" alt="One Euler step transfers 25 joules between two cells. The shared change of 25 kelvin is subtracted from 400 and added to 300." loading="lazy"></a>
+    <figcaption>Both updates conserve energy. After 0.25 seconds the exact temperature gap is 60.65 K. Euler predicts 50 K and Heun predicts 62.5 K.</figcaption>
+  </figure>
+  <p>For this example, each cell stores 1 J/K and the interface conducts 1 W/K. Euler predicts a drop below 380 K. Heun leaves the first cell above the threshold, as the continuous solution does. Try a <a href="equations.html#method.contact_heun">second pair of cells</a> with different heat capacities.</p>
+  <details><summary>Inspect both methods in LeapCore</summary><pre><code>from leapcore.kernelir import default_registry
+
+registry = default_registry()
+for name in ("exchange.euler", "exchange.heun"):
+    step = registry.freeze(name)
+    temperatures, valid = step.reference([[400., 300.]])
+    print(name, temperatures.tolist(), valid.tolist())</code></pre>
+  <p>The first cell ends at 375 K with Euler and 381.25 K with Heun. Set propagation and probability queries require their own support for the chosen graph and inputs.</p></details>
   <p>Hold the start, drive and elapsed time fixed. Compare smaller steps against a continuous reference and check the energy balance. In one carton-crushing run at 0.09 m/s, a 4 ms step met the state tolerance but failed the combined checks. Two 2 ms steps passed. At 0.12 m/s the same 2 ms step missed the energy allowance. See <code>benchmarks/sim/laws/registered_steps.md</code> for the tested starts and limits.</p>
 
   <hr>
   <h3>Test a proposed mechanism on a separate recording</h3>
   <p>For the <a href="https://www.nonlinearbenchmark.org/benchmarks/cascaded-tanks">cascaded tanks</a>, the candidate models storage, square-root drainage and overflow. Training data selected it from six candidates. On a separate recording, both models used 50 measured outputs to initialize, then predicted 974 sensor voltages from the pump drive without further corrections.</p>
   <p>The linear control had lower root mean square error on this record, <strong>0.715 V</strong> against <strong>0.732 V</strong> for the cascade. This comparison tests prediction. It cannot identify the true internal water levels. See <code>benchmarks/learned/cascaded_tanks/README.md</code> for the split and scoring procedure.</p>
-<details><summary>Source, licensing and other research statements</summary><p>The catalog covers the 73 law registrations in <a href="https://github.com/WeichenFan/LeanSim/tree/c34e127685173fd1ba507b03ac7bf8efa7802af9">LeanSim c34e127</a>. Other simulation models and <a href="theory.html">subject statements</a> have separate evidence. A matching topic does not make two models equivalent.</p><p>LeanSim Team · <a href="static/equations/LICENSE.txt">Apache 2.0</a> · <a href="static/equations/NOTICE.txt">Notices</a> · <a href="static/equations/THIRD_PARTY.md.txt">Credits</a></p></details>
+<details><summary>Source, licensing and other research statements</summary><p>The law records cover the 73 registrations in <a href="https://github.com/WeichenFan/LeanSim/tree/c34e127685173fd1ba507b03ac7bf8efa7802af9">LeanSim c34e127</a>. Other simulation models and <a href="theory.html">subject statements</a> have separate evidence. A matching topic does not make two models equivalent.</p><p>LeanSim Team · <a href="static/equations/LICENSE.txt">Apache 2.0</a> · <a href="static/equations/NOTICE.txt">Notices</a> · <a href="static/equations/THIRD_PARTY.md.txt">Credits</a></p></details>
 </section>
 
 </div>
-<div class="eq-more"><a href="solvers.html#operators">Operator library ↗</a><a href="solvers.html#source">Source index ↗</a><a href="guide.html#law-studies">Worked examples ↗</a><a href="theory.html">Statements by subject ↗</a><a href="./#archive">Experiment gallery ↗</a><a href="static/equations/overview.json">Catalog JSON ↗</a></div>
+<div class="eq-more"><a href="solvers.html#experiment">Interactive solver comparison ↗</a><a href="solvers.html#source">Source index ↗</a><a href="guide.html#law-studies">Worked examples ↗</a><a href="theory.html">Statements by subject ↗</a><a href="./#archive">Experiment gallery ↗</a><a href="static/equations/overview.json">Catalog JSON ↗</a></div>
 </main>
 <footer class="manual-foot wrap"><span>LeanSim &nbsp; / &nbsp; Research software</span><a href="./">Home</a><a href="theory.html">Theory</a><a href="llms.txt">llms.txt</a><a href="https://github.com/WeichenFan/LeanSim">GitHub ↗</a></footer>
-<script type="module" src="static/equations/read.js?v=eq2"></script>
+<script type="module" src="static/equations/read.js?v=lib1"></script>
 </body></html>

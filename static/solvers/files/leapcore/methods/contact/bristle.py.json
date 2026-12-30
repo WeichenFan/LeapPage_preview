@@ -1,0 +1,1 @@
+{"path":"leapcore/methods/contact/bristle.py","sha256":"34e74794a1bbcd2eaa1dbf0681a3ee8d1a93d7471aaee622d8033051eaf4f74d","symbols":[{"name":"build","kind":"function","line":8,"end":42,"signature":"()"},{"name":"cases","kind":"function","line":45,"end":63,"signature":"()"}],"tests":["tests/core/methods/test_contact_bristle.py"]}
