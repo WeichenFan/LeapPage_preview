@@ -1,7 +1,7 @@
 // LeanSim asset browser. The URL holds the selection, filters and result page.
 import {drawRobot} from './visual.js?v=atlas2';
-const linksReady=import('./material-links.js?v=body1').catch(()=>null);
-const devicesReady=import('./appliances.js?v=controls1').catch(()=>null);
+const linksReady=import('./material-links.js?v=controls2').catch(()=>null);
+const devicesReady=import('./appliances.js?v=controls2').catch(()=>null);
 let atlas,devices;
 
 const $ = id => document.getElementById(id);
@@ -51,7 +51,7 @@ function section(title) {
   return d;
 }
 async function get(file) {
-  const r=await fetch(root+file+'?v=body1',{credentials:'same-origin'});
+  const r=await fetch(root+file+'?v=controls2',{credentials:'same-origin'});
   if(!r.ok) throw Error('Missing catalogue resource');
   return r.json();
 }

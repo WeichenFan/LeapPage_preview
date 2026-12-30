@@ -1,0 +1,730 @@
+{
+  "spec": {
+    "id": "coffee_machine_ec260_bk",
+    "label": "De’Longhi Stilosa EC260.BK",
+    "dimensions_mm": [
+      205,
+      343,
+      285
+    ],
+    "mass_kg": 3.907,
+    "sources": [
+      {
+        "url": "https://www.delonghi.com/en-gb/p/stilosa-ec260.bk-stilosa-manual-espresso-maker/EC260.BK.html?pid=0132104206",
+        "claim": "GB SKU 0132104206, technical data and features. Listed envelope and mass, black plastic, 1 L tank, 110 mm cup clearance, flexible frother, two cup heights, stainless steel boiler, rotary control, 1100 W at 220–240 V and 50–60 Hz."
+      },
+      {
+        "url": "https://dls.delonghigroup.com/files/docs/5/A1-5713245423.pdf#page=3",
+        "claim": "Family guide 5713245423, EC260 drawing on p. 3, tank and holder sequence on p. 4. Page 2 lists a different 210 × 290 × 260 mm L × H × D envelope and 3.511 kg for the EC260."
+      },
+      {
+        "url": "https://dls.delonghigroup.com/files/docs/5/A1-5713246071.pdf#page=4",
+        "claim": "EC260/265 family guide 5713246071, pp. 4–5, A1–A13 and B1–B7, p. 6 tank access, p. 10 tray. Mechanical roles only."
+      }
+    ],
+    "materials": {
+      "mould": "Satin black moulded housing",
+      "rim": "Polished black plastic edge trim",
+      "grip": "Fine matt black grip",
+      "seal": "Dark gasket and foot proxy",
+      "well": "Deep shadow in a recess",
+      "satin": "Hairline silver face finish",
+      "bright": "Bright plated finish",
+      "pewter": "Satin metal cup grid and fittings",
+      "edge": "Dark knurled ferrule",
+      "tank_glass": "Clear smoke-tinted plastic, glass-like optical proxy",
+      "ochre": "Unlit power lens",
+      "fern": "Unlit ready lens",
+      "ink": "Dark panel markings",
+      "index": "Pale moulded index and scale"
+    },
+    "joints": [
+      {
+        "part": "selector",
+        "parent": "body",
+        "pivot_mm": [
+          0,
+          -83,
+          230
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "limits": [
+          -0.7853981633974483,
+          1.5707963267948966
+        ],
+        "kind": "hinge",
+        "signal": "selector_code"
+      },
+      {
+        "part": "steam_knob",
+        "parent": "body",
+        "pivot_mm": [
+          95,
+          7,
+          231
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "limits": [
+          0,
+          1.5707963267948966
+        ],
+        "kind": "hinge",
+        "signal": "valve_open",
+        "threshold": 0.0
+      },
+      {
+        "part": "portafilter",
+        "parent": "body",
+        "pivot_mm": [
+          -10,
+          -26.5,
+          168
+        ],
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "limits": [
+          0,
+          0.7539822368615503
+        ],
+        "kind": "hinge",
+        "signal": "manual"
+      },
+      {
+        "part": "wand",
+        "parent": "body",
+        "pivot_mm": [
+          58,
+          -38,
+          181
+        ],
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "limits": [
+          0,
+          1.1938052083641213
+        ],
+        "kind": "hinge",
+        "signal": "manual"
+      },
+      {
+        "part": "tray",
+        "parent": "body",
+        "pivot_mm": [
+          0,
+          -33,
+          24
+        ],
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "limits": [
+          0,
+          110
+        ],
+        "kind": "slide",
+        "signal": "manual"
+      },
+      {
+        "part": "lid",
+        "parent": "body",
+        "pivot_mm": [
+          0,
+          167,
+          279
+        ],
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "limits": [
+          0,
+          1.6964600329384885
+        ],
+        "kind": "hinge",
+        "signal": "manual"
+      },
+      {
+        "part": "tank",
+        "parent": "body",
+        "pivot_mm": [
+          0,
+          135,
+          76
+        ],
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "limits": [
+          0,
+          212
+        ],
+        "kind": "slide",
+        "signal": "manual"
+      }
+    ],
+    "contacts": [
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          -75,
+          -63,
+          3
+        ],
+        "size_mm": [
+          23,
+          23,
+          6
+        ],
+        "material": "seal"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          -75,
+          147,
+          3
+        ],
+        "size_mm": [
+          23,
+          23,
+          6
+        ],
+        "material": "seal"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          75,
+          -63,
+          3
+        ],
+        "size_mm": [
+          23,
+          23,
+          6
+        ],
+        "material": "seal"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          75,
+          147,
+          3
+        ],
+        "size_mm": [
+          23,
+          23,
+          6
+        ],
+        "material": "seal"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          0,
+          41.5,
+          15
+        ],
+        "size_mm": [
+          199,
+          254,
+          18
+        ],
+        "material": "mould"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          0,
+          96,
+          50
+        ],
+        "size_mm": [
+          182,
+          146,
+          52
+        ],
+        "material": "mould"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          -3,
+          64,
+          129.5
+        ],
+        "size_mm": [
+          180,
+          80,
+          107
+        ],
+        "material": "mould"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          -4,
+          18,
+          232
+        ],
+        "size_mm": [
+          182,
+          172,
+          98
+        ],
+        "material": "mould"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          0,
+          168,
+          175.5
+        ],
+        "size_mm": [
+          146,
+          6,
+          199
+        ],
+        "material": "rim"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          -10,
+          -26.5,
+          175.5
+        ],
+        "size_mm": [
+          71,
+          71,
+          15
+        ],
+        "material": "bright"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          58,
+          -38,
+          181
+        ],
+        "size_mm": [
+          20,
+          20,
+          10
+        ],
+        "material": "rim"
+      },
+      {
+        "part": "selector",
+        "shape": "cylinder",
+        "center_mm": [
+          0,
+          -83,
+          230
+        ],
+        "size_mm": [
+          48,
+          48,
+          19
+        ],
+        "material": "grip",
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "part": "steam_knob",
+        "shape": "cylinder",
+        "center_mm": [
+          95,
+          7,
+          231
+        ],
+        "size_mm": [
+          43,
+          43,
+          15
+        ],
+        "material": "grip",
+        "rotation": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            -1,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "part": "portafilter",
+        "shape": "cylinder",
+        "center_mm": [
+          -10,
+          -26.5,
+          156.5
+        ],
+        "size_mm": [
+          63,
+          63,
+          23
+        ],
+        "material": "bright"
+      },
+      {
+        "part": "portafilter",
+        "shape": "cylinder",
+        "center_mm": [
+          -23,
+          -26.5,
+          139.5
+        ],
+        "size_mm": [
+          12,
+          12,
+          11
+        ],
+        "material": "rim"
+      },
+      {
+        "part": "portafilter",
+        "shape": "cylinder",
+        "center_mm": [
+          3,
+          -26.5,
+          139.5
+        ],
+        "size_mm": [
+          12,
+          12,
+          11
+        ],
+        "material": "rim"
+      },
+      {
+        "part": "portafilter",
+        "shape": "cylinder",
+        "center_mm": [
+          -10,
+          -64,
+          154
+        ],
+        "size_mm": [
+          20,
+          20,
+          16
+        ],
+        "material": "bright",
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "part": "portafilter",
+        "shape": "cylinder",
+        "center_mm": [
+          -10,
+          -120.75,
+          154
+        ],
+        "size_mm": [
+          29,
+          29,
+          101.5
+        ],
+        "material": "grip",
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "part": "wand",
+        "shape": "cylinder",
+        "center_mm": [
+          65.5,
+          -52.5917207526713,
+          149.03840069894673
+        ],
+        "size_mm": [
+          9,
+          9,
+          71.85296498837128
+        ],
+        "material": "bright",
+        "rotation": [
+          [
+            -0.8893947105750188,
+            0.40668963141598385,
+            -0.20875965247123215
+          ],
+          [
+            -0.45714007568925574,
+            -0.7912402046171804,
+            0.40615500710465685
+          ],
+          [
+            0,
+            0.4566645183240028,
+            0.8896389816683542
+          ]
+        ]
+      },
+      {
+        "part": "wand",
+        "shape": "cylinder",
+        "center_mm": [
+          73,
+          -75.0917207526713,
+          85.03840069894673
+        ],
+        "size_mm": [
+          18,
+          18,
+          66
+        ],
+        "material": "satin",
+        "rotation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0.97086062724081,
+            0.2396448256766272
+          ],
+          [
+            0,
+            -0.2396448256766272,
+            0.97086062724081
+          ]
+        ]
+      },
+      {
+        "part": "tray",
+        "shape": "box",
+        "center_mm": [
+          0,
+          -33,
+          34.5
+        ],
+        "size_mm": [
+          175,
+          101,
+          21
+        ],
+        "material": "pewter"
+      },
+      {
+        "part": "lid",
+        "shape": "box",
+        "center_mm": [
+          0,
+          134,
+          280
+        ],
+        "size_mm": [
+          173,
+          69,
+          9
+        ],
+        "material": "mould"
+      },
+      {
+        "part": "tank",
+        "shape": "box",
+        "center_mm": [
+          0,
+          135,
+          78
+        ],
+        "size_mm": [
+          155,
+          56,
+          4
+        ],
+        "material": "tank_glass"
+      },
+      {
+        "part": "tank",
+        "shape": "box",
+        "center_mm": [
+          -77,
+          135,
+          177
+        ],
+        "size_mm": [
+          2,
+          55,
+          194
+        ],
+        "material": "tank_glass"
+      },
+      {
+        "part": "tank",
+        "shape": "box",
+        "center_mm": [
+          0,
+          108,
+          177
+        ],
+        "size_mm": [
+          152,
+          2,
+          194
+        ],
+        "material": "tank_glass"
+      },
+      {
+        "part": "tank",
+        "shape": "box",
+        "center_mm": [
+          77,
+          135,
+          177
+        ],
+        "size_mm": [
+          2,
+          55,
+          194
+        ],
+        "material": "tank_glass"
+      },
+      {
+        "part": "tank",
+        "shape": "box",
+        "center_mm": [
+          0,
+          162,
+          177
+        ],
+        "size_mm": [
+          152,
+          2,
+          194
+        ],
+        "material": "tank_glass"
+      }
+    ],
+    "assumptions": [
+      "Rest coordinates in mm. +X right, −Y front, +Z up. Ground at zero. The GB listing is interpreted as W × D × H with the handle attached. Component positions and travel are estimates.",
+      "The selector angles −π/4, 0, π/4 and π/2 represent steam, off, on and dispense. Use an explicit detent mapping for selector_code. Positive side dial travel represents an open valve.",
+      "Open the lid before raising the empty tank. The holder turns to unlock and stays attached. The tray and its grid move together. Motions are independent and do not enforce interlocks.",
+      "Occupied box and cylinder regions simplify contours and perforations. The finish, pivot axes, lamp colours and switch feel are unmeasured. Lamps depict the unpowered pose.",
+      "No internal plumbing, extraction, heater, pressure, flow, friction, inertia or force calibration. The listed mass applies to the product as a whole."
+    ]
+  },
+  "objects": 304,
+  "bounds_m": [
+    [
+      -0.10250000655651093,
+      -0.17149999737739563,
+      0.0
+    ],
+    [
+      0.10250000655651093,
+      0.17150001227855682,
+      0.2849999964237213
+    ]
+  ],
+  "materials": [
+    "mould",
+    "rim",
+    "grip",
+    "seal",
+    "well",
+    "satin",
+    "bright",
+    "pewter",
+    "edge",
+    "tank_glass",
+    "ochre",
+    "fern",
+    "ink",
+    "index"
+  ]
+}

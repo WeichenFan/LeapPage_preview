@@ -107,6 +107,97 @@
       "tick_s": 0.04
     },
     {
+      "name": "Philips Airfryer L · HD9252/90",
+      "family": "air_fryer",
+      "summary": "Select one of seven cooking programs or keep warm. Withdrawing the pan pauses the countdown. Returning it leaves any independent operator pause in place.",
+      "evidence": "The HD9252/90 product sheet identifies a 4.1 L pan. The HD925X family manual gives the six panel controls, time and temperature defaults, and distinct tap and hold actions.",
+      "electrical": [
+        "Listed total input · 1,400 W. A supplied heat-demand signal switches one equivalent load."
+      ],
+      "rated_outputs": [],
+      "materials": [
+        "HD9252/90 product sheet · plastic main body, black finish. The resin grade, pan material and coatings are unspecified here."
+      ],
+      "limits": "The 100 ms clock, long-press duration, pad motion, pan threshold, editing bounds and interpretation of two setup timeouts are assumptions. Keep-warm cycling is scripted externally. The model does not determine temperature, airflow, cooking results, standby draw or separate fan power.",
+      "sources": [
+        {
+          "label": "Philips · HD9252/90 specifications, p. 3",
+          "href": "https://www.documents.philips.com/assets/20220303/e0593192e4ba473b8658ae4d006358cf.pdf#page=3"
+        },
+        {
+          "label": "Philips · HD925X controls and pauses, pp. 7 and 12–15",
+          "href": "https://dam.versuni.com/m/1e15805b73d5647d/original/User-Manual-Airfryer-HD9252-EN.pdf#page=12"
+        },
+        {
+          "label": "Philips · HD925X menu table and stop gesture, p. 16",
+          "href": "https://dam.versuni.com/m/1e15805b73d5647d/original/User-Manual-Airfryer-HD9252-EN.pdf#page=16"
+        }
+      ],
+      "scope": "manual",
+      "id": "air_fryer_hd9252_90",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "drawer_open",
+        "heat_demand",
+        "key_code"
+      ],
+      "outputs": [
+        "active",
+        "heat_call",
+        "fan_call",
+        "requested_c",
+        "keep_warm",
+        "paused",
+        "manual_pause",
+        "pan_pause",
+        "started",
+        "resumed",
+        "done",
+        "stopped",
+        "idle_off",
+        "unsupported",
+        "invalid_state",
+        "blocked",
+        "phase",
+        "preset",
+        "set_c",
+        "remaining_s",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "power · pad 1",
+        "menu · pad 2",
+        "time up · pad 3",
+        "time down · pad 4",
+        "temp up · pad 5",
+        "temp down · pad 6",
+        "drawer · drawer"
+      ],
+      "params": {
+        "hold_ticks": 20
+      },
+      "obligations": [
+        "permission",
+        "demand",
+        "budget",
+        "standby",
+        "clocks",
+        "pause_kept",
+        "pan_cut",
+        "frozen",
+        "last",
+        "warm_request",
+        "target_range",
+        "stop",
+        "entry"
+      ],
+      "tick_s": 0.1
+    },
+    {
       "family": "alarm_clock",
       "name": "Alarm clock",
       "scope": "family",
@@ -503,6 +594,89 @@
         "timeout"
       ],
       "tick_s": 0.04
+    },
+    {
+      "name": "De’Longhi Stilosa · EC260.BK",
+      "family": "coffee_machine",
+      "summary": "Select On and supply the ready indication. Delivery with the valve closed requests coffee. An open valve selects hot water, or steam in the separate steam mode.",
+      "evidence": "The GB listing identifies SKU 0132104206. The illustrated EC260 family guide shows coffee and wand sequences with 60 s limits for steam and hot water. A North American guide names the dial positions.",
+      "electrical": [
+        "GB model · 220–240 V AC, 50–60 Hz",
+        "Listed input · 1,100 W. The model assigns this rating only to heating intervals."
+      ],
+      "rated_outputs": [],
+      "materials": [
+        "GB product listing · black plastic. Resin grade and materials of individual parts are unspecified."
+      ],
+      "limits": "Two external readiness inputs drive a single modeled OK lamp. A separate input confirms water and tank seating. Stops on unsupported requests or excessive duration are model refusals. Pump power, boiler dynamics, discharge rate, delivery pressure and drink temperature remain unknown.",
+      "sources": [
+        {
+          "label": "De’Longhi GB · EC260.BK technical specifications",
+          "href": "https://www.delonghi.com/en-gb/p/stilosa-ec260.bk-stilosa-manual-espresso-maker/EC260.BK.html?pid=0132104206"
+        },
+        {
+          "label": "De’Longhi · EC260 family, panels b6–b9, c3–c6 and d1–d5",
+          "href": "https://dls.delonghigroup.com/files/docs/5/A1-5713245423.pdf#page=7"
+        },
+        {
+          "label": "De’Longhi · North American guide, control names only, p. 5",
+          "href": "https://dls.delonghigroup.com/files/docs/5/A1-5713246071.pdf#page=5"
+        }
+      ],
+      "scope": "manual",
+      "id": "coffee_machine_ec260_bk",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "water_ok",
+        "valve_open",
+        "water_ready",
+        "steam_ready",
+        "selector_code"
+      ],
+      "outputs": [
+        "on_lamp",
+        "ok_lamp",
+        "heat_request",
+        "pump",
+        "coffee",
+        "hot_water",
+        "steam",
+        "started",
+        "stopped",
+        "at_limit",
+        "over_limit",
+        "missing_water",
+        "invalid_state",
+        "refused",
+        "held",
+        "heat_W",
+        "load_W",
+        "energy_J"
+      ],
+      "controls": [
+        "selector · selector",
+        "steam knob · valve"
+      ],
+      "params": {
+        "volts": 230
+      },
+      "obligations": [
+        "permission",
+        "exclusive",
+        "routing",
+        "water_start",
+        "steam_start",
+        "lights",
+        "cutoff",
+        "progress",
+        "endpoint",
+        "clear",
+        "malformed",
+        "hold"
+      ],
+      "tick_s": 0.1
     },
     {
       "family": "dehumidifier",

@@ -1,12 +1,12 @@
-import {controlReplay} from './control-replay.js?v=1';
+import {controlReplay} from './control-replay.js?v=controls2';
 // A controller preview never confers product qualification or a physical rating.
 import {frontPanel} from './appliance-panels.js?v=body1';
-import {hasSpecimen, specimen} from './appliance-room.js?v=controls1';
+import {hasSpecimen, specimen} from './appliance-room.js?v=controls2';
 
 const scopes={manual:'Product manual',family:'Family example',example:'Example'};
 const publicHosts=new Set(['products.geappliances.com','www.geappliances.com','www.breville.com',
   'www.documents.philips.com','www.philips.com','www.philips.ng',
-  'www.zojirushi.com','ams-go.buy.mi.com','www.mi.com','www.kitchenaid.com']);
+  'www.zojirushi.com','ams-go.buy.mi.com','www.mi.com','www.kitchenaid.com','www.delonghi.com','dls.delonghigroup.com','ot-dam.versuni.com','dam.versuni.com']);
 const panels={
   kettle_bke820_us:{
     keys:'Choose 175, 185, 195, 200 or 212 °F. Keep Warm can be armed before or during heating, or within a minute of completion.',
@@ -27,6 +27,15 @@ const panels={
   fan_jllds01xy:{
     keys:'Press Power to start, then hold it on a separate press to stop. Tap Speed to change levels or hold it for Sleep. Sweep requests oscillation. Timer selects one, two or three hours, then clears.',
     signals:'The lights show the timer setting for five seconds, then speed. The 90° sweep is a command. The drawing does not measure blade speed, head position or airflow.'
+  },
+
+  coffee_machine_ec260_bk:{
+    keys:'Turn the dial to On and wait for the ready lamp. Dispense with the valve closed to brew. Turn back to On to stop the pump.',
+    signals:'The selector and steam valve drive pump and heater requests. Readiness and water availability are external inputs. The model leaves flow rate, pressure and temperature open.'
+  },
+  air_fryer_hd9252_90:{
+    keys:'Press Power, choose a preset with Menu and tap Power to start. Pull out the pan to pause. A manual pause stays in effect after you put it back.',
+    signals:'The clock advances while the program runs. Heat demand is supplied separately. The power trace uses the whole-appliance rating during heat requests.'
   },
   blender_ksb4027:{
     keys:'Choose speed 1–5 or select a program and press Start/Stop. For Pulse, press at O, hold the dial at P and release it to stop.',
@@ -116,7 +125,7 @@ export function documentation({device:d}) {
 
 let traces;
 async function readTrace(id) {
-  if(!traces) traces=fetch(new URL('./appliance-traces.json?v=body1',import.meta.url))
+  if(!traces) traces=fetch(new URL('./appliance-traces.json?v=controls2',import.meta.url))
     .then(r=>r.ok?r.json():null);
   const all=await traces;
   const t=all?.schema==='leansim.appliance-traces/1'&&all.items?.[id];
@@ -147,7 +156,7 @@ function channel(box,{label,unit,values}) {
   values.forEach((v,i)=>{if(i&&v!==values[i-1]) path+='H'+x(i)+'V'+y(v);});
   const cursor=svg('line',{y1:0,y2:52});
   plot.append(svg('path',{d:path+'H1000'}),cursor);
-  const binary=unit==='0/1', fmtVal=v=>unit==='°C'?v.toFixed(1):fmt.format(v);
+  const binary=unit==='0/1'||unit==='bit', fmtVal=v=>unit==='°C'?v.toFixed(1):fmt.format(v);
   const range=low===high?'Constant at '+fmtVal(low):fmtVal(low)+' to '+fmtVal(high);
   const words=label==='Door open'?['Closed','Open']:label==='Latch engaged'?['Released','Engaged']:['Off','On'];
   row.append(head,plot,node('small',binary?words.join(' / '):'Scale · '+range+' '+unit,'ap-small'));

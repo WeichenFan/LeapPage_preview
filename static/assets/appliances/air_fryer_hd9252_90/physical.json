@@ -1,0 +1,1116 @@
+{
+  "spec": {
+    "id": "air_fryer_hd9252_90",
+    "label": "Philips 3000 Series HD9252/90 air fryer",
+    "dimensions_mm": [
+      264.0,
+      360.0,
+      295.0
+    ],
+    "mass_kg": 4.55,
+    "sources": [
+      {
+        "url": "https://www.documents.philips.com/assets/20220303/e0593192e4ba473b8658ae4d006358cf.pdf#page=3",
+        "claim": "HD9252/90 product sheet p. 3. L × W × H 360 × 264 × 295 mm, 4.55 kg total, black plastic main body, 4.1 L pan, 1400 W electrical input."
+      },
+      {
+        "url": "https://www.documents.philips.com/assets/20220429/bd12fa8795024a41a6c8ae8600c73dc3.pdf#page=1",
+        "claim": "HD9252/90 product views, including the glossy housing, front handle, upper illuminated interface and removable pan. Used for qualitative shape only."
+      },
+      {
+        "url": "https://ot-dam.versuni.com/adaptivemedia/rendition?id=155a15f7e02263d780730d8506e8522ae1b80c9c#page=7",
+        "claim": "Philips HD925X family manual pp. 7–9. Six controls, MAX mark, basket release, separate pan and basket, inlet and outlet."
+      },
+      {
+        "url": "https://ot-dam.versuni.com/adaptivemedia/rendition?id=155a15f7e02263d780730d8506e8522ae1b80c9c#page=12",
+        "claim": "HD925X manual pp. 12–16. Withdrawing the pan pauses a cooking cycle. Returning it resumes cooking. The same on/off control starts and pauses. Menu cycles through seven cooking presets and keep warm."
+      },
+      {
+        "url": "https://dam.versuni.com/m/4b12ea792d5d3ea8/original/Quick-start-guide-Philips-Daily-Collection-Airfryer.pdf#page=4",
+        "claim": "HD925X quick guide pp. 4–6 linked from Philips HD9252/90 support. Illustrated pan, handle and basket sequence."
+      }
+    ],
+    "materials": {
+      "housing": "Black plastic main housing, grade and gloss unspecified",
+      "rim": "Satin molded edge, assumed",
+      "pan_face": "Black drawer fascia, finish estimated",
+      "grip": "Insulating handle appearance, composition unknown",
+      "grip_inset": "Fine textured grip insert, assumed",
+      "release_key": "Basket release cap, finish estimated",
+      "panel": "Black touch interface, lens material unspecified",
+      "light_amber": "Illustrative amber display",
+      "light_key": "Illustrative key lighting",
+      "ink": "Pale printed marking, assumed",
+      "idle": "Unselected segment appearance",
+      "rubber": "Elastomer foot assumption",
+      "dark": "Interior, apertures and seam shadows",
+      "liner": "Dark coated chamber appearance, substrate unverified",
+      "pan": "Coated collector pan, coating chemistry unknown",
+      "basket": "Coated perforated basket, coating chemistry unknown",
+      "rolled": "Rolled lip highlight, finish estimated",
+      "metal": "Satin metal hardware, alloy unspecified"
+    },
+    "joints": [
+      {
+        "part": "drawer",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          0.0,
+          -164.0,
+          78.0
+        ],
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "limits": [
+          0.0,
+          270.0
+        ],
+        "signal": "drawer_open",
+        "threshold": 0.003
+      },
+      {
+        "part": "basket",
+        "parent": "drawer",
+        "kind": "slide",
+        "pivot_mm": [
+          0,
+          33.0,
+          43.5
+        ],
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "limits": [
+          0.0,
+          114.0
+        ],
+        "signal": "manual"
+      },
+      {
+        "part": "release",
+        "parent": "basket",
+        "kind": "slide",
+        "pivot_mm": [
+          0,
+          -156,
+          138
+        ],
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "limits": [
+          0.0,
+          2.0
+        ],
+        "signal": "manual"
+      },
+      {
+        "part": "temp_up",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          -57,
+          -91.15486435126903,
+          229.47567824365484
+        ],
+        "axis": [
+          0,
+          0.9805806756909202,
+          -0.19611613513818404
+        ],
+        "limits": [
+          0.0,
+          1.0
+        ],
+        "signal": "temp_up"
+      },
+      {
+        "part": "temp_down",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          -57,
+          -96.84223227027637,
+          201.03883864861817
+        ],
+        "axis": [
+          0,
+          0.9805806756909202,
+          -0.19611613513818404
+        ],
+        "limits": [
+          0.0,
+          1.0
+        ],
+        "signal": "temp_down"
+      },
+      {
+        "part": "time_up",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          57,
+          -91.15486435126903,
+          229.47567824365484
+        ],
+        "axis": [
+          0,
+          0.9805806756909202,
+          -0.19611613513818404
+        ],
+        "limits": [
+          0.0,
+          1.0
+        ],
+        "signal": "time_up"
+      },
+      {
+        "part": "time_down",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          57,
+          -96.84223227027637,
+          201.03883864861817
+        ],
+        "axis": [
+          0,
+          0.9805806756909202,
+          -0.19611613513818404
+        ],
+        "limits": [
+          0.0,
+          1.0
+        ],
+        "signal": "time_down"
+      },
+      {
+        "part": "menu",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          -67,
+          -102.33348405414553,
+          173.5825797292724
+        ],
+        "axis": [
+          0,
+          0.9805806756909202,
+          -0.19611613513818404
+        ],
+        "limits": [
+          0.0,
+          1.0
+        ],
+        "signal": "menu"
+      },
+      {
+        "part": "power",
+        "parent": "body",
+        "kind": "slide",
+        "pivot_mm": [
+          67,
+          -102.33348405414553,
+          173.5825797292724
+        ],
+        "axis": [
+          0,
+          0.9805806756909202,
+          -0.19611613513818404
+        ],
+        "limits": [
+          0.0,
+          1.0
+        ],
+        "signal": "power"
+      }
+    ],
+    "contacts": [
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          0,
+          37,
+          13
+        ],
+        "size_mm": [
+          217,
+          238,
+          14
+        ],
+        "material": "rim"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          0,
+          159,
+          81
+        ],
+        "size_mm": [
+          192,
+          20,
+          122
+        ],
+        "material": "liner"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          0,
+          40,
+          191
+        ],
+        "size_mm": [
+          238,
+          229,
+          98
+        ],
+        "material": "housing"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          0,
+          48,
+          264
+        ],
+        "size_mm": [
+          203,
+          206,
+          48
+        ],
+        "material": "housing"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          0,
+          51,
+          291
+        ],
+        "size_mm": [
+          147,
+          145,
+          8
+        ],
+        "material": "housing"
+      },
+      {
+        "part": "drawer",
+        "shape": "box",
+        "center_mm": [
+          0,
+          -93,
+          79
+        ],
+        "size_mm": [
+          154,
+          17,
+          111
+        ],
+        "material": "pan_face"
+      },
+      {
+        "part": "drawer",
+        "shape": "box",
+        "center_mm": [
+          0,
+          33.0,
+          24.5
+        ],
+        "size_mm": [
+          163,
+          163,
+          3
+        ],
+        "material": "pan"
+      },
+      {
+        "part": "basket",
+        "shape": "box",
+        "center_mm": [
+          0,
+          33.0,
+          43.5
+        ],
+        "size_mm": [
+          149,
+          149,
+          1.5
+        ],
+        "material": "basket"
+      },
+      {
+        "part": "basket",
+        "shape": "box",
+        "center_mm": [
+          0.0,
+          -164.0,
+          78.0
+        ],
+        "size_mm": [
+          28,
+          29,
+          91
+        ],
+        "material": "grip"
+      },
+      {
+        "part": "basket",
+        "shape": "box",
+        "center_mm": [
+          0,
+          -123,
+          137
+        ],
+        "size_mm": [
+          28,
+          88,
+          4
+        ],
+        "material": "grip"
+      },
+      {
+        "part": "release",
+        "shape": "box",
+        "center_mm": [
+          0,
+          -156,
+          138
+        ],
+        "size_mm": [
+          18,
+          21,
+          4
+        ],
+        "material": "release_key"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          -122,
+          31,
+          81
+        ],
+        "size_mm": [
+          15,
+          201,
+          122
+        ],
+        "material": "housing"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          -67,
+          31,
+          21.5
+        ],
+        "size_mm": [
+          7,
+          182,
+          3
+        ],
+        "material": "liner"
+      },
+      {
+        "part": "drawer",
+        "shape": "box",
+        "center_mm": [
+          -101,
+          33.0,
+          75
+        ],
+        "size_mm": [
+          2,
+          135,
+          65
+        ],
+        "material": "pan"
+      },
+      {
+        "part": "drawer",
+        "shape": "box",
+        "center_mm": [
+          0,
+          -68.0,
+          75
+        ],
+        "size_mm": [
+          135,
+          2,
+          65
+        ],
+        "material": "pan"
+      },
+      {
+        "part": "drawer",
+        "shape": "box",
+        "center_mm": [
+          -107,
+          33.0,
+          119
+        ],
+        "size_mm": [
+          2,
+          136,
+          22
+        ],
+        "material": "pan"
+      },
+      {
+        "part": "drawer",
+        "shape": "box",
+        "center_mm": [
+          0,
+          -74.0,
+          119
+        ],
+        "size_mm": [
+          136,
+          2,
+          22
+        ],
+        "material": "pan"
+      },
+      {
+        "part": "basket",
+        "shape": "box",
+        "center_mm": [
+          -94,
+          33.0,
+          78
+        ],
+        "size_mm": [
+          2,
+          123,
+          60
+        ],
+        "material": "basket"
+      },
+      {
+        "part": "basket",
+        "shape": "box",
+        "center_mm": [
+          0,
+          -61.0,
+          78
+        ],
+        "size_mm": [
+          123,
+          2,
+          60
+        ],
+        "material": "basket"
+      },
+      {
+        "part": "basket",
+        "shape": "box",
+        "center_mm": [
+          -99.5,
+          33.0,
+          120
+        ],
+        "size_mm": [
+          2,
+          126,
+          22
+        ],
+        "material": "basket"
+      },
+      {
+        "part": "basket",
+        "shape": "box",
+        "center_mm": [
+          0,
+          -66.5,
+          120
+        ],
+        "size_mm": [
+          126,
+          2,
+          22
+        ],
+        "material": "basket"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          122,
+          31,
+          81
+        ],
+        "size_mm": [
+          15,
+          201,
+          122
+        ],
+        "material": "housing"
+      },
+      {
+        "part": "body",
+        "shape": "box",
+        "center_mm": [
+          67,
+          31,
+          21.5
+        ],
+        "size_mm": [
+          7,
+          182,
+          3
+        ],
+        "material": "liner"
+      },
+      {
+        "part": "drawer",
+        "shape": "box",
+        "center_mm": [
+          101,
+          33.0,
+          75
+        ],
+        "size_mm": [
+          2,
+          135,
+          65
+        ],
+        "material": "pan"
+      },
+      {
+        "part": "drawer",
+        "shape": "box",
+        "center_mm": [
+          0,
+          134.0,
+          75
+        ],
+        "size_mm": [
+          135,
+          2,
+          65
+        ],
+        "material": "pan"
+      },
+      {
+        "part": "drawer",
+        "shape": "box",
+        "center_mm": [
+          107,
+          33.0,
+          119
+        ],
+        "size_mm": [
+          2,
+          136,
+          22
+        ],
+        "material": "pan"
+      },
+      {
+        "part": "drawer",
+        "shape": "box",
+        "center_mm": [
+          0,
+          140.0,
+          119
+        ],
+        "size_mm": [
+          136,
+          2,
+          22
+        ],
+        "material": "pan"
+      },
+      {
+        "part": "basket",
+        "shape": "box",
+        "center_mm": [
+          94,
+          33.0,
+          78
+        ],
+        "size_mm": [
+          2,
+          123,
+          60
+        ],
+        "material": "basket"
+      },
+      {
+        "part": "basket",
+        "shape": "box",
+        "center_mm": [
+          0,
+          127.0,
+          78
+        ],
+        "size_mm": [
+          123,
+          2,
+          60
+        ],
+        "material": "basket"
+      },
+      {
+        "part": "basket",
+        "shape": "box",
+        "center_mm": [
+          99.5,
+          33.0,
+          120
+        ],
+        "size_mm": [
+          2,
+          126,
+          22
+        ],
+        "material": "basket"
+      },
+      {
+        "part": "basket",
+        "shape": "box",
+        "center_mm": [
+          0,
+          132.5,
+          120
+        ],
+        "size_mm": [
+          126,
+          2,
+          22
+        ],
+        "material": "basket"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          -82.0,
+          -55.0,
+          3
+        ],
+        "size_mm": [
+          21,
+          21,
+          6
+        ],
+        "material": "rubber"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          -82.0,
+          126.0,
+          3
+        ],
+        "size_mm": [
+          21,
+          21,
+          6
+        ],
+        "material": "rubber"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          82.0,
+          -55.0,
+          3
+        ],
+        "size_mm": [
+          21,
+          21,
+          6
+        ],
+        "material": "rubber"
+      },
+      {
+        "part": "body",
+        "shape": "cylinder",
+        "center_mm": [
+          82.0,
+          126.0,
+          3
+        ],
+        "size_mm": [
+          21,
+          21,
+          6
+        ],
+        "material": "rubber"
+      },
+      {
+        "part": "drawer",
+        "shape": "box",
+        "center_mm": [
+          -108.15,
+          -5.0,
+          131.7
+        ],
+        "size_mm": [
+          1.5,
+          18.0,
+          1.0
+        ],
+        "material": "rolled"
+      },
+      {
+        "part": "basket",
+        "shape": "box",
+        "center_mm": [
+          -105.0,
+          -5.0,
+          132.95
+        ],
+        "size_mm": [
+          8.8,
+          18.0,
+          1.5
+        ],
+        "material": "rolled"
+      },
+      {
+        "part": "drawer",
+        "shape": "box",
+        "center_mm": [
+          -108.15,
+          71.0,
+          131.7
+        ],
+        "size_mm": [
+          1.5,
+          18.0,
+          1.0
+        ],
+        "material": "rolled"
+      },
+      {
+        "part": "basket",
+        "shape": "box",
+        "center_mm": [
+          -105.0,
+          71.0,
+          132.95
+        ],
+        "size_mm": [
+          8.8,
+          18.0,
+          1.5
+        ],
+        "material": "rolled"
+      },
+      {
+        "part": "drawer",
+        "shape": "box",
+        "center_mm": [
+          108.15,
+          -5.0,
+          131.7
+        ],
+        "size_mm": [
+          1.5,
+          18.0,
+          1.0
+        ],
+        "material": "rolled"
+      },
+      {
+        "part": "basket",
+        "shape": "box",
+        "center_mm": [
+          105.0,
+          -5.0,
+          132.95
+        ],
+        "size_mm": [
+          8.8,
+          18.0,
+          1.5
+        ],
+        "material": "rolled"
+      },
+      {
+        "part": "drawer",
+        "shape": "box",
+        "center_mm": [
+          108.15,
+          71.0,
+          131.7
+        ],
+        "size_mm": [
+          1.5,
+          18.0,
+          1.0
+        ],
+        "material": "rolled"
+      },
+      {
+        "part": "basket",
+        "shape": "box",
+        "center_mm": [
+          105.0,
+          71.0,
+          132.95
+        ],
+        "size_mm": [
+          8.8,
+          18.0,
+          1.5
+        ],
+        "material": "rolled"
+      },
+      {
+        "part": "temp_up",
+        "shape": "box",
+        "center_mm": [
+          -57,
+          -91.15486435126903,
+          229.47567824365484
+        ],
+        "size_mm": [
+          17.0,
+          16.0,
+          1.0
+        ],
+        "material": "panel",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.19611613513818404,
+            -0.9805806756909202
+          ],
+          [
+            0.0,
+            0.9805806756909202,
+            0.19611613513818404
+          ]
+        ]
+      },
+      {
+        "part": "temp_down",
+        "shape": "box",
+        "center_mm": [
+          -57,
+          -96.84223227027637,
+          201.03883864861817
+        ],
+        "size_mm": [
+          17.0,
+          16.0,
+          1.0
+        ],
+        "material": "panel",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.19611613513818404,
+            -0.9805806756909202
+          ],
+          [
+            0.0,
+            0.9805806756909202,
+            0.19611613513818404
+          ]
+        ]
+      },
+      {
+        "part": "time_up",
+        "shape": "box",
+        "center_mm": [
+          57,
+          -91.15486435126903,
+          229.47567824365484
+        ],
+        "size_mm": [
+          17.0,
+          16.0,
+          1.0
+        ],
+        "material": "panel",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.19611613513818404,
+            -0.9805806756909202
+          ],
+          [
+            0.0,
+            0.9805806756909202,
+            0.19611613513818404
+          ]
+        ]
+      },
+      {
+        "part": "time_down",
+        "shape": "box",
+        "center_mm": [
+          57,
+          -96.84223227027637,
+          201.03883864861817
+        ],
+        "size_mm": [
+          17.0,
+          16.0,
+          1.0
+        ],
+        "material": "panel",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.19611613513818404,
+            -0.9805806756909202
+          ],
+          [
+            0.0,
+            0.9805806756909202,
+            0.19611613513818404
+          ]
+        ]
+      },
+      {
+        "part": "menu",
+        "shape": "box",
+        "center_mm": [
+          -67,
+          -102.33348405414553,
+          173.5825797292724
+        ],
+        "size_mm": [
+          17.0,
+          16.0,
+          1.0
+        ],
+        "material": "panel",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.19611613513818404,
+            -0.9805806756909202
+          ],
+          [
+            0.0,
+            0.9805806756909202,
+            0.19611613513818404
+          ]
+        ]
+      },
+      {
+        "part": "power",
+        "shape": "box",
+        "center_mm": [
+          67,
+          -102.33348405414553,
+          173.5825797292724
+        ],
+        "size_mm": [
+          17.0,
+          16.0,
+          1.0
+        ],
+        "material": "panel",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.19611613513818404,
+            -0.9805806756909202
+          ],
+          [
+            0.0,
+            0.9805806756909202,
+            0.19611613513818404
+          ]
+        ]
+      }
+    ],
+    "assumptions": [
+      "Closed dimensions include the grip and exclude any flexible cord. The published mass is for the whole appliance. The model assigns no link masses or inertia.",
+      "The 1 mm touch stroke is a virtual input depth. The 3 mm switch point, 270 mm withdrawal, release stroke and basket lift are assumptions. The face shows an illustrative 180 °C setting.",
+      "Keep the pan supported throughout withdrawal. The handle belongs to the basket. Fully withdraw and support the pan before pressing the release and lifting the basket. These are independent guided coordinates without an automatic latch or path planner.",
+      "Housing profiles, panel layout, internal dimensions, coatings, four support tabs, perforations, grille and hardware are estimates. The nominal pan rating is not a measured swept or fill volume.",
+      "Contact regions sample the case, pan, basket, handle, feet and interface. They omit small features and approximate curved walls. No force, impact, heat transfer, electrical certification or unobstructed path is inferred."
+    ]
+  },
+  "objects": 165,
+  "bounds_m": [
+    [
+      -0.13199999928474426,
+      -0.18000000715255737,
+      0.0
+    ],
+    [
+      0.13199999928474426,
+      0.18000000715255737,
+      0.29500001668930054
+    ]
+  ],
+  "materials": [
+    "housing",
+    "rim",
+    "pan_face",
+    "grip",
+    "grip_inset",
+    "release_key",
+    "panel",
+    "light_amber",
+    "light_key",
+    "ink",
+    "idle",
+    "rubber",
+    "dark",
+    "liner",
+    "pan",
+    "basket",
+    "rolled",
+    "metal"
+  ]
+}

@@ -1,5 +1,19 @@
 // Read sampled controls at the timeline cursor. Never infer them from event text.
+const COFFEE='coffee_machine_ec260_bk', FRYER='air_fryer_hd9252_90';
+// Positive about +Y is clockwise from the front. Order here is physical, not numeric.
+const stops=[
+  {code:3,angle:-Math.PI/4,label:'Steam'},
+  {code:0,angle:0,label:'Off'},
+  {code:1,angle:Math.PI/4,label:'On'},
+  {code:2,angle:Math.PI/2,label:'Dispense'}
+];
+const pads=['power','menu','time_up','time_down','temp_up','temp_down'];
+const padLabels=['Power','Menu','Time +','Time −','Temperature +','Temperature −'];
 const recipes={
+  [COFFEE]:['selector_code valve_open',{},
+    'Dial stops illustrate selector codes. A valve bit shows closed or fully open. Lamp colours stay fixed.'],
+  [FRYER]:[['drawer_open',...pads].join(' '),{},
+    'The drawer switch shows seated or withdrawn. Touch depth is illustrative. The display stays fixed.'],
   kettle_bke820_us:['key_code on_base',{1:['green','175 °F'],6:['keep','Keep Warm'],7:['start','Start']},
     'The base switch places the vessel at either end of the illustrated lift.'],
   microwave_jvm3160:['key_code door_open',{1:['digit_1','1'],14:['start','Start'],15:['cancel','Cancel']},
@@ -14,6 +28,60 @@ const recipes={
 };
 const requireData=ok=>{if(!ok)throw Error('Inconsistent appliance inputs');};
 const seconds=v=>Number(v.toFixed(4))+' s';
+
+// Only the two matched assemblies need a guided manual sequence. Do not infer one
+// from the names of parts in other products. Physical records use mm, except the
+// slide switch threshold, which is already in metres.
+export function positionGuide(s){
+  if(s.id!==COFFEE&&s.id!==FRYER)return null;
+  const joints=new Map(s.joints.map(j=>[j.part,j]));
+  const same=(a,b)=>Array.isArray(a)&&a.length===b.length&&a.every((x,i)=>x===b[i]);
+  const check=(part,kind,axis,limits,signal='manual',parent='body',threshold=undefined)=>{
+    const j=joints.get(part);
+    requireData(j?.kind===kind&&j.signal===signal&&j.parent===parent&&
+      same(j.limits,limits)&&(!axis||same(j.axis,axis))&&j.threshold===threshold);
+  };
+  if(s.id===COFFEE){
+    check('selector','hinge',[0,1,0],[-Math.PI/4,Math.PI/2],'selector_code');
+    check('steam_knob','hinge',[1,0,0],[0,Math.PI/2],'valve_open','body',0);
+    check('tank','slide',[0,0,1],[0,212]);
+    check('lid','hinge',[-1,0,0],[0,.54*Math.PI]);
+    return {
+      stops,
+      block(part,q){
+        if(part==='tank'&&q.lid<Math.PI/2)return 'Open the lid to at least 90° before lifting the tank.';
+        if(part==='lid'&&q.tank>0)return 'Lower the tank before moving the lid.';
+      },
+      explain(part,q){
+        if(part==='selector')return 'Turn clockwise from Steam through Off and On to Dispense.';
+        if(part==='steam_knob')return q.steam_knob>0?'Valve open. The angle does not specify flow.':'Valve closed.';
+        if(part==='portafilter')return 'Turn the handle left to show the unlock motion. The holder stays attached.';
+        if(part==='lid')return 'At 90° the viewer allows the water tank to lift.';
+        return '';
+      }
+    };
+  }
+  check('drawer','slide',[0,-1,0],[0,270],'drawer_open','body',.003);
+  check('basket','slide',[0,0,1],[0,114],'manual','drawer');
+  check('release','slide',[0,0,-1],[0,2],'manual','basket');
+  for(const pad of pads)check(pad,'slide',null,[0,1],pad);
+  return {
+    block(part,q){
+      if(part==='drawer'&&(q.basket>0||q.release>0))return 'Lower the basket and reset the release before moving the drawer.';
+      if(part==='release'&&q.basket>0)return 'Lower the basket before moving the release.';
+      if((part==='basket'||part==='release')&&q.drawer<270)return 'Pull the drawer fully out before using the basket release.';
+      if(part==='basket'&&q.release<2)return 'Press the release fully before lifting the basket.';
+    },
+    explain(part,q){
+      const status=q.drawer>3?'Drawer unseated · switch open.':
+        q.drawer>0?'Drawer displaced · switch closed.':'Drawer seated · switch closed.';
+      const info=part==='drawer'?' The switch opens past 3 mm.':
+        part==='release'?' Press to 2 mm to lift the basket.':
+        pads.includes(part)?' Touch depth is illustrative.':'';
+      return status+info;
+    }
+  };
+}
 
 async function sampleHash(t,n){
   const series=t.channels.map(c=>c.values);
@@ -34,7 +102,9 @@ export async function prepareControls(manifest,id,t,s){
   requireData(Object.hasOwn(recipes,id)&&s.id===id&&manifest.schema==='leansim.appliance-control-inputs/1'
     &&n>1&&n<=10000&&n===a?.samples&&t.dt_s===a.dt_s&&a.sample_sha256===await sampleHash(t,n));
   const [names,keys,note]=recipes[id];
-  requireData(Array.isArray(a.fields)&&a.fields.join(' ')===names&&Array.isArray(a.changes)
+  const guide=positionGuide(s);
+  requireData(Array.isArray(a.fields)&&a.fields.length===names.split(' ').length&&
+    a.fields.every((v,i)=>v===names.split(' ')[i])&&Array.isArray(a.changes)
     &&a.changes.length>0&&a.changes.length<=n&&a.changes[0][0]===0);
   const joints=new Map(s.joints.map(j=>[j.part,j]));
   const travel=(part,kind='slide')=>{
@@ -42,14 +112,18 @@ export async function prepareControls(manifest,id,t,s){
     requireData(j?.kind===kind&&j.limits[0]===0&&Number.isFinite(j.limits[1])&&j.limits[1]>0);
     return j.limits[1]/(kind==='slide'?1000:1);
   };
-  const channel=label=>{
-    const found=t.channels.filter(c=>c.label===label&&c.unit==='0/1');
-    requireData(found.length===1&&found[0].values.every(x=>x===0||x===1));
+  const channel=(label,unit='0/1',max=1)=>{
+    const found=t.channels.filter(c=>c.label===label);
+    requireData(found.length===1&&found[0].unit===unit&&
+      found[0].values.every(x=>Number.isSafeInteger(x)&&x>=0&&x<=max));
     return found[0].values;
   };
   const latch=id==='toaster_hd2581_01'?channel('Latch engaged'):null;
   const door=id==='microwave_jvm3160'?channel('Door open'):null;
   const start=id==='blender_ksb4027'?channel('Start button'):null;
+  const selector=id===COFFEE?channel('Selector','code',3):null;
+  const valve=selector&&t.channels.some(c=>c.label==='Valve open')?channel('Valve open','bit'):null;
+  const drawer=id===FRYER?channel('Drawer open','bit'):null;
   const entries=[];
   for(let j=0;j<a.changes.length;j++){
     const row=a.changes[j],i=row[0],end=a.changes[j+1]?.[0]??n;
@@ -57,7 +131,22 @@ export async function prepareControls(manifest,id,t,s){
       &&i>=0&&end>i&&end<=n&&row.slice(2).every(x=>x===0||x===1));
     const [,code,x,stop]=row;
     let q={},title=[];
-    if(start){
+    if(selector){
+      const detent=guide.stops.find(d=>d.code===code);
+      requireData(detent);
+      q.selector=detent.angle;
+      q.steam_knob=x*travel('steam_knob','hinge');
+      title.push(detent.label+' (code '+code+')',x?'Valve open':'Valve closed');
+    }else if(drawer){
+      requireData(code===0||code===1);
+      q.drawer=code*travel('drawer');
+      title.push(code?'Drawer unseated':'Drawer seated');
+      pads.forEach((pad,index)=>{
+        const bit=row[index+2];
+        q[pad]=bit*travel(pad);
+        if(bit)title.push(padLabels[index]);
+      });
+    }else if(start){
       requireData(code===0||code===9);
       q.dial=travel('dial','hinge')*(code/10);
       q.start=x*travel('start');
@@ -87,6 +176,9 @@ export async function prepareControls(manifest,id,t,s){
     for(let k=i;k<end;k++){
       if(door)requireData(door[k]===x);
       if(start)requireData(start[k]===x);
+      if(selector)requireData(selector[k]===code);
+      if(valve)requireData(valve[k]===x);
+      if(drawer)requireData(drawer[k]===code);
       if(t.panel?.key_code)requireData(t.panel.key_code[k]===code);
       if(k!==i&&(!latch||latch[k]===latch[k-1]))continue;
       const pose={...q},words=title.slice();
@@ -102,7 +194,7 @@ export async function prepareControls(manifest,id,t,s){
 
 let pending;
 async function inputs(){
-  if(!pending)pending=fetch(new URL('./appliance-controls.json?v=1',import.meta.url))
+  if(!pending)pending=fetch(new URL('./appliance-controls.json?v=controls2',import.meta.url))
     .then(r=>{requireData(r.ok);return r.json();}).catch(e=>{pending=null;throw e;});
   return pending;
 }
@@ -140,7 +232,7 @@ export function controlReplay(id){
       const data=await prepareControls(await inputs(),id,clock.t,h.spec);
       if(h!==host)return;
       h.data=data;
-      h.hint.textContent='Sampled inputs set illustrative positions. Use the arrows here to inspect brief presses. '+data.note;
+      h.hint.textContent='Recorded inputs set illustrative poses. Previous and Next step through changes. '+data.note;
       h.toggle.hidden=false;
     }catch{
       if(h===host)h.error.textContent='Control replay unavailable. You can still move parts manually.';
@@ -153,7 +245,7 @@ export function controlReplay(id){
       return e;
     };
     const manualBox=element('div','ap-manual','');
-    manualBox.append(...root.querySelectorAll('.ap-motion-row,#ap-pose'));
+    manualBox.append(...root.querySelectorAll('.ap-motion-row,#ap-pose,.ap-guidance'));
     const bar=element('div','ap-events',''),panel=element('div','ap-replay-panel','');
     const toggle=element('button','ap-replay','Replay controls');
     toggle.setAttribute('aria-pressed','false');
