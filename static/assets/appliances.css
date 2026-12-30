@@ -47,3 +47,52 @@
 .ap-play { color:var(--paper); background:var(--ink); border:1px solid var(--ink); border-radius:1.2rem; min-width:6.8rem; padding:.49rem .92rem; font-size:.82rem; cursor:pointer; }
 .ap-play:hover { background:var(--accent); border-color:var(--accent); color:var(--paper); }
 #ap-time:focus-visible { outline-offset:-2px!important; }
+
+/* Simulated readouts share the document palette in both themes. */
+.ap-panel {
+  --face:color-mix(in srgb,var(--ink) 4%,var(--paper));
+  --line:color-mix(in srgb,var(--ink) 58%,var(--paper));
+  margin:.75rem 0 .48rem; padding:0; color:var(--ink);
+}
+.ap-panel svg {
+  display:block; width:100%; height:auto; max-width:32rem; margin-inline:auto;
+  stroke:currentColor; stroke-width:1.25; stroke-linecap:round; stroke-linejoin:round;
+  fill:none; font:inherit;
+}
+.ap-panel svg text {
+  font-family:inherit; text-anchor:middle; font-size:15px; font-weight:560;
+  fill:currentColor; stroke:none; letter-spacing:-.02em;
+}
+.ap-panel svg .ap-legend { font-size:13px; font-weight:550; }
+.ap-panel svg .ap-digits {
+  font-family:ui-monospace,monospace; font-size:32px; font-weight:570;
+  letter-spacing:-.04em; font-variant-numeric:tabular-nums;
+}
+.ap-panel .ap-shell { fill:var(--face); }
+.ap-panel .ap-seam { stroke:var(--line); stroke-width:.75; }
+.ap-panel .ap-lcd { fill:color-mix(in srgb,var(--ink) 8%,var(--paper)); }
+.ap-panel .ap-blade { stroke:var(--line); fill:color-mix(in srgb,var(--ink) 12%,var(--paper)); }
+.ap-panel .ap-key-face { fill:var(--paper); stroke:var(--line); }
+.ap-panel .ap-key-icon { stroke-width:2; }
+.ap-panel .ap-key.is-on .ap-key-face { fill:var(--accent); stroke:var(--accent); stroke-width:2; }
+.ap-panel .ap-key.is-on .ap-key-icon { stroke:var(--paper); }
+.ap-panel .ap-key.is-on rect ~ text { fill:var(--paper); }
+.ap-panel .ap-lamp { stroke:var(--line); }
+.ap-panel .ap-lamp.is-on { fill:var(--accent); stroke:var(--accent); }
+.ap-panel .ap-signal { color:var(--muted); }
+.ap-panel .ap-signal.is-on { color:var(--accent); stroke-width:2.5; }
+.ap-panel .ap-signal.is-on text { font-weight:700; }
+.ap-panel figcaption {
+  display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between;
+  gap:.18rem .5rem; margin-top:.4rem; font-size:.8rem; line-height:1.35;
+  color:var(--muted); font-variant-numeric:tabular-nums;
+}
+.ap-panel figcaption strong { flex:1 0 100%; color:var(--ink); font-size:.88rem; font-weight:580; }
+.ap-panel figcaption :empty { display:none; }
+@media (forced-colors:active) {
+  .ap-panel .ap-lamp.is-on,.ap-panel .ap-key.is-on .ap-key-face { fill:Highlight; stroke:Highlight; }
+  .ap-panel .ap-key.is-on rect ~ text { fill:HighlightText; }
+  .ap-panel .ap-key.is-on .ap-key-icon { stroke:HighlightText; }
+}
+
+#reader .ap-panel, #reader .ap-play, #reader #ap-time {scroll-margin-block-start:4.5rem}

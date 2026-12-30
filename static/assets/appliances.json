@@ -888,6 +888,98 @@
       "tick_s": 0.04
     },
     {
+      "name": "Xiaomi Mi Smart Standing Fan 2 Lite · JLLDS01XY",
+      "family": "fan",
+      "summary": "Tap to select one of three speeds, hold for Sleep or switch on the 90° sweep. A panel timer can stop the fan after one, two or three hours.",
+      "evidence": "The manual and Xiaomi Singapore specifications agree on JLLDS01XY. The Sleep schedule comes from the Lite overview. The manual and overview report different maximum flow figures.",
+      "electrical": [
+        "Nameplate · 220–230 V AC, 50/60 Hz, 38 W",
+        "Manual test data · 36.9 W input and 0.57 W standby",
+        "Singapore product page · 22.3 W at speed 1 in standard mode",
+        "Model · 22.3, 29.6 or 36.9 W while running, 0.57 W in powered standby"
+      ],
+      "rated_outputs": [
+        "Manual test data · maximum flow 32.2 m³/min and maximum air velocity 3.2 m/s",
+        "Singapore overview · up to 30 m³/min in a separate report"
+      ],
+      "materials": [],
+      "limits": "Only panel operation is modeled. The hold threshold, middle power, shaft inertia, conversion efficiency, sweep speed and flow relation are assumed. Material grades and component composition are unknown.",
+      "sources": [
+        {
+          "label": "Xiaomi · Lite manual, English pp. 6–10",
+          "href": "https://ams-go.buy.mi.com/es/servicecenter/file/Mi_Smart_Standing_Fan_2_Lite_es/?binaryId=56235&namespaceId=2&publicationId=56240#page=9"
+        },
+        {
+          "label": "Xiaomi Singapore · JLLDS01XY specifications",
+          "href": "https://www.mi.com/sg/product/mi-smart-standing-fan-2-lite/specs/"
+        },
+        {
+          "label": "Xiaomi Singapore · Lite Sleep schedule and test notes",
+          "href": "https://www.mi.com/sg/product/mi-smart-standing-fan-2-lite/"
+        }
+      ],
+      "scope": "manual",
+      "id": "fan_jllds01xy",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "assembly_ok",
+        "locked",
+        "key_code"
+      ],
+      "outputs": [
+        "started",
+        "stopped",
+        "expired",
+        "interrupted",
+        "unmodeled",
+        "blocked",
+        "changed_speed",
+        "changed_mode",
+        "changed_timer",
+        "changed_swing",
+        "speed",
+        "sleep_light",
+        "oscillate",
+        "timer_display",
+        "led_1",
+        "led_2",
+        "led_3",
+        "low",
+        "medium",
+        "high",
+        "standby",
+        "motor_W",
+        "load_W",
+        "heat_W",
+        "energy_J"
+      ],
+      "controls": [
+        "power · pad 1",
+        "speed mode · pad 2",
+        "swing · pad 3",
+        "delay · pad 4"
+      ],
+      "params": {
+        "hold_ticks": 20
+      },
+      "obligations": [
+        "permit",
+        "mutually_exclusive",
+        "off_causes",
+        "no_restart",
+        "sleep_floor",
+        "mode_only",
+        "swing_permission",
+        "inactive_clock",
+        "ordered_lamps",
+        "timer_preview",
+        "locked_pad"
+      ],
+      "tick_s": 0.1
+    },
+    {
       "family": "freezer",
       "name": "Freezer",
       "scope": "family",
@@ -1959,6 +2051,106 @@
         "reset"
       ],
       "tick_s": 0.04
+    },
+    {
+      "name": "Zojirushi NS-TSC10 · Rice cooker",
+      "family": "rice_cooker",
+      "summary": "Set a finish time, follow White/Sushi, Quick or Brown cooking and switch between Regular and Extended Keep Warm.",
+      "evidence": "The shared NS-TSC10/18 manual gives separate 1.0 L and 1.8 L columns. The model uses only the 1.0 L NS-TSC10 ratings and estimated times.",
+      "electrical": [
+        "NS-TSC10 · 120 V, 60 Hz, 610 W rated input",
+        "NS-TSC10 · 29 W average Keep Warm input at maximum capacity in a 68 °F room",
+        "Model · 610 W during cooking and reheating, 29 W in either warm mode"
+      ],
+      "materials": [
+        "Nonstick coating on the inner cooking pan (NS-TSC10/18 manual, p. 8)"
+      ],
+      "limits": "Meal temperature and adaptive power are unresolved. A fixed countdown replaces sensing. Unsupported menu starts enter an unheated hold. No coating chemistry or internal circuit is inferred.",
+      "sources": [
+        {
+          "label": "Zojirushi · NS-TSC10/18 controls and timing, pp. 6–15",
+          "href": "https://www.zojirushi.com/servicesupport/manuals/manual_pdf/nstsc_10_18.pdf#page=13"
+        },
+        {
+          "label": "Zojirushi · 1.0 L ratings and warm-load conditions, p. 27",
+          "href": "https://www.zojirushi.com/servicesupport/manuals/manual_pdf/nstsc_10_18.pdf#page=27"
+        }
+      ],
+      "scope": "manual",
+      "rated_outputs": [],
+      "id": "rice_cooker_ns_tsc10",
+      "inputs": [
+        "plugged",
+        "replace_fuse",
+        "case_K",
+        "pan_low",
+        "reheat_ok",
+        "key_code",
+        "menu_code"
+      ],
+      "outputs": [
+        "heat_cycle",
+        "heat_hold",
+        "regular",
+        "extended",
+        "cooking",
+        "reheating",
+        "reserved",
+        "held",
+        "menu_unmodeled",
+        "refused",
+        "extended_denied",
+        "timer_short",
+        "timer_set",
+        "started",
+        "completed",
+        "reheat_done",
+        "cancelled",
+        "interrupted",
+        "time_min",
+        "time_sec",
+        "clock_blink",
+        "display_clock",
+        "display_target",
+        "display_countdown",
+        "shown_minutes",
+        "display_warm",
+        "shown_hours",
+        "warm_limit",
+        "heat_W",
+        "load_W",
+        "energy_J"
+      ],
+      "controls": [
+        "start reheat · pad 1",
+        "menu · pad 2",
+        "cancel · pad 3",
+        "keep warm · pad 4",
+        "timer · pad 5",
+        "advance · pad 6",
+        "reverse · pad 7",
+        "menu indicator · selector"
+      ],
+      "params": {
+        "initial_min": 0,
+        "white_min": 52,
+        "quick_min": 35,
+        "brown_min": 95,
+        "reheat_s": 300
+      },
+      "obligations": [
+        "cutoff",
+        "exclusive",
+        "unsupported",
+        "countdown",
+        "timer_hidden",
+        "finish",
+        "reheat",
+        "deny",
+        "return_regular",
+        "one_display"
+      ],
+      "tick_s": 1
     },
     {
       "family": "robot_vacuum",

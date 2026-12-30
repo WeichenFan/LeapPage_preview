@@ -1,8 +1,12 @@
 // A controller preview never confers product qualification or a physical rating.
+import {frontPanel} from './appliance-panels.js?v=panel2';
+
 const scopes={manual:'Product manual',family:'Family example',example:'Example'};
 const publicHosts=new Set(['products.geappliances.com','www.geappliances.com','www.breville.com',
-  'www.documents.philips.com','www.philips.com','www.philips.ng']);
-const traceIds=new Set(['kettle_bke820_us','toaster_hd2581_01','microwave_jvm3160']);
+  'www.documents.philips.com','www.philips.com','www.philips.ng',
+  'www.zojirushi.com','ams-go.buy.mi.com','www.mi.com']);
+const traceIds=new Set(['kettle_bke820_us','toaster_hd2581_01','microwave_jvm3160',
+  'rice_cooker_ns_tsc10','fan_jllds01xy']);
 const panels={
   kettle_bke820_us:{
     keys:'Choose 175, 185, 195, 200 or 212 °F. Keep Warm can be armed before or during heating, or within a minute of completion.',
@@ -15,6 +19,14 @@ const panels={
   toaster_hd2581_01:{
     keys:'Select one of eight settings or choose reheat, defrost or bun warming. The lever starts the cycle and STOP cancels it.',
     signals:'Heater demand, carriage latch and spring-return request. These commands do not measure carriage motion.'
+  },
+  rice_cooker_ns_tsc10:{
+    keys:'Menu selects White/Sushi, Quick or Brown. Start confirms a cook or a finish time. Keep Warm switches between Regular and Extended. Unsupported program starts enter an unheated hold.',
+    signals:'The display follows a model clock and preset durations. Electrical input is a simulated power budget. Neither food temperature nor doneness is measured.'
+  },
+  fan_jllds01xy:{
+    keys:'Press Power to start, then hold it on a separate press to stop. Tap Speed to change levels or hold it for Sleep. Sweep requests oscillation. Timer selects one, two or three hours, then clears.',
+    signals:'The lights show the timer setting for five seconds, then speed. The 90° sweep is a command. The drawing does not measure blade speed, head position or airflow.'
   }
 };
 const text=v=>typeof v==='string'&&v.trim();
@@ -99,7 +111,7 @@ export function documentation({device:d}) {
 
 let traces;
 async function readTrace(id) {
-  if(!traces) traces=fetch(new URL('./appliance-traces.json?v=appliances1',import.meta.url))
+  if(!traces) traces=fetch(new URL('./appliance-traces.json?v=panel2',import.meta.url))
     .then(r=>r.ok?r.json():null);
   const all=await traces;
   const t=all?.schema==='leansim.appliance-traces/1'&&all.items?.[id];
@@ -141,20 +153,22 @@ function channel(box,{label,unit,values}) {
     return label+' '+value.textContent;
   };
 }
-function csv(t) {
+function csv(t,fields=[]) {
   const quote=s=>'"'+s.replaceAll('"','""')+'"';
   const labels=t.channels.map(c=>quote('Channel · '+c.label+' ('+c.unit+')'));
+  for(const f of fields) labels.push(quote((f.name==='key_code'?'Input':'Panel')+' · '+f.name));
   const lines=[['sample','time_s',...labels].join(',')];
-  t.channels[0].values.forEach((_,i)=>lines.push([i,Number((i*t.dt_s).toFixed(8)),...t.channels.map(c=>c.values[i])].join(',')));
+  const series=[...t.channels,...fields];
+  t.channels[0].values.forEach((_,i)=>lines.push([i,Number((i*t.dt_s).toFixed(8)),...series.map(c=>c.values[i])].join(',')));
   return lines.join('\r\n')+'\r\n';
 }
-function timeline(box,t,id,urls) {
+function timeline(box,t,id,urls,panel) {
   const n=t.channels[0].values.length, output=node('output');
   const label=node('label',null,'ap-line');
   const slider=node('input');
   slider.id='ap-time'; slider.type='range'; slider.min=0; slider.max=n-1; slider.value=0;
   label.htmlFor=slider.id;
-  label.append(node('span','Sample time'),output);
+  label.append(node('span',panel?'Sample start':'Sample time'),output);
   const time=i=>fmt.format(i*t.dt_s)+' s';
   box.append(node('p',t.caption),label,slider);
   const update=t.channels.map(c=>channel(box,c));
@@ -163,7 +177,9 @@ function timeline(box,t,id,urls) {
     const mark=(t.events??[]).filter(e=>e.i<=i).at(-1);
     current.textContent=mark?mark.label:'Ready';
     output.textContent=time(i)+' / '+time(n-1);
-    slider.setAttribute('aria-valuetext',[time(i),...update.map(fn=>fn(i))].join(', '));
+    const values=update.map(fn=>fn(i));
+    if(panel) values.unshift(panel.sync(i));
+    slider.setAttribute('aria-valuetext',[time(i),...values].join(', '));
   };
   const play=node('button','Play cycle','ap-play');
   play.type='button';
@@ -206,19 +222,21 @@ function timeline(box,t,id,urls) {
       box.append(expander);
     } else box.append(events);
   }
-  box.append(node('p','Playback takes 12 seconds. The clock shows simulated time.','ap-small'));
-  download(box,id+'.csv','Download samples · CSV',csv(t),'text/csv;charset=utf-8',urls);
+  const timing=panel?' Each sample pairs the key input with the panel state returned by that step.':'';
+  box.append(node('p','Playback takes 12 seconds. The clock shows simulated time.'+timing,'ap-small'));
+  download(box,id+'.csv','Download samples · CSV',csv(t,panel?.fields),'text/csv;charset=utf-8',urls);
   return pause;
 }
 export function detail({device:d},left,body) {
   let active=true, stop=null;
   const urls=[];
-  if(traceIds.has(d.id)) {
+  if(d.scope==='manual'&&traceIds.has(d.id)) {
     const box=section(left,'Simulated cycle'), status=node('p','Loading samples…','ap-small');
+    const bind=frontPanel(box,d.id);
     box.append(status);
     readTrace(d.id).then(t=>{
       if(!active) return;
-      stop=timeline(box,t,d.id,urls);
+      stop=timeline(box,t,d.id,urls,bind?.(t));
       status.remove();
     }).catch(()=>{if(active) status.textContent='The sample trace is unavailable.';});
   }
