@@ -1,3 +1,4 @@
+import {kernelir,wireKernelir} from './kernelir.js?v=loop1';
 import {gripperGaps,wireGaps,stateChecks} from './probability.js?v=steps1';
 import {benchmarks,wireBenchmarks} from './benchmarks.js?v=public2';
 import {reportPage,wireReports} from './reports.js?v=systems2';
@@ -22,7 +23,7 @@ const groupNames={'pendulum':'Pendulum period','shared-heat':'Heat transfer','cr
 const groups=[
   ['Getting started',[['start','Quickstart'],['setup','Installation'],['subjects','Explore by subject'],['benchmarks','Public benchmarks'],['robotics','Robotics'],['coverage','Task coverage'],['agents','For agents']]],
   ['Worked projects',[["gpu", "GPU batches"], ["own-task", "Train on your own object"], ["resolution", "Adaptive resolution"], ["motion", "Air and inertia"], ["tabletop", "Tabletop manipulation"], ["cloning", "Behavior cloning"], ["rl", "Train with PPO"], ["materials", "Material accuracy"], ["extend", "Extend LeanSim"]]],
-  ['Physics',[['law-studies','Physical laws'],'pendulum','shared-heat','crystal-modes','flyby','spring-step','kettle']],
+  ['Physics',[['kernelir','KernelIR loops'],['law-studies','Physical laws'],'pendulum','shared-heat','crystal-modes','flyby','spring-step','kettle']],
   ['Simulation',[['gripper-gaps','Gripper gaps'],'bounded-factor','scene-fork','lift-goal','workcell-names','pose-slack','franka-step']],
   ['Learning',['held-control','policy-update']],
   ['Reference',[['state-checks','State checks'],['checks','Formula checks'],['help','Troubleshooting']]]
@@ -314,13 +315,14 @@ function show(move=false){
  const previousFocus=document.activeElement?.id;
  plot?.disconnect();fresh();
  const p=workbook.projects.find(x=>x.id===id);
- doc.innerHTML=(p?projectPage(p,header):r?tutorial(r):({start,setup,'gripper-gaps':()=>gripperGaps(header),'state-checks':()=>stateChecks(header),'law-studies':()=>lawStudies(header),benchmarks:()=>reportPage(header,sub),checks:()=>benchmarks(header,subjects),subjects:()=>directory(sub),agents:()=>agents(sub),robotics,'own-task':()=>ownTask(header),resolution:()=>resolution(header),motion:()=>motion(header),tabletop:()=>tabletop(header),coverage:()=>coverage(header,sub),help})[id]())+pager;
+ doc.innerHTML=(p?projectPage(p,header):r?tutorial(r):({start,setup,kernelir:()=>kernelir(header),'gripper-gaps':()=>gripperGaps(header),'state-checks':()=>stateChecks(header),'law-studies':()=>lawStudies(header),benchmarks:()=>reportPage(header,sub),checks:()=>benchmarks(header,subjects),subjects:()=>directory(sub),agents:()=>agents(sub),robotics,'own-task':()=>ownTask(header),resolution:()=>resolution(header),motion:()=>motion(header),tabletop:()=>tabletop(header),coverage:()=>coverage(header,sub),help})[id]())+pager;
  if(['start','law-studies','shared-heat','checks'].includes(id)){
    doc.querySelector(':scope > .intro').after(equationNote);
  }
  document.title=pages[pos][1]+' · LeanSim user guide';
  if(id==='checks')wireBenchmarks(subjects);
  if(id==='benchmarks')wireReports(sub);
+ if(id==='kernelir')wireKernelir();
  if(id==='law-studies')wireLawStudies();
  if(id==='gripper-gaps')wireGaps();
  pick.value=id;
