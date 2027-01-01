@@ -78,3 +78,14 @@
  .manual .scorecard .score {font-size:1em}
  .manual .scorecard tbody tr:last-child {border-bottom:1px solid var(--line)}
 }
+
+.manual .measurement-filters {display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:18px 0}
+.manual .measurement-filters label {display:grid;gap:5px;font-size:13px;font-weight:550}
+.manual .measurement-filters label:first-child {flex:1 1 200px}
+.manual .measurement-filters :is(input,select) {box-sizing:border-box;width:100%;min-width:0;padding:8px 10px;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;height:42px}
+.manual .measurement-filters output {color:var(--dim);font-size:13px;line-height:42px;font-variant-numeric:tabular-nums}
+.manual .measured table.study-table :is(th,td) {text-align:left;white-space:normal;vertical-align:top;overflow-wrap:anywhere;line-height:1.5}
+.manual .study-table [hidden],.manual .measured [hidden] {display:none!important}
+.manual .study-table th small {display:block;font-weight:400;color:var(--dim);margin-top:3px}
+@media(min-width:736px){.manual .study-table {table-layout:fixed}.manual .study-table th:nth-child(1){width:25%}.manual .study-table th:nth-child(2){width:26%}}
+@media(max-width:735px){.manual .study-table tbody tr td{grid-column:1/-1}.manual .measurement-filters label{flex:1 1 100%}}

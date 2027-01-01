@@ -1,3 +1,4 @@
+import {measurements,studyCount,wireMeasurements} from './measurements.js?v=1';
 import {comparisons as compare} from './head-to-head.js?v=public7';
 import {emps} from './emps-data.js?v=public5';
 import {heat} from './heat-data.js?v=public4';
@@ -9,7 +10,7 @@ import {published as molecules,wirePublished,molpro} from './s66.js?v=modules1';
 import {nonlinear,wireNonlinear} from './nonlinear.js?v=systems1';
 
 const links=key=>'<nav class="action-links" aria-label="Public benchmark datasets">'+
- [['','Overview'],['s66','S66'],['water','Water clusters'],['steels','Matbench steels'],['heat','TCLab'],['emps','EMPS'],['circuit','Circuit'],['tanks','Tanks']].map(([id,label])=>
+ [['','Overview'],['measurements','Measurements ('+studyCount+')'],['s66','S66'],['water','Water clusters'],['steels','Matbench steels'],['heat','TCLab'],['emps','EMPS'],['circuit','Circuit'],['tanks','Tanks']].map(([id,label])=>
   id===key?'<strong aria-current="page">'+label+'</strong>':'<a href="#benchmarks'+(id?'/'+id:'')+'">'+label+'</a>').join('')+'</nav>';
 const lead='https://github.com/materialsproject/matbench/blob/102cff4f2765abf6222348b98e65f65957b6e77e/docs/Leaderboards%20Per-Task/matbench_v0.1_matbench_steels/index.html#L2510-L2530';
 const ds3m='https://arxiv.org/pdf/2611.25274#page=7';
@@ -20,8 +21,8 @@ function overview(header){
  const water=compare.water[5];
  const test=(id,name,subject)=>'<a href="#benchmarks/'+id+'">'+name+' ↗<small>['+subject+']</small></a>';
  const result=(value,method,mark='')=>'<span class="score">'+value+'</span><small>('+method+')'+mark+'</small>';
- return header('Public benchmarks','Overview','LeanSim and baselines','Compare solver time and prediction error. Open a benchmark for the inputs, method and full results.')+
- '<div class="science" id="public-index">'+
+ return header('Public benchmarks','Overview','LeanSim and baselines','Compare solver time and prediction error, or explore '+studyCount+' studies that test models against measurements.')+
+ '<div class="science" id="public-index">'+links('')+
  table('Table 1. Lower is better. Each baseline uses the method shown. An asterisk marks a result chosen after seeing the test errors.',
  ['Benchmark [subject]','LeanSim','Baseline'],
  [[test('s66','S66 · total time','Quantum chemistry'),result(fragment.total.toFixed(1)+' s','Fragment guess'),result(native.total.toFixed(1)+' s','GPU4PySCF')],
@@ -37,7 +38,7 @@ function overview(header){
  '<p><strong>* Model selection.</strong> These are the lowest errors in the linked runs. Before testing we chose the steel ensemble ('+fmt(scores.blend.mean_fold_mae)+' MPa), constant heat loss ('+heat.constant.rmse_K.toFixed(3)+' K) and directional drag ('+fmt(emps.refined.rmse_mm)+' mm).</p>'+
  '<p><strong>Published comparisons.</strong> <sup>1</sup> <a href="'+molpro+'">S66, Table V</a> uses a different method on the same 14k-GOLD reference set. <sup>3</sup> The <a href="'+ds3m+'">DS3M paper, Tables 2 and 4</a>, reports a 20-sample history. <sup>4</sup> <a href="https://doi.org/10.1017/dce.2026.10067">Schoukens et al., Table 6</a>, report validation-selected OLSTM results. We did not rerun these published models. The circuit and tank pages compare LeanSim with controls on the same records.</p>'+
  '<p><strong>Leaderboard.</strong> <sup>2</sup> TabPFN-MatSelect-HYD ranks first in the linked <a href="'+lead+'">Matbench v0.1 steel task snapshot</a>. We have made no leaderboard submission.</p>'+
- '<p>MAE is mean absolute error. RMSE is root mean square error. <a href="#checks">Formula checks ↗</a> cover 36 separate teaching examples.</p></div></div>';
+ '<p>MAE is mean absolute error. RMSE is root mean square error. <a href="#checks">Formula checks ↗</a> cover 36 separate teaching examples.</p></div>'+measurements()+'</div>';
 }
 function waterClusters(header){
  const rows=compare.water;
@@ -204,6 +205,7 @@ function wireMotor(){
  draw();
 }
 export function reportPage(header,slug){
+ if(slug==='measurements')return header('Public benchmarks','Measurements','Tests against measurements','Find a physical prediction and check where it holds.')+'<div class="science">'+links(slug)+measurements(false)+'</div>';
  if(slug==='circuit'||slug==='tanks')return nonlinear((...args)=>header(...args)+links(slug),slug);
  if(slug==='emps')return motor(header);
  if(slug==='heat')return heating(header);
@@ -212,4 +214,4 @@ export function reportPage(header,slug){
  if(slug==='s66')return molecules((...args)=>header(...args)+links('s66'));
  return overview(header);
 }
-export function wireReports(slug){if(slug==='circuit'||slug==='tanks')wireNonlinear(slug);if(slug==='emps')wireMotor();if(slug==='heat')wireHeat();if(slug==='s66')wirePublished();}
+export function wireReports(slug){wireMeasurements();if(slug==='circuit'||slug==='tanks')wireNonlinear(slug);if(slug==='emps')wireMotor();if(slug==='heat')wireHeat();if(slug==='s66')wirePublished();}
