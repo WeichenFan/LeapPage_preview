@@ -551,6 +551,9 @@ async function methodViews(x,v){
 
   function modelView(){
     out.append(p(worked?r.what:r.description,"lead"));
+    if(!worked&&key==="linear.elimination"){
+      out.append(link("Apply this solver to heat, concentration and two-state occupancy ↗","guide.html#science"));
+    }
     if(worked&&key.startsWith("exchange.")){
       out.append(exchangeDemo(key));
       const partner=key==="exchange.euler"?"heun":"euler";
@@ -708,7 +711,8 @@ function normalize(data,solvers,examples,directory){
   }
   for(const item of solvers.entries){
     add({id:item.key,title:item.title,full:item.description||"Source record for "+item.source,item,kind:"operator",revision:solvers.revision},
-      [item.equation,item.limits,item.source,item.scope,(item.facts||[]).join(" ")].join(" "));
+      [item.equation,item.limits,item.source,item.scope,(item.facts||[]).join(" "),
+       item.key==="linear.elimination"?"physics heat chemistry concentration biology two-state occupancy symmetric exchange backward Euler":""].join(" "));
   }
   for(const item of examples){
     add({id:"method."+item.id,title:item.title,full:item.ask,item,kind:"method",revision:solvers.revision},

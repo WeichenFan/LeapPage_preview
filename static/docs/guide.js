@@ -1,3 +1,4 @@
+import {science,wireScience} from './science.js?v=exchange1';
 import {kernelir,wireKernelir} from './kernelir.js?v=loop1';
 import {gripperGaps,wireGaps,stateChecks} from './probability.js?v=steps1';
 import {benchmarks,wireBenchmarks} from './benchmarks.js?v=public2';
@@ -21,7 +22,7 @@ const run='python -m leapsim.examples.kernelir_reach_tube';
 const extra={'leansim[crystal]':"python -m pip install -e '.[crystal]'",'leansim[first-order]':"python -m pip install -e '.[first-order]'",'lap[g4]':"python -m pip install -e './leapharness/leap[g4]'"};
 const groupNames={'pendulum':'Pendulum period','shared-heat':'Heat transfer','crystal-modes':'Crystal vibration','flyby':'Gravitational flyby','spring-step':'Two springs','kettle':'Kettle controller','bounded-factor':'Uncertainty bounds','scene-fork':'Branch a scene','lift-goal':'Lift detection','workcell-names':'Workcell names','pose-slack':'Pose constraints','policy-update':'Policy update','franka-step':'Arm response','held-control':'Action gradients'};
 const groups=[
-  ['Getting started',[['start','Quickstart'],['setup','Installation'],['subjects','Explore by subject'],['benchmarks','Public benchmarks'],['robotics','Robotics'],['coverage','Task coverage'],['agents','For agents']]],
+  ['Getting started',[['start','Quickstart'],['setup','Installation'],['subjects','Explore by subject'],['science','Scientific models'],['benchmarks','Public benchmarks'],['robotics','Robotics'],['coverage','Task coverage'],['agents','For agents']]],
   ['Worked projects',[["gpu", "GPU batches"], ["own-task", "Train on your own object"], ["resolution", "Adaptive resolution"], ["motion", "Air and inertia"], ["tabletop", "Tabletop manipulation"], ["cloning", "Behavior cloning"], ["rl", "Train with PPO"], ["materials", "Material accuracy"], ["extend", "Extend LeanSim"]]],
   ['Physics',[['kernelir','KernelIR loops'],['law-studies','Physical laws'],'pendulum','shared-heat','crystal-modes','flyby','spring-step','kettle']],
   ['Simulation',[['gripper-gaps','Gripper gaps'],'bounded-factor','scene-fork','lift-goal','workcell-names','pose-slack','franka-step']],
@@ -315,7 +316,7 @@ function show(move=false){
  const previousFocus=document.activeElement?.id;
  plot?.disconnect();fresh();
  const p=workbook.projects.find(x=>x.id===id);
- doc.innerHTML=(p?projectPage(p,header):r?tutorial(r):({start,setup,kernelir:()=>kernelir(header),'gripper-gaps':()=>gripperGaps(header),'state-checks':()=>stateChecks(header),'law-studies':()=>lawStudies(header),benchmarks:()=>reportPage(header,sub),checks:()=>benchmarks(header,subjects),subjects:()=>directory(sub),agents:()=>agents(sub),robotics,'own-task':()=>ownTask(header),resolution:()=>resolution(header),motion:()=>motion(header),tabletop:()=>tabletop(header),coverage:()=>coverage(header,sub),help})[id]())+pager;
+ doc.innerHTML=(p?projectPage(p,header):r?tutorial(r):({start,setup,science:()=>science(header),kernelir:()=>kernelir(header),'gripper-gaps':()=>gripperGaps(header),'state-checks':()=>stateChecks(header),'law-studies':()=>lawStudies(header),benchmarks:()=>reportPage(header,sub),checks:()=>benchmarks(header,subjects),subjects:()=>directory(sub),agents:()=>agents(sub),robotics,'own-task':()=>ownTask(header),resolution:()=>resolution(header),motion:()=>motion(header),tabletop:()=>tabletop(header),coverage:()=>coverage(header,sub),help})[id]())+pager;
  if(['start','law-studies','shared-heat','checks'].includes(id)){
    doc.querySelector(':scope > .intro').after(equationNote);
  }
@@ -323,6 +324,7 @@ function show(move=false){
  if(id==='checks')wireBenchmarks(subjects);
  if(id==='benchmarks')wireReports(sub);
  if(id==='kernelir')wireKernelir();
+ if(id==='science')wireScience();
  if(id==='law-studies')wireLawStudies();
  if(id==='gripper-gaps')wireGaps();
  pick.value=id;
