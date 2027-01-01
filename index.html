@@ -7,14 +7,14 @@
 <title>LeanSim: Lean based Agentic Simulator</title>
 <meta name="description" content="Explore physics across 36 subjects. Translate laws into simulations, compare numerical methods and test new models against observations with LeanSim.">
 <meta property="og:title" content="LeanSim: Lean based Agentic Simulator">
-<meta property="og:image" content="https://leansim.org/static/lab/traverse.webp?v=tower55b">
+<meta property="og:image" content="https://leansim.org/static/trials/drop.webp">
 <meta name="theme-color" content="#faf9f6">
 <link rel="icon" href="static/img/brand.svg?v=29" type="image/svg+xml">
 <link rel="stylesheet" href="static/paper/edition.css">
 
 <link rel="stylesheet" href="static/themes/theme.css?v=29">
 <link rel="stylesheet" href="static/lab/film.css?v=tower55b">
-<script defer src="static/lab/film.js?v=tower55b"></script>
+<script defer src="static/trials/experiments.js?v=1"></script>
 <link rel="stylesheet" href="static/research/experiments.css?v=1">
 <link rel="canonical" href="https://leansim.org/">
 <link rel="stylesheet" href="static/bench/edition.css?v=3">
@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="static/paper/index.css?v=flight1">
 <link rel="stylesheet" href="static/paper/orbit.css?v=flight1">
 <link rel="stylesheet" href="static/bench/studies-extra/loader.css?v=flight1">
+<link rel="stylesheet" href="static/trials/experiments.css?v=1">
 </head><body><a class="skip" href="#main">Skip to main content</a>
 <header class="bar bound" id="top">
 <a class="mark" href="./" aria-label="LeanSim home"><svg class="ls-boundary" viewBox="-9 -4 121 121" width="36" height="36" fill="none" focusable="false" aria-hidden="true"><g><path d="M66 21H8V100H87V42" stroke="currentColor" stroke-width="4.25" fill="none"/><circle cx="87" cy="21" r="15.55" fill="#dd3127"/></g></svg>LeanSim</a>
@@ -32,25 +33,59 @@
 </button>
 <a class="manual" href="guide.html">User manual <i aria-hidden="true">↗</i></a></header>
 <main id="main" tabindex="-1"><section id="overview" aria-labelledby="name">
-<div class="panorama">
-  <video id="lab-loop" muted autoplay playsinline loop preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
-  <picture id="lab-cover" aria-hidden="true">
-    <source media="(orientation: portrait) and (max-width: 1024px)" srcset="static/lab/flight-mobile.webp?v=tower55b">
-    <img src="static/lab/traverse.webp?v=tower55b" alt="" width="1920" height="1080" fetchpriority="high">
-  </picture>
+<div class="panorama" id="trials" aria-label="Robot experiments">
+  <div class="exp-art" aria-hidden="true">
+    <img src="static/trials/drop.webp" width="1672" height="941" alt="" fetchpriority="high" class="on">
+    <img src="static/trials/paper.webp" width="1672" height="941" alt="" fetchpriority="low">
+    <img src="static/trials/glass.webp" width="1672" height="941" alt="" fetchpriority="low">
+  </div>
   <div class="prose">
-    <h1 id="name">From molecular dynamics to a robot’s grasp.</h1>
-    <p>LeanSim lets agents turn equations into experiments, compare solvers and test predictions across thousands of simulated worlds.</p>
+    <div class="exp-kicker">01 &nbsp; / &nbsp; Surface tension</div>
+    <h1 id="name">The shape of a drop</h1>
+    <p id="exp-question">Can we predict the outline of a drop before a robot makes it?</p>
     <div class="film-actions">
-      <a class="start" href="#projects">Explore projects <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg></a>
-      <a class="film-open" href="films.html#traverse" aria-label="Watch From towers to atoms with scene descriptions"><span>Watch film</span><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><path d="M2 7V2h5m6 0h5v5M2 13v5h5m6 0h5v-5"/></svg></a>
-      <button hidden type="button" id="transport" aria-controls="lab-loop" aria-label="Play background film">
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M7 4.8v14.4L19 12z"/><path class="pause" d="M6.5 5h3.4v14H6.5zm7.6 0h3.4v14h-3.4z"/></svg>
-      </button>
+      <button type="button" hidden class="start" id="exp-start"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M4 2 18 10 4 18Z"/></svg>Play model</button>
+      <a href="#projects">Explore projects ↓</a>
     </div>
-    <span id="film-summary" class="unseen">A booster settles onto two tower arms. A bright twin-engine jet banks past. A red ring shows the three-second wind forecast. Through a circular opening, the camera enters a robot laboratory, then follows grains, a drop of oil and a wave in a gold crystal back to the tower.</span>
+  </div>
+  <div class="exp-floor">
+    <div class="exp-nav" role="group" aria-label="Choose an experiment">
+      <button aria-pressed="true" type="button"><small>01</small> A drop</button>
+      <button aria-pressed="false" type="button"><small>02</small> Paper bloom</button>
+      <button aria-pressed="false" type="button"><small>03</small> Wet glass</button>
+    </div>
+    <div class="exp-meta"><span>Concept imagery</span><button type="button" id="exp-auto" aria-label="Pause scene changes" hidden>Ⅱ</button></div>
   </div>
 </div>
+<dialog id="exp-lab" aria-labelledby="exp-title">
+  <div class="exp-dialog-head"><span>LeanSim &nbsp; / &nbsp; Interactive models</span><button id="exp-close" type="button" aria-label="Close model">×</button></div>
+  <div class="exp-layout">
+    <div class="exp-visual">
+      <div class="exp-scales" role="group" aria-label="Scale of view">
+        <button type="button">Setup</button><button type="button">Close-up</button><button type="button" aria-pressed="true">Model</button>
+      </div>
+      <figure id="exp-inset" hidden><img alt="" id="exp-shot"><figcaption><small>Concept illustration</small><p id="exp-story"></p></figcaption></figure>
+      <canvas width="1100" height="900" id="exp-screen" role="img" aria-label="Model output"></canvas>
+      <div class="exp-transport"><button type="button" id="exp-play">Pause</button><input id="exp-time" aria-label="Animation position" type="range" min="0" max="1000" value="0"><span id="exp-clock"></span></div>
+    </div>
+    <div class="exp-info">
+      <div class="exp-kicker" id="exp-field"></div><h2 id="exp-title"></h2>
+      <p id="exp-desc"></p>
+      <label for="exp-param"><span id="exp-param-label"></span><output id="exp-value"></output></label>
+      <input id="exp-param" type="range">
+      <div id="exp-readout"></div>
+      <p id="exp-limit"></p>
+      <details><summary>Equations and assumptions</summary><div id="exp-method"></div></details>
+      <details id="exp-match"><summary>Compare a camera contour</summary>
+        <p>Overlay a level side photo with a known pixel scale. Enter the center of the nozzle rim in pixels from the top left. Keep the same 7.5 µL volume, 960 kg/m³ density difference and 0.75 mm rim radius.</p>
+        <input type="file" accept="image/jpeg,image/png,image/webp" id="exp-photo" aria-label="Calibrated side photo"><div id="exp-cal"><label>Pixels per mm<input type="number" min="0.01" step="any" id="exp-ppm"></label><label>Axis x<input type="number" min="0" step="any" id="exp-x"></label><label>Rim y<input type="number" min="0" step="any" id="exp-y"></label></div><button type="button" id="exp-overlay">Overlay photo</button><p id="exp-photo-state" role="status"></p>
+        <p>For a numerical comparison load the extracted contour as a CSV with columns <code>z_mm,left_mm,right_mm</code>. Measure down from the nozzle and across from its axis. Files stay on this device. Import locks the slider for this comparison only. Clearing observations allows another trial. For a blind test, record the prediction independently before viewing data.</p>
+        <input type="file" accept=".csv,text/csv" id="exp-file" aria-label="Measured contour CSV"><p id="exp-score" role="status">No observations loaded.</p><button id="exp-clear" type="button" hidden>Remove observations</button>
+      </details>
+      <button id="exp-next" type="button"></button>
+    </div>
+  </div>
+</dialog>
 <div class="bound">
 <div class="ways" aria-label="What you can do with LeanSim">
 <a href="equations.html#ohmic_heater"><h3>Explore a law <i>↗</i></h3><p>Reverse the current through a heater. What changes and what stays the same?</p></a>
