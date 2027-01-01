@@ -1,6 +1,6 @@
 import {sample,table,details} from './shared.js';
 
-const rev='974a4cf767da53f4a03ec50fffa94d2fe9c69cf1';
+const rev='5c38a5c9bb00102808a7417f1770bfc634d513b9';
 const link=(file,label)=>`<a href="https://github.com/WeichenFan/LeanSim/blob/${rev}/${file}">${label}</a>`;
 const proof=(name,label=name)=>link('lean/LeapLib/Science/'+name+'.lean',label);
 const setup=`git clone https://github.com/WeichenFan/LeanSim.git
@@ -40,7 +40,17 @@ const check=`PYTHONPATH=. python -m unittest tests.core.test_science_exchange te
 PYTHONPATH=. python tests/core/exchange_proof.py > lean/ExchangeCheck.lean
 (cd lean && lake env lean ExchangeCheck.lean)`;
 
+const foundations=new Set(["dynamics.impulse_work","chemistry.isotope_mean","biology.area_density","dynamics.damping_power","chemistry.partial_pressure","biology.mixture_variance","uncertainty.spectral_variance","chemistry.reversible_pair","biology.mean_contrast"]);
 const methods=[
+  ["dynamics.impulse_work","Impulse and kinetic work","Science.ImpulseLedger","Mass m in kg, signed initial velocity u in m/s, force F in N and time h in s. J = F h, v = u + J/m, W = J (u+v)/2. Constant net force in one dimension. Excludes variable mass and contact impulse estimation."],
+  ["chemistry.isotope_mean","Binary isotope mass","Science.BinaryMoments","Two isotope masses a, b in u and the first isotope atom fraction p. M = p a + (1−p)b. Two isotopes only. A sample mean does not establish a standard atomic weight."],
+  ["biology.area_density","Density from surveyed area","Science.CategoryCounts","Nonnegative aggregate count estimate n and two disjoint sampled areas a, b in m². D = n/(a+b). Use equal detection and compatible count definitions. Does not correct sampling bias or infer a mechanism."],
+  ["dynamics.damping_power","Power of viscous damping","Science.DampedMotion","Damping coefficient b in kg/s and signed velocity v in m/s. F = −b v, P = F v. Instantaneous contribution of a single linear damper. No integrator or full energy trajectory."],
+  ["chemistry.partial_pressure","Partial pressures of an ideal gas pair","Science.IdealMixture","Amounts a, b in mol, supplied positive RT in J/mol and common volume V in m³. p₁ = a RT/V, p₂ = b RT/V, p = p₁+p₂. Common absolute temperature. RT is supplied in SI. Excludes nonideal interactions and gauge pressure."],
+  ["biology.mixture_variance","Two-group population variance","Science.BinaryMoments","Aggregate means a, b in s, population variances x, y in s² and first-group share p. μ = p a + (1−p)b, V = p x + (1−p)y + p(1−p)(a−b)². Mixture moments on the same scale. Group variances are population moments."],
+  ["uncertainty.spectral_variance","Two-level spectral moments","Science.BinaryMoments","Two eigenvalues a, b in one declared unit and probability p of the first outcome. μ = p a + (1−p)b, V = p(1−p)(a−b)². Input probabilities are supplied. This does not diagonalize an operator or prepare a state."],
+  ["chemistry.reversible_pair","Implicit reversible exchange","Science.ReversibleExchange","Initial amounts A, B in mol, forward and reverse rates a, b in 1/s and duration h in s. A′ = (A + h b(A+B))/(1+h(a+b)), B′ = (B + h a(A+B))/(1+h(a+b)). One backward Euler step for a closed pair with constant rates. Stability does not give a small discretization error."],
+  ["biology.mean_contrast","Uncertainty of a difference of means","Science.CovarianceBounds","Variances x, y in s², effective sizes n, m and covariance c of the two means in s². V = x/n + y/m − 2c, c² n m ≤ x y. Marginal mean variances must be x/n and y/m. Overlap counts alone do not determine covariance. The determinant guard is rounded on device."],
   ["thermal.heated_cells","Heat in three cells","Science.ThermalBalance","Solve the backward Euler balance with three prescribed cell energies. Each capacity and conductance is one in SI units."],
   ["thermal.radiation","Radiative heat exchange","Science.Radiation","Transfer h k (T₁⁴ − T₂⁴) between bodies. The time-step guard limits temperature crossing in the exact model."],
   ["circuits.charge_jump","Capacitance change","Science.Capacitor","Hold charge Q fixed. The final voltage is Q/C₂ and the energy change is Q²(1/C₂ − 1/C₁)/2."],
@@ -67,7 +77,9 @@ function methodsPage(header,sub){
     `<a href="${methodURL(key)}">${name}</a>`,`<code>${key}</code>`,
     key===partial?'Rounding open¹':'Lean + GPU'
   ]));
-  const list=`<section><h3>Method index</h3>${index}
+  const list=`<section><h3>Method index</h3>
+    <p>${link('docs/science_foundations.md','Compare two populations with the same mean and variance')} · ${link('docs/science_sources.md','Course references and textbook credits')}</p>
+    ${index}
     <p>Lean + GPU covers the one-step graph, guards, declared identities, rounding bounds, PTX and finite device examples. These checks assume the stated floating-point model and faithful driver translation.</p>
     <p>¹ The angle interface has a checked real equation and device examples. Its rounding proof remains open. For a checked kernel using supplied components, see <a href="#science/acoustics.phasor_transfer">phase components</a>.</p>
     <p>The biology entries operate on aggregate measurements. They cannot establish a causal mechanism or recover unobserved pairing.</p>
@@ -86,7 +98,7 @@ python -m tests.core.science_proof ${key} > MethodCheck.lean
   return description+`<section><nav class="mini-nav"><a href="#science/methods">All methods</a>
     ${link('leapcore/methods/'+key.replace('.','/')+'.py','KernelIR builder')}
     ${link('lean/LeapLib/'+module.replace('.','/')+'.lean','Lean equations')}
-    ${link('docs/science_methods.md','Input order and units')}</nav>
+    ${link(foundations.has(key)?'docs/science_foundations.md':'docs/science_methods.md','Input order and units')}</nav>
     <h3>Inspect the calculation</h3>
     <p>Run from the repository root with the pinned Lean toolchain and Mathlib. GitHub links require repository access.</p>
     ${details('Install this revision',sample('Shell',setup))}
