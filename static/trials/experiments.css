@@ -88,3 +88,8 @@ body:has(#exp-lab[open]){overflow:hidden}
 #exp-lab details summary::after{color:#a3e1ed}
 #exp-lab button:disabled{opacity:.65;cursor:default}
 #exp-lab details code{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:720px){.exp-art img:nth-child(2){object-position:54% 50%}}
+#exp-lab #exp-control{font-size:.86rem;border:1px solid #93aeb277;border-radius:6px;padding:.48rem .7rem;margin:.55rem 0 .1rem}
+#exp-lab #exp-control[aria-pressed=true]{background:#284251}
+#trials.paper-active::after{background:linear-gradient(180deg,#020509be,transparent 23%,transparent 60%,#020405f7),linear-gradient(90deg,#030508e3,#06090d85 35%,transparent 55%)}
+@media(max-width:720px){#trials.paper-active .exp-art img{object-position:54% 48%}#trials.paper-active::after{background:linear-gradient(180deg,#020509b8,transparent 26%,transparent 47%,#06080a 67%)}}

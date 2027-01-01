@@ -40,12 +40,12 @@ const scenes=[
   label:'Surface tension',input:[24,72,1,32],unit:'mN/m',
   limit:'These inputs are examples. The experimental test needs density and tension from a water–ethanol molecular simulation, then a separate camera image.',
   method:'<p>The Young–Laplace balance is γ(1/R₁ + 1/R₂) = Δp₀ − Δρgz, with z measured upward from the lowest point. We integrate the axisymmetric profile and vary apex curvature to match 7.5 µL at a pinned 0.75 mm rim. Density difference is fixed at 960 kg/m³. The animation sweeps tension through a series of static equilibria.</p><p>For each mixture, estimate liquid and vapor densities and surface tension independently. In a periodic slab with two interfaces, γ = Lᶻ ⟨Pᶻᶻ − (Pˣˣ + Pʸʸ)/2⟩ / 2. Freeze these inputs before comparing the predicted outline with a side view.</p><a href="https://cmpj2.icmp.lviv.ua/index.php/cmpj/article/view/57">Mixture simulations</a> · <a href="https://www.sciencedirect.com/science/article/pii/S002197971500466X">Pendant drops</a>'},
- {key:'paper',title:'A paper bloom',field:'Wetting and folding',
-  question:'How fast will water open a flower folded from plain white paper?',
-  desc:'A drop spreads from the center. When the wet front reaches a crease, the fold begins to relax. Move the crease farther away and watch the delay.',
-  label:'Distance to crease',input:[3,11,.5,7],unit:'mm',
-  limit:'An illustrative wetting model for plain, uncoated paper. The front speed and fold response still need measurements on the same sheet.',
-  method:'<p>Assume radial wicking with distance squared x² = Kt, K = 24 mm²/s. Each of eight identical folds stays at 78° above horizontal until water arrives. The angle then relaxes exponentially toward zero with a 1.4 s time constant. The dashed outline marks the dry control. Blue indicates wetting up to the creases. The paper stays white.</p><p>Each flap is 0.85 times the crease radius. The model omits contact between petals, paper grain and gravity. The test compares wet-front arrival and opening angle against a dry sample.</p><a href="https://science.anu.edu.au/engagement/science-lab-experiments-home-school/fun-magic-flowers">Paper and water experiment</a>'},
+ {key:'paper',title:'Two drops on paper',field:'Wicking and pH',
+  question:'How does a clear drop turn a blue spot pink?',
+  desc:'The robot starts with a flat sheet of white paper. First it adds a blue-violet red cabbage indicator. Then it adds a clear acidic drop at the same spot. The center turns pink as the acid spreads.',
+  label:'Time between drops',input:[1,7,.25,3],unit:'s',
+  limit:'This model illustrates a possible color response. The spreading rates and colors need calibration on real paper.',
+  method:'<p>Start with dry white paper. At 1 s, the indicator lands. After a delay Δ, a second drop lands. We model each radius as √(K × elapsed time since contact), with zero radius before contact. We use K = 24 mm²/s for the indicator and 16 mm²/s for the acid. The pink area lies inside both fronts.</p><p>The control substitutes neutral water. We assume no pink change in that case. The model omits dilution, finite drop volume and paper grain direction. Test it by filming both runs under the same lighting and comparing the two radii against time and a pH color reference.</p><a href="https://www.acs.org/education/activities/red-cabbage-indicator.html">American Chemical Society · Red cabbage indicator</a>'},
  {key:'glass',title:'A grip on glass',field:'Contact and friction',
   question:'Can a longer squeeze keep a wet glass plate from slipping?',
   desc:'A ledge supports the glass while the pads squeeze. The ledge retracts as the pads lift. The red mark tracks slip relative to the pads.',
@@ -58,7 +58,7 @@ const hero=document.getElementById('trials'), buttons=[...hero.querySelectorAll(
 const scaleButtons=[...modal.querySelectorAll('.exp-scales button')];
 const shots=[
  [['lab','A robot prepares water–ethanol mixtures. Reserve one composition for a prediction before revealing its camera image.'],['surface','Start with water. In the mixture, count ethanol molecules near the interface and in the bulk. Use the simulated stress difference to estimate surface tension.']],
- [['paper','Dispense water at the center of a plain paper flower. Film identical dry folds beside it and track their angles.'],['fibers','Water advances through gaps between cellulose fibers. Test whether the fold starts to open when water reaches its crease.']],
+ [['sheet','A blue-violet indicator drop hangs above dry white paper. A second pipette will deliver clear acid to the same spot.'],['wicking','Liquid enters the spaces between cellulose fibers. The local acidity changes the color of the indicator. Is the pink edge behind the wet edge?']],
  [['glass','Grip opposite faces above a ledge. Vary the hold time, then withdraw the ledge as the pads rise. Track the red mark.'],['film','Water drains through gaps in the pads. Compare the wet and dry trials at the same hold time to separate drainage from rubber deformation.']]
 ];
 function view(scale){
@@ -79,9 +79,17 @@ function automatic(on){
  $('auto').setAttribute('aria-label',on?'Pause scene changes':'Resume scene changes');
  if(on)timer=setInterval(()=>{if(!modal.open&&!document.hidden&&scrollY<hero.clientHeight*.8&&!hero.contains(document.activeElement))select((index+1)%3)},11000);
 }
+let photos=[];
 function select(i){
+ photos.forEach(clearTimeout);photos=[];
+ hero.classList.toggle('paper-active',i===1);
  index=i;const s=scenes[i];
  art.forEach((x,k)=>x.classList.toggle('on',i===k));
+ if(i===1&&!reduced.matches){
+  [3,4].forEach((shot,k)=>photos.push(setTimeout(()=>{
+   art.forEach((x,j)=>x.classList.toggle('on',j===shot));
+  },[2800,5650][k])));
+ }
  buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
  hero.querySelector('.exp-kicker').textContent='0'+(i+1)+'  /  '+s.field;
  document.getElementById('name').textContent=s.title;
@@ -139,34 +147,55 @@ function drawDrop(u,v){
  text('Model   '+p.z.toFixed(3)+' mm',55,838,cyan,30);text(observations?'●   Camera edges':'– –   Reference',1045,838,observations?'#ff8977':amber,27,'right');
  $('readout').textContent='Final height   '+drop(v).z.toFixed(3)+' mm';
 }
-function paperState(t,d){
- const arrival=d*d/24,theta=78*Math.exp(-Math.max(0,t-arrival)/1.4);
- return {arrival,theta,wet:Math.sqrt(24*t)};
+function paperState(t,delay,water=false){
+ const wet=Math.sqrt(24*Math.max(0,t-1));
+ return {wet,pink:water?0:Math.min(wet,Math.sqrt(16*Math.max(0,t-1-delay)))};
+
 }
-function drawPaper(u,d){
- const t=10*u,{arrival,theta,wet}=paperState(t,d),a=theta*pi/180;
- base('Fold relaxation',t.toFixed(2)+' s');
- const project=(x,y,z)=>[550+25*x,490+25*(y*.61-z*.79)];
- const point=(r,b,z=0)=>project(r*Math.cos(b),r*Math.sin(b),z);
- const center=Array.from({length:8},(_,i)=>point(d/Math.cos(pi/8),pi/8+i*pi/4));
- const light=grad(0,240,90,450,['#a4b3c0','#f7f7f4','#bcc6c6']);
- const face=(i,angle)=>{
-  const b=i*pi/4, tip=(length,delta)=>point(Math.hypot(d+length*Math.cos(angle),delta),b+Math.atan2(delta,d+length*Math.cos(angle)),length*Math.sin(angle));
-  return [center[(i+7)%8],tip(.51*d,-.34*d),tip(.85*d,0),tip(.51*d,.34*d),center[i]];
- };
- function flap(i){
-  const pts=face(i,a);
-  const f=grad(...pts[0],pts[3][0]-pts[0][0],pts[3][1]-pts[0][1],['#9baab5','#ffffff','#c9d4dc']);
-  fill(pts,f);stroke(pts,'#8294a5',1.3);
-  stroke([pts[2],point(d,i*pi/4)],'#65758158',1.3);
-  stroke(face(i,78*pi/180),'#f7bb737a',2,[6,5]);
+let grain,waterOnly=false;
+$('control').onclick=()=>{
+ waterOnly=!waterOnly;
+ $('control').setAttribute('aria-pressed',String(waterOnly));
+ $('control').textContent=waterOnly?'Use acid for the second drop':'Use water for the second drop';
+ view(2);stop();paint(reduced.matches?1:0);if(!reduced.matches)play();
+};
+function drawPaper(u,delay){
+ const t=10*u,{wet,pink}=paperState(t,delay,waterOnly),scale=17;
+ base(t<1?'White paper':t<1+delay?'01   Blue-violet indicator':waterOnly?'02   Neutral water':'02   Clear acid',t.toFixed(2)+' s');
+ const cx=550,cy=443;
+ rect(108,146,890,605,'#03060e');
+ rect(105,139,890,604,'#abbbdb');
+ rect(105,139,890,601,grad(105,139,490,530,['#ffffff','#f4f3ee','#dedfdd']));
+ function disk(r,stops){
+  if(!r)return;
+  const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r*scale);
+  stops.forEach(([u,c])=>g.addColorStop(u,c));
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r*scale,0,2*pi);ctx.fill();
  }
- [5,6,7].forEach(flap);fill(center,light);[4,0,3,2,1].forEach(flap);
- const path=Array.from({length:121},(_,i)=>point(Math.min(wet,d),i*pi/60));
- fill(path,'#3ebdd555');stroke(path,'#008baa',3);
- text('Fold   '+theta.toFixed(1)+'°',55,838,white,31);
- text(t<arrival?'Water advancing':'Crease reached',1045,838,cyan,28,'right');
- $('readout').textContent='Water reaches the fold in '+arrival.toFixed(2)+' s';
+ disk(wet,[[0,'#47289a'],[.85,'#273b9f'],[.97,'#4649a3'],[1,'#6864b260']]);
+ disk(pink,[[0,'#ff759c'],[.58,'#f22e78'],[.88,'#d81470'],[1,'#ad217c']]);
+ if(!grain){
+  grain=document.createElement('canvas');grain.width=890;grain.height=601;
+  const pen=grain.getContext('2d');let seed=47;
+  const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+  for(let i=0;i<42000;i++){
+   const x=rand()*890,y=rand()*601,theta=rand()*2*pi,l=1+rand()*6;
+   pen.strokeStyle=i%2?'#ffffff23':'#0014381c';pen.beginPath();pen.moveTo(x,y);
+   pen.lineTo(x+l*Math.cos(theta),y+l*Math.sin(theta));pen.stroke();
+  }
+ }
+ ctx.drawImage(grain,105,139);
+ const timeLeft=t<1?1-t:1+delay-t;
+ if(timeLeft>0&&timeLeft<=1){
+  const r=15+12*timeLeft;
+  const bead=ctx.createRadialGradient(cx-6,cy-6,1,cx,cy,r);
+  bead.addColorStop(0,'#ffffff');bead.addColorStop(.24,t<1?'#585acf':'#efeff799');bead.addColorStop(1,t<1?'#190e5f':'#91a6cc99');
+  ctx.beginPath();ctx.arc(cx,cy,r,0,2*pi);ctx.fillStyle=bead;ctx.fill();
+ }
+ stroke([[134,700],[219,700]],'#263747',4);text('5 mm',134,681,'#263747',21);
+ text('Indicator   '+wet.toFixed(1)+' mm',55,838,cyan,30);
+ text('Pink radius   '+pink.toFixed(1)+' mm',1045,838,'#ff95bc',30,'right');
+ $('readout').textContent=t<1?'Dry white paper':t<1+delay?'Indicator spreading':waterOnly?'Water control · no pink predicted':'Blue rim   '+(wet-pink).toFixed(2)+' mm';
 }
 function gripState(hold){
  const h=1e6/Math.sqrt(1/(25e-6)**2+4*2*hold/(3*pi*.001*.01**4));
@@ -230,6 +259,8 @@ function openScene(i){
  screen.setAttribute('aria-label',d.title+' · '+d.desc);
  modal.querySelectorAll('details').forEach(x=>x.open=false);
  $('match').hidden=i!==0;
+ waterOnly=false;$('control').hidden=i!==1;$('control').setAttribute('aria-pressed','false');
+ $('control').textContent='Use water for the second drop';
  [param.min,param.max,param.step,param.value]=d.input;
  if(!modal.open)modal.showModal();
  if(/^https?:$/.test(location.protocol))history.replaceState(history.state,'','#'+d.key+'-experiment');
@@ -301,8 +332,10 @@ const linkedScene=()=>scenes.findIndex(s=>location.hash==='#'+s.key+'-experiment
 addEventListener('hashchange',()=>{
  const i=linkedScene();
  if(i>=0)openScene(i);
- else if(modal.open)modal.close();
+ else {if(modal.open)modal.close();if(location.hash==='#paper'){automatic(false);select(1)}}
 });
 const fromLink=linkedScene();
-if(fromLink>=0)openScene(fromLink);else automatic(rotate);
+if(fromLink>=0)openScene(fromLink);
+else if(location.hash==='#paper'){automatic(false);select(1)}
+else automatic(rotate);
 })();

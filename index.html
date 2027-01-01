@@ -14,7 +14,7 @@
 
 <link rel="stylesheet" href="static/themes/theme.css?v=29">
 <link rel="stylesheet" href="static/lab/film.css?v=tower55b">
-<script defer src="static/trials/experiments.js?v=1"></script>
+<script defer src="static/trials/experiments.js?v=2"></script>
 <link rel="stylesheet" href="static/research/experiments.css?v=1">
 <link rel="canonical" href="https://leansim.org/">
 <link rel="stylesheet" href="static/bench/edition.css?v=3">
@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="static/paper/index.css?v=flight1">
 <link rel="stylesheet" href="static/paper/orbit.css?v=flight1">
 <link rel="stylesheet" href="static/bench/studies-extra/loader.css?v=flight1">
-<link rel="stylesheet" href="static/trials/experiments.css?v=1">
+<link rel="stylesheet" href="static/trials/experiments.css?v=2">
 </head><body><a class="skip" href="#main">Skip to main content</a>
 <header class="bar bound" id="top">
 <a class="mark" href="./" aria-label="LeanSim home"><svg class="ls-boundary" viewBox="-9 -4 121 121" width="36" height="36" fill="none" focusable="false" aria-hidden="true"><g><path d="M66 21H8V100H87V42" stroke="currentColor" stroke-width="4.25" fill="none"/><circle cx="87" cy="21" r="15.55" fill="#dd3127"/></g></svg>LeanSim</a>
@@ -36,8 +36,10 @@
 <div class="panorama" id="trials" aria-label="Robot experiments">
   <div class="exp-art" aria-hidden="true">
     <img src="static/trials/drop.webp" width="1672" height="941" alt="" fetchpriority="high" class="on">
-    <img src="static/trials/paper.webp" width="1672" height="941" alt="" fetchpriority="low">
+    <img src="static/trials/sheet.webp" width="1672" height="941" alt="" fetchpriority="low">
     <img src="static/trials/glass.webp" width="1672" height="941" alt="" fetchpriority="low">
+    <img src="static/trials/indigo.webp" alt="" fetchpriority="low">
+    <img src="static/trials/reaction.webp" alt="" fetchpriority="low">
   </div>
   <div class="prose">
     <div class="exp-kicker">01 &nbsp; / &nbsp; Surface tension</div>
@@ -51,7 +53,7 @@
   <div class="exp-floor">
     <div class="exp-nav" role="group" aria-label="Choose an experiment">
       <button aria-pressed="true" type="button"><small>01</small> A drop</button>
-      <button aria-pressed="false" type="button"><small>02</small> Paper bloom</button>
+      <button aria-pressed="false" type="button"><small>02</small> Color on paper</button>
       <button aria-pressed="false" type="button"><small>03</small> Wet glass</button>
     </div>
     <div class="exp-meta"><span>Concept imagery</span><button type="button" id="exp-auto" aria-label="Pause scene changes" hidden>Ⅱ</button></div>
@@ -73,6 +75,7 @@
       <p id="exp-desc"></p>
       <label for="exp-param"><span id="exp-param-label"></span><output id="exp-value"></output></label>
       <input id="exp-param" type="range">
+      <button id="exp-control" type="button" aria-pressed="false" hidden>Use water for the second drop</button>
       <div id="exp-readout"></div>
       <p id="exp-limit"></p>
       <details><summary>Equations and assumptions</summary><div id="exp-method"></div></details>
