@@ -1,6 +1,6 @@
 import {sample,table,details} from './shared.js';
 
-const rev='0c2f9843accf0c9dd2571bb75e9a6e73dec9224a';
+const rev='974a4cf767da53f4a03ec50fffa94d2fe9c69cf1';
 const link=(file,label)=>`<a href="https://github.com/WeichenFan/LeanSim/blob/${rev}/${file}">${label}</a>`;
 const proof=(name,label=name)=>link('lean/LeapLib/Science/'+name+'.lean',label);
 const setup=`git clone https://github.com/WeichenFan/LeanSim.git
@@ -40,10 +40,68 @@ const check=`PYTHONPATH=. python -m unittest tests.core.test_science_exchange te
 PYTHONPATH=. python tests/core/exchange_proof.py > lean/ExchangeCheck.lean
 (cd lean && lake env lean ExchangeCheck.lean)`;
 
-export function science(header){
+const methods=[
+  ["thermal.heated_cells","Heat in three cells","Science.ThermalBalance","Solve the backward Euler balance with three prescribed cell energies. Each capacity and conductance is one in SI units."],
+  ["thermal.radiation","Radiative heat exchange","Science.Radiation","Transfer h k (T₁⁴ − T₂⁴) between bodies. The time-step guard limits temperature crossing in the exact model."],
+  ["circuits.charge_jump","Capacitance change","Science.Capacitor","Hold charge Q fixed. The final voltage is Q/C₂ and the energy change is Q²(1/C₂ − 1/C₁)/2."],
+  ["acoustics.phasor_transfer","Two layers with phase components","Science.AcousticTransfer","Supply the real and imaginary parts of two phase factors. For (c,s) and (d,t), signed intensity scales by (c² + s²)(d² + t²). The kernel bound starts at these inputs."],
+  ["acoustics.transfer","Two layers with angles","Science.AcousticTransfer","The exact trigonometric model preserves signed intensity. The floating-point model lacks a bound for device sine and cosine."],
+  ["chemistry.inventory","Balanced inventory","Chemistry.Extent","Apply four simultaneous reaction extents to seven amounts. Each column conserves the specified element and charge totals."],
+  ["chemistry.shared_reactant","Shared reactant","Chemistry.SharedReactant","For withdrawals x and y from r mol, check the combined budget x + y ≤ r. Checking each withdrawal separately can overspend."],
+  ["chemistry.decay_split","Split decay step","Chemistry.Decay","Compare two backward Euler factors with one longer step. For positive durations and rate k, splitting gives a smaller remaining fraction."],
+  ["chemistry.dilution","Changing volume","Chemistry.Dilution","Update amounts by the column (−1, 2, −1), then divide by the final volume. Solvent changes the volume."],
+  ["chemistry.quotient","Reaction quotient","Chemistry.Equilibrium","Evaluate the dimensionless ideal quotient for A + B ⇌ C at a supplied extent. The extent is an input."],
+  ["biology.clock_duration","Clock alignment","Science.PairedMeasurement","Convert two ordered ticks to a signed duration using a common slope and the difference of the two clock offsets."],
+  ["biology.baseline_variance","Shared baseline","Science.PairedMeasurement","A shared baseline cancels in a difference. Two uncorrelated copies add twice the baseline variance under the stated covariance assumptions."],
+  ["biology.weighted_delay","Weighted deletion","Science.WeightedDelay","Compare a retained mean with the combined mean obtained from both group weights. Marginal counts alone cannot supply the paired means."],
+  ["biology.window_contrast","Matched windows","Science.PairedMeasurement","Subtract two endpoint changes. First check the population, endpoints, units, clock and window with contrast_inputs. The graph receives only the four times."]
+];
+const methodURL=key=>'#science/'+key;
+const partial='acoustics.transfer';
+function methodsPage(header,sub){
+  const item=methods.find(row=>row[0]===sub);
+  const description=header('LeapCore','Physics, chemistry and biology',
+    item?item[1]:'Check a scientific method',
+    item?item[3]:'Choose a calculation to inspect the equation, generate the Lean check and test the compiled GPU kernel on its examples.');
+  const index=table(['Method','KernelIR key','Verification'],methods.map(([key,name])=>[
+    `<a href="${methodURL(key)}">${name}</a>`,`<code>${key}</code>`,
+    key===partial?'Rounding open¹':'Lean + GPU'
+  ]));
+  const list=`<section><h3>Method index</h3>${index}
+    <p>Lean + GPU covers the one-step graph, guards, declared identities, rounding bounds, PTX and finite device examples. These checks assume the stated floating-point model and faithful driver translation.</p>
+    <p>¹ The angle interface has a checked real equation and device examples. Its rounding proof remains open. For a checked kernel using supplied components, see <a href="#science/acoustics.phasor_transfer">phase components</a>.</p>
+    <p>The biology entries operate on aggregate measurements. They cannot establish a causal mechanism or recover unobserved pairing.</p>
+    <p><a href="#science">Return to the exchange tutorial</a> · ${link('docs/adding_methods.md','Add a method')}</p></section>`;
+  if(!item)return description+list;
+  const [key,,module]=item;
+  const checkGraph=`python -m leapcore.kernelir show ${key} --view kernelir
+python -m leapcore.kernelir show ${key} --view cuda
+(cd lean && lake build LeapLib.Compiler.KernelIRRefinement LeapLib.${module})
+python -m tests.core.science_proof ${key} > MethodCheck.lean
+(cd lean && lake env lean ../MethodCheck.lean)`;
+  const run=`python -m leapcore.kernelir verify ${key} --fresh --device-cases`;
+  const gpu=key===partial?
+    `<p>The strict check below is expected to stop before launch. To supply phase components directly, use <a href="#science/acoustics.phasor_transfer">acoustics.phasor_transfer</a>. Include upstream trigonometric error separately.</p>`:
+    `<p>With CUDA and CuPy available, run one step. The check requires a Lean proof and matching compiled PTX. It then compares the valid rows with the CPU graph and checks that one out-of-range row is rejected.</p>`;
+  return description+`<section><nav class="mini-nav"><a href="#science/methods">All methods</a>
+    ${link('leapcore/methods/'+key.replace('.','/')+'.py','KernelIR builder')}
+    ${link('lean/LeapLib/'+module.replace('.','/')+'.lean','Lean equations')}
+    ${link('docs/science_methods.md','Input order and units')}</nav>
+    <h3>Inspect the calculation</h3>
+    <p>Run from the repository root with the pinned Lean toolchain and Mathlib. GitHub links require repository access.</p>
+    ${details('Install this revision',sample('Shell',setup))}
+    ${sample('Shell',checkGraph)}
+    <h3>Check the compiled step</h3>${gpu}${sample('Shell',run)}
+    <p>On success, <code>one_step</code> gives an absolute error bound for each state. <code>bit_matches</code> counts equal FP64 bit patterns on the examples. The comparison uses absolute and relative tolerances of 10⁻¹³.</p>
+    <p>A floating-point guard can pass near an exact boundary. For example, 1 + 2⁻⁵⁴ rounds to 1 in binary64. With 1 mol available, taking 1 and then 2⁻⁵⁴ leaves a negative remainder. Check the exact inequality or include a rounding margin when that distinction matters.</p>
+    </section>`+list;
+}
+
+export function science(header,sub){
+  if(sub)return methodsPage(header,sub);
   return header('LeapCore','Physics, chemistry and biology','One exchange equation, three models',
     'A hot body cools as its neighbor warms. The same equation describes two concentrations or two state probabilities when the rates in both directions agree. Try one second of exchange, then check what the model conserves.')+
-  `<section><h3>Run one step</h3>
+  `<section><nav class="mini-nav"><a href="#science/methods">Browse scientific methods</a><a href="#science/chemistry.inventory">Check a GPU kernel in Lean</a></nav><h3>Run one step</h3>
   <p>You can explore the time step here and inspect the <a href="equations.html#linear.elimination">two-row solver</a> without installing anything. To open the GitHub source links or clone LeanSim, sign in with an account that has repository access.</p>
   <p>The Python examples use ${link('docs/science_exchange.md','LeanSim revision '+rev.slice(0,7))} on Linux with Python 3.10 or newer.</p>
   ${details('Install this revision',sample('Shell',setup))}
@@ -91,6 +149,7 @@ export function science(header){
 
 export function wireScience(){
   const input=document.getElementById('science-steps');
+  if(!input)return;
   function draw(){
     const n=2**Number(input.value);
     const discrete=(1+1/n)**(-n), exact=Math.exp(-1);

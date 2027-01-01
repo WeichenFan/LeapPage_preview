@@ -1,4 +1,4 @@
-import {science,wireScience} from './science.js?v=exchange2';
+import {science,wireScience} from './science.js?v=science3';
 import {kernelir,wireKernelir} from './kernelir.js?v=loop1';
 import {gripperGaps,wireGaps,stateChecks} from './probability.js?v=steps1';
 import {benchmarks,wireBenchmarks} from './benchmarks.js?v=public2';
@@ -316,7 +316,7 @@ function show(move=false){
  const previousFocus=document.activeElement?.id;
  plot?.disconnect();fresh();
  const p=workbook.projects.find(x=>x.id===id);
- doc.innerHTML=(p?projectPage(p,header):r?tutorial(r):({start,setup,science:()=>science(header),kernelir:()=>kernelir(header),'gripper-gaps':()=>gripperGaps(header),'state-checks':()=>stateChecks(header),'law-studies':()=>lawStudies(header),benchmarks:()=>reportPage(header,sub),checks:()=>benchmarks(header,subjects),subjects:()=>directory(sub),agents:()=>agents(sub),robotics,'own-task':()=>ownTask(header),resolution:()=>resolution(header),motion:()=>motion(header),tabletop:()=>tabletop(header),coverage:()=>coverage(header,sub),help})[id]())+pager;
+ doc.innerHTML=(p?projectPage(p,header):r?tutorial(r):({start,setup,science:()=>science(header,sub),kernelir:()=>kernelir(header),'gripper-gaps':()=>gripperGaps(header),'state-checks':()=>stateChecks(header),'law-studies':()=>lawStudies(header),benchmarks:()=>reportPage(header,sub),checks:()=>benchmarks(header,subjects),subjects:()=>directory(sub),agents:()=>agents(sub),robotics,'own-task':()=>ownTask(header),resolution:()=>resolution(header),motion:()=>motion(header),tabletop:()=>tabletop(header),coverage:()=>coverage(header,sub),help})[id]())+pager;
  if(['start','law-studies','shared-heat','checks'].includes(id)){
    doc.querySelector(':scope > .intro').after(equationNote);
  }
