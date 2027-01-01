@@ -44,7 +44,8 @@ export function science(header){
   return header('LeapCore','Physics, chemistry and biology','One exchange equation, three models',
     'A hot body cools as its neighbor warms. The same equation describes two concentrations or two state probabilities when the rates in both directions agree. Try one second of exchange, then check what the model conserves.')+
   `<section><h3>Run one step</h3>
-  <p>Use Python 3.10 or newer on Linux. This chapter uses ${link('docs/science_exchange.md','revision '+rev.slice(0,7))}. Start from a fresh checkout if your installation predates these modules.</p>
+  <p>You can explore the time step here and inspect the <a href="equations.html#linear.elimination">two-row solver</a> without installing anything. To open the GitHub source links or clone LeanSim, sign in with an account that has repository access.</p>
+  <p>The Python examples use ${link('docs/science_exchange.md','LeanSim revision '+rev.slice(0,7))} on Linux with Python 3.10 or newer.</p>
   ${details('Install this revision',sample('Shell',setup))}
   ${sample('Python',solve,'py')}
   ${table(['Model','Inputs','Conserved in the model'],[
