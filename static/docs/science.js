@@ -1,6 +1,6 @@
 import {sample,table,details} from './shared.js';
 
-const rev='5b76065b404db0e6d4b27a87e434b39851211c46';
+const rev='f42c1d6cce9da87a80ab669ca30af762665706c5';
 const link=(file,label)=>`<a href="https://github.com/WeichenFan/LeanSim/blob/${rev}/${file}">${label}</a>`;
 const proof=(name,label=name)=>link('lean/LeapLib/Science/'+name+'.lean',label);
 const setup=`git clone https://github.com/WeichenFan/LeanSim.git
@@ -373,7 +373,7 @@ function waterPage(header){
     <li>Move whole molecules by <a href="#science/dynamics.centroid_scale">scaling their centroids</a>. Use the molecule count and a symmetric volume proposal for the <a href="#science/chemistry.volume_work">Monte Carlo work</a>.</li></ul>
     <p>Try the NumPy reference below. The two sites are 0.25 nm apart across a periodic boundary. Each receives a virial contribution of 12 kJ/mol.</p>
     ${sample('Python',"import numpy as np\nfrom leapcore.molecular import (BondConstraints, Fluid, IsotropicBarostat,\n                                MolecularFrame, MolecularOperators, VirialPlan)\n\nx = np.array([[.125, 0., 0.], [1.875, 0., 0.]])\nv = np.zeros_like(x)\nframe = MolecularFrame(\"fluid\", 1., 1, 0, (0., 0., 0.), 2., .001,\n                       np.arange(2), x, v, np.ones(2))\nops = MolecularOperators(\"numpy\")\nenergy, edges, force = ops.lj_pairs(x, 2., .75, .25, 1.)\nstress = ops.pair_stress(frame.cells((2, 1, 1)), edges, force)\nprint(stress.virial_kj_mol[..., 0, 0].ravel())  # [12. 12.]\n\nplan = VirialPlan(Fluid(2., .75, sigma=.25), x, skin=.1, backend=\"numpy\")\nprint(plan.evaluate(x, 2.))  # energy and configurational pressure in bar\ncontrol = IsotropicBarostat([1, 1], pressure_bar=1., temperature_k=300.,\n                             width_nm3=.01, seed=15, backend=\"numpy\")\ntrial = control.attempt(x, 2., plan.energy)\nprint(trial.accepted, trial.box_nm)\n\n# A separate constraint example uses unwrapped, whole molecules.\nbonds = BondConstraints([16., 1.], [[0, 1]], [.1], backend=\"numpy\")\ny, u = bonds.project(np.array([[0., 0., 0.], [.11, 0., 0.]]), v)\nprint(np.linalg.norm(y[1]-y[0]))  # 0.1",'py')}
-    <p>Geometry, neighbor selection, reductions, convergence and acceptance decisions have separate checks. The optimized water step also uses handwritten CUDA and cuFFT. The row proofs do not certify an entire trajectory or an equilibrium distribution.</p></section>
+    <p>The molecular kernels run inside LeapCore. KernelIR lowers the fused schedules to CUDA. The molecular plan calls cuFFT for mesh transforms and uses the array library for vector operations and random draws. Geometry, neighbor selection, reductions, convergence and acceptance decisions require separate checks.</p></section>
   <section><h3>Choose how to find neighbors</h3>
     <p>The GPU packs sites into spatial bins and checks the <a href="#science/dynamics.neighbor_radius">buffered radius</a> while building the neighbor list. Each row holds up to 768 neighbors by default. To reuse it between calls, pass <code>reuse=True</code>. The plan checks unwrapped displacement before reusing the list. Inspect <code>box.stats</code> for rebuilds and overflow. An overflowing row falls back to direct enumeration. For a small box or a single snapshot, try <code>capacity=0</code> to enumerate all pairs.</p>
     <h3>Which equations enter the step?</h3>
@@ -384,8 +384,15 @@ function waterPage(header){
       ['Rigid geometry','Place consecutive apex and equal-mass base sites in one image. <a href="https://doi.org/10.1002/jcc.540130805">SETTLE</a> uses a <a href="#science/dynamics.settle_angle">forward rotation</a> and <a href="#science/dynamics.settle_site">mass-centered reconstruction</a>.'],
       ['Thermostat','The <a href="#science/dynamics.middle_axis">middle step</a> surrounds a <a href="#science/dynamics.ou_velocity">random velocity update</a> with two half drifts. Compare moments across engines because their random streams differ.']
     ])}
+    <h3>Inspect the fused kernels</h3>
+    <p>Use the ${link('leapcore/kernelir/schedule.py','schedule compiler')} and ${link('benchmarks/periodic/schedules.py','proof exporter')} with the Lean toolchain, Mathlib and one CUDA device. From the checkout root, choose a new file for the generated declarations.</p>
+    ${sample('Shell',"(cd lean && lake build LeapLib.Science.MolecularSchedule)\npython benchmarks/periodic/schedules.py Fused.lean --device\n(cd lean && lake env lean ../Fused.lean)")}
+    <p>The ${proof('MolecularSchedule','Lean checks')} cover block sizes, complete warps where required, writable ports and the real-number equations of the inlined components. The compiler output and memory access patterns need independent testing.</p>
     <h3>Compare with OpenMM</h3>
     <p>Use the <a href="https://www.nist.gov/mml/csd/chemical-informatics-group/spce-water-reference-calculations-cuboid-cell-10a-cutoff">NIST SPC/E configurations</a> and the ${link('docs/thermal_water.md','comparison commands')}. Match the box, grid, cutoffs, precision, exclusions and stored velocity convention. Compare energy and forces before timing. Include the first list build and final readback, and report setup separately.</p>
+    <p>For deterministic Verlet trajectories, place <code>water.tar.gz</code> under <code>data</code> and use new output files. Each run times complete blocks and checks endpoint positions, velocities, forces, potential energy and water bond lengths.</p>
+    ${sample('Shell',"python benchmarks/periodic/trajectory.py data native.jsonl --seed 817\npython benchmarks/periodic/trajectory.py data matched.jsonl --seed 817 --parameter-mode openmm-cuda")}
+    <p>LeapCore defaults to <code>parameter_mode="binary64"</code>. For comparison with OpenMM 8.6.1 CUDA, <code>openmm-cuda</code> matches its single-precision storage and arithmetic for Lennard-Jones parameters and SETTLE geometry. Integration stays in double precision. Report both the parameter mode and the number of steps. A pair crossing a sharp cutoff can change the subsequent trajectory.</p>
     <p>These examples use cubic, fixed-volume cells with identical symmetric triangles or unconstrained sites. The ${proof('ThermalWater','Lean proofs')} cover individual equations under their stated assumptions. Full CUDA trajectories, random streams, Fourier transforms and equilibrium sampling need separate checks.</p>
     <p><a href="#science">Return to science</a></p></section>`;
 }
