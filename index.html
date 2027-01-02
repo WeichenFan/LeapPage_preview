@@ -7,7 +7,7 @@
 <title>LeanSim: Lean-based Verifiable Agentic Simulator</title>
 <meta name="description" content="Explore physics across 36 subjects. Translate laws into simulations, compare numerical methods and test new models against observations with LeanSim.">
 <meta property="og:title" content="LeanSim: Lean-based Verifiable Agentic Simulator">
-<meta property="og:image" content="https://leansim.org/static/trials/drop.webp">
+<meta property="og:image" content="https://leansim.org/static/thermal/poster.jpg">
 <meta name="theme-color" content="#faf9f6">
 <link rel="icon" href="static/img/brand.svg?v=29" type="image/svg+xml">
 <link rel="stylesheet" href="static/paper/edition.css">
@@ -23,6 +23,8 @@
 <link rel="stylesheet" href="static/paper/orbit.css?v=flight1">
 <link rel="stylesheet" href="static/bench/studies-extra/loader.css?v=flight1">
 <link rel="stylesheet" href="static/trials/experiments.css?v=2">
+<link rel="stylesheet" href="static/thermal/film.css">
+<script defer src="static/thermal/film.js"></script>
 </head><body><a class="skip" href="#main">Skip to main content</a>
 <header class="bar bound" id="top">
 <a class="mark" href="./" aria-label="LeanSim home"><svg class="ls-boundary" viewBox="-9 -4 121 121" width="36" height="36" fill="none" focusable="false" aria-hidden="true"><g><path d="M66 21H8V100H87V42" stroke="currentColor" stroke-width="4.25" fill="none"/><circle cx="87" cy="21" r="15.55" fill="#dd3127"/></g></svg>LeanSim</a>
@@ -32,7 +34,34 @@
 <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 14A8.8 8.8 0 0 1 10 3.62 8.62 8.62 0 1 0 20.38 14Z"/></svg>
 </button>
 <a class="manual" href="guide.html">User manual <i aria-hidden="true">↗</i></a></header>
-<main id="main" tabindex="-1"><section id="overview" aria-labelledby="name">
+<main id="main" tabindex="-1">
+<section id="light-film" aria-labelledby="light-name">
+  <div class="light-picture">
+    <video muted playsinline loop controls preload="metadata" width="1280" height="720" poster="static/thermal/poster.jpg" aria-label="Inside a flame, a silent LeanSim simulation" aria-describedby="light-description">
+      <source src="static/thermal/flame.mp4" type="video/mp4">
+      <a href="static/thermal/flame.mp4">Watch the film</a>
+    </video>
+  </div>
+  <div class="light-console">
+    <div class="light-title">
+      <button hidden type="button" class="play" aria-label="Play film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3L21 12L6 21Z"/></svg></button>
+      <h2 id="light-name">Inside a flame</h2>
+    </div>
+    <div class="light-player" hidden>
+      <input type="range" min="0" max="1000" step="1" value="0" aria-label="Seek through the film">
+      <span class="light-time">0:00 / 0:26</span>
+      <button type="button" hidden class="light-full" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v2H5v5H3zm11 0h7v7h-2V5h-5zM3 14h2v5h5v2H3zm16 0h2v7h-7v-2h5z"/></svg></button>
+    </div>
+    <a class="more" href="#trials">Experiments <span aria-hidden="true">↓</span></a>
+  </div>
+  <details>
+    <summary>How LeanSim made this film</summary>
+    <p id="light-description">A candle and a burner flicker in a shared draft. The camera moves inside a single instant, spreads 40 layers of the blue flame apart, then pulls back to compare ten moments 0.28 seconds apart.</p>
+    <p>LeapCore computes the flow and reaction on a 0.55 mm grid. LeapSim uses those fields to model how light reaches the camera. The dots show samples of the simulated fields. Their colors illustrate the model and do not measure temperature or identify a fuel.</p>
+    <p>Simulation and visualization by the LeanSim team. Rendered with Blender Cycles. <a href="static/thermal/flame.mp4">Watch the silent film separately</a>.</p>
+  </details>
+</section>
+<section id="overview" aria-labelledby="name">
 <div class="panorama" id="trials" aria-label="Robot experiments">
   <div class="exp-art" aria-hidden="true">
     <img src="static/trials/drop.webp" width="1672" height="941" alt="" fetchpriority="high" class="on">
