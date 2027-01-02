@@ -1,6 +1,6 @@
 import {sample,table,details} from './shared.js';
 
-const rev='f42c1d6cce9da87a80ab669ca30af762665706c5';
+const rev='ee28270994d37c7101931956cde2b8b4939c50bd';
 const link=(file,label)=>`<a href="https://github.com/WeichenFan/LeanSim/blob/${rev}/${file}">${label}</a>`;
 const proof=(name,label=name)=>link('lean/LeapLib/Science/'+name+'.lean',label);
 const setup=`git clone https://github.com/WeichenFan/LeanSim.git
@@ -386,13 +386,17 @@ function waterPage(header){
     ])}
     <h3>Inspect the fused kernels</h3>
     <p>Use the ${link('leapcore/kernelir/schedule.py','schedule compiler')} and ${link('benchmarks/periodic/schedules.py','proof exporter')} with the Lean toolchain, Mathlib and one CUDA device. From the checkout root, choose a new file for the generated declarations.</p>
-    ${sample('Shell',"(cd lean && lake build LeapLib.Science.MolecularSchedule)\npython benchmarks/periodic/schedules.py Fused.lean --device\n(cd lean && lake env lean ../Fused.lean)")}
-    <p>The ${proof('MolecularSchedule','Lean checks')} cover block sizes, complete warps where required, writable ports and the real-number equations of the inlined components. The compiler output and memory access patterns need independent testing.</p>
+    ${sample('Shell',"(cd lean && lake build LeapLib.Science.MolecularSchedule LeapLib.Science.MolecularKernels)\npython benchmarks/periodic/schedules.py Fused.lean --device\n(cd lean && lake env lean ../Fused.lean)")}
+    <p>The ${proof('MolecularSchedule','schedule checks')} cover block sizes, complete warps where required and writable ports. Inlined component proofs concern real arithmetic. The ${proof('MolecularKernels','kernel contracts')} cover the state transitions for counter resets, ticket assignment, packing, scan, sorting, force and energy output, stepping the counter and the remaining point operations. They assume valid storage, bounded integers and synchronized phases. The CUDA translation and memory access patterns need separate testing.</p>
     <h3>Compare with OpenMM</h3>
     <p>Use the <a href="https://www.nist.gov/mml/csd/chemical-informatics-group/spce-water-reference-calculations-cuboid-cell-10a-cutoff">NIST SPC/E configurations</a> and the ${link('docs/thermal_water.md','comparison commands')}. Match the box, grid, cutoffs, precision, exclusions and stored velocity convention. Compare energy and forces before timing. Include the first list build and final readback, and report setup separately.</p>
     <p>For deterministic Verlet trajectories, place <code>water.tar.gz</code> under <code>data</code> and use new output files. Each run times complete blocks and checks endpoint positions, velocities, forces, potential energy and water bond lengths.</p>
     ${sample('Shell',"python benchmarks/periodic/trajectory.py data native.jsonl --seed 817\npython benchmarks/periodic/trajectory.py data matched.jsonl --seed 817 --parameter-mode openmm-cuda")}
-    <p>LeapCore defaults to <code>parameter_mode="binary64"</code>. For comparison with OpenMM 8.6.1 CUDA, <code>openmm-cuda</code> matches its single-precision storage and arithmetic for Lennard-Jones parameters and SETTLE geometry. Integration stays in double precision. Report both the parameter mode and the number of steps. A pair crossing a sharp cutoff can change the subsequent trajectory.</p>
+    <p>LeapCore defaults to <code>parameter_mode="binary64"</code>. For comparison with OpenMM 8.6.1 CUDA, <code>openmm-cuda</code> follows its parameter rounding, fixed-point mesh deposits and reciprocal force conversion. Supply matching charges in both engines. Integration stays in double precision. The <a href="https://github.com/openmm/openmm/blob/8.6.1/platforms/common/src/kernels/pme.cc#L85-L122">mesh calculation</a> and a sharp cutoff can affect long trajectories.</p>
+    <h3>Check how well an endpoint repeats</h3>
+    <p>Run a fresh 1,024-step block from the same initial state 14 times in each engine. Choose new output directories. The ${link('benchmarks/periodic/replay.py','repeatability check')} records the coordinate with the largest spread. Run from a checkout with the benchmark dependencies.</p>
+    ${sample('Shell',"python benchmarks/periodic/replay.py data lc-run --engine leapcore --seed 2393\npython benchmarks/periodic/replay.py data mm-run --engine openmm --seed 2393")}
+    <p>When the two extremes differ by at least 0.000004 nm, no single value can be strictly within 0.000002 nm of both. If <code>mm-run/Gap.lean</code> exists, check the arithmetic with <code>(cd lean &amp;&amp; lake env lean ../mm-run/Gap.lean)</code>. Lean takes the measured endpoints as inputs. A smaller spread alone cannot establish accuracy.</p>
     <p>These examples use cubic, fixed-volume cells with identical symmetric triangles or unconstrained sites. The ${proof('ThermalWater','Lean proofs')} cover individual equations under their stated assumptions. Full CUDA trajectories, random streams, Fourier transforms and equilibrium sampling need separate checks.</p>
     <p><a href="#science">Return to science</a></p></section>`;
 }
