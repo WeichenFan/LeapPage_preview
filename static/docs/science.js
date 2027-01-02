@@ -1,6 +1,6 @@
 import {sample,table,details} from './shared.js';
 
-const rev='886b059109d966751c3dae889c0544b5556d27d2';
+const rev='4ed104bb8d02f3c6d81916c5eedc37e7e2b7a4bf';
 const link=(file,label)=>`<a href="https://github.com/WeichenFan/LeanSim/blob/${rev}/${file}">${label}</a>`;
 const proof=(name,label=name)=>link('lean/LeapLib/Science/'+name+'.lean',label);
 const setup=`git clone https://github.com/WeichenFan/LeanSim.git
@@ -48,8 +48,8 @@ const courses=[
   ["Undergraduate","Physics",["dynamics.verlet_axis","dynamics.radial_force","dynamics.damping_fraction","dynamics.damping_drift","circuits.flux_change","thermal.entropy_rate","elasticity.axial_work","dynamics.forced_phasor","dynamics.damping_power","elasticity.axial_path","dynamics.reversed_work","dynamics.oscillator_loss","dynamics.damping_budget"]],
   ["Undergraduate","Chemistry",["chemistry.lj_pair","chemistry.shared_gain","chemistry.photon_wavelength","chemistry.gas_volume_change","chemistry.decay_levels","chemistry.activity_ratio","chemistry.gibbs_margin","geometry.oriented_triple","chemistry.pressure_envelope","chemistry.partial_pressure","chemistry.activity_product","chemistry.gibbs_interval","chemistry.activity_scale","chemistry.activity_envelope"]],
   ["Undergraduate","Biology",["biology.loss_mixture","biology.offset_scatter","biology.common_origin","biology.rounding_band","biology.stratum_estimate","biology.mixture_variance","biology.affine_clocks","biology.weighted_scatter","biology.nested_variance","biology.frequency_variance","biology.pool_moments"]],
-  ["Graduate","Physics",["dynamics.force_shift","linear.rayleigh_band","linear.hermitian_action","fluids.shear_power","linear.mode_residual","uncertainty.spectral_redistribution","uncertainty.spectral_variance","linear.residual_certificate","linear.hermitian_form","linear.spectral_shift","linear.rayleigh_gap"]],
-  ["Graduate","Chemistry",["chemistry.tail_integral","chemistry.split_window","chemistry.normalized_weights","chemistry.lever_fractions","chemistry.exchange_window","chemistry.split_defect","chemistry.reversible_pair","chemistry.phase_weights","chemistry.transfer_order","chemistry.exchange_matrix","chemistry.exchange_halves","chemistry.exchange_partition"]],
+  ["Graduate","Physics",["dynamics.verlet_skin","dynamics.settle_angle","dynamics.settle_site","dynamics.ou_velocity","dynamics.dimer_axis","dynamics.tangent","dynamics.middle_axis","dynamics.thermal_variance","dynamics.switch_pair","dynamics.cutoff_margin","dynamics.force_shift","linear.rayleigh_band","linear.hermitian_action","fluids.shear_power","linear.mode_residual","uncertainty.spectral_redistribution","uncertainty.spectral_variance","linear.residual_certificate","linear.hermitian_form","linear.spectral_shift","linear.rayleigh_gap"]],
+  ["Graduate","Chemistry",["chemistry.lj_screened","chemistry.mesh_weight","chemistry.ewald_mode","chemistry.ewald_pair","chemistry.lj_mix","chemistry.switch_weight","chemistry.tail_integral","chemistry.split_window","chemistry.normalized_weights","chemistry.lever_fractions","chemistry.exchange_window","chemistry.split_defect","chemistry.reversible_pair","chemistry.phase_weights","chemistry.transfer_order","chemistry.exchange_matrix","chemistry.exchange_halves","chemistry.exchange_partition"]],
   ["Graduate","Biology",["biology.gain_contrast","biology.pair_band","biology.equal_error_contrast","biology.sampling_gap","biology.variance_envelope","biology.covariance_interval","biology.mean_contrast","biology.alias_phase","biology.correlation_gaps","biology.covariance_guard","biology.paired_contrast"]]
 ];
 function category(key){
@@ -58,6 +58,22 @@ function category(key){
   return ['',key.startsWith('biology.')?'Biology':key.startsWith('chemistry.')?'Chemistry':'Physics'];
 }
 const workedExamples={
+  "chemistry.lj_screened": "At one diameter the Lennard-Jones potential vanishes, while its virial contributes 24. The screened component adds 1 to energy and 2 to virial.",
+  "dynamics.verlet_skin": "The list reaches 1.5 length units. After both displacements, 1/8 unit of the skin remains. The squared trigger with the first bound is 3/16.",
+  "dynamics.settle_angle": "Zero target cross moment on this branch gives sine 0 and cosine 1. The in-plane rotation leaves the sites in place.",
+  "dynamics.settle_site": "The apex lies at 17/16. The two base coordinates are 19/16 and 11/16. Weighting the apex by one half and each base vertex by one quarter recovers the center at 1.",
+  "dynamics.ou_velocity": "Zero decay removes the stored velocity. The sampled velocity and variance are both 1, and the lag covariance is 0.",
+  "chemistry.mesh_weight": "At the grid boundary the five weights are 1/24, 11/24, 11/24, 1/24 and 0. Their sum is 1, so the assignment preserves charge.",
+  "chemistry.ewald_mode": "A unit real amplitude with influence 2 produces a real response of 2, an imaginary response of 0 and an energy of 1.",
+  "chemistry.ewald_pair": "With unit reciprocal distance and a constant unit screening factor, energy, virial and force scale all equal 1.",
+  "dynamics.dimer_axis": "Each equal-mass site takes half the correction in the opposite direction from its partner. The two new coordinates are 2 and −2 and the center stays at 0.",
+  "dynamics.tangent": "The bond points along the first axis. Removing the velocity along the bond gives the tangent vector (0, 3, 4).",
+  "dynamics.middle_axis": "The kick raises the velocity from 1 to 5/4. With no damping or noise the stored velocity remains 5/4 and the position advances by 5/32.",
+  "dynamics.thermal_variance": "Decay by one half retains one quarter of the initial variance. Noise restores the other 3/4 to maintain a variance of 1.",
+  "chemistry.lj_mix": "The mean diameter is 3/2. The well depths are 1/4 and 4, whose geometric mean is 1.",
+  "chemistry.switch_weight": "Halfway through the switch the weight is 1/2 and its negative slope is 15/8.",
+  "dynamics.switch_pair": "The potential becomes −1/2. The slope contributes −7.5 to the virial, giving −7 after adding the weighted term.",
+  "dynamics.cutoff_margin": "Even at the largest possible separation the pair is inside by 3/4. The exclusion margin is −5/4.",
   "dynamics.pair_virial": "The displacement and force point along the same axis. The dot product is 2 and the pair contributes 2/3 before dividing by volume.",
   "chemistry.reduced_separation": "The length and reference length are both one. The squared distance and its dimensionless counterpart both equal 1.",
   "biology.discordance": "Of the nine discordant rows, four point in one direction and five in the other. At least four must be removed to obtain a single nested order for these two readouts.",
@@ -92,6 +108,22 @@ const workedExamples={
   "biology.paired_contrast": "With four independent pairs, standard deviations 2 and 4 and correlation 1/2, the variance is 3. It could range from 1 to 9 if the correlation were unknown. Independent unpaired observations would give 5."
 };
 const methods=[
+  ["chemistry.lj_screened","Lennard-Jones and screened Coulomb combination","Science.ThermalWater","Supply (sigma/r)^6, epsilon, screened pair energy, its scalar virial and reciprocal squared distance. A direct-space nonexcluded pair. No reciprocal, screening, mixing, cutoff or image selection.","lj = 4*e*s*(s-1), virial = w + 24*e*s*(2*s-1), energy = u + lj, scale = h*virial","s ∈ [0, 128], e ∈ [0, 8], u ∈ [-16384, 16384], w ∈ [-16384, 16384], h ∈ [0, 1024]",[1,1,1,2,1],"energy, virial, scale"],
+  ["dynamics.verlet_skin","Displacement allowance for a Verlet list","Science.ThermalWater","Cutoff, skin and bounds on the two site displacements in the same length units. Use exact or conservative bounds. A nonnegative gap preserves exclusion for a prior separation beyond the list radius.","radius = c+b, gap = b-a-d, trigger = b^2 - 4*a^2","c ∈ [0, 16], b ∈ [0, 4], a ∈ [0, 8], d ∈ [0, 8]",[1,0.5,0.125,0.25],"radius, gap, trigger"],
+  ["dynamics.settle_angle","Forward rigid-triangle rotation","Science.ThermalWater","Inputs are the sine and cosine coefficients, target cross moment, forward root and inverse squared amplitude. Supply consistent root and reciprocal. Reject singular and reversed configurations before constructing a rotation.","sine = (a*t-b*r)*h, cosine = (b*t+a*r)*h","a ∈ [-256, 256], b ∈ [-256, 256], t ∈ [-256, 256], r ∈ [0, 512], h ∈ [0, 1048576]",[1,0,0,1,1],"sine, cosine"],
+  ["dynamics.settle_site","Mass-centered symmetric rigid triad","Science.ThermalWater","One coordinate of center, apex minus base midpoint, half base vector and apex mass fraction. Equal masses at the two base vertices. The caller constructs the perpendicular offsets.","apex = p+(1-g)*x, left = p-g*x+y, right = p-g*x-y","p ∈ [-64, 64], x ∈ [-2, 2], y ∈ [-2, 2], g ∈ [0, 1]",[1,0.125,0.25,0.5],"apex, left, right"],
+  ["dynamics.ou_velocity","Ornstein-Uhlenbeck velocity and lag moment","Science.ThermalWater","Stored velocity, decay, noise standard deviation, standardized innovation and prior velocity variance. Moment formulas assume independent, centered, unit-variance noise. They do not certify a sampler.","velocity = c*v+s*z, variance = c^2*p+s^2, lag = c*p","v ∈ [-64, 64], c ∈ [0, 1], s ∈ [0, 16], z ∈ [-16, 16], p ∈ [0, 256]",[0,0,1,1,1],"velocity, variance, lag"],
+  ["chemistry.mesh_weight","Order five cardinal assignment","Science.PeriodicDynamics","Grid fraction t gives the five consecutive charge fractions on a periodic axis. Index selection, scatter and mesh convolution are external.","p = 1 - t, x = t^2, y = x^2, a = (p^2)^2 / 24, b = (11 - 12*t - 6*x + 12*t*x - 4*y) / 24, c = (11 + 12*t - 6*x - 12*t*x + 6*y) / 24, d = ((1+t)^2)^2/24 - 5*y/24, e = y/24","t ∈ [0, 1]",[0],"a, b, c, d, e"],
+  ["chemistry.ewald_mode","Electrostatic mesh mode","Science.PeriodicDynamics","Supply real and imaginary charge amplitudes and the nonnegative reciprocal influence in kJ/mol per squared elementary charge. One full complex mode, including the factor one half. Set the zero mode to zero. Excludes FFT, kernel evaluation and summation.","real = a*g, imag = b*g, energy = (real*a + imag*b)/2","a ∈ [-512, 512], b ∈ [-512, 512], g ∈ [0, 128]",[1,0,2],"real, imag, energy"],
+  ["chemistry.ewald_pair","Screened Coulomb pair","Science.PeriodicDynamics","k is the Coulomb constant times the signed charge product. h is reciprocal nm, f is erfc or excluded minus erf and s is the negative radial derivative of f in inverse nm. The caller selects the branch, excludes overlaps and supplies consistent inputs. Scale times displacement yields force.","energy = k*h*f, virial = energy + k*s, scale = virial*h^2","k ∈ [-256, 256], h ∈ [0, 32], f ∈ [-1, 1], s ∈ [0, 16]",[1,1,1,0],"energy, virial, scale"],
+  ["dynamics.dimer_axis","Mass-weighted pair correction","Science.PeriodicDynamics","Two positions or velocities in common units, relative correction d and second mass share r. One axis. This split preserves the mass-weighted center. The caller supplies consistent masses and the correction.","left = a + r*d, right = b - (1-r)*d","a ∈ [-32, 32], b ∈ [-32, 32], d ∈ [-16, 16], r ∈ [0, 1]",[1,-1,2,0.5],"left, right"],
+  ["dynamics.tangent","Relative velocity projected onto the tangent plane","Science.PeriodicDynamics","Unit bond vector x,y,z and relative velocity a,b,c in nm/ps. The output is tangent only if the supplied vector is unit length. Nonunit rows evaluate the polynomial.","dot = x*a + y*b + z*c, vx = a - dot*x, vy = b - dot*y, vz = c - dot*z","x ∈ [-1, 1], y ∈ [-1, 1], z ∈ [-1, 1], a ∈ [-16, 16], b ∈ [-16, 16], c ∈ [-16, 16]",[1,0,0,2,3,4],"vx, vy, vz"],
+  ["dynamics.middle_axis","Middle integrator kick and drift","Science.PeriodicDynamics","Position in nm, stored velocity in nm/ps, acceleration, time step in ps, decay c and supplied noise increment in nm/ps. Velocity is stored on the half step. Unit decay and zero noise recover leapfrog. Excludes force, constraints, random sampling and coefficient generation.","kicked = v + a*h, stored = c*kicked + n, position = x + h*(kicked+stored)/2","x ∈ [-64, 64], v ∈ [-32, 32], a ∈ [-4096, 4096], h ∈ [0, 0.125], c ∈ [0, 1], n ∈ [-32, 32]",[0,1,2,0.125,1,0],"position, stored, kicked"],
+  ["dynamics.thermal_variance","Variance of a thermostat update","Science.PeriodicDynamics","Input variance p, target t in squared nm/ps and velocity decay c. Assumes an independent centered Gaussian increment with supplied thermal variance. This identity alone cannot validate a random stream.","noise = (1-c^2)*t, variance = c^2*p + noise","p ∈ [0, 64], t ∈ [0, 64], c ∈ [0, 1]",[1,1,0.5],"variance, noise"],
+  ["chemistry.lj_mix","Lorentz–Berthelot mixing","Science.Cutoff","Two diameters followed by the nonnegative square roots of the well depths in a common system of units. The well depth is the geometric mean when the supplied roots are correct.","diameter = (a+b)/2, well = l*m","a ∈ [0.125, 4], b ∈ [0.125, 4], l ∈ [0, 4], m ∈ [0, 4]",[1,2,0.5,2],"diameter, well"],
+  ["chemistry.switch_weight","Smooth cutoff weight and slope","Science.Cutoff","Normalized distance across the switching interval. The rate is the negative derivative with respect to this fraction. Use the polynomial only within the transition.","weight = 1-x^3*(10-15*x+6*x^2), rate = 30*x^2*(1-x)^2","x ∈ [0, 1]",[0.5],"weight, rate"],
+  ["dynamics.switch_pair","Switched energy and pair virial","Science.Cutoff","Unmodified energy and virial, switching weight, negative normalized slope and radius divided by switch width. The product rule assumes the slope and weight describe the same function.","energy = u*s, virial = w*s+u*d*h","u ∈ [-8, 8], w ∈ [-128, 128], s ∈ [0, 1], d ∈ [0, 2], h ∈ [0, 16]",[-1,1,0.5,1.875,4],"energy, virial"],
+  ["dynamics.cutoff_margin","Bounds at a sharp cutoff","Science.Cutoff","Distance, absolute error bound and cutoff in the same unit. A positive first margin certifies inclusion. A nonnegative second margin certifies exclusion. Allow for rounding before deciding.","inside = c-r-e, outside = r-e-c","r ∈ [0, 16], e ∈ [0, 1], c ∈ [0, 8]",[2,0.25,3],"inside, outside"],
   ["dynamics.pair_virial","Pair virial and pressure term","Science.ResearchMeasures","Displacement x,y,z from the second point to the first and force a,b,c on the first. Outputs are the dot product and one third of it, both in energy units. Each unordered pair contributes once. Divide the second output by volume for the configurational contribution to pressure in three dimensions.","w = x * a + y * b + z * c, third = w / 3","x ∈ [-5, 5], y ∈ [-5, 5], z ∈ [-5, 5], a ∈ [-128, 128], b ∈ [-128, 128], c ∈ [-128, 128]",[1,0,0,2,0,0],"w, third"],
   ["chemistry.reduced_separation","Reduced squared separation","Science.ResearchMeasures","Three displacements in a common length unit and h equal to the reciprocal characteristic length. Outputs are length squared and its dimensionless counterpart. Image choice is external. Coincident points are valid for geometry only. Inverse-power potentials require a positive lower bound on distance.","square = x^2 + y^2 + z^2, reduced = square * h^2","x ∈ [-5, 5], y ∈ [-5, 5], z ∈ [-5, 5], h ∈ [0.5, 2]",[1,0,0,1],"square, reduced"],
   ["biology.discordance","Discordance and an order constraint","Science.ResearchMeasures","Nonnegative counts in the two discordant cells of a paired binary table. Outputs are their total, signed difference and the smaller count. An exact nested ordering must remove all discordances of one orientation. The smaller count is a minimum for two complete tests only. Counts must be integral for this interpretation.","total = a + b, gap = a - b, least = (total - abs(gap)) / 2","a ∈ [0, 10000], b ∈ [0, 10000]",[4,5],"total, gap, least"],
@@ -251,6 +283,7 @@ function methodsPage(header,sub){
     'Lean + GPU'
   ]));
   const list=`<section><h3>Method index</h3>
+    <p><a href="#science/water">Try rigid water and inspect the equations in a thermal step</a></p>
     <p>${link('docs/science_operators.md','Equations by subject and level')} · ${link('docs/science_extensions.md','Work through bounds and step comparisons')} · ${link('docs/science_foundations.md','Compare two populations with the same mean and variance')} · ${link('docs/science_sources.md','Course references and textbook credits')}</p>
     <div class="chooser">
       <label>Subject<select id="science-subject"><option value="">All subjects</option><option>Physics</option><option>Chemistry</option><option>Biology</option></select></label>
@@ -282,7 +315,7 @@ python -m tests.core.science_proof ${key} > MethodCheck.lean
   return description+`<section><nav class="mini-nav"><a href="#science/methods">All methods</a>
     ${link('leapcore/methods/'+key.replace('.','/')+'.py','KernelIR builder')}
     ${link('lean/LeapLib/'+module.replace('.','/')+'.lean','Lean equations')}
-    ${link((module==='Science.ResearchMeasures'||module==='Science.Verlet')?'docs/molecular_measures.md':outputs?'docs/science_extensions.md':formula?'docs/science_operators.md':foundations.has(key)?'docs/science_foundations.md':'docs/science_methods.md','Input order and units')}</nav>
+    ${link(module==='Science.ThermalWater'?'docs/thermal_water.md':module==='Science.PeriodicDynamics'?'docs/periodic_dynamics.md':module==='Science.Cutoff'?'docs/molecular_dynamics.md':(module==='Science.ResearchMeasures'||module==='Science.Verlet')?'docs/molecular_measures.md':outputs?'docs/science_extensions.md':formula?'docs/science_operators.md':foundations.has(key)?'docs/science_foundations.md':'docs/science_methods.md','Input order and units')}</nav>
     ${reference}
     ${workedExamples[key]?`<h3>Read the result</h3><p>${workedExamples[key]}</p>`:''}
     <h3>Inspect the calculation</h3>
@@ -295,11 +328,40 @@ python -m tests.core.science_proof ${key} > MethodCheck.lean
     </section>`+list;
 }
 
+const waterExample="import numpy as np\nfrom leapcore.molecular.thermal import ThermalBox\n\n# Two symmetric triads. Each base has width 0.16 nm and each leg is 0.10 nm.\np = np.array([[0., .06, 0.], [.08, 0., 0.], [-.08, 0., 0.]])\nx = np.vstack([p, p + [.4, .15, .3]])\nbox = ThermalBox(\n    [-.8, .4, .4]*2, [16., 1., 1.]*2, [.31, 0., 0.]*2, [.65, 0., 0.]*2,\n    box=2., cutoff=1., alpha=2.8, grid=32, triangle=(.1, .16),\n    temperature=300., friction=2., timestep=.001, seed=42,\n)\nenergy, forces = box.evaluate(x)\nx1, v1, e1, f1 = box.evaluate(x, np.zeros_like(x), 8)";
+function waterPage(header){
+  return header('LeapCore','Molecular dynamics','Run a rigid water step',
+    'Start with a pair of three-site molecules. Evaluate the potential and forces, then advance the pair for eight steps at 300 K.')+
+  `<section><nav class="mini-nav"><a href="#science/methods">All methods</a>
+    ${link('docs/thermal_water.md','ThermalBox API')}
+    ${link('docs/periodic_dynamics.md','Periodic electrostatics')}
+    ${link('docs/molecular_dynamics.md','Neutral fluids')}</nav>
+    <h3>Run the example</h3>
+    <p>Use a CUDA GPU with double precision and a matching CuPy installation with cuFFT. The captured path uses CuPy 14.2 and requires cuFFT stream capture. Positions are in nm, time in ps, masses in daltons and charge in elementary charges.</p>
+    ${details('Install this revision',sample('Shell',setup))}
+    ${sample('Python',waterExample,'py')}
+    <p>The first call gives potential energy in kJ/mol and forces in kJ/mol/nm. The second returns unwrapped positions, stored half-step velocities in nm/ps, potential energy and forces. The step size is 1 fs. Reuse one plan serially on its original GPU.</p></section>
+  <section><h3>Choose how to find neighbors</h3>
+    <p>The default list contains pairs within the cutoff plus a buffer called the skin. To reuse it between calls, pass <code>reuse=True</code>. The plan checks unwrapped displacement before reusing the list. Inspect <code>box.stats</code> for rebuilds and overflow. An overflowing row falls back to direct enumeration. For a small box or a single snapshot, try <code>capacity=0</code> to enumerate all pairs.</p>
+    <h3>Which equations enter the step?</h3>
+    ${table(['Operation','Equation and assumptions'],[
+      ['Pair interaction','<a href="#science/chemistry.lj_screened">Lennard-Jones and screened electrostatics</a> with a sharp cutoff, plus <a href="#science/chemistry.mesh_weight">order-five mesh assignment</a> for electrostatic PME. Dispersion has no reciprocal term or tail correction.'],
+      ['List reuse','Check the <a href="#science/dynamics.verlet_skin">displacement allowance</a> against the skin.'],
+      ['Rigid geometry','Place consecutive apex and equal-mass base sites in one image. <a href="https://doi.org/10.1002/jcc.540130805">SETTLE</a> uses a <a href="#science/dynamics.settle_angle">forward rotation</a> and <a href="#science/dynamics.settle_site">mass-centered reconstruction</a>.'],
+      ['Thermostat','The <a href="#science/dynamics.middle_axis">middle step</a> surrounds a <a href="#science/dynamics.ou_velocity">random velocity update</a> with two half drifts. Compare moments across engines because their random streams differ.']
+    ])}
+    <h3>Compare with OpenMM</h3>
+    <p>Use the <a href="https://www.nist.gov/mml/csd/chemical-informatics-group/spce-water-reference-calculations-cuboid-cell-10a-cutoff">NIST SPC/E configurations</a> and the ${link('docs/thermal_water.md','comparison commands')}. Match the box, grid, cutoffs, precision, exclusions and stored velocity convention. Compare energy and forces before timing. Include the first list build and final readback, and report setup separately.</p>
+    <p>These examples use cubic, fixed-volume cells with identical symmetric triangles or unconstrained sites. The ${proof('ThermalWater','Lean proofs')} cover individual equations under their stated assumptions. Full CUDA trajectories, random streams, Fourier transforms and equilibrium sampling need separate checks.</p>
+    <p><a href="#science">Return to science</a></p></section>`;
+}
+
 export function science(header,sub){
+  if(sub==='water')return waterPage(header);
   if(sub)return methodsPage(header,sub);
   return header('LeapCore','Physics, chemistry and biology','One exchange equation, three models',
     'A hot body cools as its neighbor warms. The same equation describes two concentrations or two state probabilities when the rates in both directions agree. Try one second of exchange, then check what the model conserves.')+
-  `<section><nav class="mini-nav"><a href="#science/methods">Browse scientific methods</a><a href="#science/chemistry.inventory">Check a GPU kernel in Lean</a></nav><h3>Run one step</h3>
+  `<section><nav class="mini-nav"><a href="#science/methods">Browse scientific methods</a><a href="#science/water">Run rigid water on a GPU</a><a href="#science/chemistry.inventory">Check a GPU kernel in Lean</a></nav><h3>Run one step</h3>
   <p>You can explore the time step here and inspect the <a href="equations.html#linear.elimination">two-row solver</a> without installing anything. To open the GitHub source links or clone LeanSim, sign in with an account that has repository access.</p>
   <p>The Python examples use ${link('docs/science_exchange.md','LeanSim revision '+rev.slice(0,7))} on Linux with Python 3.10 or newer.</p>
   ${details('Install this revision',sample('Shell',setup))}
